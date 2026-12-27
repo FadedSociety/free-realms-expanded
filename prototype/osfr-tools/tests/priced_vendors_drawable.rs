@@ -8,7 +8,7 @@
 //! 0x00aa04d0` (option reader `0x00a9dca0` reads seven dwords; the 32-byte
 //! object keeps one unused dword); 26/10 constructor `0x00a36f80` (u64 target +
 //! i32 choice). The Shop choice answers with the 165/10 coin merchant list
-//! (`00c78fb0`), not the 66/42 Station Cash window.
+//! (`00c78fb0`); direct Station Cash counters use 66/42 instead.
 //!
 //! The position is the NPC row's reconstructed POI/zone-centre placement; the
 //! model is a same-race/gender/job client body chosen from the 2014
@@ -115,6 +115,8 @@ const VENDOR_STOCK_SPAWNS: &[u64] = &[
     9_500_000_878,
 ];
 
+const EDWIN: u64 = 9_500_000_473;
+
 /// Timed Station Cash counters, not permanent coin vendors.
 const TRAVELLER: [u64; 6] = [
     9_500_000_569, 9_500_000_739, 9_500_000_113, 9_500_000_014, 9_500_000_376, 9_500_000_811,
@@ -214,9 +216,15 @@ struct PricedVendor {
 /// Every vendor with at least one item whose server price is positive.
 fn priced_vendors(content: &Path) -> Vec<PricedVendor> {
     let data = read_json(&content.join("vendors.json"));
-    let offers = data["travelling_stock"].as_array().expect("travelling stock");
-    assert!(!offers.is_empty());
-    assert!(offers.iter().all(|row| row["price_sc"].as_u64().is_some_and(|price| price > 0)));
+    let sc_vendor = |npc_id, stock: &Value| {
+        let offers = stock.as_array().expect("Station Cash stock");
+        assert!(!offers.is_empty());
+        let item_ids = offers.iter().map(|row| {
+            assert!(row["price_sc"].as_u64().is_some_and(|price| price > 0));
+            i32::try_from(row["item_id"].as_i64().unwrap()).unwrap()
+        }).collect();
+        PricedVendor { npc_id, item_ids }
+    };
     data["vendors"]
         .as_array()
         .expect("vendor records")
@@ -244,13 +252,10 @@ fn priced_vendors(content: &Path) -> Vec<PricedVendor> {
                 })
                 .collect(),
         })
-        .chain(TRAVELLER.into_iter().map(|npc_id| PricedVendor {
-            npc_id,
-            item_ids: offers
-                .iter()
-                .map(|row| i32::try_from(row["item_id"].as_i64().unwrap()).unwrap())
-                .collect(),
+        .chain(data["sc_merchants"].as_array().unwrap().iter().map(|vendor| {
+            sc_vendor(vendor["npc_id"].as_u64().unwrap(), &vendor["offers"])
         }))
+        .chain(TRAVELLER.into_iter().map(|npc_id| sc_vendor(npc_id, &data["travelling_stock"])))
         .collect()
 }
 
@@ -430,10 +435,12 @@ fn every_stocked_vendor_draws_a_vendor_icon_and_a_cursor() {
     let targets: BTreeMap<u64, _> = (visibility.teleport_targets(0).into_iter())
         .map(|target| (target.guid, target))
         .collect();
-    let stocked: Vec<u64> = (read_json(&content.join("vendors.json"))["vendors"].as_array())
+    let data = read_json(&content.join("vendors.json"));
+    let stocked: Vec<u64> = data["vendors"].as_array()
         .expect("vendor records")
         .iter()
         .filter(|vendor| vendor["item_ids"].as_array().is_some_and(|ids| !ids.is_empty()))
+        .chain(data["sc_merchants"].as_array().unwrap())
         .map(|vendor| vendor["npc_id"].as_u64().expect("vendor NPC id"))
         .chain(TRAVELLER)
         .collect();
@@ -447,17 +454,18 @@ fn every_stocked_vendor_draws_a_vendor_icon_and_a_cursor() {
         let packets = visibility.clone().update(0, target.position).unwrap();
         let (rows, _) = quest_marker_packets::markers(&packets);
         // AANbmfy98CE: the job line must agree on the world actor and its shop marker.
-        let title = match *npc {
-            9_500_000_307 | 9_500_000_105 | 9_500_000_406 => Some(5101979), // Archer
-            9_500_000_034 => Some(5102092), // Blacksmith Gear & Recipies (client spelling)
-            9_500_000_702 | 9_500_000_408 => Some(5102194), // Brawler
+        let marker = match *npc {
+            9_500_000_307 | 9_500_000_105 | 9_500_000_406 => Some((5101979, 12)), // Archer
+            9_500_000_034 => Some((5102092, 12)), // Blacksmith Gear & Recipies (client spelling)
+            9_500_000_702 | 9_500_000_408 => Some((5102194, 12)), // Brawler
+            EDWIN => Some((5102998, 171)), // Premium Paintings, not the fallback coin bag.
             _ => None,
         };
-        if let Some(title) = title {
+        if let Some((title, image)) = marker {
             let i = quest_marker_packets::spawn_index(&packets, *npc).unwrap();
             let actor = osfr_tools::startup_world::parse_add_npc(&packets[i]).unwrap();
             assert_eq!((actor.hide_nameplate, actor.sub_text_name_string_id), (0, title), "{npc}");
-            assert!(rows.iter().any(|m| m.guid == *npc && m.image == 12
+            assert!(rows.iter().any(|m| m.guid == *npc && m.image == image
                 && m.name == actor.name_string_id && m.subtext == title), "{npc}: missing shop title");
         }
         if !rows.iter().any(|row| row.guid == *npc && row.image > 0) {
@@ -495,7 +503,7 @@ fn every_priced_vendor_is_drawable() {
         .iter()
         .chain(VENDOR_STOCK_SPAWNS)
         .copied()
-        .chain([9_500_000_475, 9_000_000_217, 9_000_000_376, 9_600_000_003]) // Already placed.
+        .chain([EDWIN, 9_500_000_475, 9_000_000_217, 9_000_000_376, 9_600_000_003]) // Already placed.
         .collect();
     let non_legacy_priced: BTreeSet<u64> = vendors
         .iter()

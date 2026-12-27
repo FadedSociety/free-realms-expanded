@@ -5247,6 +5247,7 @@
     },
     {
       "npc_id": 9500000473,
+      "sc_resolution": "The W118 coin snapshot below had no match. The release now supplies all 29 premium paintings as fixed seller bundles in vendors.json sc_merchants, separate from coin stock.",
       "source": "sanctuary.json",
       "vendor_stock": "Premium Paintings of game characters, including Nurse Naia, Nirvi and Sam Potts paintings",
       "resolved_item_ids": [],

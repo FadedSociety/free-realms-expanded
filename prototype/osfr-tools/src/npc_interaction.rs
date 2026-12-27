@@ -368,7 +368,15 @@ struct VendorFile {
     schema_version: u32,
     #[serde(default)]
     travelling_stock: Vec<crate::station_cash::VisitOffer>,
+    #[serde(default)]
+    sc_merchants: Vec<ScMerchant>,
     vendors: Vec<VendorRecord>,
+}
+
+#[derive(Deserialize)]
+struct ScMerchant {
+    npc_id: u64,
+    offers: Vec<crate::station_cash::VisitOffer>,
 }
 
 #[derive(Deserialize)]
@@ -491,7 +499,7 @@ struct NpcContent {
     /// (R) The NPC `vendor` role and this explicit `vendors.json` item list together authorize
     /// which priced items an NPC may sell (see `load`).
     vendor_items: BTreeMap<u64, BTreeSet<i32>>,
-    travelling_stock: Vec<crate::station_cash::VisitOffer>,
+    sc_stock: Vec<crate::station_cash::VisitOffer>,
     /// (R) NPCs whose menu lists the kart race, and the label's locale id.
     race_gates: BTreeSet<u64>,
     race_string_id: u32,
@@ -626,24 +634,39 @@ impl NpcInteraction {
         if vendor_file.schema_version != 1 || vendor_file.vendors.len() > MAX_NPCS {
             return Err(invalid("unsupported or oversized vendor stock file"));
         }
-        let travelling_stock = vendor_file.travelling_stock;
+        // Keep the rotating offers first. Each permanent shop is separately authorized
+        // by both the NPC's vendor role and the product list under that seller.
+        let mut sc_stock = vendor_file.travelling_stock;
+        let mut sellers = BTreeSet::new();
+        for merchant in vendor_file.sc_merchants {
+            let id = merchant.npc_id;
+            if merchant.offers.is_empty() || !sellers.insert(id) || Self::is_traveller(id)
+                || !npcs.get(&id).is_some_and(|npc| has_role(npc, NpcRole::Vendor))
+            {
+                return Err(invalid("invalid Station Cash merchant"));
+            }
+            sc_stock.extend(merchant.offers.into_iter().map(|mut offer| {
+                offer.seller = Some(id);
+                offer
+            }));
+        }
         let mut bundles = BTreeSet::new();
-        if travelling_stock.len() > MAX_VENDOR_ITEMS
-            || travelling_stock.iter().any(|offer| {
+        if sc_stock.len() > MAX_VENDOR_ITEMS
+            || sc_stock.iter().any(|offer| {
                 offer.item_id <= 0
                     || offer.bundle_id == 0
                     || !bundles.insert(offer.bundle_id)
-                    || offer.available == 0
+                    || (offer.available == 0) != offer.seller.is_some()
                     || (offer.tint_group_id != 0 && crate::coin_shop::tint_palette(offer.tint_group_id).is_empty())
                     || offer.member_sc == 0
                     || offer.member_sc > offer.price_sc
                     || offer.price_sc > crate::station_cash::MAX_PRICE_SC
             })
         {
-            return Err(invalid("invalid travelling merchant offers"));
+            return Err(invalid("invalid Station Cash merchant offers"));
         }
         let mut vendor_items = BTreeMap::new();
-        let mut total_vendor_items = travelling_stock.len();
+        let mut total_vendor_items = sc_stock.len();
         for vendor in vendor_file.vendors {
             let npc = npcs
                 .get(&vendor.npc_id)
@@ -654,6 +677,7 @@ impl NpcInteraction {
             // priced items. The native client does not provide this server authorization rule.
             if !has_role(npc, NpcRole::Vendor)
                 || Self::is_traveller(vendor.npc_id)
+                || sellers.contains(&vendor.npc_id)
                 || total_vendor_items > MAX_VENDOR_ITEMS
                 || vendor
                     .item_ids
@@ -673,7 +697,7 @@ impl NpcInteraction {
                 menu_icons,
                 prices,
                 vendor_items,
-                travelling_stock,
+                sc_stock,
                 race_gates: BTreeSet::new(),
                 race_string_id: 0,
                 derby_gates: BTreeSet::new(),
@@ -898,6 +922,7 @@ impl NpcInteraction {
             .ok_or(NpcInteractionError::UnknownNpc)?;
         if !has_role(npc, NpcRole::Vendor)
             || Self::is_traveller(npc_id)
+            || self.content.sc_stock.iter().any(|offer| offer.seller == Some(npc_id))
             || item_ids.len() > MAX_STORE_ITEMS
             || item_ids
                 .iter()
@@ -943,8 +968,8 @@ impl NpcInteraction {
         self.visit = Some(id);
     }
 
-    pub(crate) fn travelling_stock(&self) -> &[crate::station_cash::VisitOffer] {
-        &self.content.travelling_stock
+    pub(crate) fn sc_stock(&self) -> &[crate::station_cash::VisitOffer] {
+        &self.content.sc_stock
     }
 
     pub(crate) fn is_traveller(id: u64) -> bool {
@@ -1913,6 +1938,7 @@ pub fn stocked_vendor_ids(content_dir: &Path) -> io::Result<BTreeSet<u64>> {
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
     let stocked = file.vendors.into_iter().filter(|vendor| !vendor.item_ids.is_empty());
     let mut ids: BTreeSet<_> = stocked.map(|vendor| vendor.npc_id).collect();
+    ids.extend(file.sc_merchants.into_iter().filter(|m| !m.offers.is_empty()).map(|m| m.npc_id));
     if !file.travelling_stock.is_empty() {
         ids.extend(MERCHANT_STOPS.map(|stop| stop.0));
     }

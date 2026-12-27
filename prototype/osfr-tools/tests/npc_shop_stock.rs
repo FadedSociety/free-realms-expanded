@@ -6,10 +6,9 @@
 //! merchant window has a priced row, so the 165/10 list the client receives is
 //! never empty. This suite is the content gate:
 //!
-//! - every vendor-role NPC in `npcs/*.json` either offers Shop and advertises its
-//!   available stock through the real in-world dispatch, or offers no Shop at
-//!   all; the declared shops and the unstocked exceptions are checked by id, so an edit cannot empty a
-//!   shop or add one without stock;
+//! - every vendor-role NPC in `npcs/*.json` has a priced coin shop, opens a
+//!   direct Station Cash window, or has a recorded reason for offering no shop.
+//!   The coin windows are checked through the real in-world dispatch;
 //! - Mr. Twinkle (9_500_000_758) offers no Shop because no item-level stock is
 //!   recovered for him (see `notes/Autopilot/T774.md`), a choice the menu does not
 //!   offer is refused without consuming the menu, and his Talk choice still opens
@@ -83,7 +82,7 @@ const NO_SHOP_VENDORS: usize = NO_SHOP.len();
 /// its reason in `vendors.json` `unstocked_vendors`: no trade (camp guards,
 /// recruits, trainers, the camp cook), aggregate records with no single NPC
 /// name, Station Cash Marketplace openers, the banker, the skate-minigame host,
-/// goods the coin store refuses (deeds, T871 housing fixtures), Muglap, whose
+/// goods the coin store refuses (deeds), Muglap, whose
 /// only client name id reads "Coin Farmer Muglap", the two Luau hosts without
 /// grantable stock, the duplicate Seaside Chip Numbwing record, and
 /// the owner's two calls (no ore and bars at Flashbang, no pets at Saffron).
@@ -103,7 +102,6 @@ const NO_SHOP: &[u64] = &[
     9_500_000_309,
     9_500_000_313,
     9_500_000_463,
-    9_500_000_473,
     9_500_000_492,
     9_500_000_529,
     9_500_000_540,
@@ -215,7 +213,7 @@ fn buyer_at_rank(source: &Path, rank: u32) -> Gameplay {
 }
 
 /// Every vendor-role NPC: check the menu and the actual 26/8 -> 26/10 -> 165/10
-/// window. Cragara's direct click must never offer an alternative coin checkout.
+/// window. Direct Station Cash counters must never offer an alternative coin checkout.
 #[test]
 fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
     let content = content_dir();
@@ -228,11 +226,18 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
     let mut declared: BTreeSet<_> = vendors["vendors"].as_array().unwrap().iter()
         .map(|vendor| vendor["npc_id"].as_u64().unwrap())
         .collect();
+    let fixed_sc: BTreeSet<_> = vendors["sc_merchants"].as_array().unwrap().iter()
+        .map(|vendor| vendor["npc_id"].as_u64().unwrap())
+        .collect();
+    assert_eq!(npcs.get(&9_500_000_473).map(String::as_str), Some("Edwin"));
+    assert!(fixed_sc.contains(&9_500_000_473));
+    assert!(declared.is_disjoint(&fixed_sc), "fixed SC merchants cannot sell for coins");
     for stop in TRAVELLER {
         assert_eq!(npcs.get(&stop).map(String::as_str), Some("Cragara"));
         assert!(!declared.contains(&stop), "Cragara cannot sell coins' worth of SC stock");
+        assert!(!fixed_sc.contains(&stop), "Cragara's stock must rotate");
     }
-    assert_eq!(npcs.len(), declared.len() + NO_SHOP_VENDORS + TRAVELLER.len());
+    assert_eq!(npcs.len(), declared.len() + NO_SHOP_VENDORS + TRAVELLER.len() + fixed_sc.len());
     // No quest engine is attached in this pass. The quest window is exercised below.
     assert!(declared.remove(&THERIN));
     assert!(declared.remove(&CALLAHAN));
@@ -264,11 +269,12 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
         let menu = service
             .interact(*npc_id, zone, position, None)
             .unwrap_or_else(|error| panic!("NPC {npc_id} ({name}) interaction: {error:?}"));
-        let Some(shop) = menu
-            .options
-            .iter()
-            .find(|option| option.action == NpcAction::Shop)
-        else {
+        let shop = menu.options.iter().find(|option| option.action == NpcAction::Shop);
+        if fixed_sc.contains(npc_id) || TRAVELLER.contains(npc_id) {
+            assert!(shop.is_none(), "{name} offers a coin checkout for Station Cash stock");
+            continue;
+        }
+        let Some(shop) = shop else {
             no_shop.insert(*npc_id);
             continue;
         };
@@ -334,7 +340,7 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
     }
     assert_eq!(shops, declared, "every eligible shop must open on its own NPC");
     println!("{} shops, {purchases} verified regular and member purchases", shops.len());
-    let pinned: BTreeSet<_> = NO_SHOP.iter().copied().chain(TICKET_ONLY).chain(TRAVELLER)
+    let pinned: BTreeSet<_> = NO_SHOP.iter().copied().chain(TICKET_ONLY)
         .chain([THERIN, CALLAHAN, SMITTY, LAVARIUS, BULLSEYE]).collect();
     assert_eq!(no_shop, pinned, "the set of vendors without sellable stock changed");
 }
@@ -916,8 +922,9 @@ fn cragara_returns_to_seaside_with_new_stock_and_rejects_the_previous_visit() {
     };
 
     // No intervening poll: same actor and town, but a different visit.
-    let next_seaside = 9 * 10_800_000;
-    game.set_event_clock(Some(next_seaside));
+    // Seaside's shelf wraps back through 50111 on visit 70, not its first return.
+    let seaside_again = 70 * 10_800_000;
+    game.set_event_clock(Some(seaside_again));
     refused(&mut game, NOW + 2);
     let tick = game.tick(&player, NOW + 2_000).unwrap();
     assert!(tick.replies.iter().any(|p| p == &[66, 0, 46, 0]));
@@ -929,7 +936,7 @@ fn cragara_returns_to_seaside_with_new_stock_and_rejects_the_previous_visit() {
     refused(&mut game, NOW + 2_003);
 
     // A new session may open at the same uptime as the first window.
-    reconnect.set_event_clock(Some(next_seaside));
+    reconnect.set_event_clock(Some(seaside_again));
     reconnect.tick(&player, NOW).unwrap();
     let reopened = open(&mut reconnect, NOW + 1);
     assert_eq!(reopened.entries, second.entries);

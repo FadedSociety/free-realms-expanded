@@ -104,6 +104,15 @@ TOY = "<toy>"           # a toy figure: model hsg_toy_<first word of the icon>.a
 WOODFRAME = {441324: "hsg_circlewindow_3x3_snowflake.adr", 441538: "hsg_singledoor_3x3_snowflake.adr",
              441539: "hsg_doubledoor_3x3_snowflake.adr", 441323: "hsg_squarewindow_3x3_snowflake.adr"}
 SPEC = [
+    # Edwin (wiki rev 50067): StoreBundles 5742-5771 supply consecutive item and
+    # text IDs, but not consecutive icons. Skip Soaring Eagle, absent from his stock.
+    *[e for j, icon in enumerate((
+        7749, 7757, 7763, 7768, 7770, 7764, 7771, 7773, 7752, 7760,
+        7753, 0, 7765, 7762, 7776, 7748, 7766, 7755, 7756, 7767,
+        7750, 7797, 7769, 7751, 7758, 7759, 7754, 7761, 7775, 7772,
+    )) if icon for e in make("premium_paintings", [], 13904 + 2*j, 3017, id=22968 + j,
+                            desc=13905 + 2*j, icon=icon, idsrc=f"bundle {5742 + j}",
+                            set={"Cost": 0}, flags=["NoTrade", "NoSale"], for_="Edwin")],
     # ------------------------------------------------------------------ Super Spooktacular (halloween.json)
     *legacy(HW, [175], 22926), *legacy(HW, [182], 22927), *legacy(HW, [207], 10479), *legacy(HW, [225], 22931),
     *already(HW, [230], 17736),

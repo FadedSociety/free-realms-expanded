@@ -467,6 +467,54 @@ fn style_checkout_checks_the_real_card_before_payment_and_spends_one_on_use() {
 mod adventurer;
 
 #[test]
+fn edwins_paintings_use_his_open_window_and_real_grants_not_the_merchant_bundle_ids() {
+    use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};
+    const EDWIN: u64 = 9_500_000_473;
+    let scratch = release_scratch("painting-merchant");
+    let mut visitor = logged_in(&scratch, Some(Wallet { balance: 3000, welcomed: true, ..Default::default() }));
+    visitor.set_event_clock(Some(7_200_000)); // Cragara is gone; Edwin is still here.
+    visitor.tick(&character([0.; 3]), 10).unwrap();
+    let at = character(visitor.npc_table().unwrap().actor_position(EDWIN).unwrap());
+    let far = character([at.position[0] + 30., at.position[1], at.position[2]]);
+    let missed = visitor.handle_in_world(&interact(EDWIN), &far, 100).unwrap();
+    assert!(!missed.replies.iter().any(|p| p.starts_with(&[66, 0, 42, 0])));
+    let ids: Vec<_> = (5742..=5771).rev().filter(|id| *id != 5753).collect();
+    for (member, price) in [(false, 99), (true, 89)] {
+        let mut game = visitor.clone();
+        game.set_game_rules(GameRuleSet::new(MembershipState::new(member, None), RulePolicy::default()));
+        let list = visit_shop(&mut game, &at, EDWIN, 200);
+        assert_eq!(list.initial_dword, u32::MAX);
+        assert!(list.group.entries.iter().map(|e| e.item_id).eq(ids.iter().copied()));
+        let stamp = list.group.fields[0];
+        for (request, pos) in [
+            (display_buy(EDWIN, stamp, 5742, 1), &far),
+            (display_buy(EDWIN, stamp + 1, 5742, 2), &at),
+            (display_buy(EDWIN, stamp, 50079, 3), &at), // same painting, different merchant
+            (display_buy(EDWIN, stamp, 5753, 4), &at), // Soaring Eagle isn't in his inventory
+            (gateway_packets::marketplace_order(5, 5742, 1, "0"), &at),
+        ] {
+            assert!(!game.handle_in_world(&request, pos, 250).unwrap().changed);
+        }
+        let mut left = 3000;
+        for row in &list.group.entries {
+            let id = row.item_id;
+            assert_eq!((row.first_item_id, row.name_id), (22968 + id - 5742, 13904 + 2 * (id - 5742)));
+            assert!(row.can_buy && row.icon_id > 0 && row.available_tint_group_id == 0);
+            let request = display_buy(EDWIN, stamp, id, id);
+            let paid = game.handle_in_world(&request, &at, 300 + u64::from(id)).unwrap();
+            confirm(&paid.replies, id, price);
+            left -= price;
+            assert_eq!(balance(&paid.replies), left);
+            assert!(owns(&game, row.first_item_id as i32));
+            assert!(!owns(&game, id as i32));
+            assert!(!game.handle_in_world(&request, &at, 8000).unwrap().changed);
+        }
+        assert_eq!(game.inventory_state().coins, 100);
+        assert_eq!(game.state().sc_wallet.unwrap().balance, left);
+    }
+}
+
+#[test]
 fn every_cragara_swatch_reaches_the_bag_and_paid_receipt() {
     use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};
     // PC TintGroupMappings.txt and the merchant-only bundle -> marketing item
@@ -474,7 +522,7 @@ fn every_cragara_swatch_reaches_the_bag_and_paid_receipt() {
     let two = [227, 231, 232, 233, 234, 235, 237, 243, 245, 249, 256, 258, 260, 262];
     let four = [1, 2, 3, 4, 5, 6];
     let thirteen = [228, 236, 242, 247, 250, 253, 254, 261, 263, 264];
-    // Five cards at each stop. The second circuit reaches the last two.
+    // Five cards at each stop. The second circuit reaches the last seven.
     let scratch = release_scratch("cragara-swatches");
     let mut session = logged_in(&scratch, Some(Wallet { balance: 500, welcomed: true, ..Wallet::default() }));
     let mut identity = adventurer::identity(scratch.path());
@@ -484,7 +532,7 @@ fn every_cragara_swatch_reaches_the_bag_and_paid_receipt() {
     identity.gender = 1;
     session.apply_identity(&identity).unwrap();
     let mut seen = std::collections::BTreeSet::new();
-    for (stage, id) in STOPS.into_iter().enumerate().chain([(9, STOPS[0])]) {
+    for (stage, id) in STOPS.into_iter().enumerate().chain([(9, STOPS[0]), (10, STOPS[1])]) {
         let now = (stage as u64 + 1) * 4_000;
         let clock = stage as u64 * 10_800_000;
         session.set_event_clock(Some(clock));
@@ -509,6 +557,11 @@ fn every_cragara_swatch_reaches_the_bag_and_paid_receipt() {
                 50072 => (23973, 0, 225, 202),
                 50073 => (17203, 2, 199, 179),
                 50078 => (24069, 0, 225, 202),
+                50079 => (22968, 0, 99, 89),
+                50085 => (22969, 0, 99, 89),
+                50089 => (22970, 0, 99, 89),
+                50090 => (22971, 0, 99, 89),
+                50103 => (22975, 0, 99, 89),
                 50081 => (24073, 0, 199, 179),
                 50083 => (76737, 2, 349, 314),
                 50088 => (76735, 2, 349, 314),
@@ -574,7 +627,7 @@ fn every_cragara_swatch_reaches_the_bag_and_paid_receipt() {
             }
         }
     }
-    assert_eq!(seen.len(), 32, "an advertised bundle never rotates in");
+    assert_eq!(seen.len(), 37, "an advertised bundle never rotates in");
 }
 
 #[test]

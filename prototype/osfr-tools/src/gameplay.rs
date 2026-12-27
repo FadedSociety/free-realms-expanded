@@ -1102,7 +1102,7 @@ impl Gameplay {
             saved_sc_wallet.clone(),
         )?;
         if let (Some(shop), Some(menu)) = (&mut npc_coin_shop, &npc_interaction) {
-            shop.load_visit_stock(menu.travelling_stock());
+            shop.load_merchant_stock(menu.sc_stock());
         }
         // Harvesting111 is a separate opt-in candidate bound to Chef45 and the recovered
         // farming assets. Without the opening campaign it is skipped; its save is kept (T852).

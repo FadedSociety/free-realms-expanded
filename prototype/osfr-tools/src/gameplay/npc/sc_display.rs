@@ -83,6 +83,20 @@ impl Gameplay {
         }))
     }
 
+    /// A fixed SC seller uses the same merchant-only definitions as a timed
+    /// visit, but never participates in the rotation or consumes its counters.
+    pub(super) fn fixed_sc_shop(&mut self, actor: u64, target: u64, now_ms: u64) -> io::Result<Option<Outcome>> {
+        let Some(shop) = &mut self.npc_coin_shop else { return Ok(None) };
+        if !shop.marketplace_enabled() || shop.fixed_rows(actor).next().is_none() {
+            return Ok(None);
+        }
+        let context = [target as u32, (target >> 32) as u32, now_ms as u32];
+        let window = sc_window(shop, context, u32::MAX,
+            shop.fixed_rows(actor).map(|row| (&row.listing, None)))?;
+        shop.open_fixed(context, actor);
+        Ok(Some(Outcome { replies: vec![window], ..Outcome::default() }))
+    }
+
     /// The filmed click opens the timed window directly. The town is a content
     /// key, but the window and its 66/43 must name the exact actor clicked.
     pub(super) fn travelling_shop(&mut self, actor: u64, target: u64, now_ms: u64) -> io::Result<Outcome> {

@@ -1021,6 +1021,10 @@ impl Gameplay {
                 self.quest_conversation = None;
                 return self.travelling_shop(key, request.target, now_ms).map(Some);
             }
+            if let Some(out) = self.fixed_sc_shop(key, request.target, now_ms)? {
+                self.quest_conversation = None;
+                return Ok(Some(out));
+            }
             if menu.options.is_empty() {
                 return Ok(Some(Outcome::default()));
             }
@@ -1572,7 +1576,7 @@ impl Gameplay {
                 }));
             };
             let in_reach = match self.npc_coin_shop.as_ref().and_then(|shop| shop.open_stop()) {
-                Some((actor, run)) => self.current_visit().is_some_and(|(now, _)| now == run)
+                Some((actor, run)) => run.is_none_or(|run| self.current_visit().is_some_and(|(now, _)| now == run))
                     && self.npc_interaction.as_ref().is_some_and(|menu| {
                         menu.in_reach_of_active(actor, character.zone_id, character.position)
                     }),

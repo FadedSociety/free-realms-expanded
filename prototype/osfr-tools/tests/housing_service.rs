@@ -1936,6 +1936,66 @@ fn paid_pools_and_ramp_preview_place_and_return_with_the_purchased_tint() {
 }
 
 #[test]
+fn premium_wall_paintings_keep_their_art_through_placement_reload_and_pickup() {
+    let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let mut bag = Inventory::load(&release, None).unwrap();
+    let mut service = service_with_config(bundled_fixtures());
+    let transform = block_transform(position(), ZERO_ROTATION, 1.0);
+
+    // The shared frame needs the individual PC ImageSets.txt suffix, even for Wizard Wand.
+    for (id, alias) in [
+        (22_968, "chaos-creepylaughter-M"),
+        (22_969, "hero-ernie-M"),
+        (22_993, "hero-nursenaia-M"),
+        (22_997, "nature-wizardwand-M"),
+    ] {
+        let preview = |service: &mut HousingService, bag: &mut Inventory| {
+            assert_eq!(units(bag, id), 1);
+            let item = bag.state().items.iter().find(|i| i.definition_id == id).unwrap();
+            assert_eq!(item.tint, 0);
+            let request = place_request_frame(item.id as u32);
+            let reply = service.handle(OWNER, &request, bag).unwrap();
+            let asset =
+                housing_native::FixtureAsset::decode(&reply.replies[0].encode().unwrap()).unwrap();
+            assert_eq!(asset.definition.item_definition_id, id);
+            assert_eq!(asset.definition.category, "52");
+            assert_eq!((asset.model_id, asset.tint_id), (3_916, 0));
+            assert_eq!(asset.texture_alias, alias);
+            asset.selection_id
+        };
+
+        bag.grant(0, id, 1).unwrap();
+        enter(&mut service, &mut bag);
+        let selection = preview(&mut service, &mut bag);
+        let placed = service
+            .handle(OWNER, &place_frame(selection, &transform), &mut bag)
+            .unwrap();
+        assert_eq!(units(&bag, id), 0);
+
+        service = HousingService::from_state_with_content(
+            bundled_fixtures(),
+            test_housing_content(),
+            &service.state(),
+            bag.state(),
+        )
+        .unwrap();
+        let reloaded = enter(&mut service, &mut bag);
+        for outcome in [&placed, &reloaded] {
+            let [housing_service::FixtureActor::Spawn(npc)] = &outcome.actors[..] else {
+                panic!("expected one painting actor for {id}")
+            };
+            assert_eq!((npc.model_id, npc.tint_id), (3_916, 0));
+            assert_eq!(npc.texture_alias, alias);
+        }
+
+        let guid = placed_guid(&service);
+        service.handle(OWNER, &pickup_frame(guid), &mut bag).unwrap();
+        assert_eq!(service.lot(HOUSE).unwrap().count, 0);
+        preview(&mut service, &mut bag);
+    }
+}
+
+#[test]
 fn the_housing_snapshot_seam_is_path_free() {
     // The service state never names a file: the lead serializes it into the canonical snapshot.
     let mut service = service_with_lot();

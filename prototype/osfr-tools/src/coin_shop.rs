@@ -407,6 +407,7 @@ struct SaleRecord {
 enum ScWindow {
     Display { context: [u32; 3], bundles: Vec<u32> },
     Visit { context: [u32; 3], actor: u64, run: u64, first: usize },
+    Fixed { context: [u32; 3], actor: u64 },
 }
 
 fn visit_limit(row: &station_cash::VisitRow) -> shop_stock::Limit {
@@ -777,12 +778,12 @@ impl CoinShop {
     fn limited_order(
         &mut self,
         order: &station_cash::OrderRequest,
-        visit: Option<(station_cash::VisitRow, u64)>,
+        visit: Option<(station_cash::VisitRow, Option<u64>)>,
         busy: bool,
         grant_lot: station_cash::LotGrant,
     ) -> io::Result<Result<station_cash::OrderOutcome, shop_stock::Refusal>> {
         let (item_id, stock) = match &visit {
-            Some((row, run)) => (row.listing.item_id, Some((visit_limit(row), *run))),
+            Some((row, run)) => (row.listing.item_id, run.map(|run| (visit_limit(row), run))),
             None => {
                 let id = order.details.first().and_then(|d| i32::try_from(d.bundle_id).ok()).unwrap_or(0);
                 (id, self.limit_now(id))
@@ -829,9 +830,9 @@ impl CoinShop {
         self.open_stock.retain(|&id| quest_stock_available(id, quests));
     }
 
-    /// (R) Five cards per stop. Store the original caps for the locked sale;
-    /// only the 66/42 view is reduced by what other players already bought.
-    pub(crate) fn load_visit_stock(&mut self, offers: &[station_cash::VisitOffer]) {
+    /// The client needs one hidden catalogue even though each window authorizes
+    /// only a single seller. Only the initial travelling section has stock limits.
+    pub(crate) fn load_merchant_stock(&mut self, offers: &[station_cash::VisitOffer]) {
         self.visit_stock = offers.iter()
             .filter(|offer| self.sc_all.listing(offer.bundle_id).is_none()
                 && self.sc_all.earn_only_price(offer.item_id).is_none()
@@ -840,10 +841,24 @@ impl CoinShop {
             .collect();
     }
 
+    fn travelling_rows(&self) -> &[station_cash::VisitRow] {
+        &self.visit_stock[..self.visit_stock.partition_point(|row| row.seller.is_none())]
+    }
+
+    pub(crate) fn fixed_rows(&self, actor: u64) -> impl Iterator<Item = &station_cash::VisitRow> {
+        self.visit_stock.iter().filter(move |row| row.seller == Some(actor))
+    }
+
+    pub(crate) fn open_fixed(&mut self, context: [u32; 3], actor: u64) {
+        self.open_stock.clear();
+        self.sc_window = Some(ScWindow::Fixed { context, actor });
+    }
+
     const VISIT_CARDS: usize = 5;
 
     fn visit_rows(&self, first: usize) -> impl Iterator<Item = &station_cash::VisitRow> {
-        self.visit_stock[first..].iter().chain(&self.visit_stock[..first]).take(Self::VISIT_CARDS)
+        let stock = self.travelling_rows();
+        stock[first..].iter().chain(&stock[..first]).take(Self::VISIT_CARDS)
     }
 
     pub(crate) fn open_visit(
@@ -853,7 +868,7 @@ impl CoinShop {
         run: u64,
         shelf: u64,
     ) -> io::Result<Option<Vec<station_cash::VisitRow>>> {
-        let len = self.visit_stock.len();
+        let len = self.travelling_rows().len();
         if !self.marketplace_enabled() || len == 0 {
             return Ok(None);
         }
@@ -869,9 +884,10 @@ impl CoinShop {
         Ok(Some(display))
     }
 
-    pub(crate) fn open_stop(&self) -> Option<(u64, u64)> {
+    pub(crate) fn open_stop(&self) -> Option<(u64, Option<u64>)> {
         match self.sc_window.as_ref()? {
-            ScWindow::Visit { actor, run, .. } => Some((*actor, *run)),
+            ScWindow::Visit { actor, run, .. } => Some((*actor, Some(*run))),
+            ScWindow::Fixed { actor, .. } => Some((*actor, None)),
             ScWindow::Display { .. } => None,
         }
     }
@@ -912,15 +928,22 @@ impl CoinShop {
                 let Some(row) = self.visit_rows(*first).find(|row| row.listing.bundle_id == bundle) else {
                     return refuse();
                 };
-                if !self.visit_fits(row.listing.item_id)
-                    || (self.members_only_pet(row.listing.item_id) && !self.member_now())
-                {
+                (context, Some((*row, Some(*run))))
+            }
+            ScWindow::Fixed { context, actor } => {
+                let Some(row) = self.fixed_rows(*actor).find(|row| row.listing.bundle_id == bundle) else {
                     return refuse();
-                }
-                (context, Some((*row, *run)))
+                };
+                (context, Some((*row, None)))
             }
             _ => return refuse(),
         };
+        if let Some((row, _)) = visit {
+            let item = row.listing.item_id;
+            if !self.visit_fits(item) || (self.members_only_pet(item) && !self.member_now()) {
+                return refuse();
+            }
+        }
         if request.context_dwords != *context || rental != 0 || quantity != 1 {
             return refuse();
         }
@@ -2190,7 +2213,7 @@ impl CoinShop {
         true
     }
 
-    fn marketplace_enabled(&self) -> bool {
+    pub(crate) fn marketplace_enabled(&self) -> bool {
         self.sc_catalogue.config().enabled && self.catalogue.marketplace.enabled_on_handshake
     }
 

@@ -954,10 +954,13 @@ pub const DEED_ITEM_TYPE: i32 = 16;
 /// lists under the Rides parent, so content without `mounts.json` keeps its rides.
 pub const RIDE_ITEM_TYPE: i32 = 19;
 
-/// Travelling merchant bundle IDs are independent of inventory definitions.
+/// Merchant bundle IDs are independent of inventory definitions.
 /// Both prices are final SC amounts, not Marketplace scale inputs.
 #[derive(Clone, Copy, Debug, Deserialize)]
 pub(crate) struct VisitOffer {
+    /// Bound by the enclosing seller, never by an order or individual product.
+    #[serde(skip)]
+    pub seller: Option<u64>,
     pub bundle_id: u32,
     pub item_id: i32,
     /// A preview override is not an item dye.
@@ -967,11 +970,13 @@ pub(crate) struct VisitOffer {
     pub tint_group_id: u32,
     pub price_sc: u32,
     pub member_sc: u32,
+    #[serde(default)]
     pub available: u32,
 }
 
 #[derive(Clone, Copy, Debug)]
 pub(crate) struct VisitRow {
+    pub seller: Option<u64>,
     pub listing: Listing,
     pub member_sc: u32,
     pub available: u32,
@@ -1007,7 +1012,7 @@ impl VisitOffer {
             ride: false,
             new_item: false,
         };
-        Some(VisitRow { listing, member_sc: self.member_sc, available: self.available })
+        Some(VisitRow { seller: self.seller, listing, member_sc: self.member_sc, available: self.available })
     }
 }
 

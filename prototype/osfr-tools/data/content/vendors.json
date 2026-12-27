@@ -69,8 +69,8 @@
   },
   "coverage": {
     "vendor_keys_total": 205,
-    "vendors_with_item_ids": 175,
-    "vendors_without_item_ids": 30,
+    "vendors_with_item_ids": 176,
+    "vendors_without_item_ids": 29,
     "wiki_npc_pages_with_sells_lists": 94,
     "unique_wiki_stock_names": 1133,
     "named_video_stock_claims_without_item_id": 0,
@@ -89,7 +89,9 @@
     "reconstructed_vendors": 63,
     "reconstructed_stock_rows": 354,
     "coin_vendors": 169,
-    "travelling_merchant_stops": 6
+    "travelling_merchant_stops": 6,
+    "fixed_sc_vendors": 1,
+    "fixed_sc_offers": 29
   },
   "travelling_stock_source": "Cragara, all six stops. StoreBundles group 10001, MarketingItemId and IsTintable/TintGroup, PC TintGroupMappings. 6tprZb9SDgM 02:12 shows the first five cards, three picker badges, remaining counts and member prices. Zoey 225/202; (R) regular prices of the next four from the displayed 10% discount. Wiki Genie Lamp and Polka Dot Umbrella 225/202. (R) approximate sampled counts as starting limits; other starting limits use 10; order and rotation reconstructed. Other regular and member pairs cite the Cragara price statements on the named wiki revisions. 50111 uses the recorded 45 member price rather than revision 37292’s 44.",
   "travelling_stock": [
@@ -367,6 +369,258 @@
       "member_sc": 89,
       "available": 10,
       "price_source": "Tiger Sunglasses, wiki revision 37211: Marketplace and Cragara"
+    },
+    {
+      "bundle_id": 50079,
+      "item_id": 22968,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "Creepy Laughter Painting, wiki rev 43338: 99/89 SC; (R) regular pair for this merchant reissue"
+    },
+    {
+      "bundle_id": 50085,
+      "item_id": 22969,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "Ernie Painting, wiki rev 43336: 99/89 SC; (R) regular pair for this merchant reissue"
+    },
+    {
+      "bundle_id": 50089,
+      "item_id": 22970,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "From the Trash Bin Painting, wiki rev 43329: 99/89 SC; Cragara"
+    },
+    {
+      "bundle_id": 50090,
+      "item_id": 22971,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "Frostfang Cub Painting, wiki rev 43328: 99/89 SC; Cragara"
+    },
+    {
+      "bundle_id": 50103,
+      "item_id": 22975,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "Ninja Master Painting, wiki rev 43292: 99/89 SC; (R) regular pair for this merchant reissue"
+    }
+  ],
+  "sc_merchants": [
+    {
+      "npc_id": 9500000473,
+      "npc_name": "Edwin",
+      "source": "Wiki Edwin rev 50067, Sells, display order; Legacy StoreBundles 5742-5771, merchant-only. Soaring Eagle not on his list. PC ImageSets and Models 3916.",
+      "offers": [
+        {
+          "bundle_id": 5771,
+          "item_id": 22997,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Wizard Wand Painting, wiki rev 44434: 99/89 SC"
+        },
+        {
+          "bundle_id": 5770,
+          "item_id": 22996,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Sword-Wielding Ninja Painting, wiki rev 44433: 99/89 SC"
+        },
+        {
+          "bundle_id": 5769,
+          "item_id": 22995,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Shifty the Shuffler Painting, wiki rev 44432: 99/89 SC"
+        },
+        {
+          "bundle_id": 5768,
+          "item_id": 22994,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Shadow Talon Archer Painting, wiki rev 44431: 99/89 SC"
+        },
+        {
+          "bundle_id": 5767,
+          "item_id": 22993,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Nurse Naia Painting, wiki rev 44430: 99/89 SC"
+        },
+        {
+          "bundle_id": 5766,
+          "item_id": 22992,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Nirvi Painting, wiki rev 44427: 99/89 SC"
+        },
+        {
+          "bundle_id": 5765,
+          "item_id": 22991,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Mauthe Dog Painting, wiki rev 44426: 99/89 SC"
+        },
+        {
+          "bundle_id": 5764,
+          "item_id": 22990,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Giant Eagle Painting, wiki rev 44435: 99/89 SC"
+        },
+        {
+          "bundle_id": 5763,
+          "item_id": 22989,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Frostfang Wolf Painting, wiki rev 43327: 99/89 SC"
+        },
+        {
+          "bundle_id": 5762,
+          "item_id": 22988,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Forest Troll Archer Painting, wiki rev 43331: 99/89 SC"
+        },
+        {
+          "bundle_id": 5761,
+          "item_id": 22987,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Come Get Some Painting, wiki rev 43341: 99/89 SC"
+        },
+        {
+          "bundle_id": 5760,
+          "item_id": 22986,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Azure Painting, wiki rev 43350: 99/89 SC"
+        },
+        {
+          "bundle_id": 5759,
+          "item_id": 22985,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Ari the Fish Painting, wiki rev 43351: 99/89 SC"
+        },
+        {
+          "bundle_id": 5758,
+          "item_id": 22984,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Arctic Frostfang Painting, wiki rev 47291: 99/89 SC"
+        },
+        {
+          "bundle_id": 5757,
+          "item_id": 22983,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Angry Yeti Painting, wiki rev 43353: 99/89 SC"
+        },
+        {
+          "bundle_id": 5756,
+          "item_id": 22982,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Whisk Wing Boots Painting, wiki rev 43243: 99/89 SC"
+        },
+        {
+          "bundle_id": 5755,
+          "item_id": 22981,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "(R) Unga Frostclaw Painting: same 99/89 SC as the other 28 works. Edwin rev 50067; StoreBundles 5755, 10% member discount."
+        },
+        {
+          "bundle_id": 5754,
+          "item_id": 22980,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Sudden Strike Painting, wiki rev 43251: 99/89 SC"
+        },
+        {
+          "bundle_id": 5752,
+          "item_id": 22978,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Scary Chest Thump Painting, wiki rev 43285: 99/89 SC"
+        },
+        {
+          "bundle_id": 5751,
+          "item_id": 22977,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Sam Potts Painting, wiki rev 43286: 99/89 SC"
+        },
+        {
+          "bundle_id": 5750,
+          "item_id": 22976,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Robgoblin Mage Painting, wiki rev 43288: 99/89 SC"
+        },
+        {
+          "bundle_id": 5749,
+          "item_id": 22975,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Ninja Master Painting, wiki rev 43292: 99/89 SC"
+        },
+        {
+          "bundle_id": 5748,
+          "item_id": 22974,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Mushroom Giant Boss Painting, wiki rev 43293: 99/89 SC"
+        },
+        {
+          "bundle_id": 5747,
+          "item_id": 22973,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Going Nuts Painting, wiki rev 43319: 99/89 SC"
+        },
+        {
+          "bundle_id": 5746,
+          "item_id": 22972,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Giant Toad Painting, wiki rev 43324: 99/89 SC"
+        },
+        {
+          "bundle_id": 5745,
+          "item_id": 22971,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Frostfang Cub Painting, wiki rev 43328: 99/89 SC"
+        },
+        {
+          "bundle_id": 5744,
+          "item_id": 22970,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "From the Trash Bin Painting, wiki rev 43329: 99/89 SC"
+        },
+        {
+          "bundle_id": 5743,
+          "item_id": 22969,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Ernie Painting, wiki rev 43336: 99/89 SC"
+        },
+        {
+          "bundle_id": 5742,
+          "item_id": 22968,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Creepy Laughter Painting, wiki rev 43338: 99/89 SC"
+        }
+      ]
     }
   ],
   "vendors": [
@@ -95731,12 +95985,6 @@
       "npc_name": "Chef, wizard and archer clothing shops",
       "npc_content_file": "sanctuary.json",
       "reason": "(R) An aggregate record for anonymous Sanctuary shopkeepers; it has no single NPC name, so no drawable actor can carry a stall."
-    },
-    {
-      "npc_id": 9500000473,
-      "npc_name": "Edwin",
-      "npc_content_file": "sanctuary.json",
-      "reason": "(R) Edwin's Premium Paintings (December 2013) have no item rows; the four painting rows the table has are Station Cash housing fixtures under T871."
     },
     {
       "npc_id": 9500000492,

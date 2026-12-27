@@ -89,6 +89,41 @@ fn vendor_stock_is_loadable_and_supported_by_content_evidence() {
         .expect("resolved vendors are an array");
     let inventory = Inventory::load(&inventory_content_dir(), None)
         .expect("active package and item catalogue load");
+    let fixed_sc = vendor_data["sc_merchants"].as_array().expect("fixed SC merchants");
+    let [edwin] = fixed_sc.as_slice() else {
+        panic!("expected Edwin's fixed Station Cash counter");
+    };
+    let edwin_id = edwin["npc_id"].as_u64().unwrap();
+    assert_eq!(edwin_id, 9_500_000_473);
+    assert_eq!(edwin["npc_name"], "Edwin");
+    assert!(npc_roles[&edwin_id].contains("vendor"));
+    let offers = edwin["offers"].as_array().expect("Edwin's paintings");
+    assert_eq!(offers.len(), 29);
+    let mut fixed_bundles = BTreeMap::new();
+    let mut fixed_items = BTreeSet::new();
+    for offer in offers {
+        let bundle = offer["bundle_id"].as_u64().unwrap();
+        let item = offer["item_id"].as_i64().unwrap();
+        assert!(bundle > 0 && fixed_bundles.insert(bundle, item).is_none(), "bundle {bundle}");
+        assert!(item > 0 && fixed_items.insert(item), "painting {item}");
+        assert_eq!(offer["price_sc"], 99, "bundle {bundle}");
+        assert_eq!(offer["member_sc"], 89, "bundle {bundle}");
+    }
+    assert_eq!(fixed_bundles.get(&5742), Some(&22968));
+    // Five works were reissued for Cragara. Only the underlying grant is shared:
+    // an order always names the bundle for the window where it was advertised.
+    let mut reissues = BTreeMap::new();
+    for offer in vendor_data["travelling_stock"].as_array().unwrap() {
+        let bundle = offer["bundle_id"].as_u64().unwrap();
+        let item = offer["item_id"].as_i64().unwrap();
+        assert!(!fixed_bundles.contains_key(&bundle));
+        if fixed_items.contains(&item) {
+            reissues.insert(bundle, item);
+        }
+    }
+    assert_eq!(reissues, BTreeMap::from([
+        (50079, 22968), (50085, 22969), (50089, 22970), (50090, 22971), (50103, 22975),
+    ]));
     let mut vendor_keys = BTreeSet::new();
     let mut item_rows = 0usize;
     let mut runtime_items = 0usize;
@@ -114,6 +149,7 @@ fn vendor_stock_is_loadable_and_supported_by_content_evidence() {
             let item_id = item["item_id"]
                 .as_i64()
                 .expect("mapped item ID is an integer");
+            assert!(!fixed_items.contains(&item_id), "painting {item_id} in coin stock");
             // Any definition the runtime can grant counts: captured rows plus the
             // generated catalogue (W84/W88) that W118's stock draws on.
             assert!(
@@ -185,6 +221,7 @@ fn vendor_stock_is_loadable_and_supported_by_content_evidence() {
         }
     }
 
+    // W118 is historical evidence, not the current set of unstocked vendors.
     let unresolved = read_json(&content.join("vendors_unresolved.json"));
     let unresolved_rows = unresolved["unresolved"]
         .as_array()
@@ -268,17 +305,24 @@ fn vendor_stock_is_loadable_and_supported_by_content_evidence() {
 
     let coverage = &vendor_data["coverage"];
     let stocked = npc_interaction::stocked_vendor_ids(&content).unwrap();
-    assert!(vendor_keys.is_subset(&stocked));
-    assert_eq!(stocked.len(), vendor_keys.len() + 6);
+    assert!(vendor_keys.insert(edwin_id), "Edwin also appears as a coin vendor");
+    assert!(vendor_keys.is_subset(&stocked), "coin and fixed SC vendors must be indexed");
+    let stops = stocked.len() - vendor_keys.len();
+    assert_eq!(stops, 6);
     for id in stocked.difference(&vendor_keys) {
         assert!(npc_roles[id].contains("vendor"), "missing travelling vendor {id}");
     }
-    let unstocked = vendor_data["unstocked_vendors"].as_array().unwrap().len();
+    let unstocked = vendor_data["unstocked_vendors"].as_array().unwrap();
+    for row in unstocked {
+        assert!(!stocked.contains(&row["npc_id"].as_u64().unwrap()), "stocked exception {row}");
+    }
     assert_eq!(coverage["coin_vendors"], runtime_vendors);
-    assert_eq!(coverage["travelling_merchant_stops"], stocked.len() - runtime_vendors);
+    assert_eq!(coverage["fixed_sc_vendors"], fixed_sc.len());
+    assert_eq!(coverage["fixed_sc_offers"], offers.len());
+    assert_eq!(coverage["travelling_merchant_stops"], stops);
     assert_eq!(coverage["vendors_with_item_ids"], stocked.len());
-    assert_eq!(coverage["vendors_without_item_ids"], unstocked);
-    assert_eq!(coverage["vendor_keys_total"], stocked.len() + unstocked);
+    assert_eq!(coverage["vendors_without_item_ids"], unstocked.len());
+    assert_eq!(coverage["vendor_keys_total"], stocked.len() + unstocked.len());
     assert_eq!(coverage["items_resolved"].as_u64(), Some(item_rows as u64));
     assert_eq!(
         coverage["items_with_stores_price"].as_u64(),
