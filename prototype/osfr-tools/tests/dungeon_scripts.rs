@@ -2106,8 +2106,64 @@ fn trail_of_betrayal_web_wall_has_three_bows_behind_two_melee_guards() {
         }
     }
     assert_eq!((bows.len(), guards), (3, 2));
+    assert_trail_volley(&mut engine, now, [199., 44., 199.], bows);
+}
+
+#[test]
+fn trail_of_betrayal_second_road_keeps_the_archer_line_separate_from_the_rock_pair() {
+    let (mut engine, _, now) = enter_dungeon(13050);
+    let mut bows = std::collections::BTreeSet::new();
+    for (guid, [x, _, z], _) in engine.standing_enemies() {
+        if (108.0..116.0).contains(&x) && (222.0..232.0).contains(&z) {
+            bows.insert(guid);
+        }
+    }
+    assert_eq!(bows.len(), 4, "r6Or58Gq3co 166s");
+    for t in (100..=2000).step_by(100) {
+        engine.tick([139., 48., 236.5], WARRIOR, now + t).unwrap();
+    }
+    let mut pair = 0;
+    for (guid, [x, _, z], _) in engine.standing_enemies() {
+        if bows.contains(&guid) { assert!(x < 116., "bow carrier pulled with the rock guards"); }
+        if (136.0..144.0).contains(&x) && (231.0..241.0).contains(&z) { pair += 1; }
+    }
+    assert_eq!(pair, 2);
+    assert_trail_volley(&mut engine, now + 2000, [123., 50., 228.], bows);
+}
+
+#[test]
+fn trail_of_betrayal_hill_and_second_tower_archers_fire_from_their_own_ranks() {
+    // 3aNVByt_RuQ 8–28s: two trios by the tree. 34–40s: five on the Summoner's right.
+    for (speaker, line, approach, target, expected) in [
+        ("hill_1", 79062, [70., 65.6, 187.], [57., 65.6, 178.], 6),
+        ("west_2", 78527, [7., 65., 168.], [-7., 65., 158.], 5),
+    ] {
+        let (mut engine, fight, now) = enter_dungeon(13050);
+        let mut bows = std::collections::BTreeSet::new();
+        for (i, slot) in fight.roster.iter().enumerate() {
+            if fight.resolved[&slot.kind].model_id == 183
+                && (slot.spot[0] - target[0]).abs() < 12. && (slot.spot[2] - target[2]).abs() < 12.
+            {
+                bows.insert(fight.guid(Some(i)));
+            }
+        }
+        assert_eq!(bows.len(), expected, "{speaker}");
+        let guid = actor(&fight, speaker).0;
+        let mut calls = 0;
+        for t in (100..=2000).step_by(100) {
+            let out = engine.tick(approach, WARRIOR, now + t).unwrap();
+            calls += usize::from(said(&out.replies, guid, line));
+        }
+        assert_eq!(calls, 1, "{speaker}");
+        assert_trail_volley(&mut engine, now + 2000, target, bows);
+    }
+}
+
+fn assert_trail_volley(
+    engine: &mut EncounterEngine, now: u64, player: [f32; 3], mut bows: std::collections::BTreeSet<u64>,
+) {
     for t in (100..=4000).step_by(100) {
-        for p in engine.tick([199., 44., 199.], WARRIOR, now + t).unwrap().replies {
+        for p in engine.tick(player, WARRIOR, now + t).unwrap().replies {
             if p.starts_with(&[36, 0, 4, 0]) && p.windows(20).any(|w| w == b"arrow_projectile.adr") {
                 bows.remove(&u64::from_le_bytes(p[4..12].try_into().unwrap()));
             }
