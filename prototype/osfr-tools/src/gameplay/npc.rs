@@ -360,7 +360,9 @@ impl Gameplay {
         self.pending_choice_packets.clear();
         self.quest_conversation = None;
         let row = if self.encounter()?.briefing_open() {
-            npc_interaction::dialogue_choice_row(text as i32, 40) // More...
+            let mut more = npc_interaction::dialogue_choice_row(text as i32, 40);
+            more[3] = 303; // Images.txt: ui_dialog_plus.dds on the beige More... button
+            more
         } else {
             npc_interaction::dialogue_choice_row(npc_interaction::GOODBYE_CHOICE_RESPONSE, 4826)
         };

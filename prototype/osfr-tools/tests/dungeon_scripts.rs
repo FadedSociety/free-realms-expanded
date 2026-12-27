@@ -2093,11 +2093,24 @@ fn trail_of_betrayal_first_tower_faces_the_road_with_bows_on_both_flanks() {
     engine.begin(13050, at([0.; 3]), WARRIOR).unwrap();
     let ready = engine.on_zone_ready(WARRIOR, 0).unwrap();
     let mut rows = [0; 5];
+    let mut bend = [0; 3];
     let mut web_guards = 0;
     for p in ready.replies.iter().filter(|p| p.starts_with(&[35, 0, 2, 0])) {
         let npc = osfr_tools::startup_world::parse_add_npc(p).unwrap();
         let [x, y, z, _] = npc.position;
         let [dx, _, dz, _] = npc.rotation;
+        if (193.0..211.0).contains(&x) && (145.0..162.0).contains(&z) {
+            // The road projects along -X/-Z. No guard belongs across the fire on the right.
+            assert!(0.615 * (x - 208.7) - 0.788 * (z - 153.4) < 0.);
+            assert!(dx > 0. && dz > 0., "bend guard facing away");
+            let behind = 0.788 * (x - 202.7) + 0.615 * (z - 154.6) < -2.;
+            match (behind, npc.model_id) {
+                (true, _) => bend[0] += 1,
+                (false, 314) => bend[1] += 1,
+                (false, 77) if npc.name_string_id == 15940 => bend[2] += 1,
+                _ => panic!("unexpected first bend guard at {:?}", npc.position),
+            }
+        }
         if (198.0..215.0).contains(&x) && (190.0..214.0).contains(&z) {
             assert!(dx < -0.5, "web guard looking away from the brazier");
             web_guards += 1;
@@ -2113,6 +2126,7 @@ fn trail_of_betrayal_first_tower_faces_the_road_with_bows_on_both_flanks() {
             model => panic!("unexpected tower defender: {model} at {:?}", npc.position),
         }
     }
+    assert_eq!(bend, [3, 2, 1]);
     assert_eq!(web_guards, 5);
     assert_eq!(rows, [2, 2, 1, 1, 3]);
 }

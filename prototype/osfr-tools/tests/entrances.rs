@@ -642,7 +642,7 @@ fn fixture_with_fights() -> Fixture {
 
 #[test]
 fn trail_of_betrayal_more_belongs_to_the_live_page_and_only_finishing_releases_the_captains() {
-    use osfr_tools::npc_interaction::{decode_dialogue_26_3, dialogue_choice_row};
+    use osfr_tools::npc_interaction::decode_dialogue_26_3;
     if !available() {
         eprintln!("skipped: the private fixture is missing");
         return;
@@ -667,7 +667,7 @@ fn trail_of_betrayal_more_belongs_to_the_live_page_and_only_finishing_releases_t
         assert_eq!(&packet[12..20], &guid.to_le_bytes());
         let dialog = decode_dialogue_26_3(packet).unwrap();
         assert_eq!(dialog.initial_dwords[0], text);
-        assert_eq!(dialog.choices, [dialogue_choice_row(text as i32, 40)]);
+        assert_eq!(dialog.choices, [[text, 17, 40, 303, 18]], "More... with the orange plus");
     };
     let more = |text: u32| [vec![26, 0, 6, 0], text.to_le_bytes().to_vec()].concat();
     let mut act = |packet: &[u8]| {
