@@ -435,6 +435,75 @@ fn seasonal_definition_prices_arrive_before_the_list_and_match_the_debit() {
 }
 
 #[test]
+fn wheel_treasure_can_be_sold_but_neither_store_sells_it() {
+    let mut shop = shop_from(&stores(), 100_000, 100_000);
+    for (id, worth) in [(9047, 10_000), (9048, 7_500), (3016, 5_000), (3057, 5_000)] {
+        assert!(!shop.inventory().sale_flags(id).unwrap().0, "NoSale set on {id}");
+        assert!(shop.sc_catalogue().listing(id as u32).is_none());
+        assert!(!shop.handle(&coin_buy(id, 1)).unwrap().changed);
+        let mut bag = shop.inventory().clone();
+        let instance = bag.grant(0, id, 1).unwrap().granted[0].0;
+        shop.sync_inventory(bag);
+        let before = shop.inventory().state().coins;
+        assert!(shop.sell(instance, 1).unwrap().changed, "wheel prize {id}");
+        assert_eq!(shop.inventory().state().coins, before + worth);
+        assert!(!shop.sell(instance, 1).unwrap().changed);
+        assert_eq!(shop.inventory().state().coins, before + worth);
+    }
+}
+
+#[test]
+fn housing_window_quotes_match_both_wallet_debits_and_grants() {
+    let mut shop = shop_from(&stores(), 50_000_000, 777);
+    let captured = osfr_tools::startup_snapshot::StartupSnapshot::load(
+        &stores().with_file_name("startup").join("snapshot.json"),
+    ).unwrap().catalogues.coin_store;
+    let static_ids: BTreeSet<_> = captured.static_items.iter().map(|row| row.id).collect();
+    shop.set_store_lists(coin_shop::StoreLists {
+        static_ids: static_ids.clone(),
+        dynamic: captured.dynamic_items.iter().map(|r| (r.id, r.unknown_words, r.unknown_flags)).collect(),
+    });
+    let wire = shop.dynamic_list_update(&[]);
+    let stock = rows();
+    for member in [false, true] {
+        shop.set_member_status(osfr_tools::game_rules::MembershipState::new(member, None));
+        for (&key, row) in &stock {
+            if row["price_provenance"]["currency"] != "coins"
+                || !row["source_tags"].as_array().unwrap().iter().any(|tag| tag == "HSC")
+            {
+                continue;
+            }
+            let id = key as i32;
+            assert!(shop.window_lists(id), "absent housing item {id}");
+            assert!(shop.sc_catalogue().listing(id as u32).is_none());
+            if !member {
+                let mut entries = wire[8..].chunks_exact(19).filter(|r| r[..4] == id.to_le_bytes());
+                if !static_ids.contains(&id) {
+                    let entry = entries.next().unwrap();
+                    assert_eq!(&entry[8..12], &(row["category_id"].as_u64().unwrap() as u32).to_le_bytes());
+                    assert_eq!(&entry[16..], &[0; 3]);
+                }
+                assert!(entries.next().is_none(), "duplicate entry {id}");
+            }
+            let price = row[if member { "member_price_coins" } else { "purchase_price_coins" }].as_u64().unwrap() as u32;
+            let before = shop.inventory().state().coins;
+            let bought = shop.handle(&coin_buy(id, 1)).unwrap();
+            assert_eq!(bought.result_code, coin_shop::RESULT_SUCCESS, "coin order {id}");
+            assert_eq!(shop.inventory().state().coins, before - price, "coin charge {id}");
+            let &[(instance, 1)] = bought.granted.as_slice() else { panic!("grant {id}") };
+            assert!(shop.inventory().state().items.iter().any(|r| r.id == instance && r.definition_id == id));
+        }
+    }
+    assert_eq!(shop.sc_wallet().balance, 777);
+    // A later capture may hide or disable a previously missing item.
+    shop.set_store_lists(coin_shop::StoreLists {
+        static_ids: BTreeSet::new(),
+        dynamic: vec![(7455, [7455, 147, 0], [0, 0, 1])],
+    });
+    assert!(!shop.window_lists(7455));
+}
+
+#[test]
 fn marketplace_quantities_are_per_order_not_per_unit() {
     let mut shop = shop_from(&stores(), 0, 2_000);
     for (id, item, units, price) in [
@@ -442,6 +511,12 @@ fn marketplace_quantities_are_per_order_not_per_unit() {
         (49997, 49997, 5, 50), (49998, 49998, 5, 50), (49999, 49999, 5, 50),
         (4047, 4047, 3, 37), (911360, 10357, 2, 38), (911361, 10357, 5, 75),
         (911362, 10357, 20, 225),
+        (911363, 9118, 2, 38), (911364, 9118, 5, 75), (911365, 9118, 20, 225),
+        (6858, 6858, 1, 13), (911366, 6858, 3, 38), (911367, 14304, 3, 38),
+        (14303, 14303, 1, 13), (911368, 14303, 3, 38), (911369, 14303, 6, 75),
+        (10362, 10362, 2, 3), (10363, 10363, 2, 3),
+        (7474, 7474, 10, 50), (77075, 77075, 1, 13), (911387, 77075, 5, 50),
+        (911429, 38901, 10, 100),
     ] {
         let buy = order(id as u32, id);
         let before = shop.sc_wallet().balance;
@@ -603,6 +678,30 @@ fn seasonal_shelves_grant_the_right_items_only_while_open() {
         assert_eq!(shop.handle(&coin_buy(item, 1)).unwrap().result_code, coin_shop::RESULT_SUCCESS);
         assert_eq!(shop.inventory().state().coins, balance - price);
     }
+}
+
+#[test]
+fn coin_search_can_resolve_every_advertised_login_row() {
+    let mut lists = osfr_tools::startup_snapshot::StartupSnapshot::load(
+        &stores().with_file_name("startup").join("snapshot.json"),
+    ).unwrap().catalogues.coin_store;
+    let mut game = Gameplay::load(&release(), None).unwrap();
+    game.adopt_coin_store_lists(&mut lists);
+    let character = CharacterState {
+        guid: 7, zone_id: 0, position: [0.0; 3], rotation: [0.0; 3],
+    };
+    let ids: std::collections::BTreeSet<_> = lists.static_items.iter()
+        .chain(&lists.dynamic_items).map(|row| row.id).collect();
+    assert!(ids.contains(&8) && ids.contains(&FENCE));
+    let mut request = vec![165, 0, 2, 0];
+    request.extend_from_slice(&(ids.len() as u32).to_le_bytes());
+    for id in &ids {
+        request.extend_from_slice(&id.to_le_bytes());
+    }
+    let out = game.handle_in_world(&request, &character, 1_000).unwrap();
+    let reply = out.replies.iter().find(|p| p.starts_with(&[165, 0, 3, 0])).unwrap();
+    assert_eq!(reply[4], 1, "incomplete 165/3 leaves search pending");
+    assert_eq!(&reply[9..], &request[8..]);
 }
 
 #[test]

@@ -173,6 +173,10 @@ impl Gameplay {
     /// for each seasonal row, even when its event is closed at login.
     pub fn adopt_coin_store_lists(&mut self, lists: &mut crate::startup_snapshot::CoinStoreSnapshot) {
         if let Some(shop) = self.npc_coin_shop.as_mut() {
+            // Coin search waits for every advertised definition, even hidden ones.
+            // Filter the session, not the capture: a restored definition rejoins automatically.
+            lists.static_items.retain(|row| shop.inventory().has_definition(row.id));
+            lists.dynamic_items.retain(|row| shop.inventory().has_definition(row.id));
             lists.dynamic_items.extend(lists.static_items.extract_if(.., |row| {
                 shop.seasonal(row.id) || crate::coin_shop::quest_stock(row.id)
             }));

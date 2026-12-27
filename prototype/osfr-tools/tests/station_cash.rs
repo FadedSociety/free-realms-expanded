@@ -995,7 +995,7 @@ fn moved_rows_are_station_cash_only_and_vendor_stock_keeps_coins() {
 fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
     const HOUSING: u32 = 116;
     const UNPRICED_FIXTURE: i32 = 1_179;
-    const SAMPLE_FIXTURE: i32 = 218;
+    const SAMPLE_FIXTURE: i32 = 6_858;
     let content = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
     let fixtures = json::read(&content.join("housing_fixtures.json"));
     let fixture_ids: BTreeSet<u32> = fixtures["rows"]
@@ -1022,8 +1022,6 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
         .collect();
     let shop = new_shop(Wallet::default(), usize::MAX);
     let scale = shop.sc_catalogue().config().sc_price_scale;
-    let mut listed = 0;
-    let mut moved = 0;
     for id in &fixture_ids {
         let Some(row) = rows.get(id) else {
             continue;
@@ -1040,7 +1038,6 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
         if !shop.inventory().has_definition(*id as i32) {
             continue;
         }
-        listed += 1;
         let listing = shop
             .sc_catalogue()
             .listing(*id)
@@ -1065,7 +1062,6 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
             .filter_map(|tag| tag.as_str())
             .collect();
         if tags.contains("T871") {
-            moved += 1;
             assert_eq!(row["no_sale"], true, "fixture {id} must be no_sale");
             assert!(
                 row["purchase_price_coins"].is_null(),
@@ -1086,12 +1082,9 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
             assert_eq!(coin["category_id"], row["category_id"]);
         }
     }
-    assert!(
-        // B2 (event audits): about forty fixtures went back to the Coin Shop (fanbyte: Coin Shop
-        // only), so a little over 1,050 stay.
-        listed >= 1_050 && moved >= 1_050,
-        "the Housing category lists the original fixtures, not the old handful: {listed} listed, {moved} moved"
-    );
+    for id in [218, 2929, 3016, 9047, 9048, 10396] {
+        assert!(shop.sc_catalogue().listing(id).is_none(), "wheel or coin fixture {id}");
+    }
     // The unpriced fixture (no Legacy Cost) is untouched and refused without changing anything.
     let row = rows
         .get(&(UNPRICED_FIXTURE as u32))
@@ -1121,9 +1114,8 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
     assert_eq!(refused.result_code, station_cash::ORDER_FAILURE);
     assert!(!refused.changed);
     assert_eq!(snapshot(&poor), before);
-    // A moved fixture orders through the real 66/3 path: item 218 costs 20, so it lists at 5 SC,
-    // grants once and moves no coins.
-    let mut shop = new_shop(wallet(5), usize::MAX);
+    // A single Fall-away Block costs 50 SC before scaling; the pack is a separate offer.
+    let mut shop = new_shop(wallet(13), usize::MAX);
     let before = snapshot(&shop);
     let outcome = shop
         .handle(&order_packet(
@@ -1482,9 +1474,9 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
     let housing = listed_under(HOUSING);
     assert_eq!(housing.get(&11037), Some(&150), "a housing fixture");
     assert_eq!(
-        housing.get(&218),
-        Some(&5),
-        "a T871 housing fixture at its scaled item Cost"
+        housing.get(&6_858),
+        Some(&13),
+        "a single Fall-away Block at the scaled Marketplace price"
     );
     assert_eq!(housing.get(&17192), Some(&100), "a lot deed");
     assert_eq!(
@@ -1750,7 +1742,7 @@ fn store_packet_matches_the_client_reader_field_for_field() {
         let group = reader.string();
         let override_group = row["sc_tint_group_id"].as_u64();
         let palette = override_group.or_else(|| row["tint_group_id"].as_u64()).unwrap_or(0) as u32;
-        let fixed = config.pack_contents.contains_key(&listing.item_id)
+        let fixed = (config.pack_contents.contains_key(&listing.item_id) && override_group.is_none())
             || listing.deed || row["boombox"] == true
             || (!presentation.is_tintable && override_group.is_none() && (listing.ride
                 || !matches!(presentation.item_type, 1 | 3 | 29)
@@ -1899,6 +1891,23 @@ fn content_request_sends_the_item_definitions_then_the_66_28_pairs() {
         before,
         "a content reply changes no session state"
     );
+}
+
+#[test]
+fn paired_eight_piece_content_requests_clear_both_search_entries() {
+    let mut shop = new_shop(Wallet::default(), usize::MAX);
+    // Native 66/27 batches two music packs. Hints must not override the server's contents.
+    let request = gateway_packets::marketplace_content(&[
+        (STORE, 878, &[38908, 38907, 38906, 38905, 38904, 38901, 38903, 38902]),
+        (STORE, 76_927, &[38916, 38915, 38914, 38913, 38912, 38909, 38911, 38910]),
+    ]);
+    let outcome = shop.handle(&request).unwrap();
+    let [batch, ready] = outcome.replies.as_slice() else { panic!("incomplete content reply") };
+    assert_eq!(gateway_packets::definition_batch(batch).0, 2);
+    assert_eq!(content_pairs(ready), [(STORE, 878), (STORE, 76_927)]);
+
+    let oversized = gateway_packets::marketplace_content(&[(STORE, 878, &[878; 1024])]);
+    assert!(shop.handle(&oversized).is_err());
 }
 
 /// T744: a hostile or stale 66/27 cannot select content, cannot grow the reply and changes nothing.

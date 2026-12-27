@@ -125,6 +125,10 @@ struct MarketplaceConfig {
 struct StoreItem {
     item_id: i32,
     tint_group_id: Option<u32>,
+    /// Permanent standalone Coin Shop stock missing from the captured login lists.
+    /// A vendor price or resale value alone never publishes a row.
+    #[serde(default)]
+    coin_window: bool,
     purchase_price_coins: Option<u32>,
     member_discount_percent: Option<u32>,
     member_price_coins: Option<u32>,
@@ -322,6 +326,12 @@ impl StoreCatalogue {
                     .member_discount_percent
                     .is_some_and(|discount| discount > 100)
                 || (item.no_sale && item.sell_price_coins.is_some())
+                || (item.coin_window
+                    && (item.purchase_price_coins.unwrap_or(0) == 0
+                        || item.category_id.unwrap_or(0) == 0
+                        || item.live_event.is_some()
+                        || private_party_ticket(item.item_id)
+                        || quest_stock(item.item_id)))
                 || item
                     .sc_price
                     .is_some_and(|price| price == 0 || price > station_cash::MAX_PRICE_SC)
@@ -442,7 +452,7 @@ pub struct StoreLists {
 }
 
 /// Invitations grant admission. Owned tickets remain souvenirs, not merchant stock.
-pub(crate) fn private_party_ticket(item_id: i32) -> bool {
+pub fn private_party_ticket(item_id: i32) -> bool {
     matches!(item_id, 70_455..=70_457)
 }
 
@@ -457,7 +467,8 @@ fn stock_quest(item_id: i32) -> Option<u32> {
     }
 }
 
-pub(crate) fn quest_stock(item_id: i32) -> bool {
+/// A quest merchant authorizes this item, never the standalone Coin Shop.
+pub fn quest_stock(item_id: i32) -> bool {
     stock_quest(item_id).is_some()
 }
 
@@ -586,8 +597,19 @@ impl CoinShop {
         })
     }
 
-    /// F3: the login 165/1 lists this session's client was sent (the gateway's startup snapshot).
-    pub fn set_store_lists(&mut self, lists: StoreLists) {
+    /// Keep the login 165/1 lists authoritative, including hidden and locked rows.
+    /// Add explicitly published stock once, when the session adopts its lists.
+    /// The same dynamic records drive the 165/9 redraw and standalone checkout.
+    pub fn set_store_lists(&mut self, mut lists: StoreLists) {
+        for item in self.catalogue.items.iter().filter(|row| row.coin_window) {
+            let id = item.item_id;
+            if self.inventory.has_definition(id)
+                && !lists.static_ids.contains(&id)
+                && !lists.dynamic.iter().any(|row| row.0 == id)
+            {
+                lists.dynamic.push((id, [id.cast_unsigned(), item.category_id.unwrap_or(0), 0], [0; 3]));
+            }
+        }
         self.store_lists = Arc::new(lists);
     }
 
@@ -2385,9 +2407,9 @@ fn empty_list_with_text(opcode: u16) -> Vec<u8> {
 /// bytes (`en_US`). Rows with no observed sender are only length-bounded (R).
 fn marketplace_request_is_well_formed(opcode: u16, inner: &[u8]) -> bool {
     match (opcode, le::i32(inner, 4)) {
-        // The order body is parsed strictly by `station_cash::decode_order`; 4 KiB bounds the
-        // six small strings, one detail and the preview's extra string before allocation.
-        (1 | 3, _) => inner.len() <= station_cash::MAX_ORDER_PACKET,
+        // Orders and content requests have strict decoders with their own count bounds.
+        // Two eight-piece packs make a 96-byte 66/27; rejecting it stalls the search index.
+        (1 | 3 | 27, _) => inner.len() <= station_cash::MAX_ORDER_PACKET,
         (10 | 18 | 38, _) => inner.len() == 4,
         (16 | 20 | 25, Some(length)) => {
             usize::try_from(length).is_ok_and(|n| n <= 32 && inner.len() == 8 + n)

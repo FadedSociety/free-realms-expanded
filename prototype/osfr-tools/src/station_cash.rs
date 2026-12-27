@@ -1166,10 +1166,15 @@ impl Catalogue {
                 continue;
             };
             let ride = is_ride(item_id);
-            if let Some(pieces) = config.pack_contents.get(&item_id) {
+            let pack = config.pack_contents.get(&item_id);
+            let mut pack_picker = false;
+            if let Some(pieces) = pack {
                 let stack = matches!(pieces.as_slice(), [(id, count)] if *id == item_id && *count > 1);
-                let required_type = if stack { 1 } else { 6 };
-                if ride || presentation.item_type != required_type || pieces.is_empty() {
+                // PC housing blocks can be Type 29 in the login capture even
+                // when the same definition is Type 1 in the fallback table.
+                let valid_type = if stack { matches!(presentation.item_type, 1 | 29) }
+                    else { presentation.item_type == 6 };
+                if ride || !valid_type || pieces.is_empty() {
                     continue;
                 }
                 let Some(required) = config.check_pack(item_id, inventory, pets, &is_ride) else {
@@ -1177,6 +1182,18 @@ impl Catalogue {
                 };
                 if required.count != 0 {
                     pack_pets.insert(item_id, required);
+                }
+                // The shell may be Type 6 even though the single item it
+                // delivers has a dye material (e.g. Fall-away Block x3).
+                if row.sc_picker {
+                    pack_picker = matches!(pieces.as_slice(), [(piece, _)]
+                        if !config.pack_tints.contains_key(&item_id)
+                            && !config.pack_female_items.contains_key(&item_id)
+                            && inventory.presentation(*piece).is_ok_and(|p|
+                                matches!(p.item_type, 1 | 29) && (p.is_tintable || p.has_dye_alias)));
+                    if !pack_picker {
+                        return Err(invalid("invalid Station Cash pack color selection"));
+                    }
                 }
             }
             // (R) The picker belongs to the bundle. Ordinary gear and fixtures can expose a
@@ -1187,10 +1204,9 @@ impl Catalogue {
                     && matches!(presentation.item_type, 1 | 3 | 29)
                     && presentation.has_dye_alias);
             let tint_group_id = if tint_group_id != 0
-                && dyeable
+                && (pack_picker || (pack.is_none() && dyeable))
                 && kind != RowKind::Boombox
                 && presentation.item_type != DEED_ITEM_TYPE
-                && !config.pack_contents.contains_key(&item_id)
             {
                 if crate::coin_shop::tint_palette(tint_group_id).is_empty() {
                     return Err(invalid("unknown station cash tint group"));
@@ -1408,8 +1424,8 @@ impl Catalogue {
             let Some(pieces) = pack else { return (item_id, 1, tint) };
             let (piece, count) = pieces[i];
             let id = variants.and_then(|rows| rows.get(&piece)).copied().unwrap_or(piece);
-            let fixed = tints.and_then(|rows| rows.get(&piece)).copied().unwrap_or(0);
-            (id, count, fixed)
+            let color = tints.and_then(|rows| rows.get(&piece)).copied().unwrap_or(tint);
+            (id, count, color)
         })
     }
 
@@ -1696,8 +1712,8 @@ pub fn preview(
     grant_lot: LotGrant,
 ) -> OrderOutcome {
     let (result, total) = match price(catalogue, wallet, inventory.state(), order, buyer) {
-        Ok((listing, _, _, false)) if catalogue.config.pack_contents.contains_key(&listing.item_id)
-            && !inventory.staged_tinted_bundle(0, catalogue.deliveries(listing.item_id, 0))
+        Ok((listing, detail, _, false)) if catalogue.config.pack_contents.contains_key(&listing.item_id)
+            && !inventory.staged_tinted_bundle(0, catalogue.deliveries(listing.item_id, detail.tint))
                 .is_ok_and(|(bag, _)| bag.state().bag_stacks() <= buyer.bag_capacity) =>
         {
             (ORDER_FAILURE, 0)

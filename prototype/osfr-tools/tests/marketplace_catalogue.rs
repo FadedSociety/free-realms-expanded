@@ -310,10 +310,21 @@ fn check_orders(shop: &CoinShop) {
                 &request, buyer, false, &mut not_a_deed);
             assert_eq!(result.result_code, ORDER_SUCCESS, "purchase {} tint {color}", row.item_id);
             assert_eq!(wallet.balance, 0);
-            if !catalogue.config().pack_contents.contains_key(&row.item_id) {
-                let &[(instance, 1)] = result.granted.as_slice() else { panic!("grant {}", row.item_id) };
-                let item = inventory.state().items.iter().find(|item| item.id == instance).unwrap();
-                assert_eq!((item.definition_id, item.tint), (row.item_id, color));
+            let config = catalogue.config();
+            let single = [(row.item_id, 1)];
+            let pieces = config.pack_contents.get(&row.item_id).map_or(&single[..], Vec::as_slice);
+            for &(id, units) in pieces {
+                let tint = config.pack_tints.get(&row.item_id)
+                    .and_then(|tints| tints.get(&id)).copied().unwrap_or(color);
+                let mut delivered = 0;
+                for &(instance, count) in &result.granted {
+                    let item = inventory.state().items.iter().find(|item| item.id == instance).unwrap();
+                    if item.definition_id == id {
+                        assert_eq!(item.tint, tint, "order {} item {id}", row.item_id);
+                        delivered += count;
+                    }
+                }
+                assert_eq!(delivered, units, "order {} item {id}", row.item_id);
             }
             orders += 1;
         }
