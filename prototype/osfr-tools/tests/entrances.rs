@@ -2648,8 +2648,8 @@ fn only_sunstone_draws_field_health_and_every_other_body_opens_a_playable_arena(
 }
 
 /// A52: the map's arrival at a dungeon stood on the gate's own spot, inside the gate model, and a
-/// player who then entered came back to that spot. A solid gate (the barricade, model 111, and the
-/// web, 413) keeps its arrival clear; a cave mouth or portal may keep its own spot (Going Batty's
+/// player who then entered came back to that spot. Keep clear of barricades and the world's own
+/// webs, even when only the click target is spawned. A portal may keep its own spot (Going Batty's
 /// bat stands just ahead of Forgotten Caves' arrival, as the wiki says).
 #[test]
 fn a_dungeon_map_arrival_stands_in_front_of_its_gate() {
@@ -2657,14 +2657,26 @@ fn a_dungeon_map_arrival_stands_in_front_of_its_gate() {
     let travel: Value = serde_json::from_slice(&fs::read(content_dir().join("travel.json")).unwrap()).unwrap();
     let points = travel["points"].as_array().unwrap();
     let mut checked = 0;
-    let solid = |row: &&osfr_tools::encounter::director::entrances::Entrance| [111, 413].contains(&row.model_id);
-    for row in (table.entrances.iter()).filter(|row| row.kind == EntranceKind::Door).filter(solid) {
+    for row in table.entrances.iter().filter(|row| row.kind == EntranceKind::Door) {
+        let web = matches!(row.id.as_str(), "arachnia_s_lair" | "grexan_s_camp");
+        if !web && ![111, 413].contains(&row.model_id) { continue; }
         let Some(point) = points.iter().find(|p| p["name"].as_str() == Some(row.title.as_str())) else {
             continue;
         };
         let spot = &point["spawn"];
         let (x, z) = (spot[0].as_f64().unwrap() as f32 - row.at[0], spot[2].as_f64().unwrap() as f32 - row.at[2]);
         assert!(x.hypot(z) >= 2.0, "{}: the arrival is {:.1} m from the gate", row.id, x.hypot(z));
+        if web {
+            // The player must see the existing web head-on, not a second edge-on mesh.
+            assert_eq!(row.model_id, 271, "{}: duplicate web", row.id);
+            if row.id == "arachnia_s_lair" {
+                assert!(x.hypot(z) < 4.0, "Drixi takes focus after cancelling the card");
+            }
+            let dx = point["facing"][0].as_f64().unwrap() as f32;
+            let dz = point["facing"][2].as_f64().unwrap() as f32;
+            assert!(x * dx + z * dz < -0.99 * x.hypot(z), "{}: not facing the web", row.id);
+            assert!(x * row.heading.sin() + z * row.heading.cos() < -2.0, "{}: behind the web", row.id);
+        }
         checked += 1;
     }
     assert!(checked > 0, "no solid gate has a travel point");
