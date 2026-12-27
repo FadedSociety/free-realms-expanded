@@ -9,11 +9,11 @@
   "entry": {
     "min_combat_level": 9,
     "starter": {
-      "definition": "corrupted_vulture",
+      "definition": "bristlewood_vulture",
       "at": [
-        -731.54,
-        -65.5,
-        1978.21
+        -738.1,
+        -62.58,
+        1918.9
       ],
       "roam": 5
     }
@@ -226,7 +226,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "Starter at [-731.54, -65.5, 1978.21]: BJX fork Battles.lua:70 (Npcs.json Id 46244, vulture.adr). (R) the fork's own placement, not a captured one. Region Briarwood, place Briarwood."
+      "evidence": "BJX fork Battles.lua:70 (Npcs.json Id 46244) places the starter in Briarwood. Superseded by entrances.json vulture_watch: Bristlewood Vulture, eight sightings in six videos, estimated error 6.8 m."
     },
     {
       "kind": "reference",

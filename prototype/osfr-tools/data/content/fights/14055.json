@@ -10,11 +10,11 @@
     "starter": {
       "definition": "frostfang_snarler",
       "at": [
-        458.11,
-        42.04,
-        447.68
+        225.02,
+        37.63,
+        241.44
       ],
-      "roam": 5
+      "roam": 0
     }
   },
   "place": {

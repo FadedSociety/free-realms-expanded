@@ -7,7 +7,7 @@
   "icon_id": 670,
   "difficulty": 1,
   "entry": {
-    "starter": {"definition": "frostfang_growler", "at": [1210.0, 0.0, -355.0], "roam": 5.0},
+    "starter": {"definition": "frostfang_growler", "at": [-84.62, 8.75, 393.1], "roam": 5.0},
     "battle_row": false,
     "min_combat_level": 0
   },
