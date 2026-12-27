@@ -315,12 +315,17 @@
     "brood_6": {"definition": "spiderling", "at": [227, -13.0, 262], "heading": -2.15, "tint_alias": "01-purple", "dormant": true, "tags": ["brood"]},
     "brood_7": {"definition": "spiderling", "at": [232, -15.6, 256], "heading": -2.15, "tint_alias": "01-purple", "dormant": true, "tags": ["brood"]},
     "brood_8": {"definition": "spiderling", "at": [229, -13.2, 262], "heading": -2.15, "tint_alias": "01-purple", "dormant": true, "tags": ["brood"]},
-    "traveler_1": {"definition": "traveler_1", "at": [328, -1.6, 92], "heading": -0.487, "tags": ["freed_1"], "dormant": true},
-    "traveler_2": {"definition": "traveler_2", "at": [328, -1.6, 92], "heading": -0.487, "tags": ["freed_1"], "dormant": true},
-    "traveler_3": {"definition": "traveler_3", "at": [326, -3.6, 153], "heading": -2.984, "tags": ["freed_2"], "dormant": true},
-    "traveler_4": {"definition": "traveler_4", "at": [326, -3.6, 153], "heading": -2.984, "tags": ["freed_2"], "dormant": true},
-    "traveler_5": {"definition": "traveler_5", "at": [234, -1.8, 218], "heading": -2.51, "tags": ["freed_3"], "dormant": true},
-    "traveler_6": {"definition": "traveler_6", "at": [234, -1.8, 218], "heading": -2.51, "tags": ["freed_3"], "dormant": true}
+    "traveler_1": {"definition": "traveler_1", "at": [328, -1.6, 92], "heading": -0.487, "tags": ["freed_1"], "dormant": true, "flee": {"route": "bank", "speed": 2.5, "until": "bank_clear", "animation": 2100}},
+    "traveler_2": {"definition": "traveler_2", "at": [328, -1.6, 92], "heading": -0.487, "tags": ["freed_1"], "dormant": true, "flee": {"route": "bank", "speed": 2.5, "until": "bank_clear", "animation": 2100}},
+    "traveler_3": {"definition": "traveler_3", "at": [326, -3.6, 153], "heading": -2.984, "tags": ["freed_2"], "dormant": true, "flee": {"route": "valley", "speed": 2.5, "until": "valley_clear", "animation": 2100}},
+    "traveler_4": {"definition": "traveler_4", "at": [326, -3.6, 153], "heading": -2.984, "tags": ["freed_2"], "dormant": true, "flee": {"route": "valley", "speed": 2.5, "until": "valley_clear", "animation": 2100}},
+    "traveler_5": {"definition": "traveler_5", "at": [234, -1.8, 218], "heading": -2.51, "tags": ["freed_3"], "dormant": true, "flee": {"route": "root", "speed": 2.5, "until": "root_clear", "animation": 2100}},
+    "traveler_6": {"definition": "traveler_6", "at": [234, -1.8, 218], "heading": -2.51, "tags": ["freed_3"], "dormant": true, "flee": {"route": "root", "speed": 2.5, "until": "root_clear", "animation": 2100}}
+  },
+  "points": {
+    "bank": [[328, -1.60, 92], [325.19, -1.46, 97.30], [323.32, -1.31, 100.84], [320.51, -2.56, 106.14]],
+    "valley": [[326, -3.57, 153], [325.06, -4.69, 147.07], [324.43, -5.15, 143.12], [324.12, -4.69, 141.15], [323.49, -5.37, 137.20]],
+    "root": [[234, -1.81, 218], [232.82, -1.68, 216.39], [230.46, -0.81, 213.16], [228.10, -0.64, 209.93], [226.91, -0.90, 208.31], [225.73, -1.88, 206.70], [224.55, -1.10, 205.09]]
   },
   "objectives": [
     {"id": "main", "kind": "defeat", "text_id": 18948, "target": {"actor": "boss"}, "primary": true},
@@ -340,7 +345,8 @@
       "do": [
         {"signal": {"name": "choose_1"}},
         {"on": "freed_1", "say": {"text_id": 139301, "how": "bubble"}, "wait_ms": 1850},
-        {"on": "freed_1", "leave": {}, "wait_ms": 3700}
+        {"signal": {"name": "bank_clear"}, "wait_ms": 3700},
+        {"on": "freed_1", "leave": {}}
       ]
     },
     {
@@ -364,7 +370,8 @@
       "do": [
         {"signal": {"name": "choose_2"}},
         {"on": "freed_2", "say": {"text_id": 139300, "how": "bubble"}, "wait_ms": 1850},
-        {"on": "freed_2", "leave": {}, "wait_ms": 3700}
+        {"signal": {"name": "valley_clear"}, "wait_ms": 3700},
+        {"on": "freed_2", "leave": {}}
       ]
     },
     {
@@ -388,7 +395,8 @@
       "do": [
         {"signal": {"name": "choose_3"}},
         {"on": "freed_3", "say": {"text_id": 139301, "how": "bubble"}, "wait_ms": 1850},
-        {"on": "freed_3", "leave": {}, "wait_ms": 3700}
+        {"signal": {"name": "root_clear"}, "wait_ms": 3700},
+        {"on": "freed_3", "leave": {}}
       ]
     },
     {
@@ -500,7 +508,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Keep the older two-goal panel: 1qqVwVCxjGM 6s and 72s show the cocoon bonus above Defeat General Grexan, including after the last rescue. uhTVdXTyarQ 12s shows only the General. Opening each cocoon once reveals a Traveler, with two possible human models per site from six client outfits. Exact model distribution, web puff, reply delay and departure are estimates. A brief appearance replaces the filmed run away. No escort or boss-death prerequisite."
+      "evidence": "(R) Keep the older two-goal panel: 1qqVwVCxjGM 6s and 72s show the cocoon bonus above Defeat General Grexan, including after the last rescue. uhTVdXTyarQ 12s shows only the General. 1qqVwVCxjGM 68–74s shows a speaking Traveler leaving the last cocoon. Use the existing human run (2100) on three short paths along the authored headings, sampled on bw_hidden_valley. Speed, departure timing, exact paths, first two departures, outfit distribution, web puff and reply delay are estimates. No escort or boss-death prerequisite."
     },
     {
       "kind": "reconstructed",

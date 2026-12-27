@@ -1905,6 +1905,42 @@ fn arachnia_webs_bind_to_their_spinner_and_the_princesses_are_optional() {
 }
 
 #[test]
+fn grexan_travelers_speak_while_running_away_then_leave_without_an_escort() {
+    let (mut engine, fight, mut now) = enter_dungeon(14050);
+    for (site, line) in [(3, 139301), (1, 139301), (2, 139300)] {
+        let (web, pos) = actor(&fight, &format!("cocoon_{site}"));
+        now += 500;
+        engine.handle(&click(web), 77, pos, WARRIOR, now).unwrap();
+        let tag = format!("freed_{site}");
+        let run = engine.fight_run().unwrap();
+        assert_eq!(run.alive(&tag), 1);
+        let traveler = [site * 2 - 1, site * 2].map(|n| actor(&fight, &format!("traveler_{n}")).0)
+            .into_iter().find(|&id| run.life(id) == Some(director::Life::Alive)).unwrap();
+        let mut spoke = false;
+        let mut distance = 0.;
+        for _ in 0..30 {
+            now += 200;
+            let tick = engine.tick(pos, WARRIOR, now).unwrap();
+            spoke |= said(&tick.replies, traveler, line);
+            for p in tick.replies {
+                if p.starts_with(&[125, 0]) && p[2..10] == traveler.to_le_bytes() {
+                    let x = f32::from_le_bytes(p[10..14].try_into().unwrap());
+                    let z = f32::from_le_bytes(p[18..22].try_into().unwrap());
+                    let next = (x - pos[0]).hypot(z - pos[2]);
+                    assert!(next >= distance, "Traveler returned to the empty cocoon at {site}");
+                    distance = next;
+                }
+            }
+        }
+        assert!(spoke && distance > 10., "no spoken escape at {site}: {distance} m");
+        assert_eq!(engine.fight_run().unwrap().alive(&tag), 0);
+    }
+    let run = engine.fight_run().unwrap();
+    assert_eq!(run.goal("bonus").unwrap().1, 3);
+    assert!(!run.exit_is_open());
+}
+
+#[test]
 fn grexan_camp_kill_leaves_the_travelers_rescuable() {
     let (mut engine, fight, mut now) = enter_dungeon(14050);
     assert_eq!(engine.fight_run().unwrap().alive("actor:sleepy_trainer"), 0);
