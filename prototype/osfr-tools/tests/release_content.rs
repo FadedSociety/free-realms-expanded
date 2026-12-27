@@ -797,6 +797,35 @@ fn the_release_overlay_reaches_world_entry_with_the_opening_active() {
             .initialization()
     );
     assert_eq!(categories.len(), 7 + 2675);
+    // A new player can browse other jobs' weapons without owning those jobs.
+    // Check both the requirement text (44/1) and the filter membership (44/3).
+    let reference = |sub| &messages.iter().find(|m| m.get(7..11) == Some(&[44, 0, sub, 0]))
+        .expect("missing item reference packet")[11..];
+    let number = |b: &[u8]| u32::from_le_bytes(b[..4].try_into().unwrap());
+    let classes = reference(1);
+    assert_eq!(classes.len(), 4 + number(classes) as usize * 28);
+    let mut jobs = reference(3);
+    let count = number(jobs);
+    jobs = &jobs[4..];
+    let mut filters = std::collections::BTreeMap::new();
+    for _ in 0..count {
+        let id = number(jobs);
+        assert_eq!(id, number(&jobs[4..]));
+        let len = number(&jobs[50..]) as usize * 12;
+        let grants = &jobs[54..54 + len];
+        for field in grants.chunks_exact(12) {
+            assert_eq!(number(field), number(&field[4..]));
+        }
+        assert!(filters.insert(id, grants).is_none());
+        jobs = &jobs[54 + len..];
+    }
+    assert!(jobs.is_empty());
+    for (job, class, name) in [(32, 17, 4664), (35, 18, 4822), (43, 71, 2873)] {
+        let row = classes[4..].chunks_exact(28).find(|r| number(r) == class).unwrap();
+        assert_eq!((number(&row[4..]), number(&row[24..])), (class, name));
+        assert!(filters[&job].chunks_exact(12).any(|r| number(r) == class));
+        assert!(!filters[&1].chunks_exact(12).any(|r| number(r) == class));
+    }
     let _ = fs::remove_dir_all(merged);
 }
 
