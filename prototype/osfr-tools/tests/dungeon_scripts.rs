@@ -2159,6 +2159,33 @@ fn trail_of_betrayal_hill_and_second_tower_archers_fire_from_their_own_ranks() {
     }
 }
 
+#[test]
+fn trail_of_betrayal_chest_detour_leaves_the_rock_guard_for_the_return() {
+    let (mut engine, fight, mut now) = enter_dungeon(13050);
+    let rock = actor(&fight, "trail_3").0;
+    let trio = ["detour_1", "detour_2", "detour_3"].map(|key| actor(&fight, key).0);
+    let mut moved = std::collections::BTreeSet::new();
+    // 3aNVByt_RuQ 82–98s and 138–140s: the side pull is not the last rock guard.
+    let mut approach = |pos| {
+        for _ in 0..8 {
+            now += 250;
+            for p in engine.tick(pos, WARRIOR, now).unwrap().replies {
+                if p.starts_with(&[125, 0]) {
+                    moved.insert(u64::from_le_bytes(p[2..10].try_into().unwrap()));
+                }
+            }
+        }
+        (trio.iter().filter(|id| moved.contains(*id)).count(), moved.contains(&rock))
+    };
+    approach([22., 68., 94.]);
+    assert_eq!(approach([31., 67., 91.]), (0, false));
+    approach([49., 66., 92.]);
+    assert_eq!(approach([54., 66., 97.]), (3, false));
+    approach([64., 66., 111.]);
+    assert_eq!(approach([52., 66., 93.]), (3, false));
+    assert_eq!(approach([48., 66., 75.]), (3, true));
+}
+
 fn assert_trail_volley(
     engine: &mut EncounterEngine, now: u64, player: [f32; 3], mut bows: std::collections::BTreeSet<u64>,
 ) {
@@ -3105,6 +3132,11 @@ fn forgotten_caves_petulia_waits_for_amoranth_before_taking_sample_six() {
     assert_eq!(lines, [17173, 384074]);
     assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 1);
     take_dungeon_exit(&mut engine, &fight, now);
+}
+
+#[test]
+fn trail_of_betrayal_fire_chest_blocks_the_attacked_player_not_the_party() {
+    check_chest(13050, "fire_chest", 24, None);
 }
 
 #[test]
