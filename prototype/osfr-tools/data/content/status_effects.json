@@ -47,6 +47,17 @@
     }
    ]
   },
+  "verda_stun": {
+   "native_player": {"state_ms": 150, "effect_ms": 300},
+   "bit": 6,
+   "effect_id": 2,
+   "blocks": ["move", "act", "cast"],
+   "default_ms": 1500,
+   "source": [
+    {"kind": "video", "evidence": "kBOfdJeeSu4 34/46/64s: Stunned over players, circling stars."},
+    {"kind": "reconstructed", "evidence": "(R) Use the client stun bit and stun-stars loop 2; visual offsets and duration approximate."}
+   ]
+  },
   "umari_ice": {
    "native_player": {"state_ms": 150, "effect_ms": 350},
    "bit": 16,

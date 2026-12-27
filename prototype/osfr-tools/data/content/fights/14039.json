@@ -111,7 +111,7 @@
       "behaviour": {"notice": 14, "chase_limit": 19, "move_speed": 6, "stance": {"move": "hold", "attack": null}, "rules": [
         {"id": "charge", "when": {"engaged": {}}, "once": true, "do": [{"stance": {"move": "chase", "attack": "melee", "wait_ms": 3200}}]},
         {"id": "impale", "when": {"every": {"ms": 12500, "first_ms": 10300}}, "if": [{"target_within": 4}], "do": [{"attack": {"id": "brix_impale"}}]},
-        {"id": "passed", "when": {"died": {}}, "once": true, "do": ["yield", {"say": {"text_id": 91781, "how": "red"}}]}
+        {"id": "passed", "when": {"died": {}}, "once": true, "do": [{"yield": {}}, {"say": {"text_id": 91781, "how": "red"}}]}
       ]}
     }
   },

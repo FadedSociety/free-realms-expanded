@@ -2912,6 +2912,78 @@ fn floren_forest_burst_damage_releases_one_ally_without_requiring_mounds() {
 }
 
 #[test]
+fn forest_troll_fort_ground_pound_needs_two_players_and_hits_current_occupants_once() {
+    let (mut engine, fight, mut now) = enter_dungeon(14008);
+    for key in ["pogush", "videez", "blutin"] {
+        warrior_kill(&mut engine, actor(&fight, key).0, &mut now);
+    }
+    assert!(!engine.toggle_god());
+    let (boss, pos) = actor(&fight, "boss");
+    let arena = engine.open_arena(77).unwrap();
+    assert!(engine.enter_arena(&arena, 77));
+    let mut players = [77, 78, 79].map(|id| engine.arena_participant(id, pos).unwrap());
+    for p in &mut players { p.dodge = 0; p.absorb = 0; p.grace_until = 0; }
+    players[1].position[0] += 5.1;
+    players[2].grace_until = now + 10000;
+    let mut warnings = 0;
+    let mut pounds = 0;
+    for step in 1..=50 {
+        now += 100;
+        if step == 21 { players[1].position[0] = pos[0] + 5.; }
+        engine.tick_shared_run(&players, now);
+        let hits = engine.tick_arena_enemies(&players, now, 100);
+        for (_, _, packets) in &hits {
+            if said(packets, boss, 36106) {
+                assert!(step >= 21, "distant and protected players do not count");
+                warnings += 1;
+                players[0].position = fight.place.arrive;
+                players[2].grace_until = 0;
+            }
+            if packets.iter().any(|p| dome_effect(p, 5341)) {
+                pounds += 1;
+                let hurt: Vec<_> = hits.iter().filter(|h| h.1 > 0).map(|h| h.0).collect();
+                assert_eq!(hurt, [78, 79], "one stepped out, another joined");
+            }
+        }
+    }
+    assert_eq!((warnings, pounds), (1, 1));
+}
+
+#[test]
+fn forest_troll_fort_two_scouts_and_surviving_reinforcements_do_not_block_exit() {
+    let (mut engine, fight, mut now) = enter_dungeon(14008);
+    for i in 1..=2 {
+        let (hiding, pos) = actor(&fight, &format!("hiding_{i}"));
+        now += 700;
+        engine.handle(&click(hiding), 77, pos, WARRIOR, now).unwrap();
+        now += 3500;
+        engine.tick(pos, WARRIOR, now).unwrap();
+        warrior_kill(&mut engine, actor(&fight, &format!("scout_{i}")).0, &mut now);
+    }
+    for key in ["pogush", "videez", "blutin", "guardian_1", "guardian_2"] {
+        warrior_kill(&mut engine, actor(&fight, key).0, &mut now);
+    }
+    let (boss, pos) = actor(&fight, "boss");
+    let mut calls = 0;
+    for _ in 0..150 {
+        now += 700;
+        engine.attack(boss, pos, WARRIOR, 0, now).unwrap();
+        now += 100;
+        let tick = engine.tick(pos, WARRIOR, now).unwrap();
+        calls += usize::from(said(&tick.replies, boss, 36234));
+        if remaining_health(&engine, boss) == 0 { break; }
+    }
+    assert_eq!(calls, 1);
+    let run = engine.fight_run().unwrap();
+    assert_eq!(run.goal("bonus").unwrap().1, 2);
+    assert_eq!(run.score(now).bonus_points, 0);
+    assert_eq!(run.alive("reinforcements"), 3);
+    let seer = actor(&fight, "help_2").0;
+    assert!(engine.standing_enemies().iter().any(|e| e.0 == seer));
+    take_dungeon_exit(&mut engine, &fight, now);
+}
+
+#[test]
 fn forest_troll_fort_scout_credit_follows_combat_and_verda_loses_protection() {
     let (mut engine, fight, mut now) = enter_dungeon(14008);
     let points = |packets: &[Vec<u8>], text: i32, value: u32| packets.iter().any(|p| {
@@ -2956,19 +3028,28 @@ fn forest_troll_fort_scout_credit_follows_combat_and_verda_loses_protection() {
     assert!(impacts[0] > 0 && impacts[1] > 0 && impacts[2] >= 2 * impacts[0].max(impacts[1]));
     let mut falls = 0;
     let mut awards = 0;
+    let mut lines = Vec::new();
+    let mut record = |packets: &[Vec<u8>]| {
+        for id in [36204, 36107, 36214, 36108, 36106] {
+            if said(packets, boss, id) { lines.push(id); }
+        }
+    };
     for _ in 0..150 {
         if remaining_health(&engine, boss) == 0 { break; }
         let here = engine.standing_enemies().into_iter().find(|e| e.0 == boss).unwrap().1;
         now += 700;
         let hit = engine.attack(boss, here, WARRIOR, 0, now).unwrap();
         awards += usize::from(points(&hit.replies, 16381, 120000));
+        record(&hit.replies);
         for _ in 0..7 {
             now += 100;
             let tick = engine.tick(here, WARRIOR, now).unwrap();
             falls += tick.replies.iter().filter(|p| dome_effect(p, 5336)).count();
+            record(&tick.replies);
         }
     }
     assert_eq!((falls, awards), (2, 1));
+    assert_eq!(lines, [36204, 36107, 36214, 36108], "two recoveries, no solo crowd warning");
     let run = engine.fight_run().unwrap();
     assert_eq!(run.alive("reinforcements"), 3);
     assert_eq!((run.score(now).goal_points, run.score(now).bonus_points), (120000, 25000));

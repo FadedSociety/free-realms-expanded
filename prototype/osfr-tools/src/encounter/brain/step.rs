@@ -287,7 +287,7 @@ fn triggered(rule: &Rule, memory: &mut RuleMemory, e: &Events, v: &View) -> bool
     }
 }
 
-fn holds(cond: &Cond, m: &mut Memory, v: &View) -> bool {
+fn holds(cond: &Cond, m: &mut Memory, v: &View, second_nearest: f32) -> bool {
     match cond {
         Cond::HealthBelow(pct) => v.health_pct < *pct,
         Cond::HealthAbove(pct) => v.health_pct > *pct,
@@ -298,12 +298,15 @@ fn holds(cond: &Cond, m: &mut Memory, v: &View) -> bool {
         Cond::Chance(p) => m.roll() < *p,
         Cond::Phase(n) => v.phase == *n,
         Cond::TargetWithin(metres) => v.target_distance.is_some_and(|d| d <= *metres),
+        Cond::PairWithin(metres) => second_nearest <= *metres,
         Cond::TargetBeyond(metres) => v.target_distance.is_some_and(|d| d > *metres),
         Cond::Night(night) => v.night == *night,
     }
 }
 
-pub(in crate::encounter) fn run(p: &Program, m: &mut Memory, v: &View, stunned: bool, out: &mut Vec<Act>) {
+pub(in crate::encounter) fn run(
+    p: &Program, m: &mut Memory, v: &View, stunned: bool, second_nearest: f32, out: &mut Vec<Act>,
+) {
     let now = v.now_ms;
     let spawned_at = *m.spawned_at.get_or_insert(now);
     if m.rules.len() != p.rules.len() {
@@ -350,7 +353,7 @@ pub(in crate::encounter) fn run(p: &Program, m: &mut Memory, v: &View, stunned: 
         {
             continue;
         }
-        if !rule.conds.iter().all(|cond| holds(cond, m, v)) {
+        if !rule.conds.iter().all(|cond| holds(cond, m, v, second_nearest)) {
             continue;
         }
         let memory = &mut m.rules[index];

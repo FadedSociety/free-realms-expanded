@@ -417,7 +417,7 @@ impl EncounterEngine {
             night: false,
         };
         let mut acts = Vec::new();
-        brain::react(&program, memory, &view, self.skills.stunned(guid, now_ms), &mut acts);
+        brain::react(&program, memory, &view, self.skills.stunned(guid, now_ms), f32::INFINITY, &mut acts);
         for act in acts {
             self.apply_act(guid, &act, now_ms, out);
         }

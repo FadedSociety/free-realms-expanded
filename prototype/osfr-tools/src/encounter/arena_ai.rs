@@ -672,16 +672,21 @@ impl ArenaSim {
                 continue;
             }
             memory.engaged(now_ms);
-            // `player_within` watches the party, not just the member holding aggro.
-            let nearest = if program.rules.is_empty() {
-                delta
-            } else {
-                t.party.iter()
-                    .filter(|p| p.guid != t.target && p.health > 0 && now_ms >= p.grace_until)
-                    .filter(|p| !t.dungeon || on_chase_floor(t.run, &actor, route, p.position[1]))
-                    .map(|p| distance(p.position, states[i].position))
-                    .fold(delta, f32::min)
-            };
+            // Aggro need not be on either of the two closest players.
+            let mut nearest = delta;
+            let mut second = f32::INFINITY;
+            if !program.rules.is_empty() {
+                for p in t.party {
+                    if p.guid == t.target || p.health == 0 || now_ms < p.grace_until
+                        || (t.dungeon && !on_chase_floor(t.run, &actor, route, p.position[1]))
+                    {
+                        continue;
+                    }
+                    let d = distance(p.position, states[i].position);
+                    second = second.min(nearest.max(d));
+                    nearest = nearest.min(d);
+                }
+            }
             let view = View {
                 now_ms,
                 health_pct: health_pct(states[i].health, actor.max_health),
@@ -696,7 +701,7 @@ impl ArenaSim {
                 night: false,
             };
             let mut acts = Vec::new();
-            brain::step(&program, memory, &view, &mut acts);
+            brain::react(&program, memory, &view, false, second, &mut acts);
             for act in acts {
                 match act {
                     Act::Stance(_) | Act::Phase(_) => {}
@@ -1026,6 +1031,12 @@ impl ArenaSim {
                 let centre = if attack.kind == AttackKind::Melee { states[i].position } else { point };
                 let dealt = self.land(guid, centre, attack, damage, t, total_damage, out);
                 total_damage = total_damage.saturating_add(dealt);
+                continue;
+            }
+            // A delayed radial attack lands once at the cast point, even when
+            // the original target steps out or changes during the windup.
+            if !t.party.is_empty() && attack.kind == AttackKind::Burst && !attack.at_target() {
+                self.warn_floor(guid, point, damage, &attack, now_ms, out);
                 continue;
             }
             if attack.wire.is_none() && attack.projectile_effect != 0 {

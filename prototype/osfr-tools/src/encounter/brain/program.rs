@@ -288,6 +288,8 @@ pub enum Cond {
     Chance(f32),
     Phase(u8),
     TargetWithin(f32),
+    /// At least two attackable players within this radius of the actor.
+    PairWithin(f32),
     TargetBeyond(f32),
     Night(bool),
 }
@@ -741,7 +743,7 @@ fn check_cond(cond: &Cond, what: &str) -> Result<(), String> {
             Err(format!("{what}: health percent {pct} is over 100"))
         }
         Cond::Chance(p) if !(0.0..=1.0).contains(p) => Err(format!("{what}: chance {p} must be 0..1")),
-        Cond::TargetWithin(m) | Cond::TargetBeyond(m) => distance(*m, what).map(drop),
+        Cond::TargetWithin(m) | Cond::TargetBeyond(m) | Cond::PairWithin(m) => distance(*m, what).map(drop),
         Cond::TagAlive { tag, min, max } if tag.is_empty() || min > max => {
             Err(format!("{what}: tag_alive needs a tag and min at most max"))
         }

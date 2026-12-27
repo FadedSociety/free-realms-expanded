@@ -176,5 +176,5 @@ pub fn presets(path: &std::path::Path) -> std::io::Result<BTreeMap<String, Progr
 
 /// One decision: read the view, update the memory, push what the enemy does now.
 pub fn step(p: &Program, m: &mut Memory, v: &View, out: &mut Vec<Act>) {
-    step::run(p, m, v, false, out);
+    step::run(p, m, v, false, f32::INFINITY, out);
 }
