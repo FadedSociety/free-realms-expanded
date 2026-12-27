@@ -2135,6 +2135,35 @@ fn tanglewood_nests_show_health_before_the_first_shot() {
 }
 
 #[test]
+fn tanglewood_fifth_lookout_can_give_soke_wristguards_before_the_trials_finish() {
+    let mut engine = shipped_engine();
+    let ninja = 2;
+    engine.set_player_guid(77);
+    engine.set_player_job(ninja, 20);
+    engine.begin(14039, at([0.; 3]), ninja).unwrap();
+    engine.on_zone_ready(ninja, 1000).unwrap();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    for i in 1..=4 {
+        let (guid, pos) = actor(&fight, &format!("lookout_{i}"));
+        let out = engine.handle(&click(guid), 77, pos, ninja, 1000 + i * 500).unwrap();
+        assert!(out.rewards.is_empty());
+    }
+    let (guid, pos) = actor(&fight, "lookout_5");
+    let mut wristguards = false;
+    for now in 3500..3506 {
+        let mut visit = engine.clone();
+        let out = visit.handle(&click(guid), 77, pos, ninja, now).unwrap();
+        let gear: Vec<_> = out.rewards.iter().flat_map(|r| r.items.iter().copied()).collect();
+        assert!(matches!(gear.as_slice(), [(76256..=76261, 1)]), "{gear:?}");
+        wristguards |= gear[0].0 == 76258;
+        assert!(!visit.fight_run().unwrap().exit_is_open());
+        assert!(visit.handle(&click(guid), 77, pos, ninja, now + 500).unwrap().rewards.is_empty());
+        assert!(visit.on_zone_ready(ninja, now + 1000).unwrap().rewards.is_empty());
+    }
+    assert!(wristguards, "mnlp1o5Bj-E at 214s");
+}
+
+#[test]
 fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
     let (mut engine, fight, mut now) = enter_dungeon(14039);
     let at = fight.place.arrive;
@@ -2161,11 +2190,23 @@ fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
     // Let the chef finish speaking before crossing the forge trigger.
     now += 4500;
     engine.tick(actor(&fight, "return_chef").1, WARRIOR, now).unwrap();
-    for (point, key) in [("anvil", "brix"), ("challenge", "boss")] {
-        now += 6000;
-        engine.tick(fight.points[point][0], WARRIOR, now).unwrap();
-        warrior_kill(&mut engine, actor(&fight, key).0, &mut now);
-    }
+    now += 6000;
+    engine.tick(fight.points["anvil"][0], WARRIOR, now).unwrap();
+    warrior_kill(&mut engine, actor(&fight, "brix").0, &mut now);
+    now += 6000;
+    engine.tick(fight.points["challenge"][0], WARRIOR, now).unwrap();
+    let boss = actor(&fight, "boss").0;
+    let passed = warrior_kill_packets(&mut engine, boss, &mut now);
+    assert!(said(&passed, boss, 91781));
+    assert!(passed.iter().any(|p| p.starts_with(&[35, 0, 28, 0]) && p[4..12] == boss.to_le_bytes()
+        && p[12..16] == 2_i32.to_le_bytes()));
+    assert!(!passed.iter().any(|p| p.starts_with(&[35, 0, 3, 0]) && p[6..14] == boss.to_le_bytes()));
+    let reload = engine.on_zone_ready(WARRIOR, now + 250).unwrap();
+    let spawn = quest_marker_packets::spawn_index(&reload.replies, boss).unwrap();
+    let commander = osfr_tools::startup_world::parse_add_npc(&reload.replies[spawn]).unwrap();
+    assert_eq!((commander.name_string_id, commander.disposition), (90308, 2));
+    assert!(!reload.replies.iter().any(|p| p.starts_with(&[35, 0, 5, 0]) && p[4..12] == boss.to_le_bytes()));
+    assert!(reload.rewards.is_empty());
     take_dungeon_exit(&mut engine, &fight, now);
 }
 

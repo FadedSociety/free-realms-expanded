@@ -1564,7 +1564,7 @@ impl EncounterEngine {
         }).min_by(|a, b| distance(from, *a).total_cmp(&distance(from, *b)))
     }
 
-    /// Send the exit door or one ally to this player's client.
+    /// Send the exit door, an ally or a surrendered opponent to this player's client.
     pub(super) fn send_extra(&self, run: &Run, guid: u64, out: &mut EncounterOutcome) {
         let def = &run.def;
         let ground = self.ground();
@@ -1582,7 +1582,13 @@ impl EncounterEngine {
                     out.replies.push(exit_marker(guid));
                 }
             }
-        } else if let Some(i) = (0..def.roster.len()).find(|&i| def.guid(Some(i)) == guid) {
+        } else if let Some(i) = run.slot_of(guid) {
+            if def.roster[i].side == Side::Enemy {
+                if let Some((actor, state)) = self.enemy(guid) {
+                    out.replies.push(self.spawn(actor, state.position, acts::YIELDED_DISPOSITION));
+                }
+                return;
+            }
             if let Some(mut ally) = actor_of(def, i, 1) {
                 if let Some(&hp) = run.bind.wounded_allies.get(&i)
                     && def.actors.get(&def.roster[i].key).and_then(|row| row.consume.as_ref())

@@ -23,7 +23,7 @@ use super::brain::{Act, Flags, Memory, Place, TargetRule, View, Who};
 use super::*;
 
 /// (R) The disposition of an enemy that gave up: the talk-to value the cave guide spawns with.
-const YIELDED_DISPOSITION: i32 = 2;
+pub(super) const YIELDED_DISPOSITION: i32 = 2;
 
 
 /// The engine field `brain_state`: what `behaviours.json` and `attacks.json` hold besides
@@ -253,6 +253,10 @@ impl EncounterEngine {
             self.think(guid, now_ms, out);
         }
         let death = self.arena.verdict.take().unwrap_or(Death::Die);
+        // Keep the standing NPC visible to late joiners and on a scene reload.
+        if death == Death::Yield && let Some(run) = self.run.run.as_mut() {
+            run.bind.shown.insert(guid);
+        }
         if death != Death::Survive {
             self.arena.fallen.insert(guid, now_ms);
             self.arena.tagged.remove(&guid);

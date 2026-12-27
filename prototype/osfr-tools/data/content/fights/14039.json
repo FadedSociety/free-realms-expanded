@@ -110,7 +110,8 @@
       "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "scale": 1.45, "max_health": 62000, "damage": 966, "target_radius": 1.4,
       "behaviour": {"notice": 14, "chase_limit": 19, "move_speed": 6, "stance": {"move": "hold", "attack": null}, "rules": [
         {"id": "charge", "when": {"engaged": {}}, "once": true, "do": [{"stance": {"move": "chase", "attack": "melee", "wait_ms": 3200}}]},
-        {"id": "impale", "when": {"every": {"ms": 12500, "first_ms": 10300}}, "if": [{"target_within": 4}], "do": [{"attack": {"id": "brix_impale"}}]}
+        {"id": "impale", "when": {"every": {"ms": 12500, "first_ms": 10300}}, "if": [{"target_within": 4}], "do": [{"attack": {"id": "brix_impale"}}]},
+        {"id": "passed", "when": {"died": {}}, "once": true, "do": ["yield", {"say": {"text_id": 91781, "how": "red"}}]}
       ]}
     }
   },
@@ -202,7 +203,6 @@
     "gate_guard": {"definition": "guard", "at": [445.745, -52.827, 475.506], "heading": 2.85},
     "camp_commander": {"definition": "commander", "room": "camp", "at": [430.012, -53.238, 454.753], "heading": 1.44},
     "boss": {"definition": "commander_kluggenkrush", "room": "camp", "at": [430.012, -53.238, 454.753], "heading": 1.44, "dormant": true},
-    "victory": {"definition": "commander", "room": "camp", "at": [430.012, -53.238, 454.753], "heading": 1.44, "dormant": true},
     "lookout_4": {"definition": "lookout", "room": "camp", "at": [445.879, -48.422, 427.845], "heading": 0.5},
     "wall_1": {"definition": "guard", "at": [443.73, -48.403, 429.342], "heading": -2.63},
     "wall_2": {"definition": "guard", "at": [426.664, -48.472, 440.459], "heading": -2.63},
@@ -286,8 +286,6 @@
       {"say": {"text_id": 91767, "how": "notice_red"}, "wait_ms": 2750}
     ]},
     {"id": "passed", "when": {"objective_done": {"id": "main"}}, "once": true, "do": [
-      {"wake": {"tag": "actor:victory"}},
-      {"on": "actor:victory", "say": {"text_id": 91781, "how": "red"}, "wait_ms": 350},
       {"say": {"text_id": 91787, "how": "notice_red"}}
     ]},
     {"id": "yard_report", "when": {"talked": {"tag": "actor:lookout_1"}}, "once": true, "do": [
@@ -311,7 +309,7 @@
     "job_xp": 62,
     "bonus_item_on_completion": true,
     "bonus_by_job": {
-      "2": [76250, 76251, 76252, 76253, 76254, 76255],
+      "2": [76256, 76257, 76258, 76259, 76260, 76261],
       "11": [76120, 76121, 76122, 76123, 76124, 76125],
       "12": [76442, 76445, 76446, 76449],
       "32": [76360, 76361, 76362, 76363, 76364, 76365],
@@ -367,6 +365,8 @@
     {"kind": "video", "evidence": "CamTHGBENk4 0–4s talk and two opening goals; 6–94s yard, 4/7 at 22s, lookout at 32–34s, trainees left after seven; 96s return; 104–114s kitchen, Jimmy and Chef; 116–124s fight six boars, 130–132s speak again. Clear approach at 138–140s, magenta nests and red caps at 144–190s, dust, stars and multiple hearts. 192–236s Brix, 246–252s challenge then charge, 286–292s concession and 287 coins, 296–298s door by upper gate."},
     {"kind": "video", "evidence": "CamTHGBENk4 soldiers 91630 at 6s, 91628 at 10s; archers 91395 then 91388 at 38/42 and 74/78s. Brix 91752 alone in green at 192–198s. Commander in red: 91757 at 246s then 91767 by 250s; 91781 and 91787 together at 286s. Only the first line of each pair has a speaker prefix."},
     {"kind": "video", "evidence": "kzQwygvZGos 58–68s level 13, five stars, five knockouts and neutral yard; 88–102s kitchen; 134 and 174s Nibbler Nest nameplates and health bars, four sites at the bend; 140–152s sentry beside the ramp; 152–156s Archer Materials, Wood Carving Tool and neutral Commander. 194s bonus 4/5; 220–230s inventory and chat, not a grant frame. 4yBJN2HL04o 30–36, 48–54, 72–84, 90–118s: all five battlements before the first main talk."},
+    {"kind": "video", "evidence": "mnlp1o5Bj-E 204s Ninja Story pg. 2 from materials, then 214s Soke Ninja Wristguards on lookout five with Commander still pending. CamTHGBENk4 286–292s: Commander remains standing and speaks after his bar disappears."},
+    {"kind": "reconstructed", "evidence": "(R) Use the six Soke slots like Cray Caves for the Ninja bonus (only 76258 filmed, client name 133266); the Chunin wheel slot is separate. Keep the Commander at his final combat position as a neutral NPC."},
     {"kind": "wiki", "evidence": "Fanbyte Tanglewood Fort (7fbb1051) and dungeon guide: 62 Stars, six job wheels with a 77-coin slot, 287 members-only, a job clothing piece per player for all five lookouts. Footage and owner count supersede the old four-kill walkthrough."},
     {"kind": "client", "evidence": "91098/91385 and 426378–9 archer and Volley; 91509–10 Whirlwind and 91514–5 Rend; 91430–1/91646 boulder contact; 422925–6 and 423154 Impale; 426386–7 Kluggenkrush regains 1% every three seconds out of combat. Actor names 90308, 90320, 91078, 91419, 91421, 91728, 91744, 23196 and 73988."},
     {"kind": "reconstructed", "evidence": "(R) Starts, exit, headings, encounter extents, fall threshold and damage/HP tuned from map and footage, not recorded transforms or server stats. Models by appearance: 409 purple armor, 338 blue smith, 65 soldiers/lookouts, 1016 bows, 221 chef, 14 Jimmy, 139 boars, 160 pests. Waiting, resting and marching NPCs use stationary poses; talks use client lines in bubbles. Boss return positions, timing, attack rotation and threat radii inferred."},
