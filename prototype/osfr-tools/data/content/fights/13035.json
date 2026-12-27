@@ -33,6 +33,7 @@
     "frosty": {
       "definition_id": 930073, "name": "Frosty Yeti", "name_id": 116212,
       "model_id": 51, "texture_alias": "_sasquatch_01", "rank": "normal",
+      "power_up_table": "petty_yetis",
       "behaviour": {"notice": 16, "rules": [
         {"id": "growl", "when": {"engaged": {}}, "once": true,
          "do": [{"say": {"text_ids": [37525, 36407, 384073], "how": "bubble"}}]}
@@ -41,6 +42,7 @@
     "icy": {
       "definition_id": 1303501, "name": "Icy Yeti", "name_id": 116239,
       "model_id": 51, "texture_alias": "_sasquatch_02", "rank": "normal",
+      "power_up_table": "petty_yetis",
       "behaviour": {"notice": 19}
     }
   },
@@ -71,6 +73,7 @@
       "id": "main",
       "kind": "defeat",
       "text_id": 116824,
+      "completion_only": true,
       "target": {
         "all": true
       },
@@ -121,7 +124,7 @@
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 316 (icon_ui_combatstart_panelgraphicyeti.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "video",
-      "evidence": "5BMpDnHeRYg 0–74s: seven opening contacts across the snowy clearing, Frosty and Icy labels, one battle goal. At 78s and 100s an Icy Yeti calls in red; two Frosty Yetis accompany it each time. Harassing the Harassers completes at 122s while the last Frosty is alive; victory at 128s, door at 140s, 92 coins and 92 stars at 148s."
+      "evidence": "5BMpDnHeRYg 0–74s: seven opening contacts across the snowy clearing, Frosty and Icy labels. At 78s and 100s an Icy Yeti calls in red; two Frosty Yetis accompany it each time. No fraction on the battle goal at 0, 44, 92 or 122s. Harassing the Harassers reaches 12/12 at 122s while the last Frosty is alive; battle checkmark at 128s, door at 140s, 92 coins and 92 stars at 148s."
     },
     {
       "kind": "client",

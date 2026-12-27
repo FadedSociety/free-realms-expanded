@@ -301,7 +301,8 @@ fn petty_yetis_wait_for_each_clear_and_the_thirteenth_kill_opens_the_door() {
     engine.toggle_god();
     let fight = engine.fight_run().unwrap().definition().clone();
     let far = actor(&fight, "far_1");
-    assert_eq!(objective(&ready.replies, 1).len(), 1);
+    // 5BMpDnHeRYg: the quest counts to twelve, the battle shows only a final checkmark.
+    assert_eq!(objective(&ready.replies, 1), [(116824, 1)]);
     // The opening group is still fighting after the former 16-second timer.
     now += 20000;
     engine.tick(zone.position, WARRIOR, now).unwrap();
@@ -325,12 +326,15 @@ fn petty_yetis_wait_for_each_clear_and_the_thirteenth_kill_opens_the_door() {
         assert!(fight.roster.iter().enumerate().any(|(i, slot)| {
             fight.guid(Some(i)) == *speaker && slot.definition_id == 1303501
         }));
+        assert!(objective(&replies, 2).is_empty());
         replies.clear();
         for (guid, _, _) in group {
             assert!(!engine.fight_run().unwrap().exit_is_open());
+            assert!(objective(&replies, 2).is_empty());
             replies.extend(warrior_kill_packets(&mut engine, guid, &mut now));
         }
     }
+    assert_eq!(objective(&replies, 2), [(116824, 1)]);
     assert!(engine.fight_run().unwrap().exit_is_open());
     let won = engine.handle(&click(fight.guid(None)), 77, fight.exit_spot(), WARRIOR, now + 500).unwrap();
     assert_eq!(won.win_completed, Some(12310), "credit the Petty Yetis battle");

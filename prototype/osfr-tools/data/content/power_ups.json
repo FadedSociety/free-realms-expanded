@@ -121,6 +121,16 @@
       "coins_by_tier": [18, 18, 18, 18, 18],
       "source": "8COnkBTNgfw 1:16 and 3:30: 18 coins after a Hedge Guardian falls."
     },
+    "snowhill_eight": {
+      "model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500,
+      "coins_by_tier": [8, 8, 8, 8, 8],
+      "source": "5BMpDnHeRYg 56s and 104s: You receive 8 coins. (R) Use the filmed amount across tiers."
+    },
+    "snowhill_nine": {
+      "model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500,
+      "coins_by_tier": [9, 9, 9, 9, 9],
+      "source": "5BMpDnHeRYg 132–134s: You receive 9 coins while crossing the remaining piles after victory. (R) Use the filmed amount across tiers."
+    },
     "briarwood_five": {
       "model_id": 841,
       "auto": true,
@@ -229,6 +239,12 @@
     "hedge_keeper": {
       "guaranteed": ["hedge_coins"],
       "source": "FR_Place_The_Snarling_Hedges: 18 per Guardian or Knight, not a separate 126 on exit."
+    },
+    "petty_yetis": {
+      "health_roll": {"chance": 0.12, "pool": {"health_small": 85, "health_big": 15}},
+      "other_roll": {"chance": 0.10, "pool": {"energy": 30, "flame_wave": 25, "earth_shard": 25, "super_shield": 20}},
+      "coin_roll": {"chance": 0.50, "pool": {"snowhill_eight": 2, "snowhill_nine": 1}},
+      "source": "5BMpDnHeRYg 22s, 56s, 104s, 122–134s: multiple loose piles; the counter stays at 92 during the final pickups. (R) Chance and mix estimated, both variants share the pool. Retain standard non-coin rolls."
     },
     "moldy_shamblers": {
       "coin_roll": { "chance": 0.35, "pool": { "briarwood_five": 2, "briarwood_three": 1 } },
