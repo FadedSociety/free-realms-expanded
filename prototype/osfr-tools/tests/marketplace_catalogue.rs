@@ -251,7 +251,10 @@ fn check_view(shop: &mut CoinShop, store: &Store, all_open: bool) {
             tree.get_mut(category).unwrap().reachable += 1;
         }
         assert_eq!(r.take(1), [0], "item {id}: spurious sale");
-        r.take(8 * 4 + 1);
+        r.word(); // terms
+        let limit = config.max_per_order.get(&row.item_id).copied().unwrap_or(1);
+        assert_eq!(r.word(), limit, "item {id}: MaxPerOrder");
+        r.take(6 * 4 + 1);
         assert_eq!(r.take(1), [u8::from(config.new_item_ids.contains(&row.item_id))], "item {id}: Hot New Items");
         r.take(1 + 4 + 4 + 1);
         assert_eq!(r.word(), 0, "item {id}: hidden");

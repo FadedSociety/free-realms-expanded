@@ -122,6 +122,7 @@ const MAX_ORDER_DETAILS: usize = 16;
 const MAX_CONTENT_REQUESTS: usize = 8;
 /// Sanity bounds for the data-configured values.
 pub const MAX_PRICE_SC: u32 = 10_000_000;
+const MAX_ORDER_QUANTITY: u32 = 99;
 const MAX_WALLET_BALANCE: u32 = i32::MAX as u32;
 const MAX_ORDER_HISTORY: usize = 4096;
 /// (R) Bounds for the T657 category table; the values themselves are content.
@@ -266,6 +267,8 @@ pub struct Config {
     pub new_item_ids: Vec<i32>,
     /// Marketing item -> (delivered item, quantity). An empty pack is held off sale.
     pub pack_contents: BTreeMap<i32, Vec<(i32, u32)>>,
+    /// Opt-in number of packs, not pieces. Unspecified offers always sell one.
+    pub max_per_order: BTreeMap<i32, u32>,
     /// Pack -> canonical piece -> fixed instance tint, shared by both outfit variants.
     pub pack_tints: BTreeMap<i32, BTreeMap<i32, i32>>,
     /// Pack -> boys' piece in `pack_contents` -> corresponding girls' piece.
@@ -298,6 +301,7 @@ impl Default for Config {
             bundle_groups: Vec::new(),
             new_item_ids: Vec::new(),
             pack_contents: BTreeMap::new(),
+            max_per_order: BTreeMap::new(),
             pack_tints: BTreeMap::new(),
             pack_female_items: BTreeMap::new(),
             sc_price_scale: 1.0,
@@ -343,6 +347,11 @@ impl Config {
                             || pieces[..i].iter().any(|p| p.0 == id)
                     },
                 )
+            })
+            || self.max_per_order.iter().any(|(&id, &limit)| {
+                !(1..=MAX_ORDER_QUANTITY).contains(&limit)
+                    || self.pack_contents.get(&id).is_none_or(|pieces| pieces.is_empty()
+                        || pieces.iter().any(|&(_, count)| count > i32::MAX as u32 / limit))
             })
             || !self.pack_overrides_valid()
             || !self.sc_price_scale.is_finite()
@@ -1127,6 +1136,11 @@ struct PackPets {
 }
 
 impl Config {
+    fn order_limit(&self, id: i32) -> u32 {
+        if !self.enabled { return 1; }
+        self.max_per_order.get(&id).copied().unwrap_or(1)
+    }
+
     /// A reduced content set must never sell a partial pack. Check both variants even if
     /// only one is visible; adoption consumes the exact item ID, not just a species match.
     fn check_pack(
@@ -1237,6 +1251,13 @@ impl Catalogue {
                 let Some(required) = config.check_pack(item_id, inventory, pets, &is_ride) else {
                     continue;
                 };
+                let limit = config.order_limit(item_id);
+                if limit > 1 && (limited || required.count != 0
+                    || config.pack_female_items.contains_key(&item_id)
+                    || pieces.iter().any(|&(id, count)| !inventory.accepts_reward(id, count * limit)))
+                {
+                    return Err(invalid("invalid Station Cash pack quantity limit"));
+                }
                 if required.count != 0 {
                     pack_pets.insert(item_id, required);
                 }
@@ -1296,6 +1317,9 @@ impl Catalogue {
                 ride,
                 new_item: config.new_item_ids.contains(&item_id),
             };
+            if listing.price > MAX_PRICE_SC / config.order_limit(item_id) {
+                return Err(invalid("Station Cash pack total exceeds receipt limit"));
+            }
             if kind == RowKind::EarnOnly {
                 earn_only.push(listing);
             } else {
@@ -1472,6 +1496,13 @@ impl Catalogue {
         self.deliveries(item_id, 0).map(|(id, count, _)| (id, count))
     }
 
+    // Only called after price checks the quantity. Config validation bounds each product
+    // to a signed protocol count, and catalogue construction checks the stack limits.
+    fn order_items(&self, listing: &Listing, detail: OrderDetail) -> impl Iterator<Item = (i32, u32, i32)> + '_ {
+        self.deliveries(listing.item_id, detail.tint)
+            .map(move |(id, units, tint)| (id, units * detail.quantity, tint))
+    }
+
     fn deliveries(&self, item_id: i32, tint: i32) -> impl ExactSizeIterator<Item = (i32, u32, i32)> + '_ {
         let pack = self.config.pack_contents.get(&item_id);
         let tints = pack.and_then(|_| self.config.pack_tints.get(&item_id));
@@ -1521,7 +1552,8 @@ impl OrderRecord {
     pub(crate) fn is_valid(&self) -> bool {
         self.store_id != 0
             && (1..=i32::MAX as u32).contains(&self.bundle_id)
-            && self.quantity == 1
+            && (1..=MAX_ORDER_QUANTITY).contains(&self.quantity)
+            && self.total % self.quantity == 0
             && self.tint >= 0
             && (1..=MAX_PRICE_SC).contains(&self.total)
     }
@@ -1770,7 +1802,7 @@ pub fn preview(
 ) -> OrderOutcome {
     let (result, total) = match price(catalogue, wallet, inventory, order, buyer, None) {
         Ok((listing, detail, _, false)) if catalogue.config.pack_contents.contains_key(&listing.item_id)
-            && !inventory.staged_tinted_bundle(0, catalogue.deliveries(listing.item_id, detail.tint))
+            && !inventory.staged_tinted_bundle(0, catalogue.order_items(listing, detail))
                 .is_ok_and(|(bag, _)| bag.state().bag_stacks() <= buyer.bag_capacity) =>
         {
             (ORDER_FAILURE, 0)
@@ -1846,7 +1878,7 @@ pub(crate) fn place_offer(
             None => return refusal(order, ORDER_FAILURE),
         }
     } else {
-        let items = catalogue.deliveries(listing.item_id, detail.tint);
+        let items = catalogue.order_items(listing, detail);
         let Ok((staged, granted)) = inventory.staged_tinted_bundle(0, items) else {
             return refusal(order, ORDER_FAILURE);
         };
@@ -1910,11 +1942,11 @@ fn price<'a>(
         return Err(ORDER_FAILURE);
     }
     let mut detail = order.details[0];
-    if detail.quantity != 1 || detail.store_id != catalogue.config.store_id {
+    if detail.quantity == 0 || detail.store_id != catalogue.config.store_id {
         return Err(ORDER_FAILURE);
     }
     let listing = if let Some(row) = offer {
-        if row.bundle_id != detail.bundle_id
+        if detail.quantity != 1 || row.bundle_id != detail.bundle_id
             || catalogue.listing(row.bundle_id).is_some()
             || catalogue.config.pack_contents.contains_key(&row.item_id)
             || row.deed
@@ -1944,12 +1976,14 @@ fn price<'a>(
         row
     } else {
         let row = catalogue.listing(detail.bundle_id).ok_or(ORDER_FAILURE)?;
-        if !row.accepts_tint(detail.tint) || !catalogue.pack_eligible(row.item_id, buyer) {
+        if detail.quantity > catalogue.config.order_limit(row.item_id)
+            || !row.accepts_tint(detail.tint) || !catalogue.pack_eligible(row.item_id, buyer)
+        {
             return Err(ORDER_FAILURE);
         }
         row
     };
-    let total = listing.price;
+    let total = listing.price.checked_mul(detail.quantity).ok_or(ORDER_FAILURE)?;
     let replay = wallet.already_paid(&detail, order.tracking_id);
     if !replay {
         if listing.owned_by(inventory.state()) {
@@ -2262,8 +2296,8 @@ fn bundle_record(
     // +208 is the terms locale id, not a visibility byte: `009a56d0` cases 14-15 read it as
     // `HasTermsAndConditions`/`TermsAndConditions`. The old 1 named locale 1.
     put_u32(bytes, 0);
-    // +212 MaxPerOrder (`009a56d0` case 16). The order path accepts quantity 1 only, so is 1.
-    put_u32(bytes, 1);
+    // +212 MaxPerOrder (`009a56d0` case 16). Entry counts above describe one pack.
+    put_u32(bytes, config.order_limit(listing.item_id));
     put_u32(bytes, index as u32 + 1);
     put_u32(bytes, 0);
     put_u32(bytes, 0);

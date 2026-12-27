@@ -357,6 +357,64 @@ fn refusals_change_nothing() {
 }
 
 #[test]
+fn multiple_packs_quote_charge_and_grant_together_or_not_at_all() {
+    let release = stores().parent().unwrap().parent().unwrap().join("release");
+    let inventory = Inventory::load(&release, None).unwrap();
+    let catalogue = StoreCatalogue::load(&stores()).unwrap();
+    let mut shop = CoinShop::new(&release, inventory, catalogue, 100, None, wallet(1_000)).unwrap();
+    let order = |id, qty| gateway_packets::marketplace_order(501, id, qty, "0");
+    let preview = |id, qty| {
+        let mut wire = order(id, qty);
+        wire[2] = 1;
+        put_string(&mut wire, "");
+        wire
+    };
+    let scale = 911_445;
+    let before = snapshot(&shop);
+    for quantity in [0, 8, u32::MAX] {
+        for packet in [preview(scale, quantity), order(scale, quantity)] {
+            assert_eq!(shop.handle(&packet).unwrap().result_code, station_cash::ORDER_FAILURE);
+            assert_eq!(snapshot(&shop), before);
+        }
+    }
+    let quote = shop.handle(&preview(scale, 7)).unwrap();
+    assert_eq!(client_preview_response(&quote.replies[0]), (501, station_cash::ORDER_SUCCESS, 0, 350));
+    assert_eq!(snapshot(&shop), before);
+    let mut poor = shop.clone();
+    poor.set_sc_wallet(wallet(349));
+    let unchanged = snapshot(&poor);
+    for wire in [preview(scale, 7), order(scale, 7)] {
+        assert_eq!(poor.handle(&wire).unwrap().result_code, station_cash::ORDER_INSUFFICIENT_SC);
+        assert_eq!(snapshot(&poor), unchanged);
+    }
+    let mut full = CoinShop::new(
+        &release, shop.inventory().clone(), StoreCatalogue::load(&stores()).unwrap(),
+        before.0.bag_stacks() + 7, None, wallet(1_000),
+    ).unwrap();
+    for wire in [preview(scale, 7), order(scale, 7)] {
+        assert_eq!(full.handle(&wire).unwrap().result_code, station_cash::ORDER_FAILURE);
+        assert_eq!(snapshot(&full), before, "partial scale must not commit");
+    }
+    let sale = shop.handle(&order(scale, 7)).unwrap();
+    assert_eq!(client_order_response(order_reply(&sale.replies)).4, 350);
+    let paid = snapshot(&shop);
+    assert_eq!(paid.1.balance, 650);
+    let receipt = paid.1.orders.last().unwrap();
+    assert_eq!((receipt.bundle_id, receipt.quantity, receipt.total), (scale, 7, 350));
+    for (id, tint) in (38_901..=38_908).zip([228, 231, 237, 243, 249, 246, 255, 258]) {
+        assert!(paid.0.items.iter().any(|i| i.definition_id == id && i.tint == tint && i.count == 35));
+    }
+    shop.set_sc_wallet(Wallet::restore(Some(paid.1.clone()), shop.sc_catalogue().config()));
+    assert!(!shop.handle(&order(scale, 7)).unwrap().changed);
+    assert_eq!(snapshot(&shop), paid, "bulk receipt survived restore");
+    assert!(shop.handle(&order(scale, 2)).unwrap().changed, "quantity is part of the key");
+    assert!(shop.handle(&order(911_429, 3)).unwrap().changed);
+    assert_eq!(shop.sc_wallet().balance, 511, "round per pack, then multiply");
+    assert!(shop.inventory().state().items.iter().any(|i|
+        i.definition_id == 38_901 && i.tint == 228 && i.count == 75));
+}
+
+#[test]
 fn preview_prices_without_changing_state() {
     let mut shop = new_shop(wallet(200), usize::MAX);
     let before = snapshot(&shop);
@@ -1779,7 +1837,8 @@ fn store_packet_matches_the_client_reader_field_for_field() {
         let on_sale = reader.u8();
         assert_eq!(on_sale, 0, "no shipped row is on sale");
         assert_eq!(reader.u32(), 0, "no terms and conditions locale id");
-        assert_eq!(reader.u32(), 1, "max per order");
+        let limit = config.max_per_order.get(&listing.item_id).copied().unwrap_or(1);
+        assert_eq!(reader.u32(), limit, "max per order");
         for _ in 0..6 {
             reader.u32();
         }
@@ -2242,7 +2301,7 @@ fn wallet_restore_keeps_paid_retries_character_local_despite_damaged_history() {
     let ride = saved.orders[1].clone();
     saved.orders.insert(0, ride.clone());
     saved.orders.extend([
-        station_cash::OrderRecord { quantity: 2, ..ride.clone() },
+        station_cash::OrderRecord { quantity: 100, ..ride.clone() },
         station_cash::OrderRecord { total: station_cash::MAX_PRICE_SC + 1, ..ride.clone() },
         station_cash::OrderRecord { tint: -1, ..ride.clone() },
         station_cash::OrderRecord { bundle_id: u32::MAX, ..ride.clone() },
