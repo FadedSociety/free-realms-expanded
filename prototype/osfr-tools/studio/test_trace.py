@@ -54,6 +54,29 @@ class Trace(unittest.TestCase):
         self.assertEqual(duplicate['dots'], [])
         self.assertEqual((last['x'], last['z']), (364.75, 205.25))
 
+    def test_dense_enemy_diamonds_do_not_hide_or_disambiguate_a_room(self):
+        rng = np.random.default_rng(31)
+        terrain = rng.integers(44, 76, (180, 560, 1), dtype=np.uint8).repeat(3, axis=2)
+        terrain[10:170, 390:550] = terrain[10:170, 10:170]
+        with TemporaryDirectory() as folder:
+            path = Path(folder) / 'zone.json'
+            Image.fromarray(terrain).save(path.with_suffix('.png'))
+            path.write_text(json.dumps(dict(image='zone.png', width_px=560, height_px=180,
+                axes=dict(row='-x', col='+z'), origin_world=dict(x=500, z=-75), units_per_px=.5)))
+            locate = trace.mosaic_matcher(path, self.config)
+        y, x = np.ogrid[:160, :160]
+        markers = abs(x % 22 - 11) + abs(y % 22 - 11) <= 6
+        for left in (10, 200):
+            frame = terrain[10:170, left:left+160].copy()
+            frame[markers] = [220, 3, 5]
+            frame[22:33, 48:71] = [252, 208, 11]
+            px, pz, confidence = locate(frame)
+            if left == 10:
+                self.assertEqual(confidence, 0, 'identical room behind different HUD markers')
+            else:
+                self.assertEqual((px, pz), (454.75, 65.25))
+                self.assertGreater(confidence, .95)
+
     def test_rejects_ambiguous_frames_and_invalid_imports(self):
         for rows in ([[6, 1, 2, .9], [6, 2, 3, .7]], [[-1, 1, 2, .8]],
                      [[0, float('nan'), 2, .8]], [[0, 1, 2, 1.1]]):

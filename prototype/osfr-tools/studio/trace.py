@@ -150,21 +150,34 @@ def mosaic_matcher(path, config):
     distance = np.hypot(y, x)
     mask = (distance < radius) & (distance > .08*radius)
     count = mask.sum()
-    window = spectrum(mask[::-1, ::-1].astype('f'))
     base = spectrum(terrain)
-    total = correlate(base, window)
-    variance = correlate(spectrum(terrain*terrain), window) - total*total/count
-    norm = np.sqrt(np.maximum(variance, count*4))
+    squares = spectrum(terrain*terrain)
+
+    def terrain_norm(visible, n):
+        window = spectrum(visible[::-1, ::-1].astype('f'))
+        total = correlate(base, window)
+        variance = correlate(squares, window) - total*total/n
+        return np.sqrt(np.maximum(variance, n*4))
+
+    norm = terrain_norm(mask, count)
 
     def locate(image):
         green = image[:, :, 1].astype('f')
-        green -= green.mean(where=mask)
-        green *= mask
+        # Dense red diamonds and bright HUD icons cover the terrain. Exclude
+        # them from BOTH images, not just the numerator of the correlation.
+        visible = mask & (image[:, :, 0] < green + 30) & (green < 120)
+        n = visible.sum()
+        # Keep the circular fast path for sparse overlays and brightly painted
+        # maps where these colours would remove too much of the room.
+        if not .65*count <= n < .97*count:
+            visible, n = mask, count
+        green -= green.mean(where=visible)
+        green *= visible
         energy = (green*green).sum()
-        if energy < count*4:
+        if energy < n*4:
             return 0, 0, 0
         scores = correlate(base, spectrum(green[::-1, ::-1]))
-        scores /= norm
+        scores /= norm if visible is mask else terrain_norm(visible, n)
         scores /= math.sqrt(energy)
         row, col = np.unravel_index(scores.argmax(), scores.shape)
         peak = float(scores[row, col])
