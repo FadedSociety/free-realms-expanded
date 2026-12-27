@@ -170,6 +170,19 @@ class LuaBridgeTests(unittest.TestCase):
         self.assertIn("Main.wndInventory", state["windows"])
         self.assertNotIn("dialog", state)
 
+    def test_start_card_identifies_the_visible_offer_not_a_stale_row(self):
+        [request] = self._send([("state", {})])
+        self.assertEqual(self._tick("offer"), [])
+        [visible] = self._answers([request])
+        self.assertEqual(visible["offer"], {
+            "name": "Petty Yetis!", "icon": 316, "difficulty": 2,
+            "gameType": 4, "profileType": 2, "gameId": 13035,
+        })
+        [request] = self._send([("state", {})])
+        self.assertEqual(self._tick("closedOffer"), [])
+        [closed] = self._answers([request])
+        self.assertNotIn("offer", closed)
+
     def test_merchant_distinguishes_blank_and_missing_text_and_reads_the_last_page(self):
         ids = self._send([("merchant", {}), ("merchant", {"offset": 32}),
                           ("merchant", {"offset": -1}), ("merchant", {"offset": 34})])

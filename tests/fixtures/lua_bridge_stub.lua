@@ -138,6 +138,14 @@ if scenario == "partial" then
 else
   if scenario == "base" then
     closest = "Samantha"
+  elseif scenario == "offer" or scenario == "closedOffer" then
+    UIWindow.openedWindows["Main.wndMinigameStartScreen"] = scenario == "offer" or nil
+    local find = DsTable.Find
+    DsTable.Find = function(name)
+      if name ~= "BaseClient.MiniGame" then return find(name) end
+      local row = {[0] = "Petty Yetis!", [1] = "316", [3] = "2", [4] = "4", [8] = "2", [11] = "13035"}
+      return { GetData = function(_, index, col) if index == 0 then return row[col] end end }
+    end
   elseif scenario == "radial" then
     radialMenu:setButtonCount(2)
     radialMenu:setButton(0, 10, "Talk", 7)
