@@ -64271,7 +64271,7 @@
       "reconstruction": {
         "kind": "reconstructed",
         "slice": "P-vendor-stock (shops-marketplace work item 3, 2026-11-09)",
-        "basis": "(R) The wiki: Cragara, the Mysterious Merchant, sells 'SC Marketplace items at store price but available in rare, exclusive colors', 4-6 items per visit, in six towns. The Elite Pink/Black rows are the client's rare-colour weapon variants; they are not exclusive here (other vendors sell some of the same rows), so the stall is a rare-colour shelf at the client Cost, and each town's stall carries the band that matches its zone level. The server has no rotation, so the stall is fixed.",
+        "basis": "(R) The wiki describes 4-6 items per visit across six towns in rare, exclusive colors. Each town has a pool of Elite Pink/Black weapons for its level band at client Cost; some other vendors also sell these variants. Cragara changes towns hourly, offering five consecutive items and advancing one place on each return.",
         "zone": "Seaside",
         "npc_vendor_stock": null
       }
@@ -77700,7 +77700,7 @@
       "reconstruction": {
         "kind": "reconstructed",
         "slice": "P-vendor-stock (shops-marketplace work item 3, 2026-11-09)",
-        "basis": "(R) The wiki: Cragara, the Mysterious Merchant, sells 'SC Marketplace items at store price but available in rare, exclusive colors', 4-6 items per visit, in six towns. The Elite Pink/Black rows are the client's rare-colour weapon variants; they are not exclusive here (other vendors sell some of the same rows), so the stall is a rare-colour shelf at the client Cost, and each town's stall carries the band that matches its zone level. The server has no rotation, so the stall is fixed.",
+        "basis": "(R) The wiki describes 4-6 items per visit across six towns in rare, exclusive colors. Each town has a pool of Elite Pink/Black weapons for its level band at client Cost; some other vendors also sell these variants. Cragara changes towns hourly, offering five consecutive items and advancing one place on each return.",
         "zone": "Merry Vale",
         "npc_vendor_stock": "Rotating rare items (wiki)"
       },
@@ -78174,7 +78174,7 @@
       "reconstruction": {
         "kind": "reconstructed",
         "slice": "P-vendor-stock (shops-marketplace work item 3, 2026-11-09)",
-        "basis": "(R) The wiki: Cragara, the Mysterious Merchant, sells 'SC Marketplace items at store price but available in rare, exclusive colors', 4-6 items per visit, in six towns. The Elite Pink/Black rows are the client's rare-colour weapon variants; they are not exclusive here (other vendors sell some of the same rows), so the stall is a rare-colour shelf at the client Cost, and each town's stall carries the band that matches its zone level. The server has no rotation, so the stall is fixed.",
+        "basis": "(R) The wiki describes 4-6 items per visit across six towns in rare, exclusive colors. Each town has a pool of Elite Pink/Black weapons for its level band at client Cost; some other vendors also sell these variants. Cragara changes towns hourly, offering five consecutive items and advancing one place on each return.",
         "zone": "Snowhill",
         "npc_vendor_stock": "Rotating rare items (wiki)."
       },
@@ -78496,7 +78496,7 @@
       "reconstruction": {
         "kind": "reconstructed",
         "slice": "P-vendor-stock (shops-marketplace work item 3, 2026-11-09)",
-        "basis": "(R) The wiki: Cragara, the Mysterious Merchant, sells 'SC Marketplace items at store price but available in rare, exclusive colors', 4-6 items per visit, in six towns. The Elite Pink/Black rows are the client's rare-colour weapon variants; they are not exclusive here (other vendors sell some of the same rows), so the stall is a rare-colour shelf at the client Cost, and each town's stall carries the band that matches its zone level. The server has no rotation, so the stall is fixed.",
+        "basis": "(R) The wiki describes 4-6 items per visit across six towns in rare, exclusive colors. Each town has a pool of Elite Pink/Black weapons for its level band at client Cost; some other vendors also sell these variants. Cragara changes towns hourly, offering five consecutive items and advancing one place on each return.",
         "zone": "Blackspore Swamp",
         "npc_vendor_stock": "Random limited stock, discounted, exclusive and rare-colour items"
       },
@@ -78894,7 +78894,7 @@
       "reconstruction": {
         "kind": "reconstructed",
         "slice": "P-vendor-stock (shops-marketplace work item 3, 2026-11-09)",
-        "basis": "(R) The wiki: Cragara, the Mysterious Merchant, sells 'SC Marketplace items at store price but available in rare, exclusive colors', 4-6 items per visit, in six towns. The Elite Pink/Black rows are the client's rare-colour weapon variants; they are not exclusive here (other vendors sell some of the same rows), so the stall is a rare-colour shelf at the client Cost, and each town's stall carries the band that matches its zone level. The server has no rotation, so the stall is fixed.",
+        "basis": "(R) The wiki describes 4-6 items per visit across six towns in rare, exclusive colors. Each town has a pool of Elite Pink/Black weapons for its level band at client Cost; some other vendors also sell these variants. Cragara changes towns hourly, offering five consecutive items and advancing one place on each return.",
         "zone": "Briarwood",
         "npc_vendor_stock": "Rotating rare items."
       },
@@ -79292,7 +79292,7 @@
       "reconstruction": {
         "kind": "reconstructed",
         "slice": "P-vendor-stock (shops-marketplace work item 3, 2026-11-09)",
-        "basis": "(R) The wiki: Cragara, the Mysterious Merchant, sells 'SC Marketplace items at store price but available in rare, exclusive colors', 4-6 items per visit, in six towns. The Elite Pink/Black rows are the client's rare-colour weapon variants; they are not exclusive here (other vendors sell some of the same rows), so the stall is a rare-colour shelf at the client Cost, and each town's stall carries the band that matches its zone level. The server has no rotation, so the stall is fixed.",
+        "basis": "(R) The wiki describes 4-6 items per visit across six towns in rare, exclusive colors. Each town has a pool of Elite Pink/Black weapons for its level band at client Cost; some other vendors also sell these variants. Cragara changes towns hourly, offering five consecutive items and advancing one place on each return.",
         "zone": "Sunstone Valley",
         "npc_vendor_stock": "Random limited stock; the wiki says Harley the hog is sold here on rare visits."
       },

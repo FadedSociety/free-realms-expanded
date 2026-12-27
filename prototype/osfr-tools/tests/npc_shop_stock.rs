@@ -190,6 +190,23 @@ fn reference_character_at(position: [f32; 3]) -> CharacterState {
     character
 }
 
+/// Use the same job ranks for window and checkout. A novice cannot buy every
+/// weapon, so a rejection on that account would not prove a visit expired.
+fn buyer_at_rank(source: &Path, rank: u32) -> Gameplay {
+    let mut state = Gameplay::load(source, None).unwrap().state();
+    let jobs = state.profiles.as_mut().unwrap();
+    let profiles = osfr_tools::profiles::Profiles::load(source, None).unwrap();
+    for row in read_json(&source.join("profiles.json"))["profiles"].as_array().unwrap() {
+        let job = i32::try_from(row["id"].as_i64().unwrap()).unwrap();
+        jobs.unlocked.insert(job);
+        jobs.experience.insert(job, profiles.curve(job).xp_for(rank));
+    }
+    state.inventory.coins = 2_000_000;
+    let mut game = Gameplay::load(source, Some(state)).unwrap();
+    game.set_game_rules(GameRuleSet::default());
+    game
+}
+
 /// Every vendor-role NPC: check the menu and the actual 26/8 -> 26/10 -> 165/10
 /// window. Cover every item in a rotating catalogue across consecutive visits.
 #[test]
@@ -223,20 +240,7 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
     let mut service = service();
     let inventory = Inventory::load(&round70_content::source(), None)
         .expect("the runtime item catalogue loads");
-    let source = round70_content::source();
-    let mut state = Gameplay::load(&source, None).unwrap().state();
-    // Qualify for every purchase. vendor_sell checks rejection below the
-    // required rank and acceptance at the threshold on the same job.
-    let jobs = state.profiles.as_mut().unwrap();
-    let profiles = osfr_tools::profiles::Profiles::load(&source, None).unwrap();
-    for row in read_json(&source.join("profiles.json"))["profiles"].as_array().unwrap() {
-        let job = i32::try_from(row["id"].as_i64().unwrap()).unwrap();
-        jobs.unlocked.insert(job);
-        jobs.experience.insert(job, profiles.curve(job).xp_for(20));
-    }
-    state.inventory.coins = 2_000_000;
-    let mut game = Gameplay::load(&source, Some(state)).unwrap();
-    game.set_game_rules(GameRuleSet::default());
+    let mut game = buyer_at_rank(&round70_content::source(), 20);
     let mut purchases = 0;
 
     let mut shops = BTreeSet::new();
@@ -384,6 +388,21 @@ fn open_stock(
     choice: u32,
     now: u64,
 ) -> MerchantGroupV2 {
+    let group = read_stock(game, npc_id, name, character, choice, now);
+    for entry in &group.entries {
+        assert!(entry.can_buy, "NPC {npc_id} ({name}) row {} unexpectedly locked", entry.item_id);
+    }
+    group
+}
+
+fn read_stock(
+    game: &mut Gameplay,
+    npc_id: u64,
+    name: &str,
+    character: &CharacterState,
+    choice: u32,
+    now: u64,
+) -> MerchantGroupV2 {
     game.handle_in_world(&interact(npc_id), character, now)
         .unwrap_or_else(|error| panic!("NPC {npc_id} ({name}) 26/8 through gameplay: {error}"));
     let outcome = game
@@ -397,8 +416,7 @@ fn open_stock(
     assert!(!group.entries.is_empty(), "NPC {npc_id} ({name}) opened an empty 165/10 window");
     assert_eq!(u64::from(group.fields[3]) | (u64::from(group.fields[4]) << 32), npc_id);
     for entry in &group.entries {
-        assert!(entry.can_buy && entry.name_id != 0,
-            "NPC {npc_id} ({name}) row {} cannot render a buyable name", entry.item_id);
+        assert_ne!(entry.name_id, 0, "NPC {npc_id} ({name}) row {} has no name", entry.item_id);
     }
     group
 }
@@ -813,11 +831,47 @@ fn therin_sells_only_the_missing_crystals_and_fastvi_takes_both_once() {
 }
 
 #[test]
-fn a_visit_expires_at_midnight_even_before_the_next_poll() {
+fn a_visiting_weapon_stays_visible_but_requires_its_rank_on_both_purchase_paths() {
+    const AXE: i32 = 4113;
     let source = round70_content::source();
-    let mut state = Gameplay::load(&source, None).unwrap().state();
-    state.inventory.coins = 2_000_000;
-    let mut game = Gameplay::load(&source, Some(state)).unwrap();
+    let mut service = service();
+    let id = TRAVELLER[0];
+    let (zone, position) = service.location(id).unwrap();
+    let player = npc_greetings::character_at(position);
+    let choice = service.interact(id, zone, position, None).unwrap().options
+        .into_iter().find(|o| o.action == NpcAction::Shop).unwrap().id as u32;
+    for rank in [4, 5] {
+        let mut game = buyer_at_rank(&source, rank);
+        game.set_event_clock(Some(0));
+        game.tick(&player, NOW).unwrap();
+        let window = read_stock(&mut game, id, "Seaside", &player, choice, NOW);
+        let axe = window.entries.iter().find(|row| row.item_id == AXE as u32).unwrap();
+        assert_eq!(axe.can_buy, rank == 5);
+        let before = game.inventory_state().clone();
+        let mut legacy = game.clone();
+        let direct = coin_buy_packet(id, window.fields[0], AXE, 1);
+        let sale = game.handle_in_world(&direct, &player, NOW + 1).unwrap();
+        let receipt = completions(&sale.replies).remove(0);
+        let request = gateway_vendor::vendor_buy_packet(123, AXE, 1);
+        let other = legacy.handle_in_world(&request, &player, NOW + 1).unwrap();
+        let reply = other.replies.iter().find(|p| p.starts_with(&[66, 0, 44, 0])).unwrap();
+        assert_eq!(gateway_vendor::merchant_status(reply), u32::from(rank == 5));
+        assert_eq!(legacy.inventory_state(), game.inventory_state());
+        if rank == 4 {
+            assert_eq!(receipt.result, osfr_tools::coin_shop::RESULT_FAILURE);
+            assert_eq!(game.inventory_state(), &before);
+        } else {
+            assert_eq!(receipt.result, osfr_tools::coin_shop::RESULT_SUCCESS);
+            assert_eq!(game.inventory_state().coins, before.coins - receipt.price);
+            assert!(receipt.price > 0);
+            assert_eq!(count_definition(game.inventory_state(), AXE), count_definition(&before, AXE) + 1);
+        }
+    }
+}
+
+#[test]
+fn a_visit_expires_at_midnight_even_before_the_next_poll() {
+    let mut game = buyer_at_rank(&round70_content::source(), 20);
     let mut service = service();
     let id = TRAVELLER[5];
     let (zone, position) = service.location(id).unwrap();
@@ -859,8 +913,8 @@ fn a_visit_expires_at_midnight_even_before_the_next_poll() {
 fn a_visit_ends_for_both_players_without_retiring_an_ordinary_shop() {
     let mut service = service();
     let source = round70_content::source();
-    let mut first = Gameplay::load(&source, None).unwrap();
-    let mut second = Gameplay::load(&source, None).unwrap();
+    let mut first = buyer_at_rank(&source, 20);
+    let mut second = first.clone();
     let mut now = NOW;
     let dynamic = |game: &mut Gameplay, player: &CharacterState, time| {
         game.handle_in_world(&[165, 0, 8, 0], player, time).unwrap().replies
