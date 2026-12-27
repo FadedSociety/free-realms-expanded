@@ -1022,6 +1022,11 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
         .collect();
     let shop = new_shop(Wallet::default(), usize::MAX);
     let scale = shop.sc_catalogue().config().sc_price_scale;
+    for (&id, row) in &rows {
+        if row["category_id"] == 57 && row["sc_price"].is_u64() && row["earn_only"] != true {
+            assert!(fixture_ids.contains(&id), "paid fixture {id} cannot be placed");
+        }
+    }
     for id in &fixture_ids {
         let Some(row) = rows.get(id) else {
             continue;

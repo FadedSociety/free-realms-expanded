@@ -39,6 +39,8 @@ from collections import Counter
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_housing_fixtures import fixture_model
 PROJECT = Path(__file__).resolve().parents[1]
 LAB = PROJECT.parent / "lab"
 
@@ -168,7 +170,7 @@ def plan(fixtures, coin, items, models, rows, stock):
         if item is None or row is None:
             raise SystemExit(f"listed fixture {item_id} has no item definition or store row")
         # Prove the id key on every run: the pinned item definition is the fixture's item.
-        model = (item.get("ModelName") or "").strip().lower()
+        model = fixture_model(item)
         if models.get(model) != fixture["model_id"]:
             raise SystemExit(
                 f"listed fixture {item_id}: item model {model!r} does not map to "

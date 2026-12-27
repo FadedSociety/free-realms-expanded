@@ -8,6 +8,9 @@
 //!
 //! This target imports the registered housing service and its shared crate types.
 
+#[path = "common/gateway_packets.rs"]
+#[allow(dead_code)]
+mod gateway_packets;
 #[path = "support/housing_move.rs"]
 mod housing_move;
 #[path = "support/scratch.rs"]
@@ -1877,6 +1880,59 @@ fn a_127_42_for_a_generated_row_carries_its_model_aliases_and_tint() {
         npc.tint_id, 227,
         "the item's default tint, as the capture's fun-block actors"
     );
+}
+
+#[test]
+fn paid_pools_and_ramp_preview_place_and_return_with_the_purchased_tint() {
+    use osfr_tools::{coin_shop::CoinShop, station_cash::{self, Checkout, Wallet}};
+
+    let data = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data");
+    let release = data.join("release");
+    let inventory = Inventory::load(&release, None).unwrap();
+    let shop = CoinShop::load(&release, &data.join("content"), true, inventory, None, None)
+        .unwrap().unwrap();
+    let catalogue = shop.sc_catalogue();
+    let buyer = Checkout { bag_capacity: 100, member: true, pet_room: 50 };
+    for (id, model, tint, alias) in [
+        (16_872, 3041, 254, "fun-swimmingpoolbasic-L1"),
+        (18_136, 3072, 232, "fun-pooltoilet-L1"),
+        (16_874, 2216, 0, "hsg-platformramplow-L1"),
+    ] {
+        let mut bag = shop.inventory().clone();
+        let row = catalogue.listing(id).unwrap();
+        let mut wallet = Wallet { balance: row.price, ..Wallet::default() };
+        let wire = gateway_packets::marketplace_order(1, id, 1, &tint.to_string());
+        let request = station_cash::decode_order(&wire, false).unwrap();
+        let paid = station_cash::place_order(
+            catalogue, &mut wallet, &mut bag, &request, buyer, false,
+            &mut |_, _| panic!("fixture is not a deed"),
+        );
+        assert_eq!(paid.result_code, station_cash::ORDER_SUCCESS);
+        assert_eq!(wallet.balance, 0);
+        let &[(instance, 1)] = paid.granted.as_slice() else { panic!("item {id}") };
+        let mut service = service_with_config(bundled_fixtures());
+        enter(&mut service, &mut bag);
+        let preview = service.handle(OWNER, &place_request_frame(instance as u32), &mut bag).unwrap();
+        let asset = housing_native::FixtureAsset::decode(&preview.replies[0].encode().unwrap()).unwrap();
+        assert_eq!((asset.model_id, asset.tint_id), (model as u32, tint as u32));
+        assert_eq!(asset.texture_alias, alias);
+        let transform = block_transform(position(), ZERO_ROTATION, 1.0);
+        let out = service.handle(OWNER, &place_frame(instance as u32, &transform), &mut bag).unwrap();
+        let [housing_service::FixtureActor::Spawn(npc)] = &out.actors[..] else {
+            panic!("missing actor for {id}")
+        };
+        assert_eq!((npc.model_id, npc.tint_id), (model, tint));
+        assert_eq!(npc.texture_alias, alias);
+        assert_eq!(units(&bag, id as i32), 0);
+        let mut restored = HousingService::from_state_with_content(
+            bundled_fixtures(), test_housing_content(), &service.state(), bag.state(),
+        ).unwrap();
+        enter(&mut restored, &mut bag);
+        let guid = placed_guid(&restored);
+        restored.handle(OWNER, &pickup_frame(guid), &mut bag).unwrap();
+        assert_eq!(units(&bag, id as i32), 1);
+        assert!(bag.state().items.iter().any(|i| i.definition_id == id as i32 && i.tint == tint));
+    }
 }
 
 #[test]

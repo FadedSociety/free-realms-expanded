@@ -1150,6 +1150,13 @@ pub struct FixtureConfigRow {
     pub provenance: String,
 }
 
+impl FixtureConfigRow {
+    // Preview and placed actor must agree, including a purchased non-default swatch.
+    fn display_tint(&self, tint: i32) -> i32 {
+        if tint == 0 { self.default_tint_id } else { tint }
+    }
+}
+
 /// The fixture configuration table. It is content, not save state: `HousingSession::load` reads
 /// `housing_fixtures.json` from the content directory, and `capture_defaults` is the fallback when
 /// that file is absent.
@@ -2687,9 +2694,12 @@ impl HousingService {
             .get(&(actor_guid, selection_id))
             .copied()
             .ok_or(ServiceError::UnresolvedSelection { selection_id })?;
-        let item_definition_id = match self.catalog_item(instance_id) {
-            Some(item) => item,
-            None => owned_stack(stock, instance_id)?.definition_id,
+        let (item_definition_id, tint) = match self.catalog_item(instance_id) {
+            Some(item) => (item, 0),
+            None => {
+                let owned = owned_stack(stock, instance_id)?;
+                (owned.definition_id, owned.tint_id)
+            }
         };
         let row = self.config.row_for_item_definition(item_definition_id)?;
         // Client reader 00ac1f50: the model dword, the selection dword, the definition, then the
@@ -2704,7 +2714,7 @@ impl HousingService {
                 definition: fixture_definition_from_row(row),
                 texture_alias: row.texture_alias.clone(),
                 tint_alias: row.tint_alias.clone(),
-                tint_id: u32::try_from(row.default_tint_id)
+                tint_id: u32::try_from(row.display_tint(tint))
                     .map_err(|_| ServiceError::FixtureConfigInvalid("invalid fixture tint id"))?,
                 unknown_b: 0,
                 bytes_c: String::new(),
@@ -2793,10 +2803,7 @@ impl HousingService {
             .config
             .row_for_fixture_definition(fixture_definition_id)?;
         let [x, y, z] = placed.transform.position;
-        let tint_id = match placed.transform.tint_id {
-            0 => row.default_tint_id,
-            dyed => dyed,
-        };
+        let tint_id = row.display_tint(placed.transform.tint_id);
         let mut npc = NpcSpawn {
             actor_id: fixture_actor_guid(placed.fixture_guid),
             model_id: row.model_id,

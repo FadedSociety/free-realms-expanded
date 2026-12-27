@@ -3061,6 +3061,17 @@
       "provenance": "legacy-data:FreeRealms-Legacy@9e08202 ClientItemDefinitions.json Id=16871; client Models.txt id 563"
     },
     {
+      "fixture_definition_id": 16872,
+      "item_definition_id": 16872,
+      "model_id": 3041,
+      "category": "57",
+      "lua_call": "",
+      "texture_alias": "fun-swimmingpoolbasic-L1",
+      "tint_alias": "dyetint",
+      "default_tint_id": 233,
+      "provenance": "Lxzxrus-Free-Realms-Server@37ef17587d43e9b33bfb10e5484518f61a82c6be (AGPL-3.0) src/Resources/ClientItemDefinitions.json Id=16872; client Models.txt id 3041"
+    },
+    {
       "fixture_definition_id": 16873,
       "item_definition_id": 16873,
       "model_id": 3043,
@@ -3074,13 +3085,13 @@
     {
       "fixture_definition_id": 16874,
       "item_definition_id": 16874,
-      "model_id": 564,
+      "model_id": 2216,
       "category": "57",
       "lua_call": "",
-      "texture_alias": "scaffolding-ramp_small_02-L1",
+      "texture_alias": "hsg-platformramplow-L1",
       "tint_alias": "dyetint",
       "default_tint_id": 0,
-      "provenance": "legacy-data:FreeRealms-Legacy@9e08202 ClientItemDefinitions.json Id=16874; client Models.txt id 564"
+      "provenance": "Lxzxrus-Free-Realms-Server@37ef17587d43e9b33bfb10e5484518f61a82c6be (AGPL-3.0) src/Resources/ClientItemDefinitions.json Id=16874; client Models.txt id 2216; (R) PC Images.txt 6618 ramp alias"
     },
     {
       "fixture_definition_id": 16875,
@@ -3983,6 +3994,17 @@
       "tint_alias": "dyetint",
       "default_tint_id": 0,
       "provenance": "legacy-data:FreeRealms-Legacy@9e08202 ClientItemDefinitions.json Id=18135; client Models.txt id 3090"
+    },
+    {
+      "fixture_definition_id": 18136,
+      "item_definition_id": 18136,
+      "model_id": 3072,
+      "category": "57",
+      "lua_call": "",
+      "texture_alias": "fun-pooltoilet-L1",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "Lxzxrus-Free-Realms-Server@37ef17587d43e9b33bfb10e5484518f61a82c6be (AGPL-3.0) src/Resources/ClientItemDefinitions.json Id=18136; client Models.txt id 3072"
     },
     {
       "fixture_definition_id": 18137,

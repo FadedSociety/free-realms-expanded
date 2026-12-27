@@ -186,6 +186,24 @@ def row_for(row, item_id, model_id, fixture_definition_id, provenance):
     }
 
 
+# Legacy's two *_complete names do not exist on PC. The small ramp has a
+# Models.txt id but no actor in Assets_manifest.txt. Use the same item ids in
+# the PC donor, not the unrelated runtime ids in HousingPlacementData.
+PC_SOURCE = (
+    "Lxzxrus-Free-Realms-Server@37ef17587d43e9b33bfb10e5484518f61a82c6be (AGPL-3.0) "
+    "src/Resources/ClientItemDefinitions.json"
+)
+PC_MODELS = {
+    16872: "hsg_pool_basic_01.agr",
+    16874: "hsg_bridge_platform_ramp_02.adr",
+    18136: "hsg_pool_toilet_01.agr",
+}
+
+
+def fixture_model(item):
+    return PC_MODELS.get(item["Id"]) or (item.get("ModelName") or "").strip().lower()
+
+
 def fixture_rows(items, models, categories, placements):
     rows = []
     dropped = []
@@ -197,24 +215,18 @@ def fixture_rows(items, models, categories, placements):
         by_item[item_id] = row
         if category not in categories and row.get("Type") != FIXTURE_TYPE:
             continue
-        name = (row.get("ModelName") or "").strip()
-        model_id = models.get(name.lower()) if name else None
+        name = fixture_model(row)
+        model_id = models.get(name)
         if model_id is None:
             dropped.append((item_id, category, f"model {name!r} not in Models.txt"))
             continue
         per_source["item"] += 1
-        rows.append(
-            row_for(
-                row,
-                item_id,
-                model_id,
-                CAPTURED.get(item_id, item_id),
-                (
-                    f"{LEGACY_PIN} ClientItemDefinitions.json Id={item_id}; "
-                    f"client Models.txt id {model_id}"
-                ),
-            )
-        )
+        source = PC_SOURCE if item_id in PC_MODELS else f"{LEGACY_PIN} ClientItemDefinitions.json"
+        provenance = f"{source} Id={item_id}; client Models.txt id {model_id}"
+        if item_id == 16874:
+            row = dict(row, TextureAlias="hsg-platformramplow-L1")
+            provenance += "; (R) PC Images.txt 6618 ramp alias"
+        rows.append(row_for(row, item_id, model_id, CAPTURED.get(item_id, item_id), provenance))
     table_items = {row["item_definition_id"] for row in rows}
 
     # T869: join each placement ASSET_NAME to the items whose own ModelName equals it. The
@@ -227,7 +239,7 @@ def fixture_rows(items, models, categories, placements):
         placement_assets.setdefault(asset.lower(), []).append((item_id, placement_type, asset))
     by_model = {}
     for item_id, row in by_item.items():
-        name = (row.get("ModelName") or "").strip().lower()
+        name = fixture_model(row)
         if name:
             by_model.setdefault(name, []).append(item_id)
     for item_ids in by_model.values():
