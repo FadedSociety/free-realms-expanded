@@ -1588,7 +1588,9 @@ fn troll_summoner_slips_away_and_opens_the_door_with_both_guardians_alive() {
                 (2, 2) => &["left", "right"][..],
                 _ => &[],
             } {
-                let [x, _, z, _] = combat_plate(&hit.replies, actor(&fight, key).0).position;
+                let helper = combat_plate(&hit.replies, actor(&fight, key).0);
+                assert_eq!(helper.name_scale, engine.wire_data().enemy_name_scale, "{key}");
+                let [x, _, z, _] = helper.position;
                 if pair.1 == 2 {
                     assert!((x - 130.).hypot(z - 167.) < 4., "mounds on the approach, not at the boss");
                 }
