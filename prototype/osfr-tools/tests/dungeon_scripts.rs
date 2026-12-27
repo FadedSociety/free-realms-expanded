@@ -2059,6 +2059,30 @@ fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
 }
 
 #[test]
+fn trail_of_betrayal_fork_waits_by_the_barrels_until_the_player_rounds_the_turn() {
+    let (mut engine, fight, mut now) = enter_dungeon(13050);
+    let guards = (1..=5).map(|i| actor(&fight, &format!("fork_{i}")).0).collect::<Vec<_>>();
+    let mut watch = |pos| {
+        let mut moved = std::collections::BTreeSet::new();
+        for _ in 0..16 {
+            now += 250;
+            for p in engine.tick(pos, WARRIOR, now).unwrap().replies {
+                if p.starts_with(&[125, 0]) {
+                    let guid = u64::from_le_bytes(p[2..10].try_into().unwrap());
+                    if guards.contains(&guid) { moved.insert(guid); }
+                }
+            }
+        }
+        moved
+    };
+    // r6Or58Gq3co 60s: still guarding the supplies, not attacking from the turn.
+    assert!(watch([153.46, 33.6, 160.21]).is_empty());
+    assert!(watch([149.06, 34., 171.96]).contains(&guards[0]), "Sergeant at 62s");
+    let mut engaged = watch([145., 35., 177.]);
+    assert!(engaged.remove(&guards[1]), "far guard must not be stranded behind the brazier");
+}
+
+#[test]
 fn trail_of_betrayal_web_wall_has_three_bows_behind_two_melee_guards() {
     let (mut engine, fight, now) = enter_dungeon(13050);
     // r6Or58Gq3co 78–86 s: count the live pack by location, not authored slot names.
