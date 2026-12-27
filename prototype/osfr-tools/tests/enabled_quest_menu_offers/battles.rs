@@ -1155,7 +1155,8 @@ impl Client {
             let mut arena = quest_battle::enter(
                 &mut self.game, &self.at, starter["guid"].as_u64().unwrap(), id, &mut self.now,
             );
-            assert_eq!(row["zone"]["zone_id"], arena.zone_id);
+            let zone = fight.map_or_else(|| row["zone"]["zone_id"].as_u64().unwrap() as u32, |f| f.place.zone);
+            assert_eq!(zone, arena.zone_id);
             assert_eq!(npc_quest_chain::active_job(&self.game), quest.job.unwrap_or(43));
             let mut vitals = battle == 12301 && counts(&self.game, id)[i - 1] == 0;
             for _ in 0..500 {

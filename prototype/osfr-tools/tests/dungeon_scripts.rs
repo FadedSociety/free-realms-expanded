@@ -1562,21 +1562,37 @@ fn troll_summoner_slips_away_and_opens_the_door_with_both_guardians_alive() {
     engine.toggle_god();
     let fight = engine.fight_run().unwrap().definition().clone();
     let (boss, start) = actor(&fight, "summoner");
+    let zone = engine.zone().unwrap();
+    assert_eq!((zone.name.as_str(), zone.zone_id), ("sg_random_encounter_02", 1242));
+    assert!((zone.position[0] - 156.).hypot(zone.position[2] - 138.) < 3.);
     assert_eq!(engine.standing_enemies().len(), 1);
     let mut now = 1000;
-    let mut moved = false;
+    let mut stops = vec![start];
     let mut groups = Vec::new();
     for _ in 0..120 {
         let (_, pos, shielded) = engine.standing_enemies().into_iter().find(|e| e.0 == boss).unwrap();
         assert!(!shielded, "helpers cannot prevent the filmed killing blow");
-        moved |= (pos[0] - start[0]).hypot(pos[2] - start[2]) > 5.;
+        if stops.last() != Some(&pos) {
+            stops.push(pos);
+        }
         now += 1000;
-        let hit = engine.attack(boss, pos, BRAWLER, 0, now).unwrap();
-        engine.tick(pos, BRAWLER, now + 250).unwrap();
+        let mut hit = engine.attack(boss, pos, BRAWLER, 0, now).unwrap();
+        let tick = engine.tick(pos, BRAWLER, now + 250).unwrap();
         let run = engine.fight_run().unwrap();
         let pair = (run.alive("small"), run.alive("guardians"));
         if groups.last() != Some(&pair) {
             groups.push(pair);
+            hit.replies.extend(tick.replies);
+            for key in match pair {
+                (2, 0) => &["scout", "rage"][..],
+                (2, 2) => &["left", "right"][..],
+                _ => &[],
+            } {
+                let [x, _, z, _] = combat_plate(&hit.replies, actor(&fight, key).0).position;
+                if pair.1 == 2 {
+                    assert!((x - 130.).hypot(z - 167.) < 4., "mounds on the approach, not at the boss");
+                }
+            }
         }
         if hit.kills.iter().any(|k| k.guid == boss) {
             assert!(hit.rewards.is_empty(), "door precedes payout");
@@ -1584,7 +1600,10 @@ fn troll_summoner_slips_away_and_opens_the_door_with_both_guardians_alive() {
         }
         assert!(!run.exit_is_open());
     }
-    assert!(moved);
+    assert_eq!(stops.len(), 3, "{stops:?}");
+    for (p, (x, z)) in stops.iter().zip([(156., 160.), (165., 186.), (115., 168.)]) {
+        assert!((p[0] - x).hypot(p[2] - z) < 3., "{p:?} missed the filmed stop");
+    }
     assert_eq!(groups, [(0, 0), (2, 0), (2, 2)]);
     assert!(engine.fight_run().unwrap().exit_is_open());
     assert_eq!(engine.standing_enemies().len(), 4);
@@ -1592,6 +1611,9 @@ fn troll_summoner_slips_away_and_opens_the_door_with_both_guardians_alive() {
     let won = engine.handle(&exit, 77, fight.exit_spot(), BRAWLER, now + 500).unwrap();
     assert_eq!(won.win_completed, Some(96));
     assert_eq!(won.rewards.len(), 1);
+    let score = engine.fight_run().unwrap().score(now + 500);
+    assert_eq!((score.enemy_points, score.knockout_points), (300, 25_000));
+    assert_eq!(score.time_bonus, 100_000 - 500 * (score.seconds - 1));
     assert!(engine.handle(&exit, 77, fight.exit_spot(), BRAWLER, now + 750).unwrap().rewards.is_empty());
 }
 

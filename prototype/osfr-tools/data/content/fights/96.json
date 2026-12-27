@@ -9,53 +9,64 @@
   "difficulty": 1,
   "entry": {"battle_row": true},
   "place": {
-    "zone": 9600,
-    "arena": "sg_random_encounter_clearing",
+    "zone": 1242,
+    "arena": "sg_random_encounter_02",
     "sky": "sky_wilds24.xml",
     "geometry_id": 214,
-    "arrive": [136.0, -0.102, 155.0],
+    "arrive": [156, 1.209, 138],
     "heading": [0, 0, 1],
-    "exit_door": [136.0, -0.6, 163.0],
+    "exit_door": [145, -0.35, 171],
     "exit_requires_use": true
   },
-  "rules": {"knockouts": 10, "group_max": 4},
+  "rules": {
+    "knockouts": 10, "group_max": 4, "recover_s": 8,
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000,
+              "quick_time_s": 1, "quick_value": 100000, "quick_loss_per_s": 500}
+  },
+  "points": {
+    "upper": [[165, 0.213, 186]],
+    "rocks": [[114, 0.35, 167]],
+    "mounds": [[130, -0.875, 167]]
+  },
   "kinds": {
     "summoner": {
       "definition_id": 930096, "name": "Troll Summoner", "name_id": 15623, "model_id": 168,
       "rank": "boss", "boss": true, "boss_bar_on_hit": true, "overhead_effect_id": 5486,
       "max_health": 10800,
       "behaviour": {
-        "mode": "stationary", "notice": 32, "leash": 26,
+        "mode": "stationary", "notice": 32, "leash": 46,
         "stance": {"move": "hold", "attack": null},
         "rules": [
-          {"id": "slip", "when": {"hit": {"count": 2}}, "cooldown_ms": 4000,
-           "do": [{"relocate": {"to": "away", "min": 15, "max": 23}}]},
+          {"id": "slip", "when": {"hit": {"count": 2}}, "once": true, "if": [{"health_above": 24}],
+           "do": [{"relocate": {"to": "point:upper"}}]},
           {"id": "small", "when": {"health_below": {"pct": 65}}, "once": true,
            "do": [{"summon": {"kind": "small", "count": 2, "at": "target", "radius": 4, "visual": "mound"}}]},
           {"id": "guardians", "when": {"health_below": {"pct": 25}}, "once": true,
-           "do": [{"summon": {"kind": "guardians", "count": 2, "at": "self", "radius": 5, "visual": "mound"}}]}
+           "do": [{"relocate": {"to": "point:rocks"}},
+                  {"summon": {"kind": "guardians", "count": 2, "at": "point:mounds", "radius": 3, "visual": "mound"}}]}
         ]
       }
     },
-    "scout": {"definition_id": 930097, "name": "Troll Scoutling", "name_id": 42038, "model_id": 182, "rank": "minion", "scale": 0.65, "nameplate": "normal", "behaviour": {"notice": 45, "chase_limit": 60}},
-    "rage": {"definition_id": 930097, "name": "Troll Rageling", "name_id": 42040, "model_id": 166, "rank": "minion", "scale": 0.65, "nameplate": "normal", "behaviour": {"notice": 45, "chase_limit": 60}},
-    "guardian": {"definition_id": 930097, "name": "Troll Young Guardian", "name_id": 42041, "model_id": 77, "rank": "tough", "scale": 0.8, "nameplate": "normal", "behaviour": {"notice": 45, "chase_limit": 60}}
+    "scout": {"definition_id": 930097, "name": "Troll Scoutling", "name_id": 42038, "model_id": 182, "rank": "minion", "scale": 0.65, "nameplate": "prominent", "behaviour": {"notice": 45, "chase_limit": 60}},
+    "rage": {"definition_id": 930097, "name": "Troll Rageling", "name_id": 42040, "model_id": 166, "rank": "minion", "scale": 0.65, "nameplate": "prominent", "behaviour": {"notice": 45, "chase_limit": 60}},
+    "guardian": {"definition_id": 930097, "name": "Troll Young Guardian", "name_id": 42041, "model_id": 77, "rank": "tough", "scale": 0.8, "nameplate": "prominent", "behaviour": {"notice": 45, "chase_limit": 60}}
   },
   "actors": {
-    "summoner": {"definition": "summoner", "at": [136, -0.994, 175], "heading": 3.142},
-    "scout": {"definition": "scout", "at": [133, -1.043, 173], "dormant": true, "tags": ["small", "brood"]},
-    "rage": {"definition": "rage", "at": [139, -0.195, 173], "dormant": true, "tags": ["small", "brood"]},
-    "left": {"definition": "guardian", "at": [133, -1.043, 173], "dormant": true, "tags": ["guardians", "brood"]},
-    "right": {"definition": "guardian", "at": [139, -0.195, 173], "dormant": true, "tags": ["guardians", "brood"]}
+    "summoner": {"definition": "summoner", "at": [156, 2.049, 160], "heading": 3.142},
+    "scout": {"definition": "scout", "at": [171, 1.338, 178], "dormant": true, "tags": ["small", "brood"]},
+    "rage": {"definition": "rage", "at": [153, -1.312, 180], "dormant": true, "tags": ["small", "brood"]},
+    "left": {"definition": "guardian", "at": [128, -1.02, 167], "dormant": true, "tags": ["guardians", "brood"]},
+    "right": {"definition": "guardian", "at": [133, -1.092, 168], "dormant": true, "tags": ["guardians", "brood"]}
   },
   "objectives": [
     {"id": "summoner", "kind": "defeat", "text_id": 42071, "text": "Defeat the troll summoner!", "target": {"actor": "summoner"}, "primary": true}
   ],
   "rewards": {"coins": 25},
   "source": [
-    {"kind": "client", "evidence": "The battle 96 row of field_battles.json: texts 42056, 42059, 42071, picture 4543, models 168, 182 and 166, the clearing arena."},
+    {"kind": "client", "evidence": "Battle 96: texts 42056, 42059, 42071, picture 4543, models 168, 182 and 166. Scene 1242 and geometry 214 from entrances.json; heights sampled on the sg_random_encounter_02 mesh."},
+    {"kind": "video", "evidence": "XZOTubX-3Iw 22–70s (21 frames) and XAepYYcZsW0 0–62s (19 frames): all 40 radar crops favor sg_random_encounter_02 over clearing. Entry near X156 Z138, second contact near X165–173 Z186, final contact X115 Z167–168, door near X145 Z171. XAepYYcZsW0 24–30s: two green bars on the approach, 38s: recover in 8 seconds."},
     {"kind": "video", "evidence": "XZOTubX-3Iw 22–38s: lone boss under a light column, moves away after hits, small green and red helpers. 44–70s: mounds, goal checks on Summoner death, Young Guardians still fighting, door before the wheel."},
     {"kind": "video", "evidence": "XAepYYcZsW0 12–34s: another relocation, two mounds and two Troll Young Guardian labels, boss dies with both alive. 52–64s: fighting continues until the player leaves."},
-    {"kind": "reconstructed", "evidence": "(R) 42041 is the client name; model 77 follows the Trail Guardian. Helper colors, scales, tiers, column 5486, thresholds, slip distance and health are approximations. Clearing and horizontal positions retained from the row and draft; heights sampled in Studio. No helper shield or second Summoner."}
+    {"kind": "reconstructed", "evidence": "(R) Use the Ninja opening and common final route; initial boss position varies in the Brawler footage. Contact points approximate the boss stops, not exact server coordinates. Helper colors, scales, tiers, column 5486, model 77 for 42041, thresholds and health are estimates. Use C16 battle score settings; no helper shield or second Summoner."}
   ]
 }

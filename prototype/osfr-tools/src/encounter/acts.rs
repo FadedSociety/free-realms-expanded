@@ -510,6 +510,10 @@ impl EncounterEngine {
         }
     }
 
+    fn encounter_point(&self, name: &str) -> Option<[f32; 3]> {
+        self.fight_run()?.definition().points.get(name)?.first().copied()
+    }
+
     /// `relocate`: be somewhere else at once, facing the target. The spot stays within the
     /// enemy's leash of its home so it cannot leave the arena floor (or its camp).
     #[allow(clippy::too_many_arguments)]
@@ -578,8 +582,13 @@ impl EncounterEngine {
                     home[2] + leash * angle.sin(),
                 ]
             }
-            // Named points belong to the fight file (the director); without one it stays.
-            Place::Point(_) => from,
+            Place::Point(name) => {
+                if field {
+                    return;
+                }
+                let Some(point) = self.encounter_point(name) else { return };
+                point
+            }
         };
         let spot = if inside(spot) {
             spot
@@ -744,6 +753,10 @@ impl EncounterEngine {
         let mut centre = match at {
             Place::Target => target.unwrap_or(from),
             Place::Ring | Place::Points => home,
+            Place::Point(name) => {
+                let Some(point) = self.encounter_point(name) else { return };
+                point
+            }
             _ => from,
         };
         let spread = match at {

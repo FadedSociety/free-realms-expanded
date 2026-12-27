@@ -1282,6 +1282,20 @@ fn wave_patrol_joins_locally_loops_and_releases_on_a_chase_order() {
 }
 
 #[test]
+fn named_battle_destinations_must_exist() {
+    for step in [
+        json!({"on":"leaders","relocate":{"to":"point:rocks"}}),
+        json!({"on":"leaders","summon":{"kind":"grunt","at":"point:rocks","count":2}}),
+    ] {
+        let mut file = battle();
+        file["script"] = json!([{"id":"call","when":{"fight_started":{}},"once":true,"do":[step]}]);
+        assert!(refusal(&file).contains("unknown point 'rocks'"));
+        file["points"]["rocks"] = json!([[3,0,12]]);
+        parse(&file);
+    }
+}
+
+#[test]
 fn script_patrol_rejects_missing_and_degenerate_loops() {
     for path in [Value::Null, json!([[1,0,1]]), json!([[1,0,1],[2,0,2],[1,3,1]])] {
         let err = broken(|f| {

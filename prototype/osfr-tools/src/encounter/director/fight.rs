@@ -714,7 +714,7 @@ fn place(v: Option<&Value>) -> ActPlace {
         Some("points") => ActPlace::Points,
         Some("ring") => ActPlace::Ring,
         Some("behind_allies") => ActPlace::BehindAllies,
-        Some(point) => ActPlace::Point(point.to_owned()),
+        Some(point) => ActPlace::Point(point.strip_prefix("point:").unwrap_or(point).to_owned()),
     }
 }
 
@@ -2269,14 +2269,23 @@ impl Fight {
         Ok(())
     }
 
+    fn check_destination(&self, act: &Act) -> Result<(), String> {
+        match act {
+            Act::Stance(stance) => self.check_route(&stance.movement, false),
+            Act::Relocate { to: ActPlace::Point(name), .. }
+            | Act::Summon { at: ActPlace::Point(name), .. } if !self.points.contains_key(name) => {
+                Err(format!("unknown point '{name}'"))
+            }
+            _ => Ok(()),
+        }
+    }
+
     pub(in crate::encounter) fn check_actor_routes(&self, actor: &Actor, b: &Behaviour) -> io::Result<()> {
         let program = b.program();
-        let changes = program.rules.iter().flat_map(|r| &r.acts).filter_map(|(_, act)| {
-            if let Act::Stance(stance) = act { Some(stance) } else { None }
-        });
-        for (i, stance) in std::iter::once(&program.stance).chain(changes).enumerate() {
-            self.check_route(&stance.movement, i == 0 && self.kind == Kind::Dungeon)
-                .map_err(|e| invalid(&format!("fight {} {}: {e}", self.id, actor.name)))?;
+        let error = |e: String| invalid(&format!("fight {} {}: {e}", self.id, actor.name));
+        self.check_route(&program.stance.movement, self.kind == Kind::Dungeon).map_err(error)?;
+        for (_, act) in program.rules.iter().flat_map(|r| &r.acts) {
+            self.check_destination(act).map_err(error)?;
         }
         Ok(())
     }
@@ -2368,8 +2377,8 @@ impl Fight {
                     {
                         return Err(format!("{at}/on: speaker announcement needs a speaker tag"));
                     }
-                    Action::Brain(Act::Stance(stance)) => self.check_route(&stance.movement, false)
-                        .map_err(|e| format!("{at}: {e}"))?,
+                    Action::Brain(act @ (Act::Stance(_) | Act::Relocate { .. } | Act::Summon { .. })) =>
+                        self.check_destination(act).map_err(|e| format!("{at}: {e}"))?,
                     Action::Brain(Act::Wake(tag)) if !self.tag_known(tag) => {
                         return Err(format!("{at}: unknown tag '{tag}'"));
                     }
