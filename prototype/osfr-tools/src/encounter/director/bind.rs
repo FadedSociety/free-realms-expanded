@@ -18,7 +18,7 @@ const DEFAULT_PROMPT_REACH: f32 = 7.0;
 const REACH_RADIUS: f32 = 5.0;
 /// (R) How near a player must be for an escorted actor to keep walking.
 const FOLLOW_M: f32 = 8.0;
-/// (R) "Fall in! Single File!" (Trail of Betrayal): leave about a body length between starts.
+/// (R) "Fall in! Single File!" (Trail of Betrayal): leave about a body length along the road.
 const ESCORT_SPACING_M: f32 = 2.0;
 /// (R) A freed captive's run for the way out: how far, and how long until it is gone.
 const FLEE_M: f32 = 6.0;
@@ -1273,6 +1273,7 @@ impl EncounterEngine {
                 .filter_map(|(i, slot)| goal.wards(slot).then_some(i));
             let mut pulse = None;
             let mut arrived = false;
+            let mut ahead = None;
             for (rank, i) in members().enumerate() {
                 if run.lives[i] != Life::Alive { continue; }
                 if goal.kind == GoalKind::Defend {
@@ -1320,13 +1321,38 @@ impl EncounterEngine {
                     continue;
                 }
                 let (mut at, mut leg) = *run.bind.spots.entry(i).or_insert((def.roster[i].spot, 0));
+                // Even a paused captain occupies its place. Only living members set the limit.
+                let front = ahead.replace((at, leg));
                 let mut road = def.escort_roads(g).flatten().skip(leg).peekable();
-                if road.peek().is_none() { continue; }
+                let Some(&&next) = road.peek() else { continue };
+                let mut step = goal.speed * elapsed as f32 / 1000.;
+                if let Some((leader, cursor)) = front
+                    && (cursor <= leg || distance(at, next) < step + ESCORT_SPACING_M)
+                {
+                    // Measure along the route, not across a hairpin. On the approach from
+                    // different spawn points, compare remaining distance to the common bend.
+                    let gap = if cursor == leg {
+                        distance(at, next) - distance(leader, next)
+                    } else if cursor > leg {
+                        let mut p = at;
+                        let mut length = 0.;
+                        for &bend in def.escort_roads(g).flatten().skip(leg).take(cursor - leg) {
+                            length += distance(p, bend);
+                            p = bend;
+                        }
+                        length + distance(p, leader)
+                    } else {
+                        0.
+                    };
+                    step = step.min((gap - ESCORT_SPACING_M).max(0.));
+                }
                 let follow = if goal.follow_m > 0.0 { goal.follow_m } else { FOLLOW_M };
                 let paused = goal.stops.get(&leg).is_some_and(|s| run.stop_pending(&s.signal));
                 let guarded = |leg: usize, run: &Run| goal.stops.get(&(leg + 1))
                     .and_then(|s| s.blocked_by.as_deref()).is_some_and(|tag| run.guarded(tag));
-                if paused || guarded(leg, run) || !players.iter().any(|p| near(*p, at, follow)) {
+                if paused || guarded(leg, run) || !players.iter().any(|p| near(*p, at, follow))
+                    || elapsed != 0 && step == 0.
+                {
                     if run.bind.walking.remove(&i) {
                         out.replies.push(animation(guid, 1, true));
                     }
@@ -1339,7 +1365,6 @@ impl EncounterEngine {
                 // Preserve speed across short slopes and bends, even on a coarse party tick.
                 let previous_leg = leg;
                 let from = at;
-                let mut step = goal.speed * elapsed as f32 / 1000.;
                 while let Some(&&to) = road.peek() {
                     let gap = distance(at, to);
                     if gap > step {
@@ -1357,6 +1382,7 @@ impl EncounterEngine {
                 let heading = arena_ai::facing(from, at).unwrap_or_default();
                 self.ground().snap(&mut at);
                 run.bind.spots.insert(i, (at, leg));
+                ahead = Some((at, leg));
                 out.replies.push(movement(guid, at, heading));
                 if leg != previous_leg && let Some(stop) = goal.stops.get(&leg) {
                     run.bind.walking.remove(&i);

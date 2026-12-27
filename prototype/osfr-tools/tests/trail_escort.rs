@@ -68,6 +68,30 @@ fn hp(packets: &[Vec<u8>], guid: u64) -> Option<u32> {
 }
 
 #[test]
+fn a_waiting_column_keeps_its_gaps_and_restarts_around_the_bend() {
+    let mut fight = trail();
+    fight["objectives"][0].as_object_mut().unwrap().remove("pressure");
+    fight["objectives"][0]["follow_m"] = json!(7);
+    fight["points"]["road_1"] = json!([[0,0,7], [10,0,7]]);
+    let mut engine = enter_trail(fight);
+    let ids = [1, 2, 3, 4].map(|n| guid(&engine, &format!("captain_{n}")));
+    let mut positions = [[0.; 3]; 4];
+    let mut advance = |player, ticks: std::ops::RangeInclusive<u64>| {
+        for tick in ticks {
+            let out = engine.tick(player, BRAWLER, 1000 + 250 * tick).unwrap();
+            for (i, id) in ids.iter().enumerate() {
+                if let Some(at) = moved(&out.replies, *id) { positions[i] = at; }
+            }
+        }
+        positions
+    };
+    let waiting = advance([0.; 3], 1..=24);
+    assert_eq!(waiting, [[1.,0.,7.], [0.,0.,6.], [0.,0.,4.], [0.,0.,2.]]);
+    let resumed = advance([3.,0.,7.], 25..=28);
+    assert_eq!(resumed, [[5.,0.,7.], [3.,0.,7.], [1.,0.,7.], [0.,0.,6.]]);
+}
+
+#[test]
 fn first_arrival_heals_survivors_and_the_rear_still_rounds_the_bend_after_reload() {
     let mut engine = enter_trail(trail());
     let lead = guid(&engine, "captain_1");

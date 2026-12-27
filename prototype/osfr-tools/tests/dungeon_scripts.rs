@@ -2059,27 +2059,34 @@ fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
 }
 
 #[test]
-fn trail_of_betrayal_fork_waits_by_the_barrels_until_the_player_rounds_the_turn() {
+fn trail_of_betrayal_sergeants_lead_the_road_pull_and_the_fork_waits() {
     let (mut engine, fight, mut now) = enter_dungeon(13050);
-    let guards = (1..=5).map(|i| actor(&fight, &format!("fork_{i}")).0).collect::<Vec<_>>();
+    let group = |prefix, count| (1..=count)
+        .map(|i| actor(&fight, &format!("{prefix}_{i}")).0).collect::<Vec<_>>();
+    let gate = group("gate", 8);
+    let rear = group("road", 4);
+    let fork = group("fork", 5);
+    let mut moved = std::collections::BTreeSet::new();
     let mut watch = |pos| {
-        let mut moved = std::collections::BTreeSet::new();
-        for _ in 0..16 {
+        for _ in 0..8 {
             now += 250;
             for p in engine.tick(pos, WARRIOR, now).unwrap().replies {
                 if p.starts_with(&[125, 0]) {
-                    let guid = u64::from_le_bytes(p[2..10].try_into().unwrap());
-                    if guards.contains(&guid) { moved.insert(guid); }
+                    moved.insert(u64::from_le_bytes(p[2..10].try_into().unwrap()));
                 }
             }
         }
-        moved
+        let count = |group: &[u64]| group.iter().filter(|id| moved.contains(*id)).count();
+        (count(&gate[..2]), count(&gate[2..]), count(&rear), moved.contains(&fork[0]), count(&fork))
     };
-    // r6Or58Gq3co 60s: still guarding the supplies, not attacking from the turn.
-    assert!(watch([153.46, 33.6, 160.21]).is_empty());
-    assert!(watch([149.06, 34., 171.96]).contains(&guards[0]), "Sergeant at 62s");
-    let mut engaged = watch([145., 35., 177.]);
-    assert!(engaged.remove(&guards[1]), "far guard must not be stranded behind the brazier");
+    // Cumulative pulls along r6Or58Gq3co, not the number still walking at the end of each stop.
+    assert_eq!(watch([203.3, 30.4, 157.3]), (0, 0, 0, false, 0), "first bend");
+    assert_eq!(watch([187.2, 32.4, 151.4]), (2, 0, 0, false, 0), "Sergeants at 40s");
+    assert_eq!(watch([175.5, 33., 148.5]).1, 6, "both flanks at 42s");
+    assert_eq!(watch([172.5, 33., 147.]).2, 4, "rear guards by 44s");
+    assert_eq!(watch([153.46, 33.6, 160.21]).4, 0, "fork still guarding supplies at 60s");
+    assert!(watch([149.06, 34., 171.96]).3, "fork Sergeant at 62s");
+    assert_eq!(watch([145., 35., 177.]).4, 5, "no guard stranded behind the brazier");
 }
 
 #[test]
