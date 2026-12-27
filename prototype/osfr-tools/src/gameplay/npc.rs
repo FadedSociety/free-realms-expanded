@@ -1510,6 +1510,24 @@ impl Gameplay {
 
     /// Marketplace siblings (W172): wallet, status, SKU and code lists, account info, and the
     /// Station Cash order rows. The shop answers; a paid order is one staged commit.
+    /// Check the same loadout, capacity and ownership as both coin counters. A reduced
+    /// world with no garage must not charge for an unusable car.
+    fn sc_vehicle(&self, bundle: u32) -> Result<Option<i32>, ()> {
+        let Some(item) = self.npc_coin_shop.as_ref()
+            .and_then(|shop| shop.sc_catalogue().listing(bundle))
+            .and_then(|row| row.vehicle) else { return Ok(None) };
+        let car = self.kart_entry.as_ref().and_then(|kart| kart.vehicles())
+            .and_then(|table| table.by_item(item)).ok_or(())?;
+        if self.vehicle_buy_refusal(item, 1).is_some() || car.kit.iter().any(|&part| {
+            !self.inventory.accepts_reward(part, 1)
+                || !self.inventory.definition_slot(part)
+                    .is_some_and(|slot| (slot as usize) < crate::vehicle_parts::SLOTS)
+        }) {
+            return Err(());
+        }
+        Ok(Some(item))
+    }
+
     fn npc_merchant_66(
         &mut self,
         inner: &[u8],
@@ -1528,6 +1546,24 @@ impl Gameplay {
         ) {
             // T230: the shared busy table gates a Station Cash order exactly like an activity.
             // P-games-window: an open offer's own advertised bundles may be bought before Go.
+            let mut vehicle = None;
+            if matches!(inner[2], 1 | 3) {
+                use crate::station_cash as sc;
+                let preview = inner[2] == 1;
+                let order = sc::decode_order(inner, preview)?;
+                if let [detail] = order.details.as_slice() {
+                    let Ok(purchase) = self.sc_vehicle(detail.bundle_id) else {
+                        let id = order.tracking_id;
+                        let reply = if preview {
+                            sc::preview_packet(id, sc::ORDER_FAILURE, 0)
+                        } else {
+                            sc::order_packet(id, sc::ORDER_FAILURE, &id.to_string(), 0)
+                        };
+                        return Ok(Some(Outcome { replies: vec![reply], ..Outcome::default() }));
+                    };
+                    vehicle = purchase;
+                }
+            }
             let at_offer = self.buys_at_offer(inner);
             let busy = self.activity_busy() && !at_offer;
             let Some(shop) = &mut self.npc_coin_shop else {
@@ -1555,6 +1591,9 @@ impl Gameplay {
                 granted_items: outcome.granted,
                 ..Outcome::default()
             };
+            if out.changed && vehicle.is_some() {
+                self.adopt_vehicles(&mut out, vehicle);
+            }
             if at_offer && out.changed {
                 self.use_bought_boosts(inner, character, now_ms, &mut out)?;
             }
@@ -1582,7 +1621,8 @@ impl Gameplay {
                     }),
                 None => self.display_in_reach(request.context_dwords, character),
             };
-            let busy = self.activity_busy() || !in_reach;
+            let vehicle = self.sc_vehicle(request.initial_dwords[0]);
+            let busy = self.activity_busy() || !in_reach || vehicle.is_err();
             // Both buys below adopt the shop's inventory, so it starts from the live bag.
             if let Some(shop) = self.npc_coin_shop.as_mut() {
                 shop.sync_inventory(self.inventory.clone());
@@ -1599,12 +1639,16 @@ impl Gameplay {
                 if paid.changed {
                     self.inventory = shop.inventory().clone();
                 }
-                return Ok(Some(Outcome {
+                let mut out = Outcome {
                     replies: paid.replies,
                     changed: paid.changed,
                     granted_items: paid.granted,
                     ..Outcome::default()
-                }));
+                };
+                if out.changed && let Ok(Some(item)) = vehicle {
+                    self.adopt_vehicles(&mut out, Some(item));
+                }
+                return Ok(Some(out));
             }
             // (R) Legacy coin fixtures use the first trailing word as quantity.
             // Their context does not select the coin vendor or set its price.

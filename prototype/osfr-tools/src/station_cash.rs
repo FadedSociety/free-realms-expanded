@@ -1010,6 +1010,7 @@ impl VisitOffer {
             limited: false,
             deed: false,
             ride: false,
+            vehicle: None,
             new_item: false,
         };
         Some(VisitRow { seller: self.seller, listing, member_sc: self.member_sc, available: self.available })
@@ -1045,8 +1046,10 @@ pub struct Listing {
     /// [`LotGrant`] and never puts the deed in the inventory.
     pub deed: bool,
     /// The item is a ride (`MountCatalog::mount_for_item` knows it, the rule the Rides roster
-    /// uses). Only a ride is single-copy: every other listing sells again and again (T484 review).
+    /// uses).
     pub ride: bool,
+    /// A single-copy garage unlock is owned by vehicle item, not its SC shell.
+    pub(crate) vehicle: Option<i32>,
     /// P-shops-marketplace: the bundle carries the client's IsNewItem flag (+241), so the
     /// "Hot New Items!" category lists it and its tile wears the New! banner.
     pub new_item: bool,
@@ -1097,7 +1100,8 @@ impl Listing {
     /// view-only. A deed is not a ride (it never enters the bag; its owner check is the lot
     /// grant), and a stackable listing such as a bag or a flair shard is never "owned".
     pub fn owned_by(&self, inventory: &InventoryState) -> bool {
-        self.ride && owns_item(inventory, self.item_id)
+        (self.ride && owns_item(inventory, self.item_id))
+            || self.vehicle.is_some_and(|id| owns_item(inventory, id))
     }
 }
 
@@ -1142,6 +1146,7 @@ pub struct Checkout {
 struct PackRequirements {
     style: Option<crate::style_cards::StyleCard>,
     style_fits: bool,
+    vehicle: Option<i32>,
     count: usize,
     members_only: bool,
 }
@@ -1186,6 +1191,14 @@ impl Config {
                         inventory.definition_record(id)?,
                     ).ok()?);
                     continue;
+                }
+                // Standalone racing or derby part (9/10), or a garage vehicle (11).
+                // A chassis in a pack of other goods would bypass the kit reservation.
+                (9..=11, None) if count == 1 && self.pack_contents[&pack].len() == 1
+                    && tints.is_none() && variants.is_none() && self.order_limit(pack) == 1 => {
+                    if piece.item_type == 11 {
+                        required.vehicle = Some(id);
+                    }
                 }
                 (1 | 29, None) => {}
                 (2, Some(pet)) if pet.adoption_item_definition_id == Some(id) => {
@@ -1259,6 +1272,7 @@ impl Catalogue {
             let ride = is_ride(item_id);
             let pack = config.pack_contents.get(&item_id);
             let mut pack_picker = false;
+            let mut vehicle = None;
             if let Some(pieces) = pack {
                 let stack = matches!(pieces.as_slice(), [(id, count)] if *id == item_id && *count > 1);
                 // PC housing blocks can be Type 29 in the login capture even
@@ -1278,6 +1292,7 @@ impl Catalogue {
                 {
                     return Err(invalid("invalid Station Cash pack quantity limit"));
                 }
+                vehicle = required.vehicle;
                 if required.count != 0 || required.style.is_some() {
                     pack_requirements.insert(item_id, required);
                 }
@@ -1336,6 +1351,7 @@ impl Catalogue {
                 limited,
                 deed: presentation.item_type == DEED_ITEM_TYPE,
                 ride,
+                vehicle,
                 new_item: config.new_item_ids.contains(&item_id),
             };
             if listing.price > MAX_PRICE_SC / config.order_limit(item_id) {
@@ -2097,7 +2113,7 @@ pub(crate) fn order_packet(tracking_id: u32, result: u32, order_id: &str, total:
 /// 66/39 (T484). Reader `00b3e490` takes a counted list (`00b32d00`: i32 count, then per entry a
 /// u32 bundle id and a u8 flag, `00b2b590`) and stores `flag == 0` in each found bundle's byte
 /// +242, the `IsViewOnly` column (`009a56d0` case 27). So flag 0 marks an owned ride view-only
-/// and flag 1 leaves a listing purchasable (every non-ride listing, always). Every listing is
+/// and flag 1 leaves a listing purchasable (including replacement parts). Every listing is
 /// named, so a ride the player no longer owns is purchasable again at the next 66/38; the order
 /// path (`price`) stays the authority.
 pub fn requirements_packet(catalogue: &Catalogue, inventory: &InventoryState) -> Vec<u8> {

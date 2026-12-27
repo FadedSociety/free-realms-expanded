@@ -419,6 +419,129 @@ fn cragara_rejects_expired_distant_and_wrong_currency_orders_and_exhausts_stock(
     assert!(!buyer.handle_in_world(&purchase, &at, 3_100).unwrap().changed);
 }
 
+fn kart_buyer(tag: &str) -> (Scratch, Gameplay) {
+    let scratch = release_scratch(tag);
+    // KartGateway loads from the character's content directory, not the bundled NPC fallback.
+    let content = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    for file in ["kart_entry.json", "vehicles.json", "kart_garage.json"] {
+        std::fs::copy(content.join(file), scratch.path().join(file)).unwrap();
+    }
+    let buyer = logged_in(&scratch, Some(Wallet { balance: 1_000, welcomed: true, ..Default::default() }));
+    (scratch, buyer)
+}
+
+fn refuse_kart_order(buyer: &mut Gameplay, tracking: u32, bundle: u32) {
+    let before = buyer.state();
+    let mut order = gateway_packets::marketplace_order(tracking, bundle, 1, "0");
+    order[2] = 1;
+    let preview = buyer.handle_in_world(&order, &character([0.; 3]), 950).unwrap();
+    let quote = preview.replies.iter().find(|p| p.starts_with(&[66, 0, 2, 0])).unwrap();
+    assert_eq!(&quote[8..12], &osfr_tools::station_cash::ORDER_FAILURE.to_le_bytes());
+    assert_eq!(&quote[16..20], &0u32.to_le_bytes());
+    order[2] = 3;
+    let refused = buyer.handle_in_world(&order, &character([0.; 3]), 1_000).unwrap();
+    assert_eq!(gateway_packets::order_result(&refused.replies), osfr_tools::station_cash::ORDER_FAILURE);
+    assert!(!refused.changed);
+    let after = buyer.state();
+    assert_eq!(after.sc_wallet, before.sc_wallet);
+    assert_eq!(after.inventory, before.inventory);
+    assert_eq!(after.kart_entry.unwrap().loadouts, before.kart_entry.unwrap().loadouts);
+}
+
+#[test]
+fn station_cash_race_and_derby_karts_charge_once_and_keep_their_fitted_kits_on_relog() {
+    let (scratch, mut buyer) = kart_buyer("sc-karts");
+    let at = character([0.; 3]);
+    // Arrow Runner and Cutlass Wrecker: the derby's fourth part fits slot 5, not slot 3.
+    let race = [(0, 60974), (1, 61020), (2, 61032), (3, 61044), (4, 61056), (5, 61068)];
+    let derby = [(0, 60663), (1, 60928), (2, 60929), (5, 60930)];
+    let mut remaining = 1_000;
+    for (kind, bundle, item, price, kit) in [
+        (1, 911623, 61000, 100u32, &race[..]),
+        (2, 911600, 56986, 175u32, &derby[..]),
+    ] {
+        let mut order = gateway_packets::marketplace_order(kind, bundle, 1, "0");
+        order[2] = 1; // 66/1 previews the same order.
+        let preview = buyer.handle_in_world(&order, &at, 100 * u64::from(kind)).unwrap();
+        assert!(!preview.changed);
+        let quote = preview.replies.iter().find(|p| p.starts_with(&[66, 0, 2, 0])).unwrap();
+        assert_eq!(&quote[8..12], &1u32.to_le_bytes());
+        assert_eq!(&quote[16..20], &price.to_le_bytes());
+
+        order[2] = 3;
+        let stacks = buyer.inventory_state().bag_stacks();
+        let paid = buyer.handle_in_world(&order, &at, 100 * u64::from(kind) + 1).unwrap();
+        assert!(paid.changed);
+        confirm(&paid.replies, kind, price);
+        remaining -= price;
+        assert_eq!(balance(&paid.replies), remaining);
+        assert!(paid.replies.iter().any(|p| p.starts_with(&[137, 0, 3])), "garage refresh");
+        assert!(owns(&buyer, item) && !owns(&buyer, bundle as i32));
+        let saved = buyer.state();
+        let wallet = saved.sc_wallet.unwrap();
+        assert_eq!((wallet.balance, wallet.orders.len()), (remaining, kind as usize));
+        let receipt = wallet.orders.last().unwrap();
+        assert_eq!((receipt.bundle_id, receipt.quantity, receipt.total), (bundle, 1, price));
+        assert_eq!(saved.inventory.coins, 100);
+        assert_eq!(saved.inventory.bag_stacks(), stacks + 1 + kit.len());
+        let loadouts = saved.kart_entry.unwrap().loadouts;
+        let car = loadouts.chosen(kind).expect("the first car of its type is selected");
+        assert_eq!(car.item, item);
+        assert_eq!(car.slots.iter().filter(|&&id| id != 0).count(), kit.len());
+        for &(slot, part) in kit {
+            assert!(saved.inventory.items.iter().any(|row| {
+                row.id as u32 == car.slots[slot] && row.definition_id == part && row.count == 1
+            }), "vehicle {item}, slot {slot} must hold part {part}");
+        }
+    }
+
+    let paid = buyer.state();
+    let mut again = game(&scratch, Some(paid.clone()));
+    let restored = again.state();
+    assert_eq!(restored.inventory, paid.inventory);
+    assert_eq!(restored.sc_wallet, paid.sc_wallet);
+    assert_eq!(restored.kart_entry.unwrap().loadouts, paid.kart_entry.unwrap().loadouts);
+    refuse_kart_order(&mut again, 1, 911623); // replay
+    refuse_kart_order(&mut again, 3, 911623); // fresh tracking IDs, same cars
+    refuse_kart_order(&mut again, 4, 911600);
+}
+
+#[test]
+fn kart_parts_are_independent_of_ownership_but_a_car_needs_a_working_garage() {
+    let scratch = release_scratch("sc-parts");
+    let mut buyer = logged_in(&scratch, Some(Wallet { balance: 1_000, welcomed: true, ..Default::default() }));
+    let at = character([0.; 3]);
+    let order = gateway_packets::marketplace_order(1, 911623, 1, "0");
+    let refused = buyer.handle_in_world(&order, &at, 100).unwrap();
+    assert_eq!(gateway_packets::order_result(&refused.replies), osfr_tools::station_cash::ORDER_FAILURE);
+    assert!(!refused.changed && !owns(&buyer, 61000));
+    for (tracking, bundle, item, price) in [(2, 911589, 59610, 68), (3, 911662, 9274, 11)] {
+        let order = gateway_packets::marketplace_order(tracking, bundle, 1, "0");
+        let paid = buyer.handle_in_world(&order, &at, 100 * u64::from(tracking)).unwrap();
+        confirm(&paid.replies, tracking, price);
+        assert!(owns(&buyer, item) && !owns(&buyer, bundle as i32));
+    }
+    assert_eq!(buyer.state().sc_wallet.unwrap().balance, 921);
+}
+
+#[test]
+fn station_cash_karts_require_an_unowned_car_and_room_for_the_whole_kit() {
+    use osfr_tools::inventory::{BAG_STACKS, Inventory};
+    let (scratch, mut buyer) = kart_buyer("sc-kart-refusals");
+    let mut bag = Inventory::load(scratch.path(), Some(buyer.inventory_state().clone())).unwrap();
+    // Splash Zipper acquired outside the store since login: no SC receipt or loadout yet.
+    bag.grant(0, 61006, 1).unwrap();
+    buyer.adopt_trade_inventory(bag.state().clone()).unwrap();
+    refuse_kart_order(&mut buyer, 1, 911615);
+
+    // Four free stacks fit the Cutlass itself, but not the car plus its four parts.
+    for _ in bag.state().bag_stacks()..BAG_STACKS - 4 {
+        bag.grant(0, 60920, 1).unwrap();
+    }
+    buyer.adopt_trade_inventory(bag.state().clone()).unwrap();
+    refuse_kart_order(&mut buyer, 2, 911600);
+}
+
 #[path = "common/style_card_fixture.rs"]
 #[allow(dead_code)]
 mod style;
