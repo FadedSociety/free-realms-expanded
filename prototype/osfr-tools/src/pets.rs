@@ -1527,6 +1527,8 @@ pub struct PetService {
     /// Session only: never saved and never sent. `Some` means no pet is active, because a summon
     /// and a dismiss both clear it; `reset_session` drops it with the connection.
     remembered: Option<u32>,
+    /// Session-only: 53/32 from the SC receipt refers to an already settled adoption.
+    marketplace_pet: Option<u32>,
     /// T531: seeds the idle choices of the next summon (`set_idle_seed`).
     idle_seed: u64,
     /// T533: the treasure generator and the live chest (session only).
@@ -1553,6 +1555,7 @@ impl PetService {
             trial: None,
             ui_mode: 0,
             remembered: None,
+            marketplace_pet: None,
             idle_seed: IDLE_SEED,
             treasure: treasure::State::new(),
             happy: None,
@@ -1571,6 +1574,7 @@ impl PetService {
             trial: None,
             ui_mode: 0,
             remembered: None,
+            marketplace_pet: None,
             idle_seed: IDLE_SEED,
             treasure: treasure::State::new(),
             happy: None,
@@ -1606,6 +1610,11 @@ impl PetService {
     /// Pets in the saved roster (the Pet Owner achievement).
     pub fn pet_count(&self) -> usize {
         self.roster.pets.len()
+    }
+
+    /// Only the pet this receipt just created, never an older pet of the same species.
+    pub(crate) fn remember_pet_order(&mut self, before: usize) {
+        self.marketplace_pet = self.roster.pets.get(before).map(|pet| pet.id);
     }
 
     pub fn active_pet_id(&self) -> Option<u32> {
@@ -1777,6 +1786,7 @@ impl PetService {
         self.trial = None;
         self.ui_mode = 0;
         self.remembered = None;
+        self.marketplace_pet = None;
         self.happy = None;
         self.earn.reset();
         // T533: a chest belongs to one connection; the pet's cooldown stays in the roster.
@@ -2400,6 +2410,21 @@ impl PetService {
     ) -> io::Result<Option<PetWire>> {
         let Some(request) = PetRequest::decode(inner)? else {
             return Ok(None);
+        };
+        // Use It Now sends the certificate definition and tint, even though checkout
+        // already consumed it. Summon that very pet via the ordinary owned-pet path.
+        // A second matching certificate in the bag belongs to a different adoption.
+        let request = if let PetRequest::SummonByItem { definition_id, tint } = request
+            && let Some(id) = self.marketplace_pet
+            && self.pet(id).is_some_and(|pet| {
+                pet.adoption_item_definition_id.is_some_and(|item| item as u32 == definition_id)
+                    && pet.tint.unwrap_or(0) as u32 == tint
+            })
+        {
+            self.marketplace_pet = None;
+            PetRequest::Summon { pet_id: id }
+        } else {
+            request
         };
         let now = now_ms / 1_000;
         let (definition_id, tint) = match request {

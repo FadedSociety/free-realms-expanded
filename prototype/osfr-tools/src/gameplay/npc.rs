@@ -222,7 +222,11 @@ impl Gameplay {
         // T772: every NPC path that can add a pet adoption item (a coin or vendor buy, a
         // buy-back) settles it into the roster here, once, before the collect events: an adopted
         // item never sits in the bag, so it counts for nothing.
+        let pets_before = self.pets.pet_count();
         self.settle_granted_pets(now_ms, &mut out)?;
+        if inner.starts_with(&[66, 0, 3, 0]) {
+            self.pets.remember_pet_order(pets_before);
+        }
         if !crate::npc_interaction::is_coin_store_buy_back(inner) {
             self.npc_inventory_events(&before, &mut out)?;
         }

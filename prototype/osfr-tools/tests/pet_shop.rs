@@ -9,6 +9,8 @@
 //! Every request goes through the real gateway dispatch with the shipped `stores.json`, pets
 //! content and Station Cash wallet. A refusal or a replay must leave the whole snapshot equal.
 
+#[path = "support/pet_wire.rs"]
+mod pet_wire;
 #[path = "common/gateway_packets.rs"]
 mod gateway_packets;
 #[path = "common/gateway_vendor.rs"]
@@ -155,6 +157,43 @@ fn original_sc_pet_editions_adopt_the_ordered_coat_and_keep_it_on_reconnect() {
     let saved = reload_saved(fixture.reference(), &gateway, fixture.content());
     assert_eq!(roster(&saved), roster(&gateway));
     assert_eq!(balance_of(&saved), left);
+}
+
+#[test]
+fn use_it_now_summons_the_newly_adopted_pet_without_spending_another_certificate() {
+    let (_fixture, mut gateway) = shop_with("sc-use-pet", 500, Some((PIPSQUEAK, TINT, 1)));
+    for tracking in 1..=2 {
+        let (paid, _) = handled(&mut gateway, &order(tracking, PIPSQUEAK, TINT));
+        assert_eq!(order_result(&paid), station_cash::ORDER_SUCCESS);
+        let balance = balance_of(&gateway);
+        let (replies, _) = handled(&mut gateway, &pet_wire::summon_by_item(PIPSQUEAK as u32, TINT as u32));
+        assert!(replies.iter().any(|p| p.starts_with(&[35, 0, 2, 0])), "new pet actor");
+        assert_eq!(roster(&gateway).len(), tracking as usize);
+        assert_eq!(count_definition(&inventory_of(&gateway), PIPSQUEAK), 1);
+        assert_eq!(balance_of(&gateway), balance);
+    }
+}
+
+#[test]
+fn a_pet_receipt_only_matches_its_exact_coat_once_and_not_across_logins() {
+    let (fixture, mut gateway) = shop("sc-use-treeble", 500);
+    let id = 17_865;
+    let (paid, _) = handled(&mut gateway, &order(1, id, 258));
+    assert_eq!(order_result(&paid), station_cash::ORDER_SUCCESS);
+    let click = pet_wire::summon_by_item(id as u32, 258);
+    let mut restored = reload_saved(fixture.reference(), &gateway, fixture.content());
+    let guid = gateway.state().guid;
+    for packet in [gateway_vendor::login(guid), gateway_vendor::wrap(&[13, 0]), gateway_vendor::wrap(&[10, 0])] {
+        restored.handle_at(&packet, gateway_vendor::NOW).unwrap();
+    }
+    let refused = chat::system("You do not own that pet item.");
+    assert!(handled(&mut restored, &click).0.contains(&refused));
+    assert!(handled(&mut gateway, &pet_wire::summon_by_item(id as u32, 245)).0.contains(&refused));
+    let (replies, _) = handled(&mut gateway, &click);
+    assert!(replies.iter().any(|p| p.starts_with(&[35, 0, 2, 0])));
+    assert!(handled(&mut gateway, &click).0.contains(&refused));
+    assert_eq!(balance_of(&gateway), 438);
+    assert_eq!(roster(&gateway).len(), 1);
 }
 
 #[test]

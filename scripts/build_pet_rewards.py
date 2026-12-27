@@ -79,6 +79,7 @@ TRICK_COATS = 10
 
 # Pets that get no row, with the reason.
 SKIP = {
+    911344: "The Team Werewolf Bundle (911016) grants the Darkmatter Wolf directly on the Halloween SC shelf, not an earn ladder.",
     10353: "Creepy Construct is already the reward of collection 298 (collection_catalogue.json); "
            "the bag search turns that reward item into the pet.",
 }
