@@ -2167,6 +2167,11 @@ fn den_of_secrets_cells_are_not_pillars_and_a_fast_clear_skips_the_illusions() {
     for i in 1..=7 {
         warrior_kill(&mut engine, actor(&fight, &format!("pillar_{i}")).0, &mut now);
         assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, i);
+        if i == 4 {
+            let panel = engine.clone().on_zone_ready(WARRIOR, now + 100).unwrap();
+            assert!(objective(&panel.replies, 1).contains(&(74909, 10)));
+            assert!(objective(&panel.replies, 2).contains(&(74909, 4)));
+        }
     }
     assert!(!engine.fight_run().unwrap().exit_is_open());
     warrior_kill(&mut engine, actor(&fight, "boss").0, &mut now);
@@ -2679,6 +2684,12 @@ fn danger_peaks_tents_stop_replacing_guards_and_only_taka_opens_the_exit() {
     let (mut engine, fight, mut now) = enter_dungeon(14001);
     for i in 1..=10 {
         rescue_once(&mut engine, &fight, &format!("cage_{i}"), &mut now, i);
+        if i >= 9 {
+            let panel = engine.clone().on_zone_ready(WARRIOR, now + 100).unwrap();
+            assert!(objective(&panel.replies, 1).contains(&(16026, 1)));
+            assert!(objective(&panel.replies, 2).contains(&(16026, i32::from(i == 10))));
+            assert_eq!(objective(&panel.replies, 3).iter().any(|&(id, _)| id == 16026), i == 10);
+        }
     }
     for i in 1..=2 {
         let (tent, pos) = actor(&fight, &format!("tent_{i}"));

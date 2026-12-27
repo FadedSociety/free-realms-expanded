@@ -504,7 +504,8 @@
         "tag": "captive"
       },
       "count": 10,
-      "bonus": true
+      "bonus": true,
+      "completion_only": true
     }
   ],
   "script": [
@@ -596,6 +597,10 @@
     {
       "kind": "video",
       "evidence": "ueiE9mSpkIY 70–144s: arrival above the cages, five knockouts and Goals (2): defeat Taka and release ten caged birds. 154–160s: pale ninjas at the log, Fetch! and white throws. 198–218s: fighting near the banners, smoke, guards and a melee swing."
+    },
+    {
+      "kind": "video",
+      "evidence": "JXLKLMhv0Dg 480–482s: one yellow skull in Games and on the group card. 540–580s and ueiE9mSpkIY 70, 198s show Release the 10 Caged Birds without a fraction. The same JXLKLMhv0Dg recording shows a numeric pillar counter in Den of Secrets at 720s."
     },
     {
       "kind": "video",
