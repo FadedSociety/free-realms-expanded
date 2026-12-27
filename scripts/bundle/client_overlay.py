@@ -1,6 +1,6 @@
 """Build the client overlay a realm serves as its launcher patch manifest (W121).
 
-It holds the community character-creator tables and the custom/ dressing-room scene,
+It holds the community character-creator tables, dressing room and activity card,
 at the paths the client opens. The native harness installs the same files through
 install() (scripts/run-local-baseline.py). Provenance and the pending distribution
 decision: the launcher repo's README (github.com/FadedSociety/free-realms-launcher).
@@ -11,13 +11,16 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import struct
 import sys
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bundle_common import LAB, make_manifest, require_regular_source, sha256_file  # noqa: E402
+from bundle_common import CLIENT_RESOURCES, LAB, make_manifest, require_regular_source, sha256_file  # noqa: E402
 
 CACHE = LAB / "references" / "asset-cache"
+START_CARD = "custom/MinigameStartScreen.gfx"
 
 # (cached file, client path, SHA-256). The three table pins are the harness's.
 # Client paths are read from FreeRealms.exe:
@@ -68,6 +71,36 @@ OVERLAY = (
 )
 
 
+def install_start_card(root: Path) -> None:
+    """Bind the flyout to MiniGame.Icon ID without changing the original pack."""
+    # Catalog entry 5942 of the supplied client. Only this exact movie has the
+    # placement and tag lengths below. Bundle builds have no packs in root.
+    source = root if (root / "Assets_008.pack").exists() else CLIENT_RESOURCES.parent
+    with require_regular_source(source / "Assets_008.pack", source).open("rb") as pack:
+        pack.seek(38699164)
+        movie = pack.read(40141)
+    if hashlib.sha256(movie).hexdigest() != "c9a55a24d21f39871327342fd87d38c54da8363274a2d8dce9b7751fc615f684":
+        raise ValueError("MinigameStartScreen.gfx does not match its pin")
+
+    # MinigameWindowFlyout.setIcon addresses `icon`, but sprite 184 names
+    # its three-shield placeholder `m_icon_up`. Replace only that placement's
+    # MATRIX and name. Fit the 128px holder above Switch Jobs (y=153):
+    # scale 1.25 x 1.125 at (111,76), no rotation. Net change: -4 bytes.
+    body = bytearray(zlib.decompress(movie[8:]))
+    body[9121:9140] = bytes.fromhex("c9400048000d45617c00") + b"icon\0"
+    struct.pack_into("<I", body, 9112, 20)  # PlaceObject2, depth 19
+    struct.pack_into("<I", body, 8962, 174)  # enclosing DefineSprite
+    fixed = movie[:4] + struct.pack("<I", len(body) + 8) + zlib.compress(body, 9)
+    target = root / START_CARD
+    if target.exists():
+        if require_regular_source(target, root).read_bytes() != fixed:
+            raise ValueError("refusing to replace a different MinigameStartScreen.gfx")
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("xb") as output:
+        output.write(fixed)
+
+
 def install(root: Path, cache: Path = CACHE) -> None:
     """Pin-check every source first, so a refusal writes nothing; then copy each under root."""
     checked = []
@@ -76,6 +109,7 @@ def install(root: Path, cache: Path = CACHE) -> None:
         if hashlib.sha256(data).hexdigest() != pin:
             raise ValueError(f"client overlay source does not match its pin: {name}")
         checked.append((root / path, data))
+    install_start_card(root)
     for target, data in checked:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
@@ -95,8 +129,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True, help="new folder to serve at the patch URL")
     out = parser.parse_args().out
-    build(out)
-    print(f"Client overlay: {out} ({len(OVERLAY)} files)")
+    manifest = build(out)
+    print(f"Client overlay: {out} ({len(manifest['files'])} files)")
     print(f"Manifest SHA-256 pin: {sha256_file(out / 'manifest.json')}")
     return 0
 

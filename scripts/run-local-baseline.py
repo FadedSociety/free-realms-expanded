@@ -30,7 +30,7 @@ from journal_text_overlay import (validate_journal_text, apply_journal_text,
 from lua_probe_overlay import validate_lua_probe, apply_lua_probe
 from live_capture import LiveCapture
 sys.path.insert(1, str(Path(__file__).with_name("bundle")))
-from client_overlay import install as install_client_overlay
+from client_overlay import install as install_client_overlay, install_start_card
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--seconds", type=int, default=90)
@@ -100,6 +100,8 @@ if run_options.native_login:
     # unsupported skin7/8 and extra faces, where the client opens them, plus the custom/
     # dressing room. Future choices only; saved identities remain untouched.
     install_client_overlay(client)
+elif use_rust:
+    install_start_card(client)
 if use_rust:
     server.mkdir()
 else:

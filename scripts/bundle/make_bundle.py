@@ -307,9 +307,9 @@ pinned creator tables that make it refuse the looks they hide.
 
 ## Client overlay
 
-`client-overlay/` is a W121 patch folder: the 22 pinned community files a stock
-client needs for its character creator (`scripts/bundle/client_overlay.py`) and
-their own `manifest.json`. The server licence does not cover these files. Check
+`client-overlay/` is a W121 patch folder: the character creator files, the
+activity start screen that displays each encounter's artwork, and their own
+`manifest.json`. The server licence does not cover these files. Check
 permission before sharing them; the manifest verifies integrity, not rights.
 Serve only this folder at the private patch URL, never
 the whole bundle. The pin friends enter in the launcher is the SHA-256 of
@@ -485,7 +485,7 @@ def main() -> int:
             f"{[n for n in OPTIONAL_REPOSITORY_CONTENT if n not in present] or 'none'}"
         )
         print(
-            f"Client overlay: client-overlay/ ({len(client_overlay.OVERLAY)} pinned files); "
+            f"Client overlay: client-overlay/ ({len(client_overlay.OVERLAY)} pinned files plus activity card); "
             f"patch-manifest SHA-256 pin: {overlay_pin}"
         )
         print(f"Frozen activity content: PASS ({activity})")
