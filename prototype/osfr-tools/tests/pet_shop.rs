@@ -1,6 +1,6 @@
 //! T486: a Marketplace order for a pet bundle becomes a pet at once.
 //!
-//! The Pets category itself (59, listing 206 pet bundles at `round(sc_price * 0.25)`) is T657's and
+//! The Pets category itself (59, priced at `round(sc_price * 0.25)`) is T657's and
 //! is pinned by `tests/station_cash.rs`; this suite covers the order. The client sends 66/3 for a
 //! bought bundle (`00b3fc60`) and reads 66/4 (`00b3b6d0`); the Pets window reads only the 53/5
 //! roster (`00b596f0`), so the order's inventory stack is adopted by the same settlement the coin
@@ -130,6 +130,31 @@ fn a_pet_order_debits_once_and_becomes_a_pet_with_the_ordered_tint() {
     let restored = reload_saved(fixture.reference(), &gateway, fixture.content());
     assert_eq!(roster(&restored), pets, "reconnect keeps the bought pet");
     assert_eq!(balance_of(&restored), 250 - price);
+}
+
+#[test]
+fn original_sc_pet_editions_adopt_the_ordered_coat_and_keep_it_on_reconnect() {
+    let (fixture, mut gateway) = shop("sc-coats", 500);
+    let mut left = 500;
+    let before = gateway.snapshot();
+    // Shadow's PC offer is fixed, despite a tint group in the legacy coin table.
+    let (wrong, _) = handled(&mut gateway, &order(1, 55_840, TINT));
+    assert_eq!(order_result(&wrong), station_cash::ORDER_FAILURE);
+    assert_eq!(gateway.snapshot(), before);
+    for (id, tint, price) in [(55_840, 0, 87), (17_846, 231, 81), (17_847, 245, 69),
+                              (17_865, 227, 62), (17_866, 262, 88)] {
+        let (packets, _) = handled(&mut gateway, &order(id as u32, id, tint));
+        assert_eq!(order_result(&packets), station_cash::ORDER_SUCCESS, "pet {id}");
+        left -= price;
+        assert_eq!(wallet_balance(&packets), left);
+        let pets = roster(&gateway);
+        let pet = pets.iter().find(|p| p["adoption_item_definition_id"] == id).unwrap();
+        assert_eq!(pet["tint"].as_i64().unwrap_or(0), i64::from(tint));
+        assert_eq!(count_definition(&inventory_of(&gateway), id), 0);
+    }
+    let saved = reload_saved(fixture.reference(), &gateway, fixture.content());
+    assert_eq!(roster(&saved), roster(&gateway));
+    assert_eq!(balance_of(&saved), left);
 }
 
 #[test]

@@ -180,6 +180,11 @@ fn check_view(shop: &mut CoinShop, store: &Store, all_open: bool) {
         assert!(expected.insert(id, (row, price)).is_none(), "duplicate SC item {id}");
     }
     assert!(!expected.is_empty(), "no eligible SC stock");
+    // The same display names are used by other editions. These are the actual
+    // StoreBundles marketing IDs, not vendor variants or the similarly named Wolf pet.
+    for id in [76_716, 76_766, 76_772, 76_773, 9_041, 13_659, 13_660, 13_663] {
+        assert!(expected.contains_key(&id), "missing SC equipment {id}");
+    }
     for (offer, duplicate) in [(15_512, 16_891), (15_513, 16_892)] {
         assert!(expected.contains_key(&offer) && !expected.contains_key(&duplicate),
             "Cloud Bridge {offer} must have one listing for the same fixture");
@@ -230,6 +235,10 @@ fn check_view(shop: &mut CoinShop, store: &Store, all_open: bool) {
         let image_tint = match id {
             10_383 => 0,   // The Wooden portrait's green tint obscures the ice texture.
             14_289 => 249, // PC Wolf ride bundle 4989, not the pet icon's tint.
+            // Bundle swatches, not the static pet model's default color.
+            17_846 | 17_866 => 243,
+            17_847 => 234,
+            17_865 => 231,
             _ => p.icon_tint.max(0) as u32,
         };
         assert_eq!(r.image_field(id), image_tint, "item {id}: image tint");
@@ -238,6 +247,9 @@ fn check_view(shop: &mut CoinShop, store: &Store, all_open: bool) {
         assert_eq!(picker != 0, !palette.is_empty(), "incomplete color control {id}");
         if matches!(id, 15_512 | 15_513 | 69_120..=69_122) {
             assert_eq!(picker, 0, "maskless skin {id} must not inherit a previous item's mask");
+        }
+        if matches!(id, 76_716 | 76_766 | 76_772 | 76_773 | 9_041 | 13_659 | 13_660 | 13_663) {
+            assert_eq!((picker, palette), (1, b"2".as_slice()), "SC, not coin palette for {id}");
         }
         if matches!(id, 79439 | 76856) {
             assert_eq!((picker, palette), (1, b"2".as_slice()), "dyeable ride {id}");
