@@ -1026,9 +1026,8 @@ fn a_battle_starter_enters_its_scene_and_a_closed_one_refuses() {
         "a combat job is not switched, so there is no notice"
     );
     assert_eq!(gateway.state().zone_id, scene.zone_id);
-    // Fix F5: the fork's battle, whose first yetis come 1.5 s in.
-    let mut ready = arena_spawned(&mut gateway, 600).replies;
-    ready.extend(gateway.tick_at(2_600).unwrap().replies);
+    let ready = arena_spawned(&mut gateway, 600).replies;
+    assert_eq!(standing(&gateway).len(), 7, "the clearing is populated on arrival");
     assert!(
         !packets(&ready, [35, 0, 2, 0]).is_empty(),
         "the yetis stand in the arena"

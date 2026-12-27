@@ -2086,7 +2086,9 @@ impl Client {
             } else if id == 3030042 && battle == 14008 {
                 assert_eq!(counts(&self.game, id), [20, 10, 2, 0, 0], "the Fort cannot supply Brugo");
             }
-            if battle == 14066 {
+            if id == 3957410 {
+                assert_eq!((earned, needed), (12, 12), "both Yeti variants must count in a single visit");
+            } else if battle == 14066 {
                 assert_eq!((earned, needed), (9, 9), "one clear must send the player back to Chaggis");
             } else if battle == 14070 {
                 assert_eq!(counts(&self.game, id), [6, 3, 0], "both species in one clear, not the return talk");

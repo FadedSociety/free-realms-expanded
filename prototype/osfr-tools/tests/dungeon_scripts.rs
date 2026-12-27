@@ -291,6 +291,56 @@ fn shared_hooligans_only_attack_the_member_who_approaches() {
 }
 
 #[test]
+fn petty_yetis_wait_for_each_clear_and_the_thirteenth_kill_opens_the_door() {
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(WARRIOR, 20);
+    let zone = engine.begin(13035, at([0.; 3]), WARRIOR).unwrap().zoning.unwrap();
+    let mut now = 2000;
+    let ready = engine.on_zone_ready(WARRIOR, now).unwrap();
+    engine.toggle_god();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    let far = actor(&fight, "far_1");
+    assert_eq!(objective(&ready.replies, 1).len(), 1);
+    // The opening group is still fighting after the former 16-second timer.
+    now += 20000;
+    engine.tick(zone.position, WARRIOR, now).unwrap();
+    let opening = engine.standing_enemies();
+    assert_eq!(opening.len(), 7);
+    assert!(opening.iter().any(|&(guid, pos, _)| guid == far.0 && pos == far.1));
+    let mut replies = Vec::new();
+    for (guid, _, _) in opening {
+        replies.extend(warrior_kill_packets(&mut engine, guid, &mut now));
+    }
+    for (wave, line) in [(2, 116840), (3, 91395)] {
+        for _ in 0..40 {
+            if !engine.standing_enemies().is_empty() { break; }
+            now += 100;
+            replies.extend(engine.tick(zone.position, WARRIOR, now).unwrap().replies);
+        }
+        let group = engine.standing_enemies();
+        assert_eq!(group.len(), 3, "{wave}");
+        let (speaker, _, _) = group.iter().find(|(guid, _, _)| said(&replies, *guid, line))
+            .expect("the new Icy Yeti calls out on arrival");
+        assert!(fight.roster.iter().enumerate().any(|(i, slot)| {
+            fight.guid(Some(i)) == *speaker && slot.definition_id == 1303501
+        }));
+        replies.clear();
+        for (guid, _, _) in group {
+            assert!(!engine.fight_run().unwrap().exit_is_open());
+            replies.extend(warrior_kill_packets(&mut engine, guid, &mut now));
+        }
+    }
+    assert!(engine.fight_run().unwrap().exit_is_open());
+    let won = engine.handle(&click(fight.guid(None)), 77, fight.exit_spot(), WARRIOR, now + 500).unwrap();
+    assert_eq!(won.win_completed, Some(12310), "credit the Petty Yetis battle");
+    assert_eq!(won.rewards.len(), 1);
+    let reward = &won.rewards[0];
+    assert_eq!(reward.job_xp, 92);
+    assert_eq!(reward.coins, 92 + reward.victory_wheel_coins.unwrap());
+}
+
+#[test]
 fn hooligan_club_packs_are_present_together_and_cages_are_optional() {
     let mut engine = shipped_engine();
     engine.set_player_guid(77);
