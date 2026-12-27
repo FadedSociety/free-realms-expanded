@@ -2182,11 +2182,12 @@ fn trail_of_betrayal_second_road_keeps_the_archer_line_separate_from_the_rock_pa
 }
 
 #[test]
-fn trail_of_betrayal_hill_and_second_tower_archers_fire_from_their_own_ranks() {
+fn trail_of_betrayal_hill_and_tower_archers_fire_from_their_own_ranks() {
     // 3aNVByt_RuQ 8–28s: two trios by the tree. 34–40s: five on the Summoner's right.
     for (speaker, line, approach, target, expected) in [
         ("hill_1", 79062, [70., 65.6, 187.], [57., 65.6, 178.], 6),
         ("west_2", 78527, [7., 65., 168.], [-7., 65., 158.], 5),
+        ("ridge_2", 78527, [147.6, 49.756, 39.5], [162., 50.1, 34.], 2),
     ] {
         let (mut engine, fight, now) = enter_dungeon(13050);
         let mut bows = std::collections::BTreeSet::new();
@@ -2357,6 +2358,10 @@ fn trail_of_betrayal_four_captures_then_betrayal_with_orders_still_optional() {
         }
         assert_eq!(engine.fight_run().unwrap().goal(&goal).unwrap().1, 1, "{goal}");
         assert_eq!(engine.fight_run().unwrap().alive("actor:boss"), 0);
+        if i == 3 {
+            // dRti6qqY4G0 4s: the column secures the bend before reaching the Summoner.
+            assert!((at[0] - 140.).hypot(at[2] - 38.) < 6., "third capture at {at:?}");
+        }
     }
     now += 6000;
     engine.tick(at, WARRIOR, now).unwrap();

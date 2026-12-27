@@ -61,11 +61,10 @@
     "captain_4": {"definition": "captain", "at": [278, 27.9, 212], "heading": -2.3, "assist": {"target": "trolls", "interval_ms": 2300, "reach": 4, "animation": 1001}},
     "orders_1": {"definition": "orders", "at": [191, 45.4, 266]},
     "orders_2": {"definition": "orders", "at": [-11, 65.3, 157]},
-    "orders_3": {"definition": "orders", "at": [187, 50.3, 23]},
+    "orders_3": {"definition": "orders", "at": [181, 50.641, 26.5]},
     "orders_4": {"definition": "orders", "at": [258, 43.6, 171]},
     "bonfire": {"definition": "bonfire", "at": [83.5, 65.605, 148.8]},
     "fire_chest": {"definition": "chest", "at": [86, 65.613, 141.5], "heading": -2.373},
-    "ridge_chest": {"definition": "chest", "at": [131, 49.9, 64]},
     "bend_1": {"definition": "sergeant", "at": [202.7, 30.359, 154.6], "heading": 0.912},
     "bend_2": {"definition": "crested_troll", "at": [200.4, 30.467, 157.2], "heading": 1.067},
     "bend_3": {"definition": "crested_troll", "at": [205.1, 30.809, 152.4], "heading": 0.762},
@@ -170,11 +169,11 @@
     "north_3": {"definition": "guardian", "at": [133, 50.2, 54]},
     "north_4": {"definition": "troll", "at": [135, 49.1, 58]},
     "north_5": {"definition": "recruit", "at": [131, 49.8, 61]},
-    "ridge_1": {"definition": "summoner", "at": [168, 50.3, 29]},
-    "ridge_2": {"definition": "sergeant", "at": [165, 50.2, 30]},
-    "ridge_3": {"definition": "seesharp", "at": [169, 50.5, 26]},
-    "ridge_4": {"definition": "seesharp", "at": [169, 50.0, 32]},
-    "ridge_5": {"definition": "recruit", "at": [172, 50.0, 29]},
+    "ridge_1": {"definition": "summoner", "at": [171, 50.133, 27.6], "heading": -1.245},
+    "ridge_2": {"definition": "sergeant", "at": [160.5, 50.096, 34], "heading": -1.248, "behaviour": {"notice": 16, "reach": 3.5, "rules": [{"id": "taunt", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 78527, "how": "bubble"}}]}]}},
+    "ridge_3": {"definition": "seesharp", "at": [166, 50.143, 30.7], "heading": -1.265},
+    "ridge_4": {"definition": "seesharp", "at": [167.5, 50.02, 33.6], "heading": -1.37},
+    "ridge_5": {"definition": "recruit", "at": [168.9, 50.02, 32.3], "heading": -1.323},
     "slope_1": {"definition": "troll", "at": [163, 45.4, 60]},
     "slope_2": {"definition": "recruit", "at": [160, 45.8, 61]},
     "slope_3": {"definition": "troll", "at": [164, 45.4, 57]},
@@ -227,8 +226,8 @@
   "points": {
     "road_1": [[272, 28.3, 211], [252, 29.6, 194], [232, 30.7, 175], [212, 29.9, 162], [193, 31.7, 152], [175, 33.0, 140], [168, 34.1, 151], [152, 33.5, 171], [164, 37.6, 190], [184, 40.3, 200], [197, 43.7, 211], [198, 43.8, 212], [196, 44.4, 232], [196, 45.2, 252], [196, 45.3, 262]],
     "road_2": [[176, 45.5, 255], [159, 45.9, 240], [139, 47.8, 235], [119, 51.8, 228], [99, 57.0, 218], [81, 61.7, 198], [62, 65.6, 178], [44, 65.8, 178], [32, 65.6, 173], [18, 65.5, 173], [-2, 65.3, 163], [-13, 65.6, 160]],
-    "road_3": [[-5, 66.9, 140], [-3, 67.7, 120], [7, 66.5, 108], [20, 67.0, 100], [40, 66.4, 87], [60, 65.7, 71], [80, 62.5, 61], [100, 58.7, 59], [120, 50.9, 60], [123, 50.5, 60], [135, 50.4, 40], [142, 50.4, 35], [162, 50.1, 34], [173, 50.0, 31]],
-    "road_4": [[153, 50.1, 35], [138, 50.4, 37], [134, 50.3, 42], [136, 49.4, 56], [151, 47.4, 65], [158, 46.5, 65], [170, 45.4, 60], [190, 46.1, 63], [210, 46.5, 80], [223, 46.7, 100], [238, 46.6, 120], [239, 45.3, 140], [253, 43.6, 160], [260, 43.6, 167]]
+    "road_3": [[-5, 66.9, 140], [-3, 67.7, 120], [7, 66.5, 108], [20, 67.0, 100], [40, 66.4, 87], [60, 65.7, 71], [80, 62.5, 61], [100, 58.7, 59], [120, 50.9, 60], [123, 50.5, 60], [135, 50.4, 40], [139, 50.418, 37]],
+    "road_4": [[142, 50.4, 35], [162, 50.1, 34], [173, 50.0, 31], [153, 50.1, 35], [138, 50.4, 37], [134, 50.3, 42], [136, 49.4, 56], [151, 47.4, 65], [158, 46.5, 65], [170, 45.4, 60], [190, 46.1, 63], [210, 46.5, 80], [223, 46.7, 100], [238, 46.6, 120], [239, 45.3, 140], [253, 43.6, 160], [260, 43.6, 167]]
   },
   "waves": [],
   "objectives": [
@@ -413,7 +412,8 @@
     {"kind": "reconstructed", "evidence": "(R) Web group: 183 by bow and red armour, 314 by bare chest, wrist spikes and crest; exact melee model uncertain. Minimap fit to zone 1224, web 03 at 214.4/196.5, brazier at 197.5/197.7 and scene floors. Wolf location and any summon remain unverified. Road formations, counterattack timing, three unobserved order locations, chests, proportions, combat stats and spell selection are approximate. 141026/28/30 support additional troll types. The trolls combat tag includes Brutus for ally targeting, not quest credit."},
     {"kind": "video", "evidence": "IbSE0-r_SC8 4–14s: Chugawug Sergeant close-up 15637 then 15709, both with More... (40); 78535 and 78661 after closing. 642–648s: Brutus 90011 with More... before goal and combat. r6Or58Gq3co 12s corroborates the first page."},
     {"kind": "reconstructed", "evidence": "(R) Brutus continuation 90013 from client text; precise final response unconfirmed. Models by client ADR and appearance, including soldier 65, archer 1016, Brutus 338 and papers 584. 90460–61 and the shield note support spear and shield; 5049 is a visual match, no invulnerability or add gate. Only regular Trail, not the Sampson duel."},
-    {"kind": "reconstructed", "evidence": "(R) Use the solo results sample for the fixed grant and 24-coin chest sample for both chests. Tier V job pools match the six wheel glove sets; precise odds, play bonuses, score curve and party scaling unknown. No fixed member bonus or guaranteed wheel item. Native comparison outstanding."},
+    {"kind": "video", "evidence": "dRti6qqY4G0 4–10s: captain says 79008 and third goal checks near 140/38 before the Summoner, then the column fights at the sacks. IbSE0-r_SC8 450–454s: Coin Drop, not a second chest. 466s: Sergeant 78527 ahead of the tower pack, 492s: orders prompt near 183/28. Z4I-azmLhZs 134–146s: sack-side Summoner, capture later when escort catches up."},
+    {"kind": "reconstructed", "evidence": "(R) Third capture follows the captains at the bend, not the player's arrival. Ridge formation, exact guard variants and prompt offset inside the palisade are estimates. Use the solo results sample for the fixed grant and 24 coins for the fire chest. Tier V job pools match the six wheel glove sets; precise odds, play bonuses, score curve and party scaling unknown. No fixed member bonus or guaranteed wheel item. Native comparison outstanding."},
     {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/trail_of_betrayal.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Trail_of_Betrayal.html) lists only 3 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }
