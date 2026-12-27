@@ -17,6 +17,7 @@
   },
   "rules": {
     "knockouts": 15,
+    "wire": {"bonus_first": true},
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -409,6 +410,7 @@
     "coins": 0,
     "job_xp": 251,
     "bonus": {"coins": 65, "job_xp": 13},
+    "bonus_currency_on_completion": true,
     "bonus_by_job": {
       "2": [76244, 76245, 76246, 76247, 76248, 76249],
       "11": [76114, 76115, 76116, 76117, 76118, 76119],
@@ -498,11 +500,11 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Keep the older two-goal panel; uhTVdXTyarQ shows one. Opening each cocoon once reveals a Traveler, with two possible human models per site from six client outfits. Exact model distribution, web puff, reply delay and departure are estimates. A brief appearance replaces the filmed run away. No escort or boss-death prerequisite."
+      "evidence": "(R) Keep the older two-goal panel: 1qqVwVCxjGM 6s and 72s show the cocoon bonus above Defeat General Grexan, including after the last rescue. uhTVdXTyarQ 12s shows only the General. Opening each cocoon once reveals a Traveler, with two possible human models per site from six client outfits. Exact model distribution, web puff, reply delay and departure are estimates. A brief appearance replaces the filmed run away. No escort or boss-death prerequisite."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Guide ceiling 264 stars: 251 base + 13 only for all three rescues, instead of adding the observed 22 again or using the alternate wiki total of 313. The 65-coin rescue purse is conditional; Mother and boss coins are pickups only. Six unisex job pools inferred from the named tier-IV sets. The older shirt pickup predates the rescue and does not establish a guaranteed item."
+      "evidence": "(R) Guide ceiling 264 stars: 251 base + 13 only for all three rescues, instead of adding the observed 22 again or using the alternate wiki total of 313. Pay the 13 stars and 65 coins on the last rescue (1qqVwVCxjGM 70s), not again at exit. Mother and boss coins are pickups only. Six unisex job pools inferred from the named tier-IV sets. The older shirt pickup predates the rescue and does not establish a guaranteed item."
     },
     {
       "kind": "reconstructed",

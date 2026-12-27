@@ -531,8 +531,8 @@ pub struct EncounterReward {
     pub coins: u32,
     /// Only a victory carries a results card. The wheel displays this part of `coins` itself.
     pub victory_wheel_coins: Option<u32>,
-    /// (Pile, collector) for the private coin notification after a successful grant.
-    pub coin_pickup: Option<(u64, u64)>,
+    /// (Source, recipient) for a private mid-run grant shown again in the results total.
+    pub reward_toast: Option<(u64, u64)>,
     pub items: Vec<(i32, u32)>,
     /// Chance drops: granted only if the bag has room; a full bag loses the drop silently and never the rest. The developer `realm win` (debug_win) clears them, so the dev route never grants one.
     pub bonus_items: Vec<(i32, u32)>,

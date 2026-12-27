@@ -116,14 +116,14 @@ impl Gameplay {
             return Ok(None);
         }
         self.grant_reward(coins, &reward.items, out)?;
-        if let Some((pile, collector)) = reward.coin_pickup {
-            if let Some(engine) = self.encounter.as_mut() {
-                engine.record_paid_coins(coins, 0);
-            }
-            out.replies.push(crate::kart_rewards::reward_bundle_toast(pile, collector, coins, 0)?);
-        }
         if job_xp > 0 {
             self.award_job_xp(job_xp, out)?;
+        }
+        if let Some((source, recipient)) = reward.reward_toast {
+            if let Some(engine) = self.encounter.as_mut() {
+                engine.record_paid_rewards(coins, stars, 0);
+            }
+            out.replies.push(crate::kart_rewards::reward_bundle_toast(source, recipient, coins, stars)?);
         }
 
         // A wheel prize and a power-up drop can both be immediate gifts. Only a

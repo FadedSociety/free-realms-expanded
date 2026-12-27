@@ -522,7 +522,7 @@ impl EncounterEngine {
             }
             out.rewards.push(EncounterReward {
                 coins,
-                coin_pickup: Some((drop.guid, self.me())),
+                reward_toast: Some((drop.guid, self.me())),
                 ..Default::default()
             });
             self.fight_state.pile_coins = self.fight_state.pile_coins.saturating_add(coins);

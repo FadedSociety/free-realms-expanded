@@ -101,7 +101,7 @@ impl Gameplay {
                         if let Some((paid, _)) = self.apply_encounter_reward(bonus, out)?
                             && let Some(engine) = self.encounter.as_mut()
                         {
-                            engine.record_paid_coins(0, paid);
+                            engine.record_paid_rewards(0, 0, paid);
                         }
                     }
                     let events = self.achievement_events_for(&QuestEvent::CompleteDungeon {
@@ -354,7 +354,7 @@ mod tests {
             let before = game.inventory.state().coins;
             for pile in 0..piles {
                 let pickup = EncounterReward {
-                    coins: 21, coin_pickup: Some((900 + u64::from(pile), 77)), ..Default::default()
+                    coins: 21, reward_toast: Some((900 + u64::from(pile), 77)), ..Default::default()
                 };
                 game.apply_encounter(EncounterOutcome {
                     rewards: vec![pickup], ..Default::default()
@@ -390,6 +390,44 @@ mod tests {
             assert!(cards.next().is_none());
             game.encounter.as_mut().unwrap().exit().unwrap();
         }
+    }
+
+    #[test]
+    fn rescue_toast_and_result_show_the_same_award_without_paying_it_twice() {
+        use crate::encounter::EncounterReward;
+        let mut game = game();
+        let content = crate::content::bundled_content();
+        let mut engine = EncounterEngine::load(&content, None).unwrap();
+        engine.load_field_battles(&content.join("field_battles.json")).unwrap();
+        engine.set_player_guid(77);
+        engine.set_player_job(43, 20);
+        let home = CharacterState { guid: 77, zone_id: 0, position: [0.; 3], rotation: [0., 0., 1.] };
+        engine.begin(14050, home, 43).unwrap();
+        engine.on_zone_ready(43, 2000).unwrap();
+        game.encounter = Some(engine);
+        game.profiles_mut().unwrap().activate(43).unwrap();
+        let xp = |g: &Gameplay| g.profiles.as_ref().unwrap().state().experience.get(&43).copied().unwrap_or(0);
+        let before = (game.inventory.state().coins, xp(&game));
+        let mut rescue = Outcome::default();
+        game.apply_encounter(EncounterOutcome {
+            rewards: vec![EncounterReward {
+                coins: 65, job_xp: 13, reward_toast: Some((901, 77)), ..Default::default()
+            }], ..Default::default()
+        }, &mut rescue).unwrap();
+        assert_eq!((game.inventory.state().coins, xp(&game)), (before.0 + 65, before.1 + 13));
+        let toast = crate::kart_rewards::reward_bundle_toast(901, 77, 65, 13).unwrap();
+        assert_eq!(rescue.replies.iter().filter(|p| **p == toast).count(), 1);
+        let mut exit = Outcome::default();
+        game.apply_encounter(EncounterOutcome {
+            rewards: vec![EncounterReward {
+                job_xp: 251, victory_wheel_coins: Some(0), ..Default::default()
+            }], ..Default::default()
+        }, &mut exit).unwrap();
+        let card = exit.replies.iter().find(|p| p.starts_with(&[39, 0, 68])).unwrap();
+        assert_eq!(u32::from_le_bytes(card[41..45].try_into().unwrap()), 65);
+        assert_eq!(u32::from_le_bytes(card[45..49].try_into().unwrap()), 264);
+        assert_eq!((game.inventory.state().coins, xp(&game)), (before.0 + 65, before.1 + 264));
+        assert!(!exit.replies.contains(&toast));
     }
 
     #[test]

@@ -41,7 +41,7 @@ impl EncounterEngine {
         let mut rows: Vec<GoalRow> = Vec::new();
         if let Some(fight) = self.fight_state.fights.get(&id) {
             let run = director::begin(fight, &director::Party::default());
-            for (goal, at_start) in fight.objectives.iter().zip(&run.goals) {
+            for (_, (goal, at_start)) in run.hud_goals() {
                 if goal.text_id > 0 && !rows.iter().any(|row| row.key == goal.text_id) {
                     rows.push(goal.card_row(at_start));
                 }
@@ -58,7 +58,8 @@ impl EncounterEngine {
     pub(crate) fn victory_display(&self, coins: u32, stars: u32) -> io::Result<Option<Vec<u8>>> {
         use crate::minigame::{RunMode, RunSpec, reward_update_packet};
         let paid = self.fight_state.seen.paid;
-        let coins = coins.saturating_add(paid.piles);
+        let coins = coins.saturating_add(paid.coins);
+        let stars = stars.saturating_add(paid.stars);
         if coins == 0 && stars == 0 && paid.member == 0 {
             return Ok(None);
         }

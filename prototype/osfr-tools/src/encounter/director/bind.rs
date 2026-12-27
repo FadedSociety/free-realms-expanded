@@ -59,6 +59,14 @@ fn portion_scale(scale: Option<f32>, hp: u32, max: u32) -> f32 {
 }
 
 impl Run {
+    /// Keep the original slot for per-player deltas, even when a bonus leads the panel.
+    pub(in crate::encounter) fn hud_goals(&self) -> impl Iterator<Item = (usize, (&Objective, &run::Goal))> {
+        let rows = self.def.objectives.iter().zip(&self.goals).enumerate();
+        let bonus_first = self.def.rules.wire.bonus_first;
+        let bonuses = bonus_first.then(|| rows.clone().filter(|(_, (row, _))| row.bonus));
+        bonuses.into_iter().flatten().chain(rows.filter(move |(_, (row, _))| !bonus_first || !row.bonus))
+    }
+
     fn fleeing(&self, i: usize) -> Option<&Flee> {
         let flee = self.def.actors.get(&self.def.roster[i].key)?.flee.as_ref()?;
         let end = self.def.points[&flee.route].len();
@@ -502,7 +510,7 @@ impl EncounterEngine {
         if run.legacy {
             return false;
         }
-        for (row, goal) in run.def.objectives.iter().zip(&run.goals) {
+        for (_, (row, goal)) in run.hud_goals() {
             if goal.state != GoalState::Waiting {
                 row.send_goal(goal, true, &run.def.rules.score, out);
             }
@@ -535,7 +543,7 @@ impl EncounterEngine {
         let id = active.encounter_id;
         let save = active.run_save.take();
         let fight = self.fight_state.fights.get(&id).cloned();
-        let mut paid = PaidCoins::default();
+        let mut paid = PaidRewards::default();
         let run = match fight.filter(|f| self.compiled(f)) {
             Some(fight) => save.and_then(|save| {
                 let saved = serde_json::from_value(save.run).ok()?;
@@ -565,10 +573,11 @@ impl EncounterEngine {
 
     /// Wallet settlement follows the simulation step. Keep the private receipt in
     /// sync even when no subsequent change to the shared fight needs saving.
-    pub(crate) fn record_paid_coins(&mut self, piles: u32, member: u32) {
+    pub(crate) fn record_paid_rewards(&mut self, coins: u32, stars: u32, member: u32) {
         let Some(active) = self.state.active.as_mut() else { return };
         let paid = &mut self.fight_state.seen.paid;
-        paid.piles = paid.piles.saturating_add(piles);
+        paid.coins = paid.coins.saturating_add(coins);
+        paid.stars = paid.stars.saturating_add(stars);
         paid.member = paid.member.saturating_add(member);
         if let Some(save) = active.run_save.as_mut() {
             save.paid = *paid;
@@ -1771,7 +1780,9 @@ impl EncounterEngine {
     fn tell(&mut self, run: &Run, out: &mut EncounterOutcome) -> Option<bool> {
         let def = &run.def;
         let me = self.arena.acting.unwrap_or_else(|| self.solo_guid());
-        let pay_bonus = def.rewards.bonus_item_on_completion && !self.in_rehearsal();
+        let rewards = &def.rewards;
+        let pay_bonus = (rewards.bonus_item_on_completion || rewards.bonus_currency_on_completion)
+            && !self.in_rehearsal();
         let seen = &mut self.fight_state.seen;
         if seen.knockouts.is_none() && def.rules.wire.settings {
             out.replies.push(settings_packet(def));
@@ -1792,7 +1803,7 @@ impl EncounterEngine {
         seen.goals
             .resize(run.goals.len(), (GoalState::Waiting, 0, 0));
         let mut primary_completed = false;
-        for (i, (row, goal)) in def.objectives.iter().zip(&run.goals).enumerate() {
+        for (i, (row, goal)) in run.hud_goals() {
             let (now, was) = ((goal.state, goal.done, goal.of), seen.goals[i]);
             if now == was {
                 continue;
@@ -1809,10 +1820,20 @@ impl EncounterEngine {
             }
             // Each member sees the transition once. Joining or restoring an already
             // completed goal populates the HUD from Waiting, never a second grant.
-            if pay_bonus && row.bonus && was.0 == GoalState::Active && goal.state == GoalState::Done
-                && let Some(item) = def.rewards.job_item(self.player_profile, run.now)
-            {
-                out.rewards.push(EncounterReward { items: vec![item], ..Default::default() });
+            if pay_bonus && row.bonus && was.0 == GoalState::Active && goal.state == GoalState::Done {
+                if rewards.bonus_currency_on_completion {
+                    out.rewards.push(EncounterReward {
+                        coins: rewards.bonus.coins,
+                        job_xp: rewards.bonus.job_xp,
+                        reward_toast: Some((def.guid(None), me)),
+                        ..Default::default()
+                    });
+                }
+                if rewards.bonus_item_on_completion
+                    && let Some(item) = rewards.job_item(self.player_profile, run.now)
+                {
+                    out.rewards.push(EncounterReward { items: vec![item], ..Default::default() });
+                }
             }
             if goal.state == GoalState::Waiting {
                 continue;
@@ -2149,6 +2170,10 @@ impl EncounterEngine {
             .all(|(o, g)| !o.bonus || g.state == GoalState::Done);
         let bonus = if all_bonus {
             let mut purse = run.def.rewards.bonus.clone();
+            if run.def.rewards.bonus_currency_on_completion {
+                purse.coins = 0;
+                purse.job_xp = 0;
+            }
             if !run.def.rewards.bonus_item_on_completion
                 && let Some(item) = run.def.rewards.job_item(self.player_profile, now_ms)
             {

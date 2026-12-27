@@ -150,14 +150,17 @@ fn load_file(path: &Path, catalogue: &Catalogue, pacing: &pacing::PacingTable) -
     Ok(fight)
 }
 
-/// Personal display totals, never an instruction to grant more coins.
+/// Personal display totals. Never grant them again at the exit.
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
-pub(super) struct PaidCoins {
-    pub(super) piles: u32,
+pub(super) struct PaidRewards {
+    #[serde(rename = "piles")]
+    pub(super) coins: u32,
+    #[serde(default)]
+    pub(super) stars: u32,
     pub(super) member: u32,
 }
 
-impl PaidCoins {
+impl PaidRewards {
     fn empty(&self) -> bool {
         *self == Self::default()
     }
@@ -167,7 +170,7 @@ impl PaidCoins {
 /// gets their own goal rows, facts and results.
 #[derive(Clone, Debug, Default)]
 pub(super) struct Seen {
-    pub(super) paid: PaidCoins,
+    pub(super) paid: PaidRewards,
     goals: Vec<(fight::GoalState, u32, u32)>,
     knockouts: Option<u32>,
 }
@@ -189,8 +192,8 @@ pub struct RunSave {
     // Keep the director's existing save keys at the top level for older builds.
     #[serde(flatten)]
     run: serde_json::Value,
-    #[serde(default, skip_serializing_if = "PaidCoins::empty")]
-    paid: PaidCoins,
+    #[serde(default, skip_serializing_if = "PaidRewards::empty")]
+    paid: PaidRewards,
 }
 
 /// The engine field `fight_state`: the loaded fights and what this player alone holds of a

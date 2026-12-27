@@ -1911,9 +1911,34 @@ fn grexan_camp_kill_leaves_the_travelers_rescuable() {
     rescue_once(&mut engine, &fight, "cocoon_1", &mut now, 1);
     warrior_kill(&mut engine, actor(&fight, "boss").0, &mut now);
     assert!(engine.fight_run().unwrap().exit_is_open());
-    rescue_once(&mut engine, &fight, "cocoon_2", &mut now, 2);
-    rescue_once(&mut engine, &fight, "cocoon_3", &mut now, 3);
-    take_dungeon_exit(&mut engine, &fight, now);
+    // The filmed bonus leads the panel, but completing Grexan must not tick that row.
+    let reload = engine.on_zone_ready(WARRIOR, now + 100).unwrap();
+    assert_eq!(objective(&reload.replies, 1), [(139304, 3), (18948, 1)]);
+    assert_eq!(objective(&reload.replies, 2), [(139304, 1), (18948, 1)]);
+    assert_eq!(objective(&reload.replies, 3).iter().map(|r| r.0).collect::<Vec<_>>(), [18948]);
+    let (second, pos) = actor(&fight, "cocoon_2");
+    now += 500;
+    let partial = engine.handle(&click(second), 77, pos, WARRIOR, now).unwrap();
+    assert!(partial.rewards.is_empty());
+    assert!(objective(&partial.replies, 2).contains(&(139304, 2)));
+    let (last, pos) = actor(&fight, "cocoon_3");
+    now += 500;
+    let rescue = engine.handle(&click(last), 77, pos, WARRIOR, now).unwrap();
+    let mut payments = rescue.rewards.iter().filter(|r| r.reward_toast.is_some());
+    let paid = payments.next().unwrap();
+    assert_eq!((paid.coins, paid.job_xp), (65, 13));
+    assert_eq!(paid.reward_toast.unwrap().1, 77);
+    assert!(payments.next().is_none());
+    now += 500;
+    assert!(engine.handle(&click(last), 77, pos, WARRIOR, now).unwrap().rewards.is_empty());
+    let done = engine.on_zone_ready(WARRIOR, now + 100).unwrap();
+    assert_eq!(objective(&done.replies, 2), [(139304, 3), (18948, 1)]);
+    assert!(done.rewards.is_empty());
+    let exit = engine.handle(&click(fight.guid(None)), 77, fight.exit_spot(), WARRIOR, now + 600).unwrap();
+    assert_eq!(exit.win_completed, Some(fight.id));
+    let win = exit.rewards.iter().find(|r| r.victory_wheel_coins.is_some()).unwrap();
+    assert_eq!(win.coins, win.victory_wheel_coins.unwrap());
+    assert_eq!(win.job_xp, 251);
 }
 
 #[test]

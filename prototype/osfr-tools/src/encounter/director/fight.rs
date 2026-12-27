@@ -227,7 +227,7 @@ impl Default for Score {
     }
 }
 
-/// Packets no native run has proven yet; each stays off until one has.
+/// Optional packet and HUD presentation choices, off by default.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(default, deny_unknown_fields)]
 pub struct WireSwitches {
@@ -235,6 +235,8 @@ pub struct WireSwitches {
     pub settings: bool,
     /// Also send the optional 35/18 player update, distinct from the 39/23 combat HUD.
     pub lives: bool,
+    /// Show bonus rows first without reordering scripted goals or their saved slots.
+    pub bonus_first: bool,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -1041,14 +1043,28 @@ pub struct Rewards {
     /// The wheel's coin slot (the wiki's "N Coins").
     pub wheel_coins: u32,
     pub drops: Vec<Value>,
-    /// Paid on top when every bonus goal is done.
+    /// Additional purse for completing every bonus goal.
     pub bonus: Purse,
+    /// Grant the purse's coins and stars on the bonus transition, not on victory.
+    pub bonus_currency_on_completion: bool,
     /// One additional item for the recipient's current combat profile on bonus completion.
     pub bonus_by_job: BTreeMap<i32, Vec<i32>>,
     /// Pay the job item as soon as the bonus completes, rather than at the exit.
     pub bonus_item_on_completion: bool,
     /// Once per player for taking part in an open-world boss.
     pub participation_chest: Option<Purse>,
+}
+
+impl Rewards {
+    pub fn check_bonus_currency(&self, bonuses: usize) -> Result<(), &'static str> {
+        if self.bonus_currency_on_completion
+            && (bonuses != 1 || (self.bonus.coins == 0 && self.bonus.job_xp == 0)
+                || self.bonus.coins > 100_000 || self.bonus.job_xp > 100_000)
+        {
+            return Err("needs one bonus goal and a positive award (up to 100000 coins and 100000 stars)");
+        }
+        Ok(())
+    }
 }
 
 /// A seasonal world boss's timetable and announcement.
@@ -1499,8 +1515,11 @@ impl Fight {
                 return Err(format!("/kinds/{key}/death_effect_id: expected a positive id"));
             }
         }
+        let bonuses = self.objectives.iter().filter(|o| o.bonus).count();
+        self.rewards.check_bonus_currency(bonuses)
+            .map_err(|e| format!("/rewards/bonus_currency_on_completion: {e}"))?;
         if self.rewards.bonus_item_on_completion
-            && (self.rewards.bonus_by_job.is_empty() || self.objectives.iter().filter(|o| o.bonus).count() != 1)
+            && (self.rewards.bonus_by_job.is_empty() || bonuses != 1)
         {
             return Err("/rewards/bonus_item_on_completion: needs one bonus and job items".into());
         }
