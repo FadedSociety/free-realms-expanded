@@ -47,6 +47,19 @@
     }
    ]
   },
+  "umari_ice": {
+   "native_player": {"state_ms": 150, "effect_ms": 350},
+   "bit": 16,
+   "effect_id": 5338,
+   "blocks": ["move", "act", "cast"],
+   "default_ms": 1200,
+   "immune_ms": 3000,
+   "source": [
+    {"kind": "video", "evidence": "EXX51paXSY4 304/320s: Frozen! with a cyan block up to the waist, gone by 306/322s."},
+    {"kind": "client", "evidence": "Bit 16 rising edge at 00932a89 selects CharacterStatusFrozen; NoCastFrozen checks the same bit. ActorCompositeEffectDefinitions 5338 PFX_ice-cube_blue_leg-freeze_loop includes particle 5238 and sound."},
+    {"kind": "reconstructed", "evidence": "(R) Leg rather than whole-body variant, impact delays and 1.2 s hold; keep other freeze abilities independent."}
+   ]
+  },
   "freeze": {
    "bit": 16,
    "effect_id": 5337,

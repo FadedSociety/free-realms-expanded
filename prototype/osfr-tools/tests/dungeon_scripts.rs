@@ -2790,6 +2790,43 @@ fn hot_springs_haven_the_tunnel_stops_spawning_and_the_upper_exit_accepts_partia
 }
 
 #[test]
+fn hot_springs_haven_umari_freezes_the_player_and_clears_the_ice_on_expiry_or_exit() {
+    use osfr_tools::encounter::wire;
+    let (mut engine, fight, mut now) = enter_dungeon(14013);
+    assert!(!engine.toggle_god());
+    let (boss, pos) = actor(&fight, "boss");
+    let mut frozen = None;
+    let mut shell = None;
+    for _ in 0..200 {
+        now += 100;
+        let tick = engine.tick(pos, WARRIOR, now).unwrap();
+        if tick.replies.contains(&wire::state(77, 1 | wire::bits::FROZEN)) {
+            assert!(frozen.replace(now).is_none());
+            assert!(engine.has_status(77, "umari_ice", now));
+            assert!(!engine.has_status(boss, "umari_ice", now));
+        }
+        for p in &tick.replies {
+            if p.starts_with(&[35, 0, 41, 0]) && p[16..20] == 5338_i32.to_le_bytes() {
+                assert_eq!(p[4..12], 77_u64.to_le_bytes());
+                assert!(frozen.is_some_and(|at| at < now));
+                let tag = i32::from_le_bytes(p[12..16].try_into().unwrap());
+                assert!(shell.replace(tag).is_none());
+                let exit = engine.clone().exit().unwrap();
+                assert!(exit.replies.contains(&wire::detach(77, tag)));
+                assert!(exit.replies.contains(&wire::state(77, 1)));
+            }
+        }
+        if let Some(tag) = shell && tick.replies.contains(&wire::detach(77, tag)) {
+            assert!(tick.replies.contains(&wire::state(77, 1)));
+            assert!(!engine.has_status(77, "umari_ice", now));
+            assert!(now - frozen.unwrap() < 2000);
+            return;
+        }
+    }
+    panic!("Umari nova did not freeze and release the player");
+}
+
+#[test]
 fn hot_springs_haven_ninth_radio_pays_after_umari_not_on_contact_or_reloading() {
     let (mut engine, fight, mut now) = enter_dungeon(14013);
     for i in 1..=9 {
