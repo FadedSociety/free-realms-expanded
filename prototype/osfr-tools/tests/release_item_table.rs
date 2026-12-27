@@ -66,10 +66,10 @@ fn ids(value: &Value, keys: &[&str], out: &mut BTreeSet<i32>) {
     }
 }
 
-/// (file, keys, captured definitions, maximum unresolved reconstruction-only references).
-const CONSUMERS: [(&str, &[&str], usize, usize); 2] = [
-    ("stores.json", &["item_id"], 883, 622),
-    ("collection_catalogue.json", &["item_definition_id"], 231, 0),
+/// (file, keys, maximum unresolved reconstruction-only references).
+const CONSUMERS: [(&str, &[&str], usize); 2] = [
+    ("stores.json", &["item_id"], 622),
+    ("collection_catalogue.json", &["item_definition_id"], 0),
 ];
 
 fn captured_ids() -> BTreeSet<i32> {
@@ -122,10 +122,10 @@ fn release_content_alone_resolves_the_shop_vendor_recipe_and_collection_ids() {
         .map(|id| i32::try_from(id.as_i64().unwrap()).unwrap())
         .filter(|id| !supplied.contains(id))
         .collect();
-    for (file, keys, _, max_missing) in CONSUMERS {
+    for (file, keys, max_missing) in CONSUMERS {
         let mut wanted = BTreeSet::new();
         ids(&read(&content_dir().join(file)), keys, &mut wanted);
-        let covered = resolved(&after, &wanted);
+        let covered = wanted.iter().filter(|&&id| after.has_definition(id)).count();
         if file == "stores.json" {
             for item in [10384, 78581] {
                 assert!(wanted.contains(&item) && after.has_definition(item), "missing listing {item}");
@@ -138,7 +138,7 @@ fn release_content_alone_resolves_the_shop_vendor_recipe_and_collection_ids() {
         // What stays unresolved is only ids the original table lacks (Legacy-only; the lab keeps them).
         for id in wanted.iter().filter(|id| !after.has_definition(**id)) {
             assert!(
-                reconstruction_only.contains(&i64::from(*id)),
+                exceptions.contains(id),
                 "{file}: item {id} is missing from the table and is not a known reconstruction-only id"
             );
         }
@@ -162,7 +162,7 @@ fn the_captured_rows_alone_resolve_exactly_the_ids_before_the_table() {
     for id in stock_and_recipe_ids() {
         assert_eq!(before.has_definition(id), captured.contains(&id), "captured item {id}");
     }
-    for (file, keys, captured, _) in CONSUMERS {
+    for (file, keys, _) in CONSUMERS {
         let mut wanted = BTreeSet::new();
         ids(&read(&content_dir().join(file)), keys, &mut wanted);
         for id in wanted {

@@ -177,21 +177,33 @@ fn roll(caster: &Caster, ability: i32, salt: u64) -> f32 {
 }
 
 #[derive(Clone, Debug, PartialEq)]
-pub(super) struct GroupSkill {
-    origin: [f32; 3],
-    radius: f32,
-    /// A passive alone has a radius but no flat heal or buffs.
-    cast: Option<(Arc<Ability>, u32)>,
+pub(super) enum GroupSource {
+    Restore {
+        energy_percent: u32,
+        /// Shared potions use a sphere. Hearts and party food have no distance limit.
+        area: Option<([f32; 3], u16)>,
+    },
+    Skill {
+        origin: [f32; 3],
+        radius: f32,
+        /// A passive alone has a radius but no flat heal or buffs.
+        cast: Option<(Arc<Ability>, u32)>,
+    },
 }
 
 impl GroupHeal {
     pub fn reaches(&self, position: [f32; 3]) -> bool {
-        self.skill.as_ref().is_none_or(|s| flat(s.origin, position) <= s.radius)
+        match &self.source {
+            GroupSource::Restore { area, .. } => {
+                area.is_none_or(|(origin, radius)| distance(origin, position) <= f32::from(radius))
+            }
+            GroupSource::Skill { origin, radius, .. } => flat(*origin, position) <= *radius,
+        }
     }
 
     pub(crate) fn center_on(&mut self, position: [f32; 3]) {
-        if let Some(skill) = &mut self.skill {
-            skill.origin = position;
+        if let GroupSource::Skill { origin, .. } = &mut self.source {
+            *origin = position;
         }
     }
 }
@@ -202,22 +214,29 @@ impl EncounterEngine {
         if self.state.player_health == 0 {
             return out;
         }
-        let Some((ability, amount)) = effect.skill.as_ref().and_then(|skill| skill.cast.as_ref()) else {
-            return self.receive_group_heal(effect.percent);
-        };
-        let (_, now_ms) = effect.kill;
-        if self.state.player_health < self.max_health {
-            self.kit_heal_self(*amount, now_ms, &mut out);
-        }
-        for (id, group, ms) in &ability.buffs {
-            if *group {
-                self.apply_status(status::ME, id, *ms, now_ms, &mut out);
+        if let GroupSource::Skill { cast: Some((ability, amount)), .. } = &effect.source {
+            let (_, now_ms) = effect.kill;
+            if self.state.player_health < self.max_health {
+                self.kit_heal_self(*amount, now_ms, &mut out);
+            }
+            for (id, group, ms) in &ability.buffs {
+                if *group {
+                    self.apply_status(status::ME, id, *ms, now_ms, &mut out);
+                }
             }
         }
         if effect.percent > 0 {
             let heal = self.receive_group_heal(effect.percent);
             out.changed |= heal.changed;
             out.replies.extend(heal.replies);
+        }
+        if let GroupSource::Restore { energy_percent, .. } = &effect.source
+            && *energy_percent > 0
+        {
+            let updates = self.restore_player_energy_percent(*energy_percent);
+            // The gateway commits the staged session only when something changed.
+            out.changed |= !updates.is_empty();
+            out.replies.extend(updates);
         }
         out
     }
@@ -244,7 +263,7 @@ mod party_tests {
         ally.state.player_health = 100;
         let origin = [100.0, 0.0, 100.0];
         let mut effect = medic.cast_slot(1, 0, origin, 11, 1000).unwrap().group_heal.unwrap();
-        let radius = effect.skill.as_ref().unwrap().radius;
+        let GroupSource::Skill { radius, .. } = effect.source else { panic!("expected Triage") };
         assert!(effect.reaches([100.0 + radius, 4.0, 100.0]));
         assert!(!effect.reaches([100.0 + radius, 0.0, 101.0]));
         // Power 2 Triage heals 444, not a fraction of the level-20 recipient's health.
@@ -278,7 +297,9 @@ mod party_tests {
         assert!(ally.receive_party_effect(&effect).changed);
         assert!(ally.skills.mitigation() < 1.0);
         assert!(ally.has_status(0, "damage_reduction", 1000));
-        let (ability, _) = effect.skill.as_ref().unwrap().cast.as_ref().unwrap();
+        let GroupSource::Skill { cast: Some((ability, _)), .. } = &effect.source else {
+            panic!("expected Protective Barrier");
+        };
         let duration = ability.buffs[0].2;
         assert!(!ally.has_status(0, "damage_reduction", 1000 + u64::from(duration)));
     }

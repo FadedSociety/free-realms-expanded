@@ -47065,6 +47065,60 @@
       "src": "Pets.json Id=3763; Models.txt 3763"
     },
     {
+      "model_id": 3764,
+      "adr": "tintchicken.adr",
+      "gender": 0,
+      "icon_id": 653,
+      "default_tint_id": null,
+      "default_tint_alias": null,
+      "vanity": true,
+      "tricks": [],
+      "item_classes": [
+        {
+          "key": 73,
+          "id": 73,
+          "unknown": 3
+        },
+        {
+          "key": 144,
+          "id": 144,
+          "unknown": 0
+        },
+        {
+          "key": 145,
+          "id": 145,
+          "unknown": 0
+        },
+        {
+          "key": 146,
+          "id": 146,
+          "unknown": 0
+        }
+      ],
+      "idle": {
+        "animations": [
+          {
+            "animation_id": 2001,
+            "duration_ms": 7667
+          },
+          {
+            "animation_id": 2002,
+            "duration_ms": 3333
+          },
+          {
+            "animation_id": 2003,
+            "duration_ms": 5667
+          },
+          {
+            "animation_id": 2004,
+            "duration_ms": 1667
+          }
+        ],
+        "src": "(R) Pets.json Id=535 idle timings; tintchicken.adr uses the same chicken eat, preen, scratchground and squawk clips in amb_oneshot_01 through 04."
+      },
+      "src": "Models.txt 3764, ImageSets.txt 7391 item_vanitypet_tintchicken_m; (R) vanity pet classes and behavior from chicken model 535."
+    },
+    {
       "model_id": 3793,
       "adr": "dog_large_dukey.adr",
       "gender": 0,
@@ -50718,6 +50772,18 @@
       "texture_alias": "base",
       "members_only": false,
       "src": "ClientItemDefinitions.json Id=17869"
+    },
+    {
+      "item_id": 911344,
+      "model_id": 3284,
+      "name_id": 6270,
+      "name": "Wolf",
+      "image_set_id": 6873,
+      "icon_tint_id": 264,
+      "tint_alias": "dyetint-darkmatter",
+      "texture_alias": "base",
+      "members_only": false,
+      "src": "(R) Team Werewolf Bundle (PC text 432415, Fanbyte Special Pets). Type 2 Wolf 17869 supplies model 3284, icon 6873 and texture base. wolf_generic.adr declares dyetint and wolf_tint.dds. Fixed Darkmatter 264 follows black Bat 17842, not 17869's base_metal 540."
     },
     {
       "item_id": 23900,
@@ -54405,7 +54471,7 @@
     },
     {
       "item_id": 911276,
-      "model_id": 535,
+      "model_id": 3764,
       "name_id": 435320,
       "name": "Spring Chicken Pet Pal",
       "image_set_id": 7391,
@@ -54413,7 +54479,7 @@
       "tint_alias": null,
       "texture_alias": null,
       "members_only": false,
-      "src": "B3 scripts/event_items.py row 911276 (R): pets.json model 535 chicken.adr"
+      "src": "Spring Chicken Pack: PC text 435320, ImageSets.txt 7391 item_vanitypet_tintchicken_m, Models.txt 3764 (R)."
     },
     {
       "item_id": 911281,
@@ -54498,6 +54564,18 @@
       "texture_alias": "stripes",
       "members_only": false,
       "src": "B3 scripts/event_items.py row 911292 (R): pets.json model 1760 triceratops_m_basic.adr"
+    },
+    {
+      "item_id": 911350,
+      "model_id": 3763,
+      "name_id": 435321,
+      "name": "Spring Chick Pet Pal",
+      "image_set_id": 7390,
+      "icon_tint_id": null,
+      "tint_alias": null,
+      "texture_alias": null,
+      "members_only": false,
+      "src": "Spring Chicken Pack: PC text 435321, ImageSets.txt 7390, Models.txt 3763; Sanctuary-main@10f129e ClientItemDefinitions 950022 confirms the Pet Pal model and icon. Local item id (R)."
     }
   ],
   "follow": {

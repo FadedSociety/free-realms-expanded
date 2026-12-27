@@ -161,6 +161,8 @@ pub struct ItemPresentation {
     pub icon_id: i32,
     pub icon_tint: i32,
     pub item_type: i32,
+    pub is_tintable: bool,
+    pub has_dye_alias: bool,
 }
 
 /// Wire offset of the coin purchase price in a serialized item definition: the client reads
@@ -1033,6 +1035,9 @@ impl Inventory {
             icon_id: read(bytes, 12)?,
             icon_tint: read(bytes, 16)?,
             item_type: read(bytes, offset + 4)?,
+            // IsTintable follows MaxStack, immediately before the tint alias (008e3760).
+            is_tintable: bytes.get(offset + 47) == Some(&1),
+            has_dye_alias: definition.tint_alias == "dyetint",
         })
     }
 
@@ -1741,10 +1746,24 @@ impl Inventory {
         coins: u32,
         items: impl Iterator<Item = (i32, u32)>,
     ) -> io::Result<(Self, InventoryOutcome)> {
+        self.staged_tinted_bundle(coins, items.map(|(id, count)| (id, count, 0)))
+    }
+
+    /// A bound pet in a store bundle must also respect its inventory definition's restriction.
+    pub(crate) fn bundle_members_only(&self, id: i32) -> bool {
+        self.content.definitions.get(&id).is_some_and(|row| row.requirement.members_only)
+    }
+
+    /// Stage once, including all tint-specific stack merges and instance allocations.
+    pub(crate) fn staged_tinted_bundle(
+        &self,
+        coins: u32,
+        items: impl Iterator<Item = (i32, u32, i32)>,
+    ) -> io::Result<(Self, InventoryOutcome)> {
         let mut staged = self.clone();
         let mut outcome = staged.grant_coins(coins)?;
-        for (definition, quantity) in items {
-            staged.add_to_bundle(definition, quantity, 0, None, None, &mut outcome)?;
+        for (definition, quantity, tint) in items {
+            staged.add_to_bundle(definition, quantity, tint, None, None, &mut outcome)?;
         }
         if !outcome.granted.is_empty() {
             staged.validate_content_state()?;
@@ -1796,6 +1815,19 @@ impl Inventory {
         staged.validate_content_state()?;
         *self = staged;
         Ok(outcome)
+    }
+
+    /// A placed unit split from a stack leaves the original id in the bag. Reserve its
+    /// new id in the same commit so a later grant cannot reuse the standing fixture's id.
+    pub(crate) fn consume_split_unit(&mut self, item_id: i32, split_id: i32) -> io::Result<()> {
+        if self.state.next_instance_id.is_some_and(|next| i64::from(split_id) < next)
+            || self.state.items.iter().any(|item| item.id >= split_id)
+        {
+            return Err(invalid("split item id already allocated"));
+        }
+        self.consume(item_id, 1)?;
+        self.state.next_instance_id = Some(i64::from(split_id) + 1);
+        Ok(())
     }
 
     /// Server-authorized consumption of `quantity` units of one definition across its

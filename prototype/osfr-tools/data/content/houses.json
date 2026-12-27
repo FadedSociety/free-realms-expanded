@@ -80,7 +80,7 @@
         "override_update_radius": true,
         "wait_for_zone_ready": false
       },
-      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=1;R:cap=9999;R:landmark-cap=0;R:icon-name-scene-match;lxzxrus-data:Lxzxrus-Free-Realms-Server@37ef175 src/Resources/Zones/hsg_emptylot_blackspore_01.json Sky (R)",
+      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=1;R:cap=9999;R:landmark-cap=0;R:icon-name-scene-match;lxzxrus-data:Lxzxrus-Free-Realms-Server@37ef175 src/Resources/Zones/hsg_emptylot_blackspore_01.json Name,Sky,SpawnPosition,SpawnRotation (R);Sanctuary-BubbaJoeX-20261031 src/Resources/Zones/hsg_emptylot_blackspore_01.json:1-22 Id 1001 confirms Name,SpawnPosition,SpawnRotation",
       "enabled": true,
       "bounds_source": "lxzxrus-zone (R)",
       "scene_source": "community-manifest (R)",
@@ -490,7 +490,7 @@
         "override_update_radius": true,
         "wait_for_zone_ready": false
       },
-      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=9;R:cap=9999;R:landmark-cap=0;lxzxrus-data:Lxzxrus-Free-Realms-Server@37ef175 src/Resources/Zones/hsg_emptylot_gl_valley_01.json Name,Sky (R)",
+      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=9;R:cap=9999;R:landmark-cap=0;lxzxrus-data:Lxzxrus-Free-Realms-Server@37ef175 src/Resources/Zones/hsg_emptylot_gl_valley_01.json Name,Sky,SpawnPosition,SpawnRotation (R);Sanctuary-BubbaJoeX-20261031 src/Resources/Zones/hsg_emptylot_gl_valley_01.json:1-22 Id 1009 confirms Name,SpawnPosition,SpawnRotation",
       "enabled": true,
       "bounds_source": "lxzxrus-zone (R)",
       "scene_source": "lxzxrus-zone (R)",
@@ -1021,15 +1021,17 @@
         "override_update_radius": true,
         "wait_for_zone_ready": false
       },
-      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=22;R:cap=9999;R:landmark-cap=0;lxzxrus-data:Lxzxrus-Free-Realms-Server@37ef175 src/Resources/Zones/hsg_hum_blackspore_01.json Name,Sky,SpawnPosition (R)",
+      "source_tag": "legacy-reference:FreeRealms-Legacy@AGPL-3.0:Houses.json:Id=22;R:cap=9999;R:landmark-cap=0;lxzxrus-data:Lxzxrus-Free-Realms-Server@37ef175 src/Resources/Zones/hsg_hum_blackspore_01.json Name,Sky,SpawnPosition (Y=15),SpawnRotation (R);Sanctuary-BubbaJoeX-20261031 src/Resources/Zones/hsg_hum_blackspore_01.json:1-22 Id 1022 confirms Name, X/Z and SpawnRotation, not Y (5)",
       "enabled": true,
       "bounds_source": "lxzxrus-zone (R)",
       "scene_source": "lxzxrus-zone (R)",
       "disabled_reason": null,
       "deed": {
         "item_id": 11110,
-        "store_bundle_ids": [],
-        "source": "Lxzxrus-Free-Realms-Server@37ef175 src/Resources/Zones/hsg_hum_blackspore_01.json ItemDefinitionId 11110; Lxzxrus-Free-Realms-Server@37ef175 docs/research/housing-scout.md:133; item-catalogue Type 16, NameId 69966 = name_id; no original bundle sells this deed: Legacy StoreBundles 4709 and 50038 carry this lot name (NameId 69966) but their entry is the Condo deed 17184; Lxzxrus@37ef175 rewrote 4709 to 11110"
+        "store_bundle_ids": [
+          4709
+        ],
+        "source": "Lxzxrus-Free-Realms-Server@37ef175 src/Resources/Zones/hsg_hum_blackspore_01.json ItemDefinitionId 11110, StoreBundleId 4709; docs/research/housing-scout.md:133; item-catalogue Type 16, NameId 69966 = name_id; (R) Lxzxrus-Free-Realms-Server@37ef175 src/Resources/StoreBundles.json Id 4709 corrects MarketingItemId to 11110. FreeRealms-Legacy@9e08202 StoreBundles.json Id 4709 and merchant-only Id 50038 name Blackspore Swamp House (NameId 69966) but carry Wilds Condo deed 17184. Fandom wiki Blackspore Swamp House rev 49620 confirms the Marketplace sale."
       }
     },
     {
@@ -1216,7 +1218,7 @@
           3438,
           50048
         ],
-        "source": "Lxzxrus-Free-Realms-Server@37ef175 docs/research/housing-scout.md:137; FreeRealms-Legacy@9e08202 StoreBundles.json Id 3438, Id 50048 entry MarketingItemId 2214; item-catalogue Type 16, NameId 6290 = name_id"
+        "source": "Lxzxrus-Free-Realms-Server@37ef175 docs/research/housing-scout.md:137; FreeRealms-Legacy@9e08202 StoreBundles.json Id 3438, merchant-only Id 50048 entry MarketingItemId 2214; item-catalogue Type 16, NameId 6290 = name_id; Sanctuary-BubbaJoeX-20261031 src/Resources/Zones/hsg_hum_deluxe_01.json Id 1026 confirms Name, SpawnPosition and SpawnRotation only"
       }
     },
     {
@@ -1270,7 +1272,7 @@
         "store_bundle_ids": [
           3437
         ],
-        "source": "Lxzxrus-Free-Realms-Server@37ef175 docs/research/housing-scout.md:138; FreeRealms-Legacy@9e08202 StoreBundles.json Id 3437 entry MarketingItemId 2213; item-catalogue Type 16, NameId 6289 = name_id"
+        "source": "Lxzxrus-Free-Realms-Server@37ef175 docs/research/housing-scout.md:138; FreeRealms-Legacy@9e08202 StoreBundles.json Id 3437 entry MarketingItemId 2213; item-catalogue Type 16, NameId 6289 = name_id; Sanctuary-BubbaJoeX-20261031 src/Resources/Zones/hsg_hum_economy_01.json Id 1027 confirms Name, SpawnPosition and SpawnRotation only"
       }
     },
     {
@@ -1324,7 +1326,7 @@
         "store_bundle_ids": [
           4855
         ],
-        "source": "Lxzxrus-Free-Realms-Server@37ef175 docs/research/housing-scout.md:139; FreeRealms-Legacy@9e08202 StoreBundles.json Id 4855 entry MarketingItemId 11140; item-catalogue Type 16, NameId 6775 = name_id"
+        "source": "Lxzxrus-Free-Realms-Server@37ef175 docs/research/housing-scout.md:139; FreeRealms-Legacy@9e08202 StoreBundles.json Id 4855 entry MarketingItemId 11140; item-catalogue Type 16, NameId 6775 = name_id; Sanctuary-BubbaJoeX-20261031 src/Resources/Zones/hsg_hum_sg_night_club_01.json Id 1028 confirms Name, SpawnPosition and SpawnRotation only; Fandom wiki Club House rev 49512: Marketplace sale open to everyone since 2013-05-22"
       }
     },
     {

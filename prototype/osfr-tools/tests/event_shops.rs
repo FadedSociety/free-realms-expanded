@@ -435,6 +435,59 @@ fn seasonal_definition_prices_arrive_before_the_list_and_match_the_debit() {
 }
 
 #[test]
+fn marketplace_quantities_are_per_order_not_per_unit() {
+    let mut shop = shop_from(&stores(), 0, 2_000);
+    for (id, item, units, price) in [
+        (2591, 2591, 5, 13), (2592, 2592, 5, 13), (2593, 2593, 5, 13),
+        (49997, 49997, 5, 50), (49998, 49998, 5, 50), (49999, 49999, 5, 50),
+        (4047, 4047, 3, 37), (911360, 10357, 2, 38), (911361, 10357, 5, 75),
+        (911362, 10357, 20, 225),
+    ] {
+        let buy = order(id as u32, id);
+        let before = shop.sc_wallet().balance;
+        let bought = shop.handle(&buy).unwrap();
+        assert_eq!(bought.result_code, station_cash::ORDER_SUCCESS, "order {id}");
+        assert_eq!(shop.sc_wallet().balance, before - price);
+        let &[(instance, delivered)] = bought.granted.as_slice() else { panic!("grant {id}") };
+        assert_eq!(delivered, units);
+        assert!(shop.inventory().state().items.iter().any(|r| r.id == instance && r.definition_id == item));
+        assert!(!shop.handle(&buy).unwrap().changed);
+        assert_eq!(shop.sc_wallet().balance, before - price);
+    }
+}
+
+#[test]
+fn team_bundles_deliver_gendered_costumes_and_fixed_pet_colors_atomically() {
+    for gender in [1, 2] {
+        let mut shop = shop_from(&stores(), 0, 1_000);
+        shop.set_pack_gender(gender);
+        shop.sync_pet_room(1);
+        halloween(&mut shop, Some(1));
+        let vampire = if gender == 1 { 911340 } else { 911341 };
+        let werewolf = if gender == 1 { 17736 } else { 79166 };
+        for (id, expected) in [
+            (911015, [(79138, 0), (911342, 263), (vampire, 264), (17842, 264)]),
+            (911016, [(79514, 264), (911343, 264), (werewolf, 264), (911344, 264)]),
+        ] {
+            let buy = order(id as u32, id);
+            let before = shop.sc_wallet().balance;
+            let bought = shop.handle(&buy).unwrap();
+            assert_eq!(bought.result_code, station_cash::ORDER_SUCCESS, "{gender}: {id}");
+            assert_eq!(shop.sc_wallet().balance, before - 150);
+            let bag = shop.inventory().state().clone();
+            let delivered: Vec<_> = bought.granted.iter().map(|&(instance, units)| {
+                let piece = bag.items.iter().find(|r| r.id == instance).unwrap();
+                assert_eq!(units, 1);
+                (piece.definition_id, piece.tint)
+            }).collect();
+            assert_eq!(delivered, expected);
+            assert!(!shop.handle(&buy).unwrap().changed);
+            assert_eq!(shop.inventory().state(), &bag);
+        }
+    }
+}
+
+#[test]
 fn seasonal_packs_quote_and_deliver_the_same_pieces_once() {
     let mut shop = shop_from(&stores(), 0, 5_000);
     for (event, id, price, pieces) in [
@@ -486,8 +539,11 @@ fn packs_never_charge_for_missing_prizes_or_a_partial_grant() {
     shop.follow_events(|_| Some(1));
     let wallet = shop.sc_wallet().clone();
     let bag = shop.inventory().state().clone();
-    for id in [911015, 911016, 911274] {
-        assert!(!shop.lists_bundle(id));
+    // Insufficient pet space must not sell the non-pet subset or debit the wallet.
+    shop.set_pack_gender(1);
+    for (id, free_slots) in [(911015, 0), (911016, 0), (911274, 1)] {
+        shop.sync_pet_room(free_slots);
+        assert!(shop.lists_bundle(id));
         assert!(!shop.handle(&order(id, id as i32)).unwrap().changed);
     }
     assert!(!shop.handle(&gateway_packets::marketplace_order(3, 911091, 1, "12")).unwrap().changed);
@@ -921,7 +977,7 @@ fn an_unknown_family_is_refused_and_a_stray_one_keeps_its_ride_type() {
     let shop = shop_from(&stray, 0, 0);
     let config = shop.sc_catalogue().config();
     let mechanical = (config.ride_categories.iter())
-        .find(|ride| ride.category_id == 5)
+        .find(|ride| ride.category_id == 267)
         .expect("the Mechanical ride type");
     let listing = shop.sc_catalogue().listing(76_856).expect("still listed");
     assert_eq!(listing.group, mechanical.category_id);

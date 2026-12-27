@@ -153,10 +153,7 @@ pub struct Shelf {
     pub category_group_id: u32,
 }
 
-/// T526: the four final-era Marketplace ride sub-categories. The key is the `stores.json` row tag;
-/// the client locale names are 5101131 Winged, 5101134 Non-Winged, 5101132 Exotic and 5101133
-/// Mechanical, the ids Legacy `StoreBundleCategories.json` gives categories 266, 269, 268 and 267
-/// under parent 139. The ids below are ours (R).
+/// The four standard ride branches plus the optional Balls shelf in the late PC client.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum RideCategory {
@@ -164,6 +161,7 @@ pub enum RideCategory {
     NonWinged,
     Exotic,
     Mechanical,
+    Balls,
 }
 
 /// T526: one ride sub-category tree node. `category_id` doubles as the 66/6 group key of the
@@ -192,7 +190,7 @@ pub struct RideFamilyShelf {
     pub parent: RideCategory,
 }
 
-/// T657: a top-level Marketplace category for rows that are neither rides nor boomboxes.
+/// An item category. A parent precedes its children in the table; zero means top level.
 /// `category_id` doubles as the 66/6 group key of the bundles it holds (the convention T526 uses
 /// for the ride children). A row lists here when its `stores.json` item category is in
 /// `item_category_ids`, or else when its item definition type is in `item_types`.
@@ -202,6 +200,11 @@ pub struct ItemShelf {
     pub category_id: u32,
     pub category_name_id: u32,
     pub display_order: u32,
+    #[serde(default)]
+    pub parent_id: u32,
+    /// Specific marketing placements take precedence over inventory category and type.
+    #[serde(default)]
+    pub item_ids: Vec<i32>,
     #[serde(default)]
     pub item_category_ids: Vec<u32>,
     #[serde(default)]
@@ -246,9 +249,14 @@ pub struct Config {
     /// B2: the ride families under the ride sub-categories (see [`RideFamilyShelf`]). Empty lists
     /// every ride straight under its sub-category, as before.
     pub ride_families: Vec<RideFamilyShelf>,
-    /// T657: the top-level categories for every other listing. A listed non-ride row that no shelf
+    /// Categories for every other listing. A listed non-ride row that no shelf
     /// names is refused at load, so no non-ride row falls back to the Rides parent.
     pub item_shelves: Vec<ItemShelf>,
+    /// PC ImageSet ids for the category tree, keyed by the selectable category.
+    pub category_icons: BTreeMap<u32, u32>,
+    pub category_icon_tints: BTreeMap<u32, u32>,
+    /// Bundle labels differ from the underlying item for multi-unit offers.
+    pub bundle_labels: BTreeMap<i32, [u32; 2]>,
     /// P-shops-marketplace: the 66/9 bundle groups (see [`BundleGroup`]). Empty keeps the older
     /// single all-listings group, so fixtures are unchanged.
     pub bundle_groups: Vec<BundleGroup>,
@@ -258,6 +266,10 @@ pub struct Config {
     pub new_item_ids: Vec<i32>,
     /// Marketing item -> (delivered item, quantity). An empty pack is held off sale.
     pub pack_contents: BTreeMap<i32, Vec<(i32, u32)>>,
+    /// Pack -> canonical piece -> fixed instance tint, shared by both outfit variants.
+    pub pack_tints: BTreeMap<i32, BTreeMap<i32, i32>>,
+    /// Pack -> boys' piece in `pack_contents` -> corresponding girls' piece.
+    pub pack_female_items: BTreeMap<i32, BTreeMap<i32, i32>>,
     pub sc_price_scale: f64,
     pub min_price_sc: u32,
     pub max_price_sc: u32,
@@ -280,9 +292,14 @@ impl Default for Config {
             ride_categories: Vec::new(),
             ride_families: Vec::new(),
             item_shelves: Vec::new(),
+            category_icons: BTreeMap::new(),
+            category_icon_tints: BTreeMap::new(),
+            bundle_labels: BTreeMap::new(),
             bundle_groups: Vec::new(),
             new_item_ids: Vec::new(),
             pack_contents: BTreeMap::new(),
+            pack_tints: BTreeMap::new(),
+            pack_female_items: BTreeMap::new(),
             sc_price_scale: 1.0,
             min_price_sc: 1,
             max_price_sc: 100_000,
@@ -307,6 +324,11 @@ impl Config {
                     || shelf.category_id == self.category_id
                     || shelf.category_group_id == self.category_group_id
             })
+            || self.category_icons.values().any(|&image| image == 0 || image > i32::MAX as u32)
+            || self.category_icon_tints.iter().any(|(id, &tint)| {
+                !self.category_icons.contains_key(id) || tint == 0 || tint > i32::MAX as u32
+            })
+            || self.bundle_labels.iter().any(|(&id, pair)| id <= 0 || pair.contains(&0))
             || !self.ride_categories_valid()
             || !self.ride_families_valid()
             || !self.item_shelves_valid()
@@ -315,11 +337,14 @@ impl Config {
                 pack <= 0 || pieces.len() > MAX_ORDER_DETAILS || pieces.iter().enumerate().any(
                     |(i, &(id, count))| {
                         id <= 0 || count == 0 || count > i32::MAX as u32
-                            || self.pack_contents.contains_key(&id)
+                            // A single SKU can be sold by the stack. No nested bundles.
+                            || (self.pack_contents.contains_key(&id)
+                                && !(id == pack && pieces.len() == 1 && count > 1))
                             || pieces[..i].iter().any(|p| p.0 == id)
                     },
                 )
             })
+            || !self.pack_overrides_valid()
             || !self.sc_price_scale.is_finite()
             || self.sc_price_scale <= 0.0
             || self.sc_price_scale > 10.0
@@ -334,6 +359,24 @@ impl Config {
             return Err(invalid("invalid station_cash policy"));
         }
         Ok(())
+    }
+
+    fn pack_overrides_valid(&self) -> bool {
+        let piece = |pack: &i32, id: i32| {
+            self.pack_contents.get(pack).is_some_and(|rows| rows.iter().any(|row| row.0 == id))
+        };
+        self.pack_tints.iter().all(|(pack, tints)| {
+            !tints.is_empty() && tints.iter().all(|(&id, &tint)| {
+                // PC Resources/Tints.xml skips 411..422. Fixed skins need not be picker swatches.
+                piece(pack, id) && matches!(tint, 1..=410 | 423..=558)
+            })
+        }) && self.pack_female_items.iter().all(|(pack, variants)| {
+            !variants.is_empty() && variants.iter().all(|(&male, &female)| {
+                piece(pack, male) && male != *pack && female > 0
+                    && !piece(pack, female) && !self.pack_contents.contains_key(&female)
+                    && !variants.range(..male).any(|(_, &other)| other == female)
+            })
+        })
     }
 
     /// A category id or group key owned by the Rides parent or the Boombox shelf. The ride
@@ -371,7 +414,8 @@ impl Config {
                 return false;
             }
         }
-        self.ride_categories.len() == 4
+        [RideCategory::Winged, RideCategory::NonWinged, RideCategory::Exotic, RideCategory::Mechanical]
+            .iter().all(|key| keys.contains(key))
     }
 
     /// B2: each family has a key (1-64 bytes), a name, its own id (also its group key, clear of
@@ -413,19 +457,26 @@ impl Config {
         if self.item_shelves.len() > MAX_ITEM_SHELVES {
             return false;
         }
-        let mut ids = BTreeSet::new();
-        // 1 and 2 are the Rides and Boombox top-level orders (`tree_nodes`).
-        let mut orders = BTreeSet::from([1, 2]);
+        let mut ids = BTreeSet::from([self.category_id]);
+        // The live Limited shelf and Rides reserve root orders 1 and 5.
+        let mut orders = BTreeSet::from([(0, 1), (0, 5)]);
+        orders.extend(self.ride_categories.iter().map(|s| (self.category_id, s.display_order)));
         let mut categories = BTreeSet::new();
         let mut types = BTreeSet::new();
+        let mut items = BTreeSet::new();
         for shelf in &self.item_shelves {
-            if !ids.insert(shelf.category_id)
-                || !orders.insert(shelf.display_order)
+            // Requiring an earlier parent also rules out cycles during count propagation.
+            if (shelf.parent_id != 0 && !ids.contains(&shelf.parent_id))
+                || !ids.insert(shelf.category_id)
+                || !orders.insert((shelf.parent_id, shelf.display_order))
                 || shelf.category_id == 0
                 || shelf.category_name_id == 0
                 || shelf.display_order == 0
-                || (shelf.item_category_ids.is_empty() && shelf.item_types.is_empty())
-                || shelf.item_category_ids.len() + shelf.item_types.len() > MAX_ITEM_SHELF_KEYS
+                || (shelf.item_category_ids.is_empty() && shelf.item_types.is_empty()
+                    && shelf.item_ids.is_empty()
+                    && !self.item_shelves.iter().any(|child| child.parent_id == shelf.category_id))
+                || shelf.item_category_ids.len() + shelf.item_types.len() + shelf.item_ids.len() > MAX_ITEM_SHELF_KEYS
+                || shelf.item_ids.iter().any(|&id| id <= 0 || !items.insert(id))
                 || self.base_reserved(shelf.category_id)
                 || self
                     .ride_categories
@@ -482,15 +533,8 @@ impl Config {
     /// before the item shelves, so a ride's own item category cannot move it); every other row
     /// takes the item shelf its category (then its item type) names, and one without a shelf is a
     /// content error, never a Rides fallback (the T657 bug).
-    fn listing_group(
-        &self,
-        kind: RowKind,
-        ride_category: Option<RideCategory>,
-        family: Option<u16>,
-        category_id: Option<u32>,
-        item_type: i32,
-        ride: bool,
-    ) -> io::Result<u32> {
+    fn listing_group(&self, row: StoreRow, item_type: i32, ride: bool) -> io::Result<u32> {
+        let StoreRow { kind, ride_category, family, category_id, .. } = row;
         // A missing/off block promises a payment-free older content set; no catalogue is sent, so
         // the category table is not required there. Enabling Station Cash requires it again.
         if !self.enabled {
@@ -517,7 +561,9 @@ impl Config {
                 if ride || item_type == RIDE_ITEM_TYPE {
                     return Ok(self.category_group_id);
                 }
-                if let Some(shelf) = self.item_shelf(category_id, item_type) {
+                if let Some(shelf) = self.item_shelves.iter().find(|s| s.item_ids.contains(&row.item_id))
+                    .or_else(|| self.item_shelf(category_id, item_type))
+                {
                     return Ok(shelf.category_id);
                 }
                 Err(invalid("station cash row has no Marketplace category"))
@@ -909,6 +955,8 @@ pub struct Listing {
     /// `ImageTintValue` (`009a56d0` cases 6-7). 0 writes an empty string (no icon).
     pub icon_id: u32,
     pub icon_tint: u32,
+    /// AvailableTintGroupId (009a56d0 case 29). Zero keeps the preset and hides the picker.
+    pub tint_group_id: u32,
     /// The regular Station Cash price, written at +176 (`009a56d0` case 5). The members-only price
     /// at +268 is written as the same value: no row carries a member SC price, and the client reads
     /// +268 as the member price, so 0 would be a 100% discount (T744).
@@ -916,6 +964,9 @@ pub struct Listing {
     /// The category group the bundle belongs to: a ride child, Rides, Boombox, or the T657 item
     /// shelf whose id is also its group key.
     pub group: u32,
+    /// The Holiday & Events portal also lists this bundle while its event is open.
+    pub seasonal: bool,
+    pub limited: bool,
     /// L046: the item is a lot deed. An order for it grants the lot through the caller's
     /// [`LotGrant`] and never puts the deed in the inventory.
     pub deed: bool,
@@ -934,6 +985,10 @@ pub struct StoreRow {
     pub item_id: i32,
     pub sc_price: u32,
     pub icon_id: Option<u32>,
+    pub tint_group_id: u32,
+    pub sc_picker: bool,
+    pub seasonal: bool,
+    pub limited: bool,
     pub kind: RowKind,
     pub ride_category: Option<RideCategory>,
     /// B2: the row's ride family (`Config::family_index`), or none.
@@ -941,7 +996,28 @@ pub struct StoreRow {
     pub category_id: Option<u32>,
 }
 
+// Portal shortcut 24 opens category 115. A second group per seasonal leaf lets
+// that shortcut find the same bundle without duplicating the SKU or its price.
+const HOLIDAY: u32 = 115;
+const EVENT_GROUP: u32 = 1 << 30;
+const LIMITED: u32 = 263;
+const LIMITED_GROUP: u32 = 1 << 29;
+const SUPPLIES: u32 = 41;
+
 impl Listing {
+    // 009a56d0 case 30 returns the image tint for a picker, even when it is not
+    // a swatch. The expanded pane replaces it with the selected TintGroups ID.
+    fn accepts_tint(&self, tint: i32) -> bool {
+        tint == 0
+            || (self.tint_group_id != 0
+                && (tint == self.icon_tint as i32
+                    || crate::coin_shop::tint_palette(self.tint_group_id).contains(&tint)))
+    }
+
+    fn wire_group(&self) -> u32 {
+        self.group | (u32::from(self.seasonal) * EVENT_GROUP) | (u32::from(self.limited) * LIMITED_GROUP)
+    }
+
     /// The player already holds this ride, so a second order is refused and 66/39 marks it
     /// view-only. A deed is not a ride (it never enters the bag; its owner check is the lot
     /// grant), and a stackable listing such as a bag or a flair shard is never "owned".
@@ -972,8 +1048,79 @@ pub enum RowKind {
 pub struct Catalogue {
     config: Config,
     listings: Vec<Listing>,
+    /// The per-character view selects the same outfit for 66/5, 66/27, displays and grants.
+    pub(crate) pack_gender: i32,
+    pack_pets: BTreeMap<i32, PackPets>,
     /// Ride rows that must never be listed (slice 2 rewards).
     earn_only: Vec<Listing>,
+}
+
+/// Live facts supplied by the shop, never by the order packet.
+#[derive(Clone, Copy)]
+pub struct Checkout {
+    pub bag_capacity: usize,
+    pub pet_room: usize,
+    pub member: bool,
+}
+
+#[derive(Clone, Debug, Default)]
+struct PackPets {
+    count: usize,
+    members_only: bool,
+}
+
+impl Config {
+    /// A reduced content set must never sell a partial pack. Check both variants even if
+    /// only one is visible; adoption consumes the exact item ID, not just a species match.
+    fn check_pack(
+        &self,
+        pack: i32,
+        inventory: &Inventory,
+        pets: &crate::pets::PetContent,
+        is_ride: &impl Fn(i32) -> bool,
+    ) -> Option<PackPets> {
+        let mut required = PackPets::default();
+        let variants = self.pack_female_items.get(&pack);
+        let tints = self.pack_tints.get(&pack);
+        for &(id, count) in &self.pack_contents[&pack] {
+            let piece = inventory.presentation(id).ok()?;
+            let valid = |item: i32, p: &crate::inventory::ItemPresentation| {
+                inventory.accepts_reward(item, count)
+                    && !is_ride(item)
+                    && !crate::coin_shop::private_party_ticket(item)
+                    && tints.and_then(|rows| rows.get(&id)).is_none_or(|&tint| {
+                        p.is_tintable || p.has_dye_alias || p.icon_tint == tint
+                    })
+            };
+            if !valid(id, &piece) {
+                return None;
+            }
+            match (piece.item_type, pets.definition_for_item(id)) {
+                (1 | 29, None) => {}
+                (2, Some(pet)) if pet.adoption_item_definition_id == Some(id) => {
+                    required.count = required.count.checked_add(count as usize)?;
+                    required.members_only |= pets.item(id).is_some_and(|item| item.requires_membership())
+                        || inventory.bundle_members_only(id);
+                }
+                _ => return None,
+            }
+            if let Some(&female) = variants.and_then(|rows| rows.get(&id)) {
+                let other = inventory.presentation(female).ok()?;
+                if piece.item_type != 1 || other.item_type != 1 || !valid(female, &other)
+                    || pets.definition_for_item(female).is_some()
+                    || piece.name_id <= 0 || piece.name_id != other.name_id
+                    || inventory.definition_gender(id)? != 1 || inventory.definition_gender(female)? != 2
+                    || inventory.definition_slot(id)? <= 0
+                    || inventory.definition_slot(id)? != inventory.definition_slot(female)?
+                {
+                    return None;
+                }
+            } else if inventory.definition_gender(id)? != 0 {
+                return None;
+            }
+        }
+        Some(required)
+    }
 }
 
 /// One 66/7 category node: its 66/6 group, its parent category (0 at the top level) and its
@@ -989,21 +1136,24 @@ impl Catalogue {
     pub fn build(
         config: Config,
         inventory: &Inventory,
+        pets: &crate::pets::PetContent,
         is_ride: impl Fn(i32) -> bool,
         rows: impl IntoIterator<Item = StoreRow>,
     ) -> io::Result<Self> {
         config.validate()?;
         let mut listings = Vec::new();
         let mut earn_only = Vec::new();
+        let mut pack_pets = BTreeMap::new();
         for row in rows {
             let StoreRow {
                 item_id,
                 sc_price,
                 icon_id,
+                tint_group_id,
                 kind,
-                ride_category,
-                family,
-                category_id,
+                seasonal,
+                limited,
+                ..
             } = row;
             if item_id <= 0 || sc_price == 0 || sc_price > MAX_PRICE_SC {
                 return Err(invalid("invalid station cash row"));
@@ -1015,26 +1165,45 @@ impl Catalogue {
             let Ok(presentation) = inventory.presentation(item_id) else {
                 continue;
             };
+            let ride = is_ride(item_id);
             if let Some(pieces) = config.pack_contents.get(&item_id) {
-                // Only ordinary inventory pieces: pets, rides and deeds have their own checks.
-                // A reduced content package must never sell a partial pack or its empty shell.
-                if presentation.item_type != 6 || pieces.is_empty() || pieces.iter().any(|&(id, _)| {
-                    !inventory.presentation(id).is_ok_and(|p| matches!(p.item_type, 1 | 29))
-                        || is_ride(id)
-                }) {
+                let stack = matches!(pieces.as_slice(), [(id, count)] if *id == item_id && *count > 1);
+                let required_type = if stack { 1 } else { 6 };
+                if ride || presentation.item_type != required_type || pieces.is_empty() {
                     continue;
                 }
+                let Some(required) = config.check_pack(item_id, inventory, pets, &is_ride) else {
+                    continue;
+                };
+                if required.count != 0 {
+                    pack_pets.insert(item_id, required);
+                }
             }
-            let ride = is_ride(item_id);
+            // (R) The picker belongs to the bundle. Ordinary gear and fixtures can expose a
+            // dyetint material even when the item flag is clear. A pet or mount instead needs
+            // explicit tint support: a store group alone must not recolor a fixed skin.
+            let dyeable = presentation.is_tintable || (ride && row.sc_picker)
+                || (!ride
+                    && matches!(presentation.item_type, 1 | 3 | 29)
+                    && presentation.has_dye_alias);
+            let tint_group_id = if tint_group_id != 0
+                && dyeable
+                && kind != RowKind::Boombox
+                && presentation.item_type != DEED_ITEM_TYPE
+                && !config.pack_contents.contains_key(&item_id)
+            {
+                if crate::coin_shop::tint_palette(tint_group_id).is_empty() {
+                    return Err(invalid("unknown station cash tint group"));
+                }
+                tint_group_id
+            } else {
+                0
+            };
             let name_id = u32::try_from(presentation.name_id).unwrap_or(0);
-            let group = config.listing_group(
-                kind,
-                ride_category,
-                family,
-                category_id,
-                presentation.item_type,
-                ride,
-            )?;
+            let [name_id, description_id] = config.bundle_labels.get(&item_id).copied().unwrap_or([
+                name_id, u32::try_from(presentation.description_id).unwrap_or(0),
+            ]);
+            let group = config.listing_group(row, presentation.item_type, ride)?;
             let listing = Listing {
                 bundle_id: u32::try_from(item_id)
                     .map_err(|_| invalid("invalid station cash id"))?,
@@ -1042,14 +1211,14 @@ impl Catalogue {
                 name_id,
                 // (R) An item with no description id shows its name there: the client prints
                 // `<STRING 0 NOT FOUND>` for id 0 (native run, 2026-10-25).
-                description_id: u32::try_from(presentation.description_id)
-                    .ok()
-                    .filter(|id| *id != 0)
-                    .unwrap_or(name_id),
+                description_id: if description_id == 0 { name_id } else { description_id },
                 icon_id: icon_id.unwrap_or_else(|| u32::try_from(presentation.icon_id).unwrap_or(0)),
                 icon_tint: u32::try_from(presentation.icon_tint).unwrap_or(0),
+                tint_group_id,
                 price: config.scaled_price(sc_price)?,
                 group,
+                seasonal,
+                limited,
                 deed: presentation.item_type == DEED_ITEM_TYPE,
                 ride,
                 new_item: config.new_item_ids.contains(&item_id),
@@ -1058,6 +1227,17 @@ impl Catalogue {
                 earn_only.push(listing);
             } else {
                 listings.push(listing);
+            }
+        }
+        if listings.iter().any(|row| row.seasonal || row.limited) && config.enabled {
+            let available = |id: u32| id < LIMITED_GROUP && !matches!(id, HOLIDAY | LIMITED);
+            if !available(config.category_id) || !available(config.category_group_id)
+                || config.boombox_shelf.is_some_and(|s| !available(s.category_id) || !available(s.category_group_id))
+                || config.item_shelves.iter().any(|s| !available(s.category_id))
+                || config.ride_categories.iter().any(|s| !available(s.category_id))
+                || config.ride_families.iter().any(|s| !available(s.category_id))
+            {
+                return Err(invalid("reserved Marketplace event category or group"));
             }
         }
         listings.sort_by_key(|listing| listing.bundle_id);
@@ -1074,6 +1254,8 @@ impl Catalogue {
             config,
             listings,
             earn_only,
+            pack_gender: 0,
+            pack_pets,
         })
     }
 
@@ -1093,8 +1275,7 @@ impl Catalogue {
         view
     }
 
-    /// The 66/7 tree nodes the store shows: Rides, Boombox and the T657 item shelves at the top
-    /// level, then the ride sub-categories under Rides (T526).
+    /// Parents precede their children. Event shortcuts vanish with the last eligible listing.
     fn tree_nodes(&self) -> Vec<TreeNode> {
         let config = &self.config;
         let rides = Shelf {
@@ -1109,7 +1290,7 @@ impl Catalogue {
                 // T657: the shelf id is its own 66/6 group key, like the T526 ride children.
                 category_group_id: shelf.category_id,
             },
-            parent_id: 0,
+            parent_id: shelf.parent_id,
             display_order: shelf.display_order,
         });
         let children = config.ride_categories.iter().map(|shelf| TreeNode {
@@ -1138,16 +1319,26 @@ impl Catalogue {
         std::iter::once(TreeNode {
             shelf: rides,
             parent_id: 0,
-            display_order: 1,
+            display_order: 5,
         })
+        .chain(item_shelves)
         .chain(config.boombox_shelf.map(|shelf| TreeNode {
             shelf,
-            parent_id: 0,
-            display_order: 2,
+            parent_id: if config.item_shelves.iter().any(|s| s.category_id == SUPPLIES) { SUPPLIES } else { 0 },
+            display_order: 0,
         }))
-        .chain(item_shelves)
         .chain(children)
         .chain(families)
+        .chain(self.listings.iter().any(|row| row.seasonal).then_some(TreeNode {
+            shelf: Shelf { category_id: HOLIDAY, category_name_id: 156827, category_group_id: HOLIDAY },
+            parent_id: 0,
+            display_order: 0,
+        }))
+        .chain(self.listings.iter().any(|row| row.limited).then_some(TreeNode {
+            shelf: Shelf { category_id: LIMITED, category_name_id: 14143, category_group_id: LIMITED },
+            parent_id: 0,
+            display_order: 1,
+        }))
         .collect()
     }
 
@@ -1163,6 +1354,12 @@ impl Catalogue {
             .map(|(index, node)| (node.shelf.category_group_id, index))
             .collect();
         for listing in &self.listings {
+            if listing.seasonal {
+                counts[group_index[&HOLIDAY]] += 1;
+            }
+            if listing.limited {
+                counts[group_index[&LIMITED]] += 1;
+            }
             let Some(&leaf) = group_index.get(&listing.group) else {
                 continue;
             };
@@ -1191,9 +1388,29 @@ impl Catalogue {
             .ok().map(|index| &self.listings[index])
     }
 
+    pub(crate) fn pack_eligible(&self, id: i32, buyer: Checkout) -> bool {
+        (matches!(self.pack_gender, 1 | 2) || !self.config.pack_female_items.contains_key(&id))
+            && self.pack_pets.get(&id).is_none_or(|pets| {
+                pets.count <= buyer.pet_room && (!pets.members_only || buyer.member)
+            })
+    }
+
     pub(crate) fn entries(&self, item_id: i32) -> impl ExactSizeIterator<Item = (i32, u32)> + '_ {
+        self.deliveries(item_id, 0).map(|(id, count, _)| (id, count))
+    }
+
+    fn deliveries(&self, item_id: i32, tint: i32) -> impl ExactSizeIterator<Item = (i32, u32, i32)> + '_ {
         let pack = self.config.pack_contents.get(&item_id);
-        (0..pack.map_or(1, Vec::len)).map(move |i| pack.map_or((item_id, 1), |pieces| pieces[i]))
+        let tints = pack.and_then(|_| self.config.pack_tints.get(&item_id));
+        let variants = pack.filter(|_| self.pack_gender == 2)
+            .and_then(|_| self.config.pack_female_items.get(&item_id));
+        (0..pack.map_or(1, Vec::len)).map(move |i| {
+            let Some(pieces) = pack else { return (item_id, 1, tint) };
+            let (piece, count) = pieces[i];
+            let id = variants.and_then(|rows| rows.get(&piece)).copied().unwrap_or(piece);
+            let fixed = tints.and_then(|rows| rows.get(&piece)).copied().unwrap_or(0);
+            (id, count, fixed)
+        })
     }
 
     /// The Marketplace Station Cash value of an earn-only ride (never listed). This is the
@@ -1372,15 +1589,17 @@ pub fn decode_order(inner: &[u8], preview: bool) -> io::Result<OrderRequest> {
         let quantity = reader.u32()?;
         let tint = reader.string(MAX_DETAIL_STRING)?;
         reader.string(MAX_ORDER_STRING)?;
-        let tint = if tint.is_empty() {
+        // (R) Empty, -1 and 0 all mean no override, including for replay matching.
+        let tint = if tint.is_empty() || tint == b"-1" {
             0
         } else {
-            let text =
-                std::str::from_utf8(tint).map_err(|_| invalid("invalid Marketplace order tint"))?;
-            // (R) -1 is the client's "use the item's default tint"; grant_with_tint takes >= 0.
-            text.parse::<i32>()
-                .map_err(|_| invalid("invalid Marketplace order tint"))?
-                .max(0)
+            if !tint.iter().all(u8::is_ascii_digit) {
+                return Err(invalid("invalid Marketplace order tint"));
+            }
+            std::str::from_utf8(tint)
+                .ok()
+                .and_then(|text| text.parse::<i32>().ok())
+                .ok_or_else(|| invalid("invalid Marketplace order tint"))?
         };
         details.push(OrderDetail {
             bundle_id,
@@ -1471,11 +1690,18 @@ pub fn content_response_packet(entries: &[(u32, u32)]) -> Vec<u8> {
 pub fn preview(
     catalogue: &Catalogue,
     wallet: &Wallet,
-    inventory: &InventoryState,
+    inventory: &Inventory,
     order: &OrderRequest,
+    buyer: Checkout,
     grant_lot: LotGrant,
 ) -> OrderOutcome {
-    let (result, total) = match price(catalogue, wallet, inventory, order) {
+    let (result, total) = match price(catalogue, wallet, inventory.state(), order, buyer) {
+        Ok((listing, _, _, false)) if catalogue.config.pack_contents.contains_key(&listing.item_id)
+            && !inventory.staged_tinted_bundle(0, catalogue.deliveries(listing.item_id, 0))
+                .is_ok_and(|(bag, _)| bag.state().bag_stacks() <= buyer.bag_capacity) =>
+        {
+            (ORDER_FAILURE, 0)
+        }
         Ok((listing, _, _, false))
             if listing.deed && grant_lot(listing.item_id, false).is_none() =>
         {
@@ -1498,14 +1724,14 @@ pub fn place_order(
     wallet: &mut Wallet,
     inventory: &mut Inventory,
     order: &OrderRequest,
-    bag_capacity: usize,
+    buyer: Checkout,
     busy: bool,
     grant_lot: LotGrant,
 ) -> OrderOutcome {
     if busy {
         return refusal(order, ORDER_FAILURE);
     }
-    let (listing, detail, total, replay) = match price(catalogue, wallet, inventory.state(), order)
+    let (listing, detail, total, replay) = match price(catalogue, wallet, inventory.state(), order, buyer)
     {
         Ok(priced) => priced,
         Err(result) => return refusal(order, result),
@@ -1533,16 +1759,11 @@ pub fn place_order(
             None => return refusal(order, ORDER_FAILURE),
         }
     } else {
-        let mut staged = inventory.clone();
-        let grant = match catalogue.config.pack_contents.get(&listing.item_id) {
-            Some(pieces) => staged.grant_bundle(0, pieces),
-            None => staged.grant_with_tint(0, listing.item_id, 1, detail.tint),
+        let items = catalogue.deliveries(listing.item_id, detail.tint);
+        let Ok((staged, granted)) = inventory.staged_tinted_bundle(0, items) else {
+            return refusal(order, ORDER_FAILURE);
         };
-        let granted = match grant {
-            Ok(granted) => granted,
-            Err(_) => return refusal(order, ORDER_FAILURE),
-        };
-        if staged.state().bag_stacks() > bag_capacity {
+        if staged.state().bag_stacks() > buyer.bag_capacity {
             return refusal(order, ORDER_FAILURE);
         }
         *inventory = staged;
@@ -1595,6 +1816,7 @@ fn price<'a>(
     wallet: &Wallet,
     inventory: &InventoryState,
     order: &OrderRequest,
+    buyer: Checkout,
 ) -> Result<(&'a Listing, OrderDetail, u32, bool), u32> {
     if order.gift || order.coupon || order.details.len() != 1 {
         return Err(ORDER_FAILURE);
@@ -1604,7 +1826,7 @@ fn price<'a>(
         return Err(ORDER_FAILURE);
     }
     let listing = catalogue.listing(detail.bundle_id).ok_or(ORDER_FAILURE)?;
-    if detail.tint != 0 && catalogue.config.pack_contents.contains_key(&listing.item_id) {
+    if !listing.accepts_tint(detail.tint) || !catalogue.pack_eligible(listing.item_id, buyer) {
         return Err(ORDER_FAILURE);
     }
     let total = listing.price;
@@ -1703,11 +1925,12 @@ pub(crate) fn catalogue_packets_with_groups(
     catalogue: &Catalogue,
     groups: &[BundleGroup],
 ) -> Vec<Vec<u8>> {
+    let nodes = catalogue.tree_nodes();
     vec![
         bool_packet(OP_ENABLE_MARKETPLACE, true),
         payment_sources_packet(),
-        category_tree_packet(catalogue),
-        category_groups_packet(catalogue),
+        category_tree_packet(catalogue, &nodes),
+        category_groups_packet(catalogue, &nodes),
         bundle_groups_packet(catalogue, groups),
         store_packet(catalogue),
     ]
@@ -1729,17 +1952,18 @@ pub(crate) fn bool_packet(opcode: u16, value: bool) -> Vec<u8> {
 /// counting its own bundles and its descendants' (the client walks the parent chain the same way,
 /// `00c37e70`). `00b3b080` reads the parent as the first of its three record dwords and
 /// `00b43090` re-keys every node by it, so a child must name the Rides category here.
-fn category_tree_packet(catalogue: &Catalogue) -> Vec<u8> {
-    let nodes = catalogue.tree_nodes();
-    let counts = catalogue.category_counts(&nodes);
+fn category_tree_packet(catalogue: &Catalogue, nodes: &[TreeNode]) -> Vec<u8> {
+    let counts = catalogue.category_counts(nodes);
     let mut bytes = header(OP_CATEGORIES);
     put_i32(&mut bytes, nodes.len() as i32);
     for (node, count) in nodes.iter().zip(counts) {
         put_u32(&mut bytes, node.shelf.category_id);
         put_u32(&mut bytes, node.shelf.category_id);
         put_u32(&mut bytes, node.shelf.category_name_id);
-        put_string(&mut bytes, "");
-        put_string(&mut bytes, "");
+        let image = catalogue.config.category_icons.get(&node.shelf.category_id).copied().unwrap_or(0);
+        put_string(&mut bytes, &decimal(image));
+        let tint = catalogue.config.category_icon_tints.get(&node.shelf.category_id).copied().unwrap_or(0);
+        put_string(&mut bytes, &decimal(tint));
         put_u32(&mut bytes, node.parent_id);
         put_u32(&mut bytes, count);
         put_u32(&mut bytes, node.display_order);
@@ -1748,16 +1972,30 @@ fn category_tree_packet(catalogue: &Catalogue) -> Vec<u8> {
     bytes
 }
 
-/// 66/6 + one category group per shelf, each holding its category (`00b44d70`/`00b3ad20`).
-fn category_groups_packet(catalogue: &Catalogue) -> Vec<u8> {
-    let nodes = catalogue.tree_nodes();
+/// 66/6: a shared group for each combination of ordinary shelf and campaign shortcuts.
+fn category_groups_packet(catalogue: &Catalogue, nodes: &[TreeNode]) -> Vec<u8> {
+    let extras: BTreeSet<_> = catalogue.listings.iter().filter(|row| row.seasonal || row.limited)
+        .map(|row| (row.group, row.wire_group())).collect();
     let mut bytes = header(OP_CATEGORY_GROUPS);
-    put_i32(&mut bytes, nodes.len() as i32);
-    for node in &nodes {
+    put_i32(&mut bytes, (nodes.len() + extras.len()) as i32);
+    for node in nodes {
         put_u32(&mut bytes, node.shelf.category_group_id);
         put_u32(&mut bytes, node.shelf.category_group_id);
         put_i32(&mut bytes, 1);
         put_u32(&mut bytes, node.shelf.category_id);
+    }
+    for (base, key) in extras {
+        let leaf = nodes.iter().find(|node| node.shelf.category_group_id == base).expect("listed category");
+        put_u32(&mut bytes, key);
+        put_u32(&mut bytes, key);
+        put_u32(&mut bytes, 1 + (base ^ key).count_ones());
+        put_u32(&mut bytes, leaf.shelf.category_id);
+        if key & EVENT_GROUP != 0 {
+            put_u32(&mut bytes, HOLIDAY);
+        }
+        if key & LIMITED_GROUP != 0 {
+            put_u32(&mut bytes, LIMITED);
+        }
     }
     bytes
 }
@@ -1847,8 +2085,10 @@ fn bundle_record(bytes: &mut Vec<u8>, catalogue: &Catalogue, listing: &Listing, 
     // for `ImageSetId`/`ImageTintValue` (`009a56d0` cases 6-7). An empty string means no icon.
     put_string(bytes, &decimal(listing.icon_id));
     put_string(bytes, &decimal(listing.icon_tint));
-    bytes.push(0);
-    put_string(bytes, "");
+    // 00b3da50 reads +0xc5 then the decimal group. 009a56d0 cases 28-29
+    // require both the flag and a positive group to show the color selector.
+    bytes.push(u8::from(listing.tint_group_id != 0));
+    put_string(bytes, &decimal(listing.tint_group_id));
     put_u32(bytes, config.currency_type);
     // +176 Price (`009a56d0` case 5).
     put_u32(bytes, listing.price);
@@ -1861,16 +2101,17 @@ fn bundle_record(bytes: &mut Vec<u8>, catalogue: &Catalogue, listing: &Listing, 
     bytes.push(0);
     put_u64(bytes, 0);
     put_u64(bytes, 0);
-    let entries = catalogue.entries(listing.item_id);
+    let entries = catalogue.deliveries(listing.item_id, 0);
     put_i32(bytes, entries.len() as i32);
-    for (id, quantity) in entries {
+    for (id, quantity, tint) in entries {
         put_u32(bytes, quantity);
         put_u32(bytes, id as u32);
         put_u32(bytes, id as u32);
-        put_string(bytes, "");
+        // MarketingBundleDefinition.Entry.ImageTintOverride (R).
+        put_string(bytes, &decimal(tint as u32));
     }
     put_u32(bytes, config.store_id);
-    put_u32(bytes, listing.group);
+    put_u32(bytes, listing.wire_group());
     // +243 IsOnSale, or +228 non-zero (`00997300`, `009a56d0` case 9). No shipped row is on sale;
     // the old writer's 1 here is why every tile carried the SALE! badge and showed SalePrice 0
     // (`009a56d0` case 10) instead of Price.

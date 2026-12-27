@@ -136,6 +136,8 @@ struct StoreItem {
     sc_price: Option<u32>,
     /// Optional Marketplace image set; the underlying item definition and tint stay unchanged.
     sc_icon_id: Option<u32>,
+    /// A recorded SC picker on an explicitly dyeable actor overrides a missing item flag.
+    sc_tint_group_id: Option<u32>,
     /// T230: never listed in the Marketplace (slice 2 reward rides such as the Chrome Drake).
     #[serde(default)]
     earn_only: bool,
@@ -223,15 +225,41 @@ fn event_index(
     Ok((seasonal, limits))
 }
 
-// PC Resources/TintGroupMappings.txt, the three palettes used by CoinStoreItems.
+// PC Resources/TintGroupMappings.txt: tint IDs in picker order, not RGB values.
+// The Marketplace and coin store both ask BaseClient.TintGroups for these groups.
+pub(crate) fn tint_palette(group: u32) -> &'static [i32] {
+    match group {
+        1 => &[228, 232, 233, 234, 235, 236, 242, 247, 250, 253, 254, 261],
+        2 => &[227, 231, 232, 233, 234, 235, 237, 243, 245, 249, 256, 258, 260, 262],
+        3 => &[96, 230, 241, 238, 239, 240, 244, 248, 246, 257, 259, 255, 251, 252, 263, 264],
+        4 => &[1, 2, 3, 4, 5, 6],
+        5 => &[227, 231, 232, 233, 234, 235, 237, 243, 245, 249, 256, 258],
+        6 => &[227, 231, 232, 233, 234, 235, 237, 243, 245, 249, 256, 258, 263, 264],
+        7 => &[517, 519, 522, 524, 526, 528],
+        8 => &[514, 515, 516],
+        9 => &[231, 237, 245, 280],
+        10 => &[257, 529, 530, 531, 532, 263],
+        11 => &[227, 231, 233, 234, 235, 237, 243, 245, 249, 256, 258, 261],
+        12 => &[227, 231, 233, 234, 235, 237, 243, 245, 249, 256, 258, 261, 263, 264],
+        13 => &[228, 236, 242, 247, 250, 253, 254, 261, 263, 264],
+        14 => &[227, 231, 237, 243, 245, 249, 256, 258, 263, 264],
+        15 => &[227, 229, 230, 232, 239, 244, 245, 246, 248, 255, 263, 264, 275, 279],
+        16 => &[227, 229, 230, 232, 239, 244, 245, 246, 248, 250, 255, 258, 275, 279],
+        17 => &[229, 232, 236, 238, 239, 242, 245, 246, 247, 249, 250, 252, 256, 264],
+        18 => &[227, 231, 232, 233, 234, 235, 237, 243, 245, 247, 256, 258, 260, 262],
+        19 => &[227, 231, 232, 233, 234, 235, 241, 243, 245, 249, 256, 258, 260, 262],
+        20 => &[227, 231, 232, 233, 234, 235, 237, 243, 245, 249, 256, 258, 260, 239],
+        21 => &[228, 231, 235, 237, 242, 244, 246, 248, 249, 256, 257, 261, 263, 264],
+        22 => &[227, 243, 244, 249, 250, 263, 282, 291, 320, 322, 332, 334, 430, 532],
+        23 => &[224, 225, 229, 246, 247, 261, 262, 290, 373, 378, 410, 432, 434, 474],
+        24 => &[227, 228, 229, 248, 255, 256, 257, 258, 259, 254],
+        _ => &[],
+    }
+}
+
 // Zero asks for the item's default, including on paths without a picker.
 fn accepts_tint(group: Option<u32>, tint: i32) -> bool {
-    tint == 0 || match group {
-        Some(1) => matches!(tint, 228 | 232..=236 | 242 | 247 | 250 | 253 | 254 | 261),
-        Some(2) => matches!(tint, 227 | 231..=235 | 237 | 243 | 245 | 249 | 256 | 258 | 260 | 262),
-        Some(3) => matches!(tint, 96 | 230 | 238..=241 | 244 | 246 | 248 | 251 | 252 | 255 | 257 | 259 | 263 | 264),
-        _ => false,
-    }
+    tint == 0 || tint_palette(group.unwrap_or(0)).contains(&tint)
 }
 
 impl StoreItem {
@@ -300,6 +328,9 @@ impl StoreCatalogue {
                 || (item.earn_only && item.sc_price.is_none())
                 || item.sc_icon_id.is_some_and(|id| {
                     id == 0 || id > i32::MAX as u32 || item.sc_price.is_none() || item.earn_only
+                })
+                || item.sc_tint_group_id.is_some_and(|group| {
+                    tint_palette(group).is_empty() || item.sc_price.is_none() || item.earn_only
                 })
                 || (item.boombox && (item.earn_only || item.sc_price.is_none()))
                 || (item.sc_price.is_some()
@@ -480,6 +511,7 @@ impl CoinShop {
         let sc_catalogue = station_cash::Catalogue::build(
             catalogue.station_cash.clone(),
             &inventory,
+            &pets,
             |item_id| {
                 catalogue
                     .rides
@@ -496,6 +528,10 @@ impl CoinShop {
                     item_id: item.item_id,
                     sc_price,
                     icon_id: item.sc_icon_id,
+                    tint_group_id: item.sc_tint_group_id.or(item.tint_group_id).unwrap_or(0),
+                    sc_picker: item.sc_tint_group_id.is_some(),
+                    seasonal: item.live_event.is_some(),
+                    limited: item.stock_per_event.is_some(),
                     kind,
                     ride_category: item.ride_category,
                     family: (item.family.as_deref())
@@ -568,7 +604,9 @@ impl CoinShop {
             return false;
         }
         self.open_events = Some(open);
-        self.sc_catalogue = Arc::new(self.sc_all.without(|item| !self.in_season(item)));
+        let mut view = self.sc_all.without(|item| !self.in_season(item));
+        view.pack_gender = self.sc_catalogue.pack_gender;
+        self.sc_catalogue = Arc::new(view);
         true
     }
 
@@ -699,7 +737,8 @@ impl CoinShop {
     fn limited_order(
         &mut self,
         order: &station_cash::OrderRequest,
-        place: impl FnOnce(&mut Self) -> station_cash::OrderOutcome,
+        busy: bool,
+        grant_lot: station_cash::LotGrant,
     ) -> io::Result<Result<station_cash::OrderOutcome, shop_stock::Refusal>> {
         let item_id = (order.details.first())
             .and_then(|detail| i32::try_from(detail.bundle_id).ok())
@@ -709,7 +748,16 @@ impl CoinShop {
             1,
             |_, refusal| Err(refusal),
             |shop| {
-                let outcome = place(shop);
+                let buyer = shop.checkout();
+                let outcome = station_cash::place_order(
+                    &shop.sc_catalogue,
+                    &mut shop.sc_wallet,
+                    &mut shop.inventory,
+                    order,
+                    buyer,
+                    busy,
+                    grant_lot,
+                );
                 let sold = outcome.changed && outcome.result_code == station_cash::ORDER_SUCCESS;
                 Ok((Ok(outcome), sold))
             },
@@ -773,17 +821,7 @@ impl CoinShop {
         };
         // B2: a spent stock says so in chat before the window's own 66/44 result; a counters lock
         // the realm cannot take sells nothing, like any other refused order.
-        let (outcome, said) = match self.limited_order(&order, |shop| {
-            station_cash::place_order(
-                &shop.sc_catalogue,
-                &mut shop.sc_wallet,
-                &mut shop.inventory,
-                &order,
-                shop.bag_capacity,
-                busy,
-                grant_lot,
-            )
-        }) {
+        let (outcome, said) = match self.limited_order(&order, busy, grant_lot) {
             Ok(Ok(outcome)) => (outcome, None),
             Ok(Err(refusal)) => (
                 Default::default(),
@@ -957,6 +995,21 @@ impl CoinShop {
     /// T772: the session's free pet roster slots, set beside `sync_inventory` before a buy.
     pub fn sync_pet_room(&mut self, room: usize) {
         self.pet_room = Some(room);
+    }
+
+    /// Choose outfit variants from the verified character identity, never from a client order.
+    pub fn set_pack_gender(&mut self, gender: i32) {
+        if self.sc_catalogue.pack_gender != gender && !self.sc_catalogue.config().pack_female_items.is_empty() {
+            Arc::make_mut(&mut self.sc_catalogue).pack_gender = gender;
+        }
+    }
+
+    fn checkout(&self) -> station_cash::Checkout {
+        station_cash::Checkout {
+            bag_capacity: self.bag_capacity,
+            pet_room: self.pet_room.unwrap_or(0),
+            member: self.member_now(),
+        }
     }
 
     pub fn set_member_status(&mut self, membership: MembershipState) {
@@ -1921,7 +1974,8 @@ impl CoinShop {
                     && self.catalogue.pet_items.contains_key(&id)
                     && (!self.members_only_pet(id) || self.member_now()),
                 // A container's own definition is not evidence its pieces can be delivered.
-                6 => config.pack_contents.contains_key(&id),
+                6 => config.pack_contents.contains_key(&id)
+                    && self.sc_catalogue.pack_eligible(id, self.checkout()),
                 station_cash::DEED_ITEM_TYPE => grant_lot(id, false).is_some(),
                 _ => true,
             }
@@ -2044,8 +2098,9 @@ impl CoinShop {
                     let outcome = station_cash::preview(
                         &self.sc_catalogue,
                         &self.sc_wallet,
-                        self.inventory.state(),
+                        &self.inventory,
                         &order,
+                        self.checkout(),
                         grant_lot,
                     );
                     // B2: a spent stock or share fails the preview too, and says why.
@@ -2084,17 +2139,7 @@ impl CoinShop {
                     let order = station_cash::decode_order(inner, false)?;
                     transaction_id = order.tracking_id;
                     // B2: a spent stock or share is the order's failure, its text saying why.
-                    let outcome = match self.limited_order(&order, |shop| {
-                        station_cash::place_order(
-                            &shop.sc_catalogue,
-                            &mut shop.sc_wallet,
-                            &mut shop.inventory,
-                            &order,
-                            shop.bag_capacity,
-                            busy,
-                            grant_lot,
-                        )
-                    })? {
+                    let outcome = match self.limited_order(&order, busy, grant_lot)? {
                         Ok(outcome) => outcome,
                         Err(refusal) => station_cash::OrderOutcome {
                             result_code: station_cash::ORDER_FAILURE,

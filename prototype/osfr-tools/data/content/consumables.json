@@ -2239,7 +2239,7 @@
           "icon_id": 3843
         }
       },
-      "source": "Sanctuary-main@10f129e Consumables.json Transformations AbilityId 3047 (Dog (small, fluffy)); item 4047 ActivatableAbilityId 3047 (Legacy@9e08202 ClientItemDefinitions Id 4047 NameId 1206 DescriptionId 3134 SingleUse true); model 364 dog_small_fluffy.adr, poof 21 PFX_smoke_black_explosion; DurationMs 1800000; duration locale 3134: thirty minutes; CooldownMs 1800000; icon 3843 icon_status_changeform_32.dds (R, OSFR #126)."
+      "source": "Sanctuary-main@10f129e StoreBundles.json:814-829 bundle 2255 MarketingItemId 4047 x3. Client locale 1206 Sharking Shaved Ice, 3134: 'Eating this food will change the player into a small fluffy dog for thirty minutes.' (lab/reports/locale-id-to-text.json; also wiki rev 37153). Legacy@9e08202 ClientItemDefinitions Id 4047 SingleUse true ActivatableAbilityId 3047; Sanctuary-main Consumables.json Transformations AbilityId 3047 model 364 dog_small_fluffy.adr, poof 21 PFX_smoke_black_explosion, DurationMs 1800000, CooldownMs 1800000; icon 3843 icon_status_changeform_32.dds (R, OSFR #126)."
     },
     {
       "definition": 4051,
@@ -3958,6 +3958,7 @@
           "health_percent": 75,
           "over_ms": 3000,
           "shared": true,
+          "share_radius": 15,
           "cast_effect_id": 16324
         }
       },
@@ -3974,10 +3975,12 @@
           "energy_percent": 50,
           "instant_percent": 2,
           "over_ms": 3000,
+          "shared": true,
+          "share_radius": 15,
           "cast_effect_id": 16325
         }
       },
-      "source": "C3 item_behaviour: item text 'use this potion during Combat to restore Energy for everyone'; fandom wiki Shared Energy Potion 'Restores 16 energy/second for 3 seconds. Instantly restores 2 energy.': 50, 2 at once, over 3 s, for the user; the 'for everyone' half is not applied (R: the group-heal route carries health only); cast 16325 and recast 30 s (BubbaJoeX fork ItemAbilities.json ability 4723, R). Client item table: Id 49998 NameId 2910 DescriptionId 2913 ActivatableAbilityId 4723 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 30000 ms (R)."
+      "source": "C3 item_behaviour: item text 'use this potion during Combat to restore Energy for everyone'; fandom wiki Shared Energy Potion 'Restores 16 energy/second for 3 seconds. Instantly restores 2 energy.': 50, 2 at once, over 3 s, for the user; group members within 15 m get 50% energy at once (R); cast 16325 and recast 30 s (BubbaJoeX fork ItemAbilities.json ability 4723, R). Client item table: Id 49998 NameId 2910 DescriptionId 2913 ActivatableAbilityId 4723 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 30000 ms (R)."
     },
     {
       "definition": 49999,
@@ -3990,10 +3993,11 @@
           "health_percent": 75,
           "energy_percent": 50,
           "shared": true,
+          "share_radius": 15,
           "cast_effect_id": 16326
         }
       },
-      "source": "C3 item_behaviour: item text 'Sharing is caring with this cure all potion for both Energy and Health.'; fandom wiki Shared Replenishment Potion 'Instantly restores 50 energy. Instantly heals your for 75% health.'; the user's group in the same place gets the 75% health (R: the group-heal route carries health only); cast 16326 and recast 30 s (BubbaJoeX fork ItemAbilities.json ability 4724, R). Client item table: Id 49999 NameId 2911 DescriptionId 2914 ActivatableAbilityId 4724 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 30000 ms (R)."
+      "source": "C3 item_behaviour: item text 'Sharing is caring with this cure all potion for both Energy and Health.'; fandom wiki Shared Replenishment Potion 'Instantly restores 50 energy. Instantly heals your for 75% health.'; group members within 15 m get 75% health and 50% energy at once (R); cast 16326 and recast 30 s (BubbaJoeX fork ItemAbilities.json ability 4724, R). Client item table: Id 49999 NameId 2911 DescriptionId 2914 ActivatableAbilityId 4724 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions agrees. Recast 30000 ms (R)."
     },
     {
       "definition": 55404,

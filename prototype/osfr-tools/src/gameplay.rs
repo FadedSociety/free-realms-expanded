@@ -4576,6 +4576,9 @@ impl Gameplay {
     /// (owner 2026-11-13: "equipment does not match profile or slot" from the item window; the
     /// trace hides a bundle's bodies).
     fn handle_inventory(&mut self, inner: &[u8]) -> io::Result<crate::inventory::InventoryOutcome> {
+        if let Some(reply) = self.spooktacular_refusal(inner) {
+            return Ok(reply);
+        }
         let result = match self.equip_context() {
             Some(player) => self.inventory.handle_with(inner, &player),
             None => self.inventory.handle(inner),

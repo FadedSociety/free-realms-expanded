@@ -47,7 +47,8 @@ const TOTEM: i32 = 8185; // owned outright in the tests below
 const REALMS_ROLL: i32 = 1180; // a rental in the captured inventory
 const CLOCKWORK: i32 = 35759;
 const CAMPFIRE: i32 = 9114; // Class 171 in the captured definitions, but not a boombox
-const SANCTUARY_ONLY: [i32; 6] = [900059, 900060, 900061, 900063, 76877, 78075];
+const CHICKEN: i32 = 76877; // Sanctuary bundle 4859, absent from Legacy
+const SANCTUARY_ONLY: [i32; 5] = [900059, 900060, 900061, 900063, 78075];
 
 static SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
@@ -415,8 +416,19 @@ struct ItemRow {
 #[test]
 fn the_catalogue_is_exactly_the_client_boombox_items_with_their_model_and_item_provenance() {
     let path = lab("references/FreeRealms-Legacy/src/Resources/ClientItemDefinitions.json");
-    let items: Vec<ItemRow> = serde_json::from_str(read(&path).trim_start_matches('\u{feff}'))
+    let mut items: Vec<ItemRow> = serde_json::from_str(read(&path).trim_start_matches('\u{feff}'))
         .unwrap_or_else(|error| panic!("{}: {error}", path.display()));
+    let chicken = typed_row(
+        &Inventory::load(&crate_root().join("data/release"), None).unwrap(),
+        CHICKEN,
+    );
+    items.push(ItemRow {
+        id: chicken.id,
+        class: chicken.class,
+        model: chicken.model_name,
+        texture: chicken.texture_alias,
+        tint: chicken.tint_alias,
+    });
     let mut boxes: Vec<_> = items
         .iter()
         .filter(|i| i.class == 171)
@@ -429,7 +441,7 @@ fn the_catalogue_is_exactly_the_client_boombox_items_with_their_model_and_item_p
     listed.sort_unstable();
     assert_eq!(
         listed, boxes,
-        "the Legacy Class 171 items and the release Jingle Bell variant"
+        "the Legacy Class 171 items, Chicken and the release Jingle Bell variant"
     );
     assert!(SANCTUARY_ONLY.iter().all(|id| !listed.contains(id)));
     let models = models::read_models();
@@ -802,14 +814,14 @@ fn picker_fields(row: &ItemDefinition) -> (i32, bool, i32, i32) {
 /// usage (`+0x68`) fits (`00bae6a0`) and a unit is left; the equipment window's Consumables tab
 /// reads the same ability as column 10, named `isConsumable` (`00cb1500` case 10), and its row
 /// click sends 42/6. Pin those fields on the definition the server sends for every catalogue
-/// boombox, using the release table for the variant absent from the merged catalogue.
+/// boombox, using the release table for items absent from the merged catalogue.
 #[test]
 fn every_shipped_boombox_definition_keeps_the_client_picker_fields() {
     let mut merged = Inventory::load(&round70_content::source(), None).unwrap();
     let mut release = Inventory::load(&crate_root().join("data/release"), None).unwrap();
     for row in rows() {
         let id = int(&row["item_id"]);
-        let inventory = if id == JINGLE_ALT {
+        let inventory = if matches!(id, JINGLE_ALT | CHICKEN) {
             &mut release
         } else {
             &mut merged
@@ -844,7 +856,7 @@ fn every_shipped_boombox_definition_keeps_the_client_picker_fields() {
 }
 
 #[test]
-fn release_jingle_bell_variant_places_its_own_box_with_the_same_dance() {
+fn release_jingle_bell_variant_and_chicken_place_their_own_boxes_without_spending_them() {
     let mut inventory = Inventory::load(&crate_root().join("data/release"), None).unwrap();
     let identity = |id| {
         let item = typed_row(&inventory, id);
@@ -870,17 +882,30 @@ fn release_jingle_bell_variant_places_its_own_box_with_the_same_dance() {
     assert_eq!(alternate.blend_ms, original.blend_ms);
     assert_eq!(alternate.tints, original.tints);
 
+    let chicken = typed_row(&inventory, CHICKEN);
+    assert_eq!(
+        (chicken.name_id, chicken.description_id, chicken.icon_id),
+        (29788, 29793, 6822)
+    );
+    assert_eq!(chicken.activatable_ability_id, 5934);
+    assert!(!chicken.single_use);
+    let dance = boxes.get(CHICKEN).unwrap();
+    assert_eq!(dance.model_id, 3408);
+    assert_eq!(dance.dance_sequence, [35010, 35020, 35030, 35040, 35050]);
+
     let mut bar = ItemBar::load(&content(), Arc::new(boxes), None).unwrap();
-    let instance = inventory.grant(0, JINGLE_ALT, 1).unwrap().granted[0].0;
-    bar.handle(&assign(0, instance), &mut inventory, &ME, 0)
-        .unwrap();
-    let used = bar
-        .handle(&cast(0), &mut inventory, &ME, 1_000)
-        .unwrap()
-        .unwrap();
-    assert_eq!(used.boombox, Some(JINGLE_ALT));
-    assert!(!used.changed);
-    assert_eq!(slots(&used.replies)[0].quantity, 1);
+    for (slot, id) in [(0, JINGLE_ALT), (1, CHICKEN)] {
+        let instance = inventory.grant(0, id, 1).unwrap().granted[0].0;
+        bar.handle(&assign(slot, instance), &mut inventory, &ME, 0)
+            .unwrap();
+        let used = bar
+            .handle(&cast(slot), &mut inventory, &ME, 1_000)
+            .unwrap()
+            .unwrap();
+        assert_eq!(used.boombox, Some(id));
+        assert!(!used.changed);
+        assert_eq!(slots(&used.replies)[0].quantity, 1);
+    }
 }
 
 /// T702: the granted instance binds through 42/6, its 38/25 shows it, and 36/10 on that slot

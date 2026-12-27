@@ -1577,6 +1577,7 @@ impl Gameplay {
             // Both buys below adopt the shop's inventory, so it starts from the live bag.
             if let Some(shop) = self.npc_coin_shop.as_mut() {
                 shop.sync_inventory(self.inventory.clone());
+                shop.sync_pet_room(self.pets.room());
             }
             let housing = &mut self.housing;
             if let Some(shop) = self.npc_coin_shop.as_mut()
@@ -1622,7 +1623,6 @@ impl Gameplay {
                     ..Outcome::default()
                 }));
             };
-            shop.sync_pet_room(self.pets.room());
             let outcome = if let Some(result_code) = refusal_code {
                 shop.refuse_vendor_buy(transaction_id, result_code)
             } else {

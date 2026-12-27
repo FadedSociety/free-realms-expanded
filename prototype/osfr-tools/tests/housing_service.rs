@@ -424,7 +424,7 @@ impl FurnitureStock for TestStock {
         self.instances.clone()
     }
 
-    fn consume(&mut self, instance_id: u32, quantity: u32) -> Result<(), ServiceError> {
+    fn consume_placement(&mut self, instance_id: u32, placed_id: u32) -> Result<(), ServiceError> {
         if self.refuse_consume {
             return Err(ServiceError::StockRejected {
                 operation: StockOperation::Consume,
@@ -438,13 +438,13 @@ impl FurnitureStock for TestStock {
         else {
             return Err(ServiceError::UnknownInstance { instance_id });
         };
-        if entry.count < quantity {
+        if entry.count == 0 || (entry.count == 1) != (instance_id == placed_id) {
             return Err(ServiceError::StockRejected {
                 operation: StockOperation::Consume,
                 instance_id,
             });
         }
-        entry.count -= quantity;
+        entry.count -= 1;
         self.instances.retain(|entry| entry.count > 0);
         Ok(())
     }
@@ -942,19 +942,50 @@ fn furniture_the_backpack_does_not_own_is_refused_without_a_staged_change() {
 }
 
 #[test]
-fn a_furniture_stack_cannot_back_a_placed_fixture() {
+fn placing_the_only_visible_unit_preserves_the_banked_stack_and_tint() {
+    let mut block = item(INSTANCE as i32, BLOCK_ITEM, 2);
+    block.tint = 227;
+    let content = Content::new(vec![block], &[BLOCK_ITEM]);
+    let mut bag = content.inventory();
+    let mut state = bag.state().clone();
+    state.items[0].stored_count = 1;
+    bag.adopt_state(state).unwrap();
     let mut service = service_with_lot();
-    let mut stock = TestStock::new(vec![owned(INSTANCE, BLOCK_ITEM, 2)]);
-    enter(&mut service, &mut stock);
+    enter(&mut service, &mut bag);
+    place(&mut service, &mut bag);
+
+    let lot = service.lot(HOUSE).unwrap();
+    let placed = &lot.fixtures[0];
+    assert_ne!(placed.item_instance_id, INSTANCE);
+    assert_eq!(placed.transform.tint_id, 227);
+    assert!(bag.first_free_instance_id().unwrap() > placed.item_instance_id);
+    let held = &bag.state().items[0];
+    assert_eq!((held.id, held.count, held.stored_count), (INSTANCE as i32, 1, 1));
     assert_eq!(
-        service
-            .offer(OWNER, SELECTION, INSTANCE, &stock)
-            .unwrap_err(),
-        ServiceError::StackedInstanceUnsupported {
-            instance_id: INSTANCE,
-            count: 2,
-        }
+        service.offer(OWNER, SELECTION, INSTANCE, &bag),
+        Err(ServiceError::UnknownInstance { instance_id: INSTANCE })
     );
+    service.handle(OWNER, &pickup_frame(placed.fixture_guid), &mut bag).unwrap();
+    let held = &bag.state().items[0];
+    assert_eq!((held.count, held.stored_count, held.tint), (2, 1, 227));
+}
+
+#[test]
+fn exhausted_real_ids_cannot_turn_a_paid_stack_into_a_creative_fixture() {
+    let content = Content::new(vec![item(INSTANCE as i32, BLOCK_ITEM, 2)], &[BLOCK_ITEM]);
+    let mut bag = content.inventory();
+    let mut state = bag.state().clone();
+    state.next_instance_id = Some(i64::from(housing_service::creative::SELECTOR_BASE));
+    bag.adopt_state(state.clone()).unwrap();
+    let mut service = service_with_lot().with_creative_catalog(true);
+    enter(&mut service, &mut bag);
+    service.offer(OWNER, SELECTION, INSTANCE, &bag).unwrap();
+    let packet = place_frame(SELECTION, &block_transform(position(), ZERO_ROTATION, 1.0));
+    assert!(matches!(
+        service.handle(OWNER, &packet, &mut bag),
+        Err(ServiceError::StockRejected { .. })
+    ));
+    assert_eq!(bag.state(), &state);
     assert_eq!(service.lot(HOUSE).unwrap().count, 0);
 }
 

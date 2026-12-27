@@ -184,8 +184,8 @@ pub enum EffectKind {
     /// C3: an energy, replenishment or shared potion (or a health potion that shows its cast):
     /// `health_percent` of maximum health and `energy_percent` of maximum energy, at once or a step
     /// a second over `over_ms`, with `instant_percent` of each at once first (the wiki's "Instantly
-    /// restores 2 energy"). With `shared`, the user's group in the same place gets the health part
-    /// too (the group-heal route). `cast_effect_id` (0 for none) plays on the user.
+    /// restores 2 energy"). With `shared`, group members get both totals at once, within
+    /// `share_radius` metres when set. `cast_effect_id` (0 for none) plays on the user.
     Restore {
         #[serde(default)]
         health_percent: u32,
@@ -197,6 +197,8 @@ pub enum EffectKind {
         over_ms: u64,
         #[serde(default)]
         shared: bool,
+        #[serde(default)]
+        share_radius: Option<u16>,
         #[serde(default)]
         cast_effect_id: i32,
     },
@@ -210,6 +212,7 @@ pub struct Restore {
     pub instant_percent: u32,
     pub over_ms: u64,
     pub shared: bool,
+    pub share_radius: Option<u16>,
     pub cast_effect_id: i32,
 }
 
@@ -247,6 +250,7 @@ impl Effect {
                     instant_percent,
                     over_ms,
                     shared,
+                    share_radius,
                     cast_effect_id,
                 } => {
                     // The part at once is less than each restored amount, and only over time.
@@ -260,7 +264,7 @@ impl Effect {
                         } else {
                             part(health_percent) && part(energy_percent)
                         })
-                        && (!shared || health_percent > 0)
+                        && share_radius.is_none_or(|radius| shared && radius > 0)
                         && cast_effect_id >= 0
                 }
                 EffectKind::Aura {
@@ -371,6 +375,7 @@ impl Effect {
                 instant_percent,
                 over_ms,
                 shared,
+                share_radius,
                 cast_effect_id,
             } => Some(Restore {
                 health_percent,
@@ -378,6 +383,7 @@ impl Effect {
                 instant_percent,
                 over_ms,
                 shared,
+                share_radius,
                 cast_effect_id,
             }),
             _ => None,

@@ -66,10 +66,10 @@ def boost(raises, percent, ms):
     return {"boost": {"raises": raises, "percent": percent, "duration_ms": ms, "icon_id": 0}}
 
 
-def restore(health=0, energy=0, over_ms=0, shared=False, cast=0, instant=0):
+def restore(health=0, energy=0, over_ms=0, shared=False, cast=0, instant=0, share_radius=0):
     # C3: a health, energy, replenishment or shared potion; zero fields are left out.
     body = {"health_percent": health, "energy_percent": energy, "instant_percent": instant,
-            "over_ms": over_ms, "shared": shared, "cast_effect_id": cast}
+            "over_ms": over_ms, "shared": shared, "share_radius": share_radius, "cast_effect_id": cast}
     return {"restore": {k: v for k, v in body.items() if v}}
 
 
@@ -467,12 +467,12 @@ C3_ROWS = [
      "item text 'This amazing potion turns you into a bug!'; model 4470 for 30 minutes (" + FORK + " ability 3712)"),
     (48156, C3, strike(stun_ms=5000), 10000,
      "item text 'Use this orb to cocoon your opponent.'; stun 5 s (" + FORK + " ability 3717)"),
-    (49997, C3, restore(health=75, over_ms=3_000, shared=True, cast=16324), 30000,
+    (49997, C3, restore(health=75, over_ms=3_000, shared=True, share_radius=15, cast=16324), 30000,
      "item text 'A special potion that heals the Health of you and all your pals nearby.'; fandom wiki Shared Health Potion 'Heals you for 25% health/second for 3 seconds.': 75% over 3 s for the user; the user's group in the same place gets the 75% at once through the group-heal route (R: the fork's 15 m pals); cast 16324 and recast 30 s (" + FORK + " ability 4722, R)"),
-    (49998, C3, restore(energy=50, instant=2, over_ms=3_000, cast=16325), 30000,
-     "item text 'use this potion during Combat to restore Energy for everyone'; fandom wiki Shared Energy Potion 'Restores 16 energy/second for 3 seconds. Instantly restores 2 energy.': 50, 2 at once, over 3 s, for the user; the 'for everyone' half is not applied (R: the group-heal route carries health only); cast 16325 and recast 30 s (" + FORK + " ability 4723, R)"),
-    (49999, C3, restore(health=75, energy=50, shared=True, cast=16326), 30000,
-     "item text 'Sharing is caring with this cure all potion for both Energy and Health.'; fandom wiki Shared Replenishment Potion 'Instantly restores 50 energy. Instantly heals your for 75% health.'; the user's group in the same place gets the 75% health (R: the group-heal route carries health only); cast 16326 and recast 30 s (" + FORK + " ability 4724, R)"),
+    (49998, C3, restore(energy=50, instant=2, over_ms=3_000, shared=True, share_radius=15, cast=16325), 30000,
+     "item text 'use this potion during Combat to restore Energy for everyone'; fandom wiki Shared Energy Potion 'Restores 16 energy/second for 3 seconds. Instantly restores 2 energy.': 50, 2 at once, over 3 s, for the user; group members within 15 m get 50% energy at once (R); cast 16325 and recast 30 s (" + FORK + " ability 4723, R)"),
+    (49999, C3, restore(health=75, energy=50, shared=True, share_radius=15, cast=16326), 30000,
+     "item text 'Sharing is caring with this cure all potion for both Energy and Health.'; fandom wiki Shared Replenishment Potion 'Instantly restores 50 energy. Instantly heals your for 75% health.'; group members within 15 m get 75% health and 50% energy at once (R); cast 16326 and recast 30 s (" + FORK + " ability 4724, R)"),
     (55404, C3, aura(15208, 30 * MIN), None,
      "item text 'This potion gives humans button eyes!'; effect 15208 for 30 minutes (" + FORK + " ability 3855)"),
     (55405, C3, aura(15222, 30 * MIN), None,

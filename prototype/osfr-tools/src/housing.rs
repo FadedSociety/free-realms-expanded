@@ -1294,6 +1294,11 @@ impl Housing {
         Ok(())
     }
 
+    /// Inspect standing item identities without copying the lots or their fixture records.
+    pub(crate) fn fixtures(&self) -> impl Iterator<Item = &SavedFixture> {
+        self.lots.values().flat_map(|lot| lot.fixtures.values())
+    }
+
     /// Path-free snapshot rows. This is the seam the lead serializes into the single canonical
     /// save document; it never chooses a file, so housing cannot write a second ledger.
     pub fn snapshot_lots(&self) -> Vec<LotSnapshot> {

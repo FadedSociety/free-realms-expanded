@@ -15313,6 +15313,28 @@
       "tint_alias": "dyetint",
       "default_tint_id": 0,
       "provenance": "B3 scripts/event_items.py row 911299; client Models.txt id 3822 (R)"
+    },
+    {
+      "fixture_definition_id": 911351,
+      "item_definition_id": 911351,
+      "model_id": 3763,
+      "category": "57",
+      "lua_call": "",
+      "texture_alias": "",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "Free Realms article 2146 Spring Chick Housing Item; PC text 435324, Models.txt 3763 tintchick.adr. (R) Fixture id = local item id, category from Chicken 70429."
+    },
+    {
+      "fixture_definition_id": 911352,
+      "item_definition_id": 911352,
+      "model_id": 3764,
+      "category": "57",
+      "lua_call": "",
+      "texture_alias": "",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "Free Realms article 2146 Spring Chicken Housing Item; PC text 435323, Models.txt 3764 tintchicken.adr. (R) Fixture id = local item id, category from Chicken 70429."
     }
   ]
 }
