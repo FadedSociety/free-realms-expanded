@@ -34,7 +34,7 @@ class ClientOverlayTest(unittest.TestCase):
         bundle_common.verify_manifest(self.out)
         self.assertEqual(
             [entry["path"] for entry in manifest["files"]],
-            sorted([path for _, path, _ in client_overlay.OVERLAY] + [client_overlay.START_CARD]),
+            sorted([path for _, path, _ in client_overlay.OVERLAY] + [client_overlay.START_CARD, *client_overlay.GATE_TERRAIN]),
         )
         client_overlay.install(self.client)  # the harness's call
         movie = (self.out / client_overlay.START_CARD).read_bytes()
@@ -55,13 +55,45 @@ class ClientOverlayTest(unittest.TestCase):
             if path.startswith("Resources/"):  # replaces a table the shipped client opens
                 self.assertTrue((bundle_common.CLIENT_RESOURCES.parent / path).is_file(), path)
 
+    def test_gate_tiles_select_a_real_map_without_moving_or_changing_collision(self):
+        client_overlay.install_generated(self.client)
+        for path, gate, page in (
+            ("custom/FabledRealms_20_-12.gcnk", (23, -11, 1825), 2),
+            ("custom/FabledRealms_20_-8.gcnk", (21, -7, 18597), 3),
+        ):
+            pack, offset, _, size, *rest = client_overlay.GATE_TERRAIN[path]
+            with (bundle_common.CLIENT_RESOURCES.parent / pack).open("rb") as source:
+                source.seek(offset)
+                original = source.read(size)
+            fixed = (self.client / path).read_bytes()
+            self.assertEqual(original[:12], fixed[:12])
+            def collision(blob):
+                return blob[16 + struct.unpack_from("<I", blob, 12)[0]:]
+            self.assertEqual(collision(original), collision(fixed))
+            body = zlib.decompress(fixed[16:])
+            self.assertIn(struct.pack("<4ifi", *gate, page, -1000.0, 1), body)
+            expected = bytearray(zlib.decompress(original[16:]))
+            for tile in rest[-1]:
+                at = expected.index(struct.pack("<4ifi", *tile, 0, -1000.0, 1))
+                expected[at + 12] = page
+            self.assertEqual(body, expected)
+
+    def test_existing_terrain_edit_refuses_the_whole_patch(self):
+        target = self.client / "custom/FabledRealms_20_-8.gcnk"
+        target.parent.mkdir(parents=True)
+        target.write_bytes(b"local changes")
+        with self.assertRaisesRegex(ValueError, "refusing to replace"):
+            client_overlay.install(self.client)
+        self.assertEqual(target.read_bytes(), b"local changes")
+        self.assertEqual(list(target.parent.iterdir()), [target])
+
     def test_launch_from_an_already_patched_client_preserves_local_changes(self):
-        client_overlay.install_start_card(self.client)
-        client_overlay.install_start_card(self.client)
+        client_overlay.install_generated(self.client)
+        client_overlay.install_generated(self.client)
         target = self.client / client_overlay.START_CARD
         target.write_bytes(b"another build")
         with self.assertRaisesRegex(ValueError, "refusing to replace"):
-            client_overlay.install_start_card(self.client)
+            client_overlay.install_generated(self.client)
         self.assertEqual(target.read_bytes(), b"another build")
 
     def test_unknown_client_movie_does_not_install_a_partial_overlay(self):

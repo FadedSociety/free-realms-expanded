@@ -485,7 +485,7 @@ def main() -> int:
             f"{[n for n in OPTIONAL_REPOSITORY_CONTENT if n not in present] or 'none'}"
         )
         print(
-            f"Client overlay: client-overlay/ ({len(client_overlay.OVERLAY)} pinned files plus activity card); "
+            f"Client overlay: client-overlay/ ({len(client_overlay.OVERLAY)} pinned files plus activity card and gate terrain); "
             f"patch-manifest SHA-256 pin: {overlay_pin}"
         )
         print(f"Frozen activity content: PASS ({activity})")

@@ -41,7 +41,8 @@ class BundleClientOverlayTest(unittest.TestCase):
         overlay = self.bundle / "client-overlay"
         manifest, _ = bundle_common.verify_manifest(overlay)  # what W121 accepts
         files = {entry["path"]: entry["sha256"] for entry in manifest["files"]}
-        self.assertEqual(files.pop(client_overlay.START_CARD), sha256(overlay / client_overlay.START_CARD))
+        for path in (client_overlay.START_CARD, *client_overlay.GATE_TERRAIN):
+            self.assertEqual(files.pop(path), sha256(overlay / path))
         self.assertEqual(files, {path: file_pin for _, path, file_pin in client_overlay.OVERLAY})
         for _, path, file_pin in client_overlay.OVERLAY:
             self.assertEqual(sha256(overlay / path), file_pin, path)
