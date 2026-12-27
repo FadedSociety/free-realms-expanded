@@ -2087,6 +2087,37 @@ fn trail_of_betrayal_web_wall_has_three_bows_behind_two_melee_guards() {
 }
 
 #[test]
+fn trail_of_betrayal_first_tower_faces_the_road_with_bows_on_both_flanks() {
+    let mut engine = shipped_engine();
+    engine.set_player_job(WARRIOR, 20);
+    engine.begin(13050, at([0.; 3]), WARRIOR).unwrap();
+    let ready = engine.on_zone_ready(WARRIOR, 0).unwrap();
+    let mut rows = [0; 5];
+    let mut web_guards = 0;
+    for p in ready.replies.iter().filter(|p| p.starts_with(&[35, 0, 2, 0])) {
+        let npc = osfr_tools::startup_world::parse_add_npc(p).unwrap();
+        let [x, y, z, _] = npc.position;
+        let [dx, _, dz, _] = npc.rotation;
+        if (198.0..215.0).contains(&x) && (190.0..214.0).contains(&z) {
+            assert!(dx < -0.5, "web guard looking away from the brazier");
+            web_guards += 1;
+        }
+        if !(178.0..204.0).contains(&x) || !(242.0..265.0).contains(&z) { continue; }
+        assert!((44.8..46.5).contains(&y) && dz < -0.8, "guard facing away or off the road: {:?}", npc.position);
+        match npc.model_id {
+            183 if x < 187. => rows[0] += 1,
+            183 if x > 197. => rows[1] += 1,
+            168 if z > 260. => rows[2] += 1,
+            77 if npc.name_string_id == 15940 && z > 256. => rows[3] += 1,
+            77 | 166 | 167 if (252.0..256.0).contains(&z) => rows[4] += 1,
+            model => panic!("unexpected tower defender: {model} at {:?}", npc.position),
+        }
+    }
+    assert_eq!(web_guards, 5);
+    assert_eq!(rows, [2, 2, 1, 1, 3]);
+}
+
+#[test]
 fn trail_of_betrayal_four_captures_then_betrayal_with_orders_still_optional() {
     let (mut engine, fight, mut now) = enter_dungeon(13050);
     talk_in_run(&mut engine, &fight, "sentry", &mut now);
