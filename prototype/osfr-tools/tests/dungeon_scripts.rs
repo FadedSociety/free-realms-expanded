@@ -2009,6 +2009,21 @@ fn talk_in_run(e: &mut EncounterEngine, fight: &Fight, key: &str, now: &mut u64)
 }
 
 #[test]
+fn tanglewood_nests_show_health_before_the_first_shot() {
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(WARRIOR, 20);
+    engine.begin(14039, at([0.; 3]), WARRIOR).unwrap();
+    let ready = engine.on_zone_ready(WARRIOR, 1000).unwrap();
+    let fight = engine.fight_run().unwrap().definition();
+    for i in 1..=4 {
+        let guid = actor(fight, &format!("nest_{i}")).0;
+        let nest = combat_plate(&ready.replies, guid);
+        assert_eq!(nest.name_string_id, 422923, "Nibbler Nest");
+    }
+}
+
+#[test]
 fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
     let (mut engine, fight, mut now) = enter_dungeon(14039);
     let at = fight.place.arrive;

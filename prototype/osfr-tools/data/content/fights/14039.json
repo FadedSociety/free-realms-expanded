@@ -86,7 +86,7 @@
     },
     "nest": {
       "definition_id": 1403910, "name": "Nibbler Nest", "name_id": 422923, "model_id": 1922,
-      "rank": "object", "nameplate": "normal", "max_health": 6000, "target_radius": 1.5, "death_effect_id": 16323,
+      "rank": "object", "nameplate": "prominent", "max_health": 6000, "target_radius": 1.5, "death_effect_id": 16323,
       "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}
     },
     "pest": {
