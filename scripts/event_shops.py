@@ -50,11 +50,6 @@ LEGEND = (
 )
 LEGEND_AFTER = '    "PGW": '
 ROW_PREFIX = '    {"item_id":'
-# Marketplace shelves the new Station Cash rows need (shelf id -> item categories it gains):
-# 10 food on Goods and Services (243) beside 3 supplies; 107 hand-held toys (Be-Mine Bouquet) and
-# 142 hair colour cards on Clothes & Armor (45); 51 floorings and 59 wallpapers (B3's Halloween
-# rows) on Housing (116). (R): no Marketplace category table names these.
-SHELF_CATEGORIES = {243: [10], 45: [107, 142], 116: [51, 59]}
 NO_SALE_FLAG = 2  # item-table Flags bit 1 (columns: NoTrade, NoSale, ...)
 
 FB_HW = "fanbyte Category:Super_Spooktacular 2013 tables"
@@ -145,8 +140,10 @@ TABLE = [
       f"Marketplace 199, {FD_HW}"),
     *[e(H, n, ids, event=H, sc=199, basis=f"{FB_HW}: Marketplace; (R) 199, the price of the sibling "
         "Halloween outfits (Mummy, Grim Reaper, Ghost, Vampire Count); (R) themed event stock")
-      for n, ids in [("Gothic Rag Doll Outfit", R(69302, 69305)), ("The Monster's Bride Outfit", [69830]),
+      for n, ids in [("The Monster's Bride Outfit", [69830]),
                      ("Vampire Countess Outfit", R(69337, 69340)), ("Witch Outfit", R(69372, 69375))]],
+    e(H, "Gothic Rag Doll Outfit", R(69302, 69305), event=H, sc=300,
+      basis=f"{FB_HW}: Marketplace; g7pncDFzIrw/112: 300 SC less 30 member discount"),
     e(H, "T-Bone Steak Outfit", [69836], event=H, sc=199, basis="fandom T-Bone Steak Outfit: SC "
       "Marketplace 199, limited time"),
     e(H, "Yeti Mask", [57907], event=None, sc=149, basis="fandom Yeti Mask: SC Marketplace 149 "
@@ -176,8 +173,9 @@ TABLE = [
     *[e(H, n, ids, event=H, sc=p, basis=f"{FB_HW}: 2011 Trick or Treat prize, 'only available in "
         f"the Marketplace' (fanbyte item page); (R) {p} SC, the client Cost (basis C); retired "
         "content is sold again (owner 2026-11-11)")
-      for n, ids, p in [("Graveyard Flambe", [2974], 180), ("Noxious Pork Chops", [2973], 180),
-                        ("Prospector's Scroll", [76710], 300)]],
+      for n, ids, p in [("Graveyard Flambe", [2974], 180), ("Noxious Pork Chops", [2973], 180)]],
+    e(H, "Prospector's Scroll", [76710], event=H, sc=50, basis=f"{FB_HW}: 2011 Trick or Treat prize; "
+      "PqWJjsgvi_s/14: (R) use the 50 SC Misty Mountain offer for this one-hour boost; retired content sold again (owner 2026-11-11)"),
     e(H, "LIMITED EDITION Werewolf Outfit", R(69193, 69196), event=H, sc=499, stock=200,
       group="limited_edition_werewolf_outfit", basis="fanbyte/fandom LIMITED EDITION Werewolf "
       "Outfit: SC Marketplace, Super Spooktacular 2009 only, first 1,000 purchases; owner "
@@ -185,6 +183,9 @@ TABLE = [
       "regular Werewolf Outfit's fandom price (no source gives this one's)"),
     e(S, "Penguin Outfit", [69072], event=S, keep=True, basis="fandom Penguin Outfit: SC "
       "Marketplace 99 during Snow Days (moved there from the Spooktacular in 2010)"),
+    # The old donor and two black team-pack grants share the standalone costumes' NameId.
+    e(H, "Vampire Outfit", [911345, 911346], event=H, sc=499,
+      basis=f"{FB_HW}: Marketplace; fandom 499, during the Spooktacular"),
     # Halloween rows B3 adds (client NameIds from the audit)
     *[e(H, n, LEGACY_ROWS.get(nid, []), event=ev, sc=p, name=nid, keep=nid in LEGACY_ROWS,
         basis=f"{FB_HW}: Marketplace{src}")
@@ -200,14 +201,13 @@ TABLE = [
           ("Necrowart Pants", 8850, 99, H, "; fandom 99, during the Spooktacular"),
           ("Necrowart Shirt", 8844, 149, H, "; fandom 149, during the Spooktacular"),
           ("Necrowart Skirt", 8852, 99, H, "; (R) 99 like the pants"),
-          ("Necrowart Wrist Wraps", 8848, 49, H, "; fandom: during the Spooktacular; (R) 49"),
+          ("Necrowart Wrist Wraps", 8848, 50, H, "; g7pncDFzIrw/214: 50 SC less 5 member discount"),
           ("Oversized Ears", 8830, 99, None, "; fandom 99; year-round"),
           ("Robbie Outfit", 6658, 199, None, "; (R) 199; year-round"),
           ("Super Hero Outfit", 9194, 199, None, "; (R) 199; year-round"),
           ("T-Rex Mask", 8834, 99, None, "; (R) 99; year-round"),
-          ("The Creature Outfit", 9196, 199, H, "; fandom: during the Spooktacular; (R) 199"),
+          ("The Creature Outfit", 9196, 300, H, "; g7pncDFzIrw/248: 300 SC less 30 member discount"),
           ("Unicorn Hat", 8836, 99, None, "; (R) 99; year-round"),
-          ("Vampire Outfit", 14688, 499, H, "; fandom 499, during the Spooktacular"),
           ("Werewolf Outfit", 14690, 499, H, "; fandom 499, during the Spooktacular"),
           ("Witch Mask", 9925, 99, H, "; fandom 99, during the Spooktacular"),
           ("Bubblegum Hair Color Card", 5102495, 99, H, "; (R) 99"),
@@ -227,8 +227,9 @@ TABLE = [
           ("Spooky Chatty Painting", 8860, 299, H, "; fandom 299"),
           ("Spooky Coffee Table", 8858, 299, H, "; (R) 299"), ("Spooky Coffin Clock", 8856, 299, H, "; (R) 299"),
           ("Spooky Coffin Couch", 8862, 299, H, "; (R) 299"),
-          ("Giant Candy Corn", 9915, 199, H, "; (R) 199"), ("Pumpkin Prince Card", 9919, 99, H, "; (R) 99"),
-          ("Spectral Blaster", 9923, 199, H, "; (R) 199")]],
+          ("Giant Candy Corn", 9915, 450, H, "; g7pncDFzIrw/318: 450 SC less 45 member discount"),
+          ("Pumpkin Prince Card", 9919, 99, H, "; (R) 99"),
+          ("Spectral Blaster", 9923, 1000, H, "; g7pncDFzIrw/40: 1000 SC less 100 member discount")]],
     *[e(H, n, [], event=H, coins=p, name=nid, basis=f"{FB_HW}: Quest Reward and Coin Shop{src}")
       for n, nid, p, src in [
           ("Big Jack-O-Lantern", 91959, 4500, "; fandom Coin Shop 4,500"),
@@ -271,13 +272,13 @@ TABLE = [
           (F, "Stone Hearted Furniture Bundle", 911044, 825, "fanbyte fr_item: Marketplace only, 825 SC"),
           (S, "Bow Wrapped Suit", 911091, 299, "fandom Snow Days 2013: SC 299"),
           (S, "Snowstorm Suit", 911092, 299, "fandom Snow Days 2013: SC 299"),
-          (S, "2013 Snow Days Toy Collector Pack", 911093, 396, "fandom Snow Days 2013: SC 396"),
-          (B, "Spring Chicken Pack", 911274, 499, "fanbyte fr_item:Spring_Chicken_Pack: Marketplace "
-           "(Birthday Bash 2011); retired content is sold again (owner 2026-11-11); (R) 499")]],
+          (S, "2013 Snow Days Toy Collector Pack", 911093, 396, "fandom Snow Days 2013: SC 396")]],
+    e(B, "Spring Chicken Pack", [911274], event=B, sc=500, keep=True,
+      basis="Original article 2146: Spring Chicken Pack, 500 SC; Fanbyte confirms 20 of each housing item."),
 
     # ---- Festival of Hearts ---------------------------------------------------------------------
-    *[e(F, n, ids, event=F, sc=299, basis=f"{FB_FH}: only in the Marketplace; (R) 299, the "
-        "fandom price of the sibling King of Hearts costumes")
+    *[e(F, n, ids, event=F, sc=300, basis=f"{FB_FH}: only in the Marketplace; "
+        "k0ZtpApTOn8/554: both Queen costumes listed at 300 SC")
       for n, ids in [("Queen of Broken Hearts Costume", [2578, 2579]),
                      ("Queen of Hearts Costume", [76465, 76834])]],
     e(F, "Teddy Bear Costume", [76619, 76813, 76814, 76815], event=F, sc=199, basis="fandom Teddy "
@@ -724,7 +725,7 @@ def main():
             elif (before.get("purchase_price_coins"), before.get("sc_price")) != (
                     after.get("purchase_price_coins"), after.get("sc_price")):
                 stats[(unit, "price")] += 1
-            if dump(after) != dump(before):
+            if after != before:
                 changed[item_id] = after
         if after.get("live_event"):
             stats[(unit, "gated")] += 1
@@ -759,7 +760,7 @@ def main():
             stats[("rides", "family")] += 1
         if item_id in added:
             added[item_id] = base
-        elif dump(base) != dump(rows[item_id]):
+        elif base != rows[item_id]:
             changed[item_id] = base
         else:
             changed.pop(item_id, None)
@@ -801,9 +802,8 @@ def main():
     config = json.loads(value, object_pairs_hook=OrderedDict)
     if dump(config) != value:
         raise SystemExit("station_cash does not round-trip; patch by hand")
-    for shelf in config["item_shelves"]:
-        extra = SHELF_CATEGORIES.get(shelf["category_id"], [])
-        shelf["item_category_ids"] = sorted(set(shelf["item_category_ids"]) | set(extra))
+    # Food, toys, hair colors and finishes already belong to dedicated child shelves.
+    # Adding them to parents as well would invalidate the catalogue's unique category map.
     for group in config["bundle_groups"]:
         if group["id"] == POPULAR_GROUP:
             group["item_ids"] += [i for i in POPULAR_YEAR_ROUND if i not in group["item_ids"]]

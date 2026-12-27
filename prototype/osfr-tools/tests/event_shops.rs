@@ -322,16 +322,17 @@ fn retired_cosmetics_and_holiday_supplies_follow_only_their_own_event() {
 }
 
 #[test]
-fn halloween_purchases_match_the_witch_mask_and_monster_bag_portraits() {
+fn halloween_purchases_match_the_wearable_and_candy_bag_portraits() {
+    const CREATURE: i32 = 911_008;
     const MASK: i32 = 911_010;
     const BAG: i32 = 911_018;
     let mut shop = shop_from(&stores(), 0, 500);
     halloween(&mut shop, Some(1));
-    // PC ImageSets 8038 and 6901 name the actual models and material aliases, not a
-    // moon-and-stars wizard hat or the generic pumpkin bucket.
-    for (item, image) in [(MASK, 8038), (BAG, 6901)] {
+    // g7pncDFzIrw/248 and /256 show distinct Creature and Monster costumes.
+    for (item, image) in [(MASK, 8038), (BAG, 6901), (CREATURE, 6950)] {
         let listing = *shop.sc_catalogue().listing(item as u32).unwrap();
         assert_eq!(listing.icon_id, image);
+        assert_eq!(listing.tint_group_id, 2);
         let balance = shop.sc_wallet().balance;
         assert!(shop.handle(&order(item as u32, item)).unwrap().changed);
         assert_eq!(shop.sc_wallet().balance, balance - listing.price);
@@ -346,6 +347,13 @@ fn halloween_purchases_match_the_witch_mask_and_monster_bag_portraits() {
     put_string(&mut mask, "freestyle_<race>_<gender>_head_witchmask.adr");
     put_string(&mut mask, "freestyle-witchmask-P");
     assert!(outfit.windows(mask.len()).any(|bytes| bytes == mask));
+
+    inventory.equip_owned_definition(CREATURE, 1).unwrap();
+    let outfit = inventory.profile_attachments(1).unwrap();
+    let mut creature = Vec::new();
+    put_string(&mut creature, "freestyle_<race>_<gender>_chest_watermonstercostume.adr");
+    put_string(&mut creature, "freestyle-watermonster-M");
+    assert!(outfit.windows(creature.len()).any(|bytes| bytes == creature));
 
     let fixtures = osfr_tools::housing_service::FixtureConfig::load(
         &stores().with_file_name("housing_fixtures.json"),
@@ -516,8 +524,10 @@ fn marketplace_quantities_are_per_order_not_per_unit() {
         (14303, 14303, 1, 13), (911368, 14303, 3, 38), (911369, 14303, 6, 75),
         (10362, 10362, 2, 3), (10363, 10363, 2, 3),
         (7474, 7474, 10, 50), (77075, 77075, 1, 13), (911387, 77075, 5, 50),
-        (911429, 38901, 10, 100),
-    ] {
+    ].into_iter()
+        .chain((0..8).map(|n| (911429 + n, 38901 + n, 10, 13)))
+        .chain((0..8).map(|n| (911437 + n, 38917 + n, 10, 13)))
+    {
         let buy = order(id as u32, id);
         let before = shop.sc_wallet().balance;
         let bought = shop.handle(&buy).unwrap();
@@ -528,6 +538,20 @@ fn marketplace_quantities_are_per_order_not_per_unit() {
         assert!(shop.inventory().state().items.iter().any(|r| r.id == instance && r.definition_id == item));
         assert!(!shop.handle(&buy).unwrap().changed);
         assert_eq!(shop.sc_wallet().balance, before - price);
+    }
+    // A full scale costs 200 before scaling, not eight individually priced notes.
+    for (id, first) in [(911445, 38901), (911446, 38917)] {
+        let buy = order(id as u32, id);
+        let before = shop.sc_wallet().balance;
+        let bought = shop.handle(&buy).unwrap();
+        assert_eq!(bought.result_code, station_cash::ORDER_SUCCESS);
+        let notes: BTreeSet<_> = bought.granted.iter().map(|&(instance, units)| {
+            assert_eq!(units, 5);
+            shop.inventory().state().items.iter().find(|r| r.id == instance).unwrap().definition_id
+        }).collect();
+        assert_eq!(notes, (first..first + 8).collect());
+        assert!(!shop.handle(&buy).unwrap().changed);
+        assert_eq!(shop.sc_wallet().balance, before - 50);
     }
 }
 
