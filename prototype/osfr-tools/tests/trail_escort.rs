@@ -93,7 +93,12 @@ fn a_waiting_column_keeps_its_gaps_and_restarts_around_the_bend() {
 
 #[test]
 fn first_arrival_heals_survivors_and_the_rear_still_rounds_the_bend_after_reload() {
-    let mut engine = enter_trail(trail());
+    let mut fight = trail();
+    fight["script"] = json!([{
+        "id":"hearts", "when":{"objective_done":{"id":"tower_1"}}, "once":true,
+        "do":[{"on":"captains", "effect":{"id":55}, "wait_ms":250}]
+    }]);
+    let mut engine = enter_trail(fight);
     let lead = guid(&engine, "captain_1");
     let rear = guid(&engine, "captain_2");
     let fallen = guid(&engine, "captain_3");
@@ -126,6 +131,11 @@ fn first_arrival_heals_survivors_and_the_rear_still_rounds_the_bend_after_reload
     assert_eq!(hp(&reload, rear), Some(85));
     assert!(!spawned(&reload).contains(&fallen));
     let step = engine.tick([0.; 3], BRAWLER, 2750).unwrap().replies;
+    let mut hearts: Vec<_> = step.iter()
+        .filter(|p| p.starts_with(&[35, 0, 16, 0]) && p[20..24] == 55_i32.to_le_bytes())
+        .map(|p| u64::from_le_bytes(p[4..12].try_into().unwrap())).collect();
+    hearts.sort_unstable();
+    assert_eq!(hearts, [lead, rear, guid(&engine, "captain_4")], "only survivors get the delayed pulse");
     assert_eq!(moved(&step, lead), Some([1., 0., 6.]));
     assert_eq!(moved(&step, rear), Some([0., 0., 5.]));
     for t in (3000..=6000).step_by(250) {

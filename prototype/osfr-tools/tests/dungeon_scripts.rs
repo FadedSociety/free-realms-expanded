@@ -2362,9 +2362,29 @@ fn trail_of_betrayal_four_captures_then_betrayal_with_orders_still_optional() {
             // dRti6qqY4G0 4s: the column secures the bend before reaching the Summoner.
             assert!((at[0] - 140.).hypot(at[2] - 38.) < 6., "third capture at {at:?}");
         }
+        let speaker = actor(&fight, &format!("captain_{i}")).0;
+        now += 1250;
+        let calls = engine.tick(at, WARRIOR, now).unwrap();
+        let run = engine.fight_run().unwrap();
+        assert_eq!(said(&calls.replies, speaker, 421635), run.life(speaker) == Some(director::Life::Alive));
+        if i == 2 {
+            assert!(said(&calls.replies, actor(&fight, "archer_2").0, 78693));
+        }
+        assert!(!calls.replies.iter().any(|p| dome_effect(p, 55)));
+        now += 750;
+        let healed = engine.tick(at, WARRIOR, now).unwrap();
+        for n in 1..=4 {
+            let captain = actor(&fight, &format!("captain_{n}")).0;
+            let live = engine.fight_run().unwrap().life(captain) == Some(director::Life::Alive);
+            let hearts = healed.replies.iter()
+                .filter(|p| dome_effect(p, 55) && p[4..12] == captain.to_le_bytes()).count();
+            assert_eq!(hearts, usize::from(live), "tower {i}, captain {n}");
+        }
     }
-    now += 6000;
-    engine.tick(at, WARRIOR, now).unwrap();
+    let traitor = actor(&fight, "traitor").0;
+    now += 3500;
+    let warning = engine.tick(at, WARRIOR, now).unwrap();
+    assert!(said(&warning.replies, traitor, 90010));
     read_trail_briefing(&mut engine, &fight, &mut now, "traitor", "betrayal", [90011, 90013]);
     now += 4500;
     engine.tick(at, WARRIOR, now).unwrap();

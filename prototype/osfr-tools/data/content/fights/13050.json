@@ -249,17 +249,24 @@
     {"id": "capture_1", "when": {"objective_done": {"id": "tower_1"}}, "once": true, "do": [
       {"on": "actor:captain_1", "say": {"text_id": 15515, "how": "white"}},
       {"wake": {"tag": "actor:archer_1"}},
-      {"wake": {"tag": "counter_1"}}
+      {"wake": {"tag": "counter_1"}},
+      {"on": "actor:captain_1", "say": {"text_id": 421635, "how": "bubble"}, "wait_ms": 1200},
+      {"on": "captains", "effect": {"id": 55}, "wait_ms": 700}
     ]},
     {"id": "capture_2", "when": {"objective_done": {"id": "tower_2"}}, "once": true, "do": [
       {"on": "actor:captain_2", "say": {"text_id": 91018, "how": "white"}},
       {"wake": {"tag": "actor:archer_2"}},
-      {"wake": {"tag": "counter_2"}}
+      {"wake": {"tag": "counter_2"}},
+      {"on": "actor:captain_2", "say": {"text_id": 421635, "how": "bubble"}, "wait_ms": 1200},
+      {"on": "actor:archer_2", "say": {"text_id": 78693, "how": "bubble"}},
+      {"on": "captains", "effect": {"id": 55}, "wait_ms": 700}
     ]},
     {"id": "capture_3", "when": {"objective_done": {"id": "tower_3"}}, "once": true, "do": [
       {"on": "actor:captain_3", "say": {"text_id": 79008, "how": "white"}},
       {"wake": {"tag": "actor:archer_3"}},
-      {"wake": {"tag": "counter_3"}}
+      {"wake": {"tag": "counter_3"}},
+      {"on": "actor:captain_3", "say": {"text_id": 421635, "how": "bubble"}, "wait_ms": 1200},
+      {"on": "captains", "effect": {"id": 55}, "wait_ms": 700}
     ]},
     {"id": "capture_4", "when": {"objective_done": {"id": "tower_4"}}, "once": true, "do": [
       {"on": "actor:captain_4", "say": {"text_id": 79010, "how": "white"}},
@@ -267,7 +274,9 @@
       {"wake": {"tag": "counter_4"}},
       {"wake": {"tag": "actor:traitor"}},
       {"on": "actor:traitor", "say": {"text_id": 90009, "how": "red"}},
-      {"on": "actor:traitor", "say": {"text_id": 90010, "how": "red"}, "wait_ms": 5500}
+      {"on": "actor:captain_4", "say": {"text_id": 421635, "how": "bubble"}, "wait_ms": 1200},
+      {"on": "captains", "effect": {"id": 55}, "wait_ms": 700},
+      {"on": "actor:traitor", "say": {"text_id": 90010, "how": "red"}, "wait_ms": 3600}
     ]},
     {"id": "betrayed", "when": {"talked": {"tag": "actor:traitor"}}, "once": true, "do": [
       {"on": "actor:traitor", "leave": {}},
@@ -384,6 +393,9 @@
     "drops": []
   },
   "source": [
+    {"kind": "video", "evidence": "IbSE0-r_SC8: 190–194s first capture, Heal up. bubble and red hearts with white crosses above soldiers. 340–344s second, Heal up. and Look alive, soldiers! 478s cross-heart again. 624–630s final, Heal up. between Brutus's two calls."},
+    {"kind": "client", "evidence": "Global.Text 421635 and 78693. ActorCompositeEffectDefinitions 55 -> particle 55, HEAD, symbol-cross_red_shower_pt_med_loop_w.xml: single cross_heart.dds plus a smaller shower, non-continuous."},
+    {"kind": "reconstructed", "evidence": "(R) Composite 55 including its sound layers, timing, speaker selection and repeating the same heal line on the obscured third capture inferred. Existing checkpoint heal pays once, independent of the visual."},
     {"kind": "reconstructed", "evidence": "(R) IbSE0-r_SC8 0–6 s: the first approach is to the Chugawug Sergeant between the soldiers. Face his position at 274/228, not the distant bridge."},
     {"kind": "client", "evidence": "bw_trail_of_betrayal (1224), card 5706/91641, icon 680. Global.Text 15520, 140988, 91017–20, 91027 and 91025 match the eight HUD goals; 91028 and 91030 say at least one captain must make each tower. 426425 specifies 25% healing at each tower."},
     {"kind": "video", "evidence": "r6Or58Gq3co 0–12s: five skulls, level 13, Chugawug Sergeant and first page. IbSE0-r_SC8 0–14s: five lives in this solo run, four soldiers, briefing and Tower Captain call. 40–56s and 154–176s: named Troll Sergeant and Troll Summoner among smaller unlabelled trolls. 190, 340, 476, 624s: tower transitions. 490–494s: use Troll Marching Orders behind the third tower, 1/4."},
