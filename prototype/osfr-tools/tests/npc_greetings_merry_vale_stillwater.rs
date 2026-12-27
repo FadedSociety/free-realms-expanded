@@ -656,6 +656,23 @@ fn is_placement_change_between(old: &Value, new: &Value) -> bool {
             };
             return cited && without_fields(old, &pose) == without_fields(new, &pose);
         }
+        // A filmed actor matched to a Legacy transform can replace a POI guess.
+        // The name, dialogue, roles and quests (including their sources) stay intact.
+        if old["placement"] == "poi_anchor" && new["placement"] == "legacy_data" {
+            let pose = ["heading", "model_file_name", "model_id", "placement",
+                "placement_candidates", "placement_confidence", "placement_source",
+                "position", "position_reason", "position_w", "rotation", "source",
+                "capture_match", "hide_nameplate"];
+            let tags = &new["field_sources"]["position"];
+            return new["placement_source"] == "legacy_data_spawn"
+                && new["capture_match"] == old["capture_match"]
+                && new["position_w"] == old["position_w"]
+                && tags.as_array().is_some_and(|rows| ["video", "legacy-data"].iter().all(|kind| {
+                    rows.iter().any(|tag| tag["kind"] == *kind
+                        && tag["evidence"].as_str().is_some_and(|s| !s.trim().is_empty()))
+                }))
+                && without_fields(old, &pose) == without_fields(new, &pose);
+        }
         if old["placement"] == "unanchored" && new["placement"] == "poi_anchor" {
             let moved = ["position", "position_reason", "placement", "placement_source", "placement_candidates"];
             return new["position_reason"].is_string()
@@ -1288,6 +1305,18 @@ fn the_change_guard_allows_quest_bindings_and_rejects_a_foreign_greeting() {
         &reference_old,
         &reference_new
     ));
+    let mut filmed = reference_new.clone();
+    let actor = &mut filmed["records"][0];
+    actor["field_sources"]["position"] = serde_json::json!([
+        {"kind":"legacy-data", "evidence":"spawn"},
+        {"kind":"video", "evidence":"approach"}
+    ]);
+    actor["position_reason"] = Value::from("filmed location at a known spawn");
+    actor["hide_nameplate"] = Value::from(true);
+    assert!(is_placement_change_between(&reference_old, &filmed));
+    filmed["records"][0]["greeting_string_id"] = Value::from(440_465);
+    assert!(!is_placement_change_between(&reference_old, &filmed));
+
     let mut unmarked = reference_new.clone();
     unmarked["records"][0]["position_reason"] = Value::from("moved without a spawn citation");
     assert!(!is_quest_binding_change_between(

@@ -392,6 +392,29 @@ fn npc_spawn_models_names_positions_and_capture_matches_are_valid() {
     );
 }
 
+#[test]
+fn highroad_grove_has_one_disguised_queen_and_no_town_twins() {
+    let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let mut world = world::NpcVisibility::load(&content).unwrap();
+    let grove = [-629.1, 2.5, 246.5]; // tS0B1efkBss, 14 s
+    let town = [-444.47, -3.885, 186.24];
+    let cast = [9_500_000_326, 9_500_000_327, 9_500_000_329];
+    for p in world.update(0, town).unwrap().iter().filter(|p| p.starts_with(&[35, 0, 2, 0])) {
+        assert!(!cast.contains(&startup_world::parse_add_npc(p).unwrap().actor_id));
+    }
+    let mut seen = Vec::new();
+    for p in world.update(0, grove).unwrap().iter().filter(|p| p.starts_with(&[35, 0, 2, 0])) {
+        let actor = startup_world::parse_add_npc(p).unwrap();
+        if cast.contains(&actor.actor_id) || actor.model_id == 4472 {
+            assert_eq!(actor.hide_nameplate, 1);
+            assert!((actor.position[0] - grove[0]).hypot(actor.position[2] - grove[2]) < 24.0);
+            seen.push((actor.actor_id, actor.model_id, actor.name_string_id));
+        }
+    }
+    seen.sort_unstable();
+    assert_eq!(seen, [(cast[0], 4474, 442610), (cast[1], 4473, 442609), (cast[2], 4472, 442884)]);
+}
+
 /// T468: the 632 Legacy rows Lxzxrus 9c5ef6b removed as out-of-bounds or misplaced
 /// live in `npc_spawns_retired.json`, which `world.rs` never reads. Its `exempt`
 /// forges (crafting_stations.json model 1733) stay in the world.

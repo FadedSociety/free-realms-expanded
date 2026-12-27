@@ -1365,29 +1365,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -443.6,
-        -4.018,
-        181.24
+        -636.2331,
+        2.502077,
+        260.9699
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.5720475257855376,
+        0.36086805552618834,
         0.0,
-        0.8202204753861273
+        0.9326168808791464
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 17,
-          "poi_name": "Highroad Junction",
-          "match_score": 17
-        }
-      ],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 17 by longest normalized whole-name score 17; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 1.4 m south-west from [-442.600874, -3.885, 182.240649] to [-443.6, -4.018, 181.24], world editor /api/probe: stand.y -4.018 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "Legacy placement at the grove. Film supports the area, not an exact transform or the number of attendants.",
       "source": [
         {
           "kind": "client",
@@ -1400,6 +1394,14 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1657; src/Resources/Npcs.json Id=2914, ModelId=4474."
+        },
+        {
+          "kind": "video",
+          "evidence": "tS0B1efkBss 0–14s and 124–132s: purple one-eyed queen and Bixies in the clearing south of Highroad Junction, not in town. No overhead names on approach."
         }
       ],
       "field_sources": {
@@ -1665,81 +1667,95 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1657; src/Resources/Npcs.json Id=2914, ModelId=4474."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "kind": "video",
+            "evidence": "tS0B1efkBss 0–14s and 124–132s: purple one-eyed queen and Bixies in the clearing south of Highroad Junction, not in town. No overhead names on approach."
           }
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1657; src/Resources/Npcs.json Id=2914, ModelId=4474."
+          },
+          {
+            "kind": "video",
+            "evidence": "tS0B1efkBss 0–14s and 124–132s: purple one-eyed queen and Bixies in the clearing south of Highroad Junction, not in town. No overhead names on approach."
           }
         ],
         "position_w": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1657; src/Resources/Npcs.json Id=2914, ModelId=4474."
           }
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1657; src/Resources/Npcs.json Id=2914, ModelId=4474."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1657; src/Resources/Npcs.json Id=2914, ModelId=4474."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1657; src/Resources/Npcs.json Id=2914, ModelId=4474."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1657; src/Resources/Npcs.json Id=2914, ModelId=4474."
           }
         ],
         "placement_candidates": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1657; src/Resources/Npcs.json Id=2914, ModelId=4474."
           }
         ],
         "capture_match": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "kind": "legacy-data",
+            "evidence": "No identity-matched AddNpc capture was assigned to this regional row."
           }
         ],
         "model_id": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2914 (same name)"
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1657; src/Resources/Npcs.json Id=2914, ModelId=4474."
           }
         ],
         "model_file_name": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2914 (same name)"
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1657; src/Resources/Npcs.json Id=2914, ModelId=4474."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1657; src/Resources/Npcs.json Id=2914, ModelId=4474."
+          }
+        ],
+        "hide_nameplate": [
+          {
+            "kind": "video",
+            "evidence": "tS0B1efkBss 0–14s and 124–132s: purple one-eyed queen and Bixies in the clearing south of Highroad Junction, not in town. No overhead names on approach."
           }
         ]
       },
       "model_id": 4474,
-      "model_file_name": "bixie_m_elite_guard_gloamed.adr"
+      "model_file_name": "bixie_m_elite_guard_gloamed.adr",
+      "heading": 0.738397,
+      "hide_nameplate": true
     },
     {
       "npc_id": 9500000327,
@@ -1786,34 +1802,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -439.5,
-        -3.625,
-        193.3
+        -638.3171,
+        2.662244,
+        265.7742
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.5720475257855376,
+        0.6809565300523961,
         0.0,
-        0.8202204753861273
+        0.7323238383249587
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 17,
-          "poi_name": "Highroad Junction",
-          "match_score": 17
-        },
-        {
-          "poi_id": 24,
-          "poi_name": "Queensfields",
-          "match_score": 12
-        }
-      ],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 17 by longest normalized whole-name score 17; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row sat 1.35 m from Coin Farmer Goldwupp and 2 m from Mercy Merrywings. The wiki gives it only as the Highroad Junction version of the Queensfields Bixie Battlemage; moved onto free terrain; moved 2.9 m north-east from [-441.02, -3.75, 190.85] to [-439.5, -3.625, 193.3], world editor /api/probe: stand.y -3.625 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "Legacy placement at the grove. Film supports the area, not an exact transform or the number of attendants.",
       "source": [
         {
           "kind": "client",
@@ -1826,6 +1831,14 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1659; src/Resources/Npcs.json Id=2916, ModelId=4473."
+        },
+        {
+          "kind": "video",
+          "evidence": "tS0B1efkBss 0–14s and 124–132s: purple one-eyed queen and Bixies in the clearing south of Highroad Junction, not in town. No overhead names on approach."
         }
       ],
       "field_sources": {
@@ -2091,85 +2104,95 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1659; src/Resources/Npcs.json Id=2916, ModelId=4473."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) L1125 warpstone rock: this NPC stood on the warpstone dais (or inside its floating rock, model 280 sg_warpstone_01.adr, now drawn at every stone); moved 3.6 m out to open ground at the height grid's level."
+            "kind": "video",
+            "evidence": "tS0B1efkBss 0–14s and 124–132s: purple one-eyed queen and Bixies in the clearing south of Highroad Junction, not in town. No overhead names on approach."
           }
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1659; src/Resources/Npcs.json Id=2916, ModelId=4473."
+          },
+          {
+            "kind": "video",
+            "evidence": "tS0B1efkBss 0–14s and 124–132s: purple one-eyed queen and Bixies in the clearing south of Highroad Junction, not in town. No overhead names on approach."
           }
         ],
         "position_w": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1659; src/Resources/Npcs.json Id=2916, ModelId=4473."
           }
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1659; src/Resources/Npcs.json Id=2916, ModelId=4473."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1659; src/Resources/Npcs.json Id=2916, ModelId=4473."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1659; src/Resources/Npcs.json Id=2916, ModelId=4473."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1659; src/Resources/Npcs.json Id=2916, ModelId=4473."
           }
         ],
         "placement_candidates": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1659; src/Resources/Npcs.json Id=2916, ModelId=4473."
           }
         ],
         "capture_match": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "kind": "legacy-data",
+            "evidence": "No identity-matched AddNpc capture was assigned to this regional row."
           }
         ],
         "model_id": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2916 (same name)"
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1659; src/Resources/Npcs.json Id=2916, ModelId=4473."
           }
         ],
         "model_file_name": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2916 (same name)"
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1659; src/Resources/Npcs.json Id=2916, ModelId=4473."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1659; src/Resources/Npcs.json Id=2916, ModelId=4473."
+          }
+        ],
+        "hide_nameplate": [
+          {
+            "kind": "video",
+            "evidence": "tS0B1efkBss 0–14s and 124–132s: purple one-eyed queen and Bixies in the clearing south of Highroad Junction, not in town. No overhead names on approach."
           }
         ]
       },
       "model_id": 4473,
-      "model_file_name": "bixie_f_mage_gloamed.adr"
+      "model_file_name": "bixie_f_mage_gloamed.adr",
+      "heading": 1.498136,
+      "hide_nameplate": true
     },
     {
       "npc_id": 9500000328,
@@ -2652,29 +2675,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -437.23,
-        -3.352,
-        183.69
+        -635.7705,
+        2.445744,
+        247.195
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.5720475257855376,
+        0.6820151237113798,
         0.0,
-        0.8202204753861273
+        0.7313380689044918
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 17,
-          "poi_name": "Highroad Junction",
-          "match_score": 17
-        }
-      ],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 17 by longest normalized whole-name score 17; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 2.9 m north-west from [-439.728701, -3.885, 185.194419] to [-437.23, -3.352, 183.69], world editor /api/probe: stand.y -3.352 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "Legacy placement at the grove. Film supports the area, not an exact transform or the number of attendants.",
       "source": [
         {
           "kind": "client",
@@ -2687,6 +2704,14 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1656; src/Resources/Npcs.json Id=2913, ModelId=4472."
+        },
+        {
+          "kind": "video",
+          "evidence": "tS0B1efkBss 0–14s and 124–132s: purple one-eyed queen and Bixies in the clearing south of Highroad Junction, not in town. No overhead names on approach."
         }
       ],
       "field_sources": {
@@ -2952,81 +2977,95 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1656; src/Resources/Npcs.json Id=2913, ModelId=4472."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "kind": "video",
+            "evidence": "tS0B1efkBss 0–14s and 124–132s: purple one-eyed queen and Bixies in the clearing south of Highroad Junction, not in town. No overhead names on approach."
           }
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1656; src/Resources/Npcs.json Id=2913, ModelId=4472."
+          },
+          {
+            "kind": "video",
+            "evidence": "tS0B1efkBss 0–14s and 124–132s: purple one-eyed queen and Bixies in the clearing south of Highroad Junction, not in town. No overhead names on approach."
           }
         ],
         "position_w": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1656; src/Resources/Npcs.json Id=2913, ModelId=4472."
           }
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1656; src/Resources/Npcs.json Id=2913, ModelId=4472."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1656; src/Resources/Npcs.json Id=2913, ModelId=4472."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1656; src/Resources/Npcs.json Id=2913, ModelId=4472."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1656; src/Resources/Npcs.json Id=2913, ModelId=4472."
           }
         ],
         "placement_candidates": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1656; src/Resources/Npcs.json Id=2913, ModelId=4472."
           }
         ],
         "capture_match": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "kind": "legacy-data",
+            "evidence": "No identity-matched AddNpc capture was assigned to this regional row."
           }
         ],
         "model_id": [
           {
-            "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1656; src/Resources/Npcs.json Id=2913, ModelId=4472."
           }
         ],
         "model_file_name": [
           {
-            "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1656; src/Resources/Npcs.json Id=2913, ModelId=4472."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Scripts/Zone/FabledRealms.lua:1656; src/Resources/Npcs.json Id=2913, ModelId=4472."
+          }
+        ],
+        "hide_nameplate": [
+          {
+            "kind": "video",
+            "evidence": "tS0B1efkBss 0–14s and 124–132s: purple one-eyed queen and Bixies in the clearing south of Highroad Junction, not in town. No overhead names on approach."
           }
         ]
       },
-      "model_id": 4470,
-      "model_file_name": "chugawug_m_bugawug_01.adr"
+      "model_id": 4472,
+      "model_file_name": "bixie_f_bugawugqueen.adr",
+      "heading": 1.501029,
+      "hide_nameplate": true
     },
     {
       "npc_id": 9500000330,
