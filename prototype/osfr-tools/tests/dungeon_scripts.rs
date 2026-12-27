@@ -3135,6 +3135,25 @@ fn forgotten_caves_petulia_waits_for_amoranth_before_taking_sample_six() {
 }
 
 #[test]
+fn trail_of_betrayal_chest_cannot_open_between_swings_before_the_next_ai_turn() {
+    let (mut engine, fight, mut now) = enter_dungeon(13050);
+    let (chest, spot) = actor(&fight, "fire_chest");
+    for _ in 0..40 {
+        now += 200;
+        engine.tick(spot, WARRIOR, now).unwrap();
+    }
+    // Input can run ahead of a delayed simulation tick. No guard has stopped attacking.
+    now += 5000;
+    let blocked = engine.handle(&click(chest), 77, spot, WARRIOR, now).unwrap();
+    assert!(said(&blocked.replies, chest, 424598));
+    assert!(blocked.rewards.is_empty());
+    // Once the simulation advances without a target in reach, the lock must expire.
+    engine.tick(fight.place.arrive, WARRIOR, now + 100).unwrap();
+    let opened = engine.handle(&click(chest), 77, spot, WARRIOR, now + 101).unwrap();
+    assert_eq!(opened.rewards.iter().map(|r| r.coins).sum::<u32>(), 24);
+}
+
+#[test]
 fn trail_of_betrayal_fire_chest_blocks_the_attacked_player_not_the_party() {
     check_chest(13050, "fire_chest", 24, None);
 }

@@ -25,6 +25,8 @@ const WINDUP_TAG: i32 = 6;
 pub(super) struct ArenaSim {
     /// Most recently revealed retained boss, shared with late arrivals.
     pub(super) lead_boss: Option<u64>,
+    /// Time of the last enemy decision, shared by all members even between driver ticks.
+    pub(super) enemy_tick_ms: u64,
     /// Enemy GUID to its last attack time.
     pub(super) attacks: BTreeMap<u64, u64>,
     /// Hits awaiting each victim's own engine, not the party's simulation driver.

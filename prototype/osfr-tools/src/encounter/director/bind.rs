@@ -2007,8 +2007,10 @@ impl EncounterEngine {
                 return;
             }
             let member = self.arena.acting.unwrap_or_else(|| self.solo_guid());
+            // A click can arrive after a swing's cooldown but before the AI gets its next
+            // turn. Only that turn can end the cycle or renew it against the same victim.
             let under_attack = chest.blocked_while_targeted && self.arena.brains.iter().any(|(&enemy, brain)| {
-                brain.attacking.is_some_and(|(target, until)| target == member && now_ms < until)
+                brain.attacking.is_some_and(|(target, until)| target == member && self.arena.enemy_tick_ms < until)
                     && run.life(enemy) == Some(Life::Alive)
             });
             if under_attack || slot.guarded_by.as_ref().is_some_and(|tag| run.guarded(tag)) {

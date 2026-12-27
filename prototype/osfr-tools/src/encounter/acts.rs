@@ -337,6 +337,7 @@ impl EncounterEngine {
     /// Start of an arena tick: turn the signals over, and carry out the departures that
     /// are due.
     pub(super) fn arena_upkeep(&mut self, now_ms: u64, out: &mut EncounterOutcome) {
+        self.arena.enemy_tick_ms = now_ms;
         self.arena.turn_signals();
         let (due, later): (Vec<_>, Vec<_>) = std::mem::take(&mut self.arena.leaving)
             .into_iter()
