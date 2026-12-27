@@ -235,10 +235,6 @@ impl Gameplay {
         character: &CharacterState,
         now_ms: u64,
     ) -> io::Result<Option<Outcome>> {
-        // Menu selection, coin buy/sell/buy-back and the legacy merchant buy.
-        if matches!(inner, [26, 0, 10, 0, ..] | [165, 0, 4 | 5 | 12, 0, ..] | [66, 0, 43, 0, ..]) {
-            self.expire_stale_merchant_menu();
-        }
         // Membership can expire with a quest merchant's window still open.
         self.refresh_npc_quest_eligibility(current_unix_seconds());
         // A later choice, conversation answer or purchase must still reach the actor
@@ -327,7 +323,7 @@ impl Gameplay {
         if let Some(out) = self.dressing_click_26_8(inner, character, now_ms)? {
             return Ok(Some(out));
         }
-        if let Some(out) = self.npc_interact_26_8(inner, character)? {
+        if let Some(out) = self.npc_interact_26_8(inner, character, now_ms)? {
             return Ok(Some(out));
         }
         if let Some(out) = self.npc_select_26_10(inner, character, now_ms)? {
@@ -935,6 +931,7 @@ impl Gameplay {
         &mut self,
         inner: &[u8],
         character: &CharacterState,
+        now_ms: u64,
     ) -> io::Result<Option<Outcome>> {
         if inner.starts_with(&[26, 0, 8, 0]) {
             let request = npc_interaction::decode_npc_interact_26_8(inner)
@@ -1019,6 +1016,10 @@ impl Gameplay {
                     replies: vec![chat::system("Put on your brawler gear, and then we will fight!")],
                     ..Outcome::default()
                 }));
+            }
+            if npc_interaction::NpcInteraction::is_traveller(key) {
+                self.quest_conversation = None;
+                return self.travelling_shop(key, request.target, now_ms).map(Some);
             }
             if menu.options.is_empty() {
                 return Ok(Some(Outcome::default()));
@@ -1184,7 +1185,7 @@ impl Gameplay {
                     npc_event(shop_open_event(runtime_guid, key, stock.len()));
                     // F3: the window's 165/8 asks for these to be buyable (`dynamic_list_update`).
                     if let Some(shop) = self.npc_coin_shop.as_mut() {
-                        shop.open_merchant(stock, npc_interaction::NpcInteraction::is_traveller(key));
+                        shop.open_merchant(stock);
                     }
                 }
                 Ok(NpcSelection::Race) => {
@@ -1570,7 +1571,14 @@ impl Gameplay {
                     ..Outcome::default()
                 }));
             };
-            let busy = self.activity_busy() || !self.display_in_reach(request.context_dwords, character);
+            let in_reach = match self.npc_coin_shop.as_ref().and_then(|shop| shop.open_stop()) {
+                Some((actor, run)) => self.current_visit().is_some_and(|(now, _)| now == run)
+                    && self.npc_interaction.as_ref().is_some_and(|menu| {
+                        menu.in_reach_of_active(actor, character.zone_id, character.position)
+                    }),
+                None => self.display_in_reach(request.context_dwords, character),
+            };
+            let busy = self.activity_busy() || !in_reach;
             // Both buys below adopt the shop's inventory, so it starts from the live bag.
             if let Some(shop) = self.npc_coin_shop.as_mut() {
                 shop.sync_inventory(self.inventory.clone());

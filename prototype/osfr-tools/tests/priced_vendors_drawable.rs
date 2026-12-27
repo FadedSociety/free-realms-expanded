@@ -115,6 +115,11 @@ const VENDOR_STOCK_SPAWNS: &[u64] = &[
     9_500_000_878,
 ];
 
+/// Timed Station Cash counters, not permanent coin vendors.
+const TRAVELLER: [u64; 6] = [
+    9_500_000_569, 9_500_000_739, 9_500_000_113, 9_500_000_014, 9_500_000_376, 9_500_000_811,
+];
+
 /// For gear shops, the job and rank needed for the whole counter (item-table
 /// Class and MinProfileRank). A new Adventurer/Brawler owns none of these jobs.
 const REPRESENTATIVE: &[(u64, Option<(i32, u32)>)] = &[
@@ -208,7 +213,11 @@ struct PricedVendor {
 
 /// Every vendor with at least one item whose server price is positive.
 fn priced_vendors(content: &Path) -> Vec<PricedVendor> {
-    read_json(&content.join("vendors.json"))["vendors"]
+    let data = read_json(&content.join("vendors.json"));
+    let offers = data["travelling_stock"].as_array().expect("travelling stock");
+    assert!(!offers.is_empty());
+    assert!(offers.iter().all(|row| row["price_sc"].as_u64().is_some_and(|price| price > 0)));
+    data["vendors"]
         .as_array()
         .expect("vendor records")
         .iter()
@@ -235,6 +244,13 @@ fn priced_vendors(content: &Path) -> Vec<PricedVendor> {
                 })
                 .collect(),
         })
+        .chain(TRAVELLER.into_iter().map(|npc_id| PricedVendor {
+            npc_id,
+            item_ids: offers
+                .iter()
+                .map(|row| i32::try_from(row["item_id"].as_i64().unwrap()).unwrap())
+                .collect(),
+        }))
         .collect()
 }
 
@@ -419,6 +435,7 @@ fn every_stocked_vendor_draws_a_vendor_icon_and_a_cursor() {
         .iter()
         .filter(|vendor| vendor["item_ids"].as_array().is_some_and(|ids| !ids.is_empty()))
         .map(|vendor| vendor["npc_id"].as_u64().expect("vendor NPC id"))
+        .chain(TRAVELLER)
         .collect();
     assert!(!stocked.is_empty(), "the shipped content stocks vendors");
     let mut faults = Vec::new();
@@ -509,6 +526,9 @@ fn every_priced_vendor_is_drawable() {
             // A priced vendor with no NPC row is outside this slice's target set.
             continue;
         };
+        if TRAVELLER.contains(&vendor.npc_id) {
+            assert_eq!(npc.name, "Cragara");
+        }
         let target = targets.get(&vendor.npc_id).unwrap_or_else(|| {
             panic!(
                 "priced vendor {} ({}) is not in the 35/2 spawn list",

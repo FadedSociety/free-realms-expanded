@@ -2630,7 +2630,11 @@ fn an_untagged_ride_with_a_shelved_item_category_still_lists_under_rides() {
 fn bad_item_shelf_content_is_refused_at_load() {
     shop_after("item-shelf-good", |_| {}).expect("the shipped content loads");
     type Edit = Box<dyn FnOnce(&mut Value)>;
-    let refused: [(&str, Edit); 5] = [
+    let refused: [(&str, Edit); 6] = [
+        (
+            "hidden-merchant-category",
+            Box::new(|s| s["station_cash"]["item_shelves"][0]["category_id"] = 10_001.into()),
+        ),
         (
             "no-shelves",
             Box::new(|s| s["station_cash"]["item_shelves"] = Value::Array(Vec::new())),

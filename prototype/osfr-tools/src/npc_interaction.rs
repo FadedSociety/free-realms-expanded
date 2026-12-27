@@ -366,6 +366,8 @@ struct StoreFile {
 #[derive(Deserialize)]
 struct VendorFile {
     schema_version: u32,
+    #[serde(default)]
+    travelling_stock: Vec<crate::station_cash::VisitOffer>,
     vendors: Vec<VendorRecord>,
 }
 
@@ -489,6 +491,7 @@ struct NpcContent {
     /// (R) The NPC `vendor` role and this explicit `vendors.json` item list together authorize
     /// which priced items an NPC may sell (see `load`).
     vendor_items: BTreeMap<u64, BTreeSet<i32>>,
+    travelling_stock: Vec<crate::station_cash::VisitOffer>,
     /// (R) NPCs whose menu lists the kart race, and the label's locale id.
     race_gates: BTreeSet<u64>,
     race_string_id: u32,
@@ -529,7 +532,7 @@ pub struct NpcInteraction {
     content: Arc<NpcContent>,
     active: Option<ActiveInteraction>,
     // Live sessions only. Content inspection still sees the entire catalogue.
-    visit: Option<(u64, [i32; 5])>,
+    visit: Option<u64>,
     /// T538: the last 26/8 named an actor this router does not own (a player menu or a
     /// world-event actor), so a following 26/6 is that route's, not a dialogue's here.
     foreign_click: bool,
@@ -623,8 +626,24 @@ impl NpcInteraction {
         if vendor_file.schema_version != 1 || vendor_file.vendors.len() > MAX_NPCS {
             return Err(invalid("unsupported or oversized vendor stock file"));
         }
+        let travelling_stock = vendor_file.travelling_stock;
+        let mut bundles = BTreeSet::new();
+        if travelling_stock.len() > MAX_VENDOR_ITEMS
+            || travelling_stock.iter().any(|offer| {
+                offer.item_id <= 0
+                    || offer.bundle_id == 0
+                    || !bundles.insert(offer.bundle_id)
+                    || offer.available == 0
+                    || (offer.tint_group_id != 0 && crate::coin_shop::tint_palette(offer.tint_group_id).is_empty())
+                    || offer.member_sc == 0
+                    || offer.member_sc > offer.price_sc
+                    || offer.price_sc > crate::station_cash::MAX_PRICE_SC
+            })
+        {
+            return Err(invalid("invalid travelling merchant offers"));
+        }
         let mut vendor_items = BTreeMap::new();
-        let mut total_vendor_items = 0usize;
+        let mut total_vendor_items = travelling_stock.len();
         for vendor in vendor_file.vendors {
             let npc = npcs
                 .get(&vendor.npc_id)
@@ -634,6 +653,7 @@ impl NpcInteraction {
             // (R) This content role and explicit item list authorize which NPC may sell which
             // priced items. The native client does not provide this server authorization rule.
             if !has_role(npc, NpcRole::Vendor)
+                || Self::is_traveller(vendor.npc_id)
                 || total_vendor_items > MAX_VENDOR_ITEMS
                 || vendor
                     .item_ids
@@ -653,6 +673,7 @@ impl NpcInteraction {
                 menu_icons,
                 prices,
                 vendor_items,
+                travelling_stock,
                 race_gates: BTreeSet::new(),
                 race_string_id: 0,
                 derby_gates: BTreeSet::new(),
@@ -876,6 +897,7 @@ impl NpcInteraction {
             .get(&npc_id)
             .ok_or(NpcInteractionError::UnknownNpc)?;
         if !has_role(npc, NpcRole::Vendor)
+            || Self::is_traveller(npc_id)
             || item_ids.len() > MAX_STORE_ITEMS
             || item_ids
                 .iter()
@@ -915,18 +937,14 @@ impl NpcInteraction {
         }
     }
 
-    /// (R) Five consecutive items from the town pool, advancing on each return. The
-    /// immutable catalogue stays shared and stale menus cannot outlive the visit.
-    pub(crate) fn merchant_visit(&mut self, id: u64, round: u64) {
+    /// Zero between visits; `None` is reserved for offline catalogue inspection.
+    pub(crate) fn merchant_visit(&mut self, id: u64) {
         self.close_visiting_menu();
-        let mut items = [0; 5];
-        if let Some(stock) = self.content.vendor_items.get(&id).filter(|s| !s.is_empty()) {
-            let start = (round % stock.len() as u64) as usize;
-            for (slot, item) in items.iter_mut().zip(stock.iter().cycle().skip(start)) {
-                *slot = *item;
-            }
-        }
-        self.visit = Some((id, items));
+        self.visit = Some(id);
+    }
+
+    pub(crate) fn travelling_stock(&self) -> &[crate::station_cash::VisitOffer] {
+        &self.content.travelling_stock
     }
 
     pub(crate) fn is_traveller(id: u64) -> bool {
@@ -934,15 +952,7 @@ impl NpcInteraction {
     }
 
     fn absent_traveller(&self, id: u64) -> bool {
-        self.visit.is_some_and(|(current, _)| current != id && Self::is_traveller(id))
-    }
-
-    fn on_display(&self, id: u64, item: i32) -> bool {
-        // Filter before offering Shop, not just when encoding the merchant window.
-        !crate::coin_shop::private_party_ticket(item)
-            && self.visit.as_ref().is_none_or(|(current, items)| {
-                !Self::is_traveller(id) || (*current == id && items.contains(&item))
-            })
+        self.visit.is_some_and(|current| current != id && Self::is_traveller(id))
     }
 
     pub fn interact(
@@ -1210,7 +1220,7 @@ impl NpcInteraction {
                 .vendor_items
                 .get(&active.npc_id)
                 .is_some_and(|stock| stock.contains(&item_id))
-                || !self.on_display(active.npc_id, item_id)
+                || crate::coin_shop::private_party_ticket(item_id)
             {
                 return Err(NpcInteractionError::InvalidOption);
             }
@@ -1251,7 +1261,7 @@ impl NpcInteraction {
             .vendor_items
             .get(&active.npc_id)
             .is_some_and(|stock| stock.contains(&item_id))
-            || !self.on_display(active.npc_id, item_id)
+            || crate::coin_shop::private_party_ticket(item_id)
         {
             return Err(NpcInteractionError::InvalidOption);
         }
@@ -1687,7 +1697,7 @@ impl NpcInteraction {
             .get(&npc_id)
             .into_iter()
             .flatten()
-            .filter(move |&&item| self.on_display(npc_id, item))
+            .filter(|&&item| !crate::coin_shop::private_party_ticket(item))
             .filter(move |&&item| crate::coin_shop::quest_stock_available(item, quests))
             .filter_map(|item_id| {
                 let price = self.content.prices.get(item_id)?;
@@ -1720,21 +1730,30 @@ fn traveller_has_one_location_and_rejects_stale_stock() -> Result<(), Box<dyn st
     let mut view = crate::world::NpcVisibility::load(&root)?;
     for (id, _, _) in MERCHANT_STOPS {
         view.merchant_visit(id);
-        menu.merchant_visit(id, 0);
+        menu.merchant_visit(id);
         for (other, _, _) in MERCHANT_STOPS {
             let pos = menu.location(other).ok_or("missing merchant stop")?.1;
             assert_eq!(view.actor_position(other).is_some(), id == other);
             assert_eq!(menu.in_reach(other, 0, pos), id == other);
             assert_eq!(menu.interact(other, 0, pos, None).is_ok(), id == other);
         }
-        let first = menu.merchant_window(&menu.content.npcs[&id], None);
-        assert_eq!(first.items.len(), 5);
-        menu.merchant_visit(id, 1);
+        let pos = menu.location(id).ok_or("missing merchant stop")?.1;
+        assert!(menu.in_reach_of_active(id, 0, pos));
+        assert!(menu.merchant_window(&menu.content.npcs[&id], None).items.is_empty());
+        assert_eq!(
+            menu.set_vendor_stock_items(id, &[76_427]),
+            Err(NpcInteractionError::InvalidOption)
+        );
+        menu.merchant_visit(0);
+        view.merchant_visit(0);
         assert!(menu.active.is_none());
-        assert!(!menu.on_display(id, first.items[0].item_id));
-        let next = menu.merchant_window(&menu.content.npcs[&id], None);
-        assert_eq!(next.items.len(), 5);
-        assert_eq!(next.items[0].item_id, first.items[1].item_id);
+        assert!(view.actor_position(id).is_none());
+        assert!(!menu.in_reach_of_active(id, 0, pos));
+        assert!(!menu.in_reach(id, 0, pos));
+        assert!(matches!(
+            menu.interact(id, 0, pos, None),
+            Err(NpcInteractionError::UnknownNpc)
+        ));
     }
     Ok(())
 }
@@ -1893,7 +1912,11 @@ pub fn stocked_vendor_ids(content_dir: &Path) -> io::Result<BTreeSet<u64>> {
     let file: VendorFile = serde_json::from_slice(&read_bounded(&path, MAX_VENDOR_FILE_BYTES)?)
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
     let stocked = file.vendors.into_iter().filter(|vendor| !vendor.item_ids.is_empty());
-    Ok(stocked.map(|vendor| vendor.npc_id).collect())
+    let mut ids: BTreeSet<_> = stocked.map(|vendor| vendor.npc_id).collect();
+    if !file.travelling_stock.is_empty() {
+        ids.extend(MERCHANT_STOPS.map(|stop| stop.0));
+    }
+    Ok(ids)
 }
 
 fn read_bounded(path: &Path, limit: u64) -> io::Result<Vec<u8>> {

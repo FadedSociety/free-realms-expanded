@@ -401,6 +401,23 @@ struct SaleRecord {
     remaining: u32,
 }
 
+/// One 66/42 window. A visiting seller authorizes only its own bundle IDs, never
+/// a Marketplace order or a coin sale with the same numeric ID.
+#[derive(Clone)]
+enum ScWindow {
+    Display { context: [u32; 3], bundles: Vec<u32> },
+    Visit { context: [u32; 3], actor: u64, run: u64, first: usize },
+}
+
+fn visit_limit(row: &station_cash::VisitRow) -> shop_stock::Limit {
+    shop_stock::Limit {
+        group: format!("cragara:{}", row.listing.bundle_id),
+        event: None,
+        per_event: Some(row.available),
+        per_player: None,
+    }
+}
+
 #[derive(Clone)]
 pub struct CoinShop {
     inventory_content: PathBuf,
@@ -425,10 +442,10 @@ pub struct CoinShop {
     store_lists: Arc<StoreLists>,
     /// F3: the stock of the merchant window last opened (165/10), which its 165/8 asks for.
     open_stock: Vec<i32>,
-    /// The dynamic list can outlive the NPC menu that supplied it.
-    visiting_stock: bool,
-    /// 66/42's merchant GUID, window stamp and advertised bundle IDs.
-    open_display: Option<([u32; 3], Vec<u32>)>,
+    sc_window: Option<ScWindow>,
+    // Merchant-only definitions are visible to the client's bundle lookup at login.
+    // Only the open window (above) authorizes a purchase.
+    visit_stock: Arc<[station_cash::VisitRow]>,
     /// B2: every Marketplace listing, in season or not; `sc_catalogue` is the in-season view
     /// every order, list, display and offer reads.
     sc_all: Arc<station_cash::Catalogue>,
@@ -593,8 +610,8 @@ impl CoinShop {
             next_transaction_id: 1,
             store_lists: Arc::default(),
             open_stock: Vec::new(),
-            visiting_stock: false,
-            open_display: None,
+            sc_window: None,
+            visit_stock: Arc::default(),
         })
     }
 
@@ -697,10 +714,11 @@ impl CoinShop {
         &mut self,
         item_id: i32,
         quantity: u32,
+        stock: Option<(shop_stock::Limit, u64)>,
         refused: impl FnOnce(&mut Self, shop_stock::Refusal) -> T,
         sell: impl FnOnce(&mut Self) -> io::Result<(T, bool)>,
     ) -> io::Result<T> {
-        let Some((limit, run)) = self.limit_now(item_id) else {
+        let Some((limit, run)) = stock else {
             return Ok(sell(self)?.0);
         };
         let path = self.stock_path();
@@ -755,24 +773,35 @@ impl CoinShop {
     }
 
     /// B2: one Station Cash order (66/3, or a display window's 66/43) under its bundle's stock
-    /// limit; `Err` is the spent stock or share, with nothing placed. Every listing's bundle id is
-    /// its item id (`station_cash::Catalogue::build`), and an order holds one unit.
+    /// limit. Visiting stock counts the seller's bundle, not the delivered item's ordinary limit.
     fn limited_order(
         &mut self,
         order: &station_cash::OrderRequest,
+        visit: Option<(station_cash::VisitRow, u64)>,
         busy: bool,
         grant_lot: station_cash::LotGrant,
     ) -> io::Result<Result<station_cash::OrderOutcome, shop_stock::Refusal>> {
-        let item_id = (order.details.first())
-            .and_then(|detail| i32::try_from(detail.bundle_id).ok())
-            .unwrap_or(0);
+        let (item_id, stock) = match &visit {
+            Some((row, run)) => (row.listing.item_id, Some((visit_limit(row), *run))),
+            None => {
+                let id = order.details.first().and_then(|d| i32::try_from(d.bundle_id).ok()).unwrap_or(0);
+                (id, self.limit_now(id))
+            }
+        };
         self.limited(
             item_id,
             1,
+            stock,
             |_, refusal| Err(refusal),
             |shop| {
                 let buyer = shop.checkout();
-                let outcome = station_cash::place_order(
+                let offer = visit.map(|(mut row, _)| {
+                    if buyer.member {
+                        row.listing.price = row.member_sc;
+                    }
+                    row.listing
+                });
+                let outcome = station_cash::place_offer(
                     &shop.sc_catalogue,
                     &mut shop.sc_wallet,
                     &mut shop.inventory,
@@ -780,6 +809,7 @@ impl CoinShop {
                     buyer,
                     busy,
                     grant_lot,
+                    offer.as_ref(),
                 );
                 let sold = outcome.changed && outcome.result_code == station_cash::ORDER_SUCCESS;
                 Ok((Ok(outcome), sold))
@@ -788,10 +818,9 @@ impl CoinShop {
     }
 
     /// F3: a merchant window (165/10) listing `stock` was just sent; its 165/8 follows.
-    pub fn open_merchant(&mut self, stock: Vec<i32>, visiting: bool) {
+    pub fn open_merchant(&mut self, stock: Vec<i32>) {
         self.open_stock = stock;
-        self.visiting_stock = visiting;
-        self.open_display = None;
+        self.sc_window = None;
     }
 
     /// An open purchase window can outlive a quest or an outstanding objective.
@@ -800,19 +829,68 @@ impl CoinShop {
         self.open_stock.retain(|&id| quest_stock_available(id, quests));
     }
 
-    pub(crate) fn expire_visit(&mut self) -> bool {
-        if !std::mem::take(&mut self.visiting_stock) {
-            return false;
+    /// (R) Five cards per stop. Store the original caps for the locked sale;
+    /// only the 66/42 view is reduced by what other players already bought.
+    pub(crate) fn load_visit_stock(&mut self, offers: &[station_cash::VisitOffer]) {
+        self.visit_stock = offers.iter()
+            .filter(|offer| self.sc_all.listing(offer.bundle_id).is_none()
+                && self.sc_all.earn_only_price(offer.item_id).is_none()
+                && !self.sc_all.config().pack_contents.contains_key(&offer.item_id))
+            .filter_map(|offer| offer.resolve(&self.inventory, self.catalogue.pet_items.contains_key(&offer.item_id)))
+            .collect();
+    }
+
+    const VISIT_CARDS: usize = 5;
+
+    fn visit_rows(&self, first: usize) -> impl Iterator<Item = &station_cash::VisitRow> {
+        self.visit_stock[first..].iter().chain(&self.visit_stock[..first]).take(Self::VISIT_CARDS)
+    }
+
+    pub(crate) fn open_visit(
+        &mut self,
+        context: [u32; 3],
+        actor: u64,
+        run: u64,
+        shelf: u64,
+    ) -> io::Result<Option<Vec<station_cash::VisitRow>>> {
+        let len = self.visit_stock.len();
+        if !self.marketplace_enabled() || len == 0 {
+            return Ok(None);
         }
+        let first = (shelf % len as u64) as usize * Self::VISIT_CARDS % len;
+        let disk = self.stock_path().map(|path| shop_stock::Ledger::load(&path)).transpose()?;
+        let ledger = disk.as_ref().unwrap_or(&self.stock_memory);
+        let display = self.visit_rows(first).map(|row| station_cash::VisitRow {
+            available: ledger.remaining(&visit_limit(row), run).unwrap_or(0),
+            ..*row
+        }).collect();
         self.open_stock.clear();
-        true
+        self.sc_window = Some(ScWindow::Visit { context, actor, run, first });
+        Ok(Some(display))
+    }
+
+    pub(crate) fn open_stop(&self) -> Option<(u64, u64)> {
+        match self.sc_window.as_ref()? {
+            ScWindow::Visit { actor, run, .. } => Some((*actor, *run)),
+            ScWindow::Display { .. } => None,
+        }
+    }
+
+    pub(crate) fn expire_visit(&mut self) -> bool {
+        self.sc_window.take_if(|window| matches!(window, ScWindow::Visit { .. })).is_some()
+    }
+
+    pub(crate) fn visit_fits(&self, item: i32) -> bool {
+        match self.inventory.definition_gender(item) {
+            Some(need @ (1 | 2)) => self.sc_catalogue.pack_gender == need,
+            _ => true,
+        }
     }
 
     /// F3: a Station Cash window (66/42) listing `bundles` was just sent, a display's shop.
     pub fn open_sc_merchant(&mut self, context: [u32; 3], bundles: Vec<u32>) {
-        self.open_display = Some((context, bundles));
+        self.sc_window = Some(ScWindow::Display { context, bundles });
         self.open_stock.clear();
-        self.visiting_stock = false;
     }
 
     /// F3: the 66/43 buy from the open Station Cash window (`00b43310` puts the window row's
@@ -825,11 +903,26 @@ impl CoinShop {
         busy: bool,
         grant_lot: station_cash::LotGrant,
     ) -> Option<CoinShopOutcome> {
-        let (context, bundles) = self.open_display.as_ref()?;
         let [bundle, quantity] = request.initial_dwords;
         let [rental, tint, tracking_id] = request.trailing_dwords;
-        if request.context_dwords != *context || !bundles.contains(&bundle) || rental != 0 {
-            return Some(vendor_refusal(tracking_id, RESULT_FAILURE));
+        let refuse = || Some(vendor_refusal(tracking_id, RESULT_FAILURE));
+        let (context, visit) = match self.sc_window.as_ref()? {
+            ScWindow::Display { context, bundles } if bundles.contains(&bundle) => (context, None),
+            ScWindow::Visit { context, run, first, .. } => {
+                let Some(row) = self.visit_rows(*first).find(|row| row.listing.bundle_id == bundle) else {
+                    return refuse();
+                };
+                if !self.visit_fits(row.listing.item_id)
+                    || (self.members_only_pet(row.listing.item_id) && !self.member_now())
+                {
+                    return refuse();
+                }
+                (context, Some((*row, *run)))
+            }
+            _ => return refuse(),
+        };
+        if request.context_dwords != *context || rental != 0 || quantity != 1 {
+            return refuse();
         }
         let store_id = self.sc_catalogue.config().store_id;
         let order = station_cash::OrderRequest {
@@ -845,7 +938,7 @@ impl CoinShop {
         };
         // B2: a spent stock says so in chat before the window's own 66/44 result; a counters lock
         // the realm cannot take sells nothing, like any other refused order.
-        let (outcome, said) = match self.limited_order(&order, busy, grant_lot) {
+        let (outcome, said) = match self.limited_order(&order, visit, busy, grant_lot) {
             Ok(Ok(outcome)) => (outcome, None),
             Ok(Err(refusal)) => (
                 Default::default(),
@@ -1026,7 +1119,7 @@ impl CoinShop {
 
     /// Choose outfit variants from the verified character identity, never from a client order.
     pub fn set_pack_gender(&mut self, gender: i32) {
-        if self.sc_catalogue.pack_gender != gender && !self.sc_catalogue.config().pack_female_items.is_empty() {
+        if self.sc_catalogue.pack_gender != gender {
             Arc::make_mut(&mut self.sc_catalogue).pack_gender = gender;
         }
     }
@@ -1242,6 +1335,7 @@ impl CoinShop {
         self.limited(
             item_id,
             quantity,
+            self.limit_now(item_id),
             |shop, refusal| {
                 let code = match refusal {
                     shop_stock::Refusal::Busy => RESULT_SERVICE_UNAVAILABLE,
@@ -1960,11 +2054,14 @@ impl CoinShop {
             return Vec::new();
         }
         let config = self.sc_catalogue.config();
-        if !config.bundle_groups.iter().any(|group| matches!(group.id, 4 | 6)) {
-            return station_cash::catalogue_packets(&self.sc_catalogue);
-        }
-        let groups = self.promotions(crate::client_areas::unix_now_ms() / 1000, grant_lot);
-        station_cash::catalogue_packets_with_groups(&self.sc_catalogue, &groups)
+        let promoted;
+        let groups = if config.bundle_groups.iter().any(|group| matches!(group.id, 4 | 6)) {
+            promoted = self.promotions(crate::client_areas::unix_now_ms() / 1000, grant_lot);
+            &promoted
+        } else {
+            &config.bundle_groups
+        };
+        station_cash::catalogue_packets_with_groups(&self.sc_catalogue, groups, &self.visit_stock)
     }
 
     /// Project only 66/9. A recommendation is not an authorization or a discount: the complete
@@ -2166,7 +2263,7 @@ impl CoinShop {
                     let order = station_cash::decode_order(inner, false)?;
                     transaction_id = order.tracking_id;
                     // B2: a spent stock or share is the order's failure, its text saying why.
-                    let outcome = match self.limited_order(&order, busy, grant_lot)? {
+                    let outcome = match self.limited_order(&order, None, busy, grant_lot)? {
                         Ok(outcome) => outcome,
                         Err(refusal) => station_cash::OrderOutcome {
                             result_code: station_cash::ORDER_FAILURE,
@@ -2249,7 +2346,11 @@ impl CoinShop {
                     if request.store_id != store_id {
                         continue;
                     }
-                    let Some(listing) = self.sc_catalogue.listing(request.bundle_id) else {
+                    // Visiting cards can also need a definition the login table lacked.
+                    // This look-up grants no authority to order them through 66/3.
+                    let Some(listing) = self.sc_catalogue.listing(request.bundle_id).or_else(|| {
+                        self.visit_stock.iter().map(|row| &row.listing).find(|l| l.bundle_id == request.bundle_id)
+                    }) else {
                         continue;
                     };
                     for (id, _) in self.sc_catalogue.entries(listing.item_id) {

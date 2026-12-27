@@ -20,6 +20,10 @@
 //! `00a36f80`; the 165/10 coin merchant list `00c78fb0`, whose record/row readers
 //! `00b33020`/`00b29cd0` `decode_coin_merchant_list_165_10` mirrors.
 
+#[path = "common/content_copy.rs"]
+mod content_copy;
+#[path = "support/scratch.rs"]
+mod scratch;
 #[path = "common/gateway_vendor.rs"]
 mod gateway_vendor;
 #[path = "common/npc_greetings.rs"]
@@ -40,7 +44,11 @@ use osfr_tools::{
     gameplay::Gameplay,
     gateway::Gateway,
     inventory::Inventory,
-    npc_interaction::{MerchantGroupV2, NpcAction, decode_coin_merchant_list_165_10},
+    npc_interaction::{
+        MerchantBuyRequestV2, MerchantGroupV2, NpcAction, decode_coin_merchant_list_165_10,
+        decode_merchant_list_66_42, encode_merchant_buy_66_43,
+    },
+    station_cash::Wallet,
 };
 use serde_json::Value;
 use std::{
@@ -64,7 +72,7 @@ const RED: i32 = 45_091;
 const MR_TWINKLE_FILE: &str = "snowhill.json";
 /// Both of Tiger's catalogues contain only the three obsolete admission tickets.
 const TICKET_ONLY: [u64; 2] = [9_500_000_069, 9_500_000_774];
-/// First UTC hour of each town's visit, in client arrival order.
+/// Cragara's six stops in first-circuit order. These open timed SC windows, not coin menus.
 const TRAVELLER: [u64; 6] = [
     9_500_000_569, 9_500_000_739, 9_500_000_113, 9_500_000_014, 9_500_000_376, 9_500_000_811,
 ];
@@ -190,8 +198,7 @@ fn reference_character_at(position: [f32; 3]) -> CharacterState {
     character
 }
 
-/// Use the same job ranks for window and checkout. A novice cannot buy every
-/// weapon, so a rejection on that account would not prove a visit expired.
+/// Use the same job ranks for the coin window and both checkout paths.
 fn buyer_at_rank(source: &Path, rank: u32) -> Gameplay {
     let mut state = Gameplay::load(source, None).unwrap().state();
     let jobs = state.profiles.as_mut().unwrap();
@@ -208,7 +215,7 @@ fn buyer_at_rank(source: &Path, rank: u32) -> Gameplay {
 }
 
 /// Every vendor-role NPC: check the menu and the actual 26/8 -> 26/10 -> 165/10
-/// window. Cover every item in a rotating catalogue across consecutive visits.
+/// window. Cragara's direct click must never offer an alternative coin checkout.
 #[test]
 fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
     let content = content_dir();
@@ -221,7 +228,11 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
     let mut declared: BTreeSet<_> = vendors["vendors"].as_array().unwrap().iter()
         .map(|vendor| vendor["npc_id"].as_u64().unwrap())
         .collect();
-    assert_eq!(npcs.len(), declared.len() + NO_SHOP_VENDORS);
+    for stop in TRAVELLER {
+        assert_eq!(npcs.get(&stop).map(String::as_str), Some("Cragara"));
+        assert!(!declared.contains(&stop), "Cragara cannot sell coins' worth of SC stock");
+    }
+    assert_eq!(npcs.len(), declared.len() + NO_SHOP_VENDORS + TRAVELLER.len());
     // No quest engine is attached in this pass. The quest window is exercised below.
     assert!(declared.remove(&THERIN));
     assert!(declared.remove(&CALLAHAN));
@@ -245,7 +256,7 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
 
     let mut shops = BTreeSet::new();
     let mut no_shop = BTreeSet::new();
-    let mut now = NOW;
+    let now = NOW;
     for (npc_id, name) in &npcs {
         let (zone, position) = service
             .location(*npc_id)
@@ -274,72 +285,56 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
         }
 
         let character = npc_greetings::character_at(position);
-        let town = TRAVELLER.iter().position(|id| id == npc_id);
-        let mut advertised = BTreeSet::new();
-        let visits = if town.is_some() { expected.len() } else { 1 };
-        for round in 0..visits {
-            if let Some(stop) = town {
-                let hour = round * TRAVELLER.len() + stop;
-                game.set_event_clock(Some(hour as u64 * 3_600_000));
-                now += 2_000;
-                game.tick(&character, now).unwrap();
+        let window = open_stock(&mut game, *npc_id, name, &character, shop.id as u32, now);
+        let items = stock_ids(&window);
+        assert_eq!(items.len(), window.entries.len(), "duplicate stock at {name}");
+        assert_eq!(items, expected, "NPC {npc_id} ({name}) missing eligible stock");
+        for row in &window.entries {
+            let id = row.item_id as i32;
+            let p = inventory.presentation(id).unwrap();
+            assert_eq!((row.name_id, row.description_id, row.icon_id, row.tint_value),
+                (p.name_id as u32, p.description_id as u32, p.icon_id as u32, p.icon_tint as u32),
+                "{name} item {id}: window and bag disagree");
+            assert_ne!(row.icon_id, 0, "{name} item {id}: no icon");
+            assert_eq!(row.members_only, matches!(id, 7885 | 10387 | 17554), "{name} item {id}");
+            // The item table itself assigns apple art to several unrelated ingredients.
+            if matches!(id, 2871..=2874 | 2891 | 2892 | 2901 | 2903 | 2905 | 2907) {
+                assert!(!matches!(row.icon_id, 195 | 196), "{name} item {id}: apple art");
             }
-            let window = open_stock(&mut game, *npc_id, name, &character, shop.id as u32, now);
-            let items = stock_ids(&window);
-            assert_eq!(items.len(), window.entries.len(), "duplicate stock at {name}");
-            let fresh: Vec<_> = items.difference(&advertised).copied().collect();
-            for row in &window.entries {
-                let id = row.item_id as i32;
-                let p = inventory.presentation(id).unwrap();
-                assert_eq!((row.name_id, row.description_id, row.icon_id, row.tint_value),
-                    (p.name_id as u32, p.description_id as u32, p.icon_id as u32, p.icon_tint as u32),
-                    "{name} item {id}: window and bag disagree");
-                assert_ne!(row.icon_id, 0, "{name} item {id}: no icon");
-                assert_eq!(row.members_only, matches!(id, 7885 | 10387 | 17554), "{name} item {id}");
-                // The item table itself assigns apple art to several unrelated ingredients.
-                if matches!(id, 2871..=2874 | 2891 | 2892 | 2901 | 2903 | 2905 | 2907) {
-                    assert!(!matches!(row.icon_id, 195 | 196), "{name} item {id}: apple art");
-                }
-                assert!(!matches!(id, 2591..=2593), "{name} advertises a Marketplace potion");
-            }
-            for member in [false, true] {
-                // Keep each buyer below the normal bag and pet limits even at large shops.
-                for batch in fresh.chunks(32) {
-                    let mut buyer = game.clone();
-                    buyer.set_game_rules(GameRuleSet::new(MembershipState::new(member, None), RulePolicy::default()));
-                    buyer.handle_in_world(&[165, 0, 8, 0], &character, now).unwrap();
-                    for &item in batch {
-                        let row = prices[&item];
-                        // Gloria's three Pet Pals are sold exclusively to members.
-                        if !member && matches!(item, 7885 | 10387 | 17554) {
-                            let before = buyer.inventory_state().clone();
-                            let pets = buyer.pets_document();
-                            let packet = coin_buy_packet(*npc_id, window.fields[0], item, 1);
-                            let denied = buyer.handle_in_world(&packet, &character, now + 1).unwrap();
-                            assert_eq!(completions(&denied.replies)[0].result, osfr_tools::coin_shop::RESULT_NOT_A_MEMBER);
-                            assert_eq!(buyer.inventory_state(), &before);
-                            assert_eq!(buyer.pets_document(), pets);
-                            continue;
-                        }
-                        let price = row["member_price_coins"].as_u64().filter(|_| member)
-                            .unwrap_or_else(|| row["purchase_price_coins"].as_u64().unwrap()) as u32;
-                        check_sale(&mut buyer, &character, &window, item, price, row["category_id"] == 200, now);
-                        purchases += 1;
-                    }
-                }
-            }
-            if town.is_some() {
-                let display: BTreeSet<_> = expected.iter().copied().cycle().skip(round).take(5).collect();
-                assert_eq!(items, display, "wrong stock at {name} {npc_id}, visit {round}");
-            }
-            advertised.extend(items);
+            assert!(!matches!(id, 2591..=2593), "{name} advertises a Marketplace potion");
         }
-        assert_eq!(advertised, expected, "NPC {npc_id} ({name}) missing eligible stock");
+        for member in [false, true] {
+            // Keep each buyer below the normal bag and pet limits even at large shops.
+            for batch in window.entries.chunks(32) {
+                let mut buyer = game.clone();
+                buyer.set_game_rules(GameRuleSet::new(MembershipState::new(member, None), RulePolicy::default()));
+                buyer.handle_in_world(&[165, 0, 8, 0], &character, now).unwrap();
+                for entry in batch {
+                    let item = entry.item_id as i32;
+                    let row = prices[&item];
+                    // Gloria's three Pet Pals are sold exclusively to members.
+                    if !member && matches!(item, 7885 | 10387 | 17554) {
+                        let before = buyer.inventory_state().clone();
+                        let pets = buyer.pets_document();
+                        let packet = coin_buy_packet(*npc_id, window.fields[0], item, 1);
+                        let denied = buyer.handle_in_world(&packet, &character, now + 1).unwrap();
+                        assert_eq!(completions(&denied.replies)[0].result, osfr_tools::coin_shop::RESULT_NOT_A_MEMBER);
+                        assert_eq!(buyer.inventory_state(), &before);
+                        assert_eq!(buyer.pets_document(), pets);
+                        continue;
+                    }
+                    let price = row["member_price_coins"].as_u64().filter(|_| member)
+                        .unwrap_or_else(|| row["purchase_price_coins"].as_u64().unwrap()) as u32;
+                    check_sale(&mut buyer, &character, &window, item, price, row["category_id"] == 200, now);
+                    purchases += 1;
+                }
+            }
+        }
         shops.insert(*npc_id);
     }
     assert_eq!(shops, declared, "every eligible shop must open on its own NPC");
     println!("{} shops, {purchases} verified regular and member purchases", shops.len());
-    let pinned: BTreeSet<_> = NO_SHOP.iter().copied().chain(TICKET_ONLY)
+    let pinned: BTreeSet<_> = NO_SHOP.iter().copied().chain(TICKET_ONLY).chain(TRAVELLER)
         .chain([THERIN, CALLAHAN, SMITTY, LAVARIUS, BULLSEYE]).collect();
     assert_eq!(no_shop, pinned, "the set of vendors without sellable stock changed");
 }
@@ -831,152 +826,117 @@ fn therin_sells_only_the_missing_crystals_and_fastvi_takes_both_once() {
 }
 
 #[test]
-fn a_visiting_weapon_stays_visible_but_requires_its_rank_on_both_purchase_paths() {
-    const AXE: i32 = 4113;
+fn a_visit_ending_keeps_ordinary_gear_and_its_rank_gate_on_both_purchase_paths() {
+    const APRON: i32 = 75_831;
     let source = round70_content::source();
     let mut service = service();
-    let id = TRAVELLER[0];
+    let id = 9_500_000_034;
     let (zone, position) = service.location(id).unwrap();
     let player = npc_greetings::character_at(position);
     let choice = service.interact(id, zone, position, None).unwrap().options
         .into_iter().find(|o| o.action == NpcAction::Shop).unwrap().id as u32;
-    for rank in [4, 5] {
+    for rank in [13, 14] {
         let mut game = buyer_at_rank(&source, rank);
-        game.set_event_clock(Some(0));
+        game.set_event_clock(Some(7_199_999));
         game.tick(&player, NOW).unwrap();
-        let window = read_stock(&mut game, id, "Seaside", &player, choice, NOW);
-        let axe = window.entries.iter().find(|row| row.item_id == AXE as u32).unwrap();
-        assert_eq!(axe.can_buy, rank == 5);
+        let window = read_stock(&mut game, id, "Hess", &player, choice, NOW);
+        let apron = window.entries.iter().find(|row| row.item_id == APRON as u32).unwrap();
+        assert_eq!(apron.can_buy, rank == 14);
+        let dynamic = |game: &mut Gameplay, time| {
+            game.handle_in_world(&[165, 0, 8, 0], &player, time).unwrap().replies
+                .into_iter().find(|p| p.starts_with(&[165, 0, 9, 0])).unwrap()
+        };
+        let open = dynamic(&mut game, NOW);
+        game.set_event_clock(Some(7_200_000));
+        let tick = game.tick(&player, NOW + 2_000).unwrap();
+        assert!(!tick.replies.iter().any(|p| p.starts_with(&[66, 0, 46, 0]) || p.starts_with(&[165, 0, 9, 0])));
+        assert_eq!(dynamic(&mut game, NOW + 2_001), open);
         let before = game.inventory_state().clone();
         let mut legacy = game.clone();
-        let direct = coin_buy_packet(id, window.fields[0], AXE, 1);
-        let sale = game.handle_in_world(&direct, &player, NOW + 1).unwrap();
+        let direct = coin_buy_packet(id, window.fields[0], APRON, 1);
+        let sale = game.handle_in_world(&direct, &player, NOW + 2_002).unwrap();
         let receipt = completions(&sale.replies).remove(0);
-        let request = gateway_vendor::vendor_buy_packet(123, AXE, 1);
-        let other = legacy.handle_in_world(&request, &player, NOW + 1).unwrap();
+        let request = gateway_vendor::vendor_buy_packet(123, APRON, 1);
+        let other = legacy.handle_in_world(&request, &player, NOW + 2_002).unwrap();
         let reply = other.replies.iter().find(|p| p.starts_with(&[66, 0, 44, 0])).unwrap();
-        assert_eq!(gateway_vendor::merchant_status(reply), u32::from(rank == 5));
+        assert_eq!(gateway_vendor::merchant_status(reply), u32::from(rank == 14));
         assert_eq!(legacy.inventory_state(), game.inventory_state());
-        if rank == 4 {
+        if rank == 13 {
             assert_eq!(receipt.result, osfr_tools::coin_shop::RESULT_FAILURE);
             assert_eq!(game.inventory_state(), &before);
         } else {
             assert_eq!(receipt.result, osfr_tools::coin_shop::RESULT_SUCCESS);
             assert_eq!(game.inventory_state().coins, before.coins - receipt.price);
             assert!(receipt.price > 0);
-            assert_eq!(count_definition(game.inventory_state(), AXE), count_definition(&before, AXE) + 1);
+            assert_eq!(count_definition(game.inventory_state(), APRON), count_definition(&before, APRON) + 1);
         }
     }
 }
 
 #[test]
-fn a_visit_expires_at_midnight_even_before_the_next_poll() {
-    let mut game = buyer_at_rank(&round70_content::source(), 20);
-    let mut service = service();
-    let id = TRAVELLER[5];
-    let (zone, position) = service.location(id).unwrap();
-    let player = npc_greetings::character_at(position);
-    let choice = service.interact(id, zone, position, None).unwrap().options
-        .into_iter().find(|o| o.action == NpcAction::Shop).unwrap().id as u32;
-    let midnight = 86_400_000;
-    game.set_event_clock(Some(midnight - 1));
-    game.tick(&player, NOW).unwrap();
-    let window = open_stock(&mut game, id, "midnight", &player, choice, NOW);
-    let item = *stock_ids(&window).first().unwrap();
-    let buy = coin_buy_packet(id, window.fields[0], item, 1);
-    let before = game.inventory_state().clone();
-    let mut control = game.clone();
-    let paid = control.handle_in_world(&buy, &player, NOW).unwrap();
-    assert_eq!(completions(&paid.replies)[0].result, osfr_tools::coin_shop::RESULT_SUCCESS);
-    assert!(control.inventory_state().coins < before.coins);
-
-    // Even a whole circuit later the same town does not revive the old window.
-    for clock in [midnight, midnight + 1, midnight + 5 * 3_600_000] {
-        game.set_event_clock(Some(clock));
-        let mut legacy = game.clone();
-        let stale = gateway_vendor::vendor_buy_packet(950, item, 1);
-        let denied = legacy.handle_in_world(&stale, &player, NOW + 1).unwrap();
-        assert_eq!(gateway_vendor::merchant_status(&denied.replies[0]), 0);
-        assert_eq!(legacy.inventory_state(), &before);
-        let mut coin = game.clone();
-        let denied = coin.handle_in_world(&buy, &player, NOW + 1).unwrap();
-        assert_eq!(completions(&denied.replies)[0].result, osfr_tools::coin_shop::RESULT_INVALID_MERCHANT);
-        assert_eq!(coin.inventory_state(), &before);
-        let tick = coin.tick(&player, NOW + 2_000).unwrap();
-        assert!(tick.replies.iter().any(|p| p.starts_with(&[165, 0, 9, 0])));
+fn cragara_returns_to_seaside_with_new_stock_and_rejects_the_previous_visit() {
+    let scratch = scratch::Scratch::new("cragara-return");
+    let release = content_dir().with_file_name("release");
+    for name in ["inventory.json", "item-table.json", "item-table-supplement.json"] {
+        content_copy::hard_link_or_copy(&release.join(name), &scratch.path().join(name));
     }
-}
-
-/// The window asks for a complete replacement list. A departed merchant must not
-/// keep Buy enabled, even after another 165/8 or a reconnect in the same hour.
-#[test]
-fn a_visit_ends_for_both_players_without_retiring_an_ordinary_shop() {
-    let mut service = service();
-    let source = round70_content::source();
-    let mut first = buyer_at_rank(&source, 20);
-    let mut second = first.clone();
-    let mut now = NOW;
-    let dynamic = |game: &mut Gameplay, player: &CharacterState, time| {
-        game.handle_in_world(&[165, 0, 8, 0], player, time).unwrap().replies
-            .into_iter().find(|p| p.starts_with(&[165, 0, 9, 0])).unwrap()
+    let mut saved = Gameplay::load(scratch.path(), None).unwrap().state();
+    saved.sc_wallet = Some(Wallet { balance: 1_000, welcomed: true, ..Wallet::default() });
+    let mut game = Gameplay::load(scratch.path(), Some(saved)).unwrap();
+    let mut reconnect = game.clone();
+    let id = TRAVELLER[0];
+    let player = npc_greetings::character_at(service().location(id).unwrap().1);
+    let open = |game: &mut Gameplay, now| {
+        let click = game.handle_in_world(&interact(id), &player, now).unwrap();
+        assert!(!click.replies.iter().any(|p| p.starts_with(&[165, 0, 10, 0])));
+        let window = click.replies.iter().find(|p| p.starts_with(&[66, 0, 42, 0])).unwrap();
+        decode_merchant_list_66_42(window).unwrap().group
     };
-    for (hour, id) in TRAVELLER.into_iter().chain([9_000_000_028]).enumerate() {
-        if hour == 3 {
-            second = Gameplay::load(&source, Some(second.state())).unwrap();
-        }
-        let (zone, position) = service.location(id).unwrap();
-        let choice = service.interact(id, zone, position, None).unwrap().options
-            .into_iter().find(|o| o.action == NpcAction::Shop).unwrap().id as u32;
-        let mut player = npc_greetings::character_at(position);
-        let mut shared = None;
-        for (index, game) in [&mut first, &mut second].into_iter().enumerate() {
-            player.guid = 101 + index as u64;
-            game.set_event_clock(Some(hour as u64 * 3_600_000));
-            now += 2_000;
-            game.tick(&player, now).unwrap();
-            game.update_npc_visibility(&player).unwrap();
-            let visible = game.npc_table().unwrap().visible();
-            assert!(visible.contains(&id), "current vendor {id} missing");
-            let idle = dynamic(game, &player, now);
-            let window = open_stock(game, id, "visit", &player, choice, now);
-            let items = stock_ids(&window);
-            let item = *items.first().unwrap();
-            if let Some(other) = &shared {
-                assert_eq!(other, &items);
-            } else {
-                shared = Some(items);
-            }
-            let open = dynamic(game, &player, now);
-            assert_ne!(open, idle, "vendor stock did not enable Buy");
-            now += 2_000;
-            game.set_event_clock(Some((hour as u64 + 1) * 3_600_000));
-            let tick = game.tick(&player, now).unwrap();
-            let refresh = tick.replies.iter().find(|p| p.starts_with(&[165, 0, 9, 0]));
-            if hour == TRAVELLER.len() {
-                assert!(refresh.is_none());
-                assert_eq!(dynamic(game, &player, now), open);
-                continue;
-            }
-            assert_eq!(refresh, Some(&idle), "expiry must restore non-merchant rows");
-            assert_eq!(dynamic(game, &player, now), idle);
-            assert!(!game.npc_table().unwrap().visible().contains(&id));
-            let before = game.inventory_state().clone();
-            let buy = coin_buy_packet(id, window.fields[0], item, 2);
-            let denied = game.handle_in_world(&buy, &player, now).unwrap();
-            let receipts = completions(&denied.replies);
-            assert_eq!(receipts.len(), 1);
-            let receipt = &receipts[0];
-            assert_eq!(receipt.result, osfr_tools::coin_shop::RESULT_INVALID_MERCHANT);
-            assert_eq!((receipt.kind, receipt.merchant, receipt.transaction), (1, id, window.fields[0]));
-            assert_eq!((receipt.definition, receipt.quantity, receipt.price), (item, 2, 0));
-            assert!(!denied.changed);
-            assert_eq!(game.inventory_state(), &before);
-            let stale = gateway_vendor::vendor_buy_packet(800 + hour as u32, item, 1);
-            let reply = game.handle_in_world(&stale, &player, now).unwrap();
-            assert_eq!(gateway_vendor::merchant_status(&reply.replies[0]), 0);
-            assert!(!reply.changed);
-        }
-    }
+    // This bundle is for sale on both visits: a stale order must not fail merely
+    // because the returning merchant no longer carries the requested item.
+    let buy = |group: &MerchantGroupV2| {
+        assert!(group.entries.iter().any(|row| row.item_id == 50111 && row.can_buy));
+        encode_merchant_buy_66_43(&MerchantBuyRequestV2 {
+            initial_dwords: [50111, 1],
+            context_dwords: [id as u32, (id >> 32) as u32, group.fields[0]],
+            context_bytes: b"en_US".to_vec(),
+            trailing_dwords: [0, 0, 42],
+        }).unwrap()
+    };
+    game.set_event_clock(Some(0));
+    game.tick(&player, NOW).unwrap();
+    let first = open(&mut game, NOW + 1);
+    let old = buy(&first);
+    let before = game.state();
+    let refused = |game: &mut Gameplay, now| {
+        let denied = game.handle_in_world(&old, &player, now).unwrap();
+        assert!(!denied.changed);
+        assert_eq!(game.state().sc_wallet, before.sc_wallet);
+        assert_eq!(game.inventory_state(), &before.inventory);
+    };
+
+    // No intervening poll: same actor and town, but a different visit.
+    let next_seaside = 9 * 10_800_000;
+    game.set_event_clock(Some(next_seaside));
+    refused(&mut game, NOW + 2);
+    let tick = game.tick(&player, NOW + 2_000).unwrap();
+    assert!(tick.replies.iter().any(|p| p == &[66, 0, 46, 0]));
+    refused(&mut game, NOW + 2_001);
+    let second = open(&mut game, NOW + 2_002);
+    assert_eq!(stock_ids(&first).len(), 5);
+    assert_eq!(stock_ids(&second).len(), 5);
+    assert_ne!(stock_ids(&first), stock_ids(&second));
+    refused(&mut game, NOW + 2_003);
+
+    // A new session may open at the same uptime as the first window.
+    reconnect.set_event_clock(Some(next_seaside));
+    reconnect.tick(&player, NOW).unwrap();
+    let reopened = open(&mut reconnect, NOW + 1);
+    assert_eq!(reopened.entries, second.entries);
+    refused(&mut reconnect, NOW + 2);
+    let paid = reconnect.handle_in_world(&buy(&reopened), &player, NOW + 3).unwrap();
+    assert!(paid.changed);
+    assert!(reconnect.state().sc_wallet.unwrap().balance < before.sc_wallet.unwrap().balance);
 }
 
 /// Mr. Twinkle through the real gateway: no Shop choice (he has no recovered

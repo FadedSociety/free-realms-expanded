@@ -42,6 +42,9 @@ use std::{
     path::{Path, PathBuf},
 };
 
+/// Only one of Cragara's six timed stops falls in these hubs.
+const BLACKSPORE_CRAGARA: u64 = 9_500_000_014;
+
 const SELECTED_HUB_FILES: &[&str] = &[
     "cobblestone_village.json",
     "farnum_farmstead.json",
@@ -371,7 +374,7 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
         .expect("the production NPC loader accepts the selected hubs");
 
     let vendors = selected_hub_vendors(&content);
-    assert_eq!(vendors.len(), selected_records.len() + SELECTED_HUB_STOCK_EXCEPTIONS.len());
+    assert_eq!(vendors.len(), selected_records.len() + SELECTED_HUB_STOCK_EXCEPTIONS.len() + 1);
     let vendor_ids: BTreeSet<u64> = vendors.iter().map(|vendor| vendor.npc_id).collect();
     for npc_id in selected_records.keys() {
         assert!(
@@ -446,6 +449,21 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
             continue;
         }
 
+        if npc_id == BLACKSPORE_CRAGARA {
+            assert_eq!(vendor.name, "Cragara");
+             // Timed SC apparel uses the release supplement, absent from the
+             // round70 coin vendor fixture.
+             let release = Inventory::load(&content.with_file_name("release"), None).unwrap();
+            let offers = vendor_document["travelling_stock"].as_array().expect("visiting SC stock");
+            assert!(!offers.is_empty());
+            for offer in offers {
+                let id = i32::try_from(item_id(offer)).expect("visiting item id fits i32");
+                 assert!(release.has_definition(id), "Cragara cannot grant item {id}");
+            }
+            assert_no_shop_option(&mut interaction, npc_id);
+            stocked_ids.insert(npc_id);
+            continue;
+        }
         let recorded = exception(npc_id);
         assert_exception(vendor, recorded);
         let record = unresolved.get(&npc_id).unwrap_or_else(|| {
@@ -483,7 +501,8 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
         empty, expected_exceptions,
         "the selected-hub empty vendors changed; every exception needs a source and reason"
     );
-    assert_eq!(stocked_ids.len(), selected_records.len());
+    assert!(stocked_ids.contains(&BLACKSPORE_CRAGARA));
+    assert_eq!(stocked_ids.len(), selected_records.len() + 1);
 
     assert_selected_hub_vendor_spawns(&content, &vendors, &stocked_ids);
 }
@@ -678,10 +697,7 @@ fn at_least_twenty_more_vendor_rows_are_fully_grantable() {
         );
     }
 
-    // T230 emptied exactly two records (Cragara 9500000569 and Delvin 9500000572: every row they
-    // listed was ride stock, now in the Station Cash Marketplace); P-vendor-stock restocked both
-    // with non-ride goods. Any empty record is now a silent stock loss and must be a deliberate
-    // content change.
+    // The travelling SC merchant is not a coin vendor. No coin seller may have an empty window.
     let emptied: BTreeMap<u64, &str> = vendors["vendors"]
         .as_array()
         .expect("vendor records are an array")

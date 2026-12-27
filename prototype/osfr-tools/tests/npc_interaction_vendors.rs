@@ -267,6 +267,18 @@ fn vendor_stock_is_loadable_and_supported_by_content_evidence() {
     );
 
     let coverage = &vendor_data["coverage"];
+    let stocked = npc_interaction::stocked_vendor_ids(&content).unwrap();
+    assert!(vendor_keys.is_subset(&stocked));
+    assert_eq!(stocked.len(), vendor_keys.len() + 6);
+    for id in stocked.difference(&vendor_keys) {
+        assert!(npc_roles[id].contains("vendor"), "missing travelling vendor {id}");
+    }
+    let unstocked = vendor_data["unstocked_vendors"].as_array().unwrap().len();
+    assert_eq!(coverage["coin_vendors"], runtime_vendors);
+    assert_eq!(coverage["travelling_merchant_stops"], stocked.len() - runtime_vendors);
+    assert_eq!(coverage["vendors_with_item_ids"], stocked.len());
+    assert_eq!(coverage["vendors_without_item_ids"], unstocked);
+    assert_eq!(coverage["vendor_keys_total"], stocked.len() + unstocked);
     assert_eq!(coverage["items_resolved"].as_u64(), Some(item_rows as u64));
     assert_eq!(
         coverage["items_with_stores_price"].as_u64(),

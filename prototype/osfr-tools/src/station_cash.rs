@@ -316,11 +316,11 @@ impl Config {
             return Ok(());
         }
         if self.store_id == 0
-            || self.category_id == 0
-            || self.category_group_id == 0
+            || matches!(self.category_id, 0 | MERCHANT)
+            || matches!(self.category_group_id, 0 | MERCHANT)
             || self.boombox_shelf.is_some_and(|shelf| {
-                shelf.category_id == 0
-                    || shelf.category_group_id == 0
+                matches!(shelf.category_id, 0 | MERCHANT)
+                    || matches!(shelf.category_group_id, 0 | MERCHANT)
                     || shelf.category_id == self.category_id
                     || shelf.category_group_id == self.category_group_id
             })
@@ -383,7 +383,8 @@ impl Config {
     /// children and the item shelves are checked against it and each other.
     fn base_reserved(&self, id: u32) -> bool {
         let boombox = self.boombox_shelf;
-        id == self.category_id
+        id == MERCHANT
+            || id == self.category_id
             || id == self.category_group_id
             || boombox.is_some_and(|shelf| id == shelf.category_id || id == shelf.category_group_id)
     }
@@ -940,6 +941,63 @@ pub const DEED_ITEM_TYPE: i32 = 16;
 /// lists under the Rides parent, so content without `mounts.json` keeps its rides.
 pub const RIDE_ITEM_TYPE: i32 = 19;
 
+/// Travelling merchant bundle IDs are independent of inventory definitions.
+/// Both prices are final SC amounts, not Marketplace scale inputs.
+#[derive(Clone, Copy, Debug, Deserialize)]
+pub(crate) struct VisitOffer {
+    pub bundle_id: u32,
+    pub item_id: i32,
+    /// A preview override is not an item dye.
+    pub icon_tint: Option<u32>,
+    /// Set by the merchant bundle, not the regular listing for this item.
+    #[serde(default)]
+    pub tint_group_id: u32,
+    pub price_sc: u32,
+    pub member_sc: u32,
+    pub available: u32,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct VisitRow {
+    pub listing: Listing,
+    pub member_sc: u32,
+    pub available: u32,
+}
+
+impl VisitOffer {
+    pub(crate) fn resolve(self, inventory: &Inventory, known_pet: bool) -> Option<VisitRow> {
+        let p = inventory.presentation(self.item_id).ok()?;
+        // These cards each deliver one item or a recognized pet, never a pack, ride or lot.
+        if !(p.item_type == 1 || (p.item_type == 2 && known_pet))
+            || (self.tint_group_id != 0 && !(p.item_type == 1 && (p.is_tintable || p.has_dye_alias)))
+            || !inventory.accepts_reward(self.item_id, 1)
+            || crate::coin_shop::private_party_ticket(self.item_id)
+            || self.bundle_id > i32::MAX as u32
+            || self.icon_tint.is_some_and(|tint| tint > i32::MAX as u32)
+        {
+            return None;
+        }
+        let name_id = p.name_id.try_into().ok()?;
+        let listing = Listing {
+            bundle_id: self.bundle_id,
+            item_id: self.item_id,
+            name_id,
+            description_id: if p.description_id > 0 { p.description_id as u32 } else { name_id },
+            icon_id: p.icon_id.try_into().ok()?,
+            icon_tint: self.icon_tint.unwrap_or_else(|| p.icon_tint.max(0) as u32),
+            tint_group_id: self.tint_group_id,
+            price: self.price_sc,
+            group: MERCHANT,
+            seasonal: false,
+            limited: false,
+            deed: false,
+            ride: false,
+            new_item: false,
+        };
+        Some(VisitRow { listing, member_sc: self.member_sc, available: self.available })
+    }
+}
+
 /// The tile and price belong to the listing, even when an order grants several items.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Listing {
@@ -957,9 +1015,7 @@ pub struct Listing {
     pub icon_tint: u32,
     /// AvailableTintGroupId (009a56d0 case 29). Zero keeps the preset and hides the picker.
     pub tint_group_id: u32,
-    /// The regular Station Cash price, written at +176 (`009a56d0` case 5). The members-only price
-    /// at +268 is written as the same value: no row carries a member SC price, and the client reads
-    /// +268 as the member price, so 0 would be a 100% discount (T744).
+    /// Regular SC price (+176); only travelling cards have a separate member price (+268).
     pub price: u32,
     /// The category group the bundle belongs to: a ride child, Rides, Boombox, or the T657 item
     /// shelf whose id is also its group key.
@@ -999,6 +1055,7 @@ pub struct StoreRow {
 // Portal shortcut 24 opens category 115. A second group per seasonal leaf lets
 // that shortcut find the same bundle without duplicating the SKU or its price.
 const HOLIDAY: u32 = 115;
+const MERCHANT: u32 = 10_001;
 const EVENT_GROUP: u32 = 1 << 30;
 const LIMITED: u32 = 263;
 const LIMITED_GROUP: u32 = 1 << 29;
@@ -1711,7 +1768,7 @@ pub fn preview(
     buyer: Checkout,
     grant_lot: LotGrant,
 ) -> OrderOutcome {
-    let (result, total) = match price(catalogue, wallet, inventory.state(), order, buyer) {
+    let (result, total) = match price(catalogue, wallet, inventory, order, buyer, None) {
         Ok((listing, detail, _, false)) if catalogue.config.pack_contents.contains_key(&listing.item_id)
             && !inventory.staged_tinted_bundle(0, catalogue.deliveries(listing.item_id, detail.tint))
                 .is_ok_and(|(bag, _)| bag.state().bag_stacks() <= buyer.bag_capacity) =>
@@ -1744,11 +1801,25 @@ pub fn place_order(
     busy: bool,
     grant_lot: LotGrant,
 ) -> OrderOutcome {
+    place_offer(catalogue, wallet, inventory, order, buyer, busy, grant_lot, None)
+}
+
+/// Only an authenticated merchant window supplies an offer, priced for the live buyer.
+/// The ordinary Marketplace cannot look up, preview or replay these bundle IDs.
+pub(crate) fn place_offer(
+    catalogue: &Catalogue,
+    wallet: &mut Wallet,
+    inventory: &mut Inventory,
+    order: &OrderRequest,
+    buyer: Checkout,
+    busy: bool,
+    grant_lot: LotGrant,
+    offer: Option<&Listing>,
+) -> OrderOutcome {
     if busy {
         return refusal(order, ORDER_FAILURE);
     }
-    let (listing, detail, total, replay) = match price(catalogue, wallet, inventory.state(), order, buyer)
-    {
+    let (listing, detail, total, replay) = match price(catalogue, wallet, inventory, order, buyer, offer) {
         Ok(priced) => priced,
         Err(result) => return refusal(order, result),
     };
@@ -1830,25 +1901,58 @@ pub fn owns_item(inventory: &InventoryState, item_id: i32) -> bool {
 fn price<'a>(
     catalogue: &'a Catalogue,
     wallet: &Wallet,
-    inventory: &InventoryState,
+    inventory: &Inventory,
     order: &OrderRequest,
     buyer: Checkout,
+    offer: Option<&'a Listing>,
 ) -> Result<(&'a Listing, OrderDetail, u32, bool), u32> {
     if order.gift || order.coupon || order.details.len() != 1 {
         return Err(ORDER_FAILURE);
     }
-    let detail = order.details[0];
+    let mut detail = order.details[0];
     if detail.quantity != 1 || detail.store_id != catalogue.config.store_id {
         return Err(ORDER_FAILURE);
     }
-    let listing = catalogue.listing(detail.bundle_id).ok_or(ORDER_FAILURE)?;
-    if !listing.accepts_tint(detail.tint) || !catalogue.pack_eligible(listing.item_id, buyer) {
-        return Err(ORDER_FAILURE);
-    }
+    let listing = if let Some(row) = offer {
+        if row.bundle_id != detail.bundle_id
+            || catalogue.listing(row.bundle_id).is_some()
+            || catalogue.config.pack_contents.contains_key(&row.item_id)
+            || row.deed
+            || row.ride
+            || !(1..=MAX_PRICE_SC).contains(&row.price)
+        {
+            return Err(ORDER_FAILURE);
+        }
+        let item = inventory.presentation(row.item_id).map_err(|_| ORDER_FAILURE)?;
+        if item.item_type == 2
+            && (buyer.pet_room == 0 || (!buyer.member && inventory.bundle_members_only(row.item_id)))
+        {
+            return Err(ORDER_FAILURE);
+        }
+        // A picker sends the selected swatch or the initial bundle image tint.
+        // A fixed card may echo its image, but it cannot recolor the item.
+        if row.tint_group_id != 0 && !row.accepts_tint(detail.tint) {
+            return Err(ORDER_FAILURE);
+        }
+        if detail.tint == 0 || row.tint_group_id == 0 {
+            let preset = inventory.vendor_gear(row.item_id).map_or(0, |(_, tint)| tint);
+            if detail.tint != 0 && detail.tint != preset && detail.tint != row.icon_tint as i32 {
+                return Err(ORDER_FAILURE);
+            }
+            detail.tint = preset;
+        }
+        row
+    } else {
+        let row = catalogue.listing(detail.bundle_id).ok_or(ORDER_FAILURE)?;
+        if !row.accepts_tint(detail.tint) || !catalogue.pack_eligible(row.item_id, buyer) {
+            return Err(ORDER_FAILURE);
+        }
+        row
+    };
     let total = listing.price;
     let replay = wallet.already_paid(&detail, order.tracking_id);
     if !replay {
-        if listing.owned_by(inventory) {
+        if listing.owned_by(inventory.state()) {
             return Err(ORDER_FAILURE);
         }
         if wallet.balance < total {
@@ -1934,21 +2038,31 @@ pub fn requirements_packet(catalogue: &Catalogue, inventory: &InventoryState) ->
 
 /// The catalogue packets the store screen needs, in the order it receives them.
 pub fn catalogue_packets(catalogue: &Catalogue) -> Vec<Vec<u8>> {
-    catalogue_packets_with_groups(catalogue, &catalogue.config.bundle_groups)
+    catalogue_packets_with_groups(catalogue, &catalogue.config.bundle_groups, &[])
 }
 
 pub(crate) fn catalogue_packets_with_groups(
     catalogue: &Catalogue,
     groups: &[BundleGroup],
+    visit: &[VisitRow],
 ) -> Vec<Vec<u8>> {
-    let nodes = catalogue.tree_nodes();
+    let mut nodes = catalogue.tree_nodes();
+    // Marketplace.TreeRecursion skips 10001. MerchantSellBundles needs its definitions
+    // before 66/42, and NpcMerchantV2:setMode immediately refreshes the store via 66/10.
+    if !visit.is_empty() {
+        nodes.push(TreeNode {
+            shelf: Shelf { category_id: MERCHANT, category_name_id: 440942, category_group_id: MERCHANT },
+            parent_id: 0,
+            display_order: 100,
+        });
+    }
     vec![
         bool_packet(OP_ENABLE_MARKETPLACE, true),
         payment_sources_packet(),
-        category_tree_packet(catalogue, &nodes),
+        category_tree_packet(catalogue, &nodes, visit.len() as u32),
         category_groups_packet(catalogue, &nodes),
         bundle_groups_packet(catalogue, groups),
-        store_packet(catalogue),
+        store_packet(catalogue, visit),
     ]
 }
 
@@ -1968,7 +2082,7 @@ pub(crate) fn bool_packet(opcode: u16, value: bool) -> Vec<u8> {
 /// counting its own bundles and its descendants' (the client walks the parent chain the same way,
 /// `00c37e70`). `00b3b080` reads the parent as the first of its three record dwords and
 /// `00b43090` re-keys every node by it, so a child must name the Rides category here.
-fn category_tree_packet(catalogue: &Catalogue, nodes: &[TreeNode]) -> Vec<u8> {
+fn category_tree_packet(catalogue: &Catalogue, nodes: &[TreeNode], merchant_count: u32) -> Vec<u8> {
     let counts = catalogue.category_counts(nodes);
     let mut bytes = header(OP_CATEGORIES);
     put_i32(&mut bytes, nodes.len() as i32);
@@ -1976,7 +2090,11 @@ fn category_tree_packet(catalogue: &Catalogue, nodes: &[TreeNode]) -> Vec<u8> {
         put_u32(&mut bytes, node.shelf.category_id);
         put_u32(&mut bytes, node.shelf.category_id);
         put_u32(&mut bytes, node.shelf.category_name_id);
-        let image = catalogue.config.category_icons.get(&node.shelf.category_id).copied().unwrap_or(0);
+        let (image, count) = if node.shelf.category_id == MERCHANT {
+            (95, merchant_count)
+        } else {
+            (catalogue.config.category_icons.get(&node.shelf.category_id).copied().unwrap_or(0), count)
+        };
         put_string(&mut bytes, &decimal(image));
         let tint = catalogue.config.category_icon_tints.get(&node.shelf.category_id).copied().unwrap_or(0);
         put_string(&mut bytes, &decimal(tint));
@@ -2069,7 +2187,7 @@ fn bundle_groups_packet(catalogue: &Catalogue, groups: &[BundleGroup]) -> Vec<u8
 }
 
 /// 66/5 full store (`00b48700` -> `00b45340`/`00b43170`/`00b41860`).
-fn store_packet(catalogue: &Catalogue) -> Vec<u8> {
+fn store_packet(catalogue: &Catalogue, visit: &[VisitRow]) -> Vec<u8> {
     let config = &catalogue.config;
     let mut bytes = header(OP_STORE);
     put_u32(&mut bytes, 1);
@@ -2079,10 +2197,13 @@ fn store_packet(catalogue: &Catalogue) -> Vec<u8> {
     put_u32(&mut bytes, config.store_description_id);
     put_string(&mut bytes, "");
     put_string(&mut bytes, "");
-    put_i32(&mut bytes, catalogue.listings.len() as i32);
-    for (index, listing) in catalogue.listings.iter().enumerate() {
+    // 66/5 replaces the store. The hidden merchant rows never enter ordinary order lookup.
+    put_i32(&mut bytes, (catalogue.listings.len() + visit.len()) as i32);
+    let regular = catalogue.listings.iter().map(|row| (row, row.price));
+    let extra = visit.iter().map(|row| (&row.listing, row.member_sc));
+    for (index, (listing, member_price)) in regular.chain(extra).enumerate() {
         put_u32(&mut bytes, listing.bundle_id);
-        bundle_record(&mut bytes, catalogue, listing, index);
+        bundle_record(&mut bytes, catalogue, listing, member_price, index);
     }
     bytes
 }
@@ -2090,7 +2211,13 @@ fn store_packet(catalogue: &Catalogue) -> Vec<u8> {
 /// One bundle record in the reader's order (`00b3da50` then `00b3fa00` then `00b41860`). The
 /// field positions are the client's; the values T657 sets from data are the description, the two
 /// image strings, the price and the sale flag.
-fn bundle_record(bytes: &mut Vec<u8>, catalogue: &Catalogue, listing: &Listing, index: usize) {
+fn bundle_record(
+    bytes: &mut Vec<u8>,
+    catalogue: &Catalogue,
+    listing: &Listing,
+    member_price: u32,
+    index: usize,
+) {
     let config = &catalogue.config;
     put_u32(bytes, listing.bundle_id);
     put_u32(bytes, listing.name_id);
@@ -2157,13 +2284,12 @@ fn bundle_record(bytes: &mut Vec<u8>, catalogue: &Catalogue, listing: &Listing, 
     put_u32(bytes, 0);
     bytes.push(0);
     put_u32(bytes, 0);
-    // +268 MembersOnlyPrice (`009a56d0` case 32). No shipped row has a member SC price, and the
-    // client's member price is this field alone (`MarketplaceDataSource.getMOItemPrice`), so 0
-    // is a 100% member discount. The regular price here means "no discount" (T744 native run).
-    put_u32(bytes, listing.price);
+    // +268 MembersOnlyPrice (`009a56d0` case 32). Zero means free, not "no discount".
+    put_u32(bytes, member_price);
     // +272 SalePrice (`009a56d0` case 10); IsOnSale is 0, so this field is never read as the price.
     put_u32(bytes, 0);
-    bytes.push(0);
+    // AppStoreBundleDefinition: IsMerchantOnly, IsLimitedTime.
+    bytes.push(u8::from(listing.group == MERCHANT));
     bytes.push(0);
     put_u32(bytes, 0);
     put_u32(bytes, 0);

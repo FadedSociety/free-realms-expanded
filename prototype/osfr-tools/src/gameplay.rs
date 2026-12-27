@@ -1093,7 +1093,7 @@ impl Gameplay {
         } else {
             None
         };
-        let npc_coin_shop = crate::coin_shop::CoinShop::load(
+        let mut npc_coin_shop = crate::coin_shop::CoinShop::load(
             directory,
             &npc_content,
             npc_interaction.is_some(),
@@ -1101,6 +1101,9 @@ impl Gameplay {
             profiles.as_ref(),
             saved_sc_wallet.clone(),
         )?;
+        if let (Some(shop), Some(menu)) = (&mut npc_coin_shop, &npc_interaction) {
+            shop.load_visit_stock(menu.travelling_stock());
+        }
         // Harvesting111 is a separate opt-in candidate bound to Chef45 and the recovered
         // farming assets. Without the opening campaign it is skipped; its save is kept (T852).
         let harvesting = if presence.minigame(
