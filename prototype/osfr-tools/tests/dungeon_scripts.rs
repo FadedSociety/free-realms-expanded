@@ -2743,8 +2743,10 @@ fn dark_spore_pulses_overlap_per_player_and_end_on_removal() {
     let arena = engine.open_arena(77).unwrap();
     assert!(engine.enter_arena(&arena, 77));
     let mut players = [77, 78, 79].map(|id| engine.arena_participant(id, actor(&fight, "hollow_chest").1).unwrap());
-    players[0].position = [173.2, 20., 183.5];
-    players[1].position = [308.7, 35.3, 105.6];
+    // OrfNBeSJByM: one poison pulse at 90s and two at 426s. The chest
+    // remains safe, and removing the lower spore must not clear the pair.
+    players[0].position = [174.15, 20., 190.53];
+    players[1].position = [298.71, 35.3, 104.87];
     for p in &mut players { p.dodge = 0; p.absorb = 0; p.mitigation = 1.; }
     for expected in [[430, 860, 0], [0, 860, 0]] {
         now += 1000;
