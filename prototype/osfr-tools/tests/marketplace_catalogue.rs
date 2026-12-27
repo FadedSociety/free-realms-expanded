@@ -239,6 +239,7 @@ fn check_view(shop: &mut CoinShop, store: &Store, all_open: bool) {
             17_846 | 17_866 => 243,
             17_847 => 234,
             17_865 => 231,
+            55_323 => 95, // StoreBundles 2757: Ruby shard offer, not inventory tint 228.
             _ => p.icon_tint.max(0) as u32,
         };
         assert_eq!(r.image_field(id), image_tint, "item {id}: image tint");
@@ -248,7 +249,8 @@ fn check_view(shop: &mut CoinShop, store: &Store, all_open: bool) {
         if matches!(id, 15_512 | 15_513 | 69_120..=69_122) {
             assert_eq!(picker, 0, "maskless skin {id} must not inherit a previous item's mask");
         }
-        if matches!(id, 76_716 | 76_766 | 76_772 | 76_773 | 9_041 | 13_659 | 13_660 | 13_663) {
+        if matches!(id, 76_716 | 76_766 | 76_772 | 76_773 | 9_041 | 13_659 | 13_660 | 13_663
+            | 3_018 | 18_096 | 18_146 | 18_159 | 36_102) {
             assert_eq!((picker, palette), (1, b"2".as_slice()), "SC, not coin palette for {id}");
         }
         if matches!(id, 79439 | 76856) {
