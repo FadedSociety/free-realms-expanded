@@ -2697,6 +2697,8 @@ fn cave_arrivals_face_the_barricade_from_the_walk_up_side() {
         (80, "darvon_s_descent", 1234, [-903.31, 238.97]),
         (84, "cray_caves", 1209, [-46.21, -1168.14]),
         (85, "cracked_claw_caverns", 1204, [-2267.70, 896.02]),
+        // The captured map point is already inside the solid palisade.
+        (86, "tanglewood_fort", 1227, [-360.28, 2403.68]),
     ] {
         let gate = row(&table, door);
         let request = [&[90, 0][..], &point.to_le_bytes()].concat();
@@ -2718,7 +2720,13 @@ fn cave_arrivals_face_the_barricade_from_the_walk_up_side() {
         let outside = (gate.at[0] - edge[0]) * to.rotation[0]
             + (gate.at[2] - edge[1]) * to.rotation[2];
         assert!(outside < -1.0 && gate.model_id != 251, "{door}: target hidden by the fence");
-        if point == 85 {
+        if point == 86 {
+            // A valid click by GUID is not enough: X otherwise opens Snibug's dialogue.
+            let npcs: Value = serde_json::from_slice(&fs::read(content_dir().join("npcs/briarwood.json")).unwrap()).unwrap();
+            let snibug = npcs["records"].as_array().unwrap().iter().find(|n| n["name"] == "Lieutenant Snibug").unwrap();
+            let [sx, _, sz]: [f32; 3] = serde_json::from_value(snibug["position"].clone()).unwrap();
+            assert!(range < (sx - x).hypot(sz - z), "Snibug is closer than the fort");
+        } else if point == 85 {
             // The boardwalk starts outside the gate; the four Crays are behind it.
             assert!((x + 2262.5).hypot(z - 903.69) < 4.0 && z > gate.at[2]);
         } else if point == 80 {

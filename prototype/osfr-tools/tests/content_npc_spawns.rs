@@ -100,6 +100,7 @@ fn npc_spawn_models_names_positions_and_capture_matches_are_valid() {
     let mut actors = HashSet::new();
     let mut regional_legacy = 0;
     let mut regional_reconstructed = 0;
+    let mut fishfinders = 0;
     for entry in fs::read_dir(content_root.join("npcs")).unwrap() {
         let path = entry.unwrap().path();
         if path.extension().and_then(|ext| ext.to_str()) != Some("json") {
@@ -109,6 +110,10 @@ fn npc_spawn_models_names_positions_and_capture_matches_are_valid() {
         for row in document["records"].as_array().unwrap() {
             let owner = format!("{} ({})", row["npc_id"], row["name"]);
             let source = row["placement_source"].as_str().unwrap();
+            if row["name_string_id"] == 427718 && row["model_id"].as_u64().is_some() {
+                fishfinders += 1;
+                assert_eq!(source, "legacy_data_spawn", "Fishfinder belongs by the water, not at the fort");
+            }
             if source == "legacy_data_spawn" {
                 regional_legacy += 1;
                 let actor = row["npc_id"].as_u64().unwrap();
@@ -368,6 +373,7 @@ fn npc_spawn_models_names_positions_and_capture_matches_are_valid() {
     // dressing (3,300). EV: the captured login stream's three Halloween actors at the Blackspore
     // warpstone are rows tagged halloween, so they leave with the event (3,303). L1217: Little J's
     // body beside Snowhill's ice fishing hole (3,304).
+    assert_eq!(fishfinders, 1, "Seaside and Briarwood refer to the same Admiral Fishfinder");
     // The three Seaside traders now draw from regional rows. Never leave a twin extra behind.
     for (actor, legacy) in [(9_500_000_608, 1752), (9_500_000_596, 1753), (9_500_001_024, 1795)] {
         assert!(actors.contains(&actor), "missing Seaside merchant {actor}");

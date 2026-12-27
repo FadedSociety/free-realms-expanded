@@ -21,7 +21,8 @@
       "zone_id": 2,
       "zone_reason": null,
       "region_pages": [
-        "Briarwood"
+        "Briarwood",
+        "Seaside"
       ],
       "presence": "listed",
       "title_or_role": [
@@ -37,7 +38,7 @@
       "quests_given": [],
       "quest_ids_given": [],
       "quests_given_text": [
-        "No Prey, No Pay (wiki); then the Pirate's Plunder minigame, which sends the player to Seaside."
+        "No Prey, No Pay (title 2548613727, hand-in Jolly Roger); then Pirate's Plunder (179668956) in Seaside."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -69,6 +70,10 @@
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Nettleseed, row 166; source cell: [client name][wiki]"
+        },
+        {
+          "kind": "wiki",
+          "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md:172,264 identifies the same Nettleseed pirate (1719553458) by the water, not a second spawn at the fort."
         },
         {
           "kind": "wiki",
@@ -217,6 +222,10 @@
           },
           {
             "kind": "wiki",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md:172, cross-zone NPCs."
+          },
+          {
+            "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Nettleseed, row 166; source cell: [client name][wiki]"
           }
         ],
@@ -298,6 +307,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Nettleseed, row 166; source cell: [client name][wiki]"
+          },
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md:61,172,264: quest title, minigame and hand-in."
           },
           {
             "kind": "wiki",
