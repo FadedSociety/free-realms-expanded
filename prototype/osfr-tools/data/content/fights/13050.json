@@ -44,12 +44,12 @@
     "seesharp": {"definition_id": 1305004, "name": "Troll Seesharp", "name_id": 15852, "model_id": 183, "rank": "minion", "nameplate": "hidden", "tags": ["trolls"], "behaviour": {"notice": 14, "stance": {"move": "keep_away", "min": 8, "max": 14, "attack": "sniper_shot"}}},
     "shaman": {"definition_id": 1305005, "name": "Troll Shaman", "name_id": 38253, "model_id": 168, "rank": "normal", "nameplate": "hidden", "tags": ["trolls"], "behaviour": {"notice": 15, "stance": {"move": "hold", "attack": "adept_firebolt"}, "rules": [{"id": "heal", "when": {"health_below": {"pct": 50}}, "once": true, "do": [{"heal": {"who": "self", "pct": 25, "wait_ms": 600}}]}]}},
     "guardian": {"definition_id": 1305006, "name": "Troll Guardian", "name_id": 1134, "model_id": 77, "rank": "normal", "nameplate": "hidden", "tags": ["trolls"], "behaviour": {"notice": 14, "reach": 3}},
-    "sergeant_ally": {"definition_id": 1305007, "name": "Chugawug Sergeant", "name_id": 15523, "model_id": 65, "rank": "object", "side": "ally", "interact": {"single_use": true, "cursor": 5}},
+    "sergeant_ally": {"definition_id": 1305007, "name": "Chugawug Sergeant", "name_id": 15523, "model_id": 65, "rank": "object", "side": "ally", "nameplate": "normal", "interact": {"single_use": true, "cursor": 5, "goal": "sentry", "dialogue_pages": [15637, 15709]}},
     "captain": {"definition_id": 1305008, "name": "Tower Captain", "name_id": 15524, "model_id": 65, "rank": "elite", "side": "ally", "tags": ["captains"], "max_health": 8500, "damage": 430},
     "archer": {"definition_id": 1305009, "name": "Chugawug Tower Sentry", "name_id": 78690, "model_id": 1016, "rank": "normal", "side": "ally", "damage": 290},
     "orders": {"definition_id": 1305010, "name": "Troll Marching Orders", "name_id": 140990, "model_id": 584, "rank": "object", "side": "ally", "interact": {"single_use": true, "cursor": 17, "goal": "bonus"}},
     "chest": {"definition_id": 1305011, "name": "Treasure Chest", "name_id": 5091, "model_id": 151, "rank": "object", "side": "ally", "interact": {"cursor": 17, "single_use": true, "chest": {"blocked_text_id": 424598, "open_animation": 1111, "opened_pose": 1301, "effect": 5596, "coins": 24, "announce_blocked": true, "blocked_while_targeted": true}}},
-    "brutus_ally": {"definition_id": 1305012, "name": "Sergeant Brutus", "name_id": 78737, "model_id": 338, "rank": "object", "side": "ally", "interact": {"single_use": true, "cursor": 5}},
+    "brutus_ally": {"definition_id": 1305012, "name": "Sergeant Brutus", "name_id": 78737, "model_id": 338, "rank": "object", "side": "ally", "nameplate": "normal", "interact": {"single_use": true, "cursor": 5, "goal": "betrayal", "dialogue_pages": [90011, 90013]}},
     "brutus": {"definition_id": 1305025, "name": "Sergeant Brutus", "name_id": 78737, "model_id": 338, "rank": "dungeon_boss", "nameplate": "normal", "tags": ["trolls"], "boss": true, "max_health": 48000, "damage": 644, "target_radius": 0.8, "behaviour": {"notice": 18, "reach": 4, "rules": [{"id": "thrust", "when": {"engaged": {}}, "once": true, "do": [{"attack": {"id": "brutus_spears"}}]}, {"id": "barrage", "when": {"every": {"ms": 7500, "first_ms": 7500}}, "if": [{"target_within": 4}], "do": [{"attack": {"id": "brutus_spears"}}]}]}}
   },
   "actors": {
@@ -218,9 +218,7 @@
   ],
   "script": [
     {"id": "briefing", "when": {"talked": {"tag": "actor:sentry"}}, "once": true, "do": [
-      {"on": "actor:sentry", "say": {"text_id": 15637, "how": "bubble"}},
-      {"on": "actor:sentry", "say": {"text_id": 15709, "how": "bubble"}, "wait_ms": 3000},
-      {"on": "actor:sentry", "say": {"text_id": 78535, "how": "bubble"}, "wait_ms": 4000},
+      {"on": "actor:sentry", "say": {"text_id": 78535, "how": "bubble"}},
       {"credit": {"id": "sentry", "n": 1}},
       {"on": "actor:captain_1", "say": {"text_id": 78661, "how": "white"}}
     ]},
@@ -248,9 +246,7 @@
       {"on": "actor:traitor", "say": {"text_id": 90010, "how": "red"}, "wait_ms": 5500}
     ]},
     {"id": "betrayed", "when": {"talked": {"tag": "actor:traitor"}}, "once": true, "do": [
-      {"on": "actor:traitor", "say": {"text_id": 90011, "how": "bubble"}},
-      {"on": "actor:traitor", "say": {"text_id": 90013, "how": "bubble"}, "wait_ms": 2500},
-      {"on": "actor:traitor", "leave": {}, "wait_ms": 1800},
+      {"on": "actor:traitor", "leave": {}},
       {"credit": {"id": "betrayal", "n": 1}},
       {"wake": {"tag": "actor:boss"}},
       {"wake": {"tag": "brutus_guard"}},
@@ -374,7 +370,8 @@
     {"kind": "video", "evidence": "r6Or58Gq3co 104–106s and 118–120s, IbSE0-r_SC8 144–148s: three smaller trolls, one named Sergeant behind them and a white-haired Summoner at tower one. Two red bows to each side of the banner and sacks. The road past the brazier is clear before the front rank engages."},
     {"kind": "reconstructed", "evidence": "(R) Face both groups down the approach instead of away from it. Tower-one flanks estimated from the minimap, purple standard at 197/266 and barrels at 187/269. Front variants 167, 77 and 166 by shoulder colour and armour. Exact aliases, spacing and angles uncertain."},
     {"kind": "reconstructed", "evidence": "(R) Web group: 183 by bow and red armour, 314 by bare chest, wrist spikes and crest; exact melee model uncertain. Minimap fit to zone 1224, web 03 at 214.4/196.5, brazier at 197.5/197.7 and scene floors. Wolf location and any summon remain unverified. Road formations, counterattack timing, three unobserved order locations, chests, proportions, combat stats and spell selection are approximate. 141026/28/30 support additional troll types. The trolls combat tag includes Brutus for ally targeting, not quest credit."},
-    {"kind": "reconstructed", "evidence": "(R) Models by client ADR and appearance, including soldier 65, archer 1016, Brutus 338 and papers 584. Use timed speech for 15637/15709 and 90011/90013, not a recovered dialog panel. 90460–61 and the shield note support spear and shield; 5049 is a visual match, no invulnerability or add gate. Only regular Trail, not the Sampson duel."},
+    {"kind": "video", "evidence": "IbSE0-r_SC8 4–14s: Chugawug Sergeant close-up 15637 then 15709, both with More... (40); 78535 and 78661 after closing. 642–648s: Brutus 90011 with More... before goal and combat. r6Or58Gq3co 12s corroborates the first page."},
+    {"kind": "reconstructed", "evidence": "(R) Brutus continuation 90013 from client text; precise final response unconfirmed. Models by client ADR and appearance, including soldier 65, archer 1016, Brutus 338 and papers 584. 90460–61 and the shield note support spear and shield; 5049 is a visual match, no invulnerability or add gate. Only regular Trail, not the Sampson duel."},
     {"kind": "reconstructed", "evidence": "(R) Use the solo results sample for the fixed grant and 24-coin chest sample for both chests. Tier V job pools match the six wheel glove sets; precise odds, play bonuses, score curve and party scaling unknown. No fixed member bonus or guaranteed wheel item. Native comparison outstanding."},
     {"kind": "wiki", "evidence": "L1194 rule (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class), A72 2026-11-30: the wheel is this fight's own, from our guide record data/content/dungeons/trail_of_betrayal.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. Its cached fanbyte page (lab/references/fanbyte-battles-20261112/FR_Place_Trail_of_Betrayal.html) lists only 3 of the 6 classes, which L1194 took, so the other classes spun only the Battle Item Mystery Pack; the source with more class lists wins. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]

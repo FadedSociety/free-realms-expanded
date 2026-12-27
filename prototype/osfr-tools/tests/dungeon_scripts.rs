@@ -2118,9 +2118,51 @@ fn trail_of_betrayal_first_tower_faces_the_road_with_bows_on_both_flanks() {
 }
 
 #[test]
+fn trail_of_betrayal_walking_away_or_closing_the_second_page_does_not_start_the_escort() {
+    let (mut engine, fight, mut now) = enter_dungeon(13050);
+    let (guid, pos) = actor(&fight, "sentry");
+    let away = [pos[0] + 30., pos[1], pos[2]];
+    let more = |id: u32| [vec![26, 0, 6, 0], id.to_le_bytes().to_vec()].concat();
+    for finish_at in [away, pos] {
+        now += 1000;
+        let mut act = |packet: &[u8], at| engine.handle(packet, 77, at, WARRIOR, now).unwrap();
+        assert_eq!(act(&click(guid), pos).dialogue, Some((guid, 15637)));
+        assert_eq!(act(&more(15637), pos).dialogue, Some((guid, 15709)));
+        act(&[26, 0, 4, 0], pos); // client echo
+        if finish_at == pos {
+            act(&[26, 0, 4, 0], pos); // player cancellation
+        }
+        act(&more(15709), finish_at);
+        assert_eq!(engine.fight_run().unwrap().goal("sentry").unwrap().1, 0);
+    }
+}
+
+fn read_trail_briefing(
+    engine: &mut EncounterEngine, fight: &Fight, now: &mut u64,
+    key: &str, goal: &str, pages: [u32; 2],
+) {
+    let (guid, pos) = actor(fight, key);
+    *now += 500;
+    let mut step = engine.handle(&click(guid), 77, pos, WARRIOR, *now).unwrap();
+    for text in pages {
+        assert_eq!(step.dialogue, Some((guid, text)));
+        *now += 8000;
+        engine.tick(pos, WARRIOR, *now).unwrap();
+        assert_eq!(engine.fight_run().unwrap().goal(goal).unwrap().1, 0);
+        assert_eq!(engine.fight_run().unwrap().alive("actor:boss"), 0);
+        let more = [vec![26, 0, 6, 0], text.to_le_bytes().to_vec()].concat();
+        step = engine.handle(&more, 77, pos, WARRIOR, *now).unwrap();
+        assert_eq!(step.replies[0], [26, 0, 4, 0]);
+        engine.handle(&[26, 0, 4, 0], 77, pos, WARRIOR, *now + 1).unwrap();
+    }
+    assert_eq!(step.dialogue, None);
+    assert_eq!(engine.fight_run().unwrap().goal(goal).unwrap().1, 1);
+}
+
+#[test]
 fn trail_of_betrayal_four_captures_then_betrayal_with_orders_still_optional() {
     let (mut engine, fight, mut now) = enter_dungeon(13050);
-    talk_in_run(&mut engine, &fight, "sentry", &mut now);
+    read_trail_briefing(&mut engine, &fight, &mut now, "sentry", "sentry", [15637, 15709]);
     let leader = actor(&fight, "captain_1");
     let mut at = leader.1;
     for i in 1..=4 {
@@ -2140,7 +2182,7 @@ fn trail_of_betrayal_four_captures_then_betrayal_with_orders_still_optional() {
     }
     now += 6000;
     engine.tick(at, WARRIOR, now).unwrap();
-    talk_in_run(&mut engine, &fight, "traitor", &mut now);
+    read_trail_briefing(&mut engine, &fight, &mut now, "traitor", "betrayal", [90011, 90013]);
     now += 4500;
     engine.tick(at, WARRIOR, now).unwrap();
     warrior_kill(&mut engine, actor(&fight, "boss").0, &mut now);

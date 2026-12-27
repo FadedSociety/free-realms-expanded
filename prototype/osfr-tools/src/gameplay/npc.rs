@@ -206,6 +206,14 @@ impl Gameplay {
         character: &CharacterState,
         now_ms: u64,
     ) -> io::Result<Option<Outcome>> {
+        if inner.starts_with(&[26, 0])
+            && let Some(engine) = self.encounter.as_mut()
+            && let Some(result) = engine.briefing_packet(inner, character.position, now_ms)?
+        {
+            let mut out = Outcome::default();
+            self.apply_encounter(result, &mut out)?;
+            return Ok(Some(out));
+        }
         let before = self.inventory.state().clone();
         let Some(mut out) = self.route_npc_packet(inner, character, now_ms)? else {
             return Ok(None);
@@ -351,8 +359,12 @@ impl Gameplay {
         self.pending_quest_choice = None;
         self.pending_choice_packets.clear();
         self.quest_conversation = None;
-        let exit = npc_interaction::dialogue_choice_row(npc_interaction::GOODBYE_CHOICE_RESPONSE, 4826);
-        let mut packet = dialogue_packet_rows(text, vec![exit])
+        let row = if self.encounter()?.briefing_open() {
+            npc_interaction::dialogue_choice_row(text as i32, 40) // More...
+        } else {
+            npc_interaction::dialogue_choice_row(npc_interaction::GOODBYE_CHOICE_RESPONSE, 4826)
+        };
+        let mut packet = dialogue_packet_rows(text, vec![row])
             .map_err(|_| invalid("encounter dialogue could not be encoded"))?;
         patch_npc_actor(&mut packet, speaker);
         Ok(packet)

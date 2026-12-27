@@ -1124,6 +1124,7 @@ impl EncounterEngine {
         self.armed = false;
         self.results_presented = false;
         self.fight_state.dismissed_battle = None;
+        self.fight_state.briefing = None;
         self.last_attack = None;
         self.last_tick = None;
         self.field_sim.attacks.clear();
@@ -1384,6 +1385,9 @@ impl EncounterEngine {
         };
         if !valid_position(position) {
             return Err(invalid("invalid encounter player position"));
+        }
+        if op == 26 && let Some(out) = self.briefing_packet(inner, position, now_ms)? {
+            return Ok(out);
         }
         if op == 39 {
             if inner.len() < 3 {

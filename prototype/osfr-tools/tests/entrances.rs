@@ -641,6 +641,56 @@ fn fixture_with_fights() -> Fixture {
 }
 
 #[test]
+fn trail_of_betrayal_more_belongs_to_the_live_page_and_only_finishing_releases_the_captains() {
+    use osfr_tools::npc_interaction::{decode_dialogue_26_3, dialogue_choice_row};
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let fixture = fixture_with_fights();
+    let table = table();
+    let door = table.entrances.iter().find(|e| e.fight == Some(13050)).unwrap();
+    let (mut player, loaded) = fixture.session(door.at, 2904);
+    assert!(loaded.entered_world);
+    send(&mut player, &field_battle_fixture::switch_job(BRAWLER), 210);
+    send(&mut player, &chat("realm level 20"), 220);
+    let offer = send(&mut player, &interact(door.guid), 400);
+    assert!(send(&mut player, &client_go(details(&offer).unwrap()), 500).began_zoning);
+    let ready = arena_spawned(&mut player, 600);
+    let sentry = packets(&ready.replies, [35, 0, 2, 0]).into_iter()
+        .map(|p| parse_add_npc(p).unwrap()).find(|npc| npc.name_string_id == 15523).unwrap();
+    let guid = sentry.actor_id;
+    let mut now = 1000;
+    walk_to(&mut player, sentry.position[..3].try_into().unwrap(), &mut now);
+    let page = |out: &GatewayOutcome, text: u32| {
+        let packet = packets(&out.replies, [26, 0, 3, 0])[0];
+        assert_eq!(&packet[12..20], &guid.to_le_bytes());
+        let dialog = decode_dialogue_26_3(packet).unwrap();
+        assert_eq!(dialog.initial_dwords[0], text);
+        assert_eq!(dialog.choices, [dialogue_choice_row(text as i32, 40)]);
+    };
+    let more = |text: u32| [vec![26, 0, 6, 0], text.to_le_bytes().to_vec()].concat();
+    let mut act = |packet: &[u8]| {
+        now += 250;
+        send(&mut player, packet, now)
+    };
+    page(&act(&interact(guid)), 15637);
+    act(&[26, 0, 4, 0]);
+    assert!(!said(&act(&more(15637)).replies, guid, 78535));
+    page(&act(&interact(guid)), 15637);
+    page(&act(&more(15637)), 15709);
+    act(&[26, 0, 4, 0]);
+    assert!(!said(&act(&more(15637)).replies, guid, 78535), "stale click");
+    page(&act(&interact(guid)), 15637);
+    page(&act(&more(15637)), 15709);
+    act(&[26, 0, 4, 0]);
+    let done = act(&more(15709));
+    assert!(said(&done.replies, guid, 78535));
+    assert!(!packets(&done.replies, [26, 0, 4, 0]).is_empty());
+    assert!(packets(&act(&interact(guid)).replies, [26, 0, 3, 0]).is_empty());
+}
+
+#[test]
 fn dungeon_go_enters_the_pve_scene_on_foot_and_mounted() {
     if !available() {
         eprintln!("skipped: the private fixture is missing");

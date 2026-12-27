@@ -293,6 +293,8 @@ pub struct ActorInteract {
     pub single_use: bool,
     /// Open the localized close-up with an Exit row on the first accepted Talk.
     pub dialogue_text_id: Option<u32>,
+    /// Localized More... pages. Only answering the last page fires Talked.
+    pub dialogue_pages: Vec<u32>,
     /// One-shot guarded chest. The open pose survives a scene reload, the payout does not repeat.
     pub chest: Option<Chest>,
     /// Tap to send an ally straight to safety, without escorting it or advancing a goal.
@@ -315,11 +317,36 @@ pub struct Chest {
     pub coins: u32,
 }
 
+impl ActorInteract {
+    /// The editor and the director accept the same Talk/More contracts.
+    pub fn validate_dialogue(&self, ally: bool) -> Result<(), &'static str> {
+        let pages = &self.dialogue_pages;
+        if self.dialogue_text_id.is_none() && pages.is_empty() {
+            return Ok(());
+        }
+        if self.dialogue_text_id == Some(0) || !ally || !self.enabled || !self.single_use
+            || self.cursor != 5 || self.goal.is_none() || self.chest.is_some()
+        {
+            return Err("dialogue needs a one-shot allied Talk, a goal and a positive text id");
+        }
+        if !pages.is_empty() && self.dialogue_text_id.is_some() {
+            return Err("use either More pages or an Exit dialogue, not both");
+        }
+        // The body id also identifies the response; no stale page may answer a later one.
+        if pages.len() > crate::quest_dialogue::MAX_LINES
+            || pages.iter().enumerate().any(|(i, &id)| id == 0 || id > i32::MAX as u32 || pages[..i].contains(&id))
+        {
+            return Err("More needs at most 16 distinct positive signed text ids");
+        }
+        Ok(())
+    }
+}
+
 impl Default for ActorInteract {
     fn default() -> Self {
         Self {
             enabled: true, cursor: 5, goal: None, single_use: false, dialogue_text_id: None,
-            chest: None, gather_at: None, cure_poison: false,
+            dialogue_pages: Vec::new(), chest: None, gather_at: None, cure_poison: false,
         }
     }
 }
@@ -2215,12 +2242,8 @@ impl Fight {
             {
                 return Err(format!("{}: cure_poison needs an enabled, reusable ally with no other interaction", slot.key));
             }
-            if let Some(text) = interact.dialogue_text_id
-                && (text == 0 || slot.side != Side::Ally || !interact.enabled || !interact.single_use
-                    || interact.cursor != 5 || interact.goal.is_none() || interact.chest.is_some())
-            {
-                return Err(format!("{}: dialogue needs a one-shot allied Talk, a goal and a positive text id", slot.key));
-            }
+            interact.validate_dialogue(slot.side == Side::Ally)
+                .map_err(|e| format!("{}: {e}", slot.key))?;
             if interact.cursor > 127 {
                 return Err(format!("{}: interact cursor above the client's 127", slot.key));
             }

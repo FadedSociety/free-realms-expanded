@@ -1882,6 +1882,64 @@ impl EncounterEngine {
         Ok(out)
     }
 
+    pub(crate) fn briefing_open(&self) -> bool {
+        self.fight_state.briefing.is_some()
+    }
+
+    // A dialog response has no actor GUID. Only the player who opened this page may
+    // advance it, and a repeated response must not accept the page that replaced it.
+    pub(crate) fn briefing_packet(
+        &mut self, inner: &[u8], position: [f32; 3], now_ms: u64,
+    ) -> io::Result<Option<EncounterOutcome>> {
+        let Some(open) = self.fight_state.briefing.as_mut() else { return Ok(None) };
+        match inner {
+            [26, 0, 8, 0, ..] => {
+                self.fight_state.briefing = None;
+                return Ok(None);
+            }
+            [26, 0, 4, 0] => {
+                // Rebuilding the panel sends EndDialog first. The client echoes that close.
+                if !std::mem::take(&mut open.close_echo) {
+                    self.fight_state.briefing = None;
+                }
+                return Ok(Some(EncounterOutcome::default()));
+            }
+            [26, 0, 6, 0, ..] => {}
+            _ => return Ok(None),
+        }
+        let selected = crate::npc_interaction::decode_dialogue_response_26_6(inner)
+            .map_err(|_| invalid("invalid briefing response"))?;
+        let mut open = self.fight_state.briefing.take().unwrap();
+        let guid = open.speaker;
+        let mut out = EncounterOutcome::default();
+        out.replies.push(crate::npc_interaction::encode_dialogue_close_26_4());
+        if let Some(pages) = self.briefing_pages(guid, position)
+            && pages.get(open.page).copied() == Some(selected as u32)
+        {
+            open.page += 1;
+            if let Some(&text) = pages.get(open.page) {
+                open.close_echo = true;
+                self.fight_state.briefing = Some(open);
+                out.dialogue = Some((guid, text));
+            } else {
+                self.run_fact(&Signal::Talked { guid }, now_ms, &mut out);
+            }
+        }
+        Ok(Some(out))
+    }
+
+    fn briefing_pages(&self, guid: u64, position: [f32; 3]) -> Option<&[u32]> {
+        let run = self.fight_run()?;
+        let slot = &run.def.roster[run.slot_of(guid)?];
+        let talk = slot.interact.as_ref()?;
+        (self.run_phase() == Some(EncounterPhase::Fighting)
+            && run.life(guid) == Some(Life::Alive)
+            && run.goal(talk.goal.as_ref()?)?.0 == GoalState::Active
+            && !slot.guarded_by.as_ref().is_some_and(|tag| run.guarded(tag))
+            && near(position, slot.spot, 12.0))
+            .then_some(&talk.dialogue_pages)
+    }
+
     /// A player talked to (clicked) an actor of the fight: the open exit door ends the run,
     /// a captive whose guards are down goes free, and a `talked` rule may answer.
     pub(in crate::encounter) fn actor_talked(
@@ -1944,6 +2002,13 @@ impl EncounterEngine {
             return;
         }
         let interaction = run.slot_of(guid).and_then(|i| def.roster[i].interact.as_ref());
+        if interaction.is_some_and(|a| !a.dialogue_pages.is_empty()) {
+            if let Some(&text) = self.briefing_pages(guid, position).and_then(|p| p.first()) {
+                self.fight_state.briefing = Some(Briefing { speaker: guid, page: 0, close_echo: false });
+                out.dialogue = Some((guid, text));
+            }
+            return;
+        }
         if interaction.is_some_and(|a| a.cure_poison) {
             if was_live && self.armed && self.state.player_health > 0
                 && self.run_phase() == Some(EncounterPhase::Fighting)

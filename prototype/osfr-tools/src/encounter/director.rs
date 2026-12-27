@@ -196,6 +196,14 @@ pub struct RunSave {
     paid: PaidRewards,
 }
 
+/// Per viewer, never saved or lent to another member of a shared fight.
+#[derive(Clone, Debug)]
+pub(super) struct Briefing {
+    speaker: u64,
+    page: usize,
+    close_echo: bool,
+}
+
 /// The engine field `fight_state`: the loaded fights and what this player alone holds of a
 /// run (it outlives `reset_session`, and a shared arena never carries it).
 #[derive(Clone, Debug, Default)]
@@ -220,6 +228,7 @@ pub struct FightState {
     pub(super) card_instance_floor: i32,
     /// Reconfigure Atlas after a refused Go's 39/7 confirms hub removal.
     pub(super) dismissed_battle: Option<u32>,
+    pub(super) briefing: Option<Briefing>,
     /// Where the player stood when a linked enemy's click opened the waiting card: Go is
     /// measured from here, since the enemy wanders while the card is read.
     pub(super) card_from: Option<[f32; 3]>,
