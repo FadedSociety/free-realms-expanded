@@ -419,6 +419,50 @@ fn cragara_rejects_expired_distant_and_wrong_currency_orders_and_exhausts_stock(
     assert!(!buyer.handle_in_world(&purchase, &at, 3_100).unwrap().changed);
 }
 
+#[path = "common/style_card_fixture.rs"]
+#[allow(dead_code)]
+mod style;
+
+#[test]
+fn style_checkout_checks_the_real_card_before_payment_and_spends_one_on_use() {
+    let scratch = release_scratch("premium-cards");
+    let mut buyer = logged_in(&scratch, Some(Wallet { balance: 26, welcomed: true, ..Default::default() }));
+    let at = character([0.; 3]);
+    let order = |id| gateway_packets::marketplace_order(id, id, 1, "0");
+    let paint = order(911540); // Blue Mask, not its local marketing shell
+    let look = style::girl();
+    buyer.apply_identity(&look).unwrap();
+    assert!(!buyer.handle_in_world(&paint, &at, 100).unwrap().changed, "no mappings");
+    buyer.set_style_tables(Some(style::tables()));
+    for (id, card) in [(911500, 68991), (911506, 68997), (911535, 69026)] {
+        let try_on = buyer.handle_in_world(&style::request(11, card), &at, 150).unwrap();
+        assert!(try_on.replies.is_empty());
+        assert!(!buyer.handle_in_world(&order(id), &at, 200).unwrap().changed);
+        assert!(!owns(&buyer, card));
+    }
+    assert_eq!(buyer.state().sc_wallet.unwrap().balance, 26);
+    let preview = buyer.handle_in_world(&style::request(11, 69031), &at, 250).unwrap();
+    assert!(preview.replies.iter().any(|p| p.starts_with(&[35, 0, 39, 0])));
+    assert!(!preview.changed && !owns(&buyer, 69031));
+    let paid = buyer.handle_in_world(&paint, &at, 300).unwrap();
+    confirm(&paid.replies, 911540, 13);
+    assert_eq!(balance(&paid.replies), 13);
+    let count = |buyer: &Gameplay| buyer.inventory_state().items.iter()
+        .filter(|i| i.definition_id == 69031).map(|i| i.count).sum::<u32>();
+    assert_eq!(count(&buyer), 2);
+    assert!(!owns(&buyer, 911540));
+    assert_eq!(buyer.inventory_state().coins, 100);
+    assert!(buyer.handle_in_world(&style::request(12, 69031), &at, 400).unwrap().changed);
+    assert_eq!(count(&buyer), 1);
+    let mut again = game(&scratch, Some(buyer.state()));
+    again.set_style_tables(Some(style::tables()));
+    again.apply_identity(&look).unwrap();
+    assert_eq!(again.look().unwrap().face_paint, "bluemask");
+    assert!(!again.handle_in_world(&paint, &at, 500).unwrap().changed);
+    assert_eq!(count(&again), 1);
+    assert_eq!(again.state().sc_wallet.unwrap().balance, 13);
+}
+
 #[path = "common/adventurer.rs"]
 mod adventurer;
 

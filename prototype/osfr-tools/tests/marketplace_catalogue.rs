@@ -296,15 +296,41 @@ fn check_view(shop: &mut CoinShop, store: &Store, all_open: bool) {
 // PC TintGroupMappings, independent of the server palette validator. A new palette in
 // the shipped stock requires its own swatches here. Test every color from a fresh bag:
 // ownership of the first ride must not prevent us from checking its other variants.
+#[path = "common/style_card_fixture.rs"]
+#[allow(dead_code)]
+mod style_fixture;
+
 fn check_orders(shop: &CoinShop) {
     use osfr_tools::station_cash::{self, Checkout, ORDER_SUCCESS, Wallet};
     let catalogue = shop.sc_catalogue();
     let buyer = Checkout { bag_capacity: 100, member: true, pet_room: 50 };
+    let tables = style_fixture::tables();
+    let mut styles = shop.clone();
+    let mut model = 0;
     let mut orders = 0;
     let mut pickers = 0;
     for row in catalogue.listings() {
         // Properties must go through the housing service (tested in lot_deeds).
         if row.deed { continue; }
+        // Run each restricted card on a character who can preview and wear it.
+        let catalogue = if let Some(&[(id @ 68_991..=69_036, _)]) =
+            catalogue.config().pack_contents.get(&row.item_id).map(Vec::as_slice)
+        {
+            let required = match id {
+                68_997..=69_002 => 61, // pixie girl
+                69_003..=69_008 => 2,  // pixie boy
+                69_010..=69_015 | 69_031..=69_036 => 60,
+                _ => 1,
+            };
+            if required != model {
+                model = required;
+                let look = osfr_tools::style_cards::Look { model, ..Default::default() };
+                styles.set_pack_look(Some(&look), Some(&tables));
+            }
+            styles.sc_catalogue()
+        } else {
+            catalogue
+        };
         let swatches: &[i32] = match row.tint_group_id {
             0 => &[0],
             1 => &[228, 232, 233, 234, 235, 236, 242, 247, 250, 253, 254, 261],

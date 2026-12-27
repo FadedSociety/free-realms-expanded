@@ -645,7 +645,7 @@ impl CoinShop {
         }
         self.open_events = Some(open);
         let mut view = self.sc_all.without(|item| !self.in_season(item));
-        view.pack_gender = self.sc_catalogue.pack_gender;
+        view.inherit_buyer(&self.sc_catalogue);
         self.sc_catalogue = Arc::new(view);
         true
     }
@@ -1122,6 +1122,16 @@ impl CoinShop {
         if self.sc_catalogue.pack_gender != gender {
             Arc::make_mut(&mut self.sc_catalogue).pack_gender = gender;
         }
+    }
+
+    /// Mirror the actual try-on rule before authorizing a paid card. The identity and
+    /// client tables can arrive in either order, and absent mappings close these offers.
+    pub fn set_pack_look(
+        &mut self,
+        look: Option<&crate::style_cards::Look>,
+        tables: Option<&crate::style_cards::ClientTables>,
+    ) {
+        Arc::make_mut(&mut self.sc_catalogue).match_style_packs(look, tables);
     }
 
     fn checkout(&self) -> station_cash::Checkout {

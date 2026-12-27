@@ -1120,7 +1120,7 @@ pub struct Catalogue {
     listings: Vec<Listing>,
     /// The per-character view selects the same outfit for 66/5, 66/27, displays and grants.
     pub(crate) pack_gender: i32,
-    pack_pets: BTreeMap<i32, PackPets>,
+    pack_requirements: BTreeMap<i32, PackRequirements>,
     /// Ride rows that must never be listed (slice 2 rewards).
     earn_only: Vec<Listing>,
 }
@@ -1134,7 +1134,9 @@ pub struct Checkout {
 }
 
 #[derive(Clone, Debug, Default)]
-struct PackPets {
+struct PackRequirements {
+    style: Option<crate::style_cards::StyleCard>,
+    style_fits: bool,
     count: usize,
     members_only: bool,
 }
@@ -1153,8 +1155,8 @@ impl Config {
         inventory: &Inventory,
         pets: &crate::pets::PetContent,
         is_ride: &impl Fn(i32) -> bool,
-    ) -> Option<PackPets> {
-        let mut required = PackPets::default();
+    ) -> Option<PackRequirements> {
+        let mut required = PackRequirements::default();
         let variants = self.pack_female_items.get(&pack);
         let tints = self.pack_tints.get(&pack);
         for &(id, count) in &self.pack_contents[&pack] {
@@ -1171,6 +1173,15 @@ impl Config {
                 return None;
             }
             match (piece.item_type, pets.definition_for_item(id)) {
+                // A card is the whole offer, not a bonus piece of some other pack.
+                // Its existing type-12 definition is the preview and the delivered item.
+                (12, None) if self.pack_contents[&pack].len() == 1 && tints.is_none()
+                    && variants.is_none() && self.order_limit(pack) == 1 => {
+                    required.style = Some(crate::style_cards::StyleCard::from_row(
+                        inventory.definition_record(id)?,
+                    ).ok()?);
+                    continue;
+                }
                 (1 | 29, None) => {}
                 (2, Some(pet)) if pet.adoption_item_definition_id == Some(id) => {
                     required.count = required.count.checked_add(count as usize)?;
@@ -1218,7 +1229,7 @@ impl Catalogue {
         config.validate()?;
         let mut listings = Vec::new();
         let mut earn_only = Vec::new();
-        let mut pack_pets = BTreeMap::new();
+        let mut pack_requirements = BTreeMap::new();
         for row in rows {
             let StoreRow {
                 item_id,
@@ -1262,8 +1273,8 @@ impl Catalogue {
                 {
                     return Err(invalid("invalid Station Cash pack quantity limit"));
                 }
-                if required.count != 0 {
-                    pack_pets.insert(item_id, required);
+                if required.count != 0 || required.style.is_some() {
+                    pack_requirements.insert(item_id, required);
                 }
                 // The shell may be Type 6 even though the single item it
                 // delivers has a dye material (e.g. Fall-away Block x3).
@@ -1357,7 +1368,7 @@ impl Catalogue {
             listings,
             earn_only,
             pack_gender: 0,
-            pack_pets,
+            pack_requirements,
         })
     }
 
@@ -1490,10 +1501,29 @@ impl Catalogue {
             .ok().map(|index| &self.listings[index])
     }
 
+    pub(crate) fn inherit_buyer(&mut self, old: &Self) {
+        self.pack_gender = old.pack_gender;
+        self.pack_requirements.clone_from(&old.pack_requirements);
+    }
+
+    pub(crate) fn match_style_packs(
+        &mut self,
+        look: Option<&crate::style_cards::Look>,
+        tables: Option<&crate::style_cards::ClientTables>,
+    ) {
+        for need in self.pack_requirements.values_mut() {
+            if let Some(card) = need.style {
+                need.style_fits = look.zip(tables)
+                    .is_some_and(|(look, tables)| card.record(look, tables, 0).is_ok());
+            }
+        }
+    }
+
     pub(crate) fn pack_eligible(&self, id: i32, buyer: Checkout) -> bool {
         (matches!(self.pack_gender, 1 | 2) || !self.config.pack_female_items.contains_key(&id))
-            && self.pack_pets.get(&id).is_none_or(|pets| {
-                pets.count <= buyer.pet_room && (!pets.members_only || buyer.member)
+            && self.pack_requirements.get(&id).is_none_or(|need| {
+                need.count <= buyer.pet_room && (!need.members_only || buyer.member)
+                    && (need.style.is_none() || need.style_fits)
             })
     }
 
