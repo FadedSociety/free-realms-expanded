@@ -2059,6 +2059,34 @@ fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
 }
 
 #[test]
+fn trail_of_betrayal_web_wall_has_three_bows_behind_two_melee_guards() {
+    let (mut engine, fight, now) = enter_dungeon(13050);
+    // r6Or58Gq3co 78–86 s: count the live pack by location, not authored slot names.
+    let mut bows = std::collections::BTreeSet::new();
+    let mut guards = 0;
+    for (guid, [x, y, z], _) in engine.standing_enemies() {
+        if !(198.0..215.0).contains(&x) || !(190.0..214.0).contains(&z) { continue; }
+        assert!((43.0..46.0).contains(&y));
+        let slot = fight.roster.iter().enumerate().find(|(i, _)| fight.guid(Some(*i)) == guid).unwrap().1;
+        match fight.resolved[&slot.kind].model_id {
+            183 if x > 205.0 => { bows.insert(guid); }
+            314 if x < 205.0 => guards += 1,
+            model => panic!("unexpected web guard {model} at {x}/{z}"),
+        }
+    }
+    assert_eq!((bows.len(), guards), (3, 2));
+    for t in (100..=4000).step_by(100) {
+        for p in engine.tick([199., 44., 199.], WARRIOR, now + t).unwrap().replies {
+            if p.starts_with(&[36, 0, 4, 0]) && p.windows(20).any(|w| w == b"arrow_projectile.adr") {
+                bows.remove(&u64::from_le_bytes(p[4..12].try_into().unwrap()));
+            }
+        }
+        if bows.is_empty() { break; }
+    }
+    assert!(bows.is_empty(), "no arrows from {bows:?}");
+}
+
+#[test]
 fn trail_of_betrayal_four_captures_then_betrayal_with_orders_still_optional() {
     let (mut engine, fight, mut now) = enter_dungeon(13050);
     talk_in_run(&mut engine, &fight, "sentry", &mut now);
