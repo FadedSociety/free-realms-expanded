@@ -982,6 +982,8 @@ pub struct Objective {
     pub target: Target,
     pub reinforcements: Option<Reinforcements>,
     pub count: Option<u32>,
+    /// Show a checkmark without a fraction. The director still tracks each target.
+    pub completion_only: bool,
     pub primary: bool,
     /// This required goal opens alongside the primary chain, not after it.
     pub concurrent: bool,

@@ -660,6 +660,9 @@ fn cray_caves_shares_the_descent_and_accepts_either_boss_order() {
     let gate = [-45.18, -31.05, -1172.11];
     let card = engine.handle(&click(100_003_000_009), 77, gate, WARRIOR, 1000).unwrap();
     assert_eq!(goal_rows(&card.replies[0]), [(76459, 0), (76857, 0), (76355, 4), (130277, 0)]);
+    let shown = encounter_card::read_card(&card.replies[0]);
+    assert_eq!(shown.difficulty, 5);
+    assert_eq!(shown.goals[2].counters[2], 1, "no kill fraction on the bonus");
     assert_eq!(engine.take_pending_battle(gate), Some(14064));
     let zone = engine.begin(14064, at(gate), WARRIOR).unwrap().zoning.unwrap();
     assert_eq!(zone.name, "ss_cray_caves");
@@ -667,6 +670,7 @@ fn cray_caves_shares_the_descent_and_accepts_either_boss_order() {
     let opening = objective(&ready.replies, 1);
     assert!(opening.contains(&(76459, 1)) && opening.contains(&(76857, 1)));
     assert!(!opening.contains(&(130277, 1)), "the pit is revealed on the way down");
+    assert!(opening.contains(&(76355, 1)));
     engine.toggle_god();
     let fight = engine.fight_run().unwrap().definition().clone();
     let (knight, bank) = actor(&fight, "boss");
@@ -767,6 +771,10 @@ fn cray_caves_shares_the_descent_and_accepts_either_boss_order() {
         }
         let first_hit = finishing_blow(&mut run, first, WARRIOR, &mut now);
         assert!(first_hit.rewards.iter().all(|r| r.items.is_empty()));
+        assert!(!objective(&first_hit.replies, 2).iter().any(|&(id, _)| id == 76355));
+        let reload = run.clone().on_zone_ready(WARRIOR, now + 100).unwrap();
+        assert!(objective(&reload.replies, 1).contains(&(76355, 1)));
+        assert!(objective(&reload.replies, 2).contains(&(76355, 0)));
         assert!(!first_hit.replies.contains(&bar(first, false)));
         assert_eq!(first_hit.replies.iter().filter(|p| p.starts_with(&[35, 0, 3, 0, 1, 0])
             && p[6..14] == first.to_le_bytes() && p[15..19] == 10_000_i32.to_le_bytes()).count(), 1);
@@ -774,6 +782,8 @@ fn cray_caves_shares_the_descent_and_accepts_either_boss_order() {
         assert!(!run.fight_run().unwrap().exit_is_open());
         let last = finishing_blow(&mut run, second, WARRIOR, &mut now);
         assert!(!last.replies.contains(&bar(second, false)));
+        assert_eq!(objective(&last.replies, 2).contains(&(76355, 1)), clear);
+        assert_eq!(objective(&last.replies, 3).iter().any(|&(id, _)| id == 76355), clear);
         let gear: Vec<_> = last.rewards.iter().flat_map(|r| r.items.iter().copied()).collect();
         assert_eq!(gear.len(), usize::from(clear), "award on the last kill, not on Exit");
         if clear {

@@ -43,7 +43,7 @@ impl EncounterEngine {
             let run = director::begin(fight, &director::Party::default());
             for (goal, at_start) in fight.objectives.iter().zip(&run.goals) {
                 if goal.text_id > 0 && !rows.iter().any(|row| row.key == goal.text_id) {
-                    rows.push(goal_row(goal.text_id, goal.bonus, at_start.of as i32));
+                    rows.push(goal.card_row(at_start));
                 }
             }
         }

@@ -294,6 +294,28 @@ fn lives_packet(guid: u64, used: u32, allowed: u32) -> Vec<u8> {
     b
 }
 
+impl Objective {
+    pub(in crate::encounter) fn card_row(&self, goal: &run::Goal) -> card::GoalRow {
+        card::goal_row(self.text_id, self.bonus, if self.completion_only { 1 } else { goal.of as i32 })
+    }
+
+    // Both a live change and a restored panel must agree with the start card.
+    fn send_goal(&self, goal: &run::Goal, open: bool, score: &Score, out: &mut EncounterOutcome) {
+        let done = goal.state == GoalState::Done;
+        if self.text_id <= 0 || (self.completion_only && !open && !done) {
+            return;
+        }
+        if open {
+            out.replies.extend(card::goal_opened(&self.card_row(goal)));
+        }
+        let count = if self.completion_only { i32::from(done) } else { goal.done as i32 };
+        out.replies.extend(card::goal_counted(self.text_id, count));
+        if done {
+            out.replies.extend(card::goal_met(self.text_id, score.award(self.bonus)));
+        }
+    }
+}
+
 impl EncounterEngine {
     /// Engine load: read `fights/*.json` (a directory without the folder has no fights). A
     /// fight that is not a `field_battles.json` row gets its own arena row here; one that is
@@ -481,14 +503,8 @@ impl EncounterEngine {
             return false;
         }
         for (row, goal) in run.def.objectives.iter().zip(&run.goals) {
-            if row.text_id > 0 && goal.state != GoalState::Waiting {
-                let opened = card::goal_row(row.text_id, row.bonus, goal.of as i32);
-                out.replies.extend(card::goal_opened(&opened));
-                out.replies
-                    .extend(card::goal_counted(row.text_id, goal.done as i32));
-                if goal.state == GoalState::Done {
-                    out.replies.extend(card::goal_met(row.text_id, run.def.rules.score.award(row.bonus)));
-                }
+            if goal.state != GoalState::Waiting {
+                row.send_goal(goal, true, &run.def.rules.score, out);
             }
         }
         for guid in &run.bind.shown {
@@ -1808,17 +1824,7 @@ impl EncounterEngine {
                 done: goal.done,
                 of: goal.of,
             });
-            if row.text_id > 0 {
-                if was.0 == GoalState::Waiting {
-                    let opened = card::goal_row(row.text_id, row.bonus, goal.of as i32);
-                    out.replies.extend(card::goal_opened(&opened));
-                }
-                out.replies
-                    .extend(card::goal_counted(row.text_id, goal.done as i32));
-                if goal.state == GoalState::Done {
-                    out.replies.extend(card::goal_met(row.text_id, run.def.rules.score.award(row.bonus)));
-                }
-            }
+            row.send_goal(goal, was.0 == GoalState::Waiting, &def.rules.score, out);
         }
         // The trophy appears with Goal Complete, not the results card. Replaying
         // a finished HUD row on join or restore must not award a clear.

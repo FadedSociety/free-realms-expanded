@@ -425,28 +425,37 @@ fn shipped_json() -> Value {
 /// Floren Forest's minimum combat rank is independent of its displayed difficulty.
 #[test]
 fn floren_forest_gate_and_games_require_combat_level_five() {
+    check_combat_gate("floren_forest", 40, 14037, 5, "sg_floren_forest");
+}
+
+#[test]
+fn cray_caves_gate_and_games_require_combat_level_thirteen() {
+    check_combat_gate("cray_caves", 115, 14064, 13, "ss_cray_caves");
+}
+
+fn check_combat_gate(door: &str, activity: u32, id: u32, minimum: u32, scene: &str) {
     use osfr_tools::activity_portal::{Catalogue, Refusal, Viewer, load_live};
 
     let mut engine = engine();
     let table = table();
-    let gate = row(&table, "floren_forest");
+    let gate = row(&table, door);
     let portal = Catalogue::new(engine.portal_battles())
         .unwrap()
         .with_live(load_live(&content_dir()).unwrap(), None, vec![])
         .unwrap();
     let viewer = Viewer {
         combat_job: true,
-        level: 4,
+        level: minimum - 1,
         crafts: [0; 3],
         postman: 0,
         jobs: &BTreeSet::new(),
         learned: &BTreeSet::new(),
     };
-    assert_eq!(portal.admit(40, viewer, false), Err(Refusal::LevelTooLow(5)));
-    let allowed = portal.admit(40, Viewer { level: 5, ..viewer }, false).unwrap();
-    assert_eq!(allowed.id, 14037);
+    assert_eq!(portal.admit(activity, viewer, false), Err(Refusal::LevelTooLow(minimum)));
+    let allowed = portal.admit(activity, Viewer { level: minimum, ..viewer }, false).unwrap();
+    assert_eq!(allowed.id, id);
 
-    for level in [4, 5] {
+    for level in [minimum - 1, minimum] {
         engine.set_player_job(BRAWLER, level);
         engine
             .handle(&click(gate.guid), 77, gate.at, BRAWLER, 1_000 * u64::from(level))
@@ -454,12 +463,12 @@ fn floren_forest_gate_and_games_require_combat_level_five() {
         let fight = engine.take_pending_battle(gate.at).unwrap();
         assert_eq!(fight, allowed.id);
         let start = engine.begin(fight, at(gate.at), BRAWLER);
-        if level == 4 {
-            assert!(start.unwrap_err().to_string().contains("combat level 5 required"));
+        if level < minimum {
+            assert!(start.unwrap_err().to_string().contains(&format!("combat level {minimum} required")));
             assert!(!engine.active());
             assert_eq!(engine.pending_battle_id(), None);
         } else {
-            assert_eq!(start.unwrap().zoning.unwrap().name, "sg_floren_forest");
+            assert_eq!(start.unwrap().zoning.unwrap().name, scene);
         }
     }
 }

@@ -5,8 +5,8 @@
   "title_id": 71694,
   "description_id": 76456,
   "icon_id": 9555,
-  "difficulty": 2,
-  "entry": {"min_combat_level": 3, "interact": {"npc_guid": 100003000009}},
+  "difficulty": 5,
+  "entry": {"min_combat_level": 13, "interact": {"npc_guid": 100003000009}},
   "place": {
     "zone": 1209,
     "arena": "ss_cray_caves",
@@ -111,7 +111,7 @@
   "objectives": [
     {"id": "main", "kind": "defeat", "text_id": 76459, "target": {"actor": "boss"}, "primary": true},
     {"id": "oceana", "kind": "defeat", "text_id": 76857, "target": {"actor": "oceana"}, "primary": true},
-    {"id": "bonus", "kind": "defeat", "text_id": 76355, "target": {"all": true}, "bonus": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 76355, "target": {"all": true}, "bonus": true, "completion_only": true},
     {"id": "descent", "kind": "reach", "text_id": 130277, "target": {"point": "lower"}, "count": 1, "primary": true}
   ],
   "script": [
@@ -148,7 +148,8 @@
     {"kind": "reconstructed", "evidence": "(R) ZU7vyBXtrrA 168s and 194–198s: Defender and Brood Mother names fit below their bars at close range. Use the shared combat scale for the packs; prominent labels clipped across the screen, while normal removed the bars."},
     {"kind": "wiki", "evidence": "FR_Place_Cray_Caves.html:53–54: defeat all enemies, one random piece, Soke Ninja gear. Separate from the prize wheel."},
     {"kind": "reconstructed", "evidence": "(R) Exact actor slots inferred from mapped player paths. First warning near half health (observed after ~26 s solo versus ~90 s grouped), 17 s repeat at close range. Death strip uses the existing delayed removal. Soke 76256–61 includes filmed 76258. Other jobs inferred from same-tier Forest Troll Fort sets; weights and dye not recovered."},
-    {"kind": "reconstructed", "evidence": "(R) Radar registration and ground samples estimate each arrangement. Overlapping dots, individual variants, facings, pack counts, shaft cutoff, arrow and effects, ability cadence, balance and loot not exact. Use the full-run bonus with client 76355 (opponents rather than enemies) and a live count. Entry gate, score and reward wheel retained."},
+    {"kind": "video", "evidence": "txeDpeLEVAw 2s: Cray Caves start card shows five red skulls and requires a level 13 combat job, matching FR_Place_Cray_Caves.html and client 1323029355. Distinct from the Games listing (activity 115). No kill fraction on the bonus before or after descent (14s, 48s, BJy3sgpdqpw 472s). 76–78s: Exit with bonus unfinished. 90s: 1,379,750 score, Power Punch Brawler Jacket, separate member coins."},
+    {"kind": "reconstructed", "evidence": "(R) Radar registration and ground samples estimate each arrangement. Overlapping dots, individual variants, facings, pack counts, shaft cutoff, arrow and effects, ability cadence, balance and loot not exact. Use the full-run bonus with client 76355 (opponents rather than enemies). One end screen does not establish the score or reward formula."},
     {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Cray Caves' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Cray_Caves.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Pinhole Archer Hoodie' as 'Pin Hole Archer Hoodie'; 'Wizard Power Shard of Vitality V' as 'Wizard's Power Shard of Vitality V'."}
   ]
 }
