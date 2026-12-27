@@ -34,26 +34,26 @@
       "definition_id": 930073, "name": "Frosty Yeti", "name_id": 116212,
       "model_id": 51, "texture_alias": "_sasquatch_01", "rank": "normal",
       "power_up_table": "petty_yetis",
-      "behaviour": {"notice": 16, "rules": [
+      "behaviour": {"notice": 26, "rules": [
         {"id": "growl", "when": {"engaged": {}}, "once": true,
          "do": [{"say": {"text_ids": [37525, 36407, 384073], "how": "bubble"}}]}
       ]}
     },
     "icy": {
       "definition_id": 1303501, "name": "Icy Yeti", "name_id": 116239,
-      "model_id": 51, "texture_alias": "_sasquatch_02", "rank": "normal",
+      "model_id": 51, "texture_alias": "_sasquatch_02", "rank": "tough",
       "power_up_table": "petty_yetis",
       "behaviour": {"notice": 19}
     }
   },
   "actors": {
-    "near_icy": {"definition": "icy", "at": [121, 0.328, 200], "heading": 1.019, "tags": ["opening"]},
+    "front_frosty": {"definition": "frosty", "at": [121, 0.328, 200], "heading": 1.019, "tags": ["opening"]},
     "near_frosty": {"definition": "frosty", "at": [111, 0.539, 189], "heading": 0.88, "tags": ["opening"]},
-    "tree_1": {"definition": "frosty", "at": [134, -0.906, 175], "heading": 0, "tags": ["opening"]},
+    "tree_1": {"definition": "icy", "at": [134, -0.906, 175], "heading": 0, "tags": ["opening"], "behaviour": {"notice": 35}},
     "tree_2": {"definition": "frosty", "at": [143, -0.346, 176], "heading": -0.274, "tags": ["opening"]},
     "tree_3": {"definition": "frosty", "at": [152, -0.373, 176], "heading": -0.512, "tags": ["opening"]},
     "far_1": {"definition": "frosty", "at": [151, 0.279, 141], "heading": -0.249, "tags": ["opening"]},
-    "far_2": {"definition": "frosty", "at": [123, 0.635, 140], "heading": 0.16, "tags": ["opening"]}
+    "far_2": {"definition": "icy", "at": [123, 0.635, 140], "heading": 0.16, "tags": ["opening"]}
   },
   "points": {
     "snowbank": [[134, -1.246, 197], [128, -1.352, 201], [121, 0.328, 200]]
@@ -124,7 +124,7 @@
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 316 (icon_ui_combatstart_panelgraphicyeti.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "video",
-      "evidence": "5BMpDnHeRYg 0–74s: seven opening contacts across the snowy clearing, Frosty and Icy labels. At 78s and 100s an Icy Yeti calls in red; two Frosty Yetis accompany it each time. No fraction on the battle goal at 0, 44, 92 or 122s. Harassing the Harassers reaches 12/12 at 122s while the last Frosty is alive; battle checkmark at 128s, door at 140s, 92 coins and 92 stars at 148s."
+      "evidence": "5BMpDnHeRYg 0–74s: seven opening contacts. A blue Frosty first at 2s, two Frosty and one Icy in melee at 6s, another Icy beside a Frosty at 70s. At 78s and 100s an Icy Yeti calls in red; two Frosty Yetis accompany it each time. No fraction on the battle goal at 0, 44, 92 or 122s. Harassing the Harassers reaches 12/12 at 122s while the last Frosty is alive; battle checkmark at 128s, door at 140s, 92 coins and 92 stars at 148s."
     },
     {
       "kind": "client",
@@ -132,7 +132,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Entry, seven contacts and door from minimap alignment and scene floors. Overlapping dots, exact variants, elevations, notice ranges, headings, bark choices and incoming bearings approximate. Local Icy definition 1303501; battle counts as 12310. Use the recorded results sample, not a proven score formula."
+      "evidence": "(R) Entry, seven contacts and door from minimap alignment and scene floors. Exact spots, notice ranges, headings, bark choices and incoming bearings approximate. Icy uses the tougher same-damage curve: it outlasts both first Frosties and the counter rises 10 to 19 by 24s, versus 5 per Frosty. Exact HP unknown. Local Icy definition 1303501; battle counts as 12310. Use the recorded results sample, not a proven score formula."
     },
     {"kind": "wiki", "evidence": "fanbyte-battles-20261112/Petty_Yetis_FR_Battle.html: retain the job-specific wheel plus the General Purpose prizes. For the separate victory coins and stars use 5BMpDnHeRYg 148s."}
   ]

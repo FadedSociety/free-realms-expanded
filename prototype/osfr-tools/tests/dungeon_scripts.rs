@@ -303,9 +303,21 @@ fn petty_yetis_wait_for_each_clear_and_the_thirteenth_kill_opens_the_door() {
     let far = actor(&fight, "far_1");
     // 5BMpDnHeRYg: the quest counts to twelve, the battle shows only a final checkmark.
     assert_eq!(objective(&ready.replies, 1), [(116824, 1)]);
+    // Follow the first eight metres of 5BMpDnHeRYg. Only the front trio should close.
+    let approach = [126.4, -1.0, 207.7];
+    for _ in 0..60 {
+        now += 100;
+        engine.tick(approach, WARRIOR, now).unwrap();
+    }
+    let moving = engine.standing_enemies();
+    for key in ["front_frosty", "near_frosty", "tree_1", "tree_2", "tree_3", "far_1", "far_2"] {
+        let (guid, start) = actor(&fight, key);
+        let (_, pos, _) = moving.iter().find(|e| e.0 == guid).unwrap();
+        assert_eq!(*pos != start, matches!(key, "front_frosty" | "near_frosty" | "tree_1"), "{key}");
+    }
     // The opening group is still fighting after the former 16-second timer.
-    now += 20000;
-    engine.tick(zone.position, WARRIOR, now).unwrap();
+    now += 14000;
+    engine.tick(approach, WARRIOR, now).unwrap();
     let opening = engine.standing_enemies();
     assert_eq!(opening.len(), 7);
     assert!(opening.iter().any(|&(guid, pos, _)| guid == far.0 && pos == far.1));
