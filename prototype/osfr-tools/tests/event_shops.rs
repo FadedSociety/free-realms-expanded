@@ -1066,12 +1066,22 @@ fn ride_families_list_together_under_their_ride_type() {
         contains_u32(tree, dragons.category_id) && contains_u32(tree, dragons.category_name_id)
     );
     assert!(contains_u32(tree, winged.category_id));
-    // 25 rides in 10 families: the ride types show 52 entries where they showed 67.
+    // The client filters by category, not actor model. Separate models and seasonal
+    // variants must still be reachable from the same dropdown.
+    for (family, items) in [
+        ("dragon", &[10_530, 76_905][..]),
+        ("tiger", &[76_875, 76_873, 79_436]),
+        ("stallion", &[76_865]),
+        ("pegasus", &[78_069]),
+        ("t_rex", &[76_859, 11_317]),
+        ("hoverboard", &[7_975, 7_976, 10_381, 10_382, 10_383, 10_393, 10_424, 76_857, 76_858]),
+    ] {
+        let group = config.ride_families.iter().find(|f| f.key == family).unwrap();
+        for &id in items {
+            assert_eq!(catalogue.listing(id).unwrap().group, group.category_id, "{family}: {id}");
+        }
+    }
     let rows = rows();
-    let family_rows = (rows.values())
-        .filter(|row| row["family"].is_string())
-        .count();
-    assert_eq!((config.ride_families.len(), family_rows), (10, 25));
     for row in rows.values().filter(|row| row["family"].is_string()) {
         assert!(
             row["variant"].is_string(),

@@ -210,9 +210,17 @@ fn check_view(shop: &mut CoinShop, store: &Store, all_open: bool) {
         let description = if p.description_id > 0 { p.description_id } else { p.name_id };
         let icon = row.sc_icon_id.unwrap_or(p.icon_id as u32);
         assert!(p.name_id > 0 && icon > 0 && icon <= i32::MAX as u32, "item {id}: missing name or icon");
+        assert_ne!(icon, 189, "item {id}: undefined.dds is not a portrait");
         let [name, description] = config.bundle_labels.get(&row.item_id).copied()
             .unwrap_or([p.name_id as u32, description as u32]);
         assert_eq!((r.word(), r.word(), r.word()), (id, name, description), "item {id}: text");
+        match id {
+            10_383 => assert_eq!(icon, 6819, "Icy, not Wooden"),
+            10_393 => assert_eq!((icon, description), (7016, 6448), "Fairweather, not Rock Crawler"),
+            14_289 => assert_eq!(icon, 7650, "Wolf mount, not pet"),
+            17_192 => assert_eq!((icon, description), (6870, 69989), "Bog Shore Lot"),
+            _ => {}
+        }
         r.word();
         assert_eq!(r.image_field(id), icon, "item {id}: icon");
         assert_eq!(r.image_field(id), p.icon_tint.max(0) as u32, "item {id}: image tint");

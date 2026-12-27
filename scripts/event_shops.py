@@ -500,19 +500,20 @@ TABLE = [
 # stock client's colour picker is a dye tint of one item (bundle IsTintable + AvailableTintGroupId,
 # `009a56d0` cases 28-30, Lua GetTintGroupData), not a choice between the separate ride item
 # definitions our colours are, so each family is a Marketplace sub-category under its ride type
-# instead, listing its rides together. A family is every mounts.json ride sharing one model;
-# (key, model id, category id (R: clear of the client's MarketplaceCategoryIds), client name id).
+# instead, listing its rides together. Include separately modelled variants of the named
+# family, not just reskins. Keep the same parent even for event-only stock.
+# (key, PC model ids, local category id, client name id)
 RIDE_FAMILIES = [
-    ("dragon", 2064, 7001, 5658),         # Dragons: Scaled, Gold-Tipped, Chrome
-    ("pegasus", 2109, 7002, 5656),        # Pegasus: Pegasus, Hearts Pegasus, Pegasus Unicorn
-    ("tiger", 3026, 7003, 4770),          # Tigers: Tiger, Saber-Tooth Tiger
-    ("stallion", 2099, 7004, 5659),       # Horses: the three Stallions
-    ("t_rex", 2040, 7005, 156910),        # T-Rexes: Spotted, Striped
-    ("hoverboard", 503, 7006, 156950),    # Hoverboards: Clockwork, Dwarftech
-    ("lawn_chair", 4439, 7007, 442689),   # Lawn Chair: Lawn Chair, Star Lawn Chair
-    ("surfboard", 3033, 7008, 5093),      # Surfboards: Surfboard, Wooden, Basalt
-    ("turkey", 4622, 7009, 5102766),      # (R) no plural string: named after Roasted Turkey
-    ("hero_bike", 4751, 7010, 435237),    # (R) Bikes: Valiant Gleam Cycle, Lawless Gloam Chopper
+    ("dragon", (2064, 3339, 3480), 7001, 5658),
+    ("pegasus", (2109, 3782), 7002, 5656),
+    ("tiger", (3026, 3199, 3208, 4462), 7003, 4770),
+    ("stallion", (2099, 2098), 7004, 5659),
+    ("t_rex", (2040, 3209, 3409), 7005, 156910),
+    ("hoverboard", (503, 522, 523, 3162, 3163, 3164, 3213, 3314), 7006, 156950),
+    ("lawn_chair", (4439,), 7007, 442689),
+    ("surfboard", (3033,), 7008, 5093),
+    ("turkey", (4622,), 7009, 5102766),
+    ("hero_bike", (4751,), 7010, 435237),
 ]
 MOUNTS = ROOT / "content/mounts.json"
 
@@ -737,8 +738,8 @@ def main():
     mounts = json.loads(MOUNTS.read_text(encoding="utf-8"))["mounts"]
     current = lambda item_id: changed.get(item_id) or added.get(item_id) or rows.get(item_id)
     family_rows, family_parents = {}, {}
-    for key, model, _, _ in RIDE_FAMILIES:
-        for mount in (m for m in mounts if m["model_id"] == model):
+    for key, models, _, _ in RIDE_FAMILIES:
+        for mount in (m for m in mounts if m["model_id"] in models):
             for item_id in mount["item_definition_id_candidates"]:
                 row = current(item_id)
                 if row is None or row.get("sc_price") is None or row.get("earn_only"):
