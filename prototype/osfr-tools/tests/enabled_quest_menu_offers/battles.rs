@@ -1705,6 +1705,20 @@ impl Client {
                 // door substitutes for using the exit or the personal site.
                 let guid = |key: &str| fight.guid(Some(fight.roster.iter().position(|s| s.key == key).unwrap()));
                 let queen = guid("venoxa");
+                if id == 3958644 {
+                    // Rejoining with the rescue active must show one captive, not
+                    // another copy from the journal signal or the missing miner.
+                    self.now += 100;
+                    let ready = self.game.initialize_world(&arena, self.now).unwrap();
+                    let mut captives = ready.replies.iter()
+                        .filter(|p| p.starts_with(&[35, 0, 2, 0]))
+                        .map(|p| osfr_tools::startup_world::parse_add_npc(p).unwrap())
+                        .filter(|npc| npc.name_string_id == 440419);
+                    let bogse = captives.next().expect("Bogse is visible after rejoining");
+                    assert_eq!((bogse.actor_id, bogse.model_id), (guid("bogse"), 1639));
+                    assert!(captives.next().is_none());
+                    assert_eq!(counts(&self.game, id), expected);
+                }
                 for key in ["garros", "venoxa"] {
                     let run = self.game.state().encounter.unwrap().active.unwrap();
                     assert_eq!(run.enemies.iter().find(|e| e.guid == queen).unwrap().dormant, key == "garros");
