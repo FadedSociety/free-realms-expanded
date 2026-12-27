@@ -2669,35 +2669,38 @@ fn cave_arrivals_face_the_barricade_from_the_walk_up_side() {
     let mut game = osfr_tools::gameplay::Gameplay::load(&content_dir(), None).unwrap();
     let mut world = engine();
     world.set_player_job(BRAWLER, 20);
-    for (point, door, zone) in [
-        (80_i32, "darvon_s_descent", 1234),
-        (85, "cracked_claw_caverns", 1204),
+    let mut now = 0;
+    for (point, door, zone, edge) in [
+        (54_i32, "bandit_hideout", 1201, [-1699.00, -573.50]),
+        (74, "dark_spore_depths", 1232, [-649.93, 2507.06]),
+        (80, "darvon_s_descent", 1234, [-903.31, 238.97]),
+        (84, "cray_caves", 1209, [-46.21, -1168.14]),
+        (85, "cracked_claw_caverns", 1204, [-2267.70, 896.02]),
     ] {
         let gate = row(&table, door);
         let request = [&[90, 0][..], &point.to_le_bytes()].concat();
-        let now = point as u64 * 2_000;
+        now += 6_000; // Allow the five-second Atlas cooldown between trips.
         let from = if point == 85 {
             // A character saved on the old, interior landing can select the same marker to escape.
             at([-2270.319, -28.35, 891.184])
         } else {
             at([-1904.0, -42.0, 420.0])
         };
-        let to = game.handle_in_world(&request, &from, now).unwrap().relocation.unwrap();
+        let to = game.handle_in_world(&request, &from, now).unwrap().relocation.expect(door);
         let [x, y, z] = to.position;
         let (dx, dz) = (gate.at[0] - x, gate.at[2] - z);
         let range = dx.hypot(dz);
         assert!((2.0..=7.0).contains(&range.hypot(gate.at[1] - y)), "{door}");
         assert!(dx * to.rotation[0] + dz * to.rotation[2] > 0.99 * range, "{door}");
-        // The map already has a solid fence. A prompt at or behind its lower
-        // collision edge can take a synthetic click but cannot be reached with X.
-        let edge = if point == 85 { [-2267.70, 896.02] } else { [-903.31, 238.97] };
+        // Keep the target in front of the mapped fence, even when a synthetic
+        // click from the other side would still pass the server's range check.
         let outside = (gate.at[0] - edge[0]) * to.rotation[0]
             + (gate.at[2] - edge[1]) * to.rotation[2];
         assert!(outside < -1.0 && gate.model_id != 251, "{door}: target hidden by the fence");
         if point == 85 {
             // The boardwalk starts outside the gate; the four Crays are behind it.
             assert!((x + 2262.5).hypot(z - 903.69) < 4.0 && z > gate.at[2]);
-        } else {
+        } else if point == 80 {
             // The Memorial Caverns approach and the last plank beside the road.
             assert!(z > gate.at[2]);
             for pos in [[-898.44, -48.784, 243.78], [-907.52, -48.49, 242.98]] {
