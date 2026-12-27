@@ -84,6 +84,10 @@ impl EncounterEngine {
             e.power_up_rng = Some(Rng::seeded(u64::from(id) << 8 | u64::from(level)));
         }
         e.set_player_job(profile, level);
+        // A live field launch binds the authored roster before entering the arena.
+        if e.fight_state.fights.get(&id).is_some_and(|fight| fight.entry.battle_row) {
+            e.prepare_fights()?;
+        }
         e.begin(id, home.clone(), profile)?;
         e.on_zone_ready(profile, 0)?;
         let heal = (slots.iter()).find(|a| a.heal > 0 && a.damage_multiplier == 0.0);

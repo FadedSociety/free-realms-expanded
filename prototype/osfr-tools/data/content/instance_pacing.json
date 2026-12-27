@@ -25,15 +25,16 @@
   ],
   "fights": {
     "96": {
-      "waves": 3,
-      "wave_gap_ms": 15000,
+      "local_aggro": true,
+      "waves": 1,
+      "wave_gap_ms": 0,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
         "budget_pct": 400,
         "cooldown_ms": 3000
       },
-      "source": "(R) rc-0136 pacing for Troll Summoner Madness!: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance"
+      "source": "(R) One mobile Summoner, not three successive clears. The player must chase the boss; helper attacks and heart drops are local balance."
     },
     "12301": {
       "waves": 5,

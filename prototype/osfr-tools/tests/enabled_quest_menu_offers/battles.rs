@@ -1128,8 +1128,7 @@ impl Client {
         println!("quest {quest}: won field battle {battle}");
     }
 
-    // Helpers must die before their shielded summoner. Count actual knockouts
-    // (including multi-target casts), never hits or a summoned helper as its boss.
+    // Count actual knockouts (including multi-target casts), never hits or a helper as its boss.
     fn hunt_field(&mut self, quest: &RawQuest, i: usize, battle: u32, needed: u32) {
         use osfr_tools::item_bar::use_wire::{Target, encode_client_request_start_ability};
         let id = quest.id;
@@ -1138,10 +1137,16 @@ impl Client {
         let row = file["battles"].as_array().unwrap().iter().find(|b| b["id"] == battle).unwrap();
         let starter = &row["spawner"];
         let enemies = row["enemies"].as_array().unwrap();
-        let targets: Vec<_> = enemies.iter().filter(|e| {
-            goal["model_id"] == e["definition_id"] || goal["in_fight"] == battle ||
-                goal["kinds"].as_array().is_some_and(|ks| ks.contains(&e["definition_id"]))
-        }).map(|e| e["guid"].as_u64().unwrap()).collect();
+        let fight = FIGHTS.iter().find(|f| f.id == battle && f.is_enabled());
+        let matches = |kind: u32| goal["model_id"] == kind || goal["in_fight"] == battle ||
+            goal["kinds"].as_array().is_some_and(|ks| ks.iter().any(|k| *k == kind));
+        let targets: Vec<_> = if let Some(fight) = fight {
+            fight.roster.iter().enumerate().filter(|(_, a)| matches(a.definition_id))
+                .map(|(slot, _)| fight.guid(Some(slot))).collect()
+        } else {
+            enemies.iter().filter(|e| matches(e["definition_id"].as_u64().unwrap() as u32))
+                .map(|e| e["guid"].as_u64().unwrap()).collect()
+        };
         assert!(!targets.is_empty());
         self.at = character_at_for(CHARACTER, 0, serde_json::from_value(starter["position"].clone()).unwrap());
         let mut earned = counts(&self.game, id)[i];
@@ -1191,6 +1196,12 @@ impl Client {
                 assert_eq!(counts(&self.game, id)[i], earned,
                     "quest {id}: battle {battle}, targets {targets:?}, before {:?}, after {:?}",
                     run.enemies, after.enemies);
+                // Troll Magic needs two Summoners, one per trip through the door.
+                if let Some(fight) = fight.filter(|_| kills > 0 && after.enemies.iter()
+                    .all(|e| !targets.contains(&e.guid) || e.health == 0)) {
+                    self.take_exit(&mut arena, fight);
+                    break;
+                }
             }
             assert_eq!(self.game.state().encounter.unwrap().active.unwrap().phase, EncounterPhase::Won);
             assert!(earned > before, "quest {id}: no new kills from {battle}");

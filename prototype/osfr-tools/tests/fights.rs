@@ -1161,19 +1161,13 @@ fn defend_the_camp() -> Value {
 fn the_shipped_fights_load() {
     let fights = director::load_dir(&content()).unwrap_or_else(|e| panic!("{e}"));
     let ids: Vec<(u32, bool)> = fights.iter().map(|f| (f.id, f.is_enabled())).collect();
-    // File order: the names sort as text. 12365 is the captured battle, 96 the conversion that
-    // waits for its native run; the 14xxx files are the fights the combat quests stand on. Fix
-    // F5: the 13xxx files are dungeon doors' own fights (they ran clearing battles before), and
-    // 14008, 14029, 14037, 14043 and 14045 are dungeons built from their fork battles.
-    assert_eq!(ids.first(), Some(&(12365, true)));
-    assert_eq!(ids.last(), Some(&(96, false)));
+    assert!(ids.iter().all(|(_, enabled)| *enabled));
     // Every file in fights/ loads (no id list to keep in step: L1197 added thirteen doors).
     let files: std::collections::BTreeSet<u32> = (std::fs::read_dir(content().join("fights")).unwrap())
         .filter_map(|e| e.ok()?.path().file_stem()?.to_str()?.parse().ok())
         .collect();
     let loaded: std::collections::BTreeSet<u32> = ids.iter().map(|(id, _)| *id).collect();
     assert_eq!(loaded, files, "every fight file loads");
-    assert!(ids[1..ids.len() - 1].iter().all(|(_, enabled)| *enabled));
     for fight in &fights {
         assert!(fight.roster.len() <= director::fight::MAX_ACTORS);
         // A fight that takes over a battle row has that row.
@@ -1190,19 +1184,6 @@ fn the_shipped_fights_load() {
             );
         }
     }
-    // Battle 96 as a fight: the same seven actors, the helpers asleep until the ladder.
-    let troll = fights.iter().find(|f| f.id == 96).unwrap();
-    assert_eq!(troll.roster.iter().filter(|slot| slot.start).count(), 1);
-    assert_eq!(troll.roster.len(), 7);
-    let mut replay = Replay::start(troll, 1);
-    let summoner = replay.guid("summoner");
-    for (pct, standing) in [(80, 0), (74, 2), (49, 4), (24, 6)] {
-        replay.run.set_health(summoner, pct);
-        replay.step(100);
-        assert_eq!(replay.living("helpers").len(), standing, "at {pct}%");
-    }
-    replay.kill(summoner);
-    assert!(replay.run.exit_is_open(), "the goal is the summoner alone");
 }
 
 /// A directory with a bad fight refuses the engine load and names the file.

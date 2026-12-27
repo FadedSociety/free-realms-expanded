@@ -1551,6 +1551,51 @@ fn remaining_health(engine: &EncounterEngine, guid: u64) -> u32 {
 }
 
 #[test]
+fn troll_summoner_slips_away_and_opens_the_door_with_both_guardians_alive() {
+    let mut engine = shipped_engine();
+    engine.load_behaviours(&content_dir().join("behaviours.json")).unwrap();
+    engine.prepare_fights().unwrap();
+    engine.set_player_guid(77);
+    engine.set_player_job(BRAWLER, 1);
+    engine.begin(96, at([0.; 3]), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 1000).unwrap();
+    engine.toggle_god();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    let (boss, start) = actor(&fight, "summoner");
+    assert_eq!(engine.standing_enemies().len(), 1);
+    let mut now = 1000;
+    let mut moved = false;
+    let mut groups = Vec::new();
+    for _ in 0..120 {
+        let (_, pos, shielded) = engine.standing_enemies().into_iter().find(|e| e.0 == boss).unwrap();
+        assert!(!shielded, "helpers cannot prevent the filmed killing blow");
+        moved |= (pos[0] - start[0]).hypot(pos[2] - start[2]) > 5.;
+        now += 1000;
+        let hit = engine.attack(boss, pos, BRAWLER, 0, now).unwrap();
+        engine.tick(pos, BRAWLER, now + 250).unwrap();
+        let run = engine.fight_run().unwrap();
+        let pair = (run.alive("small"), run.alive("guardians"));
+        if groups.last() != Some(&pair) {
+            groups.push(pair);
+        }
+        if hit.kills.iter().any(|k| k.guid == boss) {
+            assert!(hit.rewards.is_empty(), "door precedes payout");
+            break;
+        }
+        assert!(!run.exit_is_open());
+    }
+    assert!(moved);
+    assert_eq!(groups, [(0, 0), (2, 0), (2, 2)]);
+    assert!(engine.fight_run().unwrap().exit_is_open());
+    assert_eq!(engine.standing_enemies().len(), 4);
+    let exit = click(fight.guid(None));
+    let won = engine.handle(&exit, 77, fight.exit_spot(), BRAWLER, now + 500).unwrap();
+    assert_eq!(won.win_completed, Some(96));
+    assert_eq!(won.rewards.len(), 1);
+    assert!(engine.handle(&exit, 77, fight.exit_spot(), BRAWLER, now + 750).unwrap().rewards.is_empty());
+}
+
+#[test]
 fn showdown_mac_challenges_once_in_two_red_lines_before_the_exit_opens() {
     let (mut engine, fight, mut now) = enter_dungeon(14117);
     let (mac, camp) = actor(&fight, "mac");
