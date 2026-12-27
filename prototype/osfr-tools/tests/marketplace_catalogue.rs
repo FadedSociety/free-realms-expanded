@@ -223,7 +223,12 @@ fn check_view(shop: &mut CoinShop, store: &Store, all_open: bool) {
         }
         r.word();
         assert_eq!(r.image_field(id), icon, "item {id}: icon");
-        assert_eq!(r.image_field(id), p.icon_tint.max(0) as u32, "item {id}: image tint");
+        let image_tint = match id {
+            10_383 => 0,   // The Wooden portrait's green tint obscures the ice texture.
+            14_289 => 249, // PC Wolf ride bundle 4989, not the pet icon's tint.
+            _ => p.icon_tint.max(0) as u32,
+        };
+        assert_eq!(r.image_field(id), image_tint, "item {id}: image tint");
         let picker = r.take(1)[0];
         let palette = r.text();
         assert_eq!(picker != 0, !palette.is_empty(), "incomplete color control {id}");

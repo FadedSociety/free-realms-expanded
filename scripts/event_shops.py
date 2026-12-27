@@ -61,11 +61,11 @@ FB_SC = "fanbyte Category:Summer_Camp"
 
 
 def e(audit, element, ids, *, event, coins=None, sc=None, reward=False, keep=False, name=None,
-      stock=None, group=None, per_player=None, boombox=False, basis=""):
+      stock=None, group=None, per_player=None, boombox=False, picker=None, basis=""):
     """One audited element. `ids` are item ids; `name` a client NameId for a row B3 adds."""
     return dict(audit=audit, element=element, ids=list(ids), event=event, coins=coins, sc=sc,
                 reward=reward, keep=keep, name=name, stock=stock, group=group,
-                per_player=per_player, boombox=boombox, basis=basis)
+                per_player=per_player, boombox=boombox, picker=picker, basis=basis)
 
 
 H, S, F, B, T, C, SU, SP, TW = ("halloween", "snow_days", "festival_of_hearts", "birthday_bash",
@@ -466,6 +466,12 @@ TABLE = [
     *[e(SU, n, [i], event=None, reward=True, basis="fanbyte fr_item page: Mystery Gift and prize "
         "wheel only") for n, i in [("Camp Chatty Tent", 14309), ("Camp Robbie Tent", 14310),
                                    ("Camp Chatty Flair Shard", 10328), ("Camp Robbie Flair Shard", 10329)]],
+    e("seaside_summer_splash", "Palm Tree Hat", [11031],
+      event="seaside_summer_splash", sc=99, picker=0,
+      basis="fandom 16709 rev 31229, 99 SC. PC 2978 fixed hat; v8wWHu_dN0Y/12. (R) use unpriced wearable 11031 to preserve separate coin products; summer window."),
+    e("seaside_summer_splash", "Dark Flower Island Shirt", [11033, 11034],
+      event="seaside_summer_splash", sc=99, picker=2,
+      basis="fandom 16789 rev 45805, 99 SC. v8wWHu_dN0Y/12: both genders dyeable. (R) unpriced pair 11033/11034 using PC 51066 palette and summer window."),
     e(SU, "Bucket of Bouncing Bait", [9295], event=None, sc=49, basis=f"{FB_SC}: Event Goodies, "
       "Marketplace only; (R) 49"),
     e(SU, "Ghost Tails Campfire", [9114], event=None, sc=50, basis=f"{FB_SC}: Event Goodies, "
@@ -579,6 +585,8 @@ def apply(row, entry, item):
         row["earn_only"] = False
         if entry["boombox"]:
             row["boombox"] = True
+        if entry["picker"] is not None:
+            row["tint_group_id"] = entry["picker"] or None
         currency, value = "station_cash", entry["sc"]
     elif entry["reward"]:
         row["purchase_price_coins"] = None

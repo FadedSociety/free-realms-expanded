@@ -258,6 +258,8 @@ pub struct Config {
     pub category_icon_tints: BTreeMap<u32, u32>,
     /// Bundle labels differ from the underlying item for multi-unit offers.
     pub bundle_labels: BTreeMap<i32, [u32; 2]>,
+    /// Marketing portraits can require a different tint from the inventory icon.
+    pub bundle_image_tints: BTreeMap<i32, u32>,
     /// P-shops-marketplace: the 66/9 bundle groups (see [`BundleGroup`]). Empty keeps the older
     /// single all-listings group, so fixtures are unchanged.
     pub bundle_groups: Vec<BundleGroup>,
@@ -298,6 +300,7 @@ impl Default for Config {
             category_icons: BTreeMap::new(),
             category_icon_tints: BTreeMap::new(),
             bundle_labels: BTreeMap::new(),
+            bundle_image_tints: BTreeMap::new(),
             bundle_groups: Vec::new(),
             new_item_ids: Vec::new(),
             pack_contents: BTreeMap::new(),
@@ -333,6 +336,7 @@ impl Config {
                 !self.category_icons.contains_key(id) || tint == 0 || tint > i32::MAX as u32
             })
             || self.bundle_labels.iter().any(|(&id, pair)| id <= 0 || pair.contains(&0))
+            || self.bundle_image_tints.iter().any(|(&id, &tint)| id <= 0 || tint > i32::MAX as u32)
             || !self.ride_categories_valid()
             || !self.ride_families_valid()
             || !self.item_shelves_valid()
@@ -1307,7 +1311,8 @@ impl Catalogue {
                 // `<STRING 0 NOT FOUND>` for id 0 (native run, 2026-10-25).
                 description_id: if description_id == 0 { name_id } else { description_id },
                 icon_id: icon_id.unwrap_or_else(|| u32::try_from(presentation.icon_id).unwrap_or(0)),
-                icon_tint: u32::try_from(presentation.icon_tint).unwrap_or(0),
+                icon_tint: config.bundle_image_tints.get(&item_id).copied()
+                    .unwrap_or_else(|| u32::try_from(presentation.icon_tint).unwrap_or(0)),
                 tint_group_id,
                 price: config.scaled_price(sc_price)?,
                 group,

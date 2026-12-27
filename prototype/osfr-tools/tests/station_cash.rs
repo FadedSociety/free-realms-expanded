@@ -1795,7 +1795,8 @@ fn store_packet_matches_the_client_reader_field_for_field() {
         );
         assert_eq!(
             reader.string(),
-            decimal(u32::try_from(presentation.icon_tint).unwrap_or(0)).as_bytes(),
+            decimal(config.bundle_image_tints.get(&listing.item_id).copied()
+                .unwrap_or_else(|| u32::try_from(presentation.icon_tint).unwrap_or(0))).as_bytes(),
             "image tint (item {})",
             listing.item_id
         );

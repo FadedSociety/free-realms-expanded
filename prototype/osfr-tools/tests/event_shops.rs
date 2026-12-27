@@ -322,6 +322,24 @@ fn retired_cosmetics_and_holiday_supplies_follow_only_their_own_event() {
 }
 
 #[test]
+fn summer_apparel_returns_with_the_two_shirt_swatches_and_a_fixed_hat() {
+    let mut shop = shop_from(&stores(), 0, 100);
+    for (id, image, palette, tint) in [(11_033, 4012, 2, 232), (11_034, 4225, 2, 245), (11_031, 4002, 0, 0)] {
+        let buy = gateway_packets::marketplace_order(id, id, 1, &tint.to_string());
+        halloween(&mut shop, Some(1));
+        assert!(shop.sc_catalogue().listing(id).is_none());
+        assert!(!shop.handle(&buy).unwrap().changed);
+        shop.follow_events(|key| (key == "seaside_summer_splash").then_some(2));
+        let row = shop.sc_catalogue().listing(id).unwrap();
+        assert_eq!((row.icon_id, row.tint_group_id, row.price), (image, palette, 25));
+        assert!(shop.handle(&buy).unwrap().changed);
+        assert!(shop.inventory().state().items.iter().any(|item|
+            item.definition_id == id as i32 && item.tint == tint));
+    }
+    assert_eq!(shop.sc_wallet().balance, 25);
+}
+
+#[test]
 fn halloween_purchases_match_the_wearable_and_candy_bag_portraits() {
     const CREATURE: i32 = 911_008;
     const MASK: i32 = 911_010;
