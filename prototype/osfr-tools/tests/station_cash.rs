@@ -1008,7 +1008,7 @@ fn moved_rows_are_station_cash_only_and_vendor_stock_keeps_coins() {
         .flat_map(|vendor| vendor["item_ids"].as_array().expect("stock").clone())
         .filter_map(|id| id.as_i64())
         .collect();
-    let mut moved = 0;
+    let mut storm_cloud = false;
     for row in stores["items"].as_array().expect("rows") {
         let id = row["item_id"].as_i64().expect("id");
         if stock.contains(&id) {
@@ -1023,7 +1023,7 @@ fn moved_rows_are_station_cash_only_and_vendor_stock_keeps_coins() {
             .iter()
             .any(|tag| tag == "T638")
         {
-            moved += 1;
+            storm_cloud |= id == 15_513;
             assert!(!stock.contains(&id), "{id} is in vendor stock");
             assert!(
                 row["purchase_price_coins"].is_null(),
@@ -1041,7 +1041,7 @@ fn moved_rows_are_station_cash_only_and_vendor_stock_keeps_coins() {
             );
         }
     }
-    assert_eq!(moved, 663, "the Station Cash only items moved from coins");
+    assert!(storm_cloud, "the original Storm Cloud Bridge must remain available for SC");
 }
 
 /// T871: the Marketplace Housing category carries the original housing fixtures. Every

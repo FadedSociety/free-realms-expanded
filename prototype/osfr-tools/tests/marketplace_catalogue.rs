@@ -180,6 +180,10 @@ fn check_view(shop: &mut CoinShop, store: &Store, all_open: bool) {
         assert!(expected.insert(id, (row, price)).is_none(), "duplicate SC item {id}");
     }
     assert!(!expected.is_empty(), "no eligible SC stock");
+    for (offer, duplicate) in [(15_512, 16_891), (15_513, 16_892)] {
+        assert!(expected.contains_key(&offer) && !expected.contains_key(&duplicate),
+            "Cloud Bridge {offer} must have one listing for the same fixture");
+    }
     let replies = shop.handle(&[66, 0, 10, 0]).unwrap().replies;
     let (mut tree, groups) = navigation(&replies);
     let opening = shop.handle(&[66, 0, 38, 0]).unwrap().replies;
@@ -232,6 +236,9 @@ fn check_view(shop: &mut CoinShop, store: &Store, all_open: bool) {
         let picker = r.take(1)[0];
         let palette = r.text();
         assert_eq!(picker != 0, !palette.is_empty(), "incomplete color control {id}");
+        if matches!(id, 15_512 | 15_513 | 69_120..=69_122) {
+            assert_eq!(picker, 0, "maskless skin {id} must not inherit a previous item's mask");
+        }
         if matches!(id, 79439 | 76856) {
             assert_eq!((picker, palette), (1, b"2".as_slice()), "dyeable ride {id}");
         }
