@@ -2761,6 +2761,8 @@ fn cave_arrivals_face_the_barricade_from_the_walk_up_side() {
     let mut now = 0;
     for (point, door, zone, edge) in [
         (54_i32, "bandit_hideout", 1201, [-1699.00, -573.50]),
+        // Road-height intersection with bw_thornygate_01.cdt, FabledRealms_32_-8.
+        (71, "briar_patch", 1219, [-409.43, 2093.93]),
         (74, "dark_spore_depths", 1232, [-649.93, 2507.06]),
         (80, "darvon_s_descent", 1234, [-903.31, 238.97]),
         (84, "cray_caves", 1209, [-46.21, -1168.14]),
@@ -2788,12 +2790,13 @@ fn cave_arrivals_face_the_barricade_from_the_walk_up_side() {
         let outside = (gate.at[0] - edge[0]) * to.rotation[0]
             + (gate.at[2] - edge[1]) * to.rotation[2];
         assert!(outside < -1.0 && gate.model_id != 251, "{door}: target hidden by the fence");
-        if point == 86 {
-            // A valid click by GUID is not enough: X otherwise opens Snibug's dialogue.
+        if matches!(point, 71 | 86) {
+            // A valid click by GUID is not enough: X otherwise opens dialogue.
             let npcs: Value = serde_json::from_slice(&fs::read(content_dir().join("npcs/briarwood.json")).unwrap()).unwrap();
-            let snibug = npcs["records"].as_array().unwrap().iter().find(|n| n["name"] == "Lieutenant Snibug").unwrap();
-            let [sx, _, sz]: [f32; 3] = serde_json::from_value(snibug["position"].clone()).unwrap();
-            assert!(range < (sx - x).hypot(sz - z), "Snibug is closer than the fort");
+            let name = if point == 71 { "Sven" } else { "Lieutenant Snibug" };
+            let speaker = npcs["records"].as_array().unwrap().iter().find(|n| n["name"] == name).unwrap();
+            let [sx, _, sz]: [f32; 3] = serde_json::from_value(speaker["position"].clone()).unwrap();
+            assert!(range < (sx - x).hypot(sz - z), "{name} is closer than {door}");
         } else if point == 85 {
             // The boardwalk starts outside the gate; the four Crays are behind it.
             assert!((x + 2262.5).hypot(z - 903.69) < 4.0 && z > gate.at[2]);
