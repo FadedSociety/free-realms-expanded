@@ -3276,6 +3276,33 @@ fn briarheart_only_the_last_hailstorm_defeat_opens_the_bridge_exit() {
 }
 
 #[test]
+fn mushroom_cavern_marasmius_circles_above_the_pit_then_breaks_off_to_chase() {
+    let (mut engine, fight, mut now) = enter_dungeon(13032);
+    let (boss, start) = actor(&fight, "boss");
+    let position = |e: &EncounterEngine| e.standing_enemies().into_iter().find(|m| m.0 == boss).unwrap().1;
+    let mut crossed = false;
+    let mut returned = false;
+    for _ in 0..260 {
+        now += 250;
+        engine.tick([194., 31., 193.], WARRIOR, now).unwrap();
+        let pos = position(&engine);
+        assert!(pos[1] > 28., "boss dropped into the lower cave at {pos:?}");
+        crossed |= pos[2] < 130.;
+        if crossed && (pos[0] - start[0]).hypot(pos[2] - start[2]) < 2. {
+            returned = true;
+            break;
+        }
+    }
+    assert!(returned, "Marasmius never completed the rim circuit");
+    let target = [311., 35., 200.];
+    for _ in 0..16 {
+        now += 250;
+        engine.tick(target, WARRIOR, now).unwrap();
+    }
+    let pos = position(&engine);
+    assert!((pos[0] - target[0]).hypot(pos[2] - target[2]) <= 4., "did not pursue: {pos:?}");
+}
+#[test]
 fn mushroom_cavern_keeps_the_lower_fungus_and_budlings_available_after_marasmius() {
     let (mut engine, fight, mut now) = enter_dungeon(13032);
     warrior_kill(&mut engine, actor(&fight, "boss").0, &mut now);

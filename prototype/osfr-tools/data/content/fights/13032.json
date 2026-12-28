@@ -113,7 +113,7 @@
       "nameplate": "normal",
       "boss_bar_hit_to_results": true,
       "max_health": 10800,
-      "behaviour": {"notice": 18, "move_speed": 4, "reach": 3.5}
+      "behaviour": {"notice": 18, "move_speed": 4, "reach": 3.5, "stance": {"move": "route", "id": "pit_rim"}}
     }
   },
   "actors": {
@@ -297,7 +297,26 @@
     "budling_5": {"definition": "budling", "at": [251, 31.412, 222], "tags": ["budlings"]},
     "budling_6": {"definition": "budling", "at": [305, 17.26, 156], "tags": ["budlings"]}
   },
-  "points": {},
+  "points": {
+    "pit_rim": [
+      [315.551, 34.543, 189.615], [310.887, 34.697, 187.643], [307.0, 34.555, 186.0],
+      [301.909, 34.406, 183.455], [299.0, 34.004, 182.0], [295.667, 33.279, 179.778],
+      [293.0, 31.947, 178.0], [289.308, 30.18, 174.769], [287.462, 29.881, 173.154],
+      [285.0, 29.908, 171.0], [276.0, 30.049, 174.0], [268.0, 29.986, 174.0],
+      [266.091, 29.949, 172.636], [265.455, 29.518, 172.182], [264.182, 29.113, 171.273],
+      [261.0, 29.346, 169.0], [259.5, 28.76, 163.5], [258.857, 29.875, 161.143],
+      [258.0, 29.9, 158.0], [259.0, 29.795, 151.0], [258.882, 29.684, 149.353],
+      [258.765, 30.1, 147.706], [258.588, 30.264, 145.235], [258.0, 29.977, 137.0],
+      [264.067, 30.092, 128.333], [265.0, 30.484, 127.0], [267.118, 30.389, 125.765],
+      [268.529, 30.762, 124.941], [274.176, 33.293, 121.647], [277.0, 33.961, 120.0],
+      [282.6, 33.859, 120.467], [289.0, 34.508, 121.0], [295.6, 35.09, 124.6],
+      [300.0, 36.391, 127.0], [305.538, 38.973, 131.846], [308.0, 39.303, 134.0],
+      [313.0, 38.662, 143.0], [320.0, 38.285, 151.0], [321.059, 38.135, 155.941],
+      [322.824, 38.297, 164.176], [323.0, 38.111, 165.0], [322.6, 36.875, 169.8],
+      [322.4, 35.91, 172.2], [322.0, 34.793, 177.0], [318.206, 34.396, 184.421],
+      [315.551, 34.543, 189.615]
+    ]
+  },
   "waves": [],
   "objectives": [
     {"id": "main", "kind": "defeat", "text_id": 5095, "target": {"actor": "boss"}, "primary": true},
@@ -371,7 +390,8 @@
     {"kind": "client", "evidence": "Models.txt and packed actors: 28 bat_01 (bat3, bat3_green), 142 wolf_vinegolum, 186 wolf_vinegolum_fungus, 160 maneatingfungus, 121 shroomgiant, 1915 ground spawner, 151 treasure chest, 93 bw_collectible_mushrooms_01. Locale 5095, 139306, 139299, 100786–100787, 424598. Npcs.json 46027 also names Marasmius on 121."},
     {"kind": "wiki", "evidence": "Cached FR_Place_Mushroom_Cavern.html: six Budling search areas (old layout), coin drops and class prize lists. Mushroom Cavern build guide: class armor sets and wheels. Five knockouts also in fr_place_mushroom_cavern_342977.html."},
     {"kind": "reconstructed", "evidence": "(R) Manual scripts/dungeon_fights.py mapping. Registered minimap and checked bw_mushroom_cave collision: estimate six approach bats, four fork pursuers, headings, chest and exit. Other enemies use the document positions; mixed wolf variants and bat tint inferred from film. Chest checks attackers rather than a fixed region clear. No clear-all gate for the exit."},
-    {"kind": "reconstructed", "evidence": "(R) First hole death cues the warning; 1 s emergence, eight replenishing slots per hole, spawner animation 2001 and dirt 15984 approximate the footage. Estimated health from 444/1304/1956 hits, aggro ranges and movement. No verified patrol path or spore hazard timing. Check these and the stacked cave levels in a native run."},
+    {"kind": "reconstructed", "evidence": "(R) First hole death cues the warning; 1 s emergence, eight replenishing slots per hole, spawner animation 2001 and dirt 15984 approximate the footage. Estimated health from 444/1304/1956 hits, aggro ranges and movement. No verified spore hazard timing."},
+    {"kind": "reconstructed", "evidence": "(R) Freerealms Fanbyte FR_Place_Mushroom_Cavern: #6 and boss tips describe walking around the pit. Global.Text 100787 and Uf9-gNfwEI4 154–162 show Marasmius by its rim. Trace a circuit from the recorded spawn along the upper bw_mushroom_cave mesh, not through the lower fungus and Budling. Direction, full loop and speed are not recovered from footage."},
     {"kind": "reconstructed", "evidence": "(R) Budlings remain 0/6 on film: single-use model 93 props, individual spots and tier III bonus grants inferred, not filmed. No extra flat exit coins. 339 XP uses card value; 80-coin wheel slot across jobs, no member payout inferred. Item table and inventory 10482 for Battle Item Mystery Pack; omit body-specific bonus variants."}
   ]
 }
