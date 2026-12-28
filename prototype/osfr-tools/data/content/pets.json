@@ -25848,7 +25848,7 @@
       "adoption_item_ids": [
         10392
       ],
-      "texture_alias": "darkmark",
+      "texture_alias": "dog_large_husky",
       "icon": {
         "image_set_id": 4457,
         "tint_id": 213
@@ -28895,7 +28895,7 @@
       "adoption_item_ids": [
         9049
       ],
-      "texture_alias": "treeble_orange",
+      "texture_alias": "treeble-orange",
       "icon": {
         "image_set_id": 6479,
         "tint_id": 542
@@ -48585,7 +48585,7 @@
       "image_set_id": 6479,
       "icon_tint_id": 542,
       "tint_alias": null,
-      "texture_alias": "treeble_orange",
+      "texture_alias": "treeble-orange",
       "members_only": false,
       "src": "ClientItemDefinitions.json Id=9049"
     },
@@ -48729,7 +48729,7 @@
       "image_set_id": 4457,
       "icon_tint_id": 213,
       "tint_alias": "dyetint",
-      "texture_alias": "darkmark",
+      "texture_alias": "dog_large_husky",
       "members_only": false,
       "src": "ClientItemDefinitions.json Id=10392"
     },
@@ -50721,7 +50721,7 @@
       "image_set_id": 6479,
       "icon_tint_id": 542,
       "tint_alias": "treebleorange",
-      "texture_alias": "treeble_orange",
+      "texture_alias": "treeble-orange",
       "members_only": false,
       "src": "ClientItemDefinitions.json Id=17865"
     },

@@ -190,7 +190,12 @@ fn a_pet_receipt_only_matches_its_exact_coat_once_and_not_across_logins() {
     assert!(handled(&mut restored, &click).0.contains(&refused));
     assert!(handled(&mut gateway, &pet_wire::summon_by_item(id as u32, 245)).0.contains(&refused));
     let (replies, _) = handled(&mut gateway, &click);
-    assert!(replies.iter().any(|p| p.starts_with(&[35, 0, 2, 0])));
+    let spawn = replies.iter().find(|p| p.starts_with(&[35, 0, 2, 0])).unwrap();
+    let actor = osfr_tools::startup_world::parse_add_npc(spawn).unwrap();
+    assert_eq!(actor.model_id, 376);
+    assert_eq!(actor.texture_alias, "treeble-orange");
+    assert_eq!(actor.tint_id, 258);
+    assert_eq!(actor.tint_alias, "dyetint");
     assert!(handled(&mut gateway, &click).0.contains(&refused));
     assert_eq!(balance_of(&gateway), 438);
     assert_eq!(roster(&gateway).len(), 1);

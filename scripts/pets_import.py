@@ -270,6 +270,8 @@ def main():
     by_adr = {}
     for mid, (adr, _) in client_models.items():
         by_adr.setdefault(adr.lower(), []).append(mid)
+    # The client ADR material tokens differ from the item fields on these two actors.
+    texture_by_actor = {"treeble.adr": "treeble-orange", "dog_large_husky.adr": "dog_large_husky"}
     items, unresolved = [], []
     for item in sorted((i for i in items_all if i.get("Type") == 2), key=lambda i: i["Id"]):
         ids = resolved_model_ids(item, by_adr, models)
@@ -285,7 +287,8 @@ def main():
                       "name": texts[item["NameId"]],
                       "image_set_id": icon.get("Id"),
                       "icon_tint_id": tint,
-                      "tint_alias": item.get("TintAlias"), "texture_alias": item.get("TextureAlias"),
+                      "tint_alias": item.get("TintAlias"),
+                      "texture_alias": texture_by_actor.get(models[min(ids)]["adr"].lower(), item.get("TextureAlias")),
                       "members_only": bool(item.get("MembersOnly")),
                       "src": f"ClientItemDefinitions.json Id={item['Id']}"})
     content["items"] = items
