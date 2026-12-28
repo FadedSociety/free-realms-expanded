@@ -74,6 +74,13 @@ impl Run {
             .then_some(flee)
     }
 
+    /// Attach the one-shot to the moving actor, not the ground where it appeared.
+    pub(in crate::encounter) fn wake_effect(&self, guid: u64) -> Option<Vec<u8>> {
+        let slot = &self.def.roster[self.slot_of(guid)?];
+        let effect = self.def.resolved[&slot.kind].wake_effect_id?;
+        Some(wire::attach(guid, WAKE_TAG, effect, 0))
+    }
+
     pub(super) fn ally_max(&self, i: usize) -> u32 {
         let slot = &self.def.roster[i];
         numbers(&self.def, &self.def.resolved[&slot.kind], self.def.actors.get(&slot.key), 1).0
@@ -1792,11 +1799,8 @@ impl EncounterEngine {
                 if entry.is_some() {
                     out.replies.push(animation(a.guid, 3, true));
                 }
-                if let Some(effect) = run.slot_of(a.guid)
-                    .and_then(|i| def.resolved[&def.roster[i].kind].wake_effect_id)
-                {
-                    // Bind to the moving actor, not the point on the ground where it appeared.
-                    out.replies.push(wire::attach(a.guid, WAKE_TAG, effect, 0));
+                if let Some(packet) = run.wake_effect(a.guid) {
+                    out.replies.push(packet);
                 }
                 out.replies.extend(enemy_health(a.guid, health, a.max_health));
                 if a.shows_boss_bar(health) {

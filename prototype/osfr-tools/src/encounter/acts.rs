@@ -685,6 +685,12 @@ impl EncounterEngine {
                     .push(composite_effect(a.guid, visuals.mound_effect, *position));
             }
             out.replies.push(self.spawn(a, *position, 0));
+            // Mounds and outlets already supply the emergence visual.
+            if !mound && outlet.is_none()
+                && let Some(packet) = self.fight_run().and_then(|run| run.wake_effect(a.guid))
+            {
+                out.replies.push(packet);
+            }
             out.replies
                 .extend(enemy_health(a.guid, a.max_health, a.max_health));
             out.replies

@@ -2017,13 +2017,20 @@ fn precursor_tunnels_count_the_holes_not_their_broods_and_garros_blocks_the_quee
     assert_eq!(run.goal("bonus"), Some((Active, 0, 6)));
     assert_eq!(run.alive("actor:bogse"), 0, "the rescue is journal-only");
     let hole = actor(&fight, "tunnel_1");
+    let mut approach = Vec::new();
     for dt in [100, 700, 900] {
         now += dt;
-        engine.tick(hole.1, WARRIOR, now).unwrap();
+        approach.extend(engine.tick(hole.1, WARRIOR, now).unwrap().replies);
     }
     let brood = engine.standing_enemies().into_iter().find(|(guid, _, _)| {
         ["tunnel_1_spawn_1", "tunnel_1_spawn_2"].iter().any(|k| actor(&fight, k).0 == *guid)
     }).expect("approach awakens the local brood");
+    let burst = |p: &Vec<u8>| p.starts_with(&[35, 0, 41, 0]) && p[4..12] == brood.0.to_le_bytes()
+        && p[12..16] == 4_i32.to_le_bytes() && p[16..20] == 16334_i32.to_le_bytes();
+    let index = approach.iter().position(burst).expect("summoned tarantula emerges from web");
+    assert!(spawned(&approach[..index]).contains(&brood.0));
+    assert!(!approach[index + 1..].iter().any(burst));
+    assert!(!engine.clone().on_zone_ready(WARRIOR, now + 1).unwrap().replies.iter().any(burst));
     warrior_kill(&mut engine, brood.0, &mut now);
     assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 0);
     for i in 1..=6 {
