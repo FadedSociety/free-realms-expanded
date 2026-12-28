@@ -7,8 +7,8 @@
 use super::brain::{Act, Attack, AttackKind, Memory, Move, Rider, TargetRule, View};
 use super::*;
 
-// Separate from the actor's persistent overhead marker and director casts.
-const WINDUP_TAG: i32 = 6;
+// A cast can end while the actor still owns a protection link (tag 6).
+const WINDUP_TAG: i32 = 7;
 
 /// (R) The one arena-simulation value. The engine owns exactly one `ArenaSim`;
 /// a group's shared run (`SharedArena`) copies its own into the acting member's
@@ -1115,7 +1115,10 @@ impl ArenaSim {
             }
             if self.landings.len() < 256 {
                 if let Some(effect) = attack.windup_effect {
-                    out.replies.push(wire::attach(guid, WINDUP_TAG, effect, 0));
+                    // The caster owns the tag for interruption and despawn. A
+                    // point-to-point channel also needs the other endpoint.
+                    let endpoint = if attack.at_target() { t.target } else { 0 };
+                    out.replies.push(wire::attach(guid, WINDUP_TAG, effect, endpoint));
                 }
                 self.landings.push(Landing {
                     due: now_ms.saturating_add(wait),

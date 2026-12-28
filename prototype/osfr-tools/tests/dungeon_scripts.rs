@@ -2059,6 +2059,45 @@ fn hewey_flame_wave_burns_and_slows_the_bear_not_the_rescuer() {
 }
 
 #[test]
+fn precursor_hairs_and_shaper_beams_stop_at_contact_instead_of_sticking_to_the_player() {
+    for (name, effect, ms) in [
+        ("cavern_2", 15862_i32, 722),
+        ("shaper_1", 15851, 1048),
+        ("shaper_1", 15852, 1235),
+    ] {
+        let (mut engine, fight, start) = enter_dungeon(13076);
+        let (caster, at) = actor(&fight, name);
+        let mut channel = None;
+        let mut landed = false;
+        for elapsed in (100..=20000).step_by(100) {
+            let packets = engine.tick(at, WARRIOR, start + elapsed).unwrap().replies;
+            for p in &packets {
+                if p.starts_with(&[35, 0, 41, 0]) && p[4..12] == caster.to_le_bytes()
+                    && p[16..20] == effect.to_le_bytes()
+                {
+                    assert_eq!(p[20..28], 77_u64.to_le_bytes());
+                    assert!(channel.replace((elapsed, p[4..16].to_vec())).is_none());
+                }
+            }
+            let Some((began, key)) = &channel else { continue };
+            let stop = packets.iter().any(|p| p.starts_with(&[35, 0, 42, 0]) && p[4..16] == **key);
+            if elapsed - began < ms {
+                assert!(!stop, "cut off {effect} before contact");
+                continue;
+            }
+            assert!(stop, "missing stop for {effect}");
+            let hit = packets.iter().find(|p| p.starts_with(&[32, 0, 7, 0])
+                && p[4..12] == caster.to_le_bytes() && p[20..28] == 77_u64.to_le_bytes()).unwrap();
+            assert_ne!(hit[28..32], 0_i32.to_le_bytes());
+            assert_ne!(hit[36..40], effect.to_le_bytes(), "32/7 has no stop handle");
+            landed = true;
+            break;
+        }
+        assert!(landed, "missing channel or contact for {effect}");
+    }
+}
+
+#[test]
 fn precursor_tunnels_count_the_holes_not_their_broods_and_garros_blocks_the_queen() {
     use director::fight::GoalState::{Active, Done};
     let (mut engine, fight, mut now) = enter_dungeon(13076);
