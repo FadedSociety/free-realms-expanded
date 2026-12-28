@@ -189,10 +189,8 @@
         {"on": "actor:warning", "leave": {}, "wait_ms": 5500}
     ]},
     {"id": "storm_calls", "when": {"signal": {"name": "storm"}}, "do": [
-      {"on": "actor:boss", "say": {"text_id": 94171, "how": "bubble"}},
       {"on": "actor:boss", "say": {"text_id": 94171, "how": "red"}},
-      {"on": "actor:boss", "say": {"text_id": 94218, "how": "bubble"}, "wait_ms": 8000},
-      {"on": "actor:boss", "say": {"text_id": 94218, "how": "red"}}
+      {"on": "actor:boss", "say": {"text_id": 94218, "how": "red"}, "wait_ms": 8000}
     ]},
     {"id": "help_1", "when": {"player_within": {"point": "pit", "m": 8}}, "once": true,
       "if": [{"tag_alive": {"tag": "actor:cage_1", "min": 1}}], "do": [

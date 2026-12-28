@@ -1998,8 +1998,15 @@ fn hewey_pursues_harold_then_fights_the_rescuer_and_opens_the_exit_without_a_wai
     for _ in 0..70 {
         now += 200;
         let tick = engine.tick(contact, WARRIOR, now).unwrap();
-        for id in 430157..=430160 {
-            if said(&tick.replies, harold, id) { coaching.push(id); }
+        for p in &tick.replies {
+            let p = unframe(p);
+            if p.starts_with(&[15, 0, 4, 0]) && p[4..12] == harold.to_le_bytes() {
+                let id = i32::from_le_bytes(p[12..16].try_into().unwrap());
+                if (430157..=430160).contains(&id) {
+                    assert_eq!(p[18], 1, "the bubble packet also carries the caption");
+                    coaching.push(id);
+                }
+            }
         }
         turns += tick.replies.iter().filter(|p| anim(p, harold, 2002)).count();
     }

@@ -108,7 +108,6 @@
       "do": [
         {"on": "actor:boss", "stance": {"move": "hold", "attack": null}},
         {"on": "actor:boss", "say": {"text_id": 75607, "how": "bubble"}},
-        {"on": "actor:boss", "say": {"text_id": 75607, "how": "bubble"}},
         {"spawn_wave": {"id": "w1"}, "wait_ms": 650}
       ]
     },
@@ -118,7 +117,6 @@
       "once": true,
       "do": [
         {"wake": {"tag": "actor:thrower_1"}},
-        {"on": "actor:boss", "say": {"text_id": 75471, "how": "bubble"}, "wait_ms": 800},
         {"on": "actor:boss", "say": {"text_id": 75471, "how": "red"}, "wait_ms": 800},
         {"on": "actor:thrower_1", "say": {"text_id": 75472, "how": "bubble"}, "wait_ms": 2000}
       ]
@@ -131,7 +129,6 @@
       "do": [
         {"on": "actor:boss", "stance": {"move": "hold", "attack": null}},
         {"on": "actor:boss", "say": {"text_id": 75607, "how": "bubble"}},
-        {"on": "actor:boss", "say": {"text_id": 75607, "how": "bubble"}},
         {"spawn_wave": {"id": "w2"}, "wait_ms": 650}
       ]
     },
@@ -141,7 +138,6 @@
       "once": true,
       "do": [
         {"wake": {"tag": "actor:thrower_2"}},
-        {"on": "actor:boss", "say": {"text_id": 75471, "how": "bubble"}, "wait_ms": 800},
         {"on": "actor:boss", "say": {"text_id": 75471, "how": "red"}, "wait_ms": 800},
         {"on": "actor:thrower_2", "say": {"text_id": 75472, "how": "bubble"}, "wait_ms": 2000}
       ]

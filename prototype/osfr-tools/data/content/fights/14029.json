@@ -245,7 +245,6 @@
       "when": {"player_within": {"point": "summit", "m": 18}},
       "once": true,
       "do": [
-        {"on": "actor:boss", "say": {"text_id": 74525, "how": "bubble"}},
         {"on": "actor:boss", "say": {"text_id": 74525, "how": "red"}}
       ]
     },
@@ -254,7 +253,6 @@
       "when": {"health_below": {"tag": "actor:boss", "pct": 85}},
       "once": true,
       "do": [
-        {"on": "actor:boss", "say": {"text_id": 423073, "how": "bubble"}},
         {"on": "actor:boss", "say": {"text_id": 423073, "how": "red"}},
         {"wake": {"tag": "reinforcements"}}
       ]

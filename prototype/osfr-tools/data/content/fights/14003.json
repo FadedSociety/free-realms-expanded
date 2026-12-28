@@ -247,8 +247,7 @@
     {"id": "summon_air", "when": {"died": {"tag": "actor:bridge"}}, "if": [{"phase": 1}], "once": true, "do": [{"wake": {"tag": "actor:air"}}]},
     {"id": "intruders", "when": {"player_within": {"point": "warning", "m": 14}}, "once": true, "do": [
       {"wake": {"tag": "actor:warning"}},
-      {"on": "actor:warning", "say": {"text_id": 419776, "how": "bubble"}, "wait_ms": 350},
-      {"on": "actor:warning", "say": {"text_id": 419776, "how": "red"}},
+      {"on": "actor:warning", "say": {"text_id": 419776, "how": "red"}, "wait_ms": 350},
       {"on": "actor:warning", "effect": {"id": 5332, "attach": true}, "wait_ms": 3500},
       {"on": "actor:warning", "leave": {}, "wait_ms": 350}
     ]},
