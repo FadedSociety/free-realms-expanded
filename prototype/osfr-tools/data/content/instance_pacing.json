@@ -409,14 +409,14 @@
     },
     "14086": {
       "waves": 3,
-      "wave_gap_ms": 15000,
+      "local_aggro": true,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
         "budget_pct": 400,
         "cooldown_ms": 3000
       },
-      "source": "(R) 506rO_mhaSs 26–174 s: three orders, 2/8 and 5/8 between groups, Return before the Prince engages. Play the 2+3+3 servants once. The gap (capped by groups.max_gap_ms), attacks and heal budget retain local balance."
+      "source": "(R) 506rO_mhaSs 26–174 s: 2/8 then 5/8, Return before the Prince engages. Walk to each post after the previous group falls; no repeated rounds. Attack timing and heals are local balance."
     },
     "14088": {
       "waves": 6,

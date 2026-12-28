@@ -148,6 +148,7 @@ fn actor_of(fight: &Fight, i: usize, group: u8) -> Option<Actor> {
         "boss_bar_hit_to_results": kind.boss_bar_hit_to_results,
         // Not in the fight until its wave or a wake brings it in.
         "dormant": !slot.start,
+        "staged": slot.wave.is_some_and(|(w, _)| fight.waves[w].staged),
         "rank": slot.rank,
         "tags": slot.tags,
         "scale": row.and_then(|r| r.scale).or(kind.scale),
@@ -1047,27 +1048,30 @@ impl EncounterEngine {
     /// A guarded leader runs to its post independently of aggro, once per group.
     fn leader_entrances(&mut self, run: &Run, elapsed: u64, out: &mut EncounterOutcome) {
         for (i, slot) in run.def.roster.iter().enumerate() {
-            if slot.enter_from.is_none() || run.lives[i] != Life::Alive {
+            if slot.guarded_by.is_none() || run.lives[i] != Life::Alive {
                 continue;
             }
             let guid = run.def.guid(Some(i));
+            let Some(post) = run.guard_post(guid).or_else(|| slot.enter_from.map(|_| slot.spot)) else {
+                continue;
+            };
             let ground = self.ground();
             let Some(state) = self.state.active.as_mut()
                 .and_then(|a| a.enemies.iter_mut().find(|s| s.guid == guid && !s.dormant))
             else { continue };
             let from = state.position;
-            let Some(heading) = arena_ai::facing(from, slot.spot) else { continue };
+            let Some(heading) = arena_ai::facing(from, post) else { continue };
             if !run.held_back(guid) {
                 continue;
             }
             let speed = self.behaviour_of.get(&guid)
                 .map_or_else(|| Behaviour::default().move_speed, |b| b.move_speed);
             let step = speed * elapsed as f32 / 1000.;
-            let gap = horizontal_distance(from, slot.spot);
+            let gap = horizontal_distance(from, post);
             let arrived = step + 0.001 >= gap;
-            let next = if arrived { slot.spot } else {
+            let next = if arrived { post } else {
                 let fraction = step / gap;
-                std::array::from_fn(|j| from[j] + (slot.spot[j] - from[j]) * fraction)
+                std::array::from_fn(|j| from[j] + (post[j] - from[j]) * fraction)
             };
             state.position = ground.snapped(next);
             out.replies.push(movement(guid, state.position, heading));
@@ -1090,9 +1094,14 @@ impl EncounterEngine {
         let mut places: Vec<(String, bool)> = Vec::new();
         let mut within = |list: &str, m: f32| {
             let inside = def.points.get(list).is_some_and(|points| {
-                points
-                    .iter()
-                    .any(|point| players.iter().any(|p| near(*p, *point, m)))
+                points.iter().any(|point| players.iter().any(|p| near(*p, *point, m)))
+                    // A party member may already be at the next post. The leader must
+                    // reach it too, or the next order could skip the entire retreat.
+                    && def.post_leaders.get(list).is_none_or(|&i| {
+                        let guid = def.guid(Some(i));
+                        run.guard_post(guid) == Some(points[0])
+                            && self.enemy(guid).is_some_and(|(_, state)| near(state.position, points[0], 1.0))
+                    })
             });
             places.push((list.to_owned(), inside));
         };
@@ -1792,7 +1801,7 @@ impl EncounterEngine {
                     .collect()
             });
             let incoming = |a: &Actor| {
-                def.kind == Kind::Battle && !a.boss
+                def.kind == Kind::Battle && !a.boss && !a.staged
                     && run.slot_of(a.guid).is_some_and(|i| def.roster[i].wave.is_some())
             };
             let mut mobile = actors.iter().filter(|a| incoming(a));
@@ -1816,7 +1825,12 @@ impl EncounterEngine {
                 s.dormant = false;
                 s.position = at;
                 let health = s.health;
-                out.replies.push(self.spawn(a, at, 0));
+                // A staged guard already has an AddNpc. Change its allegiance in place.
+                if a.staged {
+                    out.replies.push(wire::disposition(a.guid, 0));
+                } else {
+                    out.replies.push(self.spawn(a, at, 0));
+                }
                 if entry.is_some() {
                     out.replies.push(animation(a.guid, 3, true));
                 }

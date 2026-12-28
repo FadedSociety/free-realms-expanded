@@ -553,11 +553,19 @@ impl Run {
                 .then_some(pct)
         }).max()
     }
+    /// The phase and the leader's current position both survive a mid-retreat relog.
+    pub(in crate::encounter) fn guard_post(&self, guid: u64) -> Option<[f32; 3]> {
+        let slot = &self.def.roster[self.slot_of(guid)?];
+        slot.guarded_by.as_ref()?;
+        let post = self.def.actors.get(&slot.key)?.guard_posts.get(self.phase as usize)?;
+        Some(self.def.points[post][0])
+    }
+
     /// A visible pack leader waits through gaps between waves, including after a rejoin.
     pub(in crate::encounter) fn held_back(&self, guid: u64) -> bool {
         self.slot_of(guid)
             .and_then(|i| self.def.roster[i].guarded_by.as_deref())
-            .is_some_and(|tag| self.guarded(tag))
+            .is_some_and(|tag| self.guarded(tag) || self.guard_post(guid).is_some())
     }
 
     pub(in crate::encounter) fn counter_pending(&self, guid: u64) -> bool {

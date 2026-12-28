@@ -436,6 +436,8 @@ pub struct ActorRow {
     pub max_health: Option<u32>,
     /// A captive cannot be freed, or an enemy join combat, until all tagged guards fall.
     pub guarded_by: Option<String>,
+    /// One command post per phase. Past the last post the leader can join combat.
+    pub guard_posts: Vec<String>,
     pub side: Option<Side>,
     pub interact: Option<ActorInteract>,
     /// An ally's held pose until it goes free (the Bixie Hive's stunned workers).
@@ -896,6 +898,9 @@ pub struct Wave {
     /// Aim through this point until the wave crosses the rail, then pursue normally.
     #[serde(default)]
     pub rail_entry: Option<[f32; 3]>,
+    /// Show the waiting enemies at their authored positions before they turn hostile.
+    #[serde(default)]
+    pub staged: bool,
     pub spawn: Vec<SpawnRow>,
 }
 
@@ -1173,6 +1178,9 @@ pub struct Fight {
     /// Fleeing ally slot and horizontal distance around its loop.
     #[serde(skip)]
     pub(super) flights: Vec<(usize, f32)>,
+    /// Command point to roster slot, for the player/leader proximity check.
+    #[serde(skip)]
+    pub(super) post_leaders: BTreeMap<String, usize>,
     /// (actor slot, one-shot rule, threshold) for mandatory phase changes.
     #[serde(skip)]
     pub(super) stops: Vec<(usize, usize, u32)>,
@@ -1725,6 +1733,9 @@ impl Fight {
             if wave.rail_entry.is_some_and(|p| self.place.jump_rail.is_none() || !spot_ok(p)) {
                 return Err(format!("{at}/rail_entry: needs a jump rail and a finite position"));
             }
+            if wave.staged && (wave.repeat.is_some() || wave.spawn.iter().any(|s| s.actor.is_some())) {
+                return Err(format!("{at}/staged: needs a single group of unnamed enemies"));
+            }
             let firings = match &wave.repeat {
                 None => 1,
                 Some(r) if (1..=32).contains(&r.times) && r.every_ms >= MIN_TIMER_MS => r.times,
@@ -1750,6 +1761,9 @@ impl Fight {
                         }
                         (Some(definition), None) => {
                             let kind = resolve(definition, &at)?;
+                            if wave.staged && kind.side != Side::Enemy {
+                                return Err(format!("{at}: only enemies can be staged"));
+                            }
                             if !(1..=32).contains(&row.count) {
                                 return Err(format!("{at}/count: 1..32"));
                             }
@@ -1824,7 +1838,23 @@ impl Fight {
         let mut flights = Vec::new();
         self.consumables.clear();
         self.ward_bars.clear();
+        self.post_leaders.clear();
         for (key, row) in &self.actors {
+            if !row.guard_posts.is_empty() {
+                let slot = &roster[named[key]];
+                if slot.side != Side::Enemy || !slot.start || row.guarded_by.is_none()
+                    || row.guard_posts.len() > u8::MAX as usize
+                {
+                    return Err(format!("/actors/{key}/guard_posts: needs a starting guarded enemy and at most 255 posts"));
+                }
+                for post in &row.guard_posts {
+                    if self.points.get(post).is_none_or(|p| p.len() != 1)
+                        || self.post_leaders.insert(post.clone(), named[key]).is_some()
+                    {
+                        return Err(format!("/actors/{key}/guard_posts: '{post}' must be a unique single point"));
+                    }
+                }
+            }
             if let Some(food) = &row.consume {
                 let at = format!("/actors/{key}/consume");
                 let slot = named[key];

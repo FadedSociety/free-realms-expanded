@@ -262,9 +262,12 @@ struct Actor {
     #[serde(default)]
     #[allow(dead_code)]
     tags: Vec<String>,
-    /// Absent when the fight starts, until woken; unlike `summon_below_percent` it counts to goals.
+    /// Inactive until woken; unlike `summon_below_percent` it counts to goals.
     #[serde(default)]
     dormant: bool,
+    /// While dormant, visible but neutral, without combat relevance or a health bar.
+    #[serde(default)]
+    staged: bool,
 }
 
 impl Actor {
@@ -1323,7 +1326,9 @@ impl EncounterEngine {
         }
         let mut deferred_bars = false;
         for (a, s) in d.enemies.iter().zip(&active.enemies) {
-            if s.health > 0 && !s.dormant {
+            if a.staged && s.dormant && s.health > 0 {
+                out.replies.push(self.spawn(a, self.ground().snapped(a.position), 1));
+            } else if s.health > 0 && !s.dormant {
                 out.replies.push(self.spawn(a, s.position, 0));
                 out.replies.extend(enemy_health(a.guid, s.health, a.max_health));
                 guids.push(a.guid);

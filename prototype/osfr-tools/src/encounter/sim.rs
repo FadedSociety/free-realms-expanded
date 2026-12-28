@@ -150,7 +150,10 @@ impl EncounterEngine {
                         Some((*def.points.get(point)?.first()?, m * 0.5))
                     })
                 }),
-                [(_, at, true)] if walk => e.fight_run().and_then(|run| {
+                [(guid, at, true)] if walk => e.fight_run().and_then(|run| {
+                    if let Some(post) = run.guard_post(*guid) {
+                        return Some((post, 6.0));
+                    }
                     let def = run.definition();
                     def.script.iter().find_map(|rule| {
                         let director::fight::Trigger::PlayerWithin { point, m } = &rule.when else { return None };

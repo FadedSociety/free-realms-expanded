@@ -51,7 +51,7 @@ fn royal_servants_release_the_same_prince_once_in_solo_and_party() {
         let mut now = 1000;
         let arrival = engine.on_zone_ready(BRAWLER, now).unwrap();
         let fight = engine.fight_run().unwrap().definition();
-        let gap = fight.pacing.as_ref().unwrap().wave_gap_ms;
+        let posts = ["trunk", "north", "south", "castle"].map(|name| fight.points[name][0]);
         let [goal] = fight.objectives.as_slice() else { panic!("only the Prince is a battle goal") };
         assert_eq!(goal.text_id, 116342);
         let [(boss, _, true)] = *engine.standing_enemies().as_slice() else {
@@ -60,6 +60,16 @@ fn royal_servants_release_the_same_prince_once_in_solo_and_party() {
         let prince = arrival.replies.iter().filter_map(|p| parse_add_npc(p).ok())
             .find(|npc| npc.actor_id == boss).unwrap();
         assert_eq!((prince.name_string_id, prince.model_id), (116195, 4446));
+        let staged: BTreeSet<_> = arrival.replies.iter().filter_map(|p| parse_add_npc(p).ok())
+            .filter(|npc| npc.name_string_id == 116198)
+            .map(|npc| {
+                assert_eq!((npc.model_id, npc.disposition), (470, 1));
+                npc.actor_id
+            }).collect();
+        assert_eq!(staged.len(), 8, "all three groups must be visible before the first order");
+        let heading = fight.place.heading;
+        let toward = [posts[0][0] - entry[0], posts[0][2] - entry[2]];
+        assert!(heading[0] * toward[0] + heading[2] * toward[1] > 0.99 * toward[0].hypot(toward[1]));
         let mut arena = shared.then(|| engine.open_arena(1).unwrap());
         if let Some(arena) = &mut arena {
             assert!(arena.admits());
@@ -70,24 +80,42 @@ fn royal_servants_release_the_same_prince_once_in_solo_and_party() {
         let mut dead = BTreeSet::new();
         let mut heart_collected = false;
         let mut speech: Vec<_> = calls(&arrival.replies, boss).collect();
-        for (count, kind, order) in [(2, 930074, 116202), (3, 930008, 116205), (3, 930074, 116253), (1, 1408601, 116219)] {
+        for (index, (count, kind, order)) in [(2, 930074, 116202), (3, 930008, 116205), (3, 930074, 116253), (1, 1408601, 116219)].into_iter().enumerate() {
             let final_phase = dead.len() == 8;
             let mut pack = BTreeSet::new();
             let start = now;
-            if final_phase {
-                assert!(matches!(engine.standing_enemies().as_slice(), [(id, _, false)] if *id == boss));
-                pack.insert(boss);
+            if index > 0 {
+                // A clean kill is not permission to pull the next camp across the map.
+                for _ in 0..64 {
+                    now += 250;
+                    let packets = advance(&mut engine, shared, posts[index - 1], now);
+                    assert!(calls(&packets, boss).next().is_none());
+                    assert!(matches!(engine.standing_enemies().as_slice(), [(id, _, true)] if *id == boss));
+                }
+                let at = engine.standing_enemies()[0].1;
+                assert!((at[0] - posts[index][0]).hypot(at[2] - posts[index][2]) < 1., "leader stopped at {at:?}");
+                let reload = engine.on_zone_ready(BRAWLER, now).unwrap();
+                let waiting: BTreeSet<_> = reload.replies.iter().filter_map(|p| parse_add_npc(p).ok())
+                    .filter(|npc| npc.name_string_id == 116198 && npc.disposition == 1)
+                    .map(|npc| npc.actor_id).collect();
+                assert_eq!(waiting, staged.difference(&dead).copied().collect());
             }
             while pack.is_empty() {
                 now += 250;
                 assert!(now - start <= 30_000, "missing wave after {dead:?}");
-                let packets = advance(&mut engine, shared, entry, now);
+                let packets = advance(&mut engine, shared, if index == 0 { entry } else { posts[index] }, now);
                 speech.extend(calls(&packets, boss));
-                for npc in packets.iter().filter_map(|p| parse_add_npc(p).ok()) {
-                    assert_eq!((npc.name_string_id, npc.model_id), (116198, 470));
-                    assert!(npc.actor_id != boss && !dead.contains(&npc.actor_id) && pack.insert(npc.actor_id));
+                assert!(!packets.iter().filter_map(|p| parse_add_npc(p).ok()).any(|npc| staged.contains(&npc.actor_id)));
+                for p in packets.iter().filter(|p| p.starts_with(&[35, 0, 28, 0]) && p[12..16] == [0; 4]) {
+                    let id = u64::from_le_bytes(p[4..12].try_into().unwrap());
+                    assert!(staged.contains(&id) && !dead.contains(&id) && pack.insert(id));
                 }
                 let standing = engine.standing_enemies();
+                if final_phase {
+                    assert!(matches!(standing.as_slice(), [(id, _, false)] if *id == boss));
+                    pack.insert(boss);
+                    break;
+                }
                 assert!(standing.iter().any(|e| e.0 == boss && e.2));
                 assert_eq!(standing.len(), 1 + pack.len());
                 for (i, (_, at, _)) in standing.iter().enumerate() {
@@ -100,9 +128,6 @@ fn royal_servants_release_the_same_prince_once_in_solo_and_party() {
             if dead.is_empty() {
                 assert_eq!(speech, [116200, 116201, 116202]);
             } else {
-                if !final_phase {
-                    assert!((gap..gap + 250).contains(&(now - start)), "must respect paced gap");
-                }
                 assert_eq!(speech, [order]);
             }
             speech.clear();

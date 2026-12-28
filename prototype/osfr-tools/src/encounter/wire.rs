@@ -902,9 +902,11 @@ impl EncounterEngine {
     /// An engine actor; a hostile one (disposition 0) is an enemy, in the open world or an
     /// instance (a running fight), and draws no press-X prompt.
     pub(in crate::encounter) fn spawn(&self, a: &Actor, position: [f32; 3], disposition: i32) -> Vec<u8> {
-        let (enemy, instance) = (disposition == 0, self.active());
+        // A staged neutral changes disposition without another AddNpc. Give it
+        // its eventual combat reach and movement speed from the outset.
+        let (enemy, instance) = (disposition == 0 || a.staged, self.active());
         let scale = enemy.then_some(self.wire_state.data.enemy_name_scale);
-        let range = reach(disposition, enemy, instance);
+        let range = reach(if a.staged { 0 } else { disposition }, enemy, instance);
         // The native movement queue advances at actor +0x3ec. A slower AddNpc
         // leaves the model behind its first chase steps until it snaps forward.
         let mut motion = STANDING;
