@@ -2003,15 +2003,10 @@ impl Gameplay {
         self.sync_field_quests(&mut out)?;
         self.sync_player_level(&mut out);
         let mut result = self.encounter_mut()?.on_zone_ready(profile, now_ms)?;
-        if !self.in_rehearsal() {
-            for (id, required) in [(3958551, 1), (3958563, 4), (3958644, 1)] {
-                if self.npc_quests.as_ref().and_then(|q| q.progress(id)).is_some_and(|p| {
-                    p.status == crate::quest_engine::QuestStatus::Active
-                        && p.counts.iter().take(required).any(|&n| n == 0)
-                }) {
-                    self.encounter_mut()?.enter_quest_fight(id, now_ms, &mut result);
-                }
-            }
+        if !self.in_rehearsal()
+            && let (Some(encounter), Some(journal)) = (&mut self.encounter, &self.npc_quests)
+        {
+            encounter.enter_quest_fight(journal, now_ms, &mut result);
         }
         self.apply_encounter(result, &mut out)?;
         self.tick_quest_escort(character, now_ms, &mut out)?;

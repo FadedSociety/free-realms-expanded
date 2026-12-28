@@ -355,6 +355,7 @@
     "wheel_coins": 990
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T160157Z: fight 14116 loaded sg_random_encounter_01. Active run and world_ready at zone 1239 (server-stdout.log:15,16); client requested sg_random_encounter_01 resources. Arrival only, not a roster or clear check."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 31481 (icon_ui_combatstart_panelgraphic_bigfoot.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",

@@ -488,6 +488,7 @@
     }
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14067 in bw_treeleaf_retreat needs one native load at the current arrival."},
     {"kind": "client", "evidence": "Card: Global.Text 5133, 5599, icon 906 (the fork battle's own ids)."},
     {"kind": "video", "evidence": "fU5DUPYeUGk 32–46 s: iron gate beside Jenny Greenteeth, entry card and first maze passage. 46–222 s: pink melee and purple ranged plants; Arboreants at 74, 124, 182, 198 s. Treasure Chest blocked at 152–154 s, opens after clearing a chasing plant, coins at 168 s."},
     {"kind": "video", "evidence": "fU5DUPYeUGk 224–242 s: first bridge, Vineclaw pack, Arboreant. 254–306 s: slope, pool detour and sixth tree. 316–422 s: logs, ridge, crystal, stream and seventh tree. 424–488 s: second maze, flowers on both bridgeheads."},

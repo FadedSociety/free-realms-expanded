@@ -271,6 +271,7 @@
     "wheel_coins": 132
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14079 in sg_changeling_caverns_return needs one native load at the current arrival."},
     {"kind": "client", "evidence": "Global.Text 7697, 94598; goals 17033 and 16799; 16798 and 16800 specify destroying cages. Names 76118, 16785, 16181, 2241, 17031, 20845 and 73673. Calls 45229, 385614, 93775, 94176, 94171, 94218, 18172 and 18173. Models.txt 244 sg_changeling_fairy_cage_01, 234 Changeling Male Mage, 240 Changeling ninja male."},
     {"kind": "video", "evidence": "7CQfL2pduVk 0–46s opening contacts, drop, Bruiser and 1/4; 62–72s two Bruisers; 78–100s Arcanus and 2/4. 106–136s small attackers and two Bruisers. 142–162s winged attackers, Arcanus, cage hit and 3/4 while the room is still hostile. 190s Arcanus, 202–210s Darvon warns without a boss bar. 214–230s Bruiser and Arcanus, 250–266s Bruiser, stun and taunt."},
     {"kind": "video", "evidence": "7CQfL2pduVk 282–284s Darvon's ninja challenge, no bar; 288s damaged bar. 296–306s Bladestorm call, white column, repeated -740 and end call. 312–322s main checked, empty bar retained, exit marker and door with 3/4 Pixies. 338–398s more Bruiser and Arcanus encounters. 442–444s balcony rescue, destroy-the-cage plea, thanks and bonus check. No results or return transition shown."},

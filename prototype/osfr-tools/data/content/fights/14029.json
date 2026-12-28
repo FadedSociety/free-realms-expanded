@@ -300,6 +300,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T220627Z: fight 14029 loaded wc_sweetwater_climb. Active run and world_ready at zone 1230 (server-stdout.log:281,282); client requested wc_sweetwater_climb resources. Arrival only, not a roster or clear check."},
     {"kind": "reconstructed", "evidence": "(R) l-KJnbZShSk 26–30 s and oklesZnelUk 0–4 s: the snow trail runs west via 320/215 and 302/218 before turning uphill. Face the trail rather than the bears beyond the bend."},
     {"kind": "video", "evidence": "l-KJnbZShSk 18–26s: difficulty 2, no level requirement, an empty approach, two single-target goals. oklesZnelUk 0–8s and f_g_J3CBXu8 0s: five knockouts. eV2B20AJRkg and OHuwchqU5V0 cover the exterior, not the run."},
     {"kind": "video", "evidence": "oklesZnelUk 6–40s and l-KJnbZShSk 32–56s: dark bears on both sides of the rising path, not Bixies at entry. f_g_J3CBXu8 0–22s: the route splits before the bridge; pale bears by the ice and camp. l-KJnbZShSk 60–74s: green Big Hungry Bear with purple paws, red plate, 1,566 hits, stars and checked bonus before the remaining bears fall."},

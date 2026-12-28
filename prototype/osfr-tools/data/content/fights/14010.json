@@ -79,9 +79,9 @@
     "far_8": {"definition": "robgoblin_pondblaster", "at": [108, 0.514, 165], "heading": 1.36, "tags": ["far"]},
     "rock_head": {"definition": "rock_head", "at": [124, -0.287, 203], "heading": 0.8}
   },
-  "objectives": [{"id": "robgoblins", "kind": "defeat", "text_id": 95068, "target": {"all": true}, "primary": true}],
+  "objectives": [{"id": "robgoblins", "kind": "defeat", "text_id": 95068, "target": {"all": true}, "primary": true, "completion_only": true}],
   "script": [
-    {"id": "fishin", "when": {"fight_started": {"after_ms": 1000}}, "once": true, "do": [{"on": "actor:near_1", "say": {"text_id": 100570, "how": "notice_red"}}]}
+    {"id": "fishin", "when": {"fight_started": {"after_ms": 1000}}, "once": true, "do": [{"on": "actor:near_1", "say": {"text_id": 100570, "how": "red"}}]}
   ],
   "rewards": {
     "coins": 25,
@@ -119,6 +119,8 @@
     "wheel_coins": 8
   },
   "source": [
+    {"kind": "video", "evidence": "D2kwVKfYErU 1042–1096 and 1208–1252: no running total on the goal panel. Red Robgoblin Pondblasters: Time for more fishin’! at 1044 and 1208; journal progress is separate."},
+    {"kind": "capture", "evidence": "client-baseline-20261228T010810Z: fight 14010 loaded sg_random_encounter_creek. Active run and world_ready at zone 1243 (server-stdout.log:460,461); client requested sg_random_encounter_creek resources. Greenwood X, bridge crossing, shore dynamite, Leave and Atlas reopened. Not a full native clear."},
     {"kind": "client", "evidence": "Global.Text 94365, 95047–48, 95068 (Defeat all the robgoblins.), 100059–60, 100162–63, 100569–71 and 423053–55. Model 4 robgoblin_m_basic.adr maps com_range_attack_01 to robgoblin_com_throw.gr2."},
     {"kind": "video", "evidence": "D2kwVKfYErU 1034/1128–30: male starter beside the Greenwood lake; terrain matches 0.924/0.934 at player X -1406 Z -706. 1042–1098 and 1206–1256: creek from X163 Z163 across wooden bridge, clockwise to second bridge, exit at X137 Z143, five knockouts, red fishing call. No Boomer boss."},
     {"kind": "video", "evidence": "D2kwVKfYErU 1084, 1092: 16 then quest cap 20. Explosive Expedition overlay reaches 12/30 at 1226, 20 at 1246 and 28 at 1252–54. Separate Robgoblin Rock Head name and health bar at 1068–74 and 1232–34. 1198 Archer preview ring, bow, shard. 1114 win: Hen Feather Archer Gloves, 159 stars, 120900 score. 1262 shows gloves on wheel again."},

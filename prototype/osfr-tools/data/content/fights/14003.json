@@ -320,6 +320,7 @@
     "wheel_coins": 1115
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14003 in bw_briarheart_caverns needs one native load at the current arrival."},
     {
       "kind": "client",
       "evidence": "Global.Text 5707, 92504, goals 16044 and 76355, names 15996, 15997, 16000, 374 and 5091. Warnings 419776, 419783, 93351, 93389, 92408, 92409, 93603, chest refusal 424597; attacks 92403–4, 93573–4, 93599."

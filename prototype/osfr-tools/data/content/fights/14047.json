@@ -206,6 +206,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T220627Z: fight 14047 loaded gl_misty_mountain. Active run and world_ready at zone 1228 (server-stdout.log:291,292); client requested gl_misty_mountain resources. Arrival only, not a roster or clear check."},
     {"kind": "reconstructed", "evidence": "(R) UgBonM1p0Z0 and p_WNrA4rC-M 0–6 s: both advance along +Z but choose opposite sides of the fork. Face up the center from the authored landing."},
     {"kind": "client", "evidence": "Start panel: Images.txt 314 (icon_ui_combatstart_panelgraphicsnow.dds); CombatPanels activity 159, not the Games thumbnail or marker."},
     {"kind": "video", "evidence": "PqWJjsgvi_s 14 s: difficulty 3 and combat level 5. KYKRXeDqYDc 18 s and EkNbw2nCVQc 12 s are exterior markers, not runs; NemdyF6pHTs 242 s is outside during Gloam Invasion."},

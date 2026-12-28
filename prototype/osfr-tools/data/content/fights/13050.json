@@ -393,6 +393,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261227T083426Z: fight 13050 loaded bw_trail_of_betrayal. Active run and world_ready at zone 1224 (server-stdout.log:13,14); client requested bw_trail_of_betrayal resources. Arrival only, not a roster or clear check."},
     {"kind": "video", "evidence": "IbSE0-r_SC8: 190–194s first capture, Heal up. bubble and red hearts with white crosses above soldiers. 340–344s second, Heal up. and Look alive, soldiers! 478s cross-heart again. 624–630s final, Heal up. between Brutus's two calls."},
     {"kind": "client", "evidence": "Global.Text 421635 and 78693. ActorCompositeEffectDefinitions 55 -> particle 55, HEAD, symbol-cross_red_shower_pt_med_loop_w.xml: single cross_heart.dds plus a smaller shower, non-continuous."},
     {"kind": "reconstructed", "evidence": "(R) Composite 55 including its sound layers, timing, speaker selection and repeating the same heal line on the obscured third capture inferred. Existing checkpoint heal pays once, independent of the visual."},

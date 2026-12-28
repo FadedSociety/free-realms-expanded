@@ -117,6 +117,7 @@
     "wheel_coins": 10
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T145149Z: fight 14074 loaded bs_random_encounter_01. Active run and world_ready at zone 1249 (server-stdout.log:14,15); client requested bs_random_encounter_01 resources. Arrival only, not a roster or clear check."},
     {
       "kind": "client",
       "evidence": "Global.Text 78144 'Mudshell' (title), 91293 (card), objective 91294; icon 9555."

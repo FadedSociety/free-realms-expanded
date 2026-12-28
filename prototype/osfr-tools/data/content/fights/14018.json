@@ -32,6 +32,7 @@
     "wheel_coins": 19
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261227T100223Z: fight 14018 loaded sg_stillwater_crossing_combat. Active run and world_ready at zone 1251 (server-stdout.log:339,340); client requested sg_stillwater_crossing_combat resources. Arrival only, not a roster or clear check."},
     {"kind": "video", "evidence": "5Su_nfQZyHU 56s: the open flyout shows a skull with a heart-shaped socket and a bone to its right. Images.txt 1476 icon_item_fossil_skull_128.dds."},
     {"kind": "client", "evidence": "Global.Text 115822 'Cursed Graveyard!' (title), 115823 (card), objective 115968."},
     {"kind": "client", "evidence": "Global.Text 115978; model 751 wraith_m_cloakedskelly.adr. Stillwater GCNK 4_4 places the gate at 312.03/-40.45/295.29, facing the stacked gravestones at 326.25/-39.04/280.58."},

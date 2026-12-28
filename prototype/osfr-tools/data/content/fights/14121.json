@@ -91,6 +91,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T200653Z: fight 14121 loaded bw_random_encounter_03. Active run and world_ready at zone 1247 (server-stdout.log:18,19); client requested bw_random_encounter_03 resources. Arrival only, not a roster or clear check."},
     {"kind": "client", "evidence": "Global.Text 73988-9, 74001, 74039-40, 74047-49, 74051, 74058 and 74062: warn before a split, interrupt or knock out; no more than five successful splits. The parent uses the local 930016 projection, model 160."},
     {"kind": "wiki", "evidence": "Mushroom Mania (FR Battle), Fanbyte 2010-02-02: solitary wanderers, pairs and trios, stun/freeze prevention and ten knockouts. Build Guides/Content/Dungeons/Mushroom Mania.md: level 13, 40 stars, 77 coin slot and six prizes per class. Later guide lists Mystery Pack instead of the earlier potion. 108 coins are members only, not a general payout."},
     {"kind": "reference", "evidence": "Entrance 13033 and BJX Battles.json 56 agree on zone 1247, entry and exit. The latter supplies the icon and heading; its Gigas waves do not match the recorded pest names or split mechanic."},

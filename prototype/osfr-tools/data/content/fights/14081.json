@@ -298,6 +298,7 @@
     "wheel_coins": 10
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T141111Z: fight 14081 loaded bw_random_encounter_01. Active run and world_ready at zone 1245 (server-stdout.log:14,15); client requested bw_random_encounter_01 resources. Arrival only, not a roster or clear check."},
     {"kind": "video", "evidence": "ZfhVffEPF38 (2011) 0:02 level 13, tier 5; the five on the badge at 1:24 drops to four at the 1:26 knockout. Supersedes the 2010 guide's ten."},
     {
       "kind": "client",

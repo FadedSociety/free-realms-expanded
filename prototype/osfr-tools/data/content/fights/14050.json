@@ -457,6 +457,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261227T113505Z: fight 14050 loaded bw_hidden_valley. Active run and world_ready at zone 1233 (server-stdout.log:290,291); client requested bw_hidden_valley resources. Arrival only, not a roster or clear check."},
     {"kind": "client", "evidence": "Start panel: Images.txt 893 (icon_ui_combatstart_panelgraphic_hiddenvalley.dds); CombatPanels activity 26, not the Games thumbnail or marker."},
     {
       "kind": "wiki",

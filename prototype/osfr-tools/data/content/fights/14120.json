@@ -55,6 +55,7 @@
   "objectives": [{"id": "wolves", "kind": "defeat", "text_id": 102130, "target": {"tag": "pack"}, "primary": true}],
   "rewards": {"coins": 50, "job_xp": 77, "wheel": [], "drops": []},
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T193738Z: fight 14120 loaded sg_random_encounter_treefort. Active run and world_ready at zone 1244 (server-stdout.log:18,19); client requested sg_random_encounter_treefort resources. Arrival only, not a roster or clear check."},
     {"kind": "client", "evidence": "Global.Text 93271, 102128–102131, 102134–102135, 102153 and 102155; 102137 is a hidden five-wolf counter, not the visible victory condition. wolf_generic.adr maps pet_trick_03_level1 to wolf_trick_howl_good and both hand attacks to wolf_com_h2h_attack_01."},
     {"kind": "wiki", "evidence": "Alpha Wolf! (FR Battle), 2010-01-13: Forest Troll approach, three trios from inside the fort, Alpha in the third, three KOs, 50 coins and 77 stars, no wheel. FR Mob:Alpha Wolf places the starter in southern Forest Troll Village."},
     {"kind": "reconstructed", "evidence": "(R) Local id, tier level, shared wolf icon, ordinary Wolf adds, scale, approach radius, overlap at one left, damage and ten-second howl damage buff inferred. 2011 client 102142–4 includes Famished and Ravenous names but not a wave assignment. No interior recording identified. Entrance 13061 and fork battle 80 agree on arena, entry and exit; use the documented trios, not the fork's 3/4/4 and quest Hooligan Wolves. Estimated central lanes on the 1244 mesh."}

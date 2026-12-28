@@ -63,6 +63,7 @@
   ],
   "rewards": {"coins": 25},
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261227T113505Z: fight 96 loaded sg_random_encounter_02. Active run and world_ready at zone 1242 (server-stdout.log:16,17); client requested sg_random_encounter_02 resources. Arrival only, not a roster or clear check."},
     {"kind": "client", "evidence": "Battle 96: texts 42056, 42059, 42071, picture 4543, models 168, 182 and 166. Scene 1242 and geometry 214 from entrances.json; heights sampled on the sg_random_encounter_02 mesh."},
     {"kind": "video", "evidence": "XZOTubX-3Iw 22–70s (21 frames) and XAepYYcZsW0 0–62s (19 frames): all 40 radar crops favor sg_random_encounter_02 over clearing. Entry near X156 Z138, second contact near X165–173 Z186, final contact X115 Z167–168, door near X145 Z171. XAepYYcZsW0 24–30s: two green bars on the approach, 38s: recover in 8 seconds."},
     {"kind": "video", "evidence": "XZOTubX-3Iw 22–38s: lone boss under a light column, moves away after hits, small green and red helpers. 44–70s: mounds, goal checks on Summoner death, Young Guardians still fighting, door before the wheel."},

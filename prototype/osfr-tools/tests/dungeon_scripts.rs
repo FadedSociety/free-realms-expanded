@@ -1558,14 +1558,18 @@ fn pondblasters_both_bridges_count_twenty_eight_but_rock_head_also_blocks_the_ex
     engine.set_player_guid(77);
     engine.set_player_job(BRAWLER, 20);
     engine.begin(14010, at([0.; 3]), BRAWLER).unwrap();
-    engine.on_zone_ready(BRAWLER, 1000).unwrap();
+    let ready = engine.on_zone_ready(BRAWLER, 1000).unwrap();
+    assert_eq!(objective(&ready.replies, 1), [(95068, 1)], "the filmed goal is a checkmark, not 0/29");
     engine.toggle_god();
     let fight = engine.fight_run().unwrap().definition().clone();
     let zone = engine.zone().unwrap();
     assert_eq!(zone.name, "sg_random_encounter_creek");
     assert!((zone.position[0] - 163.).hypot(zone.position[2] - 163.) < 3.);
     let rock = actor(&fight, "rock_head").0;
-    let mut now = 1000;
+    let opener = engine.tick(zone.position, BRAWLER, 2100).unwrap();
+    let speaker = actor(&fight, "near_1").0;
+    assert!(said(&opener.replies, speaker, 100570));
+    let mut now = 2100;
     let mut count = 0;
     for (pack, total) in [("near", 6), ("bank", 12), ("ridge", 20), ("far", 28), ("rock_head", 28)] {
         for (slot, row) in fight.roster.iter().enumerate().filter(|(_, row)| {

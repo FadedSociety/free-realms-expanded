@@ -93,6 +93,7 @@
     ]
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T191637Z: fight 14026 loaded bs_random_encounter_01. Active run and world_ready at zone 1249 (server-stdout.log:18,19); client requested bs_random_encounter_01 resources. Arrival only, not a roster or clear check."},
     {"kind": "video", "evidence": "Gwiz8NCIyjE 0–34 s: empty radar, spirits in columns at three graves, speech and purple flash, falling rocks. 36–44 s Bones on hill, elemental over last stones, 50–70 s purple projectile, beam to Bones, feeding speech and violet water pillars. 82–124 s clustered contacts split at east end. 178–186 s return to central door. 190 s older three-KO results, 200 per enemy."},
     {"kind": "wiki", "evidence": "Grave Danger! (FR Battle), 2013-03-09: Blackspore Grave Elemental, tier 4, defeat the Grave Lord, five KOs, 32 stars, job wheel and three potions. Later rules over the earlier recording. Ghosts triggered on approach, 32–35 per second in swirls, destroy the piles to stop feeding."},
     {"kind": "client", "evidence": "Global.Text 141037, 385616, 141569, 141416, 141421–22, 141634–35, 141639–42. Grave Elemental 115851, not the objective 388854. Models 767, 10, 725. Class item rows from the release catalogue."},

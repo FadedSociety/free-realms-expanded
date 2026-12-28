@@ -143,6 +143,7 @@
     "wheel_coins": 235
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T163102Z: fight 14021 loaded sg_random_encounter_02. Active run and world_ready at zone 1242 (server-stdout.log:18,19); client requested sg_random_encounter_02 resources. Arrival only, not a roster or clear check."},
     {"kind": "video", "evidence": "vR56bsjitiU 0:26: five knockouts, also listed in Hooligan Bullies! (FR Battle). Its March 2013 update supersedes the 2011 tier and job requirement at 0:08."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 674 (icon_ui_combatstart_panelgraphic_highroadhijinx.dds), shared by encounter family; original binding unconfirmed."},
     {

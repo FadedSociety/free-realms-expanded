@@ -222,6 +222,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T220627Z: fight 13007 loaded bw_bristlewood_glade. Active run and world_ready at zone 1221 (server-stdout.log:28,29); client requested bw_bristlewood_glade resources. Arrival only, not a roster or clear check."},
     {"kind": "reconstructed", "evidence": "(R) Face the path to the first plant group at 185.66/217.86. TrPEXI-fkiU and Hcgd19OT6Pk start beyond this stretch, not on the landing."},
     {"kind": "client", "evidence": "Start panel: Images.txt 681 (icon_ui_combatstart_panelgraphic_vinegrotto.dds); CombatPanels activity 36, not the Games thumbnail or marker."},
     {"kind": "video", "evidence": "TrPEXI-fkiU 18–34 s: first bloom falls, local markers gone at 20 s, two red dots by 24 s, two bears hit at 32 s. Hcgd19OT6Pk 56–66 s: 1/4 and coin prompt before more bears arrive."},

@@ -487,6 +487,7 @@
     "wheel_coins": 26
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T183029Z: fight 14117 loaded sg_newbiezone_showdown. Active run and world_ready at zone 1285 (server-stdout.log:17,18); client requested sg_newbiezone_showdown resources. Arrival only, not a roster or clear check."},
     {"kind": "video", "evidence": "JrQj6bJmXhE 386 s and tL5gtHPAa5g 390-398 s: five on the knockout badge and one Defeat Mac goal. Three guards beyond the sacks by the tilted cage. tL5gtHPAa5g 414-426 s: turn right to the torch arch, two guards staggered across the opening. 432-434 s: three more at the crates around the fire."},
     {"kind": "video", "evidence": "tL5gtHPAa5g 494-500 s: green pillar over Mac but no boss bar. 502 s: damaged bar. 506-508 s: empty bar. 510 s: gone and Exit visible. JrQj6bJmXhE 408-412 s has a gold pillar instead. (R) Effect 5486 matches the gold version; three-second defeat delay."},
     {"kind": "video", "evidence": "JrQj6bJmXhE 422-428 s and tL5gtHPAa5g 510-516 s: Gloamlings on the return crossing. The Exit is already visible beside the web and torch rocks while the pack is still fighting, not by the cages."},

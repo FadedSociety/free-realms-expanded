@@ -359,6 +359,7 @@
     "wheel_coins": 77
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261227T052524Z: fight 14039 loaded bw_tanglewood_fort. Active run and world_ready at zone 1227 (server-stdout.log:13,14); client requested bw_tanglewood_fort resources. Arrival only, not a roster or clear check."},
     {"kind": "video", "evidence": "CamTHGBENk4 94–98s: close-up on Commander, 91719 with Exit while the goal completes. 0–4s, 110–112s and 130–132s demonstrate the other trial hand-offs. (R) Same one-button presentation for those three; the camera transition is not sampled."},
     {"kind": "client", "evidence": "Global.Text 23555/91651, 91690/91692/91695/91697/91702/91704/91707/91709, 140991–2 and talks 91717/19/21/23. The last line calls the smith Blix, but 91707 and 91744 name Brix. Models.txt, character ADRs and bw_tanglewood_fort_4_4.gcnk; map tiles show one uphill road and wall ramps, not gated rooms."},
     {"kind": "reference", "evidence": "Dungeons_Battles Doc.pdf pp.26–28 provisional route and counters, pp.29–55 owner coordinates. Use distinct named positions, not repeated Commander rows, the duplicate marching soldier or the unlabeled last measurement. Zone 1227 .hgt ground and .obs deck surfaces. Outside: BJX Battles.lua:37, 46216 sh_gates_01.adr [-360.28,-83.08,2403.68]; recorded door cluster near [-358.1,-83.095,2404.1]."},

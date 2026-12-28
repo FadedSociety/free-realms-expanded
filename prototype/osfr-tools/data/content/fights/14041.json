@@ -100,6 +100,7 @@
     "bonus_by_job": {"35": [75744, 75745, 75746, 75747, 75748, 75749], "43": [75865, 75866, 75867, 75868, 75869, 75870], "11": [76090, 76091, 76092, 76093, 76094, 76095], "2": [76220, 76221, 76222, 76223, 76224, 76225], "32": [76330, 76331, 76332, 76333, 76334, 76335], "12": [76402, 76403, 76404, 76405, 76406, 76407, 76408, 76409]}
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14041 in sg_robgoblin_trove needs one native load at the current arrival. client-baseline-20261220T065936Z landed 90.8 m away from the current entry; do not count it as a match."},
     {"kind": "client", "evidence": "Global.Text 5697, 7067, goals 7012 and 140123; host 7588, 7600, 7601, 7592, 7596; medic calls 23394, 23396, 23397. The four distinct sg_robgoblin_trove map islands align to zone 1208 collision."},
     {"kind": "video", "evidence": "qCG_K2piQgE 0–24s: opening speaker and two incantations; transfers at 22–24, 58–60 and 138–140s. 34–52 and 114–124s: two mobile homes. 68–70s: spellbook. 106–110s: armored guard. 142–162s: three medic calls and boss goal. 178s: 103 stars."},
     {"kind": "video", "evidence": "WuTrZmFvTmI 0–22s: approach and first landing; 28–32s: alternate book location and Warrior bonus before the first cart; 62–68s: next room; 106–110s: armored guard; 172–192s: final transfer. Minimap registration gives approximate player positions, not NPC coordinates."},

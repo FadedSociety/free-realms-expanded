@@ -405,6 +405,7 @@
     "wheel_coins": 1
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T172147Z: fight 14114 loaded sg_random_encounter_02. Active run and world_ready at zone 1242 (server-stdout.log:17,18); client requested sg_random_encounter_02 resources. Arrival only, not a roster or clear check."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 94 (icon_ui_combatstart_panelgraphic_cakeling.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
