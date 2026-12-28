@@ -1939,7 +1939,7 @@ impl Client {
                     // Clear both of Verda's Seerdoctors and the Stranger's Greater
                     // Hound before their leaders. Roster order is alphabetical.
                     let protected = fight.roster.iter().enumerate().any(|(i, a)| {
-                        (a.guarded_by.is_some() || a.boss && matches!(battle, 13052 | 14008 | 14037 | 14083))
+                        (a.guarded_by.is_some() || a.boss && matches!(battle, 13052 | 14008 | 14037 | 14076 | 14083))
                             && fight.guid(Some(i)) == e.guid
                     });
                     let priority = if matches!(battle, 14008 | 14003 | 14037) {

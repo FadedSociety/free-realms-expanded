@@ -15,6 +15,8 @@
     }
   ],
   "attacks": {
+    "bumbler_slap": {"kind": "burst", "radius": 18, "hit": 1, "windup_ms": 500, "animation": 1011, "land_effect": 5708, "riders": [{"status": "knock_down", "ms": 1500, "knockback": 8}], "note": "Global.Text 75604–5, Fanbyte Thugawug Bumbler: stun and knockback just before calling helpers. (R) Chugawug handclap, special 01, timing and reach."},
+    "fumbler_rock": {"kind": "lob", "range": 20, "radius": 1.45, "hit": 1, "interval_ms": 2300, "travel_ms": 650, "animation": 1012, "wire": "4627", "projectile_effect": 15315, "effect": 5259, "note": "D2kwVKfYErU 526–534, 544–556 and Global.Text 75469–72: Fumbler hits Bumbler by mistake. (R) Special 02, captured launch with rock art and impact; travel estimated."},
     "water_cage": {
       "kind": "melee", "reach": 18, "hit": 1, "interval_ms": 2300,
       "riders": [{"status": "drowning", "ms": 60000, "tick_ms": 1000, "tick_hit": 1}],

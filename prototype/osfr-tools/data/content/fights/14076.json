@@ -6,333 +6,149 @@
   "description_id": 75456,
   "icon_id": 660,
   "difficulty": 1,
-  "entry": {
-    "starter": {
-      "definition": "thugawug_bumbler",
-      "at": [
-        -1877.32,
-        -29.35,
-        -632.98
-      ],
-      "roam": 5
-    }
-  },
+  "entry": {"starter": {"definition": "thugawug_bumbler", "at": [-1877.32, -29.35, -632.98], "roam": 5}},
   "place": {
-    "zone": 1242,
-    "arena": "sg_random_encounter_02",
-    "arrive": [
-      139.68,
-      1.12,
-      147.24
-    ],
-    "exit_door": [
-      143.59,
-      0.31,
-      157.32
-    ]
+    "zone": 9600,
+    "arena": "sg_random_encounter_clearing",
+    "sky": "sky_wilds24.xml",
+    "geometry_id": 214,
+    "arrive": [188, 1.2, 170],
+    "heading": [-1, 0, 0],
+    "exit_door": [133, -0.982, 171],
+    "exit_requires_use": true
   },
   "rules": {
     "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500, "quick_time_s": 1}
   },
   "kinds": {
-    "bandit_patrolman": {
-      "definition_id": 3460,
-      "name": "Bandit Patrolman",
-      "name_id": 440716,
-      "model_id": 199,
-      "rank": "normal",
-      "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    38069,
-                    38072,
-                    38073,
-                    38074,
-                    38075,
-                    38076,
-                    38077,
-                    38078
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    38069,
-                    38072,
-                    38073,
-                    38074,
-                    38075,
-                    38076,
-                    38077,
-                    38078
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
-    },
     "thugawug_bumbler": {
       "definition_id": 3491,
       "name": "Thugawug Bumbler!",
       "name_id": 75453,
-      "model_id": 200,
-      "rank": "boss"
-    },
-    "thugawug_stomper": {
-      "definition_id": 950013,
-      "name": "Thugawug Stomper",
-      "name_id": 440717,
-      "model_id": 200,
-      "rank": "normal",
+      "model_id": 199,
+      "rank": "boss",
+      "scale": 1.3,
+      "boss": true,
+      "boss_bar_on_hit": true,
+      "nameplate": "hidden",
+      "overhead_effect_id": 5486,
+      "max_health": 10600,
       "behaviour": {
+        "notice": 27,
+        "chase_limit": 62,
         "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    38079,
-                    38080,
-                    38081
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    38079,
-                    38080,
-                    38081
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
+          {"id": "rob", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 75459}}]},
+          {"id": "slap_1", "when": {"health_below": {"pct": 67}}, "once": true, "do": [{"say": {"text_id": 75606}}, {"attack": {"id": "bumbler_slap"}}]},
+          {"id": "slap_2", "when": {"health_below": {"pct": 31}}, "once": true, "do": [{"say": {"text_id": 75606}}, {"attack": {"id": "bumbler_slap"}}]}
         ]
       }
+    },
+    "thugawug_fumbler": {
+      "definition_id": 1638,
+      "name": "Thugawug Fumbler",
+      "name_id": 75454,
+      "model_id": 199,
+      "rank": "minion",
+      "max_health": 1100,
+      "nameplate": "hidden",
+      "behaviour": {"notice": 55, "chase_limit": 65}
     }
   },
   "actors": {
     "boss": {
       "definition": "thugawug_bumbler",
-      "at": [
-        122.97,
-        -0.84,
-        179.5
-      ],
-      "heading": 2.664,
-      "boss": true,
-      "scale": 1.3,
-      "dormant": true
+      "at": [147, -0.527, 167],
+      "heading": 1.5,
+      "protection": {"tag": "guards", "damage_percent": 0, "effect_on_recipient": true, "effect": 15068}
+    },
+    "thrower_1": {
+      "definition": "thugawug_fumbler",
+      "side": "ally",
+      "dormant": true,
+      "at": [134, -0.404, 157],
+      "heading": 1.5,
+      "assist": {"target": "boss", "animation": 1002, "interval_ms": 4200, "reach": 2.5, "countered_lob": "fumbler_rock"}
+    },
+    "thrower_2": {
+      "definition": "thugawug_fumbler",
+      "side": "ally",
+      "dormant": true,
+      "at": [150, -0.07, 147],
+      "heading": -1.5,
+      "assist": {"target": "boss", "animation": 1002, "interval_ms": 4200, "reach": 2.5, "countered_lob": "fumbler_rock"}
     }
-  },
-  "points": {
-    "w1_bandit_patrolman": [
-      [
-        112.88,
-        0.74,
-        144.99
-      ],
-      [
-        115.44,
-        1.35,
-        133.2
-      ]
-    ],
-    "w2_thugawug_stomper": [
-      [
-        114.48,
-        -0.3,
-        181.6
-      ],
-      [
-        139.47,
-        -0.76,
-        175.29
-      ]
-    ],
-    "w2_bandit_patrolman": [
-      [
-        123.8,
-        0.13,
-        153.98
-      ]
-    ],
-    "w3_bandit_patrolman": [
-      [
-        121.07,
-        0.0,
-        190.4
-      ],
-      [
-        149.34,
-        0.6,
-        160.6
-      ]
-    ]
   },
   "waves": [
     {
       "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
       "spawn": [
-        {
-          "definition": "bandit_patrolman",
-          "count": 2,
-          "at": "w1_bandit_patrolman"
-        }
+        {"definition": "thugawug_fumbler", "at": [134, -0.404, 157], "tags": ["guards"]},
+        {"definition": "thugawug_fumbler", "at": [166, 0.119, 171], "tags": ["guards"]},
+        {"definition": "thugawug_fumbler", "at": [156, 0.656, 157], "tags": ["guards"]}
       ]
     },
     {
       "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
       "spawn": [
-        {
-          "definition": "thugawug_stomper",
-          "count": 2,
-          "at": "w2_thugawug_stomper"
-        },
-        {
-          "definition": "bandit_patrolman",
-          "count": 1,
-          "at": "w2_bandit_patrolman"
-        }
+        {"definition": "thugawug_fumbler", "at": [150, -0.07, 147], "tags": ["guards"]},
+        {"definition": "thugawug_fumbler", "at": [142, -0.178, 143], "tags": ["guards"]},
+        {"definition": "thugawug_fumbler", "at": [155, 0.221, 166], "tags": ["guards"]}
       ]
-    },
-    {
-      "id": "w3",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "bandit_patrolman",
-          "count": 2,
-          "at": "w3_bandit_patrolman"
-        }
-      ]
-    }
-  ],
-  "objectives": [
-    {
-      "id": "waves",
-      "kind": "defeat",
-      "text_id": 75457,
-      "target": {
-        "waves": [
-          "w1",
-          "w2",
-          "w3"
-        ]
-      },
-      "primary": true
-    },
-    {
-      "id": "boss",
-      "kind": "defeat",
-      "text_id": 0,
-      "target": {
-        "actor": "boss"
-      },
-      "primary": true
     }
   ],
   "script": [
     {
-      "id": "wake_boss",
-      "when": {
-        "wave_left": {
-          "wave": "w3",
-          "left": 0
-        }
-      },
+      "id": "call_w1",
+      "when": {"health_below": {"tag": "actor:boss", "pct": 66, "stop": true}},
+      "once": true,
       "do": [
-        {
-          "wake": {
-            "tag": "actor:boss"
-          }
-        }
-      ],
-      "once": true
-    }
+        {"on": "actor:boss", "stance": {"move": "hold", "attack": null}},
+        {"on": "actor:boss", "say": {"text_id": 75607, "how": "bubble"}},
+        {"on": "actor:boss", "say": {"text_id": 75607, "how": "notice_red"}},
+        {"spawn_wave": {"id": "w1"}, "wait_ms": 650}
+      ]
+    },
+    {
+      "id": "rock_w1",
+      "when": {"wave_left": {"wave": "w1", "left": 0}},
+      "once": true,
+      "do": [
+        {"wake": {"tag": "actor:thrower_1"}},
+        {"on": "actor:boss", "say": {"text_id": 75471, "how": "bubble"}, "wait_ms": 800},
+        {"on": "actor:boss", "say": {"text_id": 75471, "how": "notice_red"}, "wait_ms": 800},
+        {"on": "actor:thrower_1", "say": {"text_id": 75472, "how": "bubble"}, "wait_ms": 2000}
+      ]
+    },
+    {"id": "resume_w1", "when": {"died": {"tag": "actor:thrower_1"}}, "once": true, "do": [{"on": "actor:boss", "stance": {"move": "chase", "attack": "melee"}}]},
+    {
+      "id": "call_w2",
+      "when": {"health_below": {"tag": "actor:boss", "pct": 30, "stop": true}},
+      "once": true,
+      "do": [
+        {"on": "actor:boss", "stance": {"move": "hold", "attack": null}},
+        {"on": "actor:boss", "say": {"text_id": 75607, "how": "bubble"}},
+        {"on": "actor:boss", "say": {"text_id": 75607, "how": "notice_red"}},
+        {"spawn_wave": {"id": "w2"}, "wait_ms": 650}
+      ]
+    },
+    {
+      "id": "rock_w2",
+      "when": {"wave_left": {"wave": "w2", "left": 0}},
+      "once": true,
+      "do": [
+        {"wake": {"tag": "actor:thrower_2"}},
+        {"on": "actor:boss", "say": {"text_id": 75471, "how": "bubble"}, "wait_ms": 800},
+        {"on": "actor:boss", "say": {"text_id": 75471, "how": "notice_red"}, "wait_ms": 800},
+        {"on": "actor:thrower_2", "say": {"text_id": 75472, "how": "bubble"}, "wait_ms": 2000}
+      ]
+    },
+    {"id": "resume_w2", "when": {"died": {"tag": "actor:thrower_2"}}, "once": true, "do": [{"on": "actor:boss", "stance": {"move": "chase", "attack": "melee"}}]}
   ],
+  "objectives": [{"id": "boss", "kind": "defeat", "text_id": 75457, "target": {"actor": "boss"}, "primary": true}],
   "rewards": {
     "coins": 25,
     "job_xp": 50,
@@ -346,10 +162,10 @@
       {"item_id": 75549, "name_id": 131293, "icon_id": 3721, "job": 12},
       {"item_id": 75505, "name_id": 131249, "icon_id": 547, "job": 12},
       {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 12},
-      {"item_id": 75732, "name_id": 132740, "icon_id": 2371, "job": 35},
+      {"item_id": 75180, "name_id": 130924, "icon_id": 547, "job": 35},
       {"item_id": 75001, "name_id": 131885, "icon_id": 3104, "job": 35},
       {"item_id": 75224, "name_id": 130968, "icon_id": 3721, "job": 35},
-      {"item_id": 75180, "name_id": 130924, "icon_id": 547, "job": 35},
+      {"item_id": 75732, "name_id": 132740, "icon_id": 2371, "job": 35},
       {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 35},
       {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3}
     ],
@@ -358,27 +174,11 @@
   },
   "source": [
     {"kind": "video", "evidence": "D2kwVKfYErU 8:14 and 9:44: Thugawug Bumbler! card. Both runs show five knockouts at 8:22 and 9:50, also listed by the 2013 battle guide."},
-    {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 660 (icon_ui_combatstart_panelgraphic_bandithideout.dds), shared by encounter family; original binding unconfirmed."},
-    {
-      "kind": "client",
-      "evidence": "Global.Text 74377 'Thugawug Bumbler!' (title), 75456 (card), objective 75457; icon 310."
-    },
-    {
-      "kind": "reference",
-      "evidence": "Starter at [-1877.32, -29.35, -632.98]: BJX fork Battles.lua:54 (Npcs.json Id 46230, chugawug_m_bandit_01.adr). (R) the fork's own placement, not a captured one. Region The Wilds, place The Wilds."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 55: scene sg_random_encounter_02, entry, exit, 3 waves, 8 spawns ({'Bandit Patrolman': 5, 'Thugawug Stomper': 2, 'Thugawug Bumbler': 1})."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1242 is the fork's; ours must be assigned and the scene sg_random_encounter_02 has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Score uses the design's defaults; coins and XP are the shipped battles' values, not the fork's 15 coins / 100 stars."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier."
-    },
+    {"kind": "video", "evidence": "D2kwVKfYErU 500–556 and 590–642: clearing terrain registered on both runs, arrival near (188,170), boss alone near (147,167), overhead light, five knockouts, one goal. Blue exit near (133,171). At 494 and 584 the Archer card shows ring, bow, vitality shard."},
+    {"kind": "video", "evidence": "D2kwVKfYErU: waves of three at 514 and 534, also 602 and 620. Taking Aim reads 3/9 at 526, 4/9 at 534, 7/9 at 544 and 8/9 at 556 and 580, then 9/9 during the next run. Include the two friendly-fire knockouts, not just the six player kills."},
+    {"kind": "wiki", "evidence": "Fanbyte Thugawug_Bumbler_FR_Battle.html: knockback and stun, two trios and a lone untargetable Fumbler after each, knocked out by Bumbler. Global.Text 75453–59, 75469–72 and 75601–09 supply names, remarks and move descriptions."},
+    {"kind": "reference", "evidence": "Starter at [-1877.32, -29.35, -632.98]: BJX fork Battles.lua:54 (Npcs.json Id 46230, chugawug_m_bandit_01.adr). (R) the fork's own placement, not a captured one. Region The Wilds, place The Wilds."},
+    {"kind": "reconstructed", "evidence": "(R) Match the vest and hat with model 199 and panel 660. Sizes, rock shader, clap, projectile, health stops, hit points, counter delays and XZ contacts estimated. The filmed counter advances the hunt, not the number of player kills. Ground sampled on clearing. The BJX three-pack layout and scene disagree with both runs."},
     {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Thugawug Bumbler! (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Thugawug_Bumbler_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
 }

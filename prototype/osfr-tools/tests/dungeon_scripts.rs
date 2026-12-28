@@ -1551,6 +1551,79 @@ fn remaining_health(engine: &EncounterEngine, guid: u64) -> u32 {
 }
 
 #[test]
+fn thugawug_bumbler_two_trios_and_two_counters_credit_eight_then_open_one_exit() {
+    bumbler_run(false);
+    bumbler_run(true);
+}
+
+fn bumbler_run(shared: bool) {
+    let mut engine = shipped_engine();
+    engine.load_behaviours(&content_dir().join("behaviours.json")).unwrap();
+    engine.prepare_fights().unwrap();
+    engine.set_player_guid(77);
+    engine.set_player_job(BRAWLER, 20);
+    engine.begin(14076, at([0.; 3]), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 1000).unwrap();
+    engine.toggle_god();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    let (boss, _) = actor(&fight, "boss");
+    let zone = engine.zone().unwrap();
+    assert_eq!((zone.name.as_str(), zone.zone_id), ("sg_random_encounter_clearing", 9600));
+    assert_eq!(engine.standing_enemies().len(), 1);
+    if shared {
+        let arena = engine.open_arena(77).unwrap();
+        assert!(engine.enter_arena(&arena, 77));
+    }
+    let mut now = 1000;
+    let mut credits = Vec::new();
+    let mut trios = Vec::new();
+    let mut counters = Vec::new();
+    for _ in 0..240 {
+        let live = engine.standing_enemies();
+        let &(_, pos, shield) = live.iter().find(|e| e.0 == boss).unwrap();
+        let run = engine.fight_run().unwrap();
+        let guards = run.alive("guards");
+        if guards == 3 && trios.last() != Some(&credits.len()) {
+            trios.push(credits.len());
+        }
+        let throwing = run.alive("actor:thrower_1") + run.alive("actor:thrower_2");
+        if throwing > 0 {
+            assert_eq!((throwing, live.len(), guards), (1, 1, 0), "lone thrower must not be targetable");
+            assert!(shield, "boss must finish the counter even against a high-level attacker");
+            if counters.last() != Some(&credits.len()) { counters.push(credits.len()); }
+        }
+        if guards > 0 { assert!(shield); }
+        let (target, at, _) = live.into_iter().find(|e| e.0 != boss).unwrap_or((boss, pos, shield));
+        now += 750;
+        let hit = engine.attack(target, at, BRAWLER, 0, now).unwrap();
+        if shared {
+            let players = [77, 78].map(|id| engine.arena_participant(id, at).unwrap());
+            engine.tick_shared_run(&players, now + 200);
+        }
+        let tick = engine.tick(at, BRAWLER, now + 250).unwrap();
+        for kill in hit.kills.iter().chain(&tick.kills) {
+            assert_eq!(kill.fight, Some(14076));
+            credits.push((kill.kind, kill.guid));
+        }
+        assert!(hit.rewards.is_empty() && tick.rewards.is_empty());
+        if engine.fight_run().unwrap().exit_is_open() { break; }
+    }
+    assert_eq!(trios, [0, 4]);
+    assert_eq!(counters, [3, 7]);
+    assert_eq!(credits.len(), 9, "{credits:?}");
+    assert!(credits[..8].iter().all(|k| k.0 == 1638));
+    assert_eq!(credits[3].1, actor(&fight, "thrower_1").0);
+    assert_eq!(credits[7].1, actor(&fight, "thrower_2").0);
+    assert_eq!(credits[8], (3491, boss));
+    assert!(engine.fight_run().unwrap().exit_is_open());
+    if shared { return; }
+    let exit = click(fight.guid(None));
+    let won = engine.handle(&exit, 77, fight.exit_spot(), BRAWLER, now + 500).unwrap();
+    assert_eq!((won.win_completed, won.rewards.len()), (Some(14076), 1));
+    assert!(engine.handle(&exit, 77, fight.exit_spot(), BRAWLER, now + 750).unwrap().rewards.is_empty());
+}
+
+#[test]
 fn troll_summoner_slips_away_and_opens_the_door_with_both_guardians_alive() {
     let mut engine = shipped_engine();
     engine.load_behaviours(&content_dir().join("behaviours.json")).unwrap();

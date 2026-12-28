@@ -529,7 +529,15 @@ impl EncounterEngine {
             if run.lives[i] == Life::Alive && run.lives[j] == Life::Alive
                 && appeared.is_none_or(|ids| ids.contains(&owner) || ids.contains(&source))
             {
-                out.replies.push(wire::attach(owner, PROTECTION_TAG, fx, source));
+                // An actor-bound ward has one tag, regardless of the pack size.
+                if run.protection(owner).is_some_and(|p| p.effect_on_recipient && p.damage_percent == 0) {
+                    if run.def.links.iter().any(|&(other, k, _)| {
+                        other == i && k < j && run.lives[k] == Life::Alive
+                    }) { continue; }
+                    out.replies.push(wire::attach(owner, PROTECTION_TAG, fx, owner));
+                } else {
+                    out.replies.push(wire::attach(owner, PROTECTION_TAG, fx, source));
+                }
             }
         }
     }
@@ -629,8 +637,13 @@ impl EncounterEngine {
         }
         let recover = u64::from(run.def.rules.recover_s) * 1000;
         let ended = self.tell(&run, out);
+        let counters = std::mem::take(&mut run.bind.counter_kills);
         self.save_run(&run, out);
         self.run.run = Some(run);
+        for slot in counters {
+            let def = &self.fight_run().unwrap().def;
+            self.record_kill(def.resolved[&def.roster[slot].kind].definition_id, def.guid(Some(slot)), false, true, out);
+        }
         match ended {
             Some(true) => self.win_run(now_ms, out),
             Some(false) => self.lose_run(now_ms, out),
@@ -677,6 +690,39 @@ impl EncounterEngine {
             let ally = &def.roster[i];
             let row = &def.actors[&ally.key];
             let Some(hit) = &row.assist else { continue };
+            if let Some(attack) = &hit.countered_lob {
+                let target = named.expect("validated counter target");
+                if run.lives[target] != Life::Alive { continue; }
+                let (guid, enemy) = (def.guid(Some(i)), def.guid(Some(target)));
+                if !run.bind.assist_due.contains_key(&i) {
+                    let lob = &self.brain_data().attacks[attack];
+                    self.launch_between(guid, enemy, lob, out);
+                    self.run.run.as_mut().unwrap().bind.assist_due.insert(i, now_ms + hit.interval_ms);
+                    continue;
+                }
+                let hp = run.ally_max(i);
+                if let Some((_, state)) = self.enemy(enemy) {
+                    let (x, z) = row.heading.sin_cos();
+                    out.replies.push(movement(enemy, state.position, [-x, 0., -z]));
+                }
+                out.replies.push(animation(enemy, hit.animation, false));
+                out.replies.push(wire::enemy_hit(&wire::EnemyHit {
+                    attacker: enemy, target: guid, damage: hp, target_max: hp, target_current: 0,
+                    effect: self.wire_state.data.hit_effects.impact(0, false, hp, hp),
+                    special: false, knockout: true,
+                }));
+                // A boss knocking out its own thrower advances the hunt, but
+                // does not grant player damage, a power-up roll or another drop.
+                if self.arena.acting.is_some() {
+                    self.run.run.as_mut().unwrap().bind.counter_kills.push(i);
+                } else {
+                    self.record_kill(def.resolved[&ally.kind].definition_id, guid, false, false, out);
+                }
+                self.run_fact(&Signal::Died {
+                    guid, kind: ally.definition_id, tags: ally.tags.clone(),
+                }, now_ms, out);
+                continue;
+            }
             let from = if hit.join_within.is_some() {
                 let Some(follower) = run.bind.followers.get(&i) else { continue };
                 follower.at
@@ -939,7 +985,13 @@ impl EncounterEngine {
         for i in died {
             for &(owner, source, _) in &def.links {
                 if i == owner || i == source && run.lives[owner] == Life::Alive {
-                    out.replies.push(wire::detach(def.guid(Some(owner)), PROTECTION_TAG));
+                    let guid = def.guid(Some(owner));
+                    if i == source && run.protection(guid).is_some_and(|p| p.effect_on_recipient && p.damage_percent == 0)
+                        && def.links.iter().any(|&(other, k, _)| {
+                            other == owner && k != source && run.lives[k] == Life::Alive
+                        })
+                    { continue; }
+                    out.replies.push(wire::detach(guid, PROTECTION_TAG));
                 }
             }
             let slot = &def.roster[i];
@@ -1429,6 +1481,10 @@ impl EncounterEngine {
         if let Some(dir) = arena_ai::facing(at, to) {
             out.replies.push(movement(guid, at, dir));
         }
+        self.launch_between(guid, target, attack, out);
+    }
+
+    fn launch_between(&self, guid: u64, target: u64, attack: &brain::Attack, out: &mut EncounterOutcome) {
         if let Some((ability, launch)) = attack.wire.as_deref().and_then(|template| {
             self.wire_state.data.projectile(template, guid, std::iter::once(target),
                 attack.animation, attack.projectile_effect, attack.effect)
@@ -1617,6 +1673,17 @@ impl EncounterEngine {
                 let at = run.bind.spots.get(&i).map(|s| s.0)
                     .or_else(|| run.bind.rolling.get(&i).map(|s| s.0))
                     .or_else(|| follower.map(|f| f.at)).unwrap_or(ally.position);
+                // A countered throw is staged beside the actual opponent,
+                // not at the opponent's original spawn after a long chase.
+                let at = if let Some(hit) = def.actors.get(&def.roster[i].key).and_then(|row| row.assist.as_ref())
+                    && hit.countered_lob.is_some()
+                    && let Some(&(_, Some(j))) = def.assists.iter().find(|&&(slot, _)| slot == i)
+                    && let Some((_, target)) = self.enemy(def.guid(Some(j)))
+                {
+                    let (x, z) = def.actors[&def.roster[i].key].heading.sin_cos();
+                    let [a, b, c] = target.position;
+                    ground.snapped([a - x * hit.reach, b, c - z * hit.reach])
+                } else { at };
                 let interaction = def.interact(i);
                 // A prominent ally keeps its bar through a change of allegiance.
                 // Ordinary interaction targets show health on focus only.

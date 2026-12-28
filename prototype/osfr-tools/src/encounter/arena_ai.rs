@@ -1598,7 +1598,7 @@ impl EncounterEngine {
     /// owner: "you kill those, then keep attacking the summoner") (R).
     pub(super) fn shielded(&self, guid: u64) -> bool {
         if let Some(run) = self.fight_run() {
-            if run.held_back(guid) {
+            if run.held_back(guid) || run.counter_pending(guid) {
                 return true;
             }
             // A summoned guardian can wake or fall between director ticks.

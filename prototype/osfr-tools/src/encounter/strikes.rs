@@ -30,12 +30,22 @@ impl EncounterEngine {
 
     pub(super) fn protected_damage(&self, guid: u64, damage: u32) -> u32 {
         let Some(run) = self.fight_run() else { return damage };
-        let Some(link) = run.protection(guid) else { return damage };
         // Full wards already went through shielded() before bonuses and critical hits.
-        if damage == 0 || link.damage_percent == 0 || run.alive(&link.tag) == 0 {
-            return damage;
+        if damage == 0 { return 0; }
+        let mut damage = damage;
+        if let Some(link) = run.protection(guid)
+            && link.damage_percent > 0 && run.alive(&link.tag) > 0
+        {
+            damage = ((u64::from(damage) * u64::from(link.damage_percent) / 100) as u32).max(1);
         }
-        ((u64::from(damage) * u64::from(link.damage_percent) / 100) as u32).max(1)
+        if let Some(pct) = run.health_stop(guid)
+            && let Some((actor, state)) = self.enemy(guid)
+        {
+            // HealthBelow is strictly less than pct, even for exact multiples.
+            let floor = ((u64::from(actor.max_health) * u64::from(pct) - 1) / 100) as u32;
+            damage = damage.min(state.health.saturating_sub(floor));
+        }
+        damage
     }
 
     pub(super) fn strike_landed(
