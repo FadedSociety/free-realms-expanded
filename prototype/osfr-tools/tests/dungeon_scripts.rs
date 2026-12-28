@@ -1170,6 +1170,53 @@ fn deep_mines_patrol_takes_both_bends_then_engages_on_the_lower_floor() {
 }
 
 #[test]
+fn trove_den_crew_reach_the_corridor_instead_of_spawning_behind_the_wall() {
+    use osfr_tools::{obstacles::ZoneObstacles, terrain::Terrain};
+
+    // Zone 1208 is model-only: include the walkable floor and the bend behind the cart.
+    let a = [104., 20.4, 198.];
+    let b = [124., 20.4, 198.];
+    let c = [124., 20.4, 208.];
+    let d = [104., 20.4, 208.];
+    let mut faces = vec![[a, b, c], [a, c, d]];
+    for ([x, z], [u, v]) in [([105., 202.85], [111.1, 202.85]), ([111.1, 202.85], [117.6, 206.8])] {
+        let (a, b, c, d) = ([x, 18., z], [u, 18., v], [u, 27., v], [x, 27., z]);
+        faces.extend([[a, b, c], [a, c, d]]);
+    }
+    let dir = scratch::Scratch::new("trove-den");
+    let mesh = ZoneObstacles::from_world_triangles(faces, 8.).unwrap();
+    fs::write(dir.path().join("zone_1208.obs"), mesh.to_bytes()).unwrap();
+    let mut game = shipped_engine();
+    game.set_terrain(Some(std::sync::Arc::new(Terrain::load(dir.path()).unwrap())));
+    game.set_player_guid(77);
+    game.set_player_job(WARRIOR, 20);
+    game.begin(14041, at([0.; 3]), WARRIOR).unwrap();
+    game.on_zone_ready(WARRIOR, 1000).unwrap();
+    game.toggle_god();
+
+    // Within the cart footprint the client snaps a Wiz-ord onto the roof.
+    let fight = game.fight_run().unwrap().definition();
+    let (_, cart) = actor(fight, "den_home");
+    let guards = ["mage_7", "mage_8", "mage_9", "mage_10"].map(|key| actor(fight, key).0);
+    let player = [121., 20.2, 201.5];
+    for now in (1100..=13000).step_by(100) {
+        game.tick(player, WARRIOR, now).unwrap();
+        for (id, pos, _) in game.standing_enemies() {
+            if guards.contains(&id) {
+                assert!((pos[0] - cart[0]).hypot(pos[2] - cart[2]) > 3., "Wiz-ord on cart: {pos:?}");
+            }
+        }
+    }
+    let fight = game.fight_run().unwrap().definition();
+    let standing = game.standing_enemies();
+    for key in ["den_crew_1", "den_crew_2", "den_crew_3"] {
+        let (id, _) = actor(fight, key);
+        let (_, pos, _) = standing.iter().find(|e| e.0 == id).expect("crew released");
+        assert!((pos[0] - player[0]).hypot(pos[2] - player[2]) < 3., "{key} stranded at {pos:?}");
+    }
+}
+
+#[test]
 fn trove_book_in_either_chamber_pays_once_and_only_the_armored_guard_drops_coins() {
     let mut engine = shipped_engine();
     engine.load_power_ups(&content_dir().join("power_ups.json")).unwrap();
