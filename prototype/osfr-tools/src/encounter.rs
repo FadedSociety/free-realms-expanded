@@ -1332,6 +1332,7 @@ impl EncounterEngine {
         // L1213: the talk cursor only when a guide leads the list; without one, the first enemy
         // took the talk cursor.
         out.replies.extend(instance_relevance(&guids, d.guide.is_some()));
+        self.arena.show_floor(&self.content.template, now_ms, &mut out);
         let directed = self.run_goals(&mut out);
         if !directed {
             let (count, goal) = if d.completion_only {

@@ -2800,16 +2800,61 @@ fn vale_fire_columns_leave_a_clear_window_at_sustained_melee_range() {
     e.toggle_god();
     let (_, pos) = actor(e.fight_run().unwrap().definition(), "boss");
     let mut columns = Vec::new();
-    for t in (2250..=42500).step_by(250) {
+    let mut active = None;
+    for t in (2250..=47500).step_by(250) {
         let tick = e.tick(pos, WARRIOR, t).unwrap();
-        for p in tick.replies {
-            if p.starts_with(&[35, 0, 16, 0]) && p[20..24] == 5593_i32.to_le_bytes() {
+        for p in &tick.replies {
+            assert!(!dome_effect(p, 5593), "35/16 leaves an unbounded pillar");
+            if p.starts_with(&[35, 0, 41, 0]) && p[16..20] == 5593_i32.to_le_bytes() {
+                let owner = u64::from_le_bytes(p[4..12].try_into().unwrap());
+                let prop = tick.replies.iter().find(|q| q.starts_with(&[35, 0, 2, 0])
+                    && q[4..12] == owner.to_le_bytes()).expect("stationary pillar owner");
+                let npc = osfr_tools::startup_world::parse_add_npc(prop).unwrap();
+                assert_eq!((npc.model_id, npc.hide_nameplate, npc.unknown_flag_41), (271, 1, 0));
+                assert!(active.replace((owner, t)).is_none(), "overlapping orange casts");
                 columns.push(t);
+            }
+            if let Some((owner, start)) = active
+                && p.starts_with(&[35, 0, 42, 0]) && p[4..12] == owner.to_le_bytes()
+            {
+                assert_eq!(t - start, 5000);
+                assert!(tick.replies.iter().any(|q| q.starts_with(&[35, 0, 3, 0])
+                    && q[6..14] == owner.to_le_bytes()));
+                active = None;
             }
         }
     }
+    assert_eq!(active, None);
     assert!(columns.len() >= 2 && columns.windows(2).all(|p| (16_000..=24_000).contains(&(p[1] - p[0]))),
         "n5B-UbM6Rco 46–104s; observed casts {columns:?}");
+}
+
+#[test]
+fn vale_blue_pillar_stays_on_the_floor_until_its_hound_dies() {
+    let mut e = shipped_engine();
+    e.load_behaviours(&content_dir().join("behaviours.json")).unwrap();
+    e.prepare_fights().unwrap();
+    e.set_player_guid(77);
+    e.set_player_job(WARRIOR, 20);
+    e.begin(13052, at([0.; 3]), WARRIOR).unwrap();
+    e.on_zone_ready(WARRIOR, 2000).unwrap();
+    e.toggle_god();
+    let (hound, pos) = actor(e.fight_run().unwrap().definition(), "underpass_4");
+    for mut now in (2250..=12000).step_by(250) {
+        let tick = e.tick(pos, WARRIOR, now).unwrap();
+        let Some(tag) = tick.replies.iter().find(|p| p.starts_with(&[35, 0, 41, 0])
+            && p[16..20] == 5123_i32.to_le_bytes()) else { continue };
+        let owner = &tag[4..12];
+        assert_ne!(owner, hound.to_le_bytes());
+        let ready = e.on_zone_ready(WARRIOR, now + 10).unwrap();
+        assert!(ready.replies.contains(tag));
+        let death = warrior_kill_packets(&mut e, hound, &mut now);
+        assert!(death.iter().any(|p| p.starts_with(&[35, 0, 42, 0]) && p[4..16] == tag[4..16]));
+        assert!(death.iter().any(|p| p.starts_with(&[35, 0, 3, 0]) && &p[6..14] == owner));
+        assert!(!e.on_zone_ready(WARRIOR, now + 10).unwrap().replies.contains(tag));
+        return;
+    }
+    panic!("no blue pillar at the first Howling Fate-eater");
 }
 
 #[test]
@@ -3376,7 +3421,12 @@ fn briarheart_only_the_last_hailstorm_defeat_opens_the_bridge_exit() {
             assert!(fire, "Hailstorm's fire pillar must reach the fight");
             assert_eq!(engine.fight_run().unwrap().alive("rear"), 6);
         }
-        warrior_kill(&mut engine, target, &mut now);
+        let death = warrior_kill_packets(&mut engine, target, &mut now);
+        if key != "boss" {
+            let captions = death.iter().map(|p| unframe(p)).filter(|p| p.starts_with(&[15, 0, 4, 0])
+                && p[4..12] == target.to_le_bytes() && p[12..16] == 419783_i32.to_le_bytes());
+            assert!(captions.map(|p| p[18]).eq([1]), "one named retreat at {key}");
+        }
         let run = engine.fight_run().unwrap();
         assert_eq!(run.goal("main").unwrap().1, u32::from(key == "boss"), "after {key}");
     }

@@ -881,7 +881,7 @@ impl EncounterEngine {
             let guid = def.guid(Some(i));
             if run.lives[i] != Life::Alive || run.exit_is_open() || run.ended.is_some() {
                 if run.bind.rolling.remove(&i).is_some() {
-                    self.arena.remove_floor_source(guid);
+                    self.arena.stop_floor(Some(guid), out);
                     run.bind.walking.remove(&i);
                     out.replies.push(animation(guid, 1, true));
                 }
@@ -902,7 +902,7 @@ impl EncounterEngine {
                 let at = std::array::from_fn(|j| a[j] + (b[j] - a[j]) * (remaining / span));
                 let previous = run.bind.rolling.insert(i, (at, pass));
                 if previous.is_some_and(|(_, old)| old != pass) {
-                    self.arena.remove_floor_source(guid);
+                    self.arena.stop_floor(Some(guid), out);
                     out.replies.push(remove(guid));
                     self.send_extra(run, guid, out);
                 }
@@ -1521,7 +1521,7 @@ impl EncounterEngine {
         for act in acts {
             match act {
                 // `show` spawns the door and starts its marker clock for new and restored runs.
-                DirectorAct::OpenExit => self.arena.stop_floor(),
+                DirectorAct::OpenExit => self.arena.stop_floor(None, out),
                 DirectorAct::Animation { slot, id } => {
                     out.replies.push(wire::animation(def.guid(Some(slot)), id, false));
                 }
@@ -1866,7 +1866,7 @@ impl EncounterEngine {
                     run.bind.shown.remove(&guid);
                     let slot = &def.roster[i];
                     if run.lives[i] == Life::Dead {
-                        self.arena.remove_floor_source(guid);
+                        self.arena.stop_floor(Some(guid), out);
                     }
                     if run.lives[i] == Life::Dead && let Some(effect) = def.resolved[&slot.kind].death_effect_id {
                         out.replies.push(composite_effect(guid, effect, slot.spot));
@@ -2309,6 +2309,9 @@ impl EncounterEngine {
     ) {
         self.fight_state.down_since = None;
         self.fight_results(now_ms, out);
+        if self.arena.acting.is_none() {
+            self.arena.stop_floor(None, out);
+        }
     }
 
     /// The player left the run (exit) or it starts over (retry).

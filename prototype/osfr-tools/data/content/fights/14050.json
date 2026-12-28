@@ -49,9 +49,7 @@
             "when": {"engaged": {}},
             "once": true,
             "do": [
-              {"say": {"text_id": 23027, "how": "bubble"}},
               {"say": {"text_id": 23027, "how": "red"}},
-              {"say": {"text_id": 23043, "how": "bubble"}},
               {"say": {"text_id": 23043, "how": "red"}},
               {"summon": {"kind": "brood", "count": 2, "at": "self", "radius": 4, "wait_ms": 1350}}
             ]
@@ -61,7 +59,6 @@
             "when": {"every": {"ms": 10000, "first_ms": 10000}},
             "max": 2,
             "do": [
-              {"say": {"text_id": 23043, "how": "bubble"}},
               {"say": {"text_id": 23043, "how": "red"}},
               {"summon": {"kind": "brood", "count": 3, "at": "self", "radius": 4, "wait_ms": 1350}}
             ]

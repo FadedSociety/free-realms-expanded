@@ -56,6 +56,7 @@ pub(super) struct ArenaSim {
     pub(super) landings: Vec<Landing>,
     /// Floor traps have no aggro target. Resolve their occupants at impact, not at warning.
     pub(super) floor: Vec<FloorBurst>,
+    pub(super) next_floor_id: u32,
     /// For moving hazards, remember each victim only until the next descent.
     pub(super) rolling_hits: BTreeMap<u64, BTreeSet<u64>>,
     /// Recovery starts after three uninterrupted seconds outside combat.
@@ -284,12 +285,36 @@ pub(super) enum Kite {
 
 #[derive(Clone)]
 pub(super) struct FloorBurst {
+    anchor: u64,
     due: u64,
     expires: Option<u64>,
     guid: u64,
     point: [f32; 3],
     attack: Attack,
     base: u32,
+}
+
+// 5123 and 5593 have looping emitters and no default lifetime. A 35/16
+// at a world point has no stop handle. As with the Grove vent, give each
+// active patch an invisible owner, never the caster or a moving victim.
+impl FloorBurst {
+    fn show(&self, template: &[u8], out: &mut EncounterOutcome) {
+        let prop = Actor {
+            guid: self.anchor,
+            model_id: 271,
+            nameplate: Some(director::fight::EnemyPlate::Hidden),
+            ..Actor::default()
+        };
+        out.replies.push(spawn_actor(template, &prop, self.point, 1, None, 0, wire::STANDING));
+        out.replies.push(wire::attach(self.anchor, 1, self.attack.land_effect, self.anchor));
+    }
+
+    fn stop(&self, out: &mut EncounterOutcome) {
+        if self.anchor != 0 {
+            out.replies.push(wire::detach(self.anchor, 1));
+            out.replies.push(remove(self.anchor));
+        }
+    }
 }
 
 /// An attack on its way: it lands at `due` on `target` if that player is then in its area.
@@ -399,39 +424,60 @@ impl ArenaSim {
         }
         self.floor.push(FloorBurst {
             expires: None,
+            anchor: 0,
             due: now_ms.saturating_add(attack.windup_ms + attack.travel_ms),
             guid, point, base, attack: attack.clone(),
         });
     }
 
-    pub(super) fn remove_floor_source(&mut self, guid: u64) {
-        self.floor.retain(|b| b.guid != guid);
-        self.rolling_hits.remove(&guid);
+    pub(super) fn stop_floor(&mut self, source: Option<u64>, out: &mut EncounterOutcome) {
+        self.floor.retain(|burst| {
+            if source.is_some_and(|guid| guid != burst.guid) {
+                return true;
+            }
+            burst.stop(out);
+            false
+        });
+        if let Some(guid) = source {
+            self.rolling_hits.remove(&guid);
+        } else {
+            self.rolling_hits.clear();
+        }
     }
 
-    pub(super) fn stop_floor(&mut self) {
-        self.floor.clear();
-        self.rolling_hits.clear();
+    pub(super) fn show_floor(&self, template: &[u8], now_ms: u64, out: &mut EncounterOutcome) {
+        for burst in &self.floor {
+            if burst.anchor != 0 && burst.expires.is_some_and(|end| now_ms < end) {
+                burst.show(template, out);
+            }
+        }
     }
 
     fn fire_floor(
         &mut self,
+        template: &[u8],
         players: impl Iterator<Item = (u64, [f32; 3])> + Clone,
         now_ms: u64,
         out: &mut EncounterOutcome,
     ) {
         self.floor.retain_mut(|burst| {
+            if burst.expires.is_some_and(|end| now_ms >= end) {
+                burst.stop(out);
+                return false;
+            }
             if now_ms < burst.due {
                 return true;
             }
-            if burst.expires.is_some_and(|end| now_ms >= end) {
-                return false;
+            if burst.expires.is_some() && burst.anchor == 0 && burst.attack.land_effect != 0 {
+                self.next_floor_id = self.next_floor_id.wrapping_add(1);
+                burst.anchor = 0x464C_4F52_0000_0000 | u64::from(self.next_floor_id);
+                burst.show(template, out);
             }
             let FloorBurst { guid, attack, point, base, .. } = burst;
             // One effect for the room. Use normal hit, guard, mitigation and rider
             // handling for each member still standing in the burst.
             let mut rolling = self.rolling_hits.get_mut(guid);
-            if rolling.is_none() && attack.land_effect != 0 {
+            if burst.expires.is_none() && rolling.is_none() && attack.land_effect != 0 {
                 out.replies.push(composite_effect(*guid, attack.land_effect, *point));
                 attack.land_effect = 0;
             }
@@ -441,13 +487,14 @@ impl ArenaSim {
                 {
                     self.landings.push(Landing {
                         due: now_ms, guid: *guid, target, point: *point,
-                        attack: attack.clone(), base: *base,
+                        attack: Attack { land_effect: 0, ..attack.clone() }, base: *base,
                     });
                 }
             }
             // No catch-up damage for time before the current occupants arrived.
             burst.due = now_ms.saturating_add(1000);
-            burst.expires.is_some_and(|end| burst.due < end)
+            // Retain the last damage tick’s visual until the actual deadline.
+            burst.expires.is_some()
         });
     }
 
@@ -1047,6 +1094,7 @@ impl ArenaSim {
                 let due = now_ms.saturating_add(wait);
                 if self.floor.len() < 256 {
                     self.floor.push(FloorBurst {
+                        anchor: 0,
                         due, expires: Some(due.saturating_add(attack.ground_ms)),
                         guid, point, base: damage, attack,
                     });
@@ -1453,7 +1501,7 @@ impl EncounterEngine {
         let mut upkeep = EncounterOutcome::default();
         self.arena_upkeep(now_ms, &mut upkeep);
         self.arena.forget_targets(|guid| !players.iter().any(|p| p.guid == guid && p.health > 0), &mut upkeep);
-        self.arena.fire_floor(players.iter().map(|p| (p.guid, p.position)), now_ms, &mut upkeep);
+        self.arena.fire_floor(&self.content.template, players.iter().map(|p| (p.guid, p.position)), now_ms, &mut upkeep);
         let ground = self.ground();
         let (max_attackers, attack_ms) = (self.max_attackers(), self.paced_attack_ms());
         let battle = self.pacing().is_some();
@@ -1580,7 +1628,7 @@ impl EncounterEngine {
                 .collect()
         };
         let target = self.solo_guid();
-        self.arena.fire_floor(std::iter::once((target, position)), now_ms, out);
+        self.arena.fire_floor(&self.content.template, std::iter::once((target, position)), now_ms, out);
         let states = if let Some(a) = &mut self.state.active {
             &mut a.enemies
         } else {

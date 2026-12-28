@@ -47,18 +47,18 @@
       ]}
     },
     "warning": {
-      "definition_id": 1400302, "name": "Geomancer Hailstorm", "name_id": 16000, "model_id": 254,
+      "definition_id": 1400302, "name": "Geomancer Hailstorm", "name_id": 16000, "model_id": 234,
       "rank": "normal", "side": "ally", "nameplate": "normal"
     },
     "retreating_hailstorm": {
-      "definition_id": 1400303, "name": "Geomancer Hailstorm", "name_id": 16000, "model_id": 254,
+      "definition_id": 1400303, "name": "Geomancer Hailstorm", "name_id": 16000, "model_id": 234,
       "rank": "elite", "nameplate": "normal", "tags": ["cavern"], "death_effect_id": 5332,
       "behaviour": {"notice": 14, "rules": [
-        {"id": "retreat", "when": {"died": {}}, "once": true, "do": [{"say": {"text_id": 419783, "how": "bubble"}}, {"say": {"text_id": 419783, "how": "red"}}]}
+        {"id": "retreat", "when": {"died": {}}, "once": true, "do": [{"say": {"text_id": 419783, "how": "red"}}]}
       ]}
     },
     "geomancer_hailstorm": {
-      "definition_id": 950011, "name": "Geomancer Hailstorm", "name_id": 16000, "model_id": 254,
+      "definition_id": 950011, "name": "Geomancer Hailstorm", "name_id": 16000, "model_id": 234,
       "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "tags": ["cavern"], "boss_bar_hit_to_results": true,
       "behaviour": {"notice": 13, "rules": [
         {"id": "challenge", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 93351, "how": "bubble"}}]},
@@ -319,7 +319,7 @@
     "wheel_coins": 1115
   },
   "source": [
-    {"kind": "reconstructed", "evidence": "(R) Fight 14003 in bw_briarheart_caverns needs one native load at the current arrival."},
+    {"kind": "capture", "evidence": "client-baseline-20261228T033820Z: bw_briarheart_caverns ran to the exit. Six loads of 254 failed; changeling_elder_m_01_lod0.dme and changeling_elder_m_01.dds are missing. fr_mob_Geomancer_Hailstorm_c134bbfb identifies a male Changeling Wizard."},
     {
       "kind": "client",
       "evidence": "Global.Text 5707, 92504, goals 16044 and 76355, names 15996, 15997, 16000, 374 and 5091. Warnings 419776, 419783, 93351, 93389, 92408, 92409, 93603, chest refusal 424597; attacks 92403–4, 93573–4, 93599."
@@ -362,7 +362,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Gate from entrances.json. Facing, notice, timing, ranks, behavior and exact skins are estimates. Models.txt 239/238 fighters, 254 elder, 3284 generic wolf; elemental colors and vortex not established. Composite 5332 purple swirl-flash approximates the retreat. Only the fifth combat appearance counts as the boss. First wolf offset and six rear attackers use nearby floor points; their origin below the bridge is uncertain. Separate the duplicated pit pair on p.10 by moving the ordinary Changeling east. Rear attackers enter on the bridge about 22s after first damage to arrive near the observed 28s."
+      "evidence": "(R) Gate from entrances.json. Facing, notice, timing, ranks, behavior and exact skins are estimates. Models.txt 239/238 fighters, 234 male mage (violet robe, yellow R_WRIST focus at _n1ZmxV-KNQ 24–26s and YJF00ORul9I 250s), 3284 generic wolf; elemental colors and vortex not established. Composite 5332 purple swirl-flash approximates the retreat. Only the fifth combat appearance counts as the boss. First wolf offset and six rear attackers use nearby floor points; their origin below the bridge is uncertain. Separate the duplicated pit pair on p.10 by moving the ordinary Changeling east. Rear attackers enter on the bridge about 22s after first damage to arrive near the observed 28s."
     },
     {
       "kind": "reconstructed",

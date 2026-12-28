@@ -267,6 +267,7 @@ impl EncounterEngine {
         }
         if death != Death::Survive {
             self.arena.fallen.insert(guid, now_ms);
+            self.arena.stop_floor(Some(guid), out);
             self.arena.tagged.remove(&guid);
         }
         death

@@ -28683,18 +28683,18 @@
         "model_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) body from lab/references/Sanctuary-BubbaJoeX-20261031/src/Resources/Npcs.json Id=46045 (same name)"
+            "evidence": "(R) fr_mob_Geomancer_Hailstorm_c134bbfb: Changeling male Wizard. Violet robes and yellow focus in _n1ZmxV-KNQ 24–26s match the mage, not the noncombat elder."
           }
         ],
         "model_file_name": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) body from lab/references/Sanctuary-BubbaJoeX-20261031/src/Resources/Npcs.json Id=46045 (same name)"
+            "evidence": "(R) fr_mob_Geomancer_Hailstorm_c134bbfb: Changeling male Wizard. Violet robes and yellow focus in _n1ZmxV-KNQ 24–26s match the mage, not the noncombat elder."
           }
         ]
       },
-      "model_id": 254,
-      "model_file_name": "changeling_elder_m_01.adr"
+      "model_id": 234,
+      "model_file_name": "changeling_m_mage.adr"
     },
     {
       "npc_id": 9500000137,
