@@ -50,9 +50,9 @@
     "nest_3": [[463.5, -62.9, 395.5]],
     "nest_4": [[466, -62.2, 401]],
     "boulder": [
-      [469, -61.7, 400], [460, -62.9, 401], [450, -64.2, 402], [440, -66.4, 406],
-      [430, -68.7, 412], [420, -71.5, 419], [410, -74.1, 426], [400, -75.7, 433],
-      [392, -76.6, 438], [385, -77.5, 441], [380, -78.4, 442]
+      [469, -61.1, 400], [460, -62.3, 401], [450, -63.6, 402], [440, -65.8, 406],
+      [430, -68.1, 412], [420, -70.9, 419], [410, -73.5, 426], [400, -75.1, 433],
+      [392, -76, 438], [385, -76.9, 441], [380, -77.8, 442]
     ]
   },
   "kinds": {
@@ -169,10 +169,10 @@
     "mess_patrol": {"definition": "guard", "at": [382.049, -76.876, 451.038], "heading": 0.38},
     "lookout_2": {"definition": "lookout", "room": "kitchen", "at": [405.146, -70.161, 415.702], "heading": -0.91},
     "lookout_3": {"definition": "lookout", "room": "hill", "at": [462.143, -56.14, 417.33], "heading": -2.63},
-    "boulder_1": {"definition": "boulder", "room": "hill", "at": [469, -61.7, 400], "pose": {"effect": 5483}, "rolling": {"path": "boulder", "speed": 8, "offset_ms": 0, "attack": "rolling_boulder"}},
-    "boulder_2": {"definition": "boulder", "room": "hill", "at": [469, -61.7, 400], "pose": {"effect": 5483}, "rolling": {"path": "boulder", "speed": 8, "offset_ms": 3180, "attack": "rolling_boulder"}},
-    "boulder_3": {"definition": "boulder", "room": "hill", "at": [469, -61.7, 400], "pose": {"effect": 5483}, "rolling": {"path": "boulder", "speed": 8, "offset_ms": 6360, "attack": "rolling_boulder"}},
-    "boulder_4": {"definition": "boulder", "room": "hill", "at": [469, -61.7, 400], "pose": {"effect": 5483}, "rolling": {"path": "boulder", "speed": 8, "offset_ms": 9540, "attack": "rolling_boulder"}},
+    "boulder_1": {"definition": "boulder", "room": "hill", "at": [469, -61.1, 400], "pose": {"effect": 5483}, "rolling": {"path": "boulder", "speed": 8, "offset_ms": 0, "attack": "rolling_boulder"}},
+    "boulder_2": {"definition": "boulder", "room": "hill", "at": [469, -61.1, 400], "pose": {"effect": 5483}, "rolling": {"path": "boulder", "speed": 8, "offset_ms": 3180, "attack": "rolling_boulder"}},
+    "boulder_3": {"definition": "boulder", "room": "hill", "at": [469, -61.1, 400], "pose": {"effect": 5483}, "rolling": {"path": "boulder", "speed": 8, "offset_ms": 6360, "attack": "rolling_boulder"}},
+    "boulder_4": {"definition": "boulder", "room": "hill", "at": [469, -61.1, 400], "pose": {"effect": 5483}, "rolling": {"path": "boulder", "speed": 8, "offset_ms": 9540, "attack": "rolling_boulder"}},
     "nest_1": {"definition": "nest", "room": "hill", "at": [445, -65.2, 399]},
     "nest_2": {"definition": "nest", "room": "hill", "at": [451.5, -63.6, 410.5]},
     "nest_3": {"definition": "nest", "room": "hill", "at": [463.5, -62.9, 395.5]},
@@ -375,6 +375,6 @@
     {"kind": "client", "evidence": "Global.Text 422923 Nibbler Nest; Models.txt 1922 sg_spawner_plantoid_01, magenta and green texture, ADR amb_oneshot_01 maps to loc_spawn. AnimationTypes 2001; ActorCompositeEffectDefinitions 16323 plantoid despawn."},
     {"kind": "reconstructed", "evidence": "(R) Four nest centers by registering the red markers in kzQwygvZGos against the client tiles; ramp sentry by cage, lamps and ramp. Heights from zone 1227 terrain. Model 1922, spawn animation, death dust, 10 m activation after Chef, one finite brood per surviving nest and 50% small-heart chance on a pest are inferred. Keep the four owner pest spots, move ten estimated spots to the upper swarms. No extra kill objective. The soldier pool includes adjacent 91629; exact speech timers not recorded."},
     {"kind": "video", "evidence": "4yBJN2HL04o 72–78s: from the third lookout rampart, four orange fireballs with smoky tails descend together at 74s, separate from the magenta Nibbler Nests. No overhead labels."},
-    {"kind": "reconstructed", "evidence": "(R) Model 271 carries PRJ_fireball_orange_5 (5483) down the 101.8 m sampled path; 8 m/s, quarter-pass spacing, height and contact radius inferred. 727 is an unrenderable rock, not the filmed flame. Health, coin drop rates and job bonus pools reconstructed; item IDs from the matching release sets. No general grant of the members-only coins."}
+    {"kind": "reconstructed", "evidence": "(R) Model 271 carries PRJ_fireball_orange_5 (5483) down the 101.8 m sampled path; Both fire and smoke in particle 5703 have a 0.6 m sphere; center these one radius above the road. Speed 8 m/s, quarter-pass spacing and contact radius inferred. 727 is an unrenderable rock, not the filmed flame. Health, coin drop rates and job bonus pools reconstructed; item IDs from the matching release sets. No general grant of the members-only coins."}
   ]
 }
