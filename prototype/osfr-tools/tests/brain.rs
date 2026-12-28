@@ -626,6 +626,8 @@ fn the_attack_table_is_checked_too() {
         (json!({"a": {"kind": "melee", "interval_ms": 100}}), "interval_ms"),
         (json!({"a": {"kind": "melee", "reach": 0}}), "reach nobody"),
         (json!({"a": {"kind": "burst", "radius": 5, "at": "moon"}}), "self or target"),
+        (json!({"a": {"kind": "burst", "radius": 5, "ground_ms": 9000}}), "ground zone"),
+        (json!({"a": {"kind": "burst", "radius": 5, "at": "target", "windup_ms": 500, "ground_ms": 9000}}), "ground zone"),
         (json!({"a": {"kind": "melee", "special": {"chance": 2.0, "hit": 1.5}}}), "special"),
         (json!({"a": {"kind": "melee", "windup_effect": 15946}}), "windup_effect"),
         (json!({"a": {"kind": "melee", "windup_ms": 800, "windup_effect": -1}}), "windup_effect"),

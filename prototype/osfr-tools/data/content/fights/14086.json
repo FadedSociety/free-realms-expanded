@@ -39,6 +39,10 @@
     }
   },
   "kinds": {
+    "stolen_stuff": {
+      "definition_id": 1408602, "name": "Stolen stuff", "name_id": 116199,
+      "model_id": 333, "rank": "object", "side": "ally", "nameplate": "hidden"
+    },
     "ocean_cray": {
       "definition_id": 930074,
       "name": "Cray Royal Servant",
@@ -78,13 +82,17 @@
       "guarded_by": "servants",
       "guard_posts": ["trunk", "north", "south", "castle"],
       "behaviour": {"move_speed": 6.5, "chase_limit": 65}
-    }
+    },
+    "trunk_pile": {"definition": "stolen_stuff", "at": [134, -0.8, 171]},
+    "north_pile": {"definition": "stolen_stuff", "at": [166, 0.15, 155]},
+    "south_pile": {"definition": "stolen_stuff", "at": [117, 0, 187]}
   },
   "points": {
     "trunk": [[138, -0.7, 166]],
     "north": [[169, 0.675, 153]],
     "south": [[114, 0.3, 188]],
     "castle": [[156, -0.2, 192]],
+    "tide_pools": [[160, -2.9, 177], [139, -2.875, 199]],
     "first_pair": [[130, -0.8, 171], [135, -0.75, 169]],
     "north_guards": [[166, 0.5, 149], [164, 0.8, 156], [169, 0.65, 159]],
     "south_guards": [[117, -0.15, 184], [120, -0.1, 188], [116, 0.1, 192]]
@@ -133,6 +141,22 @@
      "if": [{"phase": 3}, {"tag_alive": {"tag": "servants", "max": 0}}], "do": [
       {"on": "actor:boss", "say": {"text_id": 116219, "how": "red"}},
       {"phase": {"n": 4}}
+    ]},
+    {"id": "first_tide", "when": {"health_below": {"tag": "actor:boss", "pct": 75, "stop": true}}, "once": true, "do": [
+      {"on": "actor:boss", "say": {"text_id": 116220, "how": "red"}},
+      {"on": "actor:boss", "stance": {"move": {"perch": {"points": "tide_pools"}}, "attack": null}},
+      {"wait_ms": 4000, "on": "actor:boss", "say": {"text_id": 116821, "how": "red"}},
+      {"wait_ms": 2000, "say": {"text_id": 117009, "how": "notice_yellow"}},
+      {"on": "actor:boss", "attack": {"id": "royal_tide"}},
+      {"wait_ms": 11000, "on": "actor:boss", "heal": {"who": "self", "pct": 20}},
+      {"on": "actor:boss", "stance": {"move": "chase", "attack": "melee"}}
+    ]},
+    {"id": "second_tide", "when": {"health_below": {"tag": "actor:boss", "pct": 40, "stop": true}}, "once": true, "do": [
+      {"on": "actor:boss", "say": {"text_id": 116429, "how": "red"}},
+      {"on": "actor:boss", "stance": {"move": {"perch": {"points": "tide_pools"}}, "attack": null}},
+      {"wait_ms": 8000, "say": {"text_id": 117009, "how": "notice_green"}},
+      {"on": "actor:boss", "attack": {"id": "royal_tide"}},
+      {"wait_ms": 11000, "on": "actor:boss", "stance": {"move": "chase", "attack": "melee"}}
     ]}
   ],
   "rewards": {
@@ -392,6 +416,18 @@
     {
       "kind": "video",
       "evidence": "506rO_mhaSs 0–34, 58–86, 108–134, 152–180 s: sandcastle on the right at entry, first servants by the fallen trunk, Prince next beyond the upper pool, then across the basin, then by the sandcastle. Waiting servants stand before the red orders; Global.Text 116204 identifies the change to opponent disposition."
+    },
+    {
+      "kind": "video",
+      "evidence": "506rO_mhaSs 184–206, 216–238 s: the Prince runs into water twice, calls 116220/116821 then 116429. Warning 117009 in yellow then green before white surf. Health strip rises after the first channel. Global.Text 116264–65 Tidal Wave, 116357–58 Healing Wave. Fanbyte Prince of the Low Tide!: dangerous water, then he comes back out."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) 75/40 percent script stops estimated from the strip at 184 and 216 s. Nearest pool below the measured waterline (-2.116), safe radius and healing amount inferred; no second heal confirmed."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) 506rO_mhaSs 44, 74–82 and 124–126 s: a pile by each group remains after the order. Global.Text 116199 Stolen stuff. The raised loop, projecting handle and blue panel best fit model 333 (sg_collection_node_robgoblin_junkpile_01); the flat 862 trash mesh does not. Estimated positions, scenery only."
     },
     {
       "kind": "reference",

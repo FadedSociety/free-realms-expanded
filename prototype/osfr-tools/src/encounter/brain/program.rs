@@ -72,7 +72,7 @@ pub struct Attack {
     pub interval_ms: u64,
     pub windup_ms: u64,
     pub travel_ms: u64,
-    /// A landed projectile remains dangerous at the impact site, not on its target.
+    /// A landed projectile or caster-centred burst stays dangerous at its impact site.
     pub ground_ms: u64,
     pub animation: i32,
     pub effect: i32,
@@ -159,10 +159,15 @@ impl Attack {
         {
             return Err(format!("attack {id}: windup_effect needs a positive id and a timed melee swing"));
         }
-        if self.ground_ms > 0 && (self.kind != AttackKind::Lob || self.travel_ms == 0
-            || !(1000..=60_000).contains(&self.ground_ms))
-        {
-            return Err(format!("attack {id}: a ground zone needs a timed lob and 1..60 seconds"));
+        if self.ground_ms > 0 {
+            let timed = match self.kind {
+                AttackKind::Lob => self.travel_ms > 0,
+                AttackKind::Burst => !self.at_target() && self.windup_ms > 0,
+                AttackKind::Melee => false,
+            };
+            if !timed || !(1000..=60_000).contains(&self.ground_ms) {
+                return Err(format!("attack {id}: a ground zone needs a timed lob or self burst and 1..60 seconds"));
+            }
         }
         if self.windup_ms > 60_000 || self.travel_ms > 60_000 {
             return Err(format!("attack {id}: wind-up or travel is over a minute"));

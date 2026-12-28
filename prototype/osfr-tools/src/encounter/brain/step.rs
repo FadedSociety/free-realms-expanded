@@ -1,7 +1,7 @@
 //! One decision of one enemy: what it remembers between decisions and the pure function that
 //! turns a view into acts (combat design 8.3). No packets and no engine types.
 use super::program::{Cond, Rule, Timing, Trigger};
-use super::{Act, Flags, Program, Stance, TargetRule, View};
+use super::{Act, Flags, Move, Program, Stance, TargetRule, View};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 struct RuleMemory {
@@ -150,6 +150,9 @@ impl Memory {
     pub fn set_stance(&mut self, stance: Stance) {
         if self.stance.as_ref().is_none_or(|old| old.movement != stance.movement) {
             self.route_leg = None;
+            if self.stance.as_ref().is_some_and(|old| matches!(old.movement, Move::Perch(_))) {
+                self.ordered = None;
+            }
         }
         self.stance = Some(stance);
     }

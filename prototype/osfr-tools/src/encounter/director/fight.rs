@@ -2325,6 +2325,11 @@ impl Fight {
     }
 
     fn check_route(&self, movement: &Move, idle_patrol: bool) -> Result<(), String> {
+        if let Move::Perch(id) = movement
+            && self.points.get(id).is_none_or(Vec::is_empty)
+        {
+            return Err(format!("unknown or empty perch '{id}'"));
+        }
         let Move::Route(id) = movement else { return Ok(()) };
         let path = self.points.get(id).ok_or_else(|| format!("unknown route '{id}'"))?;
         // Idle patrols may repeat the first waypoint to close a circuit instead of retracing.

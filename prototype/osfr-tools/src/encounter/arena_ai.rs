@@ -342,6 +342,8 @@ pub(super) struct ArenaTick<'a> {
     party: &'a [FieldParticipant],
     pub(super) ground: &'a Ground,
     pub(super) behaviours: &'a BTreeMap<u64, Behaviour>,
+    /// Orders from the fight script need not be in the actor's own rule set.
+    attacks: &'a BTreeMap<String, Attack>,
     pub(super) skills: &'a SkillEffects,
     pub(super) wire: &'a wire::WireData,
     pub(super) mitigation: f32,
@@ -425,10 +427,11 @@ impl ArenaSim {
         if attack.projectile_effect != 0 {
             out.replies.push(composite_effect(guid, attack.projectile_effect, point));
         }
+        let due = now_ms.saturating_add(attack.windup_ms + attack.travel_ms);
         self.floor.push(FloorBurst {
-            expires: None,
+            expires: (attack.ground_ms > 0).then(|| due.saturating_add(attack.ground_ms)),
             anchor: 0,
-            due: now_ms.saturating_add(attack.windup_ms + attack.travel_ms),
+            due,
             guid, point, base, attack: attack.clone(),
         });
     }
@@ -780,7 +783,7 @@ impl ArenaSim {
             let attack = ordered
                 .as_deref()
                 .or(stance.attack.as_deref())
-                .and_then(|id| program.attack(id))
+                .and_then(|id| program.attack(id).or_else(|| t.attacks.get(id)))
                 .cloned();
             let reach = attack.as_ref().map_or(b.reach, Attack::reach);
             // Fleeing: run, rest, run again, striking nobody.
@@ -966,6 +969,25 @@ impl ArenaSim {
                         _ => self.stop(guid, out),
                     }
                 }
+                Move::Perch(id) => {
+                    // A perch is a destination, not a looping patrol. Never cast
+                    // from the approach if a slow or root delays arrival.
+                    let from = states[i].position;
+                    let Some(&goal) = t.run.and_then(|r| r.def.points.get(id))
+                        .and_then(|points| points.iter().min_by(|a, b|
+                            horizontal_distance(from, **a).total_cmp(&horizontal_distance(from, **b))))
+                    else { continue };
+                    if horizontal_distance(from, goal) > 0.25 {
+                        if !rooted {
+                            self.walk_to(guid, &mut states[i], goal, pace, t, out);
+                        }
+                        if let (Some(id), Some(memory)) = (ordered, self.brains.get_mut(&guid)) {
+                            memory.ordered = Some(id);
+                        }
+                        continue;
+                    }
+                    self.stop(guid, out);
+                }
                 Move::Route(id) => {
                     stands = false;
                     if !rooted && let Some(points) = t.run.and_then(|r| r.def.points.get(id))
@@ -1100,7 +1122,9 @@ impl ArenaSim {
             }
             // A delayed radial attack lands once at the cast point, even when
             // the original target steps out or changes during the windup.
-            if !t.party.is_empty() && attack.kind == AttackKind::Burst && !attack.at_target() {
+            if (!t.party.is_empty() || attack.ground_ms > 0)
+                && attack.kind == AttackKind::Burst && !attack.at_target()
+            {
                 self.warn_floor(guid, point, damage, &attack, now_ms, out);
                 continue;
             }
@@ -1624,6 +1648,7 @@ impl EncounterEngine {
                 ground: &ground,
                 wire: &self.wire_state.data,
                 behaviours: &self.behaviour_of,
+                attacks: &self.brain_state.data.attacks,
                 skills: &self.skills,
                 mitigation: p.mitigation,
                 absorb: p.absorb,
@@ -1705,6 +1730,7 @@ impl EncounterEngine {
             ground: &ground,
             wire: &self.wire_state.data,
             behaviours: &self.behaviour_of,
+            attacks: &self.brain_state.data.attacks,
             skills: &self.skills,
             mitigation,
             absorb: self.kit_state.gear.absorb,
