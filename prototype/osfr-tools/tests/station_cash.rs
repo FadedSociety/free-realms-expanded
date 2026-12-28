@@ -1008,6 +1008,7 @@ fn moved_rows_are_station_cash_only_and_vendor_stock_keeps_coins() {
         .flat_map(|vendor| vendor["item_ids"].as_array().expect("stock").clone())
         .filter_map(|id| id.as_i64())
         .collect();
+    let mut moved = std::collections::BTreeSet::new();
     let mut storm_cloud = false;
     for row in stores["items"].as_array().expect("rows") {
         let id = row["item_id"].as_i64().expect("id");
@@ -1023,6 +1024,7 @@ fn moved_rows_are_station_cash_only_and_vendor_stock_keeps_coins() {
             .iter()
             .any(|tag| tag == "T638")
         {
+            assert!(moved.insert(id), "duplicate price move for {id}");
             storm_cloud |= id == 15_513;
             assert!(!stock.contains(&id), "{id} is in vendor stock");
             assert!(
@@ -1042,8 +1044,8 @@ fn moved_rows_are_station_cash_only_and_vendor_stock_keeps_coins() {
         }
     }
     assert!(storm_cloud, "the original Storm Cloud Bridge must remain available for SC");
+    assert!(moved.contains(&17846) && moved.contains(&17866), "Char and Zax belong to the Marketplace");
 }
-
 /// T871: the Marketplace Housing category carries the original housing fixtures. Every
 /// `housing_fixtures.json` row that `stores.json` prices must be a listed Housing bundle at
 /// `round(sc_price * sc_price_scale)`; the T871 rows are Station Cash only, are priced from the

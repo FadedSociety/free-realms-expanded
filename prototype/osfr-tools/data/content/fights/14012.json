@@ -188,7 +188,7 @@
     "bonus_by_job": {"2": [76238, 76239, 76240, 76241, 76242, 76243], "11": [76108, 76109, 76110, 76111, 76112, 76113], "12": [76426, 76429, 76430, 76433], "32": [76348, 76349, 76350, 76351, 76352, 76353], "35": [75762, 75763, 75764, 75765, 75766, 75767], "43": [75883, 75884, 75885, 75886, 75887, 75888]}
   },
   "source": [
-    {"kind": "reconstructed", "evidence": "(R) Fight 14012 in bw_vale_of_thorns needs one native load at the current arrival."},
+    {"kind": "reconstructed", "evidence": "(R) Fight 14012 needs one native load of bw_vale_of_thorns with this roster. Server replay does not verify client rendering."},
     {"kind": "video", "evidence": "ipMnRrc3xbI 0–96 s river fork, green/brown/spotted toads, four Frog Log sites at 24–30, 48–54, 138–152 and 266–276 (dust burst). Trapper sleep 110/344, Black Squirm Toad 188/244. Frog Traps 128–130, 164, 180–182 and 294–296; edited return to 3/5, not a continuous run. uCjaj_qIbWM 66–74: another Frog Trap prompt along the lower river."},
     {"kind": "video", "evidence": "nQWw2WOAB04 18–34 and dOauCv91EFw 72–146: bridge Trappers with small toads, central group, pair before camp. H4v00arihLk 92/176 and ipMnRrc3xbI 358: hop barks. ipMnRrc3xbI 382–416: two light columns, Hannah bar on contact, dark toads, both release barks at 412. pfgmx-YRZD0 58–62: bubble near half health then a dark toad by the cage."},
     {"kind": "video", "evidence": "pfgmx-YRZD0 0–16: level 9, four difficulty marks. Clear with bonus outstanding there at 74 and ipMnRrc3xbI 430 (3/5); nQWw2WOAB04 62–90 has only one goal and surviving Trappers. ipMnRrc3xbI 308/350/434: exit uphill, 34 m from the camp at 434. H4v00arihLk 256–288: Hannah then Han bar empty, use Exit. dOauCv91EFw 246: Barnburner shoulders."},

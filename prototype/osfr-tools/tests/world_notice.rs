@@ -217,7 +217,7 @@ fn an_active_cooking_movie_refuses_the_broadcast_before_staging_it() {
         instance_id: instance,
         phase: CookingPhase::Playing,
         data_sent: false,
-        round_stats: [[None; 4]; 6],
+        round_stats: Box::new([[None; 4]; 6]),
         game_stats: [None; 4],
         score: 0,
     });

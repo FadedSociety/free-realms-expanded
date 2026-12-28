@@ -77,6 +77,26 @@ fn sponsorship() -> ZoneQuest {
 }
 
 #[test]
+fn verve_pays_the_challenge_and_reminds_the_driver_before_racing() {
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let mut game = zone_player(&fixture, CHARACTER, KART);
+    let mut now = 1_000;
+    let challenge = ZoneQuest::from_record(shipped_quest(3_080_003), 9_500_000_911, VERVE, KART);
+    assert_eq!(challenge.end_text, 101161);
+    MAP.accept(&mut game, CHARACTER, &challenge, &mut now);
+    MAP.turn_in(&mut game, CHARACTER, &challenge, KART, &mut now);
+    let race = ZoneQuest::from_record(shipped_quest(3_080_004), VERVE, VERVE, KART);
+    MAP.accept(&mut game, CHARACTER, &race, &mut now);
+    let mut game = fixture.reload_serialized(&game);
+    let reminder = MAP.talk(&mut game, CHARACTER, VERVE, now);
+    let (body, choices) = npc_quest_chain::dialogue_line(&reminder.replies);
+    assert_eq!(body, 394330);
+    assert_eq!(choices.len(), 1);
+    assert_eq!(choices[0][2], 4826);
+    assert_eq!(counts(&game, race.id), [0, 0]);
+}
+
+#[test]
 fn linx_requires_ready_to_redline_and_walkers_request_cannot_pay() {
     let quest = challenge();
     let fixture = Fixture::minimal(CHARACTER);

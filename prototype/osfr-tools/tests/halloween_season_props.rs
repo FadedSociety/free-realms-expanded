@@ -265,6 +265,9 @@ fn loading_for_play_follows_the_shipped_season_dates() {
     let seasonal = seasonal_rows(&live, &archived);
     let areas = ClientAreas::load(&bundled()).unwrap();
     let in_season = NpcVisibility::load_in_season_at(fixture.path(), IN_SEASON_MS).unwrap();
+    const SHELLY: u64 = 100_000_033_375;
+    assert_eq!(in_season.model_of(SHELLY), Some(1711));
+    assert_eq!(in_season.content_key(SHELLY), None, "Finklestein handles the quest");
     assert_eq!(in_season.model_of(CAKE), Some(3202));
     assert_eq!(in_season.content_key(CAKE), Some(CAKE_KEY));
     let expected_in: BTreeSet<u64> = loaded_shown
@@ -287,6 +290,7 @@ fn loading_for_play_follows_the_shipped_season_dates() {
     );
 
     let off_season = NpcVisibility::load_in_season_at(fixture.path(), OFF_SEASON_MS).unwrap();
+    assert!(off_season.model_of(SHELLY).is_none());
     assert!(off_season.model_of(CAKE).is_none());
     assert_eq!(off_season.content_key(CAKE), None);
     let expected_off: BTreeSet<u64> = loaded_shown

@@ -81,7 +81,7 @@
   },
   "objectives": [{"id": "robgoblins", "kind": "defeat", "text_id": 95068, "target": {"all": true}, "primary": true, "completion_only": true}],
   "script": [
-    {"id": "fishin", "when": {"fight_started": {"after_ms": 1000}}, "once": true, "do": [{"on": "actor:near_1", "say": {"text_id": 100570, "how": "red"}}]}
+    {"id": "fishin", "when": {"fight_started": {"after_ms": 1000}}, "once": true, "do": [{"on": "actor:near_1", "say": {"text_id": 100570, "how": "notice_red"}}]}
   ],
   "rewards": {
     "coins": 25,

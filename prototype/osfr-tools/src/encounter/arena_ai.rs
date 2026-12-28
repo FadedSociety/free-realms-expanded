@@ -87,6 +87,8 @@ pub(super) struct RailJump {
     start: u64,
     duration: u64,
     height: f32,
+    // Last wire pose, not the floor used for hit tests and loot.
+    pub(super) airborne_y: f32,
 }
 
 fn rail_entry(run: &director::Run, guid: u64) -> Option<[f32; 3]> {
@@ -212,6 +214,7 @@ impl RailJump {
             start: now,
             duration: (1000. * (travel - approach) / speed).clamp(250., 1500.) as u64,
             height: rail.height,
+            airborne_y: from[1],
         })
     }
 
@@ -240,11 +243,12 @@ impl RailJump {
         std::array::from_fn(|j| self.from[j] + t * (self.to[j] - self.from[j]))
     }
 
-    fn launch(&self, state: &mut EnemyState, zone: u32, out: &mut EncounterOutcome) {
+    fn launch(&mut self, state: &mut EnemyState, zone: u32, out: &mut EncounterOutcome) {
         // Native 0096d370 applies each positive queue entry as a new lift.
         // Supply the initial derivative once; subsequent poses must not relaunch it.
         let rise = self.to[1] - self.from[1] + 4. * self.height;
         state.position = self.from;
+        self.airborne_y = self.from[1];
         out.replies.push(animation(state.guid, 103, false)); // loc_jump
         out.replies.push(crate::jump_relay::relay(
             state.guid,
@@ -258,10 +262,11 @@ impl RailJump {
         out.changed = true;
     }
 
-    fn advance(&self, state: &mut EnemyState, now: u64, out: &mut EncounterOutcome) -> bool {
+    fn advance(&mut self, state: &mut EnemyState, now: u64, out: &mut EncounterOutcome) -> bool {
         let t = (now.saturating_sub(self.start) as f32 / self.duration as f32).min(1.);
         state.position = self.baseline(t);
         let at = self.pose(state.position, t);
+        self.airborne_y = at[1];
         // 0090de90 treats bit 0 as zero speed. Keep the launch moving until
         // touchdown; 0092e860 sets bit 1 when vertical velocity turns negative.
         let vertical = self.to[1] - self.from[1] + 4. * self.height * (1. - 2. * t);
@@ -308,7 +313,7 @@ impl FloorBurst {
             nameplate: Some(director::fight::EnemyPlate::Hidden),
             ..Actor::default()
         };
-        out.replies.push(spawn_actor(template, &prop, self.point, 1, None, 0, wire::STANDING));
+        out.replies.push(wire::spawn_actor(template, &prop, self.point, 1, None, 0, wire::STANDING));
         out.replies.push(wire::attach(self.anchor, 1, self.attack.land_effect, self.anchor));
     }
 
@@ -621,7 +626,7 @@ impl ArenaSim {
                 continue;
             }
             // Finish a launch even if the target turns or a stun arrives mid-flight.
-            if let Some(jump) = self.jumps.get(&guid) {
+            if let Some(jump) = self.jumps.get_mut(&guid) {
                 if self.moving.contains(&guid) {
                     if jump.advance(&mut states[i], now_ms, out) {
                         out.replies.push(animation(guid, 105, false)); // loc_land
@@ -716,7 +721,7 @@ impl ArenaSim {
                 || b.advance_to.is_some_and(|post| horizontal_distance(states[i].position, post) > 0.05)
                 || watching && b.mode == Mode::Melee
                 && t.ground.0.as_ref().is_some_and(|(terrain, zone)|
-                    sight_blocked(terrain, *zone, states[i].position, position)))
+                    terrain.obstacles().sight_blocked(*zone, states[i].position, position)))
             {
                 let line = b.patrol_to.map(|end| [actor.position, end]);
                 if let Some(path) = route.or_else(|| line.as_ref().map(|p| p.as_slice()))

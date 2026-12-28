@@ -30,8 +30,63 @@ use std::fs;
 
 mod presents;
 mod truffles;
+mod treasure;
+use crate::world_events::snowfall;
 pub(super) use truffles::Batch as TruffleBatch;
 pub use presents::Presents;
+
+// Og-juPzCe08 36/62, Zk_zh3FS1_s 96: a temporary buff and a snowflake on
+// ActionBarSlot3. (R) Use the ordinary pile's 26946/26947 icons and pickup
+// burst (Sanctuary 33613), not its player-targeted ability or buff name.
+const AMMO_MS: u64 = 30_000;
+pub(super) const AMMO_TAG: i32 = crate::power_ups::DEFINITION_BASE + 421164;
+const THROW: crate::power_ups::Slot = crate::power_ups::Slot {
+    definition_id: crate::power_ups::DEFINITION_BASE + 421181,
+    icon_id: 26947, name_id: 421181, description_id: 424486,
+    range_m: 12, combat_only: false,
+};
+
+// Ordinary lake piles and the Gifting Tree share a key, never their targets.
+// Sanctuary Npcs 33613/33622/33716; kH8VFmUfyc4 50–56 and 9clzUZgtV5E
+// 24 show key 3. The wire toolbar is zero-based, unlike the reference slot.
+const SOCIAL_THROW: crate::power_ups::Slot = crate::power_ups::Slot {
+    definition_id: 4656, icon_id: 26947, name_id: 22959, description_id: 0,
+    range_m: 20, combat_only: false,
+};
+const SOCIAL_TAG: i32 = crate::power_ups::DEFINITION_BASE + 422856;
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Snowballs {
+    Social,
+    AntiSnowman,
+}
+
+impl Snowballs {
+    fn tag(self) -> i32 {
+        match self {
+            Self::Social => SOCIAL_TAG,
+            Self::AntiSnowman => AMMO_TAG,
+        }
+    }
+}
+
+#[derive(Clone, Copy)]
+struct Charge {
+    kind: Snowballs,
+    until: u64,
+}
+
+#[derive(Clone, Copy)]
+struct Reaction {
+    player: u64,
+    impact: u64,
+    down: bool,
+}
+
+fn in_throw_range(character: &CharacterState, at: [f32; 3]) -> bool {
+    at.iter().zip(character.position).map(|(a, b)| (a - b).powi(2)).sum::<f32>()
+        <= f32::from(THROW.range_m).powi(2)
+}
 
 const EVENTS_FILE: &str = "events.json";
 /// (R) Sanity bounds for an admin's hand-sized list, not tuning values.
@@ -106,27 +161,205 @@ pub(super) struct EventWatch {
     /// A new daily quest can open at midnight without changing the active season.
     local_day: Option<i64>,
     merchant_phase: Option<u64>,
-    // PC 421164: ammunition is a temporary buff, not a tradable Snowball.
-    snowballs_until: u64,
-    toppling: Option<(u64, u64)>,
+    // Neither temporary buff grants a tradable Snowball.
+    ammo: Option<Charge>,
+    social_ready: u64,
+    thrown_at: Option<u64>,
+    reaction: Option<Reaction>,
+    raid: snowfall::Access,
+    hit: bool,
+    claimed: bool,
+    treasure: Option<treasure::Prompt>,
+    pub(super) toppling: Option<(u64, u64)>,
 }
 
 impl Gameplay {
+    pub(super) fn snowball_slot(&self, profile: i32) -> Option<crate::power_ups::Slot> {
+        let ammo = self.event_watch.ammo?;
+        if self.encounter.as_ref().is_some_and(|e| e.active()) {
+            return None;
+        }
+        // A usable held combat drop keeps its key. An Adventurer cannot use it.
+        if self.held_power_up().is_some() && self.abilities.as_ref()?.supports_basic(profile) {
+            return None;
+        }
+        Some(match ammo.kind {
+            Snowballs::Social => SOCIAL_THROW,
+            Snowballs::AntiSnowman => THROW,
+        })
+    }
+
+    pub(super) fn snowball_tag(&self) -> Option<i32> {
+        self.event_watch.ammo.map(|a| a.kind.tag())
+    }
+
+    fn snowballs_live(&self, ammo: Charge, now: u64) -> bool {
+        now < ammo.until && self.event_running("snow_days")
+            && (ammo.kind == Snowballs::Social || snowfall::attacking(self.invasion_time()))
+    }
+
+    pub(super) fn reset_invasion_input(&mut self) {
+        self.event_watch.ammo = None;
+        self.event_watch.reaction = None;
+        self.event_watch.thrown_at = None;
+        self.event_watch.social_ready = 0;
+        self.event_watch.treasure = None;
+        self.event_watch.toppling = None;
+    }
+
+    pub(super) fn end_snowballs(&mut self, out: &mut Outcome) -> io::Result<()> {
+        if let Some(ammo) = self.event_watch.ammo.take() {
+            out.replies.push(crate::abilities::effect_packets::encode_remove_effect_tag(ammo.kind.tag()));
+            out.replies.extend(self.ability_activation_for(self.profiles()?.active())?);
+        }
+        Ok(())
+    }
+
+    /// Resolve the public slot before the shared combat dispatcher turns 36/10
+    /// into a weapon cast. A throw can never activate a pile or a different NPC.
+    pub(super) fn snowball_cast(
+        &mut self, inner: &[u8], character: &CharacterState, now: u64,
+    ) -> io::Result<Option<Outcome>> {
+        let Some(ammo) = self.event_watch.ammo else { return Ok(None) };
+        if !inner.starts_with(&[36, 0, 10, 0])
+            || le::i32(inner, 4) != Some(1) || le::i32(inner, 8) != Some(crate::power_ups::SLOT)
+            || self.snowball_slot(self.profiles()?.active()).is_none()
+        {
+            return Ok(None);
+        }
+        let refused = || Outcome {
+            replies: vec![crate::abilities::unsupported_cast_failure()], ..Outcome::default()
+        };
+        if crate::abilities::unsupported_cast(inner)?.is_some() || self.activity_busy() {
+            return Ok(Some(refused()));
+        }
+        if character.zone_id != 0 || !self.snowballs_live(ammo, now) {
+            let mut out = refused();
+            self.end_snowballs(&mut out)?;
+            return Ok(Some(out));
+        }
+        let target = le::u64(inner, 16).ok_or_else(|| invalid("missing snowball target"))?;
+        if ammo.kind == Snowballs::Social {
+            if target == 0 || target == character.guid || now < self.event_watch.social_ready {
+                return Ok(Some(refused()));
+            }
+            // The host verifies the live peer before committing this cooldown.
+            self.event_watch.social_ready = now.saturating_add(500);
+            self.event_watch.thrown_at = Some(target);
+            return Ok(Some(Outcome::default()));
+        }
+        if target == snowfall::BOSS {
+            return self.hit_abominable(character, now).map(Some);
+        }
+        let Some((420986, at)) = self.npc_table().and_then(|view| view.actor_name_at(target)) else {
+            return Ok(Some(refused()));
+        };
+        if !in_throw_range(character, at) { return Ok(Some(refused())); }
+        let before = self.inventory.state().clone();
+        let mut out = self.snowball_click(character, target, 420986, at, now)?;
+        if !out.granted_items.is_empty() { self.npc_inventory_events(&before, &mut out)?; }
+        Ok(Some(out))
+    }
+
+    pub fn invasion_time(&self) -> u64 {
+        self.event_watch.clock.unwrap_or_else(unix_now_ms)
+    }
+
+    pub fn sample_invasion(
+        &mut self, field: &snowfall::Snowfall, instance: i32, zone: u32, at: [f32; 3],
+    ) -> Option<snowfall::Scene> {
+        let scene = if zone == 0 && (at[0] - 220.).abs() < 220. && (at[2] - 390.).abs() < 220.
+            && self.event_running("snow_days")
+        {
+            field.scene(instance, self.invasion_time())
+        } else {
+            snowfall::Scene::default()
+        };
+        if scene.chest.is_none() { self.clear_treasure_prompt(); }
+        self.npc_visibility.as_mut()?.sample_snowfall(scene)
+    }
+
+    pub fn lend_invasion(&mut self, access: snowfall::Access) {
+        self.event_watch.raid = access;
+    }
+
+    pub fn take_invasion(&mut self) -> Option<snowfall::Action> {
+        let watch = &mut self.event_watch;
+        let access = std::mem::take(&mut watch.raid);
+        if std::mem::take(&mut watch.claimed) {
+            return access.claim.map(|(run, _)| snowfall::Action::Claim { run });
+        }
+        if std::mem::take(&mut watch.hit) {
+            return access.hit.map(|(run, age)| snowfall::Action::Hit { run, age });
+        }
+        None
+    }
+
+    pub(super) fn hit_abominable(&mut self, character: &CharacterState, now: u64) -> io::Result<Outcome> {
+        let mut out = Outcome::default();
+        if self.event_watch.raid.hit.is_none() || self.event_watch.hit || character.zone_id != 0
+            || !self.event_running("snow_days") || self.activity_busy()
+        {
+            return Ok(out);
+        }
+        let Some(at) = self.npc_table().and_then(|t| t.actor_position(snowfall::BOSS)) else {
+            return Ok(out);
+        };
+        if !in_throw_range(character, at) {
+            out.replies.push(chat::system("Move closer to the Abominable Snowman."));
+            return Ok(out);
+        }
+        if !self.event_watch.ammo.is_some_and(|a| a.kind == Snowballs::AntiSnowman && now < a.until) {
+            out.replies.push(chat::system("Grab Anti-Snowman Snowballs from a pile near the Gifting Tree."));
+            return Ok(out);
+        }
+        self.event_watch.hit = true;
+        let throw = crate::encounter::animation(character.guid, 6219, false);
+        out.nearby.push(throw.clone());
+        out.replies.push(throw);
+        // 441317 counts hits, not kills. 421181 is the action's PC locale key,
+        // used only by the journal; it is not a client combat cast identifier.
+        self.npc_quest_event(crate::quest_engine::QuestEvent::UseAbility {
+            ability_id: 421181, target_actor_kind_id: Some(1944),
+        }, &mut out)?;
+        Ok(out)
+    }
+
     // Zk_zh3FS1_s 1:08–1:18: one or two coals at impact. No floor pickup.
     // (R) Buff lifetime, roll odds, throw motion and recovery times are inferred.
     pub(super) fn snowball_click(
-        &mut self, player: u64, target: u64, name_id: i32, at: [f32; 3], now: u64,
+        &mut self, character: &CharacterState, target: u64, name_id: i32, at: [f32; 3], now: u64,
     ) -> io::Result<Outcome> {
         let mut out = Outcome::default();
-        if !self.event_running("snow_days") {
+        if character.zone_id != 0 || !self.event_running("snow_days")
+            || (name_id != 421142 && !snowfall::attacking(self.invasion_time()))
+        {
             return Ok(out);
         }
-        if name_id == 422872 {
-            self.event_watch.snowballs_until = now.saturating_add(30_000);
-            out.replies.push(chat::system("Anti-Snowman Snowballs ready! Aim at a Snowman Invader."));
+        let player = character.guid;
+        if matches!(name_id, 421142 | 422872) {
+            let (kind, duration, name) = if name_id == 421142 {
+                let cast = crate::encounter::wire::cast(player, player, 4657);
+                out.nearby.push(cast.clone());
+                out.replies.push(cast);
+                (Snowballs::Social, 60_000, 422856)
+            } else {
+                (Snowballs::AntiSnowman, AMMO_MS, 421164)
+            };
+            let old = self.event_watch.ammo.replace(Charge { kind, until: now.saturating_add(duration) });
+            if let Some(previous) = old {
+                out.replies.push(crate::abilities::effect_packets::encode_remove_effect_tag(previous.kind.tag()));
+            }
+            if old.is_none_or(|a| a.kind != kind) {
+                out.replies.extend(self.ability_activation_for(self.profiles()?.active())?);
+            }
+            out.replies.push(crate::abilities::build_effect_tag(kind.tag(), duration, 26946, name));
+            let burst = crate::abilities::effect_packets::encode_play_composite_effect(player, 5196, character.position);
+            out.nearby.push(burst.clone());
+            out.replies.push(burst);
             return Ok(out);
         }
-        if now >= self.event_watch.snowballs_until {
+        if !self.event_watch.ammo.is_some_and(|a| a.kind == Snowballs::AntiSnowman && now < a.until) {
             out.replies.push(chat::system("Grab Anti-Snowman Snowballs from a pile near the Gifting Tree."));
             return Ok(out);
         }
@@ -146,17 +379,56 @@ impl Gameplay {
         out.nearby.push(throw.clone());
         out.replies.push(throw);
         out.replies.push(crate::abilities::effect_packets::encode_play_composite_effect(target, 5236, at));
-        out.replies.push(crate::encounter::animation(target, 1150, false));
+        // Og-juPzCe08 36–38. snowman_present.adr binds com_death_01, slot 1151.
+        out.replies.push(chat::string_say(target, 421169));
+        out.replies.push(crate::encounter::animation(target, 1151, false));
         out.replies.extend(grant.replies);
         out.granted_items.extend(grant.granted);
         out.changed = true;
         self.event_watch.toppling = Some((target, now.saturating_add(700)));
+        // One ordinary invader per knockout, not one per piece of Everett's coal.
+        // Zk_zh3FS1_s 66–70s: the tracker advances once on both a two- and one-coal hit.
+        self.npc_quest_event(crate::quest_engine::QuestEvent::KillActorKind {
+            actor_kind_id: 1907,
+            count: 1,
+        }, &mut out)?;
         Ok(out)
+    }
+
+    /// Drained on the staged session. An invalid peer discards the whole cast.
+    pub fn take_social_throw(&mut self) -> Option<(u64, u16)> {
+        Some((self.event_watch.thrown_at.take()?, SOCIAL_THROW.range_m))
+    }
+
+    /// The reaction belongs to the recipient, not the thrower's connection.
+    /// Overlapping throws cannot keep a player on the ground or prevent movement.
+    pub fn receive_snowball(&mut self, player: u64, impact: u64) {
+        self.event_watch.reaction.get_or_insert(Reaction { player, impact, down: false });
+    }
+
+    fn tick_reaction(&mut self, now: u64, out: &mut Outcome) {
+        let Some(hit) = self.event_watch.reaction else { return };
+        let recovered = now >= hit.impact.saturating_add(1_000);
+        if recovered || self.activity_busy() {
+            self.event_watch.reaction = None;
+            if !hit.down { return; }
+        } else if now < hit.impact || hit.down {
+            return;
+        } else {
+            self.event_watch.reaction = Some(Reaction { down: true, ..hit });
+        }
+        let packet = crate::encounter::animation(hit.player, if hit.down { 1403 } else { 1402 }, false);
+        out.nearby.push(packet.clone());
+        out.replies.push(packet);
     }
 
     // Leave the invader in view for its death animation. The ordinary per-player
     // dressing cooldown then hides it and restores it only while in season.
     pub(super) fn tick_snowman(&mut self, now: u64, out: &mut Outcome) -> io::Result<()> {
+        self.tick_reaction(now, out);
+        if self.event_watch.ammo.is_some_and(|a| !self.snowballs_live(a, now)) {
+            self.end_snowballs(out)?;
+        }
         let Some((guid, due)) = self.event_watch.toppling else { return Ok(()) };
         if now >= due {
             self.event_watch.toppling = None;
@@ -195,10 +467,15 @@ impl Gameplay {
         let mut open = watch.admin_open.clone();
         let mut ended = BTreeSet::new();
         let mut on_end = event_calendar::OnEnd::default();
+        let mut winter_party = 0;
         if let Some(areas) = &watch.seasons {
             let calendar = areas.calendar();
             let mut gated = calendar.gated_quests();
             let mut running = calendar.open_quests(areas, unix_ms);
+            if calendar.is_running("winter_party", areas, unix_ms) {
+                // A dated run's end identifies the same party even after a server restart.
+                winter_party = calendar.running_until("winter_party", areas, unix_ms).unwrap_or(u64::MAX);
+            }
             // A quest row tagged with an event key asks the calendar's one gate (QF).
             for (id, key) in self.npc_quests.iter().flat_map(|engine| engine.event_quests()) {
                 gated.insert(id);
@@ -228,7 +505,9 @@ impl Gameplay {
                 nodes.set_running_events(&events);
             }
             if !events.contains("snow_days") {
-                watch.snowballs_until = 0;
+                watch.treasure = None;
+            }
+            if !events.contains("snow_days") || !snowfall::attacking(unix_ms) {
                 watch.toppling = None;
             }
             atlas_changed = self.warp.set_running_events(&events);
@@ -236,6 +515,7 @@ impl Gameplay {
         let Some(engine) = self.npc_quests.as_mut() else {
             return atlas_changed;
         };
+        engine.set_winter_party(winter_party);
         let ignored: Vec<u32> = (engine.set_open_events(&open).into_iter())
             .filter(|id| watch.admin_open.contains(id))
             .collect();
@@ -251,7 +531,8 @@ impl Gameplay {
                 // A pending end normally survives a shutdown. Trina's receipts belong
                 // to one window and cannot be redeemed on an out-of-season screen.
                 Some(crate::quest_engine::QuestStatus::Active)
-                    if engine.state().pending_turnin == Some(id) && presents::day(id).is_none() =>
+                    if engine.state().pending_turnin == Some(id) && presents::day(id).is_none()
+                        && id != crate::quest_engine::WINTER_PARTY =>
                 {
                     waiting = true;
                 }
@@ -384,7 +665,7 @@ impl Gameplay {
                 }
             }
         }
-        self.event_watch = EventWatch {
+        *self.event_watch = EventWatch {
             seasons,
             clock,
             unsettled: true,
@@ -394,6 +675,7 @@ impl Gameplay {
     }
 
     /// Only trade in the visit the scene has applied. A checkout can precede the next poll.
+    /// Reject an expired purchase even between the boundary and the next scene poll.
     pub(super) fn current_visit(&self) -> Option<(u64, u32)> {
         let (phase, left) = merchant_phase(self.event_watch.clock.unwrap_or_else(unix_now_ms));
         (left > 0 && self.event_watch.merchant_phase == Some(phase)).then_some((phase / 2, left))
@@ -443,17 +725,14 @@ impl Gameplay {
         let rotated = previous != Some(phase);
         let mut atlas_changed = false;
         if rotated {
-            let (id, stone, town) = if left > 0 {
-                let stops = &npc_interaction::MERCHANT_STOPS;
-                let run = phase / 2;
-                // (R) Vary the starting town each circuit, with no duplicate stops within it.
-                let circuit = run / stops.len() as u64;
-                let shift = circuit.wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 32;
-                stops[((run + shift) % stops.len() as u64) as usize]
-            } else {
-                // Actor zero matches no spawn. None is reserved for offline catalogue inspection.
-                (0, 0, "")
-            };
+            let stops = npc_interaction::MERCHANT_STOPS;
+            let run = phase / 2;
+            // (R) Vary the starting town each circuit, with no duplicate stops within it.
+            let circuit = run / stops.len() as u64;
+            let shift = circuit.wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 32;
+            let stop = stops[((run + shift) % stops.len() as u64) as usize];
+            // Actor zero matches no spawn. None is reserved for offline catalogue inspection.
+            let (id, stone, town) = if left > 0 { stop } else { (0, 0, "") };
             if let Some(view) = self.npc_visibility.as_mut() {
                 view.merchant_visit(id);
             }

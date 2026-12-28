@@ -215,13 +215,12 @@ const NEW_GREETINGS: [Greeting; 20] = [
 
 /// The bindings already in `sanctuary.json` before T280 (T246 and W126). Every other row must
 /// still carry no greeting.
-const PRE_EXISTING: [(u64, u32); 11] = [
+const PRE_EXISTING: [(u64, u32); 10] = [
     (9000000028, 387246),
     (9000000052, 73782),
     (9000000073, 76747),
     (9000000161, 73360),
     (9000000205, 71435),
-    (9000000126, 76438),
     (9500000450, 441420),
     (9000000091, 24842),
     (9500000487, 37872),

@@ -30,7 +30,7 @@ from journal_text_overlay import (validate_journal_text, apply_journal_text,
 from lua_probe_overlay import validate_lua_probe, apply_lua_probe
 from live_capture import LiveCapture
 sys.path.insert(1, str(Path(__file__).with_name("bundle")))
-from client_overlay import install as install_client_overlay, install_generated
+from client_overlay import install as install_client_overlay, install_generated, stage_terrain_calendar
 
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("--seconds", type=int, default=90)
@@ -89,6 +89,8 @@ run = lab / "runs" / ("client-baseline-" + stamp)
 client = run / "client"
 server = run / "server"
 shutil.copytree(client_source, client)
+if use_rust and run_options.content:
+    stage_terrain_calendar(client, run_options.content, datetime.now(timezone.utc))
 apply_journal_text(journal_text, client, run, lab)
 # World Builder text: authored strings become rows in this run's client locale copy.
 if run_options.dev_tools and (lab / "world/text.json").is_file():

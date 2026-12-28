@@ -10,13 +10,16 @@
 
 #[path = "npc_quest_chain.rs"]
 mod npc_quest_chain;
+#[path = "quest_records.rs"]
+mod quest_records;
 
 pub use npc_quest_chain::*;
 
 use osfr_tools::{
     character_store::CharacterState,
+    encounter::{KillFact, Rank},
     gameplay::{Gameplay, Outcome},
-    quest_engine::QuestStatus,
+    quest_engine::{CharacterEligibility, QuestEngine, QuestEvent, QuestStatus},
 };
 use serde_json::Value;
 use std::collections::BTreeSet;
@@ -29,7 +32,16 @@ pub const HILFORN: u64 = 9_000_000_106;
 pub const JONES: u64 = 9_000_000_121;
 pub const BARTLE: u64 = 9_000_000_021;
 pub const PATH: u32 = 3_010_003;
+pub const AGILITY: u32 = 3_010_004;
+pub const AIM: u32 = 3_010_005;
 pub const OATH: u32 = 3_010_006;
+pub const PRACTICE: u32 = 3_010_007;
+pub const STUMP: &str = "archer-oath-stump";
+pub const CAMP: ZoneQuests = ZoneQuests {
+    default_file: "greenwood_forest.json",
+    files: &[],
+    runtime: &[],
+};
 /// T542's Jobs-window record: the trainer is its giver and one talk target, ungated.
 pub const BECOME_A_ARCHER: u32 = 3_010_035;
 pub const ARCHER: i32 = 35;
@@ -40,7 +52,7 @@ pub const PATH_COINS: u32 = 5;
 pub const PATH_XP: u32 = 15;
 /// The Path debrief locale id the 49/13 carries at byte 18..22.
 pub const PATH_END_TEXT: u32 = 9_701;
-pub const OATH_COINS: u32 = 10;
+pub const OATH_COINS: u32 = 0;
 pub const OATH_XP: u32 = 20;
 /// The Oath debrief locale id the 49/13 carries at byte 18..22.
 pub const OATH_END_TEXT: u32 = 77_038;
@@ -187,26 +199,123 @@ pub fn complete_path_via_recruits(game: &mut Gameplay, now: &mut u64) {
     finish_quest(game, &character, PATH, ARCHER, PATH_COINS, PATH_XP, *now);
 }
 
-pub fn complete_oath_via_hilforn(game: &mut Gameplay, now: &mut u64) {
-    let position = content_position("greenwood_forest.json", HILFORN);
-    let character = character_at(GREENWOOD, position);
-    *now += 10;
-    let reported = talk(game, &character, HILFORN, *now);
-    assert!(reported.changed);
-    assert_eq!(counts(game, OATH), vec![1]);
-    assert_eq!(pending_turnin(game), Some(OATH));
-    assert!(
-        !reported
-            .replies
-            .iter()
-            .any(|packet| packet.starts_with(&[49, 0, 13, 0])),
-        "the turn-in screen waits for the 26/6 dialogue choice"
-    );
+pub fn journey_fixture() -> Fixture {
+    // Agility, Taking Aim and Target Practice are bulk-wired records.
+    let fixture = Fixture::new().with_bulk_quests();
+    fixture.copy_content("quest_nodes.json");
+    fixture
+}
 
-    *now += 10;
-    let _ = release_end_screen(game, &character, OATH, HILFORN, OATH_END_TEXT, *now);
-    *now += 10;
-    finish_quest(game, &character, OATH, ARCHER, OATH_COINS, OATH_XP, *now);
+pub fn chapter_quest(id: u32, giver: u64, recipient: u64) -> ZoneQuest {
+    ZoneQuest::from_record(quest_records::shipped_quest(id), giver, recipient, ARCHER)
+}
+
+/// The trial itself is covered by the world-challenge tests. Feed its server event
+/// to the very journal the player accepted, not a seeded completion or client win.
+fn win_agility(fixture: &Fixture, game: &mut Gameplay) {
+    let mut state = game.state();
+    let mut journal = QuestEngine::from_split_content(
+        &fixture.quest_catalogue(),
+        CHARACTER,
+        CharacterEligibility::default(),
+        state.npc_quests.take(),
+    )
+    .unwrap();
+    let win = |minigame_id| QuestEvent::FinishMinigame { minigame_id };
+    assert!(!journal.on_event(win(234)).unwrap().changed);
+    assert!(journal.on_event(win(74)).unwrap().activated_step());
+    assert!(!journal.on_event(win(74)).unwrap().changed);
+    state.npc_quests = Some(journal.state().clone());
+    *game = fixture.game(Some(state));
+    assert_eq!(counts(game, AGILITY), [1, 0]);
+    assert_eq!(pending_turnin(game), None);
+}
+
+/// Each shared battle kill goes through Gameplay's kill-credit path with the
+/// recipient's active job. A win or a kill of the wrong kind is not a quota.
+pub fn hunt(
+    game: &mut Gameplay,
+    quest: &ZoneQuest,
+    fight: u32,
+    kind: u32,
+    required: u32,
+    now: &mut u64,
+) {
+    let at = CAMP.at(CHARACTER, quest.giver);
+    let kill = |kind, guid| QuestEvent::Kill {
+        fact: KillFact {
+            kind,
+            guid,
+            rank: Rank::Normal,
+            tags: Vec::new(),
+            zone: 0,
+            area: None,
+            fight: Some(fight),
+            solo: false,
+            job: ARCHER as u32,
+            ability: None,
+            item: None,
+        },
+    };
+    game.receive_group_credit(kill(3491, 100), None).unwrap();
+    assert_eq!(counts(game, quest.id), [0, 0]);
+    for n in 1..=required {
+        let out = game.receive_group_credit(kill(kind, u64::from(n)), None).unwrap();
+        assert!(objective_update(&out, quest.id, 1, n));
+        assert_eq!(objective_complete(&out, quest.id, 1), n == required);
+        assert_eq!(objective_activated(&out, quest.id, 2), n == required);
+        if n == required - 1 || n == 10 {
+            assert_no_offer(game, &at, quest.giver, now, "hunt still open");
+            assert_eq!(counts(game, quest.id), [n, 0]);
+        }
+    }
+    game.receive_group_credit(kill(kind, 101), None).unwrap();
+    assert_eq!(counts(game, quest.id), [required, 0]);
+    assert_eq!(pending_turnin(game), None);
+    assert_packet_changes_nothing(game, &at, &quest_end_reply(quest.id), *now, "before report");
+}
+
+/// Check the actual inventory delta, including any stacks the Archer already owned.
+pub fn report(game: &mut Gameplay, quest: &ZoneQuest, items: &[i32], now: &mut u64) {
+    let before = game.state().inventory;
+    let talked = CAMP.talk(game, CHARACTER, quest.turnin, *now);
+    assert!(talked.changed);
+    assert_eq!(pending_turnin(game), Some(quest.id));
+    assert_eq!(game.state().npc_quests.unwrap().pending_turnin_actor, Some(quest.turnin));
+    assert!(!talked.replies.iter().any(|p| has_family(p, 49, 13, None)));
+    assert_eq!(game.state().inventory, before, "no payout on Talk");
+    CAMP.pay_held_turnin(game, CHARACTER, quest, ARCHER, now);
+    let after = game.state().inventory;
+    for &id in items {
+        let amount = |bag: &osfr_tools::inventory::InventoryState| {
+            bag.items.iter().filter(|i| i.definition_id == id).map(|i| i.count).sum::<u32>()
+        };
+        assert_eq!(amount(&after), amount(&before) + 1, "quest {} item {id}", quest.id);
+    }
+    let at = CAMP.at(CHARACTER, quest.turnin);
+    assert_packet_changes_nothing(game, &at, &quest_end_reply(quest.id), *now, "duplicate report");
+}
+
+/// D2kwVKfYErU 392–418 and 766–796: each new assignment follows Lugabow's
+/// previous hand-in. Neither winning the trial nor finishing the hunt is a hand-in.
+pub fn start_oath(fixture: &Fixture, game: &mut Gameplay, now: &mut u64) {
+    let at = CAMP.at(CHARACTER, LUGABOW);
+    let agility = chapter_quest(AGILITY, LUGABOW, LUGABOW);
+    CAMP.accept(game, CHARACTER, &agility, now);
+    assert_no_offer(game, &at, LUGABOW, now, "before winning Agility");
+    assert_packet_changes_nothing(game, &at, &quest_reply(OATH, true), *now, "skipping Agility");
+    win_agility(fixture, game);
+    assert_packet_changes_nothing(game, &at, &quest_reply(AIM, true), *now, "unreported win");
+    report(game, &agility, &[75_733], now);
+
+    let aim = chapter_quest(AIM, LUGABOW, LUGABOW);
+    CAMP.accept(game, CHARACTER, &aim, now);
+    hunt(game, &aim, 14_076, 1_638, 9, now);
+    assert_packet_changes_nothing(game, &at, &quest_reply(OATH, true), *now, "unreported hunt");
+    report(game, &aim, &[75_224, 75_734], now);
+
+    CAMP.accept(game, CHARACTER, &chapter_quest(OATH, LUGABOW, HILFORN), now);
+    assert_eq!(counts(game, OATH), [0, 0]);
 }
 
 pub fn archer_xp(game: &Gameplay) -> u32 {
@@ -220,22 +329,23 @@ pub fn assert_enabled_archer_chapter_records() {
     let enabled: Vec<&Value> = records
         .iter()
         .filter(|record| record["enabled"].as_bool().unwrap_or(false))
-        .filter(|record| matches!(record["id"].as_u64(), Some(3_010_003..=3_010_006)))
+        .filter(|record| matches!(record["id"].as_u64(), Some(3_010_003..=3_010_007)))
         .collect();
     let enabled_ids: Vec<u64> = enabled
         .iter()
         .map(|record| record["id"].as_u64().unwrap())
         .collect();
-    // Lugabow's chapter: Path (3010003), Test of Agility (3010004, live since d7b0b831 "55 more
-    // quests", 2026-11-09), Taking Aim (3010005, live with the combat quests: nine Thugawug
-    // Fumblers the field already places) and Oath (3010006).
-    assert_eq!(
-        enabled_ids,
-        vec![u64::from(PATH), 3_010_004, 3_010_005, u64::from(OATH)]
-    );
-
-    for record in &enabled {
-        assert_eq!(record["giver_npc_id"].as_u64(), Some(LUGABOW));
+    assert_eq!(enabled_ids, [PATH, AGILITY, AIM, OATH, PRACTICE].map(u64::from));
+    for (index, record) in enabled.iter().enumerate() {
+        let giver = if record["id"] == PRACTICE { HILFORN } else { LUGABOW };
+        assert_eq!(record["giver_npc_id"].as_u64(), Some(giver));
+        if index > 0 {
+            assert_eq!(record["prerequisite_quest_ids"], serde_json::json!([enabled_ids[index - 1]]));
+            let goals = record["objectives"].as_array().unwrap();
+            assert_eq!(goals.len(), 2);
+            assert_eq!(goals[1]["kind"], "talk_to_npc");
+            assert_eq!(goals[1]["npc_id"], if index < 3 { LUGABOW } else { HILFORN });
+        }
         assert_eq!(record["job"].as_i64(), Some(i64::from(ARCHER)));
         let objectives = record["objectives"].as_array().unwrap();
         assert!(!objectives.is_empty(), "an enabled quest needs objectives");
@@ -287,13 +397,21 @@ pub fn assert_enabled_archer_chapter_records() {
     );
     assert_eq!(path["rewards"][0]["items"], serde_json::json!([]));
 
-    let oath = records
-        .iter()
-        .find(|record| record["id"].as_u64() == Some(u64::from(OATH)))
-        .unwrap();
+    let agility = &enabled[1]["objectives"][0];
+    assert_eq!(agility["kind"], "finish_minigame");
+    assert_eq!(agility["minigame_id"], 74);
+    for (index, kind, count) in [(2, 1_638, 9), (4, 1_294, 20)] {
+        let goal = &enabled[index]["objectives"][0];
+        assert_eq!(goal["kind"], "defeat");
+        assert_eq!(goal["model_id"], kind);
+        assert_eq!(goal["count"], count);
+    }
+
+    let oath = enabled[3];
     assert_eq!(oath["title_string_id"].as_u64(), Some(77_036));
-    assert_eq!(oath["prerequisite_quest_ids"], serde_json::json!([PATH]));
-    assert_eq!(oath["objectives"][0]["npc_id"].as_u64(), Some(HILFORN));
+    assert_eq!(oath["objectives"][0]["kind"], "collect_node");
+    assert_eq!(oath["objectives"][0]["node_type"], STUMP);
+    assert_eq!(oath["objectives"][0]["quantity"], 1);
     assert_eq!(
         oath["end_text_string_id"].as_u64(),
         Some(u64::from(OATH_END_TEXT))
@@ -306,19 +424,17 @@ pub fn assert_enabled_archer_chapter_records() {
         oath["rewards"][0]["job_xp"]["35"].as_u64(),
         Some(u64::from(OATH_XP))
     );
-    assert_eq!(oath["rewards"][0]["items"], serde_json::json!([]));
-
-    // The chapter left its field-enemy records disabled until quests could count field kills.
-    // Test of Agility (3010004) left this list when d7b0b831 wired it as six pick-ups and a
-    // Return to Lugabow talk; Taking Aim (3010005) and Pondblaster Target Practice (3010007)
-    // left it with the combat quests: each is now a `defeat` of a kind the field places.
-    for quest_id in [3_010_005_u64, 3_010_007] {
-        let record = records
-            .iter()
-            .find(|record| record["id"].as_u64() == Some(quest_id))
-            .unwrap();
-        assert_eq!(record["enabled"].as_bool(), Some(true));
-        assert_eq!(record["objectives"][0]["kind"], "defeat");
+    for (record, items) in [
+        (enabled[1], &[75_733][..]),
+        (enabled[2], &[75_224, 75_734][..]),
+        (oath, &[75_737, 75_735][..]),
+        (enabled[4], &[75_736, 75_195][..]),
+    ] {
+        let grants = record["rewards"][0]["items"].as_array().unwrap();
+        assert_eq!(grants.len(), items.len());
+        for &id in items {
+            assert!(grants.iter().any(|i| i["definition_id"] == id && i["count"] == 1));
+        }
     }
 
     // Lugabow (the Path giver and fourth objective) and Hilforn (the Oath

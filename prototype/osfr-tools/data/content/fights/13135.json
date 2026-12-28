@@ -1,0 +1,175 @@
+{
+  "schema_version": 1,
+  "id": 13135,
+  "kind": "quest_fight",
+  "title_id": 5100933,
+  "description_id": 510187,
+  "icon_id": 17877,
+  "difficulty": 1,
+  "entry": {"quest_ids": [3000093], "min_combat_level": 1},
+  "place": {
+    "zone": 13136,
+    "arena": "ss_nekark_cave",
+    "arrive": [231, 11.24, 184],
+    "heading": [0, 0, 1],
+    "exit_door": [233, 11.31, 180],
+    "fall_below": 3,
+    "rooms": [
+      {"id": "upper_basin", "box": [260, 12, 225, 288, 24, 243]},
+      {"id": "return_passage", "box": [224, 8, 175, 241, 18, 203]}
+    ]
+  },
+  "rules": {"solo": true, "group_max": 1, "retry": true},
+  "kinds": {
+    "kai": {"definition_id": 1313501, "name": "Kai", "name_id": 5101506, "model_id": 4445, "side": "ally", "rank": "normal", "nameplate": "normal", "damage": 59},
+    "ty": {"definition_id": 1313502, "name": "Ty", "name_id": 5101579, "model_id": 945, "side": "ally", "rank": "normal", "nameplate": "normal", "damage": 59},
+    "jintaka": {"definition_id": 1313503, "name": "Jintaka", "name_id": 5101507, "model_id": 945, "side": "ally", "rank": "normal", "nameplate": "normal"},
+    "shadow_talon": {
+      "definition_id": 1313504, "name": "Shadow Talon", "name_id": 5101515, "model_id": 945,
+      "rank": "minion", "nameplate": "hidden", "max_health": 1000, "tags": ["talon"],
+      "wake_effect_id": 5636, "death_effect_id": 32,
+      "behaviour": {"notice": 21, "chase_limit": 28, "move_speed": 4.5, "stance": {"move": "chase", "attack": "peaks_ninja_slash"}}
+    },
+    "nekark": {"definition_id": 1313505, "name": "Nekark", "name_id": 5101589, "model_id": 4444, "scale": 0.6, "rank": "object", "side": "ally", "nameplate": "hidden"},
+    "pointed_limb": {"definition_id": 1313506, "name": "Nekark", "name_id": 5101589, "model_id": 4449, "scale": 0.65, "rank": "object", "side": "ally", "nameplate": "hidden"},
+    "squid_limb": {"definition_id": 1313507, "name": "Nekark", "name_id": 5101589, "model_id": 4450, "scale": 0.51, "rank": "object", "side": "ally", "nameplate": "hidden"}
+  },
+  "actors": {
+    "kai_approach": {"definition": "kai", "at": [232, 11.11, 196], "heading": -0.1, "flee": {"route": "kai_descent", "speed": 4.77, "animation": 3, "until": "in_formation"}},
+    "jintaka": {"definition": "jintaka", "at": [222, 7.17, 244], "heading": 0, "pose": {"animation": 1, "effect": 5636}},
+    "ty": {
+      "definition": "ty", "at": [222, 6.92, 249], "heading": 3.14, "tags": ["companions"],
+      "pose": {"animation": 1, "effect": 5636}, "assist": {"target": "talon", "interval_ms": 2000, "reach": 3.2, "animation": 1002}
+    },
+    "kai": {
+      "definition": "kai", "at": [220, 7, 247], "heading": 2.55, "dormant": true, "tags": ["companions"],
+      "pose": {"animation": 1, "effect": 5636}, "assist": {"target": "talon", "interval_ms": 2300, "reach": 3, "animation": 1001}
+    },
+    "jintaka_basin": {"definition": "jintaka", "at": [270, 14.23, 234], "heading": -1.57, "dormant": true, "tags": ["basin"], "pose": {"animation": 1, "effect": 5636}},
+    "apparition": {"definition": "nekark", "at": [276, 11.13, 234], "heading": -1.57, "dormant": true, "tags": ["basin"]},
+    "left_limb": {"definition": "squid_limb", "at": [274, 11.13, 231], "heading": -2.05, "dormant": true, "tags": ["basin"]},
+    "right_limb": {"definition": "pointed_limb", "at": [274, 11.13, 237], "heading": -1.04, "dormant": true, "tags": ["basin"]},
+    "far_limb": {"definition": "pointed_limb", "at": [277, 11.13, 238], "heading": 0.42, "dormant": true, "tags": ["basin"]}
+  },
+  "points": {
+    "lower_pool": [[218, 7.03, 243]],
+    "kai_descent": [
+      [231, 11.49, 206], [230, 12.39, 218], [231, 13.81, 222], [231, 14.02, 225], [233, 14.25, 234],
+      [236, 14.59, 245], [236, 14.61, 252], [234, 14.45, 256], [231, 12.8, 262], [224, 12.37, 265],
+      [214, 11.77, 265], [206, 9.79, 264], [201, 9.58, 260], [200, 9.03, 255], [200, 7.26, 247],
+      [205, 6.81, 246], [215, 7.07, 248], [220, 7, 247]
+    ],
+    "pool_ring": [
+      [223, 7.23, 243], [224, 7, 247], [224, 6.84, 250], [220, 6.99, 250],
+      [217, 7.07, 249], [215, 7.07, 246], [216, 7.02, 243], [219, 7.03, 242]
+    ],
+    "rear_guard": [
+      [249, 13.53, 230], [249, 13.41, 233], [248, 13.58, 237],
+      [246, 13.41, 231], [246, 13.41, 234], [246, 13.41, 236]
+    ],
+    "ty_route": [
+      [212, 7.01, 247], [204, 7.09, 247], [200, 7.26, 248], [200, 9.03, 255], [201, 9.58, 260],
+      [206, 9.79, 264], [214, 11.77, 265], [224, 12.37, 265], [231, 12.8, 262], [234, 14.45, 256],
+      [236, 14.61, 252], [236, 14.59, 245], [236, 14.25, 234], [240, 14.25, 233], [243, 13.48, 233],
+      [251, 13.73, 234], [259, 15.02, 234], [264, 15.54, 234], [268, 14.62, 234],
+      [262, 15.4, 234], [252, 13.92, 234], [243, 13.49, 234], [240, 14.25, 233], [234, 14.25, 233],
+      [232, 14.1, 226], [231, 13.19, 220], [231, 11.86, 216], [231, 11.82, 211], [232, 11.22, 200],
+      [232, 10.94, 191], [232, 11.16, 184]
+    ],
+    "kai_route": [
+      [212, 7, 246], [204, 6.95, 246], [201, 7.26, 248], [201, 8.69, 254], [202, 9.56, 260],
+      [206, 9.79, 265], [214, 11.74, 266], [223, 12.31, 266], [232, 12.94, 262], [234, 14.25, 257],
+      [235, 14.61, 253], [236, 14.59, 245], [236, 14.25, 235], [240, 14.25, 232], [243, 13.46, 232],
+      [251, 13.77, 232], [257, 14.8, 232], [261, 15.47, 231], [264, 15.7, 232],
+      [260, 15.26, 232], [252, 13.98, 232], [243, 13.46, 232], [240, 14.25, 232], [235, 14.25, 232],
+      [233, 14.12, 226], [233, 13.26, 220], [233, 11.78, 216], [233, 11.66, 211], [234, 11.17, 200],
+      [234, 10.91, 191], [234, 11.05, 184]
+    ]
+  },
+  "waves": [
+    {"id": "ring", "spawn": [{"definition": "shadow_talon", "count": 8, "at": "pool_ring"}]},
+    {"id": "ambush", "spawn": [{"definition": "shadow_talon", "count": 6, "at": "rear_guard"}]}
+  ],
+  "objectives": [
+    {"id": "learn", "kind": "collect", "text_id": 5101551, "primary": true, "target": {"pickup": "lesson_complete"}},
+    {"id": "shadow_talon", "kind": "collect", "text_id": 5101556, "primary": true, "target": {"pickup": "ring_clear", "waves": ["ring"]}},
+    {"id": "more_shadow_talon", "kind": "collect", "text_id": 5101560, "primary": true, "target": {"pickup": "ambush_clear", "waves": ["ambush"]}},
+    {"id": "escape", "kind": "collect", "text_id": 5101821, "primary": true, "target": {"pickup": "back_at_entrance", "point": "return_passage"}},
+    {"id": "ty_path", "kind": "escort", "target": {"actor": "ty"}, "route": "ty_route", "speed": 5.5, "follow_m": 17,
+      "stops": {"20": {"signal": "ty_turn", "blocked_by": "actor:jintaka_basin"}, "22": {"signal": "ty_crossing", "blocked_by": "wave:ambush"}}},
+    {"id": "kai_path", "kind": "escort", "target": {"actor": "kai"}, "route": "kai_route", "speed": 5.1, "follow_m": 17,
+      "stops": {"6": {"signal": "kai_ramp"}, "20": {"signal": "kai_turn", "blocked_by": "actor:jintaka_basin"}, "22": {"signal": "kai_crossing", "blocked_by": "wave:ambush"}}}
+  ],
+  "script": [
+    {"id": "kai_arrives", "when": {"fight_started": {"after_ms": 28000}}, "once": true, "do": [
+      {"signal": {"name": "in_formation"}}, {"on": "actor:kai_approach", "leave": {}}, {"wake": {"tag": "actor:kai"}}, {"phase": {"n": 1}}
+    ]},
+    {"id": "hear_the_lesson", "when": {"player_within": {"point": "lower_pool", "m": 10}}, "if": [{"phase": 1}], "once": true, "do": [
+      {"phase": {"n": 2}}, {"signal": {"name": "confrontation"}}
+    ]},
+    {"id": "the_warning", "when": {"signal": {"name": "confrontation"}}, "once": true, "do": [
+      {"wait_ms": 2000, "on": "actor:ty", "say": {"text_id": 5101791, "how": "white"}},
+      {"on": "actor:ty", "animation": {"id": 3106}},
+      {"wait_ms": 8000, "on": "actor:jintaka", "say": {"text_id": 5101793, "how": "white"}},
+      {"on": "actor:jintaka", "animation": {"id": 3101}},
+      {"wait_ms": 4000, "on": "actor:kai", "say": {"text_id": 5101792, "how": "white"}},
+      {"on": "actor:kai", "animation": {"id": 3106}}
+    ]},
+    {"id": "the_command", "when": {"signal": {"name": "confrontation"}}, "once": true, "do": [
+      {"wait_ms": 22000, "on": "actor:jintaka", "say": {"text_id": 5101794, "how": "white"}},
+      {"on": "actor:jintaka", "animation": {"id": 3319}},
+      {"wait_ms": 350, "on": "actor:jintaka", "say": {"text_id": 5101795, "how": "white"}},
+      {"wait_ms": 5650, "set_objective": {"id": "shadow_talon", "state": "active"}},
+      {"spawn_wave": {"id": "ring"}},
+      {"wait_ms": 1800, "on": "actor:jintaka", "animation": {"id": 3343}},
+      {"wait_ms": 2200, "on": "actor:kai", "effect": {"id": 16186}},
+      {"wait_ms": 2000, "on": "actor:jintaka", "effect": {"id": 5641}}
+    ]},
+    {"id": "up_the_ramp", "when": {"wave_left": {"wave": "ring", "left": 0}}, "if": [{"phase": 2}], "once": true, "do": [
+      {"credit": {"id": "shadow_talon"}}, {"on": "actor:jintaka", "leave": {}}, {"wake": {"tag": "basin"}},
+      {"set_objective": {"id": "ty_path", "state": "active"}}, {"set_objective": {"id": "kai_path", "state": "active"}}, {"phase": {"n": 3}}
+    ]},
+    {"id": "flame_on_the_lip", "when": {"signal": {"name": "kai_ramp"}}, "once": true, "do": [{"on": "actor:kai", "effect": {"id": 16186}}]},
+    {"id": "too_late", "when": {"room_entered": {"id": "upper_basin"}}, "if": [{"phase": 3}], "once": true, "do": [
+      {"phase": {"n": 4}}, {"set_objective": {"id": "more_shadow_talon", "state": "active"}},
+      {"on": "actor:jintaka_basin", "say": {"text_id": 5101796, "how": "white"}},
+      {"on": "actor:jintaka_basin", "animation": {"id": 3112}},
+      {"wait_ms": 350, "on": "actor:jintaka_basin", "say": {"text_id": 5101797, "how": "white"}},
+      {"wait_ms": 5650, "signal": {"name": "fight_out"}}
+    ]},
+    {"id": "blocked_retreat", "when": {"signal": {"name": "fight_out"}}, "if": [{"phase": 4}], "once": true, "do": [
+      {"on": "actor:ty", "say": {"text_id": 5101820, "how": "white"}},
+      {"on": "actor:ty", "animation": {"id": 3101}}, {"spawn_wave": {"id": "ambush"}},
+      {"wait_ms": 900, "on": "actor:jintaka_basin", "leave": {}},
+      {"wait_ms": 1100, "on": "actor:kai", "say": {"text_id": 5101819, "how": "white"}}
+    ]},
+    {"id": "ty_charges", "when": {"signal": {"name": "ty_turn"}}, "once": true, "do": [{"on": "actor:ty", "animation": {"id": 3343}}]},
+    {"id": "kai_charges", "when": {"signal": {"name": "kai_turn"}}, "once": true, "do": [{"on": "actor:kai", "animation": {"id": 3343}}]},
+    {"id": "ty_wades", "when": {"signal": {"name": "ty_crossing"}}, "once": true, "do": [{"on": "actor:ty", "effect": {"id": 5636}}]},
+    {"id": "kai_wades", "when": {"signal": {"name": "kai_crossing"}}, "once": true, "do": [{"on": "actor:kai", "effect": {"id": 5636}}]},
+    {"id": "way_clear", "when": {"wave_left": {"wave": "ambush", "left": 0, "after_ms": 2000}}, "if": [{"phase": 4}], "once": true, "do": [
+      {"credit": {"id": "more_shadow_talon"}}, {"set_objective": {"id": "escape", "state": "active"}}, {"phase": {"n": 5}}
+    ]},
+    {"id": "back_to_the_shallows", "when": {"room_entered": {"id": "return_passage"}}, "if": [{"phase": 5}], "once": true, "do": [
+      {"credit": {"id": "escape"}},
+      {"wait_ms": 2500, "on": "companions", "leave": {}},
+      {"set_objective": {"id": "ty_path", "state": "done"}}, {"set_objective": {"id": "kai_path", "state": "done"}},
+      {"credit": {"id": "learn"}}
+    ]}
+  ],
+  "rewards": {"coins": 0, "job_xp": 0},
+  "source": [
+    {"kind": "reconstructed", "evidence": "(R) The ss_nekark_cave route for this roster needs one native load. The two timelines share terrain, not participants, credit, or rewards."},
+    {"kind": "wiki", "evidence": "Heroes Journal: The Seaside Gloam Invasion, rev 49889, Gameplay and Story; Crabcake rev 50113. Koodini sends the player into the dojo's past. The confrontation with Orchid and the battle against Nekark on the beach are later events."},
+    {"kind": "client", "evidence": "Global.Text 5100933/5100974 History of the Dojo, 510187 Koodini's lesson, 5101551, 5101556, 5101560 and 5101821 goals; 5101506, 5101507, 5101579, 5101515, 5101589 names. 5101791–97 and 5101819–20 match the recorded speakers. Images.txt 17877 icon_ui_combatstart_panelgraphic_seaside.dds."},
+    {"kind": "client", "evidence": "ss_nekark_cave_0_0.gcnk places cave_dojo_kraken_01 at [237.17287,9.700003,230.12], yaw -pi/2. Floor from the LOD0 DME floor submesh, not the ceiling or the four test_water_01 surfaces. ss_nekark_caveAreas 6127–34 are torches; 6136 is ambience. No quest volumes recovered there."},
+    {"kind": "client", "evidence": "Models.txt 4445 human_m_ninjatrainer_ghost, 945 human_m_ninja_ghost (sword in mesh), 4444 nekark_m_ghost, 4449/4450 nekark_tentacle_default_ghost and nekark_tentacle_squid_ghost. AnimationTypes.xml 1/3 stand/run, 1001/1002 attacks, 3101/3106/3112 speech, 3319 point, 3343 charge; the ghost ninja ADR maps 1002 to the one-handed sword swing. ActorCompositeEffectDefinitions.xml 5636/5641 use ripple/splash emitters 6012/6013; 16186 uses 21928 ninja_dragonstrike_land; 32 is Hit_Flash_4."},
+    {"kind": "video", "evidence": "1ps4QFcmi0Q 0–10 s: Kai ahead in shallow water, then overtaken, right drop by the torch. 10–28 s Ty and Jintaka already facing each other; gold-backed Kai comes down the far ramp. 30/38/42/50 s Ty, Jintaka, Kai, Jintaka, paired command in white with bubbles and chat. No click. Learn about the Past is the sole row at 54 s."},
+    {"kind": "video", "evidence": "1ps4QFcmi0Q 56–64 s pale ring around the group, second row without a numerical quota, stars at 58 s, fire at 60 s, spray by the left spire at 62 s, check at 64 s. 66–86 s companions take the outside ramp, fire again at 72 s. 88–90 s pink eye and raised limbs visible before the third row."},
+    {"kind": "video", "evidence": "1ps4QFcmi0Q 92–94 s Jintaka's two lines and third goal at the upper mouth; 98 s Ty, red cluster behind the player; 100 s Kai and turn back to the fork. 102–108 s fight in the wet lane. No attack, bar or objective for the apparition. 110 s third check and fourth row, 112–116 s run down entry passage, 118 s Escape checked while Learn is still blue."},
+    {"kind": "reconstructed", "evidence": "(R) Private solo instance, area panel, difficulty, gates, speeds and elapsed times from the filmed Brawler and minimap registered to the ss_nekark_cave tiles. XZ and headings estimated; Y interpolated on the placed floor. Runner hands off to Kai's standing role at 28 s; the encounter waits for a player in the lower pool. Jintaka remains by the torch through the first strikes; his move between scenes and disappearance on the turn are inferred. The two unlabelled routes move the companions, not additional rescue objectives."},
+    {"kind": "reconstructed", "evidence": "(R) Pale silhouettes matched to the ghost meshes, not the outdoor costumes. Basin scales and three raised limb placements estimated against Ty, the 14.77 water surface and the submerged floor. Exact emotes, effect bindings and caster inferred; approximated fire at Kai, spray at Jintaka and impact flashes on lethal strikes. No rising-water hazard inferred from the line alone."},
+    {"kind": "reconstructed", "evidence": "(R) Eight lower and six rear positions approximate overlapping bodies, ripple centers, hit clusters and radar. Two to three 444 basics or a 444 and 666 critical suggest about 1000 HP; minion damage, existing ninja slash, chase limits and nonlethal companion support based on the 59 hit at 102 s are estimates. Each whole wave pays a single HUD check; these script credits are not item pickups. Fresh basin and escape entries only after the preceding clear; area and phase debug strings are not HUD goals."},
+    {"kind": "reconstructed", "evidence": "(R) Beyond the final 118 s frame: end the lesson after a short beat, dismiss the memories and open the normal walk-out at the original entrance. Door position informed by oqBVt0Z_bqs 76–80 s in the same cave, not evidence of a required interaction in the past. No separate wheel, bonus or fight payout established; story turn-in is outside this instance."}
+  ]
+}

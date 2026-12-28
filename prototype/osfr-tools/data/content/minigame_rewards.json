@@ -2180,6 +2180,10 @@
         {
           "coins": 0,
           "stars": 0
+        },
+        {
+          "coins": 0,
+          "stars": 0
         }
       ],
       "wheel": {
@@ -2431,6 +2435,10 @@
         {
           "coins": 2,
           "stars": 303
+        },
+        {
+          "coins": 0,
+          "stars": 0
         },
         {
           "coins": 0,

@@ -2,7 +2,7 @@
  "schema_version": 1,
  "locale": 8,
  "notice": "Local reconstructed objective labels for the opening restoration. Original stock text and gameplay definitions are preserved.",
- "opening_sha256": "c1f5ed3b124bdc35a5b51f56cbe596f83c88efa577242495b02b0421832a4470",
+ "opening_sha256": "c658e1658d98ef49568a54276a52aef6f03c1a58a956337ccec54175faa33110",
  "entries": [
   {
    "quest_id": 910001,
@@ -203,46 +203,6 @@
    "description": "Choose Blacksmith in the Jobs menu.",
    "name_id": 1057,
    "description_id": 1059
-  },
-  {
-   "quest_id": 910017,
-   "objective_id": 91001702,
-   "source_name_id": 0,
-   "source_description_id": 0,
-   "name": "Switch to Medic",
-   "description": "Choose Medic in the Jobs menu.",
-   "name_id": 1101,
-   "description_id": 1103
-  },
-  {
-   "quest_id": 910017,
-   "objective_id": 91001703,
-   "source_name_id": 0,
-   "source_description_id": 0,
-   "name": "Switch to Archer",
-   "description": "Choose Archer in the Jobs menu.",
-   "name_id": 1124,
-   "description_id": 1126
-  },
-  {
-   "quest_id": 910017,
-   "objective_id": 91001704,
-   "source_name_id": 0,
-   "source_description_id": 0,
-   "name": "Switch to Chef",
-   "description": "Choose Chef in the Jobs menu.",
-   "name_id": 1016,
-   "description_id": 1024
-  },
-  {
-   "quest_id": 910017,
-   "objective_id": 91001705,
-   "source_name_id": 0,
-   "source_description_id": 0,
-   "name": "Equip the Student Chef Hat",
-   "description": "Wear the Student Chef Hat in your Chef equipment screen.",
-   "name_id": 1152,
-   "description_id": 1236
   }
  ]
 }

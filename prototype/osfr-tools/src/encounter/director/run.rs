@@ -1065,6 +1065,9 @@ impl Run {
                     }
                 }
                 Action::OpenExit => self.open_exit(out),
+                Action::QuestGoal(goal) => out.push(DirectorAct::Fact(FightFact::Goal {
+                    fight: self.fight, goal, done: 1, of: 1,
+                })),
                 Action::Rescue => {
                     let Some(tag) = on else { continue };
                     for (i, slot) in self.def.roster.iter().enumerate() {

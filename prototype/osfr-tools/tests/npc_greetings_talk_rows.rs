@@ -15,8 +15,7 @@ use npc_greetings::{
 use osfr_tools::gameplay::Gameplay;
 
 /// (content file, npc id, name, bound `Global.Text` id)
-const ROWS: [(&str, u64, &str, u32); 7] = [
-    ("merry_vale.json", 9500000422, "Rylan", 427591),
+const ROWS: [(&str, u64, &str, u32); 6] = [
     ("sanctuary.json", 9500000435, "Abacus Coinmiser", 5102533),
     ("snowhill.json", 9500000729, "Bruce", 4419632),
     ("durango_zoo.json", 9500000257, "Glenn", 116073),
@@ -89,12 +88,16 @@ fn other_speakers_lines_are_not_bound_to_the_talker_they_name() {
 
 #[test]
 fn the_drawn_row_sends_its_line_in_26_3() {
-    // Dispatch path: gateway -> Gameplay -> gameplay/npc.rs -> dialogue_packet_with. Bruce is
-    // the one edited row placed from legacy data, so the world draws it and the router answers.
+    // Check a Legacy body and a reference-placed one through the production menu router.
     let mut game = Gameplay::load(&gameplay_dir(), None).expect("gameplay content loads");
     assert_eq!(
         gameplay_talk_body(&mut game, "snowhill.json", 9500000729),
         4419632,
         "26/3 body dword"
+    );
+    assert_eq!(
+        gameplay_talk_body(&mut game, "snowhill.json", 100_000_033_605),
+        432459,
+        "Nikki offers news, not Vaelen's Warp Tests"
     );
 }

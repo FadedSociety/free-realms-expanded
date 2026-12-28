@@ -2,16 +2,16 @@
   "schema_version": 1,
   "id": 13002,
   "kind": "dungeon",
-  "title_id": 30422,
+  "title_id": 5172,
   "description_id": 6995,
   "icon_id": 660,
-  "difficulty": 4,
+  "difficulty": 1,
   "entry": {
-    "min_combat_level": 9
+    "min_combat_level": 3
   },
   "place": {"zone": 1201, "arena": "sg_bandit_hideout", "arrive": [42.05, 19.09, 207.55], "exit_door": [265.09, 8.11, 122.65], "heading": [1, 0, 0], "exit_requires_use": true},
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -163,6 +163,8 @@
     {"kind": "reference", "evidence": "Dungeons_Battles Doc pp.64–66: starting point through exit; one spawn per distinct position (five copied Thugawug rows), trainers, hog and five Big Bandits. Trainer by the campfire releases three warthogs on contact."},
     {"kind": "video", "evidence": "b4u_EqMZNrk 0–8s (2009, Brewmaster bonus): Bandit Guard in a dark vest with blond hair beside caped Bandit Patrolmen at the barrels between fires. bCHQ7gzDH2E 114–122s (2013, five Big Bandits): lone bare-bellied sentry says 22254 as Bandit Guard; 22255 follows as Bandit Guard at the first pack. JXLKLMhv0Dg 98–102s, 278s corroborates the sentry and both chat lines. The later runs show no permanent small-enemy labels."},
     {"kind": "client", "evidence": "Global.Text 22247 Bandit Guard, 22254–5 Greenwood archers lines, 440716 Bandit Patrolman (24733 and 39823 distinguish patrolmen). Resources/Models.txt and AssetsW_004/chugawug_{f,m}_bandit_01.dds: 200 blond hair and buttoned vest, 199 exposed belly and cape."},
+    {"kind": "video", "evidence": "r3jxLZdlBWI 208–224s: Bandit Hideout (5172), one lit pip at the physical door, five knockouts in the cave. Captured Games category 10 row 29 also lists difficulty 1. bCHQ7gzDH2E 86s onward: Brawler 3 plays via Games and wins."},
+    {"kind": "reconstructed", "evidence": "(R) Shared minimum 3 is the lowest proven playable rank, not proof of a refusal at 2."},
     {"kind": "reconstructed", "evidence": "(R) 1300223 is a local Guard kill identity, including the model 199 sentry. Match the filmed vest variant to Guard at the first pack (front speaker guard4), trainer and fires (bCHQ7gzDH2E 118–134, 214–224s), bridge, mirrors and table (9gfkEIFMV4s 92–102, 142–146s), fourth Big Bandit, trainers and final crates (bCHQ7gzDH2E 248–264, 314–318s; JXLKLMhv0Dg 144–148s). Guide positions say only Thugawug. Slot assignments and retention of 3460 Patrolman elsewhere are estimates, not a recovered tally or proof of credit by model."},
     {"kind": "wiki", "evidence": "fr_quest_Contract_What_Duty_Demands_02994e05.html and fr_mob_Bandit_Stomper_451c3287.html associate Stompers with the Hideout. Client 388589 also names Guardians. Neither establishes a position or replacement in the filmed Big Bandit edition; no Guardian or Stomper alias inferred from the five bonus kills or the field battle."},
     {"kind": "client", "evidence": "sg_bandit_hideout_0_0.gcnk: opening barrels beside the torch at X80, practice targets at X280–283. Global.Text 6997, 139345–6, 419765, 23196, 38169–70, 38179. Models 199/200 bandits, 139 warthog; AnimationTypes 1001 hand attack."},

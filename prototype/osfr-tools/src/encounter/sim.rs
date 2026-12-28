@@ -238,12 +238,12 @@ impl EncounterEngine {
             if arrived && !down && loot.is_none() && target.is_none() && exit.is_some()
                 && let Some(run) = e.fight_run().filter(|r| r.def.place.exit_requires_use)
             {
-                e.interact(run.def.guid(None), me, t);
+                e.interact(run.def.guid(None), me, profile, t);
             }
             if let (None, Some((guid, at))) = (target, captive)
                 && distance(me, at) <= 3.0
             {
-                e.interact(guid, me, t);
+                e.interact(guid, me, profile, t);
             }
             hearts += pickups.len().saturating_sub(e.health_pickups().len()) as u32;
             let (hp, max) = e.player_health();

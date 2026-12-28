@@ -35,7 +35,7 @@ impl EncounterEngine {
         let content: FieldContent =
             serde_json::from_slice(&bytes).map_err(|e| invalid(&e.to_string()))?;
         if content.schema_version != 1
-            || content.enemies.len() > 64
+            || content.enemies.len() > 96
             || content.spawn_groups.len() > 64
         {
             return Err(invalid("unsupported field enemy content"));
@@ -105,12 +105,14 @@ impl EncounterEngine {
         for f in enemies {
             field.push(self.build_field_enemy(f, &mut guids, &mut areas, combat_marker)?);
         }
+        Arc::make_mut(&mut self.content).story_camps.clear();
         Arc::make_mut(&mut self.content).field_sites = field
             .iter()
             .map(|f| (f.actor.definition_id, f.actor.guid, f.actor.position, f.instance))
             .collect();
         self.field_sim.enemies = field;
         self.field_sim.grove = None;
+        self.field_sim.nekark = None;
         self.paid_revive_cost = paid_revive_cost;
         self.bind_skirmishes()?;
         self.rebuild_behaviours()
@@ -201,6 +203,8 @@ impl EncounterEngine {
             _ => 0.0,
         };
         Ok(FieldEnemy {
+            camp_view: field_camps::CampView::Ordinary,
+            rage_until: 0,
             instance: f.instance.filter(|_| f.instance_enemy),
             starter: None,
             attacks: f.attacks_in_overworld,
@@ -461,6 +465,9 @@ impl EncounterEngine {
             engine.load_field_enemies(path)?;
             engine.pending_battle = None;
             engine.fight_state.card_from = None;
+            for (slot, (target, _)) in std::mem::take(&mut engine.field_sim.drains) {
+                packets.push(wire::detach(target, super::drain_tag(slot)));
+            }
             if let Some(directory) = path.parent() {
                 engine.load_field_camps(directory)?;
                 engine.load_highroad(directory)?;

@@ -18,8 +18,9 @@ mod npc_quest_chain;
 
 use npc_quest_chain::{
     CHARACTER, Fixture, accept, active_job, assert_no_offer, assert_packet_changes_nothing,
-    character_at_for, coins, content_position, counts, dialogue_choice, end_screen_reward,
-    finish_quest, has_family, interact, menu_option, npc_select, objective_complete, offer,
+    character_at_for, coins, content_position, counts, dialogue_choice, dialogue_closed,
+    end_screen_reward, finish_quest, has_family, interact, menu_option, npc_select,
+    objective_activated, objective_complete, offer,
     pending_turnin, profile_xp, quest_end_reply, quest_reply, quest_status, release_end_screen,
     saved, seed_active_profile, send, talk,
 };
@@ -53,8 +54,8 @@ enum Step {
     Visit([f32; 3]),
     /// A talk goal and the 26/3 body its NPC speaks when the step completes (0: none).
     Talk(u64, u32),
-    /// T543: a talk step that completes only after its conversation ends.
-    Conversation(u64, u32),
+    /// A deferred talk step: each 26/3 body and the 26/6 row that answers it.
+    Conversation(u64, &'static [(u32, i32)]),
 }
 
 struct Quest {
@@ -105,7 +106,10 @@ const TESTING: Quest = Quest {
     id: 3_000_323,
     giver: COLE,
     card: [93_447, 93_449, 93_454],
-    steps: &[Step::Conversation(BRENNA, 93_464)],
+    steps: &[Step::Conversation(
+        BRENNA,
+        &[(93_464, 1), (93_466, 2), (93_470, 1), (93_474, 3)],
+    )],
     turnin: COLE,
     end_text: 93_451,
     xp: 30,
@@ -114,7 +118,10 @@ const FEMININE: Quest = Quest {
     id: 3_000_360,
     giver: YANCY,
     card: [101_400, 101_408, 101_410],
-    steps: &[Step::Talk(TAZINNA, 101_412), Step::Talk(EMUZZ, 101_414)],
+    steps: &[
+        Step::Talk(TAZINNA, 101_412),
+        Step::Conversation(EMUZZ, &[(101_414, 1), (101_416, 1)]),
+    ],
     turnin: YANCY,
     end_text: 101_411,
     xp: 20,
@@ -399,6 +406,16 @@ fn dialogue_body(outcome: &Outcome) -> u32 {
         .initial_dwords[0]
 }
 
+fn survey_journal(outcome: &Outcome) {
+    let entry = outcome.replies.iter()
+        .find(|packet| has_family(packet, 49, 3, Some(FEMININE.id)))
+        .expect("Feminine Touch journal record");
+    assert_eq!(&entry[14..18], &101_401u32.to_le_bytes(), "journal description");
+    assert_eq!(&entry[18..22], &101_401u32.to_le_bytes(), "QuestHelper summary");
+    assert!(objective_activated(outcome, FEMININE.id, 1));
+    assert!(!objective_activated(outcome, FEMININE.id, 3));
+}
+
 fn accept_quest(game: &mut Gameplay, guid: u64, quest: &Quest, now: &mut u64) {
     let giver = at(guid, quest.giver);
     let offered = offer(game, &giver, quest.giver, quest.id, *now);
@@ -418,7 +435,17 @@ fn accept_quest(game: &mut Gameplay, guid: u64, quest: &Quest, now: &mut u64) {
         "quest {}: 49/1 title, intro and description",
         quest.id
     );
-    accept(game, &giver, quest.id, *now + 2);
+    if quest.id == FEMININE.id {
+        let bundle = &card.reward_bundle_body;
+        let word = |offset| u32::from_le_bytes(bundle[offset..offset + 4].try_into().unwrap());
+        assert_eq!((word(1), word(61), word(65)), (30, 1, 1));
+        assert_eq!((word(70), word(78), word(82), word(86)), (2131, 2404, 5, 378));
+    }
+    let accepted = accept(game, &giver, quest.id, *now + 2);
+    if quest.id == FEMININE.id {
+        survey_journal(&accepted);
+        assert!(objective_activated(&accepted, quest.id, 2));
+    }
     *now += 10;
 }
 
@@ -438,20 +465,24 @@ fn do_step(game: &mut Gameplay, guid: u64, quest: &Quest, index: usize, now: &mu
             );
             talked
         }
-        Step::Conversation(npc, body) => {
-            let talked = talk(game, &at(guid, npc), npc, *now);
-            assert_eq!(
-                dialogue_body(&talked),
-                body,
-                "quest {} step {}: the NPC's first conversation line",
-                quest.id,
-                index + 1
-            );
-            // T543: the Talk opens the quiz; the last answer completes the step.
-            answer_quiz(game, &at(guid, npc), *now + 2);
-            assert_eq!(counts(game, quest.id)[index], 1);
-            *now += 10;
-            return;
+        Step::Conversation(npc, replies) => {
+            let here = at(guid, npc);
+            let before = saved(game);
+            let mut page = talk(game, &here, npc, *now);
+            *now += 2;
+            for &(body, row) in replies {
+                assert_eq!(dialogue_body(&page), body);
+                assert!(!page.changed);
+                assert_eq!(saved(game), before, "credit before the final answer");
+                assert!(!objective_complete(&page, quest.id, index as u32 + 1));
+                assert!(!objective_activated(&page, quest.id, 3));
+                page = send(game, &here, &dialogue_choice(row), *now);
+                *now += 1;
+            }
+            assert!(dialogue_closed(&page.replies));
+            assert!(objective_complete(&page, quest.id, index as u32 + 1));
+            assert!(page.replies.iter().all(|p| !has_family(p, 49, 3, None)));
+            page
         }
     };
     assert!(
@@ -460,44 +491,13 @@ fn do_step(game: &mut Gameplay, guid: u64, quest: &Quest, index: usize, now: &mu
         quest.id,
         index + 1
     );
-    assert_eq!(counts(game, quest.id)[index], 1);
-    *now += 10;
-}
-
-/// T543: Brenna's quiz (3000323 goal 1). Line 93464's continue row is 1, the
-/// Diggy question's correct row is 2, its "correct" line is row 1, and the
-/// Seaspray question's correct row is 3.
-fn answer_quiz(game: &mut Gameplay, character: &CharacterState, now: u64) {
-    for (index, (row, text_id)) in [(1, 93_466), (2, 93_470), (1, 93_474)]
-        .into_iter()
-        .enumerate()
-    {
-        let answered = send(game, character, &dialogue_choice(row), now + index as u64);
-        assert_eq!(
-            dialogue_body(&answered),
-            text_id,
-            "Brenna's next line after answer {index}"
-        );
+    let progress = counts(game, quest.id);
+    assert_eq!(progress[index], 1);
+    if quest.id == FEMININE.id {
+        assert!(objective_complete(&outcome, quest.id, index as u32 + 1));
+        assert_eq!(objective_activated(&outcome, quest.id, 3), progress == [1, 1, 0]);
     }
-    let finished = send(game, character, &dialogue_choice(3), now + 3);
-    assert!(
-        finished
-            .replies
-            .iter()
-            .any(|packet| packet == &[26, 0, 4, 0]),
-        "the last answer closes Brenna's dialog"
-    );
-    assert!(
-        objective_complete(&finished, 3_000_323, 1),
-        "the quiz completes objective 1 only after its last line"
-    );
-    assert!(
-        finished
-            .replies
-            .iter()
-            .all(|packet| !has_family(packet, 49, 3, None)),
-        "a conversation never adds a quest"
-    );
+    *now += 10;
 }
 
 fn turn_in(game: &mut Gameplay, guid: u64, quest: &Quest, now: &mut u64) {
@@ -625,15 +625,70 @@ fn feminine_touch_completes() {
     let (coins_before, xp_before) = (coins(&game), profile_xp(&game, ADVENTURER));
     let mut now = 1_000;
     accept_quest(&mut game, CHARACTER, &FEMININE, &mut now);
-    // The goals are ordered: Emuzz before Tazinna is the wrong NPC.
+    let tickets = |game: &Gameplay| game.inventory_state().items.iter()
+        .filter(|item| item.definition_id == 378).map(|item| item.count).sum::<u32>();
+    let before = tickets(&game);
+    do_step(&mut game, CHARACTER, &FEMININE, 1, &mut now);
     let emuzz = at(CHARACTER, EMUZZ);
-    assert_no_offer(&mut game, &emuzz, EMUZZ, &mut now, "Emuzz first");
-    for index in 0..FEMININE.steps.len() {
-        do_step(&mut game, CHARACTER, &FEMININE, index, &mut now);
-    }
+    assert_packet_changes_nothing(&mut game, &emuzz, &dialogue_choice(1), now, "repeat reply");
+    let mut game = fixture.reload_serialized(&game);
+    let restored = game.initialize_world(&emuzz, now + 1).unwrap();
+    survey_journal(&restored);
+    assert!(objective_complete(&restored, FEMININE.id, 2));
+    assert!(!objective_activated(&restored, FEMININE.id, 2));
+    let yancy = at(CHARACTER, YANCY);
+    assert_no_offer(&mut game, &yancy, YANCY, &mut now, "missing Tazinna");
+    assert_eq!(counts(&game, FEMININE.id), [0, 1, 0]);
+    do_step(&mut game, CHARACTER, &FEMININE, 0, &mut now);
+    assert_eq!(tickets(&game), before);
     turn_in(&mut game, CHARACTER, &FEMININE, &mut now);
     assert_eq!(coins(&game), coins_before + COINS);
     assert_eq!(profile_xp(&game, ADVENTURER), xp_before + FEMININE.xp);
+    assert_eq!(tickets(&game), before + 5);
+    assert_packet_changes_nothing(&mut game, &yancy, &quest_end_reply(FEMININE.id), now, "duplicate payout");
+}
+
+#[test]
+fn feminine_touch_leaving_emuzz_early_keeps_only_tazinnas_credit() {
+    let fixture = Fixture::minimal(CHARACTER);
+    let mut game = player(&fixture, CHARACTER, ADVENTURER);
+    let mut now = 1_000;
+    accept_quest(&mut game, CHARACTER, &FEMININE, &mut now);
+    do_step(&mut game, CHARACTER, &FEMININE, 0, &mut now);
+    assert_eq!(counts(&game, FEMININE.id), [1, 0, 0]);
+    let emuzz = at(CHARACTER, EMUZZ);
+    let yancy = at(CHARACTER, YANCY);
+    let before = saved(&game);
+    let pending = |outcome: &Outcome| {
+        assert!(!outcome.changed);
+        assert!(!objective_complete(outcome, FEMININE.id, 2));
+        assert!(!objective_activated(outcome, FEMININE.id, 3));
+    };
+    for (second_page, place, exit) in [
+        (false, &emuzz, vec![26, 0, 4, 0]),
+        (true, &emuzz, vec![26, 0, 4, 0]),
+        (true, &emuzz, dialogue_choice(2)),
+        (true, &yancy, dialogue_choice(1)),
+    ] {
+        let first = talk(&mut game, &emuzz, EMUZZ, now);
+        assert_eq!(dialogue_body(&first), 101_414);
+        pending(&first);
+        if second_page {
+            let next = send(&mut game, &emuzz, &dialogue_choice(1), now + 2);
+            assert_eq!(dialogue_body(&next), 101_416);
+            pending(&next);
+        }
+        pending(&send(&mut game, place, &exit, now + 3));
+        let stale = send(&mut game, &emuzz, &dialogue_choice(1), now + 4);
+        pending(&stale);
+        assert!(dialogue_closed(&stale.replies));
+        assert_eq!(saved(&game), before);
+        now += 10;
+    }
+    assert_no_offer(&mut game, &yancy, YANCY, &mut now, "missing Emuzz");
+    do_step(&mut game, CHARACTER, &FEMININE, 1, &mut now);
+    assert_eq!(counts(&game, FEMININE.id), [1, 1, 0]);
+    turn_in(&mut game, CHARACTER, &FEMININE, &mut now);
 }
 
 #[test]
@@ -673,10 +728,14 @@ fn early_turn_in_is_refused() {
     assert_eq!(counts(&game, WELCOME.id), [1, 0, 0]);
     assert_eq!(pending_turnin(&game), None);
 
-    // Cole's menu lists the 3000320 turn-in (`quests_accepted`); choosing it is refused.
+    // No turn-in until Spritzy. Even replaying the option from a ready journal fails.
     let before = saved(&game);
     let menu = interact(&mut game, &cole, COLE, now);
-    let choice = menu_option(&menu, WELCOME.card[0]);
+    assert_eq!(npc_quest_chain::find_menu_option(&menu, WELCOME.card[0]), None);
+    let mut ready = game.clone();
+    let mut later = now + 100;
+    do_step(&mut ready, CHARACTER, &WELCOME, 1, &mut later);
+    let choice = menu_option(&interact(&mut ready, &cole, COLE, later), WELCOME.card[0]);
     if let Ok(chosen) = game.handle_in_world(&npc_select(COLE, choice), &cole, now + 1) {
         assert!(!chosen.changed, "the menu turn-in changed gameplay");
         assert!(

@@ -133,6 +133,18 @@ impl QuestEngine {
             return Some(OfferBlock::Done);
         }
         let done = |id: &u32| self.state.is_done(*id) || self.learned_referral(*id);
+        // A Dark Future: one team at a time, not a permanent exclusion.
+        // (R) First Bite and Howl of Hunger are the last playable team cards.
+        let other_team = match definition.id {
+            TEAM_WEREWOLF if !done(&3_957_089) => Some(TEAM_VAMPIRE),
+            TEAM_VAMPIRE if !done(&3_955_846) => Some(TEAM_WEREWOLF),
+            _ => None,
+        };
+        if let Some(by) = other_team
+            && matches!(status(&by), Some(QuestStatus::Offered | QuestStatus::Active | QuestStatus::Completed))
+        {
+            return Some(OfferBlock::Excluded { by });
+        }
         // T465: an excluded quest that is offered, active or completed closes this one, checked
         // before the prerequisite (Lxzxrus b84b467: two exclusive branches behind one
         // prerequisite were both offered). Abandoned reopens (R).
@@ -154,6 +166,9 @@ impl QuestEngine {
                 | (3_110_014, 3_110_013) | (3_110_019, 3_110_018));
             !(done(id) || training && status(id) == Some(&QuestStatus::Active))
         };
+        if definition.id == 3_000_064 && !self.job_center_complete {
+            return Some(OfferBlock::Prerequisite { missing: vec![crate::opening::JOB_CENTER] });
+        }
         let mut missing: Vec<u32> = (definition.prerequisite_quest_ids.iter())
             .filter(missing_referral)
             .copied()
@@ -169,10 +184,10 @@ impl QuestEngine {
         if let Some((quest, need, done)) = self.completions_short(definition.id) {
             return Some(OfferBlock::Completions { quest, need, done });
         }
-        // These Hollows and Vale errands ask for *a* level-15 combat job.
+        // These errands require a combat job at the requested level.
         // A high crafting rank alone cannot qualify; switching away from a
         // sufficiently trained fighter must not strand an outstanding offer.
-        let have = if matches!(definition.id, 3958570 | 3958590 | 3958593) {
+        let have = if matches!(definition.id, 3957934 | 3958570 | 3958590 | 3958593) {
             ["archer", "brawler", "medic", "ninja", "warrior", "wizard"].into_iter()
                 .filter_map(|job| self.eligibility.job_levels.get(job).copied()).max().unwrap_or(0)
         } else {

@@ -480,9 +480,9 @@ fn greenwood_archer_hunts_pin_the_filmed_starters_not_distant_field_enemies() {
         assert!(quests.dev_mark_offered(quest));
         assert!(quests.accept(quest).changed);
         let open = quests.current_objectives(quest);
-        let pin = tracked_pin(Some(quest), &open, 0, &places).unwrap();
+        let (pin, _) = tracked_pin(Some(quest), &open, 0, &places, |_, _| None).unwrap();
         assert_eq!(Pin::encode(Some(&pin)), active_pin(quest, 1, guid, at), "{quest}");
-        assert!(tracked_pin(Some(quest), &open, ARENA_ZONE, &places).is_none());
+        assert!(tracked_pin(Some(quest), &open, ARENA_ZONE, &places, |_, _| None).is_none());
     }
 }
 

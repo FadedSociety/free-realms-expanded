@@ -10029,7 +10029,7 @@
       "name": "Motorsmith Tank Top",
       "candidate_recipe_id": null,
       "minigame_type_id": 8,
-      "minigame_id": 171,
+      "minigame_id": 1055,
       "source": [
         {
           "kind": "client",
@@ -10037,7 +10037,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1)."
+        },
+        {
+          "kind": "video",
+          "evidence": "I8gxr12N6Gg 0:00–0:02: Iron Bar, Robgoblin Shiny, Sunstone, Thorny Fasteners, Enchanted Gemsettings, in this order."
+        },
+        {
+          "kind": "client",
+          "evidence": "MiniGameData 1055: type 8, title 7043 Forging: Motorsmith Tank Top, description 22054, difficulty 3."
         }
       ],
       "field_sources": {
@@ -10054,72 +10062,80 @@
           "evidence": "notes/Build Guides/Content/Jobs/{Chef,Blacksmith,Miner}.md and client locale inventory: candidate job."
         },
         "minigame_type_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "MiniGameData 1055: type 8, title 7043 Forging: Motorsmith Tank Top, description 22054, difficulty 3."
         },
         "minigame_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "MiniGameData 1055: type 8, title 7043 Forging: Motorsmith Tank Top, description 22054, difficulty 3."
         },
         "recipe_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1)."
         },
         "recipe_item_definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1)."
         },
         "job_profile_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1)."
         },
         "required_job_rank": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1)."
         },
         "experience_points": {
           "kind": "reconstructed",
-          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1)."
         },
         "ingredients[0].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "ClientItemDefinitions 21787: Iron Bar."
         },
         "ingredients[0].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "kind": "video",
+          "evidence": "I8gxr12N6Gg 0:00–0:02: 15/15 on recipe card."
         },
         "ingredients[1].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "ClientItemDefinitions 18173: Robgoblin Shiny."
         },
         "ingredients[1].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) I8gxr12N6Gg 0:00 and 0:02: denominator appears to be 15. Counter is blurry."
         },
         "ingredients[2].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Local Sunstone definition 910227, Global.Text 847. Valley mining payout."
         },
         "ingredients[2].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) I8gxr12N6Gg 0:00 and 0:02: denominator appears to be 20. Counter is blurry."
         },
         "ingredients[3].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "ClientItemDefinitions 56: Thorny Fasteners."
         },
         "ingredients[3].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "kind": "video",
+          "evidence": "I8gxr12N6Gg 0:00–0:02: 15/15 on recipe card."
         },
         "output.definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1)."
         },
         "output.count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 910216 (MinProfileRank 1)."
+        },
+        "ingredients[4].definition_id": {
+          "kind": "client",
+          "evidence": "ClientItemDefinitions 57: Enchanted Gemsettings."
+        },
+        "ingredients[4].count": {
+          "kind": "reconstructed",
+          "evidence": "(R) I8gxr12N6Gg 0:00 and 0:02: denominator appears to be 8. Counter is blurry."
         }
       },
       "recipe_id": 189,
@@ -10128,20 +10144,24 @@
       "required_job_rank": 1,
       "ingredients": [
         {
-          "definition_id": 2747,
-          "count": 5
+          "definition_id": 21787,
+          "count": 15
+        },
+        {
+          "definition_id": 18173,
+          "count": 15
+        },
+        {
+          "definition_id": 910227,
+          "count": 20
         },
         {
           "definition_id": 56,
-          "count": 4
+          "count": 15
         },
         {
-          "definition_id": 54,
-          "count": 2
-        },
-        {
-          "definition_id": 55,
-          "count": 2
+          "definition_id": 57,
+          "count": 8
         }
       ],
       "output": {
@@ -11434,7 +11454,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12)."
+        },
+        {
+          "kind": "video",
+          "evidence": "GeowTOPwIhQ 0:04: Silver Bar, Enchanted Gemsettings, Onyx, Wooden Plank, in this order."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "FR Minigame:Tempest Woven Wand, fr_minigame_Tempest_Woven_Wand_63846283: Silver Bar x10, Onyx x5, Wooden Plank x4, Enchanted Gemsetting x3."
         }
       ],
       "field_sources": {
@@ -11452,7 +11480,7 @@
         },
         "minigame_type_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12)."
         },
         "minigame_id": {
           "kind": "client",
@@ -11460,63 +11488,63 @@
         },
         "recipe_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12)."
         },
         "recipe_item_definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12)."
         },
         "job_profile_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12)."
         },
         "required_job_rank": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12)."
         },
         "experience_points": {
           "kind": "reconstructed",
-          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12)."
         },
         "ingredients[0].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "ClientItemDefinitions 21788: Silver Bar."
         },
         "ingredients[0].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "wiki",
+          "evidence": "FR Minigame:Tempest Woven Wand, fr_minigame_Tempest_Woven_Wand_63846283: Silver Bar x10, Onyx x5, Wooden Plank x4, Enchanted Gemsetting x3."
         },
         "ingredients[1].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "ClientItemDefinitions 57: Enchanted Gemsettings."
         },
         "ingredients[1].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "wiki",
+          "evidence": "FR Minigame:Tempest Woven Wand, fr_minigame_Tempest_Woven_Wand_63846283: Silver Bar x10, Onyx x5, Wooden Plank x4, Enchanted Gemsetting x3."
         },
         "ingredients[2].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "ClientItemDefinitions 2748: Onyx."
         },
         "ingredients[2].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "wiki",
+          "evidence": "FR Minigame:Tempest Woven Wand, fr_minigame_Tempest_Woven_Wand_63846283: Silver Bar x10, Onyx x5, Wooden Plank x4, Enchanted Gemsetting x3."
         },
         "ingredients[3].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "ClientItemDefinitions 55: Wooden Plank."
         },
         "ingredients[3].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "wiki",
+          "evidence": "FR Minigame:Tempest Woven Wand, fr_minigame_Tempest_Woven_Wand_63846283: Silver Bar x10, Onyx x5, Wooden Plank x4, Enchanted Gemsetting x3."
         },
         "output.definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12)."
         },
         "output.count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12)."
         }
       },
       "recipe_id": 200,
@@ -11525,20 +11553,20 @@
       "required_job_rank": 12,
       "ingredients": [
         {
-          "definition_id": 21787,
+          "definition_id": 21788,
           "count": 10
         },
         {
-          "definition_id": 2751,
+          "definition_id": 57,
+          "count": 3
+        },
+        {
+          "definition_id": 2748,
           "count": 5
         },
         {
           "definition_id": 55,
           "count": 4
-        },
-        {
-          "definition_id": 57,
-          "count": 3
         }
       ],
       "output": {

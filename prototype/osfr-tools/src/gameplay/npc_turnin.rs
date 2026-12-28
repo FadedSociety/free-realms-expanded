@@ -28,7 +28,7 @@ impl Gameplay {
         }) else {
             return Ok(());
         };
-        packets.push(engine.quest_end_packet(quest_id, runtime_actor)?);
+        packets.push(engine.quest_end_packet(quest_id, runtime_actor, Some((&self.inventory, self.gender)))?);
         Ok(())
     }
 

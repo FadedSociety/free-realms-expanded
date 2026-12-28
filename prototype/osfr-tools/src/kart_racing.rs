@@ -487,7 +487,12 @@ impl RaceSession {
     /// completed lap's timestamp is the finish time, and it survives a snapshot
     /// restore, so a reconnect before the claim keeps the same elapsed result.
     pub fn finish_elapsed_ms(&self) -> Option<u64> {
-        (self.phase == Phase::Finished).then(|| self.lap_started_ms.saturating_sub(self.started_ms))
+        (self.phase == Phase::Finished).then(|| self.completed_elapsed_ms())
+    }
+
+    /// Cumulative time through the last completed lap, excluding the running lap.
+    pub(crate) fn completed_elapsed_ms(&self) -> u64 {
+        self.lap_started_ms.saturating_sub(self.started_ms)
     }
 
     pub fn next_checkpoint(&self) -> Option<u32> {
@@ -585,13 +590,11 @@ impl RaceSession {
     }
 
     /// Read the final result of a `Finished` race. This is an audit record, not a grant: it may be
-    /// called repeatedly and carries no claim authority. A clock that predates the race start is
-    /// rejected instead of reporting a zero-length total.
+    /// called repeatedly and carries no claim authority. Reading the result later cannot add
+    /// time to the run; a clock before the final crossing cannot report it yet.
     pub fn finish(&self, now_ms: u64) -> Result<RaceResultProposal, KartRacingError> {
-        if self.phase != Phase::Finished {
-            return Err(KartRacingError::NotFinished);
-        }
-        if now_ms < self.started_ms {
+        let total_ms = self.finish_elapsed_ms().ok_or(KartRacingError::NotFinished)?;
+        if now_ms < self.lap_started_ms {
             return Err(KartRacingError::ClockRegression);
         }
         let reward = match self.layout.reward {
@@ -605,7 +608,7 @@ impl RaceSession {
             session_id: self.session_id,
             speedway: self.layout.speedway,
             laps_completed: self.laps_completed,
-            total_ms: now_ms.saturating_sub(self.started_ms),
+            total_ms,
             best_lap_ms: self.best_lap_ms,
             placement: None,
             reward,

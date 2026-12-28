@@ -26,7 +26,25 @@
     }
   },
   "kinds": {
-    "cracked_claw": {"definition_id": 950016, "name": "Cracked Claw", "name_id": 76410, "model_id": 677, "rank": "dungeon_boss", "max_health": 5320, "boss": true, "nameplate": "prominent", "overhead_effect_id": 5569, "boss_bar_hit_to_results": true},
+    "cracked_claw": {
+      "definition_id": 950016,
+      "name": "Cracked Claw",
+      "name_id": 76410,
+      "model_id": 677,
+      "rank": "dungeon_boss",
+      "max_health": 5320,
+      "boss": true,
+      "nameplate": "prominent",
+      "overhead_effect_id": 5569,
+      "boss_bar_hit_to_results": true,
+      "behaviour": {
+        "stance": {"move": "hold", "attack": "melee"},
+        "rules": [
+          {"id": "approach", "when": {"player_within": {"m": 8}}, "do": [{"stance": {"move": "chase", "attack": "melee"}}], "once": true},
+          {"id": "provoke", "when": {"hit": {}}, "do": [{"stance": {"move": "chase", "attack": "melee"}}], "once": true}
+        ]
+      }
+    },
     "cray_egg": {"definition_id": 1400704, "name": "Cray Egg", "name_id": 130682, "model_id": 682, "rank": "object", "max_health": 1, "scale": 4.5, "nameplate": "hidden", "death_effect_id": 15248, "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}},
     "crayling": {"definition_id": 1400705, "name": "Crayling", "name_id": 76486, "model_id": 471, "rank": "minion", "scale": 0.46, "nameplate": "hidden", "wake_effect_id": 5196},
     "elder_swamp_cray": {
@@ -158,7 +176,7 @@
       ]
     },
     "entry_3": {
-      "definition": "spotted_toad",
+      "definition": "giant_toad",
       "at": [
         258,
         41.18,
@@ -168,25 +186,25 @@
     "entry_4": {
       "definition": "spotted_toad",
       "at": [
-        258,
-        40.75,
-        228
+        260,
+        40.78,
+        227.3
       ]
     },
     "entry_5": {
       "definition": "giant_toad",
       "at": [
-        255,
-        41.02,
-        224
+        258.6,
+        40.78,
+        228.5
       ]
     },
     "entry_6": {
-      "definition": "giant_toad",
+      "definition": "spotted_toad",
       "at": [
-        259,
-        40.92,
-        224
+        256.5,
+        40.77,
+        230.8
       ]
     },
     "bend_1": {
@@ -588,22 +606,22 @@
       ],
       "tint_alias": "pea"
     },
-    "pearls_1": {"definition": "cray_egg", "at": [118.4, 41.52, 240.39]},
-    "pearls_2": {"definition": "cray_egg", "at": [114.35, 41.52, 236.19]},
-    "crayling_2": {"definition": "crayling", "at": [114.35, 41.0, 236.19], "dormant": true, "tint_alias": "red"},
-    "pearls_3": {"definition": "cray_egg", "at": [111.25, 41.8, 232.35]},
-    "crayling_3": {"definition": "crayling", "at": [111.25, 41.28, 232.35], "dormant": true, "tint_alias": "red"},
-    "pearls_4": {"definition": "cray_egg", "at": [114.16, 41.52, 224.04]},
-    "crayling_4": {"definition": "crayling", "at": [114.16, 41.0, 224.04], "dormant": true, "tint_alias": "red"},
-    "pearls_5": {"definition": "cray_egg", "at": [120.08, 41.52, 222.09]},
-    "crayling_5": {"definition": "crayling", "at": [120.08, 41.0, 222.09], "dormant": true, "tint_alias": "red"},
-    "pearls_6": {"definition": "cray_egg", "at": [124.88, 41.8, 226.6]},
-    "crayling_6": {"definition": "crayling", "at": [124.88, 41.28, 226.6], "dormant": true, "tint_alias": "red"},
-    "pearls_7": {"definition": "cray_egg", "at": [125.72, 41.53, 229.22]},
-    "crayling_7": {"definition": "crayling", "at": [125.72, 41.01, 229.22], "dormant": true, "tint_alias": "red"},
-    "pearls_8": {"definition": "cray_egg", "at": [128.5, 41.66, 232.07]},
-    "crayling_8": {"definition": "crayling", "at": [128.5, 41.14, 232.07], "dormant": true, "tint_alias": "red"},
-    "boss": {"definition": "cracked_claw", "at": [118.78, 41.28, 231.49], "heading": 0.97, "boss": true, "scale": 1, "dormant": true},
+    "pearls_1": {"definition": "cray_egg", "at": [117.3, 41.52, 241]},
+    "pearls_2": {"definition": "cray_egg", "at": [114.4, 41.52, 237.6]},
+    "crayling_2": {"definition": "crayling", "at": [114.4, 41.0, 237.6], "dormant": true, "tint_alias": "red"},
+    "pearls_3": {"definition": "cray_egg", "at": [111.1, 41.8, 232.9]},
+    "crayling_3": {"definition": "crayling", "at": [111.1, 41.28, 232.9], "dormant": true, "tint_alias": "red"},
+    "pearls_4": {"definition": "cray_egg", "at": [112.6, 41.8, 227.5]},
+    "crayling_4": {"definition": "crayling", "at": [112.6, 41.28, 227.5], "dormant": true, "tint_alias": "red"},
+    "pearls_5": {"definition": "cray_egg", "at": [114.8, 41.52, 223.2]},
+    "crayling_5": {"definition": "crayling", "at": [114.8, 41.0, 223.2], "dormant": true, "tint_alias": "red"},
+    "pearls_6": {"definition": "cray_egg", "at": [121.1, 41.52, 222.6]},
+    "crayling_6": {"definition": "crayling", "at": [121.1, 41.0, 222.6], "dormant": true, "tint_alias": "red"},
+    "pearls_7": {"definition": "cray_egg", "at": [126.5, 41.61, 227.8]},
+    "crayling_7": {"definition": "crayling", "at": [126.5, 41.09, 227.8], "dormant": true, "tint_alias": "red"},
+    "pearls_8": {"definition": "cray_egg", "at": [129.8, 41.76, 231]},
+    "crayling_8": {"definition": "crayling", "at": [129.8, 41.24, 231], "dormant": true, "tint_alias": "red"},
+    "boss": {"definition": "cracked_claw", "at": [121.5, 41.28, 231.5], "heading": 0.97, "boss": true, "scale": 1, "dormant": true},
     "tunnel": {
       "definition": "frog_log",
       "at": [
@@ -1077,9 +1095,9 @@
     "bones_6": {
       "definition": "bones",
       "at": [
-        123,
+        125.1,
         41.28,
-        234
+        239.1
       ],
       "heading": -1.8,
       "tags": [
@@ -1092,9 +1110,9 @@
     "spirit_6": {
       "definition": "lost_explorer",
       "at": [
-        123,
+        125.1,
         41.28,
-        234
+        239.1
       ],
       "heading": -1.8,
       "dormant": true
@@ -1243,7 +1261,7 @@
       "tint_alias": "pea"
     }
   },
-  "points": {"pearls": [[118.78, 41.28, 231.49]], "egg_drop": [[118.4, 41.0, 240.39]]},
+  "points": {"pearls": [[121.5, 41.28, 231.5]], "egg_drop": [[117.3, 41.0, 241]]},
   "waves": [],
   "objectives": [
     {
@@ -1267,7 +1285,7 @@
     }
   ],
   "script": [
-    {"id": "wake_boss", "when": {"player_within": {"point": "pearls", "m": 22}}, "once": true, "do": [{"wake": {"tag": "actor:boss"}}]},
+    {"id": "wake_boss", "when": {"player_within": {"point": "pearls", "m": 39}}, "once": true, "do": [{"wake": {"tag": "actor:boss"}}]},
     {"id": "burst_1", "when": {"died": {"tag": "actor:pearls_1"}}, "once": true, "do": [{"drop_power_ups": {"table": "cray_egg", "at": "egg_drop"}}]},
     {"id": "burst_2", "when": {"died": {"tag": "actor:pearls_2"}}, "once": true, "do": [{"wake": {"tag": "actor:crayling_2"}}]},
     {"id": "burst_3", "when": {"died": {"tag": "actor:pearls_3"}}, "once": true, "do": [{"wake": {"tag": "actor:crayling_3"}}]},
@@ -1679,6 +1697,8 @@
     {"kind": "video", "evidence": "NtXTmB-wPW0 0:02 and 0:34: five knockouts on the entrance road and at the first Lost Explorer. The Cracked Claw Caverns guide also lists five."},
     {"kind": "client", "evidence": "Start panel: Images.txt 9551 (icon_ui_minigamestart_panelgraphic_crackedclawcave.dds); CombatPanels activity 118, not the Games thumbnail or marker."},
     {"kind": "video", "evidence": "8-n-7P6VAHQ 02:06–02:09: pink-white shells, moving beam and charge. 02:11–02:18: boss down with shells intact, hits, pale splats, white puffs, small red cray and an orange pickup; 02:22 door back up the corridor. kwlcBo-8dQw 04:19–04:39 shows the travelling beam on an earlier layout."},
+    {"kind": "video", "evidence": "NtXTmB-wPW0 00:02–00:04: two dark toads in front, a dark one at far left, spotted/dark/spotted across the back. Three rear diamonds overlap on the right; no separate central pair. 02:06–02:12: the illuminated boss is visible through the arch while the Elder is still alive. 02:14–02:17: eight stationary perimeter marks; the central one advances. The sixth pile is to the left on entering, beside the wall, not under the boss. 02:18–02:20: the new spirit marker is separate from the boss and remaining eggs."},
+    {"kind": "reconstructed", "evidence": "(R) Registered NtXTmB-wPW0 minimap at 2.82 px/m against bs_cracked_claw_caverns. Entry positions are a snapshot, not a recovered patrol. The boss is visible from ~153/254, holds near 121.5/231.5 until the approach from ~127/238, then closes. Estimate 39 m reveal, 8 m pursuit or retaliation on hit. Egg and sixth spirit locations are rounded within marker uncertainty; use the same spot for each shell's contents and for the sixth pile and miner. Zone 1204 collision on the upper deck sets heights, retaining the shell pivot offset."},
     {"kind": "reference", "evidence": "Dungeons_Battles Doc p.106: eight eggs around Cracked Claw, one consumable instead of a hatchling. NtXTmB-wPW0 02:14 minimap includes a central mark, not nine adult escorts. Keep the filmed near-side sixth pile: at 02:14 its prompt is already in reach upon entering."},
     {"kind": "client", "evidence": "Models 682 bs_pearl_01 (mesh centred on origin, 0.255 m tall), 471 cray_arctic_swamp (red). Global.Text 130682 Cray Egg, 76486 Crayling, 76463 egg bursts. The decorative pearl clusters in the scene are not at these positions."},
     {"kind": "reconstructed", "evidence": "(R) This changed chamber needs one native load. One hit to open; size and vertical offset, white splat 15248, small mist 5196, large actor god-beam 5569, pickup slot and Flame Wave are visual estimates. The exact emitter, beam colour, pickup type and possible randomization are not captured."},

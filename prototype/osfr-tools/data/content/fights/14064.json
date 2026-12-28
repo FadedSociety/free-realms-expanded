@@ -139,6 +139,7 @@
   "source": [
     {"kind": "reconstructed", "evidence": "(R) Move the third Defender 1.25 m toward its neighbor, out of collision on the descent. Keep the airborne shaft markers unchanged. Walkable offsets use the client ss_cray_caves mesh, not captured transforms."},
     {"kind": "capture", "evidence": "client-baseline-20261227T013303Z: fight 14064 loaded ss_cray_caves. Active run and world_ready at zone 1209 (server-stdout.log:21,22); client requested ss_cray_caves resources. Arrival only, not a roster or clear check."},
+    {"kind": "reconstructed", "evidence": "(R) Fight 14064 needs one native load of ss_cray_caves with this roster. Server replay does not verify client rendering."},
     {"kind": "reconstructed", "evidence": "(R) Kelp Knight Oseidon: the fork's model 11122 is its own id for cray_king_lowtide.adr; the 2014 client's Models.txt names that file 4446"},
     {"kind": "client", "evidence": "Card: Global.Text 71694, 76456, icon 9555 (the fork battle's own ids)."},
     {"kind": "video", "evidence": "7rR9RjQFISA 2–36s: two Scavenger packs, then the upper pools. The Surfer Kid objective in this version is not shown in the two complete runs."},

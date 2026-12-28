@@ -40,6 +40,10 @@
   {
    "kind": "reconstructed",
    "evidence": "(R) Where an item has no independent attack listing, use the documented pair for its own job and family, not a title or actor rule. The ID groups below preserve client Power 1 to 5. Raw Power 0 without scaling text uses tier 1, following the existing ordinary items, not a claim of retail Power."
+  },
+  {
+   "kind": "reconstructed",
+   "evidence": "(R) Riptide: 911330-911335 are local definition IDs for client names 442832-442837, not recovered item IDs. The cards identify the pairs, rank and Power; reuse the existing ability ladders, not the displayed damage as base damage."
   }
  ],
  "energy": {
@@ -961,7 +965,7 @@
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 (Explosive Arrow)"
     },
     {
      "kind": "wiki",
@@ -1030,7 +1034,7 @@
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 (Explosive Arrow)"
     }
    ],
    "legacy_ids": [62019]
@@ -1084,7 +1088,7 @@
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 (Explosive Arrow)"
     }
    ],
    "legacy_ids": [62019]
@@ -1139,7 +1143,7 @@
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 (Explosive Arrow)"
     }
    ],
    "legacy_ids": [62019]
@@ -1204,7 +1208,7 @@
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 (Explosive Arrow)"
     }
    ],
    "legacy_ids": [62019]
@@ -1258,7 +1262,7 @@
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 (Explosive Arrow)"
     }
    ],
    "legacy_ids": [62019]
@@ -1322,7 +1326,7 @@
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 (Explosive Arrow)"
     }
    ],
    "legacy_ids": [62019]
@@ -1380,7 +1384,7 @@
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 (Explosive Arrow)"
     }
    ],
    "legacy_ids": [62019]
@@ -1465,7 +1469,7 @@
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 (Explosive Arrow)"
     }
    ],
    "legacy_ids": [62019]
@@ -1525,7 +1529,7 @@
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 (Explosive Arrow)"
     }
    ],
    "legacy_ids": [62019]
@@ -1607,7 +1611,7 @@
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 (Explosive Arrow)"
     },
     {
      "kind": "client",
@@ -1682,7 +1686,7 @@
     },
     {
      "kind": "reconstructed",
-     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 that quest 3010011 names"
+     "evidence": "(R) legacy_ids: credits the 2009 skill 62019 (Explosive Arrow)"
     }
    ],
    "legacy_ids": [62019]
@@ -8160,7 +8164,7 @@
    "super": "spinning_attack",
    "from_power": 2,
    "min_level": 6,
-   "items": {"2": [910231]},
+   "items": {"2": [911681]},
    "source": [{"kind": "reconstructed", "evidence": "(R) Feathered Axe of Ragnarok, client text 442921. Sibling Feathered Hammer and Bow tooltips give level 6 Power 2. Warrior Riptide axe shows Chop and Spinning Attack; no exact Warrior Ragnarok tooltip recovered. Not the Awakened weapon."}]
   },
   "warrior/warrior_s_chop+whirlwind_strike": {
@@ -8351,6 +8355,72 @@
    "item_text": [442441, 442447],
    "source": [{"kind": "client", "evidence": "Forbidden Magic: exact item name and description locale IDs, not an inventory ID"}, {"kind": "wiki", "evidence": "Awakened weapon rev 48381, level 20, Power 5"}],
    "third": "frost_snap"
+  },
+  "archer/archer_s_shot+volley": {
+   "job": 35,
+   "basic": "archer_s_shot",
+   "super": "volley",
+   "from_power": 2,
+   "min_level": 5,
+   "items": {
+    "2": [911330]
+   },
+   "source": [{"kind": "wiki", "evidence": "Archer's Tentacle Bow of Riptide rev 27706, item tooltip 41d600c9b9a2332ffb0ff6a3ff456ea95c7a8e60: level 5, Power 2, Archer's Shot and Volley."}]
+  },
+  "brawler/brawler_s_smash+leg_sweep": {
+   "job": 43,
+   "basic": "brawler_s_smash",
+   "super": "leg_sweep",
+   "from_power": 2,
+   "min_level": 5,
+   "items": {
+    "2": [911331]
+   },
+   "source": [{"kind": "wiki", "evidence": "Brawler's Tentacle Hammer of Riptide rev 47112, item tooltip 8bdf99e904f70756f100fe14a7248dbd6e3ebe15: level 5, Power 2, Brawler's Smash and Leg Sweep."}]
+  },
+  "medic/medic_s_slice+triage": {
+   "job": 11,
+   "basic": "medic_s_slice",
+   "super": "triage",
+   "from_power": 2,
+   "min_level": 5,
+   "items": {
+    "2": [911332]
+   },
+   "source": [{"kind": "wiki", "evidence": "Medic's Tentacle Bonesaw of Riptide rev 27625, item tooltip a0966c18914d043072235b6bddc787c46d61137c: level 5, Power 2, Medic's Slice and Triage."}]
+  },
+  "ninja/ninja_s_slash+dragonstrike": {
+   "job": 2,
+   "basic": "ninja_s_slash",
+   "super": "dragonstrike",
+   "from_power": 2,
+   "min_level": 5,
+   "items": {
+    "2": [911333]
+   },
+   "source": [{"kind": "wiki", "evidence": "Ninja's Tentacle Sword of Riptide rev 47548, item tooltip 693f4aea9525f910f3c77eeef2d6ce5211182807: level 5, Power 2, Ninja's Slash and Dragonstrike."}]
+  },
+  "warrior/warrior_s_chop+spinning_attack": {
+   "job": 32,
+   "basic": "warrior_s_chop",
+   "super": "spinning_attack",
+   "from_power": 2,
+   "min_level": 5,
+   "items": {
+    "2": [911334]
+   },
+   "source": [{"kind": "wiki", "evidence": "Warrior's Tentacle Axe of Riptide rev 47679, item tooltip bbfa29e279788d48c285d49b9f947bf6fb0f77e6: level 5, Power 2, Warrior's Chop and Spinning Attack."}]
+  },
+  "wizard/wizard_s_blast+lightning_blast": {
+   "job": 12,
+   "basic": "wizard_s_blast",
+   "super": "lightning_blast",
+   "from_power": 2,
+   "min_level": 5,
+   "items": {
+    "2": [911335]
+   },
+   "source": [{"kind": "wiki", "evidence": "Wizard's Tentacle Wand of Riptide rev 29452, item tooltip 8a9a1618a06faf939bea0939d286ff7c83851c98: level 5, Power 2, Wizard's Blast and Lightning Blast."}]
   },
   "archer/magma_shot+volcanic_rain": {
    "job": 35,

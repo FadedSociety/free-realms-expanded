@@ -10,7 +10,7 @@
 //! opening entries. Rewards are granted by the authoritative opening engine;
 //! this module does not invent native reward previews or completion dialogue.
 
-use crate::opening::OpeningJournalEntry;
+use crate::opening::{JOB_CENTER, JobCenterDialogue, OpeningJournalEntry};
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
 use std::collections::{BTreeMap, BTreeSet};
@@ -476,6 +476,41 @@ fn empty_reward(bytes: &mut Vec<u8>) {
     bytes.extend([0; 69]);
 }
 
+impl JobCenterDialogue {
+    /// The Queen's 49/1. As on a regional offer, the trailing pair names the
+    /// visible speaker, not the unrebound opening actor or a quest definition.
+    pub fn offer_packet(guid: u64) -> io::Result<Vec<u8>> {
+        let mut reward = Vec::new();
+        empty_reward(&mut reward);
+        crate::npc_interaction::encode_quest_offer_49_1(&crate::npc_interaction::QuestOfferPacket49_1 {
+            quest_id: JOB_CENTER,
+            intro_text_string_id: 5100580,
+            field_2: 5100581,
+            name_string_id: 5100581,
+            description_string_id: 5100582,
+            field_5: 5100581,
+            members_only: false,
+            reward_bundle_body: reward,
+            trailing_dwords: [guid as u32, (guid >> 32) as u32],
+            trailing_float_bits: 0,
+            trailing_flags: [false; 2],
+        }).map_err(|_| invalid("invalid Job Center offer"))
+    }
+
+    /// The third Sunspark interaction. The empty preview is intentional;
+    /// the quest stays in the journal until the player's 49/14 Thanks reply.
+    pub fn turnin_packet(guid: u64) -> io::Result<Vec<u8>> {
+        if guid == 0 {
+            return Err(invalid("missing Job Center turn-in actor"));
+        }
+        let mut bytes = packet(13);
+        crate::quest_engine::put_end_screen_ids(&mut bytes, JOB_CENTER as i32, guid, 5100583);
+        empty_reward(&mut bytes);
+        bytes.extend(0.0f32.to_le_bytes());
+        Ok(bytes)
+    }
+}
+
 fn quest_record(
     bytes: &mut Vec<u8>,
     entry: &OpeningJournalEntry,
@@ -483,7 +518,9 @@ fn quest_record(
 ) {
     integer(bytes, entry.quest_id as i32);
     integer(bytes, entry.title_id as i32);
-    integer(bytes, entry.description_id as i32);
+    // The tracker uses the short instruction; the Queen's expanded card keeps 5100582.
+    let description = if entry.quest_id == JOB_CENTER { 5100585 } else { entry.description_id };
+    integer(bytes, description as i32);
     integer(bytes, 0); // Unknown4: ending-description locale ID is not supplied.
     bytes.push(0); // Unknown5.
     bytes.extend(0i64.to_le_bytes()); // Unknown6: no recovered acceptance timestamp.

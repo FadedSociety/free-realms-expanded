@@ -595,6 +595,7 @@
   },
   "source": [
     {"kind": "capture", "evidence": "client-baseline-20261227T015255Z: fight 14001 loaded sg_cliffs_of_insanity. Active run and world_ready at zone 1235 (server-stdout.log:13,14); client requested sg_cliffs_of_insanity resources. Arrival only, not a roster or clear check."},
+    {"kind": "reconstructed", "evidence": "(R) Fight 14001 needs one native load of sg_cliffs_of_insanity with this roster. Server replay does not verify client rendering."},
     {
       "kind": "video",
       "evidence": "ueiE9mSpkIY 70–144s: arrival above the cages, five knockouts and Goals (2): defeat Taka and release ten caged birds. 154–160s: pale ninjas at the log, Fetch! and white throws. 198–218s: fighting near the banners, smoke, guards and a melee swing."

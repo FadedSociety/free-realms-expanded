@@ -74,10 +74,9 @@ const FRESH_GUID: u64 = 0x4649_454c_0000_0000;
 /// catalogue row but no spawn. L1193 dropped the Thugawug Thug's (FRESH_GUID + 3):
 /// Local Hero is won in its battle, whose starter is the Legacy body on that spot.
 const SPAWNS: &[(u64, i64, u32, &[u32])] = &[
-    (FRESH_GUID + 4, 1638, 5, &[3010005]),
     (FRESH_GUID + 5, 1639, 5, &[3010018, 3150012]),
     (FRESH_GUID + 6, 3491, 9, &[3150012]),
-    (FRESH_GUID + 7, 1294, 5, &[3010008, 3010011, 3090007]),
+    (FRESH_GUID + 7, 1294, 5, &[3090007]),
     (FRESH_GUID + 8, 1474, 9, &[3150007, 3160006]),
     (FRESH_GUID + 9, 2660, 5, &[3000040]),
     (FRESH_GUID + 10, 2872, 5, &[3010025]),
@@ -94,6 +93,7 @@ const NO_FIELD_SPAWN: &[&str] = &[
     "frostfang_growler",
     "willow_slamdash",
     "thugawug_thug",
+    "thugawug_fumbler", // Taking Aim counts the Bumbler encounter, not an outdoor double.
     "frostfang_snarler",
 ];
 

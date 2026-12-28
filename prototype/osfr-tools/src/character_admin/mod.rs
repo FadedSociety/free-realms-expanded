@@ -587,6 +587,8 @@ impl ItemLinks {
                     EffectKind::Transform { .. } => "Transform",
                     EffectKind::Scale { .. } => "Scale",
                     EffectKind::Strike { .. } => "Strike",
+                    EffectKind::ThugawugDecoy {} => "Thugawug decoy",
+                    EffectKind::NinjaVarnish { .. } => "Ninja varnish",
                     EffectKind::PlacedCake { .. } => "Placed cake",
                     EffectKind::Burst { .. } => "Burst",
                 };

@@ -779,14 +779,14 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "evidence": "(R) G402607 is the journal summary after the offer, G402608 the following first-person reply. Eddie proposes a nickname after the Snowspurs, calls the player Hot Shot after the Goalbusters, then refers back to it in G414937."
         }
       ],
       "enabled": true,
       "job": 52,
-      "description_string_id": 402605,
+      "description_string_id": 402607,
       "intro_text_string_id": 402605,
-      "end_text_string_id": 416261
+      "end_text_string_id": 402608
     },
     {
       "id": 3140009,
@@ -887,14 +887,14 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "evidence": "(R) G402587 is the journal summary after the offer, G402588 the following first-person reply. Eddie proposes a nickname after the Snowspurs, calls the player Hot Shot after the Goalbusters, then refers back to it in G414937."
         }
       ],
       "enabled": true,
       "job": 52,
-      "description_string_id": 402585,
+      "description_string_id": 402587,
       "intro_text_string_id": 402585,
-      "end_text_string_id": 416261
+      "end_text_string_id": 402588
     },
     {
       "id": 3140010,
@@ -1337,16 +1337,29 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "finish_minigame",
           "id": 1,
-          "text_string_id": 415019,
+          "text_string_id": 415086,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 415019 'Click the barrel', the goal line after this quest's title in the client's string table."
+              "evidence": "MiniGameData 334, G415019 Click the barrel, G415086 Play the Missing Soccer Balls minigame, G415123 Find the missing soccer balls."
             }
           ],
-          "npc_id": 9500003335
+          "minigame_id": 334,
+          "count": 1
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 402698,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Eddie thanks the player for gathering the balls in G414961; G402698 returns to Coach Eddie."
+            }
+          ],
+          "npc_id": 9000000053
         }
       ],
       "rewards": [
@@ -1373,23 +1386,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -1397,7 +1394,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
         }
       ],
       "description_string_id": 414960,

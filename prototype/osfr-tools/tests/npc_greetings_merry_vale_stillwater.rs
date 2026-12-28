@@ -632,10 +632,97 @@ fn is_bound_dig_move(old: &Value, new: &Value) -> bool {
         && without_fields(old, &fields) == without_fields(new, &fields)
 }
 
+// A filmed route can resolve the body, season, shop and placement together. Keep
+// the greeting, identity, quest links and their provenance out of that allowance.
+fn cited_world_row(old: &Value, new: &Value) -> bool {
+    let fields = [
+        "position", "position_reason", "rotation", "heading", "placement", "placement_source",
+        "placement_confidence", "placement_candidates", "location_evidence", "source",
+        "model_id", "model_file_name", "texture_alias", "tint_alias", "live_event",
+        "title_or_role", "roles", "vendor_stock", "vendor_stock_reason", "quest_gate",
+        "quests_given_text", "quests_accepted_reason", "zone", "zone_id", "zone_reason",
+        "presence", "services", "enemy_kind", "name_string_id_reason",
+        "capture_match", "position_w", "name_string_id", "quest_ids_given", "quests_accepted", "quests_given",
+    ];
+    // Provenance may change when a body is placed; never accept a different
+    // localized name, quest list, capture identity or homogeneous coordinate.
+    for key in ["capture_match", "position_w", "name_string_id", "quest_ids_given", "quests_accepted", "quests_given"] {
+        if old[key] != new[key] {
+            return false;
+        }
+    }
+    if new["zone_id"] != old["zone_id"] && !old["zone_id"].is_null() {
+        return false;
+    }
+    if new["placement"] == "instance" && (new["placement_source"] != "instance_interior"
+        || !new["location_evidence"].as_array().is_some_and(|a| !a.is_empty()))
+    {
+        return false;
+    }
+    let cited = |key: &str| {
+        let sources = &new["field_sources"][key];
+        sources != &old["field_sources"][key] && sources.as_array().is_some_and(|rows| {
+            rows.iter().any(|row| row["evidence"].as_str().is_some_and(|s| !s.trim().is_empty()))
+        })
+    };
+    if new["position"] != old["position"] && !cited("position") {
+        return false;
+    }
+    if new["quest_gate"] != old["quest_gate"] && !cited("quest_gate") {
+        return false;
+    }
+    // A quest offer can be removed from general Talk in the same regional pass.
+    // Require its actual client ID in the explanation; never permit a replacement greeting.
+    if let Some(id) = old["greeting_string_id"].as_u64() {
+        if new.get("greeting_string_id").is_none() && cited("greeting_reason")
+            && new["greeting_reason"].as_str().is_some_and(|text| text.contains(&id.to_string()))
+        {
+            let omitted = ["greeting_string_id", "greeting_reason"];
+            return without_fields(&without_fields(old, &omitted), &fields)
+                == without_fields(&without_fields(new, &omitted), &fields);
+        }
+    }
+    (fields.iter().any(|key| cited(key)) || old["location_evidence"] != new["location_evidence"])
+        && without_fields(old, &fields) == without_fields(new, &fields)
+}
+
 /// A placement review can resolve a zone-centre guess to a documented POI or a POI
 /// to a dungeon interior. Neither change may edit identity, bindings or greetings.
 fn is_placement_change_between(old: &Value, new: &Value) -> bool {
+    // A recovered body can be inserted next to its peers. Existing rows must
+    // retain their order and ownership, including every greeting binding.
+    let (Some(before), Some(after)) = (old["records"].as_array(), new["records"].as_array()) else {
+        return false;
+    };
+    let mut existing;
+    let new = if before.len() == after.len() {
+        new
+    } else {
+        let ids: BTreeSet<_> = before.iter().filter_map(|r| r["npc_id"].as_u64()).collect();
+        let mut added = BTreeSet::new();
+        for row in after {
+            let Some(id) = row["npc_id"].as_u64() else { return false };
+            if ids.contains(&id) {
+                continue;
+            }
+            if !added.insert(id) || row["placement"] != "legacy_data"
+                || row["model_id"].as_u64().unwrap_or(0) == 0
+                || !row["greeting_string_id"].is_null()
+                || !row["roles"].as_array().is_some_and(|r| r.iter().any(|v| v == "vendor" || v == "ambient"))
+                || !row["field_sources"]["position"].as_array().is_some_and(|r| r.iter().any(|s|
+                    s["kind"] == "legacy-data" && s["evidence"].as_str().is_some_and(|e| !e.is_empty())))
+            {
+                return false;
+            }
+        }
+        existing = new.clone();
+        existing["records"].as_array_mut().unwrap().retain(|r| ids.contains(&r["npc_id"].as_u64().unwrap()));
+        &existing
+    };
     changed_rows_are(old, new, false, |old, new| {
+        if cited_world_row(old, new) {
+            return true;
+        }
         let fields = ["placement", "placement_source", "placement_confidence", "position_reason"];
         // A region can also have documented approach/facing corrections in the same pass.
         if old["placement"] == new["placement"] {
@@ -683,8 +770,9 @@ fn is_placement_change_between(old: &Value, new: &Value) -> bool {
                 && old["field_sources"]["position"] != new["field_sources"]["position"]
                 && without_fields(old, &moved) == without_fields(new, &moved);
         }
-        old["placement"].as_str() == Some("poi_anchor")
+        matches!(old["placement"].as_str(), Some("poi_anchor" | "unanchored"))
             && new["placement"].as_str() == Some("instance")
+            && new["placement_source"] == "instance_interior"
             && without_fields(old, &fields) == without_fields(new, &fields)
     })
 }
@@ -1034,6 +1122,9 @@ fn every_edited_row_has_resolved_client_provenance() {
     );
 }
 
+// Arianna is both a greeting target and the bound control in the private fixture.
+const FESTIVAL_MS: u64 = 1_771_070_400_000; // 2026-02-14 12:00 UTC
+
 #[test]
 fn merry_vale_and_stillwater_rows_send_their_greeting_in_26_3() {
     // Service path: the context the router copies into the 26/3 body.
@@ -1049,6 +1140,7 @@ fn merry_vale_and_stillwater_rows_send_their_greeting_in_26_3() {
 
     // Dispatch path: gateway -> Gameplay -> gameplay/npc.rs -> dialogue_packet_with.
     let mut game = Gameplay::load(&gameplay_dir(), None).expect("gameplay content loads");
+    game.set_event_clock(Some(FESTIVAL_MS));
     for target in &NEW_GREETINGS {
         assert_eq!(
             gameplay_talk_body(&mut game, target.file, target.npc_id),
@@ -1154,8 +1246,12 @@ fn a_zero_or_missing_greeting_falls_back_to_no_body() {
         Some(control.greeting),
         "the fixture still sends a bound row's own id"
     );
+    for file in ["client_areas.json", "event_calendar.json"] {
+        fs::copy(content_dir().join(file), fixture.0.join(file)).expect("fixture event calendar");
+    }
     let mut fixture_game =
         Gameplay::load(&fixture.0, None).expect("the fixture gameplay content loads");
+    fixture_game.set_event_clock(Some(FESTIVAL_MS));
     assert_eq!(
         gameplay_talk_body(&mut fixture_game, "merry_vale.json", BLANK_MERRY_VALE),
         139_503,

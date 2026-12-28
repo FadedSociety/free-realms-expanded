@@ -28,13 +28,16 @@ struct Binding {
     source: String,
 }
 
-/// L086: one prize: a bare item id, or an item for members only and/or one gender (1 boy, 2 girl). Wiki
+/// One prize: coins (gifts only), a bare item id, or an item with rules (1 boy, 2 girl). Wiki
 /// (Mystery Chest page): the Sci-Fi chest's Flying Saucer was a members' prize, and the Chest of Wonders held a
 /// boys' Desert Traveler set and a girls' Elegant Desert set.
 #[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
-#[serde(untagged)]
+#[serde(untagged, deny_unknown_fields)]
 enum Prize {
     Item(i32),
+    Coins {
+        coins: u32,
+    },
     Ruled {
         item: i32,
         #[serde(default)]
@@ -55,22 +58,17 @@ fn one() -> u32 {
 }
 
 impl Prize {
-    fn item(self) -> i32 {
+    fn item(self) -> io::Result<(i32, u32)> {
         match self {
-            Self::Item(item) | Self::Ruled { item, .. } => item,
-        }
-    }
-
-    fn count(self) -> u32 {
-        match self {
-            Self::Item(_) => 1,
-            Self::Ruled { count, .. } => count,
+            Self::Item(item) => Ok((item, 1)),
+            Self::Ruled { item, count, .. } => Ok((item, count)),
+            Self::Coins { .. } => Err(invalid("expected an item prize")),
         }
     }
 
     fn weight(self) -> u32 {
         match self {
-            Self::Item(_) => 1,
+            Self::Item(_) | Self::Coins { .. } => 1,
             Self::Ruled { weight, .. } => weight,
         }
     }
@@ -78,7 +76,7 @@ impl Prize {
     /// Whether this player may draw it. An unknown gender (0) draws no gendered prize.
     fn fits(self, member: bool, gender: i32) -> bool {
         match self {
-            Self::Item(_) => true,
+            Self::Item(_) | Self::Coins { .. } => true,
             Self::Ruled {
                 members,
                 gender: only,
@@ -151,14 +149,21 @@ fn invalid(message: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }
 
-/// A chest's or gift's prizes: 1 to 64 distinct real items (no chest, no key), gender 1 or 2,
-/// count 1 to 1000, weight at least 1.
-fn check_prizes(inventory: &Inventory, prizes: &[Prize]) -> io::Result<()> {
+/// 1 to 64 distinct prizes: real items (no chest, no key), gender 1 or 2, count 1 to 1000,
+/// weight at least 1. A gift can also have one coin prize that fits the wire balance.
+fn check_prizes(inventory: &Inventory, prizes: &[Prize], mut allow_coins: bool) -> io::Result<()> {
     if prizes.is_empty() || prizes.len() > 64 {
         return Err(invalid("invalid chest or reward binding"));
     }
     let mut unique = std::collections::BTreeSet::new();
     for prize in prizes {
+        if let Prize::Coins { coins } = prize {
+            if !allow_coins || !(1..=i32::MAX as u32).contains(coins) {
+                return Err(invalid("only a gift can have one positive i32 coin prize"));
+            }
+            allow_coins = false;
+            continue;
+        }
         if let Prize::Ruled { gender, count, weight, .. } = prize {
             if gender.is_some_and(|gender| !matches!(gender, 1 | 2)) {
                 return Err(invalid("a chest prize's gender is 1 (boy) or 2 (girl)"));
@@ -167,7 +172,7 @@ fn check_prizes(inventory: &Inventory, prizes: &[Prize]) -> io::Result<()> {
                 return Err(invalid("a prize's count is 1 to 1000 and its weight at least 1"));
             }
         }
-        let reward = prize.item();
+        let (reward, _) = prize.item()?;
         let metadata = inventory.presentation(reward)?;
         if reward == KEY
             || metadata.item_type == 28
@@ -218,7 +223,7 @@ impl MysteryChests {
             {
                 return Err(invalid("invalid chest or reward binding"));
             }
-            check_prizes(inventory, &binding.rewards)?;
+            check_prizes(inventory, &binding.rewards, false)?;
             if rewards
                 .insert(binding.definition_id, binding.rewards)
                 .is_some()
@@ -237,7 +242,7 @@ impl MysteryChests {
             {
                 return Err(invalid("a gift is a named, sourced item that is not a chest"));
             }
-            check_prizes(inventory, &gift.rewards)?;
+            check_prizes(inventory, &gift.rewards, true)?;
             if gifts.insert(gift.definition_id, (gift.name, gift.rewards)).is_some() {
                 return Err(invalid("duplicate gift binding"));
             }
@@ -250,7 +255,7 @@ impl MysteryChests {
     }
 
     /// QF: open every gift in `inventory`: each unit is consumed and replaced by one weighted
-    /// draw of its prizes, with the chest's 50/1 reward window. `draw` gives the roll for an item
+    /// draw of its prizes, with a 50/1 item panel or coin toast. `draw` gives the roll for an item
     /// instance and the opening's place in this call. Returns the client replies and one chat
     /// line per opening, per gift a full bag kept, or per opening that failed (a failure changes
     /// nothing). At most 100 openings a call (R).
@@ -303,20 +308,27 @@ fn open_gift(
     prize: Prize,
     player_guid: u64,
 ) -> io::Result<Option<(Inventory, Vec<Vec<u8>>)>> {
-    let room = inventory.state().bag_stacks().max(crate::inventory::BAG_STACKS);
-    let reward = prize.item();
-    let metadata = inventory.presentation(reward)?;
     let mut staged = inventory.clone();
     let mut outcome = staged.consume(instance, 1)?;
-    let grant = staged.grant(0, reward, prize.count())?;
+    let source = u64::try_from(instance).unwrap_or(0);
+    if let Prize::Coins { coins } = prize {
+        outcome.replies.extend(staged.grant_coins(coins)?.replies);
+        outcome.replies.push(crate::kart_rewards::reward_bundle_toast(
+            source, player_guid, coins, 0,
+        )?);
+        return Ok(Some((staged, outcome.replies)));
+    }
+    let (reward, count) = prize.item()?;
+    let metadata = inventory.presentation(reward)?;
+    let grant = staged.grant(0, reward, count)?;
     outcome.replies.extend(grant.replies);
-    if staged.state().bag_stacks() > room {
+    if staged.state().bag_stacks() > inventory.state().bag_stacks().max(BAG_STACKS) {
         return Ok(None);
     }
     for (granted, quantity) in grant.granted {
         let tint = (staged.state().items.iter()).find(|row| row.id == granted).map_or(0, |row| row.tint);
         outcome.replies.push(mystery_chest::item_reward(
-            u64::try_from(instance).unwrap_or(0),
+            source,
             player_guid,
             granted,
             reward,
@@ -426,12 +438,12 @@ impl MysteryChests {
         // QF: by weight (equal odds when no prize names one, as before).
         let prize = draw_prize(prizes, member, gender, draw)
             .ok_or_else(|| invalid("chest draw found no prize"))?;
-        let reward = prize.item();
+        let (reward, count) = prize.item()?;
         let metadata = inventory.presentation(reward)?;
         let mut staged = inventory.clone();
         let mut outcome = staged.consume(chest.id, 1)?;
         outcome.replies.extend(staged.consume(key.id, 1)?.replies);
-        let grant = staged.grant(0, reward, prize.count())?;
+        let grant = staged.grant(0, reward, count)?;
         // Only the final shown stacks matter: spending the last key or chest can
         // make room, and a prize may merge into an existing stack.
         if staged.state().bag_stacks() > inventory.state().bag_stacks().max(BAG_STACKS) {
@@ -450,7 +462,7 @@ impl MysteryChests {
             player_guid,
             item_id,
             reward,
-            prize.count(),
+            count,
             0, // Inventory::grant grants the untinted item.
             metadata.icon_tint,
             metadata.icon_id,
@@ -472,7 +484,10 @@ mod tests {
             r#"[11, {"item": 12, "members": true}, {"item": 13, "gender": 1}, {"item": 14, "gender": 2, "members": true}]"#,
         )
         .unwrap();
-        let draw = |member, gender, roll| draw_prize(&prizes, member, gender, roll).unwrap().item();
+        let draw = |member, gender, roll| {
+            let (item, _) = draw_prize(&prizes, member, gender, roll).unwrap().item().unwrap();
+            item
+        };
         assert_eq!(draw(false, 1, 1), 13);
         assert_eq!(draw(true, 1, 1), 12);
         assert_eq!(draw(true, 1, 2), 13);

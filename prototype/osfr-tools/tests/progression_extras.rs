@@ -671,11 +671,14 @@ fn source_content_ids_are_unique_and_locale_backed() {
             .count(),
         240
     );
-    assert!(achievements.definitions.iter().all(|row| {
-        row.client_id
-            // The 0x41000000 namespace; `definition_id_assignment` records the last id (A68).
-            .is_some_and(|id| (0x4100_0001..=0x41ff_ffff).contains(&id))
-    }));
+    for row in &achievements.definitions {
+        if row.key == "wiki:achievement:259:united-we-stand" {
+            assert_eq!(row.client_id, Some(1045), "recovered live achievement");
+        } else {
+            assert!(row.client_id.is_some_and(|id| (0x4100_0001..=0x41ff_ffff).contains(&id)),
+                "local achievement outside the reconstructed namespace: {}", row.key);
+        }
+    }
     assert!(
         titles
             .definitions
@@ -833,9 +836,6 @@ const WAITING: &[(&str, &str)] = &[
     ("costume_shop_visited", "no Dress Up! costume shop visit event"),
     ("gifting_tree_gift", "the Snowhill Gifting Tree is not built"),
     ("snowhill_presents_solved", "the present-thief quest is not built"),
-    ("gifting_tree_saved", "the Snowhill Gifting Tree is not built"),
-    ("snow_days_dailies", "the Snow Days dailies are not all built"),
-    ("snowball_fighting_win", "Snowball Fighting (SB) is being built; it raises this event"),
     ("eight_bit_meep_summoned", "the 8-Bit Meep pet is not built"),
     ("love_arrows_hit_stone_heart", "the Stone Heart arrow game is not built"),
     // A68: live 2014 rows with no counter yet.
@@ -973,8 +973,11 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
                 }
             }
             "quest_done" => {
-                if quests_by_id.get(&arg.parse::<u64>().unwrap_or(0)) != Some(&true) {
-                    problems.push(format!("{name}: quest {arg} is not an enabled record"));
+                let ids: BTreeSet<_> = arg.split('|').map(|s| s.parse::<u64>().unwrap_or(0)).collect();
+                if ids.len() != arg.split('|').count() || threshold != Some(ids.len() as u64)
+                    || ids.iter().any(|id| quests_by_id.get(id) != Some(&true))
+                {
+                    problems.push(format!("{name}: quest set {arg} must count distinct enabled records"));
                 }
             }
             "quest_repeat_completions" => {
@@ -1036,7 +1039,8 @@ fn every_achievement_has_a_trigger_or_a_stated_reason() {
             "quest_completed_count" | "pet_trick" | "consumable_use" | "tcg_win"
             | "tcg_win_under" | "join_dance_team" | "job_rank_max" | "opening_complete"
             | "pets_owned" | "mounts_owned" | "recipes_all" | "style_card_equipped"
-            | "house_visited" | "house_customized" | "house_items_max" => {}
+            | "house_visited" | "house_customized" | "house_items_max"
+            | "abominable_treasure_claimed" => {}
             other => problems.push(format!("{name}: unknown counter kind {other}")),
         }
         if threshold.is_none_or(|t| t == 0) {
@@ -1067,6 +1071,7 @@ fn item_rewards_are_queued_as_claims_for_the_items_the_tables_hold() {
             .find(|(k, _)| k.contains(&format!(":{n}:")))
             .map(|(_, v)| v.clone())
     };
+    assert_eq!(by_number("259"), Some(vec![78398])); // United We Stand
     assert_eq!(by_number("309"), Some(vec![911083])); // Mini Holiday Tree
     assert_eq!(by_number("311"), Some(vec![911084])); // Green Santa Hat
     assert_eq!(by_number("313"), Some(vec![76623])); // Lump of Coal
@@ -1126,13 +1131,18 @@ fn the_150_4_packet_reads_back_the_way_the_client_reads_it() {
     let mut state = progression_extras::AchievementState::default();
     let done = &bindings.client_rows()[3];
     state.completed.insert(done.key.clone());
-    let packet = bindings.initialize_packet(&state);
+    // 0007-login.bin[184724..185424], identical to p1.pcap 150/4[75581..76281].
+    // Only Fire Hawk is owned. An unrelated mount and duplicate cannot move the bar.
+    let rides = [13459, 12671, 13459].into_iter().collect();
+    let packet = bindings.initialize_packet(&state, rides, 1393971836);
     assert_eq!(&packet[..6], &[150, 0, 4, 0, 0, 0], "family 150, subtype 4");
     let mut reader = ClientReader { bytes: &packet, at: 6 };
     let count = reader.u32() as usize;
     assert_eq!(count, bindings.client_rows().len());
     assert!(count > 100, "the bundled rows reach the window: {count}");
+    let mut saw_combiner = false;
     for row in bindings.client_rows() {
+        let start = reader.at;
         assert_eq!(reader.u32(), row.client_id, "the record key leads, as the list reader keys it");
         assert_ne!(row.name_id, 0, "no nameless record in the window");
         assert_eq!(reader.u32(), row.name_id);
@@ -1141,6 +1151,34 @@ fn the_150_4_packet_reads_back_the_way_the_client_reads_it() {
         let started = u64::from_le_bytes(reader.take(8).try_into().unwrap());
         let finished = u64::from_le_bytes(reader.take(8).try_into().unwrap());
         let bar = f32::from_le_bytes(reader.take(4).try_into().unwrap());
+        if row.client_id == 1045 {
+            saw_combiner = true;
+            assert_eq!((started, finished, bar), (1393971836, 0, 0.2));
+            let preview = reader.take(107);
+            assert_eq!(&preview[61..69], &[1, 0, 0, 0, 1, 0, 0, 0]); // one type-1 entry
+            assert_eq!(&preview[86..90], &78398u32.to_le_bytes());
+            assert_eq!(reader.u32(), 5);
+            for i in 0..5 {
+                assert_eq!(reader.u32(), i + 1);
+                assert_eq!(reader.u32(), 29484 + i);
+                assert_eq!(reader.u32(), 5102300 + 2 * i);
+                assert_eq!(reader.u32(), 5102301 + 2 * i);
+                assert_eq!(reader.take(1), &[0]);
+                reader.bundle();
+                let owned = u32::from(i == 4);
+                assert_eq!((reader.u32(), reader.u32(), reader.u32()), (1 + owned, owned, 1));
+                reader.take(9);
+            }
+            assert_eq!((reader.u32(), reader.u32(), reader.u32()), (8574, 0, 10));
+            reader.take(5);
+            assert_eq!(reader.u32(), 21);
+            assert_eq!(reader.at - start, 700);
+            assert_eq!(
+                digest(&packet[start..reader.at]),
+                "3cec28600ac8158570e1a5119291ca271240fee5cc175ada88a34c88d09a03a8"
+            );
+            continue;
+        }
         reader.bundle();
         assert_eq!(reader.u32(), 1, "one objective");
         reader.take(4 * 4 + 1); // key, definition id, name, description, bool
@@ -1166,6 +1204,7 @@ fn the_150_4_packet_reads_back_the_way_the_client_reads_it() {
         assert_eq!((started != 0, finished != 0), (this_done, this_done), "{}", row.key);
         assert_eq!(bar == 1.0, this_done, "the bar is full only when done");
     }
+    assert!(saw_combiner);
     assert_eq!(reader.at, packet.len(), "the reader consumes exactly the packet");
 }
 

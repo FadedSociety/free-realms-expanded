@@ -708,7 +708,7 @@
       ],
       "rewards": [
         {
-          "coins": 31,
+          "coins": 30,
           "items": [
             {
               "definition_id": 10817,
@@ -726,8 +726,12 @@
           },
           "source": [
             {
+              "kind": "video",
+              "evidence": "-vblkgZXRGY 2:10: Given to Guard pays 32 stars, 30 coins and one Amateur Brawler Triangle Shard."
+            },
+            {
               "kind": "reconstructed",
-              "evidence": "(R) T331: the retail quest payout is unknown; five coins and 25 Brawler (profile 43) XP follow the T101/T252 small-chapter rung used by 3030004/3030005. No item is granted: the Brawler trainer already grants the starter outfit, so a second free grant would be a sellable duplicate."
+              "evidence": "(R) T331: use the visible live reward over the conflicting 31-coin wiki cell. Credit stars to Brawler (profile 43)."
             },
             {
               "kind": "wiki",
@@ -736,10 +740,6 @@
             {
               "kind": "wiki",
               "evidence": "The reward items are the wiki's reward cells (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_given_to_guard_2c00ef); this replaces the earlier note that no item is granted."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "31 coins, the wiki's reward cell (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_brawler_given_to_guard_2c00ef); this replaces the earlier reconstructed amount."
             }
           ]
         }
@@ -772,10 +772,6 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) T331 enabled: Petra 9000000428 now has a drawable npc_spawns_extra row bound by content_key, so the 26/8 click reaches the real 26/10 Talk that completes this objective and the 49/13/49/14 turn-in."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T331: the reward decision is recorded on rewards[0].source; the skipped retail reward values remain unknown."
         },
         {
           "kind": "reconstructed",

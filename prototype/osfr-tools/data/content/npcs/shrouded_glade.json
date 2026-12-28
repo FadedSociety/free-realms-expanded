@@ -29,7 +29,7 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Leader of the Druids of the Branch; hands out the Power Stone for cleansing the corrupted wolves, fountains and druids. The Branchlord is the title the quests use, so Adrian and the Branchlord are probably one NPC [inferred]."
+        "Leader of the Druids of the Branch; hands out the Power Stone for cleansing the corrupted wolves, fountains and druids. Branchlord is Adrian Treebreeze's title, not a second actor."
       ],
       "roles": [
         "quest_giver"
@@ -52,19 +52,19 @@
       ],
       "services_reason": null,
       "position": [
-        0.61,
-        40.917,
-        1113.09
+        -77.8,
+        13.52,
+        1128.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9452957411987788,
+        -0.38268336,
         0.0,
-        0.3262145945101957
+        0.92387956
       ],
       "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
       "placement_candidates": [
         {
@@ -74,7 +74,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 8. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 3.5 m south from [4.108388, 41.038, 1113.08793] to [0.61, 40.917, 1113.09], the lab terrain bake: terrain floor, no obstacle over it. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Opposing sides of the lower road around the 304/320 minimap fixes (-81,1128), grounded on current terrain. Invasion only; exact offsets and yaw estimated.",
       "source": [
         {
           "kind": "client",
@@ -238,6 +238,10 @@
         ],
         "title_or_role": [
           {
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g@320: Adrian Treebreeze <Branchlord> is a single nameplate opposite the Venomlord in the invasion camp."
+          },
+          {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part F. The Gloam invasion cast, row 124; source cell: [client] [wiki Shrouded Gloam]"
           },
@@ -356,18 +360,22 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 302–306, 318–320: Brienne Ultrafang <Venomlord> at the waterfall rail opposite Adrian Treebreeze <Branchlord> on the tree side. uMQMQNSxVLs 184 corroborates the formation. Sm2IV6NCf5Y 92–104 shows the restored, boarded cave instead."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Opposing sides of the lower road around the 304/320 minimap fixes (-81,1128), grounded on current terrain. Invasion only; exact offsets and yaw estimated."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 302–306, 318–320: Brienne Ultrafang <Venomlord> at the waterfall rail opposite Adrian Treebreeze <Branchlord> on the tree side. uMQMQNSxVLs 184 corroborates the formation. Sm2IV6NCf5Y 92–104 shows the restored, boarded cave instead."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Opposing sides of the lower road around the 304/320 minimap fixes (-81,1128), grounded on current terrain. Invasion only; exact offsets and yaw estimated."
           }
         ],
         "position_w": [
@@ -378,12 +386,12 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 302–306, 318–320: Brienne Ultrafang <Venomlord> at the waterfall rail opposite Adrian Treebreeze <Branchlord> on the tree side. uMQMQNSxVLs 184 corroborates the formation. Sm2IV6NCf5Y 92–104 shows the restored, boarded cave instead."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Opposing sides of the lower road around the 304/320 minimap fixes (-81,1128), grounded on current terrain. Invasion only; exact offsets and yaw estimated."
           }
         ],
         "placement": [
@@ -394,8 +402,12 @@
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 302–306, 318–320: Brienne Ultrafang <Venomlord> at the waterfall rail opposite Adrian Treebreeze <Branchlord> on the tree side. uMQMQNSxVLs 184 corroborates the formation. Sm2IV6NCf5Y 92–104 shows the restored, boarded cave instead."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Opposing sides of the lower road around the 304/320 minimap fixes (-81,1128), grounded on current terrain. Invasion only; exact offsets and yaw estimated."
           }
         ],
         "placement_confidence": [
@@ -415,8 +427,19 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 302–306, 318–320: Brienne Ultrafang <Venomlord> at the waterfall rail opposite Adrian Treebreeze <Branchlord> on the tree side. uMQMQNSxVLs 184 corroborates the formation. Sm2IV6NCf5Y 92–104 shows the restored, boarded cave instead."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Opposing sides of the lower road around the 304/320 minimap fixes (-81,1128), grounded on current terrain. Invasion only; exact offsets and yaw estimated."
+          }
         ]
-      }
+      },
+      "heading": -0.785398
     },
     {
       "npc_id": 9500000648,
@@ -2295,12 +2318,28 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 116556: Arestol asks about the books while the search is open."
+          }
         ]
       },
       "heading": -2.206384,
       "model_id": 468,
       "model_file_name": "fairy_druid_m.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "quest_replies": [
+        {
+          "quest_id": 3951322,
+          "objective_ids": [
+            1
+          ],
+          "text_id": 116556,
+          "response_text_id": 4826
+        }
+      ]
     },
     {
       "npc_id": 9500000652,
@@ -2673,7 +2712,7 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Retired vendor: wiki says he sold the level 12 Warrior weapon \"Smasher\" \"in Shrouded Glade for coins, until retired on December 14, 2009\"."
+        "Merchant beside Perci Perriweather. O2CxtPU7yb0 1:30 and 2:18 show Baily after the Smasher's retirement."
       ],
       "roles": [
         "vendor"
@@ -2687,12 +2726,10 @@
       "quests_given_text": [],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": "The retired Smasher weapon.",
-      "vendor_stock_reason": null,
-      "services": [
-        "The retired Smasher weapon."
-      ],
-      "services_reason": null,
+      "vendor_stock": null,
+      "vendor_stock_reason": "Smasher retired December 14, 2009. No verified replacement stock.",
+      "services": [],
+      "services_reason": "The later merchant plate does not identify a specific Coin Shop destination.",
       "position": [
         10.2,
         39.996,
@@ -3168,7 +3205,7 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Leader of the Druids of the Branch; hands out the Power Stone for cleansing the corrupted wolves, fountains and druids. The Branchlord is the title the quests use, so Adrian and the Branchlord are probably one NPC [inferred]."
+        "Leader of the Druids of the Branch; hands out the Power Stone for cleansing the corrupted wolves, fountains and druids. Branchlord is Adrian Treebreeze's title, not a second actor."
       ],
       "roles": [
         "quest_giver"
@@ -3376,6 +3413,10 @@
           }
         ],
         "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g@320: Adrian Treebreeze <Branchlord> is a single nameplate opposite the Venomlord in the invasion camp."
+          },
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part F. The Gloam invasion cast, row 124; source cell: [client] [wiki Shrouded Gloam]"
@@ -15743,7 +15784,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Speak with Embir in Shrouded Glade\" (4233506356). No video."
+        "From the Shrouded Glade warpstone, take the southern path across the bridge, turn right and follow it to the water samples at the path end."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -15757,9 +15798,9 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        5.35,
-        38.856,
-        1104.22
+        -32.0,
+        38.15,
+        1161.0
       ],
       "position_w": null,
       "rotation": [
@@ -15779,7 +15820,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 8 by longest normalized whole-name score 14; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 5.0 m west from [4.854304, 40.5429, 1109.224395] to [5.35, 38.856, 1104.22], world editor /api/probe: stand.y 38.856 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Embir's location map puts her across the southern bridge, not in the warpstone courtyard. Scaling the map against the two Checkers & Chess POIs (41 and 51) puts the marker on the bank just before the waterfall boulder at X -29, Z 1170. Zone 0 terrain is 38.15 here, above the 36.50 water surface.",
       "source": [
         {
           "kind": "client",
@@ -15921,8 +15962,16 @@
         ],
         "location_evidence": [
           {
+            "kind": "wiki",
+            "evidence": "FR Mob: Embir Clearwell (Shrouded Glade). From the Shrouded Glade warpstone, take the southern path across the bridge, turn right and follow it to the water samples at the path end."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR Mob: Embir Clearwell, location map d82f11d6da4c1eade836f9a7e13b054e.jpg."
+          },
+          {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part B. Teachers, students and Academy townsfolk, row 68; source cell: [client]"
+            "evidence": "Global.Text 70844 and 70855: water samples from the falls and return to Embir in Shrouded Glade."
           }
         ],
         "quests_given": [
@@ -15982,17 +16031,17 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=8 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=8 NameId=3502 matches native name_string_id."
+            "evidence": "startup.json world.points_of_interest 8 (Shrouded Glade); prop_placements_2014.tsv, FabledRealms and zone_0.hgt / zone_0.obs for ground and clearance."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Map marker on the southern bank, using the two chess tables for scale."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Map and landmark reconstruction using the sources in location_evidence and position; not a captured transform."
           }
         ],
         "position_w": [
@@ -16026,7 +16075,7 @@
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The site is identifiable; the exact spot within it is approximate."
           }
         ],
         "placement_candidates": [
@@ -20194,9 +20243,9 @@
         }
       ],
       "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "zone": "Shrouded Glade",
+      "zone_id": 12,
+      "zone_reason": null,
       "region_pages": [
         "Shrouded Glade"
       ],
@@ -20209,7 +20258,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Not stated. Video: nameplate partly cut off (\"Halister Ri...\") beside Karmen at the Postboxes (bgHR3By3b9g/00348)."
+        "At the base of the large arch by the water east of the Druid Academy in Shrouded Glade, on the approach to the bridge."
       ],
       "quests_given": [
         {
@@ -20238,9 +20287,9 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -2.909097,
-        39.9372,
-        1108.481675
+        121.0,
+        62.25,
+        1322.0
       ],
       "position_w": null,
       "rotation": [
@@ -20249,18 +20298,18 @@
         0.0,
         0.3262145945101957
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
+      "placement_confidence": "medium",
       "placement_candidates": [
         {
           "poi_id": 8,
           "poi_name": "Shrouded Glade",
-          "match_score": 0
+          "match_score": 14
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 8. This is not a recovered NPC transform.",
+      "position_reason": "(R) The Shrouded Glade arch (gl_entrance_01 at X 137.45, Z 1320.34) and the paired markers in bgHR3By3b9g 346-354 s place Halister on the upper bank. The minimap dots are 16-17 px apart horizontally at about 1.44 m/px (player-positions.jsonl, 354 s), or about 24 m east of Karmen Cloudwisk (X 121.1, Z 1298.5). Grounded on the rise south of the arch, not at the warpstone or the postboxes.",
       "source": [
         {
           "kind": "client",
@@ -20366,16 +20415,16 @@
         ],
         "zone": [
           {
+            "kind": "wiki",
+            "evidence": "FR Mob: Halister Richfrond (Shrouded Glade). At the base of the large arch by the water east of the Druid Academy in Shrouded Glade, on the approach to the bridge."
+          },
+          {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 78; source cell: [client] [video, partial nameplate]"
+            "evidence": "Global.Text 92192 and 92193: return to Halister in Shrouded Glade."
           },
           {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 78; source cell: [client] [video, partial nameplate]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "evidence": "bgHR3By3b9g 346-354 s: paired green dots; Halister Richfrond 10 m, 9 m then 18 m at 348, 350 and 352 s as the player passes Karmen and reaches the bridge."
           }
         ],
         "zone_id": [
@@ -20386,16 +20435,8 @@
         ],
         "zone_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 78; source cell: [client] [video, partial nameplate]"
-          },
-          {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 78; source cell: [client] [video, partial nameplate]"
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "evidence": "(R) The named return objective and archway identify the town."
           }
         ],
         "region_pages": [
@@ -20458,12 +20499,16 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 78; source cell: [client] [video, partial nameplate]"
+            "kind": "wiki",
+            "evidence": "FR Mob: Halister Richfrond (Shrouded Glade). At the base of the large arch by the water east of the Druid Academy in Shrouded Glade, on the approach to the bridge."
           },
           {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 78; source cell: [client] [video, partial nameplate]"
+            "evidence": "bgHR3By3b9g 346-354 s: paired green dots; Halister Richfrond 10 m, 9 m then 18 m at 348, 350 and 352 s as the player passes Karmen and reaches the bridge."
+          },
+          {
+            "kind": "video",
+            "evidence": "xKFWYQT6AHE 410-422 s: the tree, arch and bridge on the Academy side of the water."
           }
         ],
         "quests_given": [
@@ -20539,17 +20584,25 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "startup.json world.points_of_interest 8 (Shrouded Glade); prop_placements_2014.tsv, FabledRealms and zone_0.hgt / zone_0.obs for ground and clearance."
+          },
+          {
+            "kind": "video",
+            "evidence": "bgHR3By3b9g 346-354 s: paired green dots; Halister Richfrond 10 m, 9 m then 18 m at 348, 350 and 352 s as the player passes Karmen and reaches the bridge."
+          },
+          {
+            "kind": "video",
+            "evidence": "xKFWYQT6AHE 410-422 s: the tree, arch and bridge on the Academy side of the water."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Relative marker offset from Karmen on the Academy bank; terrain Y 62.25."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Map and landmark reconstruction using the sources in location_evidence and position; not a captured transform."
           }
         ],
         "position_w": [
@@ -20561,35 +20614,39 @@
         "rotation": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Startup world.points_of_interest 8 (Shrouded Glade), heading 2.477."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Retained the original regional yaw as a fallback; the NPC facing is not established."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) POI anchor with a documented local offset in Shrouded Glade."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) reconstructed_poi_name_match uses the named Shrouded Glade POI to locate this part of the Glade."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The site is identifiable; the exact spot within it is approximate."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "client",
+            "evidence": "Startup world.points_of_interest 8 (Shrouded Glade)."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Selected the town identified by the location evidence."
           }
         ],
         "capture_match": [
@@ -21999,15 +22056,20 @@
         ],
         "greeting_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
+            "kind": "video",
+            "evidence": "Rg2X-yLmZKo 2:04-2:12: Goodbye-only 440477 in the Valley after Aiding. VfNcaE7bmT4 6:10 shows a different quest turn (438969)."
           }
+        ],
+        "quest_replies": [
+          {"kind": "video", "evidence": "Rg2X-yLmZKo 2:00-2:14: 440468 on the reward card, 440477 immediately after payment and again on a second interaction with Merk. Both use Goodbye. (14559)."},
+          {"kind": "reconstructed", "evidence": "(R) Use after completion of Aiding our Allies when no other quest is speaking. Later dialogue after Dorn's chain is unconfirmed."}
         ]
       },
       "heading": -1.705207,
       "model_id": 3952,
       "model_file_name": "fairy_druid_m_factionleader.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "440477 directs the player to Dorn after Aiding. It is not established outside that step, so it is not an unconditional greeting.",
+      "quest_replies": [{"quest_id": 3000380, "text_id": 440477, "response_text_id": 14559}]
     },
     {
       "npc_id": 9500000691,
@@ -24950,7 +25012,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Shrouded Glade (\"Return to Leek in Shrouded Glade\" 1749639822). No video."
+        "In the foliage south of the Druid Academy, southwest of the upper Checkers & Chess table, between the two greenhouses."
       ],
       "quests_given": [
         {
@@ -24979,29 +25041,29 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -21.0,
-        24.2,
-        1179.0
+        4.75,
+        62.5781,
+        1200.5
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9452957411987788,
+        -0.386628033,
         0.0,
-        0.3262145945101957
+        0.922235742
       ],
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
-          "poi_id": 8,
-          "poi_name": "Shrouded Glade",
-          "match_score": 14
+          "poi_id": 51,
+          "poi_name": "Checkers & Chess",
+          "match_score": 18
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 8 by longest normalized whole-name score 14; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row sat 1.96 m from Elinor. The wiki (FR_Mob Leek Thistleore) says \"He stands surrounded by foliage in a corner South of the Druid Academy\" and its location map (fanbyte images/695c765334ba63f17d44f6a39886185f.jpg) shows him south-west of the Academy (2014 placement gl_academy.adr at 115.4, 68.3, 1239.0), past Chess & Checkers (POI 30.4, 61.5, 1227.8). Project compass: north = +x, east = +z, so south-west is lower x and lower z. The spot is read off that map (R); moved 65.9 m south-east from [7.950726, 41.038, 1119.777841] to [-21.0, 24.2, 1179.0], world editor /api/probe: stand.y 24.2 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) The map places Leek about 25 m south and 25 m west of Checkers & Chess (POI 51), on the greenhouse terrace, not at the base of the cliff. Match the pixie beside the flowers in xKFWYQT6AHE 332-338 s to the corner marked on the map. The two gl_greenhouse_enclosure_01 placements flank gl_topiary_square_01 (X 2.98, Z 1202.24); use the ground beside it, clear of the fence.",
       "source": [
         {
           "kind": "client",
@@ -25143,8 +25205,20 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 82; source cell: [client]"
+            "kind": "wiki",
+            "evidence": "FR Mob: Leek Thistleore (Shrouded Glade). In the foliage south of the Druid Academy, southwest of the upper Checkers & Chess table, between the two greenhouses."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR Mob: Leek Thistleore, location map 695c765334ba63f17d44f6a39886185f.jpg."
+          },
+          {
+            "kind": "video",
+            "evidence": "xKFWYQT6AHE 332-338 s: a pixie hovers just to the right of the square topiary between the greenhouse doors; the name is not legible."
+          },
+          {
+            "kind": "video",
+            "evidence": "ngOgm-5fsCk 6:46-6:48 and xKFWYQT6AHE 5:34-5:36: hovering pixie in profile facing the flowers to the left, wings trailing right."
           }
         ],
         "quests_given": [
@@ -25204,17 +25278,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=8 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=8 NameId=3502 matches native name_string_id."
+            "evidence": "startup.json world.points_of_interest 51 (Checkers & Chess); prop_placements_2014.tsv, FabledRealms and zone_0.hgt / zone_0.obs for ground and clearance."
+          },
+          {
+            "kind": "video",
+            "evidence": "xKFWYQT6AHE 332-338 s: a pixie hovers just to the right of the square topiary between the greenhouse doors; the name is not legible."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) The map and the solitary pixie identify the topiary corner, not an exact transform."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Map and landmark reconstruction using the sources in location_evidence and position; not a captured transform."
           }
         ],
         "position_w": [
@@ -25225,12 +25303,12 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=8 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=8 NameId=3502 matches native name_string_id."
+            "kind": "video",
+            "evidence": "ngOgm-5fsCk 6:46-6:48 and xKFWYQT6AHE 5:34-5:36: hovering pixie in profile facing the flowers to the left, wings trailing right."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Use the direction of the square topiary at X 2.98 Z 1202.24 for the filmed side of the flower bed. Exact yaw unresolved."
           }
         ],
         "placement": [
@@ -25248,13 +25326,17 @@
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The site is identifiable; the exact spot within it is approximate."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "client",
+            "evidence": "Startup world.points_of_interest 51 (Checkers & Chess)."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Selected the upper table identified by the location evidence."
           }
         ],
         "capture_match": [
@@ -25308,14 +25390,14 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Role unknown. The client has the name entry only."
+        "Merchant."
       ],
       "roles": [
         "ambient"
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Video: nameplate by the Postboxes with Tilda (bgHR3By3b9g/00320) and beside Erid and Dalar (O2CxtPU7yb0/00016). One weak source for the place."
+        "On the middle path by the potted topiary above Kari and Vera's benches, below the postboxes."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -25509,8 +25591,8 @@
         ],
         "title_or_role": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 87; source cell: [client name] [video, weak]"
+            "kind": "video",
+            "evidence": "xKFWYQT6AHE@142: Liza Lemongrass <Merchant> with a gold coin; stock is not visible."
           },
           {
             "kind": "video",
@@ -25543,8 +25625,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 87; source cell: [client name] [video, weak]"
+            "kind": "video",
+            "evidence": "xKFWYQT6AHE@136–150: the camera passes Kari and Vera at the benches and closes in on Liza by the topiary at 142."
           },
           {
             "kind": "video",
@@ -26579,7 +26661,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Hiding in the bushes of the town (wiki only)."
+        "Behind a tall tree against the wall southeast of the western Checkers & Chess table, below the upper greenhouse terrace."
       ],
       "quests_given": [
         {
@@ -26621,9 +26703,9 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        9.32,
-        40.849,
-        1114.9
+        19.0,
+        42.375,
+        1175.0
       ],
       "position_w": null,
       "rotation": [
@@ -26632,18 +26714,18 @@
         0.0,
         0.3262145945101957
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
+      "placement_confidence": "medium",
       "placement_candidates": [
         {
-          "poi_id": 8,
-          "poi_name": "Shrouded Glade",
-          "match_score": 0
+          "poi_id": 41,
+          "poi_name": "Checkers & Chess",
+          "match_score": 18
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 8. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 0.7 m south-west from [9.821892, 40.8151, 1115.40153] to [9.32, 40.849, 1114.9], world editor /api/probe: stand.y 40.849 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Milla's hiding spot map and the Milla's Place pickup identify the lower side of the wall southeast of Checkers & Chess (POI 41). Use the grassy strip behind gl_tree_tall_01 (X 17.13, Z 1173.52), clear of the Elite Exploration Coin (X 19.85, Z 1178.81), not the warpstone or the terrace above.",
       "source": [
         {
           "kind": "client",
@@ -26841,12 +26923,16 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part B. Teachers, students and Academy townsfolk, row 63; source cell: [client] [wiki Bruce]"
+            "kind": "wiki",
+            "evidence": "FR Mob: Milla (Shrouded Glade). Behind a tall tree against the wall southeast of the western Checkers & Chess table, below the upper greenhouse terrace."
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part B. Teachers, students and Academy townsfolk, row 63; source cell: [client] [wiki Bruce]"
+            "evidence": "FR Mob: Milla, hiding spot map df04327a8683325ec7a993b3ee751599.jpg."
+          },
+          {
+            "kind": "video",
+            "evidence": "ldvxwmAkfFU 18-24 s: the fir against the vine-covered wall and the Milla's Place coin banner; FgC0XbQVt1U 10-12 s shows the approach from above. These identify the site, not a visible nameplate."
           }
         ],
         "quests_given": [
@@ -26922,17 +27008,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "startup.json world.points_of_interest 41 (Checkers & Chess); prop_placements_2014.tsv, FabledRealms and zone_0.hgt / zone_0.obs for ground and clearance."
+          },
+          {
+            "kind": "video",
+            "evidence": "ldvxwmAkfFU 18-24 s: the fir against the vine-covered wall and the Milla's Place coin banner; FgC0XbQVt1U 10-12 s shows the approach from above. These identify the site, not a visible nameplate."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Wall-side ground behind the mapped tree, 3.9 m from the coin. Y from the zone 0 height grid."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Map and landmark reconstruction using the sources in location_evidence and position; not a captured transform."
           }
         ],
         "position_w": [
@@ -26944,35 +27034,39 @@
         "rotation": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Startup world.points_of_interest 8 (Shrouded Glade), heading 2.477."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Retained the original regional yaw as a fallback; the NPC facing is not established."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) POI anchor with a documented local offset in Shrouded Glade."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) reconstructed_poi_name_match uses the named Checkers & Chess POI to locate this part of the Glade."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The site is identifiable; the exact spot within it is approximate."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "client",
+            "evidence": "Startup world.points_of_interest 41 (Checkers & Chess)."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Selected the western table identified by the location evidence."
           }
         ],
         "capture_match": [
@@ -27384,7 +27478,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Wiki only for the place."
+        "Inside the crystal side cave in Misty Mountain, with the wolf and chest."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -27409,9 +27503,9 @@
         0.0,
         0.3262145945101957
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "high",
       "placement_candidates": [
         {
           "poi_id": 8,
@@ -27420,7 +27514,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 8. This is not a recovered NPC transform.",
+      "position_reason": "(R) The Hermit is the Ninja quest target in the side cave, not a quest giver at the Shrouded Glade warpstone. The old regional coordinates are retained for reference only; fight 14047 supplies the actor inside Misty Mountain.",
       "source": [
         {
           "kind": "client",
@@ -27618,12 +27712,12 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part G. Misty Mountain and the creatures of the glade, row 139; source cell: [client name] [wiki Fairies]"
+            "kind": "wiki",
+            "evidence": "FR Mob: Misty Mountain Hermit, in the Cave of Secrets for Ninja: Real Ultimate Power."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part G. Misty Mountain and the creatures of the glade, row 139; source cell: [client name] [wiki Fairies]"
+            "kind": "video",
+            "evidence": "UgBonM1p0Z0 204-218 s: Misty Mountain Hermit in the crystal side cave by the treasure chest."
           }
         ],
         "quests_given": [
@@ -27703,13 +27797,13 @@
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Former overworld estimate only. Do not use these coordinates for the instance actor."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) The Hermit is the Ninja quest target in the side cave, not a quest giver at the Shrouded Glade warpstone."
           }
         ],
         "position_w": [
@@ -27730,26 +27824,30 @@
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "UgBonM1p0Z0 204-218 s: Misty Mountain Hermit in the crystal side cave by the treasure chest."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Instance actor in Misty Mountain, not a separate open-world spawn."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) instance_interior refers to the Misty Mountain encounter in fights/14047.json."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The original battle identifies the actor inside the instance; confidence is in that classification, not the archival coordinates."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Historical POI inputs only; the instance does not use an overworld anchor."
           }
         ],
         "capture_match": [
@@ -31349,7 +31447,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"The little island in Shrouded Glade\" (1049863914). No video."
+        "The little island in Shrouded Glade (1049863914) is the rescue location. Emil says Shelby made it back to shore (3956120).",
+        "LgBl4rQukW4 2:38-2:42: Shelby above the water stairs opposite the rowboat, on the waterwheel side."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -31363,16 +31462,16 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        13.12,
-        40.485,
-        1118.05
+        79.0,
+        38.0123,
+        1107.25
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9452957411987788,
+        0.997582515,
         0.0,
-        0.3262145945101957
+        0.069491918
       ],
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
@@ -31385,7 +31484,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 8 by longest normalized whole-name score 14; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 3.5 m north from [9.624592, 41.038, 1118.547142] to [13.12, 40.485, 1118.05], world editor /api/probe: stand.y 40.485 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Within Shrouded Glade (POI 8), use the filmed shore position on gl_stone_bridge_02 1345842894, between the waterwheel and the potted topiary. Dry stair surface at 38.0123 m. One actor; the island phase and exact step are not resolved.",
       "source": [
         {
           "kind": "client",
@@ -31529,6 +31628,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 80; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "LgBl4rQukW4 2:38-2:42: pink wings and Shelby plate on the left when facing the steps from the pond, facing the water. RbRv_A5daaQ 2:58-3:08: reverse view from Emil by the boat."
           }
         ],
         "quests_given": [
@@ -31587,12 +31690,12 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=8 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=8 NameId=3502 matches native name_string_id."
+            "kind": "video",
+            "evidence": "LgBl4rQukW4 2:38-2:42: pink wings and Shelby plate on the left when facing the steps from the pond, facing the water. RbRv_A5daaQ 2:58-3:08: reverse view from Emil by the boat."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Within Shrouded Glade (POI 8), use the filmed shore position on gl_stone_bridge_02 1345842894, between the waterwheel and the potted topiary. Dry stair surface at 38.0123 m. One actor; the island phase and exact step are not resolved."
           }
         ],
         "position_reason": [
@@ -31609,12 +31712,12 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=8 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=8 NameId=3502 matches native name_string_id."
+            "kind": "video",
+            "evidence": "LgBl4rQukW4 2:38-2:42: pink wings and Shelby plate on the left when facing the steps from the pond, facing the water. RbRv_A5daaQ 2:58-3:08: reverse view from Emil by the boat."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Down the stairs normal to the landing; not a captured heading."
           }
         ],
         "placement": [
@@ -31704,7 +31807,7 @@
       ],
       "enemy_kind": "Boss of Misty Mountain (\"Elemental Lord\" on that page). Wiki: a frozen treant, the only treant outside Briarwood.",
       "location_evidence": [
-        "Misty Mountain, \"located in Shrouded Glade\" (wiki)."
+        "Inside Misty Mountain at the shrine of the Rose that Knows."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -31729,9 +31832,9 @@
         0.0,
         0.3262145945101957
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "high",
       "placement_candidates": [
         {
           "poi_id": 8,
@@ -31745,7 +31848,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 8 by longest normalized whole-name score 14; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the Misty Mountain boss stood in the Shrouded Glade warpstone cluster, 0.7 m above bare terrain. Misty Mountain is POI 90 at 158.6, 44.7, 1075.0 (wiki: \"Misty Mountain, located in Shrouded Glade\"); moved beside it onto terrain; moved 169.1 m north from [-7.552267, 41.038, 1118.047185] to [156.6, 44.45, 1077.5], world editor /api/probe: stand.y 44.45 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Snowface fights at the shrine, not beside Cella at the outdoor dungeon gate. The old regional coordinates are retained for reference only; fight 14047 supplies the actor inside Misty Mountain.",
       "source": [
         {
           "kind": "client",
@@ -31951,12 +32054,12 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part G. Misty Mountain and the creatures of the glade, row 137; source cell: [client] [wiki Snowface]"
+            "kind": "wiki",
+            "evidence": "FR Place: Misty Mountain, Snowface is the second boss."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part G. Misty Mountain and the creatures of the glade, row 137; source cell: [client] [wiki Snowface]"
+            "kind": "video",
+            "evidence": "UgBonM1p0Z0 292-316 s: the Rose warns the player, then Snowface speaks and his boss bar appears in the shrine fight."
           }
         ],
         "quests_given": [
@@ -32036,13 +32139,13 @@
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Former overworld estimate only. Do not use these coordinates for the instance actor."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Snowface fights at the shrine, not beside Cella at the outdoor dungeon gate."
           }
         ],
         "position_w": [
@@ -32063,26 +32166,30 @@
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "UgBonM1p0Z0 292-316 s: the Rose warns the player, then Snowface speaks and his boss bar appears in the shrine fight."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Instance actor in Misty Mountain, not a separate open-world spawn."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) instance_interior refers to the Misty Mountain encounter in fights/14047.json."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The original battle identifies the actor inside the instance; confidence is in that classification, not the archival coordinates."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Historical POI inputs only; the instance does not use an overworld anchor."
           }
         ],
         "capture_match": [
@@ -32555,12 +32662,28 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 384701: Suni asks about notes from Arestol."
+          }
         ]
       },
       "heading": -0.042622,
       "model_id": 456,
       "model_file_name": "fairy_druid_f.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "quest_replies": [
+        {
+          "quest_id": 3954534,
+          "objective_ids": [
+            1
+          ],
+          "text_id": 384701,
+          "response_text_id": 4826
+        }
+      ]
     },
     {
       "npc_id": 9500000716,
@@ -33905,12 +34028,34 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 91553 asks for the overdue books, before the return to Tilda. Not Roxana’s book."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Exit response 4826 while these errands are outstanding; original button not visible."
+          }
         ]
       },
       "heading": -2.575268,
       "model_id": 456,
       "model_file_name": "fairy_druid_f.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "quest_replies": [
+        {
+          "quest_id": 3950687,
+          "objective_ids": [
+            1,
+            2,
+            3
+          ],
+          "text_id": 91553,
+          "response_text_id": 4826
+        }
+      ]
     },
     {
       "npc_id": 9500000719,
@@ -34300,10 +34445,11 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Gift giver in a \"pick up a gift\" objective."
+        "Pet Supplies merchant and gift giver in a \"pick up a gift\" objective."
       ],
       "roles": [
-        "quest_giver"
+        "quest_giver",
+        "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -34316,10 +34462,11 @@
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": null,
-      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "vendor_stock": "Pet Supplies. Fanbyte 0f2f334f lists ten products. Starshine Conditioner (locale 140038) has no matching grantable definition; Starshine Shampoo is not the same product. Prices use the shared client store.",
+      "vendor_stock_reason": null,
       "services": [
-        "A gift item."
+        "Pet Supplies",
+        "Gift pickup for Pampered Pets."
       ],
       "services_reason": null,
       "position": [
@@ -34356,6 +34503,14 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:134; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1357 (ModelId=570, ModelFileName=fairy_f_freestyle_08.agr, NameId=90241)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_mob_Twiggi_Truespirit_0f2f334f: Shrouded Glade Pet Supplies merchant by the entrance, Shop list of ten."
+        },
+        {
+          "kind": "video",
+          "evidence": "Sm2IV6NCf5Y 01:10–14: Twiggi Truespirit, Pet Supplies, vendor coin at adoption arch."
         }
       ],
       "field_sources": {
@@ -34503,6 +34658,10 @@
         ],
         "title_or_role": [
           {
+            "kind": "video",
+            "evidence": "Sm2IV6NCf5Y@72: Twiggi Truespirit <Pet Supplies> at Pet Park; inventory not shown."
+          },
+          {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 85; source cell: [client] [video]"
           },
@@ -34513,20 +34672,12 @@
         ],
         "roles": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 85; source cell: [client] [video]"
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob_Twiggi_Truespirit_0f2f334f: Shrouded Glade Pet Supplies merchant by the entrance, Shop list of ten."
           },
           {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 85; source cell: [client] [video]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "evidence": "Sm2IV6NCf5Y 01:10–14: Twiggi Truespirit, Pet Supplies, vendor coin at adoption arch."
           }
         ],
         "enemy_kind": [
@@ -34585,28 +34736,20 @@
         ],
         "vendor_stock": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The page provides no vendor stock for this NPC."
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob_Twiggi_Truespirit_0f2f334f: Shrouded Glade Pet Supplies merchant by the entrance, Shop list of ten."
           }
         ],
         "vendor_stock_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 85; source cell: [client] [video]"
-          },
-          {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 85; source cell: [client] [video]"
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob_Twiggi_Truespirit_0f2f334f: Shrouded Glade Pet Supplies merchant by the entrance, Shop list of ten."
           }
         ],
         "services": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 85; source cell: [client] [video]"
-          },
-          {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 85; source cell: [client] [video]"
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob_Twiggi_Truespirit_0f2f334f: Shrouded Glade Pet Supplies merchant by the entrance, Shop list of ten."
           }
         ],
         "services_reason": [
@@ -35135,9 +35278,9 @@
       "npc_id": 9500000722,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
-      "name": "Venomlord Breinne Ultrafang",
+      "name": "Brienne Ultrafang",
       "name_reason": null,
-      "name_string_id": null,
+      "name_string_id": 719,
       "name_string_ids": [
         {
           "table": "ucdt",
@@ -35148,7 +35291,7 @@
           "id": 759655078
         }
       ],
-      "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
+      "name_string_id_reason": null,
       "zone": "Shrouded Glade",
       "zone_id": 12,
       "zone_reason": null,
@@ -35197,19 +35340,19 @@
       ],
       "services_reason": null,
       "position": [
-        7.74,
-        40.975,
-        1120.56
+        -81.8,
+        13.39,
+        1132.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9452957411987788,
+        0.92387944,
         0.0,
-        0.3262145945101957
+        0.38268366
       ],
       "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
       "placement_candidates": [
         {
@@ -35219,7 +35362,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 8. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 1.1 m south-west from [8.237783, 41.038, 1121.564445] to [7.74, 40.975, 1120.56], the lab terrain bake: terrain floor, no obstacle over it. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Opposing sides of the lower road around the 304/320 minimap fixes (-81,1128), grounded on current terrain. Invasion only; exact offsets and yaw estimated.",
       "source": [
         {
           "kind": "client",
@@ -35280,11 +35423,11 @@
         "name": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part F. The Gloam invasion cast, row 125; source cell: [client] [wiki, name only]"
+            "evidence": "Global.Text 719 Brienne Ultrafang, 814 Venomlord; the latter is a title, not part of her name."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part F. The Gloam invasion cast, row 125; source cell: [client] [wiki, name only]"
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 302–306, 318–320: Brienne Ultrafang <Venomlord> at the waterfall rail opposite Adrian Treebreeze <Branchlord> on the tree side. uMQMQNSxVLs 184 corroborates the formation. Sm2IV6NCf5Y 92–104 shows the restored, boarded cave instead."
           }
         ],
         "name_reason": [
@@ -35300,11 +35443,11 @@
         "name_string_id": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part F. The Gloam invasion cast, row 125; source cell: [client] [wiki, name only]"
+            "evidence": "Global.Text 719 Brienne Ultrafang, 814 Venomlord; the latter is a title, not part of her name."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part F. The Gloam invasion cast, row 125; source cell: [client] [wiki, name only]"
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 302–306, 318–320: Brienne Ultrafang <Venomlord> at the waterfall rail opposite Adrian Treebreeze <Branchlord> on the tree side. uMQMQNSxVLs 184 corroborates the formation. Sm2IV6NCf5Y 92–104 shows the restored, boarded cave instead."
           }
         ],
         "name_string_ids": [
@@ -35320,11 +35463,11 @@
         "name_string_id_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part F. The Gloam invasion cast, row 125; source cell: [client] [wiki, name only]"
+            "evidence": "Global.Text 719 Brienne Ultrafang, 814 Venomlord; the latter is a title, not part of her name."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part F. The Gloam invasion cast, row 125; source cell: [client] [wiki, name only]"
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 302–306, 318–320: Brienne Ultrafang <Venomlord> at the waterfall rail opposite Adrian Treebreeze <Branchlord> on the tree side. uMQMQNSxVLs 184 corroborates the formation. Sm2IV6NCf5Y 92–104 shows the restored, boarded cave instead."
           }
         ],
         "zone": [
@@ -35505,18 +35648,22 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 302–306, 318–320: Brienne Ultrafang <Venomlord> at the waterfall rail opposite Adrian Treebreeze <Branchlord> on the tree side. uMQMQNSxVLs 184 corroborates the formation. Sm2IV6NCf5Y 92–104 shows the restored, boarded cave instead."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Opposing sides of the lower road around the 304/320 minimap fixes (-81,1128), grounded on current terrain. Invasion only; exact offsets and yaw estimated."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 302–306, 318–320: Brienne Ultrafang <Venomlord> at the waterfall rail opposite Adrian Treebreeze <Branchlord> on the tree side. uMQMQNSxVLs 184 corroborates the formation. Sm2IV6NCf5Y 92–104 shows the restored, boarded cave instead."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Opposing sides of the lower road around the 304/320 minimap fixes (-81,1128), grounded on current terrain. Invasion only; exact offsets and yaw estimated."
           }
         ],
         "position_w": [
@@ -35527,12 +35674,12 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 8 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 302–306, 318–320: Brienne Ultrafang <Venomlord> at the waterfall rail opposite Adrian Treebreeze <Branchlord> on the tree side. uMQMQNSxVLs 184 corroborates the formation. Sm2IV6NCf5Y 92–104 shows the restored, boarded cave instead."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Opposing sides of the lower road around the 304/320 minimap fixes (-81,1128), grounded on current terrain. Invasion only; exact offsets and yaw estimated."
           }
         ],
         "placement": [
@@ -35543,8 +35690,12 @@
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 302–306, 318–320: Brienne Ultrafang <Venomlord> at the waterfall rail opposite Adrian Treebreeze <Branchlord> on the tree side. uMQMQNSxVLs 184 corroborates the formation. Sm2IV6NCf5Y 92–104 shows the restored, boarded cave instead."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Opposing sides of the lower road around the 304/320 minimap fixes (-81,1128), grounded on current terrain. Invasion only; exact offsets and yaw estimated."
           }
         ],
         "placement_confidence": [
@@ -35564,8 +35715,19 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "ct2JrtOiO4g 302–306, 318–320: Brienne Ultrafang <Venomlord> at the waterfall rail opposite Adrian Treebreeze <Branchlord> on the tree side. uMQMQNSxVLs 184 corroborates the formation. Sm2IV6NCf5Y 92–104 shows the restored, boarded cave instead."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Opposing sides of the lower road around the 304/320 minimap fixes (-81,1128), grounded on current terrain. Invasion only; exact offsets and yaw estimated."
+          }
         ]
-      }
+      },
+      "heading": 2.356194
     },
     {
       "npc_id": 9000000231,

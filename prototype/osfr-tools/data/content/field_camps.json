@@ -1,5 +1,24 @@
 {
   "schema_version": 1,
+  "nekark": {
+    "sites": [
+      {"original": 100000003844, "definition_id": 944742, "name_id": 5101127, "name": "Nekark Tentacle 8", "at": [-454, -48.705, -1508], "heading": -1.425, "reach": 8.5},
+      {"original": 100000003843, "definition_id": 944741, "name_id": 5101128, "name": "Nekark Cutlass 9", "at": [-479, -48.705, -1490], "heading": -1.71, "reach": 10.0},
+      {"original": 100000003844, "definition_id": 944742, "name_id": 5101129, "name": "Nekark Tentacle 10", "at": [-506, -48.705, -1467], "heading": -2.488, "reach": 8.5},
+      {"original": 100000003843, "definition_id": 944741, "name_id": 5101126, "name": "Nekark Cutlass 7", "at": [-437, -48.705, -1509], "heading": -1.441, "reach": 10.0},
+      {"original": 100000003844, "definition_id": 944742, "name_id": 5101125, "name": "Nekark Tentacle 6", "at": [-459, -48.705, -1500], "heading": -1.528, "reach": 8.5},
+      {"original": 100000003856, "definition_id": 944743, "name_id": 5101123, "name": "Nekark Hook 4", "at": [-483, -48.705, -1475], "heading": -2.017, "reach": 8.5},
+      {"original": 100000003852, "definition_id": 944744, "name_id": 5101124, "name": "Nekark Katana 5", "at": [-503, -48.705, -1470], "heading": -2.375, "reach": 23.0},
+      {"original": 100000003862, "definition_id": 944745, "name_id": 5101120, "name": "Nekark Tentacle Squid 1", "at": [-454, -48.705, -1508], "heading": -1.425, "reach": 9.0},
+      {"original": 100000003852, "definition_id": 944744, "name_id": 5101122, "name": "Nekark Katana 3", "at": [-479, -48.705, -1490], "heading": -1.71, "reach": 23.0},
+      {"original": 100000003862, "definition_id": 944745, "name_id": 5101121, "name": "Nekark Tentacle Squid 2", "at": [-505, -48.705, -1467], "heading": -2.467, "reach": 9.0},
+      {"original": 100000003839, "definition_id": 944740, "name_id": 5101119, "name": "Nekark", "at": [-513.6173, -47.705, -1526.495], "heading": 0.341213, "reach": 22.0}
+    ],
+    "source": [
+      {"kind": "video", "evidence": "XmXY75RsaBw 86–98: Defeat the Kraken, Defeat Nekark and his Tentacles checks and Return to Kai appears during collapse, before the treasure claim. ulQgc4FLiYI 0–84 and XmXY75RsaBw 0–40 show 3, 4, 3 limbs, then the body."},
+      {"kind": "reconstructed", "evidence": "(R) Western Shores: 3, 4, 3, then the body. Radar sites ±6 m; duplicate ordinals, seabed offsets and heading inferred. Retain Legacy 3839 for the body. Site 6 ±8 m. See Global.Text 5101119–29."}
+    ]
+  },
   "camps": [
     {
       "id": "anon-ghostdwarf-m-miner-01-w58b-ghost-dwarf",
@@ -763,18 +782,12 @@
       "members": [
         100000004194,
         100000004195,
-        100000004198,
-        100000004199,
-        100000004200,
-        100000004201,
-        100000004205,
         100000004206,
         100000004207,
         100000004208,
         100000004209,
         100000004212,
         100000004213,
-        100000004380,
         100000004651,
         100000004652,
         100000004653
@@ -782,18 +795,88 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 17 drawn bodies on model 470 (spawn_guid 100000004194..100000004653); npc-interactivity census 2026-10-29 section 7, record def:470:91930:, tier enemy, rule E1, confidence medium. Today they stand as friendly NPC actors."
+          "evidence": "Legacy model 470 homes outside the Northern Shores campaign route; keep the original visitor skirmishes."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json w58_cray_snapper_l5_enemy; level 5 is that definition; respawn 60 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Same level, patrol and card as the coast before the story split."
         }
       ],
       "attacks_in_overworld": false
+    },
+    {
+      "id": "shore_snapper_rock",
+      "definition": "w58_cray_snapper_l5_enemy",
+      "level": 5,
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000004200,
+        100000004201
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "USbT8xq59VY 1304–1316: sand and clustered bubbles in the rock fight with Rainleaf Plant tracked during Meet Crabcake."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889: this chapter introduced open-world combat in Seaside. Cray Snapper and Cray Bubbler revs 46804/46803. Battle mode and these targets established together with USbT8xq59VY, not from the chapter title alone."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Map silhouette and radar fit the rock closest to 4200, 4201, 4203. Not a gathering requirement. Keep visitor cards and all other shore groups."
+        }
+      ],
+      "attacks_in_overworld": false,
+      "shore_fight": {
+        "quests": [
+          3000090
+        ],
+        "behaviour": "shore_snapper",
+        "definition_id": 944730
+      }
+    },
+    {
+      "id": "shore_snapper",
+      "definition": "w58_cray_snapper_l5_enemy",
+      "level": 5,
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000004198,
+        100000004199,
+        100000004205,
+        100000004380
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "USbT8xq59VY 594–616, 798–876, 998–1004: Seaspray, Defeat Cray 0/10, open water and rock fights, Return to Seaspray, then 122 coins. Boiled Cray I at 824s is independent."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889: this chapter introduced open-world combat in Seaside. Cray Snapper and Cray Bubbler revs 46804/46803. Battle mode and these targets established together with USbT8xq59VY, not from the chapter title alone."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Reused the ten nearest swim-route actors across the raft gap, the island and the return path. Grouping, aggro, 32 m pursuit and respawn reconstructed."
+        }
+      ],
+      "attacks_in_overworld": false,
+      "shore_fight": {
+        "quests": [
+          3000089
+        ],
+        "behaviour": "shore_snapper",
+        "definition_id": 944730
+      }
     },
     {
       "id": "cray-bubbler-w58b-cray-marauder",
@@ -806,11 +889,68 @@
       "power_up_table": "standard",
       "members": [
         100000004196,
-        100000004202,
-        100000004203,
-        100000004204,
         100000004210,
-        100000004211,
+        100000004211
+      ],
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "Legacy model 471 homes outside the Northern Shores campaign route; keep the original visitor skirmishes."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Same level, patrol and card as the coast before the story split."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "id": "shore_bubbler_rock",
+      "definition": "w58b_cray_marauder",
+      "level": 3,
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000004203
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "USbT8xq59VY 1304–1316: sand and clustered bubbles in the rock fight with Rainleaf Plant tracked during Meet Crabcake."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889: this chapter introduced open-world combat in Seaside. Cray Snapper and Cray Bubbler revs 46804/46803. Battle mode and these targets established together with USbT8xq59VY, not from the chapter title alone."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Map silhouette and radar fit the rock closest to 4200, 4201, 4203. Not a gathering requirement. Keep visitor cards and all other shore groups."
+        }
+      ],
+      "attacks_in_overworld": false,
+      "shore_fight": {
+        "quests": [
+          3000090
+        ],
+        "behaviour": "shore_bubbler",
+        "definition_id": 944731
+      }
+    },
+    {
+      "id": "shore_bubbler",
+      "definition": "w58b_cray_marauder",
+      "level": 3,
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000004202,
+        100000004204,
         100000004378,
         100000004379,
         100000004381,
@@ -818,28 +958,75 @@
       ],
       "source": [
         {
-          "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 10 drawn bodies on model 471 (spawn_guid 100000004196..100000004382); npc-interactivity census 2026-10-29 section 7, record def:471:5101492:, tier enemy, rule E2, confidence low. Today they stand as friendly NPC actors."
+          "kind": "video",
+          "evidence": "USbT8xq59VY 594–616, 798–876, 998–1004: Seaspray, Defeat Cray 0/10, open water and rock fights, Return to Seaspray, then 122 coins. Boiled Cray I at 824s is independent."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889: this chapter introduced open-world combat in Seaside. Cray Snapper and Cray Bubbler revs 46804/46803. Battle mode and these targets established together with USbT8xq59VY, not from the chapter title alone."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json w58b_cray_marauder; level 3 is that definition; respawn 60 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. No placed battle names it as its starter yet."
+          "evidence": "(R) Reused the ten nearest swim-route actors across the raft gap, the island and the return path. Grouping, aggro, 32 m pursuit and respawn reconstructed."
         }
       ],
-      "attacks_in_overworld": false
+      "attacks_in_overworld": false,
+      "shore_fight": {
+        "quests": [
+          3000089
+        ],
+        "behaviour": "shore_bubbler",
+        "definition_id": 944731
+      }
     },
     {
-      "id": "cultist-initiate-w58-fairy-cultist-l3-enemy",
-      "definition": "w58_fairy_cultist_l3_enemy",
-      "level": 3,
+      "id": "king-of-low-tide",
+      "definition": "king_of_low_tide",
+      "level": 5,
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 32.0,
+      "behaviour": "shore_king",
+      "members": [
+        100000004197
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "USbT8xq59VY 814–842, uqxnwGlcDSY 148–186: fight at the rock, not Prince of Low Tide or Oseidon."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889: this chapter introduced open-world combat in Seaside. Cray Snapper and Cray Bubbler revs 46804/46803. Battle mode and these targets established together with USbT8xq59VY, not from the chapter title alone."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use the Legacy home. Keep its original scenery role for visitors; patrol and return ranges reconstructed."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100928–31, 5100972 and 5101568: defeat the corrupted King of Low Tide and report to Crabcake."
+        }
+      ],
+      "attacks_in_overworld": false,
+      "shore_fight": {
+        "quests": [
+          3000089,
+          3000092
+        ],
+        "behaviour": "shore_king",
+        "passive_outside": true,
+        "definition_id": 944729
+      }
+    },
+    {
+      "id": "wilds-cultist-initiate",
+      "definition": "wilds_cultist_initiate",
+      "level": 2,
       "respawn_seconds": 60,
       "aggro_range": 8.0,
       "leash_radius": 12.0,
-      "behaviour": "field_roamer",
+      "behaviour": "cave_cultist",
       "power_up_table": "standard",
       "members": [
         100000003241,
@@ -863,29 +1050,27 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 17 drawn bodies on model 500 (spawn_guid 100000003241..100000003282); npc-interactivity census 2026-10-29 section 7, record def:500:440726:, tier enemy, rule U3, confidence high. Today they stand as friendly NPC actors."
+          "evidence": "Legacy 3241–3255, 3280, 3282: keep all 17 Cultist Initiate bodies, names, floor heights and headings."
+        },
+        {
+          "kind": "video",
+          "evidence": "FyAKJ7rbWvc 124–214 and 302–338; 5CrGZCfhAXE 32–88: direct field combat on the road and in the cave. Neither the Merry Vale battle nor its alternate entrance."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json w58_fairy_cultist_l3_enemy; level 3 is that definition; respawn 60 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. Opens field battle 12311 Fairy Cultist (100001231100, nearest actor 330 m): (R) no wiki mob page; the field battle's spawner is a Fairy Cultist."
+          "evidence": "(R) Retaliate only. Local chapter rank and level, 8 m reach, 12 m leash and 60 s respawn; no verified spawn timers or retail levels."
         }
       ],
-      "attacks_in_overworld": false,
-      "instance_enemy": true,
-      "instance": 100001231100
+      "attacks_in_overworld": false
     },
     {
-      "id": "fairy-cultist-w58-fairy-cultist-l3-enemy",
-      "definition": "w58_fairy_cultist_l3_enemy",
-      "level": 3,
+      "id": "wilds-fairy-cultist",
+      "definition": "wilds_fairy_cultist",
+      "level": 4,
       "respawn_seconds": 60,
       "aggro_range": 8.0,
       "leash_radius": 12.0,
-      "behaviour": "field_roamer",
+      "behaviour": "cave_cultist",
       "power_up_table": "standard",
       "members": [
         100000003264,
@@ -904,20 +1089,85 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "npc_spawns_extra.json: 12 drawn bodies on model 500 (spawn_guid 100000003264..100000003281); npc-interactivity census 2026-10-29 section 7, record def:500:441992:, tier enemy, rule E1, confidence medium. Today they stand as friendly NPC actors."
+          "evidence": "Legacy 3264–3266, 3272–3279, 3281: keep all 12 Fairy Cultist bodies, names, floor heights and headings."
+        },
+        {
+          "kind": "video",
+          "evidence": "FyAKJ7rbWvc 124–214 and 302–338; 5CrGZCfhAXE 32–88: direct field combat on the road and in the cave. Neither the Merry Vale battle nor its alternate entrance."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Stats and kill-credit definition id come from enemies.json w58_fairy_cultist_l3_enemy; level 3 is that definition; respawn 60 s, aggro 8 m and leash 12 m are local balance, no 2014 overworld spawn table was recovered."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) L1191: no overworld aggro (owner 2026-11-12; DONT-DO 14); still fights back when hit. Opens field battle 12311 Fairy Cultist (100001231100, nearest actor 331 m): (R) no wiki mob page; the field battle's spawner is a Fairy Cultist."
+          "evidence": "(R) Retaliate only. Local chapter rank and level, 8 m reach, 12 m leash and 60 s respawn; no verified spawn timers or retail levels."
         }
       ],
-      "attacks_in_overworld": false,
-      "instance_enemy": true,
-      "instance": 100001231100
+      "attacks_in_overworld": false
+    },
+    {
+      "id": "wilds-monsterous-necrowart",
+      "definition": "monsterous_necrowart",
+      "level": 5,
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "cave_necrowart",
+      "power_up_table": "standard",
+      "members": [
+        100000003256,
+        100000003257,
+        100000003258,
+        100000003259,
+        100000003260,
+        100000003261,
+        100000003262,
+        100000003263,
+        100000003267,
+        100000003268
+      ],
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "Legacy Npcs.json 3256–3263, 3267–3268: 440728 Monsterous Necrowart, model 3217."
+        },
+        {
+          "kind": "video",
+          "evidence": "FyAKJ7rbWvc 218–228, 250–258, 286–304: spotted caps approach and hit in the basin and uphill. 5CrGZCfhAXE 116–120: red hands, -30 then -45!!."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Retaliate after a hit. Level, timing, leash and melee tuning reconstructed. (R) 3420 HP from roughly one fifth remaining after 2739. Raw 30 with 1.5x special. Not a Den quest Shambler."
+        }
+      ],
+      "attacks_in_overworld": false
+    },
+    {
+      "id": "wilds-mini-necrowart-zombie",
+      "definition": "mini_necrowart_zombie",
+      "level": 2,
+      "respawn_seconds": 60,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "cave_necrowart",
+      "power_up_table": "standard",
+      "members": [
+        100000003269,
+        100000003270,
+        100000003271
+      ],
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "Legacy Npcs.json 3269–3271: 118945 Mini Necrowart Zombie, model 3217."
+        },
+        {
+          "kind": "video",
+          "evidence": "5CrGZCfhAXE 78 and FyAKJ7rbWvc 198–214, 306–314: three small red nameplates, mixed with but distinct from the Fairy Cultists."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Retaliate after a hit. Level, timing, leash and melee tuning reconstructed. (R) Half scale from relative cap-to-health-bar widths. Ordinary minion rewards; no assumed summoner."
+        }
+      ],
+      "attacks_in_overworld": false
     },
     {
       "id": "anon-blackwidow-01-w58b-black-widow",
@@ -1361,15 +1611,7 @@
         100000004220,
         100000004221,
         100000004225,
-        100000004227,
-        100000004230,
-        100000004231,
-        100000004232,
-        100000004233,
-        100000004234,
-        100000004239,
-        100000004241,
-        100000004242
+        100000004227
       ],
       "source": [
         {
@@ -1388,7 +1630,177 @@
       "attacks_in_overworld": false
     },
     {
-      "id": "ghost-ninja-striker-w58-stealthy-despoiler-l9-enemy",
+      "id": "dojo_elite_4230",
+      "definition": "w58_stealthy_despoiler_l9_enemy",
+      "level": 9,
+      "respawn_seconds": 90,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000004230,
+        100000004232
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "eyC471gB4pY 1088–1200 and 1276–78, XtvRqM7RejE 624–670: direct fights with Ghost Ninja, Striker and Elite by the dojo. Chapter order from the wiki; no tracker counts shown."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Legacy and npc_spawns_extra.json: retain every listed home and its original visitor starter."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Only during Kai’s investigation: level 5 dojo group. Elite positions estimated from fence, opening and board fights. Do not change the lower beach or proxy cards."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100940–43, 5100984, 5101580, 5101539–45, 5101582 and 5101848: Koodini lends the Seaside Power Stone, then reacts to the broken stone and unmasked Gloamlings."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The borrowed stone takes effect on approach to the masked group at the front of the dojo. Loan and breakage live in this quest only. No proven inventory item, cast, activation distance, break timer or quota."
+        }
+      ],
+      "attacks_in_overworld": false,
+      "shore_fight": {
+        "quests": [
+          3000094
+        ],
+        "behaviour": "dojo_striker",
+        "definition_id": 944734,
+        "revealed": {
+          "quest": 3000095,
+          "definition_id": 944735,
+          "behaviour": "dojo_unmasked"
+        }
+      }
+    },
+    {
+      "id": "dojo_ghost_4231",
+      "definition": "w58_stealthy_despoiler_l9_enemy",
+      "level": 9,
+      "respawn_seconds": 90,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000004231,
+        100000004233
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "eyC471gB4pY 1088–1200 and 1276–78, XtvRqM7RejE 624–670: direct fights with Ghost Ninja, Striker and Elite by the dojo. Chapter order from the wiki; no tracker counts shown."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Legacy and npc_spawns_extra.json: retain every listed home and its original visitor starter."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Only during Kai’s investigation: level 5 dojo group. Elite positions estimated from fence, opening and board fights. Do not change the lower beach or proxy cards."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100940–43, 5100984, 5101580, 5101539–45, 5101582 and 5101848: Koodini lends the Seaside Power Stone, then reacts to the broken stone and unmasked Gloamlings."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The borrowed stone takes effect on approach to the masked group at the front of the dojo. Loan and breakage live in this quest only. No proven inventory item, cast, activation distance, break timer or quota."
+        }
+      ],
+      "attacks_in_overworld": false,
+      "shore_fight": {
+        "quests": [
+          3000094
+        ],
+        "behaviour": "dojo_ghost",
+        "definition_id": 944732,
+        "revealed": {
+          "quest": 3000095,
+          "definition_id": 944735,
+          "behaviour": "dojo_unmasked"
+        }
+      }
+    },
+    {
+      "id": "dojo_ghost_4234",
+      "definition": "w58_stealthy_despoiler_l9_enemy",
+      "level": 9,
+      "respawn_seconds": 90,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000004234,
+        100000004239
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "eyC471gB4pY 1088–1200 and 1276–78, XtvRqM7RejE 624–670: direct fights with Ghost Ninja, Striker and Elite by the dojo. Chapter order from the wiki; no tracker counts shown."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Legacy and npc_spawns_extra.json: retain every listed home and its original visitor starter."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Only during Kai’s investigation: level 5 dojo group. Elite positions estimated from fence, opening and board fights. Do not change the lower beach or proxy cards."
+        }
+      ],
+      "attacks_in_overworld": false,
+      "shore_fight": {
+        "quests": [
+          3000094
+        ],
+        "behaviour": "dojo_ghost",
+        "definition_id": 944732
+      }
+    },
+    {
+      "id": "dojo_elite_4241",
+      "definition": "w58_stealthy_despoiler_l9_enemy",
+      "level": 9,
+      "respawn_seconds": 90,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000004241,
+        100000004242
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "eyC471gB4pY 1088–1200 and 1276–78, XtvRqM7RejE 624–670: direct fights with Ghost Ninja, Striker and Elite by the dojo. Chapter order from the wiki; no tracker counts shown."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Legacy and npc_spawns_extra.json: retain every listed home and its original visitor starter."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Only during Kai’s investigation: level 5 dojo group. Elite positions estimated from fence, opening and board fights. Do not change the lower beach or proxy cards."
+        }
+      ],
+      "attacks_in_overworld": false,
+      "shore_fight": {
+        "quests": [
+          3000094
+        ],
+        "behaviour": "dojo_striker",
+        "definition_id": 944734
+      }
+    },
+    {
+      "id": "dojo_striker_4228",
       "definition": "w58_stealthy_despoiler_l9_enemy",
       "level": 9,
       "respawn_seconds": 90,
@@ -1401,8 +1813,76 @@
         100000004229,
         100000004235,
         100000004236,
-        100000004237,
-        100000004238,
+        100000004238
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "eyC471gB4pY 1088–1200 and 1276–78, XtvRqM7RejE 624–670: direct fights with Ghost Ninja, Striker and Elite by the dojo. Chapter order from the wiki; no tracker counts shown."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Legacy and npc_spawns_extra.json: retain every listed home and its original visitor starter."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Only during Kai’s investigation: level 5 dojo group. Elite positions estimated from fence, opening and board fights. Do not change the lower beach or proxy cards."
+        }
+      ],
+      "attacks_in_overworld": false,
+      "shore_fight": {
+        "quests": [
+          3000094
+        ],
+        "behaviour": "dojo_striker",
+        "definition_id": 944733
+      }
+    },
+    {
+      "id": "dojo_elite_4237",
+      "definition": "w58_stealthy_despoiler_l9_enemy",
+      "level": 9,
+      "respawn_seconds": 90,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
+        100000004237
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "eyC471gB4pY 1088–1200 and 1276–78, XtvRqM7RejE 624–670: direct fights with Ghost Ninja, Striker and Elite by the dojo. Chapter order from the wiki; no tracker counts shown."
+        },
+        {
+          "kind": "reference",
+          "evidence": "Legacy and npc_spawns_extra.json: retain every listed home and its original visitor starter."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Only during Kai’s investigation: level 5 dojo group. Elite positions estimated from fence, opening and board fights. Do not change the lower beach or proxy cards."
+        }
+      ],
+      "attacks_in_overworld": false,
+      "shore_fight": {
+        "quests": [
+          3000094
+        ],
+        "behaviour": "dojo_striker",
+        "definition_id": 944734
+      }
+    },
+    {
+      "id": "ghost-ninja-striker-w58-stealthy-despoiler-l9-enemy",
+      "definition": "w58_stealthy_despoiler_l9_enemy",
+      "level": 9,
+      "respawn_seconds": 90,
+      "aggro_range": 8.0,
+      "leash_radius": 12.0,
+      "behaviour": "field_roamer",
+      "power_up_table": "standard",
+      "members": [
         100000004240
       ],
       "source": [
@@ -1484,6 +1964,192 @@
         }
       ],
       "attacks_in_overworld": false
+    },
+    {
+      "id": "hidden-camp-stompers",
+      "definition": "thugawug_stomper",
+      "level": 5,
+      "respawn_seconds": 30,
+      "aggro_range": 7.0,
+      "leash_radius": 10.0,
+      "behaviour": "field_roamer",
+      "members": [
+        100000003525,
+        100000003526,
+        100000003529,
+        100000003530,
+        100000003531
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "r3jxLZdlBWI 370–380s: hostile line from the spits to the grass and a separate flank trio."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Legacy FabledRealms.lua, existing outdoor bodies only. Local respawn, level and short individual patrols; no forced pack pull."
+        }
+      ],
+      "attacks_in_overworld": true
+    },
+    {
+      "id": "hidden-camp-patrolman",
+      "definition": "wilds_bandit_patrolman",
+      "level": 4,
+      "respawn_seconds": 30,
+      "aggro_range": 7.0,
+      "leash_radius": 10.0,
+      "behaviour": "field_roamer",
+      "members": [
+        100000003527
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "r3jxLZdlBWI 376s: separate dark-capped enemy left of Stompenmugg. Retain the reference name."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Legacy FabledRealms.lua, existing outdoor bodies only. Local respawn, level and short individual patrols; no forced pack pull."
+        }
+      ],
+      "attacks_in_overworld": true
+    },
+    {
+      "id": "ninja-outcamp-apprentices",
+      "definition": "wilds_ninja_apprentice",
+      "level": 2,
+      "respawn_seconds": 30,
+      "aggro_range": 7.0,
+      "leash_radius": 10.0,
+      "behaviour": "field_roamer",
+      "members": [
+        100000003499,
+        100000003500,
+        100000003501,
+        100000003502,
+        100000003503,
+        100000003504,
+        100000003505,
+        100000003506,
+        100000003507
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "r3jxLZdlBWI 580–598s: three groups of three. NtjR5zpRDoQ 50–54s: the player returns to the first groups for the last two."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Legacy FabledRealms.lua, existing outdoor bodies only. Local respawn, level and short individual patrols; no forced pack pull."
+        }
+      ],
+      "attacks_in_overworld": true
+    },
+    {
+      "id": "ninja-outcamp-ambushers",
+      "definition": "wilds_ninja_ambusher",
+      "level": 4,
+      "respawn_seconds": 30,
+      "aggro_range": 7.0,
+      "leash_radius": 10.0,
+      "behaviour": "field_roamer",
+      "members": [
+        100000003509,
+        100000003510,
+        100000003511,
+        100000003512,
+        100000003513,
+        100000003514
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "NtjR5zpRDoQ 28–42s, 144–146s: pairs beside the tree, cliff and obstacle piles. Separate from Apprentice credit."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Legacy FabledRealms.lua, existing outdoor bodies only. Local respawn, level and short individual patrols; no forced pack pull."
+        }
+      ],
+      "attacks_in_overworld": true
+    },
+    {
+      "id": "ninja-citadel-deceivers",
+      "definition": "wilds_ninja_deceiver",
+      "level": 2,
+      "respawn_seconds": 30,
+      "aggro_range": 7.0,
+      "leash_radius": 10.0,
+      "behaviour": "field_roamer",
+      "members": [
+        100000004118,
+        100000004119,
+        100000004120,
+        100000004121,
+        100000004122,
+        100000004123,
+        100000004124,
+        100000004125
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "sRZTndtc-kg 00:00: Ninja Deceivers 1/4 and 2/4 in the chat log. NtjR5zpRDoQ 07:00: simultaneous Jintaka goal."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Legacy FabledRealms.lua 4118–4125. Existing exterior homes, local combat band, aggro, leash and respawn. No scripted wave gate."
+        }
+      ],
+      "attacks_in_overworld": true
+    },
+    {
+      "id": "ninja-citadel-ambushers",
+      "definition": "wilds_ninja_ambusher",
+      "level": 4,
+      "respawn_seconds": 30,
+      "aggro_range": 7.0,
+      "leash_radius": 10.0,
+      "behaviour": "field_roamer",
+      "members": [
+        100000004126,
+        100000004127
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "RoGlWNilawU 00:04–00:06: hostile Ninja Ambusher at the steps, not a Deceiver."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Legacy FabledRealms.lua 4126–4127. Existing exterior homes, local combat band, aggro, leash and respawn. No scripted wave gate."
+        }
+      ],
+      "attacks_in_overworld": true
+    },
+    {
+      "id": "ninja-citadel-jintaka",
+      "definition": "wilds_jintaka",
+      "level": 5,
+      "respawn_seconds": 90,
+      "aggro_range": 7.0,
+      "leash_radius": 10.0,
+      "behaviour": "field_roamer",
+      "members": [
+        100000004128
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "RoGlWNilawU 00:00–00:12: Jintaka stands in front of the dojo without Dojo Mojo tracked. Level 2 Boss plate."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Legacy FabledRealms.lua 4128. Existing exterior homes, local combat band, aggro, leash and respawn. No scripted wave gate."
+        }
+      ],
+      "attacks_in_overworld": true
     }
   ]
 }

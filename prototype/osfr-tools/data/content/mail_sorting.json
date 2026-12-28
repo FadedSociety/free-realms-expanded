@@ -129,6 +129,7 @@
     },
     {
       "game_id": 378,
+      "difficulty": 3,
       "locked_percent": 6,
       "name_id": 102036,
       "description_id": 35611,
@@ -215,6 +216,12 @@
           "target": 1
         },
         {
+          "name_id": 102265,
+          "category": 2,
+          "counts": "score",
+          "target": 67000
+        },
+        {
           "name_id": 92861,
           "category": 4,
           "counts": "chain",
@@ -236,6 +243,7 @@
     },
     {
       "game_id": 379,
+      "difficulty": 3,
       "locked_percent": 6,
       "name_id": 31336,
       "description_id": 35611,
@@ -334,6 +342,7 @@
     },
     {
       "game_id": 380,
+      "difficulty": 5,
       "locked_percent": 9,
       "name_id": 102038,
       "description_id": 35611,
@@ -424,6 +433,12 @@
           "category": 2,
           "counts": "score",
           "target": 65000
+        },
+        {
+          "name_id": 102276,
+          "category": 4,
+          "counts": "chain",
+          "target": 9
         },
         {
           "name_id": 92915,

@@ -237,6 +237,21 @@ fn log_refused_entry(entry: i32, error: &io::Error) {
     }
 }
 
+/// A failed completion (including a chained meta reward) must not publish any
+/// earlier reward packets or mark the discarded transaction as changed.
+pub(super) fn refusal(error: io::Error) -> io::Result<Option<Outcome>> {
+    let Some(failure) = error.get_ref().and_then(|e| e.downcast_ref::<GrantFailure>()) else {
+        return Err(error);
+    };
+    Ok(Some(Outcome {
+        replies: vec![chat::system(match failure {
+            GrantFailure::BagFull => "Your bag is full. Make room before collecting that.",
+            _ => "You cannot collect that right now.",
+        })],
+        ..Outcome::default()
+    }))
+}
+
 impl Gameplay {
     /// Deterministic node and pet treasure rolls for offline fixtures only. The request path
     /// never calls this; the two production streams use independent OS entropy.
@@ -303,21 +318,7 @@ impl Gameplay {
         if let Err(error) =
             staged.record_collection_entry(&world, coin.entry_id, character.guid, &mut out)
         {
-            let Some(failure) = error
-                .get_ref()
-                .and_then(|e| e.downcast_ref::<GrantFailure>())
-            else {
-                return Err(error);
-            };
-            // A source reward can set `changed` before a later meta entry is refused; the clone
-            // was discarded, so the refusal carries none of the staged outcome.
-            return Ok(Some(Outcome {
-                replies: vec![chat::system(match failure {
-                    GrantFailure::BagFull => "Your bag is full. Make room before collecting that.",
-                    _ => "You cannot collect that right now.",
-                })],
-                ..Outcome::default()
-            }));
+            return refusal(error);
         }
         if let Some(visibility) = staged.npc_visibility.as_mut() {
             visibility.remove(guid); // the next visibility update sends its 35/3

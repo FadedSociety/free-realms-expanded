@@ -1082,6 +1082,12 @@ const LIMITED: u32 = 263;
 const LIMITED_GROUP: u32 = 1 << 29;
 const SUPPLIES: u32 = 41;
 
+// z6seY4ZWU18 02:06–02:12. The two Toy Soldiers have the same name but different clothing.
+pub(crate) const WINTER_DISPLAYS: [(u64, i32); 6] = [
+    (100_000_033_791, 76542), (100_000_033_792, 76545), (100_000_033_793, 76546),
+    (100_000_033_797, 76548), (100_000_033_798, 76607), (100_000_033_799, 76552),
+];
+
 impl Listing {
     // 009a56d0 case 30 returns the image tint for a picker, even when it is not
     // a swatch. The expanded pane replaces it with the selected TintGroups ID.
@@ -1130,6 +1136,8 @@ pub struct Catalogue {
     /// The per-character view selects the same outfit for 66/5, 66/27, displays and grants.
     pub(crate) pack_gender: i32,
     pack_requirements: BTreeMap<i32, PackRequirements>,
+    /// Party windows quote a member price; only winter outfits also sell in the Marketplace.
+    party_offers: Vec<VisitRow>,
     /// Ride rows that must never be listed (slice 2 rewards).
     earn_only: Vec<Listing>,
 }
@@ -1245,6 +1253,7 @@ impl Catalogue {
         rows: impl IntoIterator<Item = StoreRow>,
     ) -> io::Result<Self> {
         config.validate()?;
+        let mut party_offers = Vec::new();
         let mut listings = Vec::new();
         let mut earn_only = Vec::new();
         let mut pack_requirements = BTreeMap::new();
@@ -1357,6 +1366,19 @@ impl Catalogue {
             if listing.price > MAX_PRICE_SC / config.order_limit(item_id) {
                 return Err(invalid("Station Cash pack total exceeds receipt limit"));
             }
+            let merchant_only = crate::world_events::luau::display_sku(item_id);
+            if merchant_only || WINTER_DISPLAYS.iter().any(|&(_, id)| id == item_id) {
+                // Legacy merchant packs: apply 10% before realm scaling. Hula's 299/269
+                // quote (wiki revision 31230) becomes 75/67, not 75/68.
+                let discounted = ((u64::from(sc_price) * 9 + 5) / 10).max(1) as u32;
+                party_offers.push(VisitRow {
+                    seller: None,
+                    listing,
+                    member_sc: config.scaled_price(discounted)?,
+                    available: 0,
+                });
+                if merchant_only { continue; }
+            }
             if kind == RowKind::EarnOnly {
                 earn_only.push(listing);
             } else {
@@ -1387,6 +1409,7 @@ impl Catalogue {
         Ok(Self {
             config,
             listings,
+            party_offers,
             earn_only,
             pack_gender: 0,
             pack_requirements,
@@ -1395,6 +1418,11 @@ impl Catalogue {
 
     pub fn config(&self) -> &Config {
         &self.config
+    }
+
+    pub(crate) fn party_offer(&self, sku: i32) -> Option<VisitRow> {
+        if !self.config.enabled { return None; }
+        self.party_offers.iter().find(|row| row.listing.item_id == sku).copied()
     }
 
     pub fn listings(&self) -> &[Listing] {
@@ -2277,7 +2305,7 @@ fn bundle_groups_packet(catalogue: &Catalogue, groups: &[BundleGroup]) -> Vec<u8
 }
 
 /// 66/5 full store (`00b48700` -> `00b45340`/`00b43170`/`00b41860`).
-fn store_packet(catalogue: &Catalogue, visit: &[VisitRow]) -> Vec<u8> {
+pub(crate) fn store_packet(catalogue: &Catalogue, visit: &[VisitRow]) -> Vec<u8> {
     let config = &catalogue.config;
     let mut bytes = header(OP_STORE);
     put_u32(&mut bytes, 1);

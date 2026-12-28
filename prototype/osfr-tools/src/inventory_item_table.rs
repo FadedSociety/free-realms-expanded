@@ -64,6 +64,9 @@ struct Table {
     #[serde(default)]
     pc_name_ids: NameOverrides,
     rows: Vec<Row>,
+    /// Observed PC tooltip worth for supplemental rows absent from the base table.
+    #[serde(default)]
+    resell_values: BTreeMap<i32, u32>,
 }
 
 /// `[id, [ints and the flag bits], model, texture, tint alias]`.
@@ -184,6 +187,10 @@ pub(super) fn load(bytes: &[u8]) -> io::Result<(BTreeMap<i32, Definition>, NameO
         if definitions.insert(*id, definition).is_some() {
             return Err(invalid("duplicate item table row"));
         }
+    }
+    for (id, worth) in table.resell_values {
+        let row = definitions.get_mut(&id).ok_or_else(|| invalid("unknown item worth row"))?;
+        super::set_resell_value(&mut row.bytes, worth).ok_or_else(|| invalid("invalid item worth"))?;
     }
     Ok((definitions, table.pc_name_ids))
 }

@@ -504,13 +504,15 @@ impl TreasureWarTable {
                         self.opponent.name_id, self.opponent.image
                     ),
                 ));
-                said.extend(game.play_computer(1, skill));
                 said.extend(game.snapshot(0));
             }
             Request::Play(slot) => said = game.play(0, slot).unwrap_or_else(|| game.snapshot(0)),
             Request::Take(slot) => said = game.take(0, slot).unwrap_or_else(|| game.snapshot(0)),
         }
-        said.extend(game.play_computer(1, skill));
+        // The solo table is empty at each choose prompt (JYoSoRzyLrI 192s, 232s).
+        if game.waiting() == [false, true] {
+            said.extend(game.play_computer(1, skill));
+        }
         let mine = said.into_iter().filter(|(seat, _)| *seat == 0);
         let replies = mine.map(|(_, text)| payload_packet(instance, game_id, &text));
         Ok(TableOutcome {
@@ -745,6 +747,9 @@ mod tests {
         }
         let ready = texts(&say(&mut table, "TW_Ready", 10));
         assert_eq!(phase(&ready).as_deref(), Some("choose"));
+        assert_eq!(ready.iter().filter(|line| line.starts_with("TW_Duel")).collect::<Vec<_>>(),
+            vec!["TW_Duel\t-\t-\t0"]);
+        assert_eq!(texts(&say(&mut table, "TW_Ready", 15)), ready);
         for bad in ["TW_Take\t0", "TW_Play\t99"] {
             let heard = texts(&say(&mut table, bad, 20));
             let hand = |texts: &[String]| {

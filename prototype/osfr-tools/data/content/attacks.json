@@ -12,6 +12,14 @@
     {
       "kind": "reconstructed",
       "evidence": "(R) Every range, radius, multiplier, wind-up, flight time, animation and effect id below except the 2300 ms rhythm, the 1.5 special and effects 5409 / 5622: no original enemy attack table is recovered. `hit` multiplies the enemy's own normal hit."
+    },
+    {
+      "kind": "client",
+      "evidence": "Western Shores: Models.txt 4429–4434, AnimationGroups.xml 1001–1003 / 1011–1013. Nekark body and cutlass, default, hook, katana and squid tentacle ADRs: individual H2H slots and one ap_contact per clip, rounded to ms. Splash and oil emitters are already bound. Global.Text 5101604–5101650 names the attacks, not their clip assignments."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Nekark: time one strike to the client contact. Approximate limb reach from the skinned mesh at scale 1, height 1–3 within 100 ms of contact, rounded to half metres. Only the near-full third sweeps use a self burst. Use the ordinary hit even on specials; ulQgc4FLiYI 64,102 shows overlapping numbers, not a verified extra hit per contact. Only the matching scoop clips carry brief stun, not horizontal knockback."
     }
   ],
   "attacks": {
@@ -41,6 +49,68 @@
       "riders": [{"status": "drowning", "ms": 60000, "tick_ms": 1000, "tick_hit": 1}],
       "note": "Global.Text 91745–46, 91831, 91836–37 and 92259; gP2U_B7h3DU 58–62, 124–126, 140–142 s. (R) Direct target, reach, cadence, timeout and damage."
     },
+    "nekark_sneeze": {
+      "kind": "melee", "reach": 22, "hit": 0, "animation": 1011, "windup_ms": 758, "interval_ms": 7500,
+      "note": "4429 special_01, central spray at .440 s. G5101640 Bubble Sneeze. XmXY75RsaBw 46–52, 76–88: 22 m approach and moving cyan spheres. (R) Release at contact, not a direct strike or stun; the clip assignment is inferred."
+    },
+    "nekark_headbutt": {"kind": "melee", "reach": 10, "animation": 1001, "windup_ms": 822, "interval_ms": 2250, "note": "4429 G5101638. (R) Close strike beyond the forward splash at +7."},
+    "nekark_right_wave": {"kind": "melee", "reach": 15, "animation": 1002, "windup_ms": 577, "interval_ms": 2250, "effect": 4012, "note": "4429 G5101642–44, right spray. XmXY75RsaBw 78,84: player struck near the 13 m marker. (R) Both sides can reach the island; one directed hit each, not a slick-wide burst."},
+    "nekark_left_wave": {"kind": "melee", "reach": 15, "animation": 1003, "windup_ms": 577, "interval_ms": 2250, "effect": 4012, "note": "4429 G5101646–48, left spray."},
+    "nekark_cutlass_sweep": {"kind": "melee", "reach": 9, "animation": 1001, "windup_ms": 1022, "interval_ms": 2500},
+    "nekark_cutlass_reverse": {"kind": "melee", "reach": 9, "animation": 1002, "windup_ms": 867, "interval_ms": 2500},
+    "nekark_cutlass_spin": {"kind": "burst", "radius": 10, "animation": 1003, "windup_ms": 848, "interval_ms": 2500},
+    "nekark_cutlass_waggle": {"kind": "melee", "reach": 8.5, "animation": 1011, "windup_ms": 678, "interval_ms": 2500},
+    "nekark_plain_sweep": {"kind": "melee", "reach": 5.5, "animation": 1001, "windup_ms": 1006, "interval_ms": 2500},
+    "nekark_plain_reverse": {"kind": "melee", "reach": 4.5, "animation": 1002, "windup_ms": 992, "interval_ms": 2500},
+    "nekark_plain_spin": {"kind": "burst", "radius": 6.5, "animation": 1003, "windup_ms": 930, "interval_ms": 2500},
+    "nekark_plain_waggle": {"kind": "melee", "reach": 7, "animation": 1011, "windup_ms": 442, "interval_ms": 2500},
+    "nekark_plain_throw": {
+      "kind": "melee", "reach": 8.5, "animation": 1012, "windup_ms": 434, "interval_ms": 2500,
+      "riders": [{"status": "stun", "ms": 1600}],
+      "note": "4431 special_02 uses the hook scoop. ulQgc4FLiYI 26–28: sideways lift then NoCastStunned (G284). (R) Short denial on this contact and the same scoop on hook and squid; the lingering warning does not measure duration."
+    },
+    "nekark_hook_sweep": {"kind": "melee", "reach": 6, "animation": 1001, "windup_ms": 924, "interval_ms": 2500},
+    "nekark_hook_reverse": {"kind": "melee", "reach": 4.5, "animation": 1002, "windup_ms": 1030, "interval_ms": 2500},
+    "nekark_hook_spin": {"kind": "burst", "radius": 7, "animation": 1003, "windup_ms": 929, "interval_ms": 2500},
+    "nekark_hook_throw": {"kind": "melee", "reach": 8.5, "animation": 1011, "windup_ms": 437, "interval_ms": 2500, "riders": [{"status": "stun", "ms": 1600}]},
+    "nekark_katana_sweep": {"kind": "melee", "reach": 20, "animation": 1001, "windup_ms": 958, "interval_ms": 2500},
+    "nekark_katana_reverse": {"kind": "melee", "reach": 17, "animation": 1002, "windup_ms": 999, "interval_ms": 2500},
+    "nekark_katana_spin": {"kind": "burst", "radius": 19.5, "animation": 1003, "windup_ms": 844, "interval_ms": 2500},
+    "nekark_katana_thrust": {"kind": "melee", "reach": 23, "animation": 1011, "windup_ms": 752, "interval_ms": 2500, "note": "4433 special_01 uses the katana extension, not the cutlass waggle. Blade tip near +23 at .75–1.35 s."},
+    "nekark_squid_sweep": {"kind": "melee", "reach": 8.5, "animation": 1001, "windup_ms": 1004, "interval_ms": 2500},
+    "nekark_squid_smack": {"kind": "melee", "reach": 8, "animation": 1002, "windup_ms": 1002, "interval_ms": 2500},
+    "nekark_squid_spin": {"kind": "burst", "radius": 9, "animation": 1003, "windup_ms": 848, "interval_ms": 2500},
+    "nekark_squid_waggle": {"kind": "melee", "reach": 7.5, "animation": 1011, "windup_ms": 433, "interval_ms": 2500},
+    "nekark_squid_throw": {"kind": "melee", "reach": 9, "animation": 1012, "windup_ms": 427, "interval_ms": 2500, "riders": [{"status": "stun", "ms": 1600}]},
+    "nekark_squid_stab": {"kind": "melee", "reach": 9, "animation": 1013, "windup_ms": 454, "interval_ms": 2500, "effect": 4012, "note": "4434 G5101636, focused forward point. ulQgc4FLiYI 78. (R) One strike; no throw on the stab."},
+    "cray_pinch": {"kind": "melee", "reach": 2.5, "animation": 1001, "windup_ms": 292, "interval_ms": 2300},
+    "cray_claw": {"kind": "melee", "reach": 2.5, "animation": 1003, "windup_ms": 372, "interval_ms": 2300},
+    "king_pinch": {"kind": "melee", "reach": 4.5, "animation": 1001, "windup_ms": 296, "interval_ms": 2300},
+    "cray_sand_throw": {
+      "kind": "melee", "reach": 10, "animation": 1002, "windup_ms": 683, "interval_ms": 2300, "effect": 15667,
+      "riders": [{"status": "cray_sand", "ms": 4000}],
+      "note": "G5101488–89; Cray 01/02/03 contacts .292/.683/.372 s, King .296/.684/.375. (R) Sweep as throw; 15667 brown dust on impact."
+    },
+    "gloam_kick": {"kind": "melee", "reach": 4, "animation": 1003, "windup_ms": 1025, "interval_ms": 2400, "note": "G5101009–10. Model 4220 attack_03 foot contact. uSIHgVhmk1E 0. (R) Reach, damage and rotation for the four basic contacts."},
+    "gloam_clap": {"kind": "melee", "reach": 4, "animation": 1001, "windup_ms": 704, "interval_ms": 2400},
+    "gloam_flick": {"kind": "melee", "reach": 4, "animation": 1002, "windup_ms": 782, "interval_ms": 2400},
+    "gloam_headbutt": {"kind": "melee", "reach": 4, "animation": 1004, "windup_ms": 600, "interval_ms": 2400},
+    "gloam_darkness": {
+      "kind": "melee", "reach": 10, "animation": 1112, "windup_ms": 1598, "interval_ms": 4700,
+      "riders": [{"status": "hungering_darkness", "ms": 6500, "tick_ms": 1000, "tick_hit": 1}],
+      "note": "G5101013–14, 4220 com_cast_02: head trail is built in. uSIHgVhmk1E 38–46,58–66. (R) One 6.5 s curse with periodic damage. Not an automatic stun or heal."
+    },
+    "gloam_ground_pound": {
+      "kind": "burst", "radius": 5, "animation": 1111, "windup_ms": 1196, "interval_ms": 2400,
+      "riders": [{"status": "stun", "ms": 2500}],
+      "note": "G5101011–12. 4220 com_cast_01 includes the rock flash and shake. uSIHgVhmk1E 46–52. (R) Local stun size and duration. Separate Cave-in (5101015–16) not measured."
+    },
+    "necrowart_swipe": {
+      "kind": "melee", "reach": 2.5, "hit": 1.0, "interval_ms": 2300, "animation": 1001,
+      "special": {"chance": 0.04, "hit": 1.5, "effect": 5622},
+      "note": "necrowartzombie_01.adr com_h2h_attack_01. 5CrGZCfhAXE 116–120: 30 / 45!! (R) Local field swing timing and ordinary special odds; only a wounded Monsterous gains Zombie Rage (440935–36)."
+    },
+    "cultist_drain": {"kind": "melee", "reach": 8, "hit": 1, "interval_ms": 2300, "animation": 1131, "note": "Siphon Essence (Global.Text 5101039–40 and 440933–34): damage heals the caster. FyAKJ7rbWvc 172, 184, 214 and 308: curved purple link, not a projectile. (R) Direct hit, 8 m reach, cast special 01, 1.8 s link and reconstructed fraction."},
     "sampson_punch": {"kind": "melee", "reach": 2.5, "hit": 1, "interval_ms": 2300, "animation": 1001, "windup_ms": 412, "note": "(R) Model 398 fairy_sanctuary_m_01 supports com_h2h_attack_01 with contact at 0.4118 s. No special or status inferred in the 20–34 s gap."},
     "mailbit_explosive_throw": {
       "kind": "lob", "range": 18, "radius": 2.5, "hit": 1, "interval_ms": 2300,
@@ -177,6 +247,12 @@
       "effect": 5409,
       "note": "Client model 211 bixie_f_mage.adr (pack_04/002618) has com_cast_03 (AnimationGroups.xml:1562) with magic and ap_contact, not com_h2h_attack_01. Bixie Hive guide: Bixie Mage Attack; kg/tree/dungeons/bixie-hive--bixie-hive.json and 5_U-uAzDuR4 at 50/120 s identify the group, not spell timing. (R) Short aimed cast at the last player position; step outside the radius to dodge."
     },
+    "mammoth_icicle_drop": {
+      "kind": "burst", "at": "target", "range": 16, "radius": 5, "hit": 1.45,
+      "animation": 1131, "windup_ms": 1000, "projectile_effect": 5194,
+      "riders": [{"status": "icicle_drop", "ms": 5000}],
+      "note": "Global.Text 22876–7 Frostfang Cavern - Icicle Drop. Model 412 shaggyspider_01.adr com_cast_special_01 maps to AnimationGroups 1131; ActorCompositeEffectDefinitions 5194 PFX_icicles_blue-white_root_rain. qiQ0G64UQts 60–62, 76, 150–156s and dEZ9xaerhXg 112–114s: falling icicles, shard icon, attacks continue. (R) Impact 413 vs 285 melee and 255 vs 175; aimed footprint as for Chillblaine, distance and windup estimated."
+    },
     "chillblaine_hail": {"kind": "burst", "at": "target", "range": 22, "radius": 5, "hit": 0.24, "animation": 1111, "windup_ms": 750, "projectile_effect": 5194, "riders": [{"status": "slow", "ms": 3000}], "note": "qiQ0G64UQts 195, 211 and 227s: falling icicles, boots-down icon and -139 vs -585. (R) 5194, footprint and duration."},
     "chillblaine_nova": {"kind": "burst", "at": "self", "radius": 10, "hit": 1, "animation": 1112, "windup_ms": 250, "land_effect": 16172, "riders": [{"status": "freeze", "ms": 1500}], "note": "dEZ9xaerhXg 294.8–300s: gather, Frozen over nearby players at 299.4s, expanding snow ring at 299.65s, damage resumes by 301s. (R) Radius, damage, duration and snowflake and ice-shard blast 16172."},
     "tanglewood_arrow": {"kind": "lob", "range": 16, "radius": 1.5, "hit": 1, "interval_ms": 2300, "travel_ms": 600, "animation": 1101, "wire": "5060", "projectile_effect": 15501, "effect": 15373, "note": "CamTHGBENk4 38–42s: shot into an orange burst, 662 damage. Global.Text 91098; model 1016 maps com_range_attack_01, not _02. (R) As sniper_shot, use captured 5060 arrow_projectile.adr and 15501 PRJ_beam_gray_trail_arrow, not a loose 4627 effect. Explosive-arrow-land-1 15373, range, radius and cadence inferred."},
@@ -310,6 +386,8 @@
     "necro_spore_aura": {"kind": "burst", "at": "self", "radius": 10, "hit": 1, "windup_ms": 0, "riders": [{"status": "poison", "ms": 1100}], "note": "OrfNBeSJByM 88–92 and 424–428 s: repeated 430 per nearby spore, overlapping fields both hit. (R) One marker per pulse. Fitted 10 m to minimap positions at 90s (9.6 m from hollow spore) and 426s (6.6 and 8.4 m from west pair); 5 m misses both scenes."},
     "grave_swirl": {"kind": "burst", "at": "self", "radius": 3, "hit": 1, "windup_ms": 0, "note": "Grave Danger! wiki: 32–35 damage each second in violet water swirls. Gwiz8NCIyjE 54–66 s: tall violet flames. The continuous pillar belongs to the pool, not each hit. (R) Composite, radius and raw damage before mitigation."},
     "grave_bolt": {"kind": "lob", "range": 18, "radius": 2.5, "hit": 1, "interval_ms": 2400, "animation": 1001, "travel_ms": 500, "wire": "4627", "projectile_effect": 5609, "note": "Gwiz8NCIyjE 50–70 s: purple ranged attack while the player is breaking piles. (R) PRJ_mana-ball_purple_1, animation, timing and footprint."},
+    "dojo_deadly_blow": {"kind": "melee", "reach": 3, "hit": 1, "interval_ms": 2250, "windup_ms": 500, "animation": 1002, "note": "Global.Text 5100939, 5101522–23. Human male ghost 1002 maps to one-handed attack 02. (R) Contact timing and reach."},
+    "dojo_shuriken": {"kind": "lob", "range": 15, "radius": 1.5, "hit": 0.88, "interval_ms": 2300, "travel_ms": 550, "animation": 1011, "wire": "4627", "projectile_effect": 15494, "effect": 15249, "note": "Global.Text 5101520–21. (R) Use the ninja throw trail with a ghost-supported special rather than the missing 1101. Timing and effect binding inferred."},
     "peaks_ninja_slash": {"kind": "melee", "reach": 3, "hit": 1, "interval_ms": 2000, "animation": 1002, "note": "Global.Text 15429 and ueiE9mSpkIY 218–220 s. (R) Contact range, animation and timing."},
     "peaks_shuriken": {"kind": "lob", "range": 15, "radius": 1.5, "hit": 0.88, "interval_ms": 2000, "travel_ms": 550, "animation": 1101, "wire": "4627", "projectile_effect": 15494, "effect": 15249, "note": "Global.Text 15366; ueiE9mSpkIY 158 s: white throws and 51 vs 58 at contact. (R) Spinning shuriken trail, level-one head flash, throw template, range and timing."},
     "taka_fire_slash": {"kind": "burst", "at": "self", "radius": 5, "hit": 1.5, "windup_ms": 450, "animation": 1011, "land_effect": 5591, "note": "Global.Text 22463; lvJ-3qHxVNg 180–188 s orange area at contact. (R) Orange fire ring, timing and strength."},

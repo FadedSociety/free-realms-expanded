@@ -7,7 +7,7 @@
   "icon_id": 39979,
   "difficulty": 1,
   "entry": {"interact": {"npc_guid": 100003000070}},
-  "place": {"zone": 256670, "arena": "gw_rumbledome", "arrive": [144.5, 71.8, 322.7], "exit_door": [168.4, 71.5, 308.6], "heading": [0.82, 0, -0.57], "fall_below": 65},
+  "place": {"zone": 256670, "arena": "gw_rumbledome", "arrive": [144.5, 71.8, 322.7], "exit_door": [168.4, 71.5, 308.6], "exit_requires_use": true, "heading": [0.82, 0, -0.57], "fall_below": 65},
   "rules": {"knockouts": 3, "group_max": 4, "time_limit_s": 0, "retry": true, "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}, "wire": {"lives": true}},
   "kinds": {
     "bronzeknuckles": {
@@ -187,7 +187,7 @@
   ],
   "source": [
     {"kind": "video", "evidence": "MGbXhwbWFV4 4–196 s: Go, centre grate, green introductions, Bronzeknuckles (punch), two Gladiators, Silverfist (stun), three Gladiators, Goldcrusher (root then slam), single champion goal. Fire after Bronze, shock after Silver, purple rim at Gold. Warrior 14 s and Medic 18 s: knockout badge reads 3."},
-    {"kind": "video", "evidence": "PQwyCEP7uWM 40/46/58–72 s: discharge, trio, green helmet and 22 coins. olPW8aULhW0 98–106 s: group, shirt, exit and win. The shirt name alone does not identify a grantable item."},
+    {"kind": "video", "evidence": "PQwyCEP7uWM 40/46/58–72 s: discharge, trio, green helmet and 22 coins. olPW8aULhW0 98–106 s: group, shirt, Exit prompt at 102, door at 104, win at 106. The shirt name alone does not identify a grantable item."},
     {"kind": "client", "evidence": "Models.txt 4011 and dwarf_m_bikerthug_skullz aliases; 1635/1637 floor traps. ActorCompositeEffectDefinitions 16893–6, 16981. Global.Text 410306/324/341/342/353/356/418/433, 412569, 438818–824/826/828; Images 39979."},
     {"kind": "reconstructed", "evidence": "(R) L1408. Arena and objectives mapped by hand for scripts/dungeon_fights.py. See entrances.json for registration. Gate spawns, trap centres and cycles, timings across cuts, Skullz variants, attack tuning, interpretation of the badge as recoveries, party cap and score are reconstructions. The intro timer approximates the run to centre. No extra TCG, duel or Kraig and Krissy wave. The scene gw_rumbledome needs one native load with this roster."}
   ]

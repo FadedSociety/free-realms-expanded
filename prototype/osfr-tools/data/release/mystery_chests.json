@@ -358,6 +358,78 @@
       "source": "Fanbyte Category:Summer_Camp, Known gifts; member restriction from both Flair Shard pages. (R) Summer icon 6454, equal odds among eligible rewards."
     },
     {
+      "definition_id": 450,
+      "name": "Luau Party Favor",
+      "rewards": [
+        {
+          "coins": 15
+        },
+        57023,
+        57026,
+        57024
+      ],
+      "source": "Fanbyte fr_quest_A_Luau_4458c5d8.html:16: 15 coins or a Blue, Purple or Red Pinwheel Firework. ClientItemDefinitions 450 (type 6, NameId 4548). (R) Automatic opening, equal chances and the matching nontradeable 57023/57026/57024 variants."
+    },
+    {
+      "definition_id": 1912,
+      "name": "Holiday Mystery Gift",
+      "rewards": [
+        {
+          "item": 76620,
+          "weight": 10
+        },
+        {
+          "item": 76621,
+          "weight": 10
+        },
+        {
+          "item": 76622,
+          "weight": 10
+        },
+        {
+          "item": 76624,
+          "weight": 10
+        },
+        {
+          "item": 76625,
+          "weight": 10
+        },
+        {
+          "item": 76626,
+          "weight": 10
+        },
+        {
+          "item": 76627,
+          "weight": 10
+        },
+        76536,
+        76537,
+        76538
+      ],
+      "source": "Snow Days daily treats and rare Gingerbread, Stockings and Gift Wrapped sweaters (Fanbyte fb_Category_Snow_Days.html:53–56,63; individual sweater pages). mBQ0cih0DTE 348–350: immediate Gingerbread Cookie. (R) Package binding and 10:1 common:rare per-item weights."
+    },
+    {
+      "definition_id": 76633,
+      "name": "Holiday Mystery Gift",
+      "rewards": [
+        76539
+      ],
+      "source": "An Unexpected Gift, fr_quest_An_Unexpected_Gift_9fcba151: always Tacky Reindeer Sweater. 2fhn8kePbKQ 504–522. (R) Distinct package variant 76633, NameId 3947. Mini Holiday Tree is trophy 309, not a second roll."
+    },
+    {
+      "definition_id": 76630,
+      "name": "Holiday Party Mystery Gift",
+      "rewards": [
+        {
+          "coins": 15
+        },
+        76621,
+        76624,
+        76627
+      ],
+      "source": "Fanbyte fr_quest_Winter_Party_7ca4f608 rewards 15 coins, Candy Cane, Eggnog or Fruit Cake. Legacy item 76630, Global.Text 4633. (R) Immediate opening and equal odds."
+    },
+    {
       "definition_id": 10482,
       "name": "Battle Item Mystery Pack",
       "rewards": [

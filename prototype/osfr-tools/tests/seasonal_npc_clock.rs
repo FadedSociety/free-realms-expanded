@@ -1,7 +1,7 @@
 //! T775: seasonal event NPCs follow their `client_areas.json` season instead of spawning all
-//! year. The shipped `npc_spawns_extra.json` Tags the Legacy event block: the Super Spooktacular
-//! Pumpkin Prince and its ghosts (Halloween), the Snow Days presents and Snowman Invaders, the
-//! Festival of Hearts critters and the anniversary wagon (Birthday Bash). Every view judges the
+//! year. The shipped `npc_spawns_extra.json` tags the Legacy event block: the Super Spooktacular
+//! Pumpkin Prince and its ghosts (Halloween), the Snow Days presents and Snowman Invaders, and
+//! the Festival of Hearts critters. Cakenstein follows Birthday Bash. Every view judges the
 //! tag at the wall clock with the same `ClientAreas::is_season_active` predicate the world-event
 //! scheduler uses for the Halloween dance-off (`world_events/schedule.rs`), so a season boundary
 //! adds/removes the actors through the ordinary 35/2 AddNpc and 35/3 removal diff.
@@ -60,16 +60,12 @@ const HEARTS: [u64; 5] = [
     100_000_031_460,
 ];
 const HEARTS_AT: [f32; 3] = [-1122.0, -39.93, -407.5];
-/// The first-anniversary fireworks wagon.
-const WAGON: [u64; 1] = [100_000_004_059];
-const WAGON_AT: [f32; 3] = [-490.266, 9.608_817, 775.985];
 
 /// The Legacy event block and its event (EV: `live_event` keys replaced the season names); the
 /// content gate below pins it. The other tagged rows are `tests/event_assets.rs`'s.
-const SEASONAL: [(u64, &str); 15] = [
+const SEASONAL: &[(u64, &str)] = &[
     // QF: Going Batty's bat stands only while its quest's event runs, as its giver Vladimir does.
     (9_500_001_077, "halloween"),
-    (100_000_004_059, "birthday_bash"),
     (100_000_031_334, "halloween"),
     (100_000_031_425, "snow_days"),
     (100_000_031_427, "snow_days"),
@@ -131,6 +127,113 @@ fn load(unix_ms: u64) -> NpcVisibility {
 }
 
 #[test]
+fn the_gloam_camp_is_not_a_yearly_event_or_a_second_sunstone_party() {
+    use osfr_tools::event_calendar::Mode;
+    let mut table = load(1_783_036_800_000); // July, within the recorded 2012 date span.
+    let camp = [100_000_090_031, 9_500_000_647, 100_000_090_065, 9_600_000_423, 9_600_000_424];
+    let sunstone = [485., 65., 1751.];
+    let road = [-81., 13.5, 1128.];
+    let hill = [-67., 41., 1116.];
+    let merk = 9_500_000_690;
+    assert!(seen(&table, sunstone).contains(&merk));
+    assert!(camp.iter().all(|&id| table.model_of(id).is_none()));
+    table.set_event_modes([("shrouded_gloam".into(), Mode::On)].into());
+    let lower = seen(&table, road);
+    let upper = seen(&table, hill);
+    assert!(lower.contains(&camp[0]) && lower.contains(&camp[1]));
+    assert!(camp[2..].iter().all(|id| upper.contains(id)));
+    assert_eq!(table.content_key(camp[0]), Some(9_500_000_722));
+    assert!(!lower.contains(&9_500_000_722), "Venomlord is Brienne’s title");
+    let riders = seen(&table, sunstone);
+    assert!(riders.contains(&merk));
+    assert!(camp.iter().all(|id| !riders.contains(id)));
+    assert!(table.model_of(100_000_090_066).is_none(), "no permanent potion prisoner");
+    table.set_event_modes(Default::default());
+    assert!(camp.iter().all(|&id| table.actor_position(id).is_none()));
+    assert_eq!(table.content_key(camp[0]), None);
+}
+#[test]
+fn sanctuary_event_hosts_follow_their_own_windows_and_leave_the_vault_intact() {
+    const DAY: u64 = 86_400_000;
+    const JAN_14: u64 = 1_768_392_000_000;
+    const NOV_1: u64 = 1_793_534_400_000;
+    const DEC_10: u64 = 1_796_904_000_000;
+    let mut table = load(NOV_1);
+    let vault = [-1305.71, -34.89, 308.66];
+    let kara = table.actor_position(9_500_000_501).unwrap();
+    assert!((kara[0] - vault[0]).hypot(kara[2] - vault[2]) < 6.0 && kara[1] < -34.0);
+    for (when, treasure, heroes) in [
+        (NOV_1 - DAY, false, false), (NOV_1, true, false), (DEC_10, true, false),
+        (DEC_10 + DAY, false, false), (JAN_14 - DAY, false, false), (JAN_14, false, true),
+    ] {
+        table.set_season_clock(Some(when));
+        let room = seen(&table, vault);
+        assert!(room.contains(&9_500_000_492), "Gulsh stays in the vault");
+        assert_eq!(room.contains(&9_500_000_501), treasure, "Kara at {when}");
+        assert_eq!(seen(&table, [-1231.45, 5.42, 327.47]).contains(&9_500_000_537), treasure, "Jones at {when}");
+        assert_eq!(seen(&table, [-1426.15, -28.87, 352.41]).contains(&9_500_000_539), heroes, "Scrutinizer at {when}");
+    }
+}
+
+#[test]
+fn winter_party_band_arrives_on_the_stage_with_its_own_raised_kit() {
+    let noon = 1_798_200_000_000;
+    let at = [318.0, 29.82, 484.0];
+    let mut stage = load(noon - 86_400_000);
+    let band = BTreeSet::from([100_000_033_800, 100_000_033_801, 100_000_033_802]);
+    let (ordinary, _) = stage.shared_view(0, at, &[], &BTreeSet::new()).unwrap();
+    assert!(band.is_disjoint(&ordinary));
+    for id in [100_000_031_513, 100_000_031_514, 100_000_032_246] {
+        assert!(!ordinary.contains(&id), "concert dressing left on the everyday stage");
+    }
+    stage.set_season_clock(Some(noon));
+    let (party, packets) = stage.shared_view(0, at, &[], &ordinary).unwrap();
+    let actors: Vec<_> = packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]))
+        .map(|p| parse_add_npc(p).unwrap()).filter(|npc| band.contains(&npc.actor_id)).collect();
+    assert_eq!(actors.len(), 3);
+    assert_eq!(actors.iter().filter(|a| a.model_id == 1953).count(), 2);
+    let drum = actors.iter().find(|a| a.model_id == 1952).unwrap();
+    // Bottom vertex ring of the 4.008 m riser is 1.1082 m below its actor pivot.
+    assert!((drum.position[1] - 1.1082 - 29.82).abs() < 0.02);
+    for actor in &actors {
+        assert_eq!((actor.animation_id, actor.is_interactable, actor.interact_range, actor.hide_nameplate),
+            (2100, 0, 0, 1));
+        let [x, y, z, _] = actor.position;
+        assert!((x - 316.768).hypot(z - 483.093) > 2.0, "keep the microphone clear");
+        if actor.model_id == 1953 {
+            assert!((y - 29.82).abs() < 0.02);
+            assert!((x - drum.position[0]).hypot(z - drum.position[2]) > 2.8);
+        }
+    }
+    stage.set_season_clock(Some(noon + 86_400_000));
+    let (after, packets) = stage.shared_view(0, at, &[], &party).unwrap();
+    assert!(band.is_disjoint(&after));
+    assert!(band.is_subset(&removals(&packets)));
+}
+#[test]
+fn winter_party_cast_and_prompts_leave_together_while_snow_days_stays() {
+    let noon = 1_798_200_000_000;
+    let mut visibility = load(noon - 86_400_000);
+    let at = [309.25, 27.30, 464.98];
+    let cast = BTreeSet::from([9_500_000_774, 100_000_033_791, 100_000_033_792, 100_000_033_793,
+        100_000_033_797, 100_000_033_798, 100_000_033_799]);
+    let (before, _) = visibility.shared_view(0, at, &[], &BTreeSet::new()).unwrap();
+    assert!(cast.is_disjoint(&before));
+    assert!(before.contains(&100_000_033_778)); // seasonal lights
+    visibility.set_season_clock(Some(noon));
+    let (during, packets) = visibility.shared_view(0, at, &[], &before).unwrap();
+    assert!(cast.is_subset(&adds(&packets)));
+    for (guid, model) in cast.iter().zip([1963, 1954, 1955, 1956, 1957, 1958, 1959]) {
+        assert_eq!(visibility.model_of(*guid), Some(model));
+    }
+    visibility.set_season_clock(Some(noon + 86_400_000));
+    let (after, packets) = visibility.shared_view(0, at, &[], &during).unwrap();
+    assert!(cast.is_subset(&removals(&packets)));
+    assert!(cast.is_disjoint(&after));
+    assert!(after.contains(&100_000_033_778));
+    for id in cast { assert!(visibility.actor_name_at(id).is_none()); }
+}
+#[test]
 fn the_shipped_rows_tag_every_event_npc_with_a_defined_season() {
     let doc = json::read(&content_dir().join("npc_spawns_extra.json"));
     let shipped: std::collections::BTreeMap<u64, String> = doc["records"]
@@ -144,7 +247,7 @@ fn the_shipped_rows_tag_every_event_npc_with_a_defined_season() {
             ))
         })
         .collect();
-    for (guid, key) in SEASONAL {
+    for &(guid, key) in SEASONAL {
         assert_eq!(
             shipped.get(&guid).map(String::as_str),
             Some(key),
@@ -163,11 +266,32 @@ fn the_shipped_rows_tag_every_event_npc_with_a_defined_season() {
 fn outside_every_season_its_npcs_are_absent() {
     let visibility = load(NO_SEASON_MS);
     let seasonal: BTreeSet<u64> = SEASONAL.iter().map(|(guid, _)| *guid).collect();
-    for at in [PUMPKINS_AT, SNOW_AT, HEARTS_AT, WAGON_AT] {
+    for at in [PUMPKINS_AT, SNOW_AT, HEARTS_AT] {
         assert!(
             seen(&visibility, at).is_disjoint(&seasonal),
             "a seasonal NPC is drawn at {at:?} outside every season"
         );
+    }
+}
+
+#[test]
+fn squee_has_one_fireworks_cart_with_or_without_birthday_bash() {
+    let mut visibility = load(NO_SEASON_MS);
+    let squee = visibility.actor_position(9_500_000_949).unwrap();
+    for clock in [NO_SEASON_MS, BIRTHDAY_MS] {
+        visibility.set_season_clock(Some(clock));
+        let nearby = npc_visibility::shared_seen_from(&visibility, squee);
+        let mut carts = nearby.iter().filter(|npc| {
+            (matches!(npc.model_id, 315 | 1086) || npc.name_string_id == 398_657)
+                && (npc.position[0] - squee[0]).hypot(npc.position[2] - squee[2]) < 5.0
+        });
+        let cart = carts.next().expect("Fireworks Cart beside Squee");
+        assert_eq!(
+            (cart.actor_id, cart.model_id, cart.name_string_id),
+            (100_000_004_059, 1086, 398_657)
+        );
+        assert_eq!(visibility.content_key(cart.actor_id), Some(9_600_000_587));
+        assert!(carts.next().is_none(), "duplicate cart at {clock}");
     }
 }
 
@@ -178,7 +302,7 @@ fn inside_its_season_its_npcs_appear_and_other_seasons_stay_off() {
         ("Halloween", &PUMPKINS, PUMPKINS_AT),
         ("Snow Days", &SNOW, SNOW_AT),
         ("Festival of Hearts", &HEARTS, HEARTS_AT),
-        ("Birthday Bash", &WAGON, WAGON_AT),
+        ("Birthday Bash", &[CAKENSTEIN.0], CAKENSTEIN.1),
     ];
     for (clock, season) in [
         (HALLOWEEN_MS, "Halloween"),
@@ -340,29 +464,52 @@ const CAKENSTEIN: (u64, [f32; 3]) = (9_500_000_373, [-1177.2609, -34.879, -438.4
 
 #[test]
 fn regional_event_npcs_follow_their_season_and_the_event_switch() {
+    let field = osfr_tools::world_events::snowfall::Snowfall::default();
     for (clock, snowman, cake) in [
         (HALLOWEEN_MS, false, false),
-        (SNOW_DAYS_MS, true, false),
+        (SNOW_DAYS_MS, false, false),
+        (SNOW_DAYS_MS + 155_999, false, false),
+        (SNOW_DAYS_MS + 156_000, true, false),
+        (SNOW_DAYS_MS + 307_000, false, false),
         (BIRTHDAY_MS, false, true),
         (NO_SEASON_MS, false, false),
     ] {
-        let visibility = load(clock);
-        let near_snowman = seen(&visibility, SNOWMAN.1);
+        let mut visibility = load(clock);
+        visibility.sample_snowfall(field.scene(0, clock));
+        let shops = seen_from(&visibility, [-1262.0, -14.34, 383.0]);
+        for guid in [100_000_033_375, 9_500_000_478, 9_500_000_456] {
+            assert_eq!(
+                shops.iter().filter(|npc| npc.actor_id == guid).count(),
+                usize::from(clock == HALLOWEEN_MS),
+                "Halloween shop actor {guid} at {clock}"
+            );
+        }
+        if clock == HALLOWEEN_MS {
+            let at = |guid| shops.iter().find(|npc| npc.actor_id == guid).unwrap().position;
+            let witch = at(9_500_000_456);
+            let yia = at(100_000_033_447);
+            let ribbons = at(100_000_002_415);
+            assert!(yia[2] < witch[2] && witch[2] < ribbons[2]);
+            assert!(yia[0] < witch[0] && witch[0] < ribbons[0]);
+        }
+        let near_snowman = seen(&visibility, [196., 22.7, 368.36]);
         assert_eq!(near_snowman.contains(&SNOWMAN.0), snowman, "the snowman at {clock}");
         let near_cake = seen(&visibility, CAKENSTEIN.1);
         assert_eq!(near_cake.contains(&CAKENSTEIN.0), cake, "Cakenstein at {clock}");
     }
     use osfr_tools::event_calendar::Mode;
-    let mut forced = load(HALLOWEEN_MS);
+    let mut forced = load(HALLOWEEN_MS + 156_000);
+    forced.sample_snowfall(field.scene(0, HALLOWEEN_MS + 156_000));
     forced.set_event_modes([("snow_days".to_owned(), Mode::On)].into());
     assert!(
-        seen(&forced, SNOWMAN.1).contains(&SNOWMAN.0),
+        seen(&forced, [196., 22.7, 368.36]).contains(&SNOWMAN.0),
         "the event switch brings the snowman out of season"
     );
-    let mut stopped = load(SNOW_DAYS_MS);
+    let mut stopped = load(SNOW_DAYS_MS + 156_000);
+    stopped.sample_snowfall(field.scene(0, SNOW_DAYS_MS + 156_000));
     stopped.set_event_modes([("snow_days".to_owned(), Mode::Off)].into());
     assert!(
-        !seen(&stopped, SNOWMAN.1).contains(&SNOWMAN.0),
+        !seen(&stopped, [196., 22.7, 368.36]).contains(&SNOWMAN.0),
         "and takes it away in season"
     );
 }

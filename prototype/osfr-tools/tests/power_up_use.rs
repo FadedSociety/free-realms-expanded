@@ -540,6 +540,31 @@ fn interacting_with_a_landed_coin_drop_updates_the_wallet_once() {
 }
 
 #[test]
+fn held_flame_wave_takes_priority_over_snowballs_then_returns_the_temporary_key() {
+    let fixture = Fixture::new();
+    let bundled = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    for name in ["client_areas.json", "event_calendar.json", "npc_presentation.json"] {
+        fs::copy(bundled.join(name), fixture.content().join(name)).unwrap();
+    }
+    let pile = 100_000_095_450;
+    let spawns: Value = serde_json::from_slice(&fs::read(bundled.join("npc_spawns_extra.json")).unwrap()).unwrap();
+    let row = spawns["records"].as_array().unwrap().iter().find(|r| r["spawn_guid"] == pile).unwrap();
+    fs::write(fixture.content().join("npc_spawns_extra.json"), json!({"records":[row]}).to_string()).unwrap();
+    let (mut game, location, before) = fresh_game(&fixture, LEVEL_15_XP);
+    game.set_event_clock(Some(1_797_163_200_000));
+    game.set_world_dir(Some(fixture.content().join("world"))).unwrap();
+    let now = kill_target(&mut game, &location, 1_000) + 200;
+    game.tick(&location, now).unwrap();
+    let near = at([220., 23.1, 393.]);
+    game.update_npc_visibility(&near).unwrap();
+    let pickup = game.handle_in_world(&interact(pile), &near, now + 10).unwrap();
+    assert_eq!(slot_ids(toolbar(&pickup).unwrap())[2], Some(fixture.slot("flame_wave").definition_id));
+    let used = game.handle_in_world(&cast(2, location.guid), &location, now + 20).unwrap();
+    assert_eq!(game.held_power_up(), None);
+    assert_eq!(slot_ids(toolbar(&used).unwrap())[2], Some(osfr_tools::power_ups::DEFINITION_BASE + 421181));
+    assert_eq!(toolbar(&game.tick(&location, now + 30_010).unwrap()), Some(&before));
+}
+#[test]
 fn a_held_power_up_uses_its_own_key_once_and_restores_the_job_bar() {
     let fixture = Fixture::new();
     let (mut game, location, before_bar) = fresh_game(&fixture, LEVEL_15_XP);

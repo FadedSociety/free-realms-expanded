@@ -1855,7 +1855,7 @@ fn the_chapter_text_giver_battle_and_reward_resolve() {
     assert_eq!(engine.description_string_id(THIEVERY), Some(QUEST_DESCRIPTION));
     assert_eq!(engine.intro_text_string_id(THIEVERY), Some(INTRO_TEXT));
     assert_eq!(engine.end_text_string_id(THIEVERY), Some(END_TEXT));
-    let end = engine.quest_end_packet(THIEVERY, GEOFFREY).unwrap();
+    let end = engine.quest_end_packet(THIEVERY, GEOFFREY, None).unwrap();
     assert_eq!(end.len(), 99);
     assert_eq!(u32_at(&end, 14), THIEVERY);
     assert_eq!(u32_at(&end, 18), END_TEXT);

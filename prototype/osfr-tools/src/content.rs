@@ -256,13 +256,16 @@ pub(crate) enum AnyOfFamily {
     FinishMinigame,
 }
 
-/// One leaf of a [`ContentGoal::AnyOf`]. The leaf names only the id the event carries;
-/// the goal's single `count` is the shared total. No per-leaf provenance: the goal's
-/// `source` carries it.
+/// One leaf of a [`ContentGoal::AnyOf`]. The goal's `count` and provenance are
+/// shared. A speaker may have its own conversation before granting credit.
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AnyOfTarget {
-    TalkToNpc { npc_id: u64 },
+    TalkToNpc {
+        npc_id: u64,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        lines: Vec<crate::quest_dialogue::DialogueLine>,
+    },
     CollectItem { item_id: i32 },
     GatherResource { resource_id: u32 },
     /// One enemy definition; the leaf has no place or condition of its own.
@@ -292,7 +295,7 @@ impl AnyOfTarget {
             Self::CompleteDungeon { encounter_id } => {
                 (*encounter_id != 0).then_some(u64::from(*encounter_id))
             }
-            Self::TalkToNpc { npc_id } => (*npc_id != 0).then_some(*npc_id),
+            Self::TalkToNpc { npc_id, .. } => (*npc_id != 0).then_some(*npc_id),
             Self::CollectItem { item_id } => u64::try_from(*item_id).ok().filter(|id| *id > 0),
             Self::GatherResource { resource_id } => {
                 (*resource_id != 0).then_some(u64::from(*resource_id))
@@ -328,6 +331,9 @@ pub(crate) fn validate_any_of(
     // At most eight ids, so a linear scan beats a set allocation.
     let mut seen = Vec::new();
     for alternative in alternatives {
+        if let AnyOfTarget::TalkToNpc { lines, .. } = alternative {
+            crate::quest_dialogue::validate(lines)?;
+        }
         let id = alternative
             .target_id()
             .ok_or("any_of goal alternative target must be positive")?;
@@ -356,6 +362,14 @@ pub struct DefeatWith {
     /// The item (a borrowed weapon, a thrown consumable) that landed the kill.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub item_id: Option<i32>,
+}
+
+/// A named open-world destination, not a constraint on where an action counts (R).
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct FieldLocation {
+    pub name_id: u32,
+    pub position: [f32; 3],
 }
 
 /// (R) The most enemy kinds one `defeat` goal lists.
@@ -472,6 +486,14 @@ pub enum ArtifactCount {
     Bowls,
 }
 
+/// A contact can require a completed errand without blocking the original offer.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TalkRequirement {
+    pub quest_id: u32,
+    pub refusal_text_id: u32,
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ContentGoal {
@@ -494,6 +516,8 @@ pub enum ContentGoal {
         in_zone: Option<u32>,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         with: Option<DefeatWith>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        field_location: Option<FieldLocation>,
         source: Vec<SourceTag>,
     },
     /// (R) Section 12: the player's run of this battle, dungeon or fight began.
@@ -526,6 +550,8 @@ pub enum ContentGoal {
         /// finished conversation does (`QuestEvent::DialogueFinished`).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         complete_after_dialogue: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        requires_completion: Option<TalkRequirement>,
         source: Vec<SourceTag>,
     },
     /// (R) T786: the Talk step hands `quantity` of `item_id` to one NPC. The server takes
@@ -624,6 +650,16 @@ pub enum ContentGoal {
         zone_id: u32,
         position: [f32; 3],
         radius: f32,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        marker_name_id: Option<u32>,
+        source: Vec<SourceTag>,
+    },
+    WearLuauOutfit {
+        id: u32,
+        source: Vec<SourceTag>,
+    },
+    WearWinterOutfit {
+        id: u32,
         source: Vec<SourceTag>,
     },
     TrickOrTreat {
@@ -677,6 +713,8 @@ pub enum ContentGoal {
         count: u32,
         #[serde(default, skip_serializing_if = "Option::is_none")]
         target_actor_kind_id: Option<u32>,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        field_location: Option<FieldLocation>,
         source: Vec<SourceTag>,
     },
     /// T789: (R) one single-use item actually spent from the item bar.
@@ -698,6 +736,21 @@ pub enum ContentGoal {
 }
 
 impl ContentGoal {
+    pub(crate) fn validate_field_location(&self) -> Result<(), &'static str> {
+        if let Self::VisitPosition { zone_id, marker_name_id: Some(name_id), .. } = self
+            && (*name_id == 0 || *zone_id != crate::world::OPEN_WORLD_ZONE)
+        {
+            return Err("named field visits need a positive marker_name_id in the open world");
+        }
+        if let Self::Defeat { field_location: Some(field), .. }
+            | Self::UseAbility { field_location: Some(field), .. } = self
+            && (field.name_id == 0 || !field.position.iter().all(|v| v.is_finite()))
+        {
+            return Err("field_location needs a positive name_id and finite position");
+        }
+        Ok(())
+    }
+
     fn id(&self) -> u32 {
         match self {
             Self::Defeat { id, .. }
@@ -716,6 +769,8 @@ impl ContentGoal {
             | Self::PerformPetTrick { id, .. }
             | Self::EquipItem { id, .. }
             | Self::VisitPosition { id, .. }
+            | Self::WearLuauOutfit { id, .. }
+            | Self::WearWinterOutfit { id, .. }
             | Self::TrickOrTreat { id, .. }
             | Self::EmoteAt { id, .. }
             | Self::ClientReported { id, .. }
@@ -837,13 +892,16 @@ impl QuestAcceptance {
 }
 
 impl Quest {
-    /// The hours between completions of a repeatable quest; `repeat_hours` (at least 1) goes
-    /// with `repeatable` and only with it.
+    /// Hours between completions. A seasonal exchange can explicitly use zero:
+    /// each new run consumes another delivery. Party errands follow the run instead.
     pub fn repeat_rule(&self) -> Result<Option<u32>, &'static str> {
         match (self.repeatable, self.repeat_hours) {
             (false, None) => Ok(None),
+            (true, None) if crate::quest_engine::party_errand(self.id) => Ok(Some(0)),
+            (true, Some(0)) if self.live_event.key().is_some() && self.objectives.iter()
+                .any(|goal| matches!(goal, ContentGoal::DeliverItem { quantity: 1.., .. })) => Ok(Some(0)),
             (true, Some(hours)) if hours >= 1 => Ok(Some(hours)),
-            _ => Err("a repeatable quest needs repeat_hours of at least 1, and only it has them"),
+            _ => Err("only repeatable quests take repeat_hours; zero requires a seasonal item delivery"),
         }
     }
 }
@@ -1347,6 +1405,14 @@ impl ContentDb {
                 )?;
             }
             for goal in &row.objectives {
+                if let ContentGoal::TalkToNpc { requires_completion: Some(gate), .. } = goal {
+                    reference(
+                        &owner,
+                        "goal.requires_completion.quest_id",
+                        gate.quest_id,
+                        gate.quest_id != row.id && quests.contains(&gate.quest_id.to_string()),
+                    )?;
+                }
                 validate_goal(&owner, goal, &zones, &npcs, &pois, &items, &job_profiles)?;
             }
             if let Some(grant) = &row.acceptance {
@@ -1456,6 +1522,8 @@ fn check_goal_sources(owner: &str, goal: &ContentGoal) -> Result<(), ContentErro
         | ContentGoal::PerformPetTrick { id, source, .. }
         | ContentGoal::EquipItem { id, source, .. }
         | ContentGoal::VisitPosition { id, source, .. }
+        | ContentGoal::WearLuauOutfit { id, source }
+        | ContentGoal::WearWinterOutfit { id, source }
         | ContentGoal::TrickOrTreat { id, source, .. }
         | ContentGoal::EmoteAt { id, source, .. }
         | ContentGoal::ClientReported { id, source, .. }
@@ -1505,6 +1573,7 @@ fn validate_goal(
         record: owner.to_owned(),
         detail: detail.to_owned(),
     };
+    goal.validate_field_location().map_err(shape)?;
     match goal {
         // The reachability gate resolves the kinds and the fight; this pass has no enemy table.
         ContentGoal::Defeat { .. } => validate_defeat(goal).map_err(shape),
@@ -1527,8 +1596,15 @@ fn validate_goal(
             npc_id,
             lines,
             complete_after_dialogue,
+            requires_completion,
             ..
         } => {
+            if requires_completion.is_some_and(|gate| !complete_after_dialogue || gate.refusal_text_id == 0) {
+                return Err(ContentError::InvalidRecord {
+                    record: owner.to_owned(),
+                    detail: "a conditional Talk requires a refusal and a final answer".to_owned(),
+                });
+            }
             crate::quest_dialogue::validate(lines).map_err(|detail| {
                 ContentError::InvalidRecord {
                     record: owner.to_owned(),
@@ -1700,7 +1776,7 @@ fn validate_goal(
             })?;
             for alternative in alternatives {
                 match alternative {
-                    AnyOfTarget::TalkToNpc { npc_id } => reference(
+                    AnyOfTarget::TalkToNpc { npc_id, .. } => reference(
                         owner,
                         "goal.npc_id",
                         npc_id,
@@ -1726,6 +1802,8 @@ fn validate_goal(
         ContentGoal::GatherResource { .. }
         | ContentGoal::CraftRecipe { .. }
         | ContentGoal::VisitPosition { .. }
+        | ContentGoal::WearLuauOutfit { .. }
+        | ContentGoal::WearWinterOutfit { .. }
         | ContentGoal::TrickOrTreat { .. }
         | ContentGoal::EmoteAt { .. }
         | ContentGoal::ClientReported { .. } => Ok(()),

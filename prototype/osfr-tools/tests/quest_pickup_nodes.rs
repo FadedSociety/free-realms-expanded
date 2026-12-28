@@ -19,6 +19,8 @@
 mod npc_quest_chain;
 #[path = "support/pickup_packets.rs"]
 mod pickup_packets;
+#[path = "support/quest_marker_packets.rs"]
+mod quest_marker_packets;
 
 use npc_quest_chain::{
     CHARACTER, Fixture, accept, added, character_at_for, click_from, coins, collect, content_dir,
@@ -113,6 +115,182 @@ fn turn_in(game: &mut Gameplay, player: u64, now: u64) {
     let end = release_end_screen(game, &heddy, QUEST, HEDDY, END_TEXT, now + 2);
     assert_eq!(end_screen_reward(&end), (COINS, XP));
     finish_quest(game, &heddy, QUEST, ADVENTURER, COINS, XP, now + 4);
+}
+
+#[test]
+fn wayward_worms_supports_either_approach_and_a_single_report_to_big_j() {
+    const WORMS: u32 = 3_958_499;
+    const BIG_J: u64 = 9_000_000_024;
+    let fixture = Fixture::new().with_bulk_quests();
+    let mut sites = pickups("quest-worm-q3958499");
+    let bait_shop = character_at_for(CHARACTER, 0, content_position("snowhill.json", BIG_J));
+    let hall = content_position("snowhill.json", 9_000_000_143);
+    let north = sites.iter().filter(|n| n.position[0] > bait_shop.position[0] && n.position[0] < hall[0]);
+    assert!(north.count() >= 6, "the search should be completable between Big J and town hall");
+    for _ in 0..2 {
+        let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+        seed_quest(&mut state, 3_958_496, QuestStatus::Completed, &[1]);
+        let mut game = fixture.game(Some(state));
+        offer(&mut game, &bait_shop, BIG_J, WORMS, 1_000);
+        accept(&mut game, &bait_shop, WORMS, 1_100);
+        let mut now = 1_200;
+        for (i, node) in sites.iter().take(6).enumerate() {
+            let picked = pick(&mut game, CHARACTER, node, &mut now);
+            assert!(removed(&picked, node.guid));
+            assert!(objective_update(&picked, WORMS, 1, i as u32 + 1));
+            pick(&mut game, CHARACTER, node, &mut now);
+            assert_eq!(counts(&game, WORMS), [i as u32 + 1, 0]);
+        }
+        game.update_npc_visibility(&bait_shop).unwrap();
+        talk(&mut game, &bait_shop, BIG_J, now);
+        release_end_screen(&mut game, &bait_shop, WORMS, BIG_J, 92602, now + 2);
+        finish_quest(&mut game, &bait_shop, WORMS, ADVENTURER, 9, 0, now + 4);
+        sites.reverse();
+    }
+}
+
+#[test]
+fn barrels_of_fun_requires_distinct_thistlerow_sites_even_after_relogin() {
+    const BARRELS: u32 = 3_951_126;
+    const BUBABA: u64 = 9_500_000_096;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    fixture.copy_content("quest_nodes.json");
+    let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
+    let cottage = character_at_for(CHARACTER, 0, content_position("briarwood.json", BUBABA));
+    offer(&mut game, &cottage, BUBABA, BARRELS, 1_000);
+    accept(&mut game, &cottage, BARRELS, 1_010);
+
+    // Independent walking positions, not the actors' coordinates. The 2.5 m discs
+    // lie inside clear zone_0.obs passages on the flat zone_0.hgt maze floor.
+    // Search out of spawn order: center, south, northern exit, second north.
+    let approaches = [(-803., 1773.), (-894., 1873.), (-683., 1800.), (-747., 1780.)];
+    let mut barrels = pickups("quest-barrels-of-sasparilla");
+    let mut now = 2_000;
+    for (i, (x, z)) in approaches.into_iter().enumerate() {
+        let index = barrels.iter().position(|node| {
+            let [bx, by, bz] = node.position;
+            (bx - x).hypot(bz - z) < 2.5 && (by + 50.).abs() < 0.5
+        }).unwrap_or_else(|| panic!("missing reachable barrel near {x}, {z}"));
+        let guid = barrels.swap_remove(index).guid;
+        let here = [x, -50., z];
+        let picked = click_from(&mut game, CHARACTER, guid, 0, here, now);
+        assert!(removed(&picked, guid));
+        assert!(objective_update(&picked, BARRELS, 1, i as u32 + 1));
+        now += RESPAWN_MS + 10;
+        if i == 0 {
+            tick(&mut game, now);
+            assert!(game.npc_model(guid).is_none(), "a lost barrel must not regrow");
+            game = fixture.reload_serialized(&game);
+            click_from(&mut game, CHARACTER, guid, 0, here, now + 1);
+            assert_eq!(counts(&game, BARRELS), [1, 0], "same site after reconnect");
+            now += 10;
+        }
+    }
+    assert!(barrels.is_empty(), "no shortcut pickups at the cottage");
+    game.update_npc_visibility(&cottage).unwrap();
+    talk(&mut game, &cottage, BUBABA, now);
+    assert_eq!(pending_turnin(&game), Some(BARRELS));
+}
+
+// ObjectiveTargetUpdate (47/14, reader 00a8b440): check the destination in
+// the response that changes the selected task, not just the journal counter.
+fn seaside_target(out: &Outcome, quest: u32, step: u32, actor: u64, position: [f32; 3]) {
+    let pin = out.replies.iter().find(|p| p.starts_with(&[47, 0, 14, 1]))
+        .unwrap_or_else(|| panic!("missing destination for {quest}.{step}"));
+    assert_eq!(pin[4..8], quest.to_le_bytes());
+    assert_eq!(pin[12..16], step.to_le_bytes());
+    assert_eq!(pin[16..24], actor.to_le_bytes());
+    assert_eq!(pin[28..40], position.map(f32::to_le_bytes).concat());
+    assert_eq!(pin[44..48], 0u32.to_le_bytes(), "Seaside is in the overworld");
+}
+
+#[test]
+fn seaside_errands_track_one_pickup_then_the_return_speaker() {
+    use npc_quest_chain::{interact, objective_activated, objective_complete, zone_player_with_quests};
+    use osfr_tools::startup_world::parse_add_npc;
+
+    const BOARD: u32 = 3_040_022;
+    const MONTY: u64 = 9_500_000_604;
+    const DELVIN: u64 = 9_500_000_572;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    fixture.copy_content("quest_nodes.json");
+    let nodes = shipped_nodes();
+    // Old generated spot, walkable approach and approximate actor centre/base
+    // from the scene, independent of where the node file puts the target.
+    for (quest, giver, key, model, name, wrong, approach, site) in [
+        (3_953_159, 9_500_000_579, "quest-lotion", 861, 101941,
+            [-401.55, -44.56, -1288.96], [-375.25, -24.72, -1249.6], [-375.3, -23.21, -1247.85]),
+        (BOARD, 9_000_000_112, "quest-surfboard", 271, 115392,
+            [-378.26, -24.8, -1231.9], [-464.56, -42.98, -1274.2], [-464.5, -42.67, -1272.3]),
+        (3_953_188, 9_500_000_603, "quest-ball", 856, 102016,
+            [-406.69, -17.84, -1207.82], [-940.0, -37.4, -1098.0], [-938.0, -37.26, -1098.0]),
+    ] {
+        let mut sites = nodes.actors().filter(|node| nodes.pickup_kind(node.guid) == Some(key));
+        let guid = sites.next().expect("placed pickup").guid;
+        assert!(sites.next().is_none(), "{key} has a second pickup site");
+        let mut game = if quest == BOARD {
+            zone_player_with_quests(&fixture, CHARACTER, 120, &[ADVENTURER], &[(3_040_021, &[1; 4])])
+        } else {
+            zone_player(&fixture, CHARACTER, ADVENTURER)
+        };
+        let start = at(CHARACTER, giver);
+        offer(&mut game, &start, giver, quest, 1_000);
+        accept(&mut game, &start, quest, 1_010);
+        let (step, back) = if quest == BOARD {
+            let line = talk(&mut game, &at(CHARACTER, MONTY), MONTY, 1_020);
+            assert_eq!(npc_quest_chain::dialogue_body(&line), 115380);
+            assert_eq!(counts(&game, quest), [1, 0, 0, 0, 0]);
+            assert!(game.npc_model(guid).is_none(), "wait for Delvin");
+            let delvin = at(CHARACTER, DELVIN);
+            let line = talk(&mut game, &delvin, DELVIN, 1_030);
+            assert_eq!(npc_quest_chain::dialogue_body(&line), 115385);
+            assert_eq!(counts(&game, quest), [1, 1, 0, 0, 0]);
+            assert!(said(&interact(&mut game, &delvin, guid, 1_040), "Move closer"));
+            (3, MONTY)
+        } else {
+            assert_eq!(counts(&game, quest), [0, 0]);
+            (1, giver)
+        };
+
+        let mut expected = counts(&game, quest);
+        let refused = click_from(&mut game, CHARACTER, guid, 0, wrong, 1_050);
+        assert!(said(&refused, "Move closer"), "{key} at the old spot");
+        assert_eq!(counts(&game, quest), expected);
+        let mut game = fixture.reload_serialized(&game);
+        let select = [&[47, 0, 12][..], &quest.to_le_bytes()].concat();
+        let selected = send(&mut game, &character_at_for(CHARACTER, 0, wrong), &select, 1_060);
+        let here = character_at_for(CHARACTER, 0, approach);
+        game.on_location(&here, 1_070).unwrap();
+        let view = game.update_npc_visibility(&here).unwrap();
+        let prop = view.iter().filter_map(|p| parse_add_npc(p).ok())
+            .find(|p| p.actor_id == guid).unwrap_or_else(|| panic!("missing {key}"));
+        assert_eq!((prop.model_id, prop.name_string_id), (model, name));
+        assert_eq!(prop.terrain_object_id, 0, "do not consume the cafe or board scenery");
+        assert_eq!((prop.is_interactable, prop.hide_nameplate), (1, 0));
+        assert!((prop.scale - 1.0).abs() < 0.01);
+        let [x, y, z, _] = prop.position;
+        assert!((x - site[0]).hypot(z - site[2]) < 0.5 && (y - site[1]).abs() < 0.05,
+            "{key} at {x}, {y}, {z}");
+        assert!(quest_marker_packets::cursors(&view).contains(&(guid, Some(17), false)));
+        assert!(quest_marker_packets::markers(&view).0.iter()
+            .any(|m| m.guid == guid && m.name == name && m.image > 0));
+        seaside_target(&selected, quest, step, guid, [x, y, z]);
+        assert_eq!(counts(&game, quest), expected, "arrival alone cannot collect {key}");
+
+        let picked = interact(&mut game, &here, guid, 1_080);
+        assert!(removed(&picked, guid));
+        assert!(objective_update(&picked, quest, step, 1));
+        assert!(objective_complete(&picked, quest, step));
+        assert!(objective_activated(&picked, quest, step + 1));
+        seaside_target(&picked, quest, step + 1, back, at(CHARACTER, back).position);
+        expected[step as usize - 1] = 1;
+        assert_eq!(counts(&game, quest), expected);
+        let repeat = interact(&mut game, &here, guid, 1_090);
+        assert!(!repeat.changed && !objective_update(&repeat, quest, step, 1));
+        let regrown = game.tick(&here, 1_100 + RESPAWN_MS).unwrap();
+        assert!(!added(&regrown, guid) && game.npc_model(guid).is_none());
+        assert_eq!(counts(&game, quest), expected);
+    }
 }
 
 #[test]
@@ -501,38 +679,25 @@ fn poe_reopens_only_the_current_search_step_after_partial_relog() {
 }
 
 #[test]
-fn fisherman_pickup_effects_play_once_at_the_object_before_removal() {
+fn ink_cannot_be_poured_from_the_public_boat_or_an_unloaded_bayou() {
     use npc_quest_chain::npc_interact;
 
     let fixture = fixture().with_bulk_quests();
     let mut state = fixture.game(None).state();
     seed_active_profile(&mut state, 137, &[ADVENTURER]);
     seed_quest(&mut state, 3_070_021, QuestStatus::Active, &[1, 1, 0, 0]);
-    seed_quest(&mut state, 3_070_038, QuestStatus::Active, &[1, 6, 1, 2, 0]);
     let mut game = fixture.game(Some(state));
-    for (kind, effect, quest, step, count) in [
-        ("quest-pour-ink-q3070021", 15497_i32, 3_070_021, 3, 1),
-        ("quest-ice-hole-q3070038", 5244, 3_070_038, 4, 3),
-    ] {
-        let node = pickups(kind).remove(0);
-        let mut here = character_at_for(CHARACTER, 0, node.position);
-        here.position[0] += 2.0;
-        game.update_npc_visibility(&here).unwrap();
-        let click = npc_interact(node.guid);
-        let plays = |p: &Vec<u8>| p.starts_with(&[35, 0, 16, 0]) && p[4..12] == node.guid.to_le_bytes();
-        let picked = send(&mut game, &here, &click, 1_000);
-        let mut effects = picked.replies.iter().enumerate().filter(|(_, p)| plays(p));
-        let (i, packet) = effects.next().expect("personal click effect");
-        assert!(effects.next().is_none());
-        assert_eq!(packet[20..24], effect.to_le_bytes());
-        for (bytes, value) in packet[32..44].chunks_exact(4).zip(node.position) {
-            assert_eq!(bytes, value.to_le_bytes());
-        }
-        assert!(pickup_packets::removed(&picked.replies[i + 1..], node.guid));
-        assert!(objective_update(&picked, quest, step, count));
-        let stale = send(&mut game, &here, &click, 1_001);
-        assert!(!stale.replies.iter().any(plays));
-        assert_eq!(counts(&game, quest)[step as usize - 1], count);
+    let node = pickups("quest-pour-ink-q3070021").remove(0);
+    assert_eq!(node.zone_id, 561);
+    let click = npc_interact(node.guid);
+    for (zone, position) in [(0, [-531.58, -75.55, 2024.15]), (561, node.position)] {
+        let here = character_at_for(CHARACTER, zone, position);
+        let seen = game.update_npc_visibility(&here).unwrap();
+        assert!(!pickup_packets::added(&seen, node.guid));
+        let denied = send(&mut game, &here, &click, 1_000);
+        assert!(!denied.changed);
+        assert!(!denied.replies.iter().any(|p| p.starts_with(&[35, 0, 16, 0])));
+        assert_eq!(counts(&game, 3_070_021), [1, 1, 0, 0]);
     }
 }
 

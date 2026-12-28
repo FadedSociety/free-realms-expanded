@@ -264,6 +264,7 @@
   },
   "source": [
     {"kind": "capture", "evidence": "client-baseline-20261226T211552Z: fight 14043 loaded sg_tavern_cellar. Active run and world_ready at zone 1202 (server-stdout.log:18,19); client requested sg_tavern_cellar resources. Arrival only, not a roster or clear check."},
+    {"kind": "reconstructed", "evidence": "(R) Fight 14043 needs one native load of sg_tavern_cellar with this roster. Server replay does not verify client rendering."},
     {"kind": "reference", "evidence": "BJX fork Resources/Battles.json Id 3: sg_tavern_cellar, four groups and a later pair before Cal. The filmed route and practice scene supersede its progression."},
     {"kind": "client", "evidence": "Card: Global.Text 5493, 7066, icon 679 (the fork battle's own ids)."},
     {"kind": "video", "evidence": "okySuCYFTXw 0–16s: stationary at the blocked end, initial group ahead. 20–48s: cart, ledge, first lower room, fenced ascent, guard wolf and passage. 52–64s: archery range and last ramp. unHVOx7FzH0 8–104s follows this route past the side rooms without clearing all red dots."},

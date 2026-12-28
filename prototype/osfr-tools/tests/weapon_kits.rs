@@ -308,6 +308,59 @@ fn forged_weapons_use_their_level_16_pairs_instead_of_the_recipe_donors() {
 }
 
 #[test]
+fn riptide_weapons_require_their_rank_five_job_and_keep_two_power_two_actions_at_twenty() {
+    use osfr_tools::{inventory::{EquipContext, Inventory}, opening_abilities::OpeningAbilities};
+
+    let mut bag = Inventory::load(&shipped("../release"), None).unwrap();
+    let abilities = OpeningAbilities::load(&shipped("")).unwrap();
+    let t = table();
+    for (item, profile, basic, skill, basic_icon, skill_icon) in [
+        (911330, 35, "archer_s_shot", "volley", 45100, 22802),
+        (911331, 43, "brawler_s_smash", "leg_sweep", 45106, 11637),
+        (911332, 11, "medic_s_slice", "triage", 45118, 22591),
+        (911333, 2, "ninja_s_slash", "dragonstrike", 45124, 22966),
+        (911334, 32, "warrior_s_chop", "spinning_attack", 45094, 23008),
+        (911335, 12, "wizard_s_blast", "lightning_blast", 45130, 296),
+    ] {
+        assert_eq!(abilities.job_of_weapon(&bag, item), Some(profile));
+        let before = bag.state().equipped_weapon_item(profile);
+        let instance = bag.grant(0, item, 1).unwrap().granted[0].0;
+        let mut equip = vec![42, 0, 3, 0];
+        for word in [instance, profile, 7] {
+            equip.extend(word.to_le_bytes());
+        }
+        for (member, rank) in [(false, 5), (true, 4), (true, 5)] {
+            let player = EquipContext {
+                member,
+                profile_ranks: [(profile, rank)].into(),
+                ..Default::default()
+            };
+            assert_eq!(bag.state().equipped_weapon_item(profile), before);
+            let out = bag.handle_with(&equip, &player).unwrap();
+            assert_eq!(out.changed, member && rank == 5, "item {item}, member {member}, rank {rank}");
+        }
+        let weapon = abilities.weapon_facts(profile, &bag).unwrap();
+        assert_eq!(weapon.item_id, item);
+        let job = profile as u32;
+        let kit = t.kit_for(job, &weapon).unwrap();
+        assert_eq!(t.kit_min_level(&kit.id), Some(5));
+        for level in [5, 20] {
+            assert_eq!(t.tier(job, level, &weapon), 2, "item {item} at level {level}");
+            let bar = t.bar(job, level, &weapon);
+            for (slot, key, image) in [(0, basic, basic_icon), (1, skill, skill_icon)] {
+                let action = bar.slots[slot].as_ref().unwrap();
+                let expected = t.ability(key).unwrap();
+                assert_eq!((action.ability_id, action.icon_id), (expected.wire_id(2), image), "item {item}: {key}");
+            }
+            assert!(bar.slots[2..].iter().all(Option::is_none), "item {item} is not Awakened");
+        }
+        for other in JOBS.into_iter().filter(|&id| id != job) {
+            assert_eq!(t.kit_for(other, &weapon), t.kit_for(other, &default_weapon()));
+        }
+    }
+}
+
+#[test]
 fn balloon_blast_hits_behind_but_only_stuns_ahead() {
     let enemies = [body(100, 0.0, 3.0), body(101, 0.0, -3.0), body(102, 10.0, 0.0)];
     let targets = Targets { selected: Some(100), enemies: &enemies, allies: &[] };
@@ -955,7 +1008,7 @@ fn casts_and_kills_name_the_ability() {
     let volley = table().ability("volley").unwrap().ability_id;
     let barrage = table().ability("barrage").unwrap().ability_id;
     let out = e.cast_slot(1, 100, [0.0; 3], 35, 1000).unwrap();
-    // Our id, and the 2009 skill id quest 3010011 still names.
+    // Volley also reports the original 2009 Explosive Arrow skill ID on use, not on kills.
     assert_eq!(out.abilities_used, [(volley, Some(400)), (62019, Some(400))]);
     assert!(out.facts.contains(&FightFact::Used { ability: volley, on_kind: Some(400) }));
     assert!(out.facts.contains(&FightFact::Used { ability: 62019, on_kind: Some(400) }));
@@ -1011,6 +1064,56 @@ fn captured_cast_uses_the_bar_tier_once_not_once_per_damage_roll() {
     let out = lower.cast_slot(0, 100, [0.0; 3], 2, 1000).unwrap();
     assert_eq!(out.replies[0], wire::cast(1, 1, 4894));
     assert!(!out.replies.iter().any(|p| p.starts_with(&[36, 0, 4, 0])), "no tier-five launch");
+}
+
+#[test]
+fn field_arrows_ignore_the_deck_above_and_the_nearer_body_behind_a_wall() {
+    let f = Fixture::new(100_000, 0, false);
+    f.patch("field_enemies.json", |v| {
+        let enemies = v["enemies"].as_array_mut().unwrap();
+        // At z=1 the open lane crosses at x=1.33, outside the wall's ±1 m base.
+        for (i, position) in [[0., 0., 2.], [0., 6., 0.], [8., 0., 6.], [8., 22., 7.]].into_iter().enumerate() {
+            if i == enemies.len() {
+                let mut next = enemies[0].clone();
+                next["guid"] = 103.into();
+                enemies.push(next);
+            }
+            enemies[i]["position"] = serde_json::json!(position);
+        }
+    });
+    let mesh = osfr_tools::obstacles::ZoneObstacles::from_world_triangles(vec![
+        [[-1., 0., 1.], [1., 0., 1.], [0., 5., 1.]],
+        [[-2., 4., -1.], [2., 4., -1.], [0., 4., 2.]],
+    ], 8.).unwrap();
+    std::fs::write(f.0.join("zone_0.obs"), mesh.to_bytes()).unwrap();
+    let mut e = f.load(35, 16);
+    e.set_terrain(Some(Arc::new(osfr_tools::terrain::Terrain::load(&f.0).unwrap())));
+    e.equip_weapon(35, WeaponFacts { item_id: 75029, power: 5, ..Default::default() });
+    for guid in [100, 101, 103] {
+        let out = e.cast_slot(0, guid, [0.; 3], 35, 1000).unwrap();
+        assert!(out.replies.is_empty() && out.abilities_used.is_empty(), "blocked target {guid}");
+    }
+    let out = e.cast_slot(0, 0, [0.; 3], 35, 1000).unwrap();
+    let hits = kit_fixture::hits(&out);
+    assert!(!hits.is_empty() && hits.iter().all(|h| h.1 == 102), "only the open lane: {hits:?}");
+    let direct = e.cast_slot(0, 102, [0.; 3], 35, 3000).unwrap();
+    assert!(kit_fixture::hits(&direct).iter().any(|h| h.1 == 102));
+}
+
+#[test]
+fn jumps_splash_and_circles_use_height_but_can_reach_an_in_range_slope() {
+    let mut enemies = [body(100, 0., 3.), body(101, 0., 4.), body(102, 0., 4.)];
+    enemies[1].position[1] = 13.;
+    enemies[2].position[1] = 2.;
+    let targets = Targets { selected: Some(100), enemies: &enemies, allies: &[] };
+    for (job, name) in [(35, "archer/cover_fire+ricochet"), (35, "archer/charged_shot+explosive_shot"),
+        (32, "warrior/sweeping_slash+spinning_attack")] {
+        let strike = resolve(kit(name), 1, &caster(job, 20, 5, 5), &targets).unwrap();
+        let mut ids: Vec<_> = strike.hits.iter().map(|h| h.0).collect();
+        ids.sort_unstable();
+        ids.dedup();
+        assert_eq!(ids, [100, 102], "{name}");
+    }
 }
 
 #[test]

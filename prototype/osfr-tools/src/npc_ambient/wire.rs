@@ -18,7 +18,11 @@ pub enum AmbientUpdate {
         radius: f32,
     },
     /// A localized line addressed to the viewer, with a 35/17 look-at.
-    Say { guid: u64, text_id: i32 },
+    Say { guid: u64, text_id: i32, address_viewer: bool },
+    /// One client-timed cue on the speaker, independent of the listening player.
+    Effect { guid: u64, position: [f32; 3], id: i32, delay_ms: u32 },
+    /// Speech without turning toward the viewer or replacing the current pose.
+    Bubble { guid: u64, text_id: i32 },
     /// A paired NPC speaks to its partner, not to each passing viewer.
     Exchange { guid: u64, animation_id: i32, text_id: i32 },
 }
@@ -36,13 +40,19 @@ impl AmbientUpdate {
                 crate::encounter::animation(*guid, *animation_id, true),
             ],
             Self::LookAt { guid, .. } => vec![look_at(*guid, target)],
+            Self::Effect { guid, position, id, delay_ms } => vec![
+                crate::abilities::effect_packets::encode_delayed_composite_effect(
+                    *guid, *id, *position, *delay_ms,
+                ),
+            ],
+            Self::Bubble { guid, text_id } => vec![crate::chat::string_say(*guid, *text_id)],
             Self::Exchange { guid, animation_id, text_id } => vec![
                 crate::encounter::animation(*guid, *animation_id, false),
                 crate::chat::string_say(*guid, *text_id),
             ],
-            Self::Say { guid, text_id } => vec![
+            Self::Say { guid, text_id, address_viewer } => vec![
                 look_at(*guid, target),
-                crate::chat::string_say(*guid, *text_id),
+                crate::chat::localized_say(*guid, *text_id, None, if *address_viewer { target } else { 0 }),
             ],
         }
     }

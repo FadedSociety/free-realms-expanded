@@ -58,6 +58,9 @@ mod coin_authoring;
 mod combat_sim;
 mod developer_chat;
 mod collection_pickup;
+mod explorer_chest;
+mod nekark_treasure;
+pub mod snowhill_playground;
 mod content_presence;
 mod content_reload;
 mod crafting;
@@ -77,6 +80,7 @@ mod jobs;
 mod kart_rows;
 mod knockout;
 mod live_events;
+mod luau;
 mod matchmaking_route;
 mod minigame_credit;
 mod movie;
@@ -85,6 +89,7 @@ mod mitch;
 mod noggle_pads;
 mod npc;
 mod npc_quests;
+mod southern_wilds;
 mod opening_quests;
 mod npc_turnin;
 mod occupation;
@@ -112,6 +117,7 @@ mod rides;
 /// Station Cash earned by server-verified activity completions (T229).
 mod sc_earnings;
 mod soccer_session;
+mod snowfight_session;
 /// Test and offline-fixture clock and shuffle seams; the gateway never calls them.
 mod seeds;
 mod startup_health;
@@ -121,7 +127,7 @@ mod travel;
 pub use travel::{FriendLend, Presence};
 mod world_challenge;
 use self::coin_authoring::unloaded;
-use self::npc::{dialogue_packet, quest_offer_packet_with};
+use self::npc::{dialogue_packet, quest_offer_packet};
 use crate::station_cash::EarnSource;
 
 #[derive(Deserialize)]
@@ -257,6 +263,8 @@ pub struct Gameplay {
     forging_tick_ms: Option<u64>,
     /// L098 (R): the running craft came from its Games window row, so it completes anywhere.
     games_window_craft: bool,
+    /// Connection-local only; a movie score is not a settled quest result.
+    roast_notice_shown: bool,
     type8_tick_ms: Option<u64>,
     disappearing_actors: BTreeSet<u64>,
     /// Campaign actors drawn by the world (`opening_world::share_world_npcs`).
@@ -287,6 +295,10 @@ pub struct Gameplay {
     /// Boxed, as the Tower Defense run is: `Gameplay` is cloned on the stack per packet.
     soccer: Option<Box<crate::soccer_entry::Session>>,
     soccer_room: Option<Box<soccer_session::SoccerRoom>>,
+    snow_seat: Option<Box<snowfight_session::Seat>>,
+    snow_table: Option<Box<crate::snowfight::Match>>,
+    snow_relay: Vec<(u64, Vec<u8>)>,
+    pub snow_line_stats: Option<(u32, u32)>,
     /// T022 (R): single-player chess rows and this session's table. The table
     /// is session-only, but its daily reward ledger is restored from
     /// `GameplayState::chess`, so a reconnect cannot reset the cap.
@@ -346,6 +358,7 @@ pub struct Gameplay {
     pending_chest: Option<crate::mystery_chest_loot::Confirmation>,
     /// T538: the world tick's queued dance-off join hook; transient, never saved.
     dance_off: dance_off::TickState,
+    luau_access: crate::world_events::luau::Access,
     npc_visibility: Option<crate::world::NpcVisibility>,
     // Keep absolute deadlines until the first scene supplies the new session clock.
     pending_plant_regrowth: BTreeMap<u64, u64>,
@@ -354,7 +367,7 @@ pub struct Gameplay {
     npc_ambient: Option<std::sync::Arc<crate::npc_ambient::NpcAmbient>>,
     placement_watch: placement_watch::PlacementWatch, // live stat; never saved
     coin_edits_watch: placement_watch::PlacementWatch, // T525 coin overlay; never saved
-    event_watch: live_events::EventWatch, // T418 events.json and the event calendar; never saved
+    event_watch: Box<live_events::EventWatch>, // T418 events.json and the event calendar; never saved
     twelve_days: Option<live_events::Presents>,
     truffle_batch_ms: Option<u64>,
     npc_interaction: Option<NpcInteraction>,
@@ -362,6 +375,7 @@ pub struct Gameplay {
     last_npc_dialogue: Option<(u32, u64, u64, Vec<u8>)>,
     /// Quest offered as a dialog choice: (runtime guid, content key, quest id).
     pending_quest_choice: Option<(u64, u64, u32)>,
+    job_center_panel: Option<southern_wilds::Panel>,
     direct_quests: bool,
     /// T543: this session's open quest conversation, if a Talk started one. Never saved:
     /// a reconnect restarts the step's conversation at its first line.
@@ -387,6 +401,7 @@ pub struct Gameplay {
     quest_markers: crate::quest_markers::MarkerView,
     /// The "Take Me There" pin (47/14) the client currently shows; not saved.
     tracked_pin: crate::quest_journal::Tracker,
+    opening_focus: Option<u32>,
     /// Regional quest state is sent once per network session, not after every zone load.
     npc_quests_synced: bool,
     /// The encounter holds the job's max health (`startup_health.rs`); not saved.
@@ -419,6 +434,8 @@ pub struct Gameplay {
     achievement_session: Box<progression::AchievementSession>,
     /// T450 exploration coins and their catalogue; `None` unless both files exist.
     collections: Option<Arc<collection_pickup::CollectionWorld>>,
+    explorer_chests: Vec<explorer_chest::Opening>,
+    nekark_shore: nekark_treasure::Shore,
     /// Player housing (`gameplay/housing.rs`); `None` when the content has no `houses.json`.
     housing: Option<housing::HousingSession>,
     /// T514: the fishing hole the player is in (`gameplay/fishing_scene.rs`). Session-only.
@@ -547,7 +564,7 @@ impl Gameplay {
                 q.state()
                     .quests
                     .iter()
-                    .filter(|(_, p)| p.status == crate::quest_engine::QuestStatus::Active)
+                    .filter(|(id, p)| p.field_active(**id))
                     .map(|(id, _)| *id)
                     .collect()
             })
@@ -562,8 +579,16 @@ impl Gameplay {
         now_ms: u64,
     ) -> io::Result<Outcome> {
         use crate::encounter::SharedFieldAction;
-        if matches!(action, SharedFieldAction::Item { .. }) {
+        if matches!(action, SharedFieldAction::Item { .. } | SharedFieldAction::ImmediateItem { .. }) {
             return self.throw_battle_item(action, field, known, character, now_ms);
+        }
+        if let SharedFieldAction::Ability { slot: crate::opening_abilities::TRAINING_SLOT, .. } = action
+            && self.bixie_spray_available()
+        {
+            let before = field.restrict_to(known);
+            let result = self.use_bixie_spray(character, now_ms, Some(field));
+            field.restore_presence(before);
+            return result;
         }
         let mut out = Outcome::default();
         let Some(profile) = self
@@ -696,7 +721,7 @@ impl Gameplay {
         Ok(out)
     }
 
-    pub fn load(directory: &Path, state: Option<GameplayState>) -> io::Result<Self> {
+    pub fn load(directory: &Path, mut state: Option<GameplayState>) -> io::Result<Self> {
         let mut presence = content_presence::Presence::default();
         let mut dormant = content_presence::Dormant::default();
         let saved_upgrades = state
@@ -712,7 +737,7 @@ impl Gameplay {
         let saved_sc_wallet = state.as_ref().and_then(|s| s.sc_wallet.clone());
         let twelve_days = state.as_ref().and_then(|s| s.twelve_days);
         let truffle_batch_ms = state.as_ref().and_then(|s| s.truffle_batch_ms);
-        let saved_housing = state.as_ref().and_then(|s| s.housing.clone());
+        let mut saved_housing = state.as_mut().and_then(|s| s.housing.take());
         let saved_item_bar = state.as_ref().and_then(|s| s.item_bar.clone());
         let saved_look = state.as_ref().and_then(|s| s.appearance.clone());
         if let Some(saved) = state.as_ref().and_then(|s| s.warpstones.as_ref()) {
@@ -954,7 +979,10 @@ impl Gameplay {
             };
         // Load the item catalogue once here so content bindings can be checked
         // against the definitions this save actually has.
-        let inventory = content_presence::inventory(directory, &mut presence, inventory)?;
+        let mut inventory = content_presence::inventory(directory, &mut presence, inventory)?;
+        // Reserve off-bag IDs before any shop or reward subsystem snapshots the bag.
+        let housing = housing::HousingSession::load(directory, saved_housing.as_mut(), &mut inventory)?;
+        dormant.housing = saved_housing.filter(|_| housing.is_none());
         if let Some(saved) = &saved_derby {
             derby_session::restore_saved_derby_job(saved, &mut profiles);
         }
@@ -991,6 +1019,7 @@ impl Gameplay {
         // The private escort owns both the home and the valley representation.
         if let Some(view) = &mut npc_visibility {
             view.exclude_actor_guids([harley::HARLEY]);
+            snowhill_playground::install(view);
         }
         let opening_twins = (opening.as_mut().zip(npc_visibility.as_ref()))
             .map_or_else(BTreeSet::new, |(o, v)| crate::opening_world::share_world_npcs(o, v));
@@ -1254,6 +1283,11 @@ impl Gameplay {
         let tower_defense = tower_defense_table::load_tower_defense(npc_content)?;
         let treasure_war = treasure_war_table::load_treasure_war(npc_content)?;
         let ship_combat = crate::ship_combat::Content::load(npc_content)?.map(Arc::new);
+        let pets = crate::pets::PetService::bundled_content()?;
+        if let (Some(menu), Some(world)) = (&mut npc_interaction, &mut npc_visibility) {
+            menu.bind_vendor_counters(world)?;
+            menu.bind_adoption_displays(world, &pets)?;
+        }
         let (menus, drawn) = (&mut npc_interaction, &mut npc_visibility);
         let bound = (&tower_defense, &ship_combat, &sword, &spot, &music, &treasure_war);
         tower_defense_table::bind_tables(npc_content, bound, menus, drawn)?;
@@ -1301,9 +1335,6 @@ impl Gameplay {
                 );
             }
         }
-        let housing =
-            housing::HousingSession::load(directory, saved_housing.as_ref(), inventory.state())?;
-        dormant.housing = saved_housing.filter(|_| housing.is_none());
         let (categories, quests, combat) =
             content_presence::core(directory, &mut presence, quests, combat)?;
         Ok(Self {
@@ -1312,17 +1343,21 @@ impl Gameplay {
             mystery_chests,
             pending_chest: None,
             dance_off: dance_off::TickState::default(),
+            luau_access: Default::default(),
             npc_visibility,
             npc_ambient,
             placement_watch: placement_watch::PlacementWatch::default(),
             coin_edits_watch: placement_watch::PlacementWatch::default(),
             event_watch: Default::default(),
+            explorer_chests: Vec::new(),
+            nekark_shore: Default::default(),
             twelve_days,
             truffle_batch_ms,
             pending_plant_regrowth,
             npc_interaction,
             last_npc_dialogue: None,
             pending_quest_choice: None,
+            job_center_panel: None,
             direct_quests: false,
             quest_conversation: None,
             pending_choice_packets: Vec::new(),
@@ -1336,6 +1371,7 @@ impl Gameplay {
             client_objectives: Default::default(),
             quest_markers: Default::default(),
             tracked_pin: crate::quest_journal::Tracker::default(),
+            opening_focus: None,
             npc_quests_synced: false,
             health_synced: false,
             game_rules: GameRuleSet::default(),
@@ -1351,7 +1387,7 @@ impl Gameplay {
             item_bar,
             mounts,
             field_engaged: false,
-            pets: crate::pets::PetService::new(crate::pets::PetService::bundled_content()?)?
+            pets: crate::pets::PetService::new(pets)?
                 .with_earn_rules_in(directory),
             progression_extras,
             gift_settlement: None,
@@ -1385,6 +1421,7 @@ impl Gameplay {
             artifact_hunt,
             forging_tick_ms: None,
             games_window_craft: false,
+            roast_notice_shown: false,
             type8_tick_ms: None,
             disappearing_actors,
             opening_twins,
@@ -1401,6 +1438,10 @@ impl Gameplay {
             soccer_content,
             soccer: None,
             soccer_room: None,
+            snow_seat: None,
+            snow_table: None,
+            snow_relay: Vec::new(),
+            snow_line_stats: None,
             chess,
             checkers: crate::checkers::CheckersTable::fresh()?.with_rewards(crate::minigame::MinigameRewards::load(npc_content)?),
             music,
@@ -1720,11 +1761,17 @@ impl Gameplay {
     }
 
     pub fn reset_session(&mut self) {
+        self.roast_notice_shown = false;
+        self.job_center_panel = None;
+        self.opening_focus = None;
+        self.tracked_pin = crate::quest_journal::Tracker::default();
         self.harley = None;
+        self.reset_invasion_input();
         if self.mitch.is_some() {
             self.end_mitch(&mut Outcome::default());
         }
         self.quest_escort = None;
+        self.nekark_shore = Default::default();
         self.grexan = None;
         self.pad_flight = None;
         self.pending_chest = None;
@@ -1749,7 +1796,8 @@ impl Gameplay {
         self.fishing.reset_all();
         self.world_challenge.reset();
         if let Some(view) = &mut self.npc_visibility {
-            view.set_challenge_giver_hidden(None);
+            view.stop_private_walk();
+            view.set_challenge_replacement(None);
         }
         self.offer_extras.boosts.reset();
     }
@@ -1762,6 +1810,10 @@ impl Gameplay {
     /// L012: a reconnect drops the match (no result, no reward) and returns to that pose.
     pub fn abandon_soccer_for_reconnect(&mut self, c: &CharacterState) -> Option<CharacterState> {
         self.soccer_room = None;
+        self.snow_seat = None;
+        self.snow_table = None;
+        self.snow_relay.clear();
+        self.snow_line_stats = None;
         Some(self.soccer.take()?.return_character(c))
     }
 
@@ -1811,10 +1863,11 @@ impl Gameplay {
     }
 
     pub(crate) fn needs_personal_tick(&self) -> bool {
-        self.mitch.is_some() || self.harley.is_some() || self.npc_quests.as_ref().is_some_and(|quests| {
-            [3_958_628, 3_958_631].into_iter().any(|id| quests.progress(id)
-                .is_some_and(|p| p.status == crate::quest_engine::QuestStatus::Active))
-        })
+        self.fishing_hole.is_some() || self.mitch.is_some() || self.harley.is_some()
+            || self.npc_quests.as_ref().is_some_and(|quests| {
+                quests.stale_party().is_some() || [3_958_628, 3_958_631].into_iter().any(|id| quests.progress(id)
+                    .is_some_and(|p| p.status == crate::quest_engine::QuestStatus::Active))
+            })
     }
 
     pub fn is_opening(&self) -> bool {
@@ -1875,6 +1928,7 @@ impl Gameplay {
         // must not stand in for it, or other players share its instance.
         let scene = (self.soccer.as_ref().map(|soccer| soccer.scene()))
             .or_else(|| self.kart_entry.as_ref().and_then(|kart| kart.scene()))
+            .or_else(|| self.snow_seat.as_ref().filter(|seat| !seat.entering).map(|seat| &seat.scene))
             .or_else(|| self.minigame_scene());
         if let Some(scene) = scene {
             return housing::scene_zone(scene);
@@ -1893,6 +1947,8 @@ impl Gameplay {
         character: &CharacterState,
         now_ms: u64,
     ) -> io::Result<Outcome> {
+        if self.snow_seat.is_some() { return self.snow_loaded(character, now_ms); }
+        self.reset_invasion_input();
         self.bank_target = None;
         if !self.pending_plant_regrowth.is_empty() && let Some(view) = &mut self.npc_visibility {
             view.resume_plants(std::mem::take(&mut self.pending_plant_regrowth), now_ms);
@@ -1904,11 +1960,11 @@ impl Gameplay {
         self.harley = None;
         // Login catch-up is not a new in-world celebration.
         self.achievement_session.player = None;
+        if self.fishing_hole.is_some() {
+            return self.fishing_scene_loaded(character, now_ms);
+        }
         if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded()) {
-            return Ok(Outcome {
-                replies,
-                ..Outcome::default()
-            });
+            return Ok(Outcome { replies, ..Outcome::default() });
         }
         if let Some(soccer) = self.soccer.as_mut() {
             let replies = match &self.soccer_room {
@@ -1952,6 +2008,7 @@ impl Gameplay {
         }
         if let Some(cooking) = &mut self.cooking {
             let cancelled = cooking.cancel();
+            self.roast_notice_shown = false;
             out.changed |= cancelled.changed;
             out.replies.extend(cancelled.replies);
         }
@@ -2006,8 +2063,10 @@ impl Gameplay {
                 .extend(world.initialization(&visible, character.zone_id));
         }
         self.sync_world_stage(&mut out)?;
+        self.nekark_shore = Default::default();
         self.sync_field_quests(&mut out)?;
         self.sync_player_level(&mut out);
+        self.clear_treasure_prompt();
         let mut result = self.encounter_mut()?.on_zone_ready(profile, now_ms)?;
         if !self.in_rehearsal()
             && let (Some(encounter), Some(journal)) = (&mut self.encounter, &self.npc_quests)
@@ -2036,7 +2095,13 @@ impl Gameplay {
     }
 
     pub fn on_location(&mut self, character: &CharacterState, now_ms: u64) -> io::Result<Outcome> {
+        if self.snow_seat.is_some() {
+            self.snow_move(character);
+            return Ok(Outcome::default());
+        }
+        self.clear_treasure_prompt();
         self.check_bank_reach(character);
+        self.sample_fishing_walk(character, now_ms);
         if self.in_rehearsal() || self.blocks(|gates| gates.location) {
             return Ok(Outcome::default());
         }
@@ -2093,6 +2158,7 @@ impl Gameplay {
     }
 
     pub fn tick(&mut self, character: &CharacterState, now_ms: u64) -> io::Result<Outcome> {
+        if self.snow_seat.is_some() { return self.snow_tick(character, now_ms); }
         let counters_before = self.achievement_counters();
         self.note_achievement_region(character);
         let fishing = self.supervise_fishing(character, now_ms)?;
@@ -2104,7 +2170,10 @@ impl Gameplay {
         {
             out.replies.extend(view.refresh()?);
         }
+        self.expire_parties(&mut out)?;
         self.tick_snowman(now_ms, &mut out)?;
+        self.tick_explorer_chest(character, now_ms, &mut out)?;
+        self.tick_nekark_shore(character, now_ms, &mut out);
         self.tick_gathering_nodes(now_ms, &mut out)?;
         self.tick_live_placements(now_ms, &mut out); // world visibility only, never saved
         self.tick_live_coin_edits(now_ms, &mut out); // T525 coin overlay; never saved
@@ -2234,16 +2303,10 @@ impl Gameplay {
 
     /// Quest-gated overworld enemies follow the player's active NPC quests.
     fn sync_field_quests(&mut self, out: &mut Outcome) -> io::Result<()> {
-        let Some(quests) = &self.npc_quests else {
+        if self.npc_quests.is_none() {
             return Ok(());
-        };
-        let active: BTreeSet<u32> = quests
-            .state()
-            .quests
-            .iter()
-            .filter(|(_, progress)| progress.status == crate::quest_engine::QuestStatus::Active)
-            .map(|(id, _)| *id)
-            .collect();
+        }
+        let active = self.active_field_quests();
         if let Some(encounter) = &mut self.encounter {
             let result = encounter.set_active_quests(&active);
             self.apply_encounter(result, out)?;
@@ -2257,16 +2320,26 @@ impl Gameplay {
         character: &CharacterState,
         now_ms: u64,
     ) -> io::Result<Outcome> {
+        if self.snow_seat.is_some() { return self.snow_input(inner, character, now_ms); }
         if let Some(encounter) = &mut self.encounter {
             encounter.set_player_guid(character.guid);
         }
         let counters_before = self.achievement_counters();
+        if inner.starts_with(&[26, 0, 8, 0]) { self.clear_treasure_prompt(); }
         self.note_achievement_region(character);
         self.offer_extras.boosts.inbound(inner);
         let lesson = self.active_lesson();
+        // A request may arrive between ticks. Resolve moving speakers at receipt,
+        // not at the last packet sent to this client.
+        if matches!(inner, [26, 0, 6 | 8 | 10, 0, ..] | [49, 0, 2 | 14, 0, ..] | [47, 0, 12, ..]) {
+            self.sample_fishing_walk(character, now_ms);
+        }
         let mut out = self.handle_in_world_inner(inner, character, now_ms)?;
+        self.expire_parties(&mut out)?;
+        self.interrupt_fireworks_on_change(character, now_ms, &mut out);
         if out.zoning.is_some() || out.scene_zoning.is_some() || out.relocation.is_some() {
             self.end_mitch(&mut out);
+            self.end_snowballs(&mut out)?;
         }
         if let Some(quest) = lesson && out.zoning.is_some() && self.active_lesson() != lesson {
             self.clear_training_bar(quest, &mut out)?;
@@ -2292,18 +2365,41 @@ impl Gameplay {
     /// selected quest changed: after selecting, progress, a zone change or login (R trigger
     /// rules in `quest_journal::Tracker`). No place known means nothing is sent.
     fn sync_tracked_target(&mut self, character: &CharacterState, out: &mut Outcome) {
+        if let Some(id) = self.opening_focus {
+            if let Some(opening) = self.opening.as_ref().filter(|o| o.tracking(id)) {
+                let wanted = opening.tracked_actor(id).filter(|pin| pin.zone_id == character.zone_id);
+                out.replies.extend(self.tracked_pin.update(wanted));
+                return;
+            }
+            self.opening_focus = None;
+        }
         let Some(engine) = &self.npc_quests else {
+            out.replies.extend(self.tracked_pin.update(None));
             return;
         };
+        let guide = |zone| {
+            let id = self.fishing_spots.as_ref()?.guide_for_scene(zone)?;
+            Some((id, crate::world::OPEN_WORLD_ZONE, self.npc_interaction.as_ref()?.location(id)?.1))
+        };
         let npc = |id: u64| {
-            self.npc_interaction
-                .as_ref()
-                .and_then(|npcs| npcs.location(id).map(|(_, position)| position))
+            self.npc_interaction.as_ref().and_then(|npcs| {
+                let zone = npcs.fishing_zone(id).unwrap_or(crate::world::OPEN_WORLD_ZONE);
+                if zone != crate::world::OPEN_WORLD_ZONE && character.zone_id == crate::world::OPEN_WORLD_ZONE {
+                    return guide(zone);
+                }
+                if id == fishing_scene::DEREK && zone == fishing_scene::SHALLOWS {
+                    return Some((id, zone, self.npc_visibility.as_ref()?.private_walk_position(id)?));
+                }
+                if let Some((actor, at)) = self.npc_visibility.as_ref().and_then(|view| view.quest_target(id)) {
+                    return Some((actor, zone, at));
+                }
+                Some((id, zone, npcs.location(id)?.1))
+            })
                 .or_else(|| {
                     // A station can be a terrain binding with no regional NPC record.
                     self.clicked_station(id)
                         .filter(|station| station.zone_id == crate::world::OPEN_WORLD_ZONE)
-                        .map(|station| station.position)
+                        .map(|station| (id, station.zone_id, station.position))
                 })
         };
         let enemy = |kind: u32, starter| self.encounter.as_ref()?.field_enemy_site(kind, starter);
@@ -2318,16 +2414,58 @@ impl Gameplay {
             battle_enemy: &battle_enemy,
         };
         let selected = engine.state().selected_quest_id;
-        let open = selected.map_or_else(Vec::new, |id| engine.current_objectives(id));
-        let mut wanted = crate::quest_journal::tracked_pin(selected, &open, character.zone_id, &places);
+        let mut open = selected.map_or_else(Vec::new, |id| engine.current_objectives(id));
+        // Keep the arrow on the speaker in front of us until she answers, even
+        // if west was the first bridge and the other searches are still open.
+        if selected == Some(crate::quest_engine::LUGUNWUMP) && open.last().is_some_and(|o| o.id == 4) {
+            open.rotate_right(1);
+        }
+        // Meet Crabcake lists Rainleaf first but points toward the three Sunleaf
+        // plants in order along the shoreline. Skip this character's spent plants.
+        let mut wanted = None;
+        if selected == Some(crate::quest_engine::MEET_CRABCAKE) && character.zone_id == crate::world::OPEN_WORLD_ZONE
+            && let Some(world) = &self.npc_visibility
+        {
+            for (objective_id, sites) in [(4, &[100_000_060_100, 100_000_060_101, 100_000_060_102][..]),
+                                          (3, &[100_000_060_103][..])] {
+                if open.iter().any(|o| o.id == objective_id)
+                    && let Some((guid, position)) = sites.iter().find_map(|&id| world.actor_position(id).map(|p| (id, p)))
+                {
+                    wanted = Some(crate::quest_journal::Pin {
+                        quest_id: crate::quest_engine::MEET_CRABCAKE, objective_id, guid, zone_id: character.zone_id, position,
+                    });
+                    break;
+                }
+            }
+        }
+        let (mut wanted, name) = wanted.map(|pin| (pin, 0)).or_else(|| crate::quest_journal::tracked_pin(
+            selected, &open, character.zone_id, &places, |q, id| engine.field_location(q, id),
+        )).unzip();
+        if wanted.is_none() && character.zone_id == crate::world::OPEN_WORLD_ZONE
+            && let (Some(quest_id), Some(goal)) = (selected, open.first())
+            && let crate::quest_engine::ObjectiveKind::VisitPosition { zone_id, .. } = goal.kind
+            && let Some((guid, zone_id, position)) = guide(zone_id)
+        {
+            wanted = Some(crate::quest_journal::Pin { quest_id, objective_id: goal.id, guid, zone_id, position });
+        }
+        if let (Some(quest_id), Some(goal)) = (selected, open.first())
+            && let crate::quest_engine::ObjectiveKind::CollectNode { node_type } = &goal.kind
+            && (quest_pickups::tracked_site(node_type)
+                || matches!(node_type.as_str(), "quest-surfboard" | "quest-lotion" | "quest-ball"))
+            && let Some(site) = self.gathering_nodes.as_ref().and_then(|nodes| nodes.shown_pickup(node_type, character.zone_id))
+        {
+            wanted = Some(crate::quest_journal::Pin {
+                quest_id, objective_id: goal.id, guid: site.guid, zone_id: site.zone_id, position: site.position,
+            });
+        }
         self.pin_harley(&mut wanted);
         if let Some(pin) = &mut wanted && pin.quest_id == 3_958_628
-            && self.mitch_needs_disguise() && let Some(position) = npc(mitch::MITCH)
+            && self.mitch_needs_disguise() && let Some((_, _, position)) = npc(mitch::MITCH)
         {
             pin.guid = mitch::MITCH;
             pin.position = position;
         }
-        out.replies.extend(self.tracked_pin.update(wanted));
+        out.replies.extend(self.tracked_pin.update_field(wanted, name));
     }
 
     fn handle_in_world_inner(
@@ -2429,6 +2567,12 @@ impl Gameplay {
                 return Ok(out);
             }
         }
+        if let Some(out) = self.wilds_cast(inner, character, now_ms)? {
+            return Ok(out);
+        }
+        if let Some(out) = self.snowball_cast(inner, character, now_ms)? {
+            return Ok(out);
+        }
         if let Some(encounter) = &self.encounter {
             if let Some(action) = encounter.shared_action(inner, character)? {
                 return Ok(Outcome {
@@ -2456,6 +2600,9 @@ impl Gameplay {
         }
         if let Some(outcome) = self.handle_collection_coin(inner, character)? {
             return Ok(outcome);
+        }
+        if let Some(out) = self.job_center_reply(inner, character)? {
+            return Ok(out);
         }
         if let Some(outcome) = self.handle_npc_packet(inner, character, now_ms)? {
             return Ok(outcome);
@@ -2710,6 +2857,11 @@ impl Gameplay {
                     return Ok(Some(Outcome::default()));
                 }
             };
+        if self.fishing_hole.is_some() && change.changed
+            && self.fishing.phase(character.guid) == Some(crate::fishing::Phase::Casting)
+        {
+            self.close_hole_menu();
+        }
         // Collect is derived from the adopted inventory diff below. The
         // service's own CollectItem is intentionally skipped to avoid counting
         // the catch twice; its minigame completion has no other source.
@@ -3753,7 +3905,7 @@ impl Gameplay {
             out.replies.push(
                 // The u16 "prefix" variants (W72 v5) are gone: the client header
                 // has no such field (native run 142216).
-                quest_offer_packet_with(engine, quest_id, *intro)
+                quest_offer_packet(engine, Some((&self.inventory, self.gender)), quest_id, *intro)
                     .map_err(|_| invalid("NPC quest offer could not be encoded"))?,
             );
         }
@@ -3894,6 +4046,10 @@ impl Gameplay {
             if let Some(changed) = self.stage_job_selection(id, &mut out)? {
                 out.replies.extend(self.ability_activation_for(id)?);
                 self.sync_player_level(&mut out);
+                if self.opening.is_some() {
+                    let result = self.opening_mut()?.on_event(OpeningEvent::ClassSelected { profile_id: id })?;
+                    self.apply_opening(result, &mut out)?;
+                }
                 self.opening_equipment_events(&mut out)?;
                 self.sync_world_stage(&mut out)?;
                 self.announce_profile_outfit(character.guid, &outfit_before, changed, &mut out)?;
@@ -3987,6 +4143,10 @@ impl Gameplay {
                         out.replies.push(OpeningWorld::menu(&actor));
                         return Ok(out);
                     }
+                    if let Some(dialogue) = self.opening()?.job_center_dialogue(guid) {
+                        self.show_job_center(guid, dialogue, &mut out)?;
+                        return Ok(out);
+                    }
                     // Old checkpoints returned to the cave's original world
                     // location. The recovered story sends the hero onward to
                     // Farnum through Darkthorne's magic door instead.
@@ -4018,7 +4178,11 @@ impl Gameplay {
                     };
                     let result = self.opening_mut()?.on_interaction(guid)?;
                     let accepted = result.accepted;
+                    let completed = !result.completed_title_ids.is_empty();
                     self.apply_opening(result, &mut out)?;
+                    if completed && let Some(crate::opening::JobCenterDialogue::Offer) = self.opening()?.job_center_dialogue(guid) {
+                        self.show_job_center(guid, crate::opening::JobCenterDialogue::Offer, &mut out)?;
+                    }
                     if accepted
                         && matches!(
                             &actor.action,
@@ -4228,9 +4392,7 @@ impl Gameplay {
 
     fn opening_equipment_events(&mut self, out: &mut Outcome) -> io::Result<()> {
         let profile = self.profiles()?.active();
-        let result = self.opening_mut()?.on_event(OpeningEvent::ClassSelected {
-            profile_id: profile,
-        })?;
+        let result = self.opening_mut()?.sync_profile(profile)?;
         self.apply_opening(result, out)?;
         let equipped: Vec<_> = self
             .inventory
@@ -4259,6 +4421,13 @@ impl Gameplay {
     }
 
     fn apply_opening(&mut self, result: OpeningOutcome, out: &mut Outcome) -> io::Result<()> {
+        // The shared-field viewer uses the regional revision to refresh known
+        // actors, even when the changing marker belongs to an opening stage.
+        if result.changed && self.opening.as_ref().is_some_and(|o| o.tracking(crate::opening::JOB_CENTER))
+            && let Some(engine) = self.npc_quests.as_mut()
+        {
+            engine.bump();
+        }
         out.changed |= result.changed;
         out.replies
             .extend(result.messages.iter().map(|m| chat::system(m)));
@@ -4319,7 +4488,7 @@ impl Gameplay {
         out.changed |= result.changed;
         out.replies.extend(result.replies);
         if let Some((actor, text)) = result.dialogue {
-            out.replies.push(self.encounter_dialogue(actor, text)?);
+            out.replies.push(self.closing_dialogue(actor, text, 4826)?);
         }
         if let Some(feedback) = result.feedback {
             out.replies.push(chat::system(&feedback));
@@ -4466,13 +4635,10 @@ impl Gameplay {
     /// a rewarded-dungeon proof.
     fn completed_dungeon_replay(&self, guid: u64) -> Option<u32> {
         let opening = self.opening.as_ref()?;
-        if opening.active_stage().is_some() {
+        if !opening.story_complete() {
             return None;
         }
         let state = opening.state();
-        if state.stages.values().any(|progress| !progress.rewarded) {
-            return None;
-        }
         let mut bound = None;
         for stage in opening
             .stages()
@@ -4746,6 +4912,9 @@ mod ordinary_quit_routing;
 
 #[cfg(test)]
 mod w64_regional_quest_tests;
+
+#[cfg(test)]
+mod southern_wilds_tests;
 
 #[cfg(test)]
 mod w95_vendor_coin_store_regressions;

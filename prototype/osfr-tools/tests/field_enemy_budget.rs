@@ -7,8 +7,9 @@
 //! out an idle player of the weakest job (Wizard, health x0.85), and a whole
 //! starter camp, every member swinging at once, over 30 s. A camp is a spawn
 //! group, or the ungrouped spawns of one quest (they appear together).
-//! Starter means an authored level of 5 or less. Health and hits come from the
-//! real engine: the player's max health after `set_player_job`, and each hit
+//! Starter means a legacy camp at level 5 or less. The Southern Wilds use
+//! rank scaling and are exercised in shared combat below. Health and hits
+//! come from the engine: the player's max health after `set_player_job`, and each hit
 //! from its 32/7 `attack_processed` (client reader `0x00a2a910`, damage dword
 //! at +28, `common/job_playtest.rs`).
 
@@ -19,13 +20,27 @@ mod field_enemy_fixture;
 #[path = "common/job_playtest.rs"]
 mod job_playtest;
 
-use field_enemy_fixture::{Fixture, content_path};
+use field_enemy_fixture::{Fixture, content_dir, content_path};
+use osfr_tools::encounter::{EncounterEngine, Rank, scale};
 use serde_json::Value;
 
 const WIZARD: i32 = 12;
 const STARTER_MAX_LEVEL: u32 = 5;
 const LONE_FLOOR_S: f32 = 90.0;
 const CAMP_FLOOR_S: f32 = 30.0;
+
+// The two mage yards are a single spray objective. These are the only groups
+// using the Southern Wilds budget instead of the legacy starter floors.
+const WILDS: [(&str, u32, usize, u32, Rank); 8] = [
+    ("eastern_bixie_soldiers", 944711, 9, 1, Rank::Minion),
+    ("eastern_bixie_hive_mages", 944712, 3, 2, Rank::Minion),
+    ("eastern_bixie_vat_mages", 944712, 2, 2, Rank::Minion),
+    ("western_bixie_pikemen", 944713, 4, 3, Rank::Normal),
+    ("western_bixie_lieutenant", 944714, 1, 3, Rank::Elite),
+    ("greenwood_bandit_patrolmen", 944715, 11, 4, Rank::Minion),
+    ("hidden_thugawug_guardian", 944718, 1, 5, Rank::Minion),
+    ("hidden_thugawug_saboteur", 930043, 1, 5, Rank::Elite),
+];
 
 /// The owner's enemy hit multiplier (`combat_scale.json`, rc-0137: x1.5): a starter knocks a
 /// player out that much sooner, so the final-era floors above are divided by it.
@@ -35,9 +50,8 @@ fn damage_multiplier() -> f32 {
     scale["enemy_damage_multiplier"].as_f64().unwrap_or(1.0) as f32
 }
 
-/// The shipped engine with every quest-gated enemy present too. L1191: shipped rows no longer
-/// notice a player by distance, so the budget is measured on a private copy whose rows do (the
-/// damage a row deals once it fights is unchanged).
+/// The legacy camps don't aggro by distance. Give them proximity aggro on
+/// a private copy and expose every quest gate without changing hit damage.
 fn loaded(field: &Value) -> (Fixture, osfr_tools::encounter::EncounterEngine) {
     let fixture = Fixture::copied();
     let mut aggressive = field.clone();
@@ -104,7 +118,11 @@ fn starter_enemies_and_camps_stay_inside_the_final_era_budget() {
     for row in field["enemies"].as_array().unwrap() {
         let guid = row["guid"].as_u64().unwrap();
         let level = levels.field_level(guid).unwrap();
-        if level > STARTER_MAX_LEVEL {
+        if level > STARTER_MAX_LEVEL
+            || WILDS.iter().any(|&(group, kind, ..)| {
+                camp_of.get(&guid).is_some_and(|id| id == group) && row["definition_id"] == kind
+            })
+        {
             continue;
         }
         starters += 1;
@@ -136,4 +154,98 @@ fn starter_enemies_and_camps_stay_inside_the_final_era_budget() {
             "{camp}: all members together knock out a level-{level} Wizard in {seconds:.0} s"
         );
     }
+}
+
+#[test]
+fn southern_wilds_fight_in_the_shared_field_and_credit_their_own_kinds() {
+    let root = content_dir();
+    let field: Value = serde_json::from_slice(&std::fs::read(content_path()).unwrap()).unwrap();
+    let mut engine = EncounterEngine::load(&root, None).unwrap();
+    engine.load_field_enemies(&content_path()).unwrap();
+    engine.load_field_camps(&root).unwrap();
+    // The production skirmish policy converts ordinary field actors to private
+    // battle starters. A fixture without this step cannot prove a shared kill.
+    engine
+        .load_field_battles(&root.join("field_battles.json"))
+        .unwrap();
+    let groups = field["spawn_groups"].as_array().unwrap();
+    let tent = groups.iter().position(|g| g["id"] == "mid_highroad_tent_hooligans").unwrap();
+    let wilds = &groups[tent + 1..];
+    for group in wilds {
+        let id = group["id"].as_str().unwrap();
+        let &(_, _, count, level, _) = WILDS
+            .iter()
+            .find(|&&(name, ..)| id == name)
+            .unwrap_or_else(|| panic!("unknown camp after the tent: {id}"));
+        let members = group["members"].as_array().unwrap();
+        assert_eq!(members.len(), count, "{id}");
+        for member in members {
+            let guid = member.as_u64().unwrap();
+            assert_eq!(engine.field_level(guid), Some(level), "{id} {guid}");
+        }
+    }
+    let medic = 11;
+    engine.set_player_job(medic, 20);
+    engine.on_zone_ready(medic, 0).unwrap();
+    let mut shared = engine.take_shared_fields().unwrap();
+    let mut now = 10_000;
+    let mut west_road = BTreeSet::new();
+    for (id, kind, _, level, rank) in WILDS {
+        let group = wilds.iter().find(|g| g["id"] == id).unwrap();
+        let tier = scale::tier_of_level(level as u8);
+        for member in group["members"].as_array().unwrap() {
+            let guid = member.as_u64().unwrap();
+            let home = shared.position(guid).unwrap();
+            assert_eq!(shared.health(guid), Some(scale::enemy_health(rank, tier, 1)), "{id}");
+            match id {
+                "eastern_bixie_hive_mages" => assert!(home[0] < -1503.0),
+                "eastern_bixie_vat_mages" => assert!(home[0] > -1451.0),
+                "western_bixie_lieutenant" => assert!(home[0] > -1422.0 && home[2] > 90.0),
+                _ => {}
+            }
+            // A mage can hit across the yard, whereas a polearm or bite must close.
+            let mut at = home;
+            at[2] += if kind == 944712 { 6.0 } else { 2.0 };
+            let mut player = engine.field_participant(101, at, true);
+            player.known_npcs = Some(BTreeSet::from([guid]));
+            let (out, _) = engine.shared_motion(&mut shared, &[player], now, 100).unwrap();
+            let hits = job_playtest::hits_from(&out.replies, guid);
+            let normal = scale::enemy_hit(rank, tier);
+            assert!(
+                hits == [normal] || (kind == 944711 && hits == [scale::special_hit(normal)]),
+                "{id}: expected a tier-{tier} field hit from {guid}, got {hits:?}"
+            );
+
+            // Give Incision enough swings for the shipped health multiplier, without crits.
+            let swings = scale::enemy_health(rank, tier, 1).div_ceil(scale::ability_damage("basic_plain", 5));
+            let kill = (0..swings).find_map(|_| {
+                now += 2_000;
+                let mut out = engine.shared_attack(&mut shared, 101, guid, home, medic, now).unwrap();
+                assert!(out.kills.len() <= 1, "Incision hit more than one enemy");
+                out.kills.pop()
+            }).unwrap_or_else(|| panic!("{guid} must fall without entering a battle"));
+            assert_eq!((kill.guid, kill.kind, kill.rank, kill.fight), (guid, kind, rank, None));
+            assert!(kill.tags.iter().any(|tag| tag == "southern_wilds"));
+            if matches!(kind, 944715 | 944718 | 930043) {
+                assert!(kill.tags.iter().any(|tag| tag == "thugawug"));
+                // The west road and bend, not the elevated hideout or the scout's outlier.
+                if (home[0] + 1790.0).hypot(home[2] + 710.0) <= 60.0
+                    && (-40.0..-30.0).contains(&home[1])
+                {
+                    west_road.insert((home[0].round() as i32, home[2].round() as i32));
+                }
+            } else {
+                assert!(kill.tags.iter().any(|tag| tag == "bixie"));
+            }
+            assert!(shared.respawn_at(guid).is_some());
+        }
+    }
+    assert!(west_road.len() >= 8, "Thugawhomp must not require a respawn");
+    // The old Queensfields population still opens skirmishes, not shared combat.
+    let old = 131000102007;
+    let home = shared.position(old).unwrap();
+    let hp = shared.health(old).unwrap();
+    let out = engine.shared_attack(&mut shared, 101, old, home, medic, now + 2_000).unwrap();
+    assert!(out.kills.is_empty());
+    assert_eq!(shared.health(old), Some(hp));
 }

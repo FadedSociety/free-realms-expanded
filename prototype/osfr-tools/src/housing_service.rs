@@ -710,6 +710,8 @@ impl FurnitureStock for Inventory {
             let split_id = i32::try_from(placed_id).map_err(|_| refused())?;
             self.consume_split_unit(id, split_id).map_err(|_| refused())?;
         }
+        // A counterless save can place its highest item before receiving its first grant.
+        self.reserve_through(id);
         Ok(())
     }
 

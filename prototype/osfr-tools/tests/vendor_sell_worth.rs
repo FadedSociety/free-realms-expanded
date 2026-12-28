@@ -129,6 +129,12 @@ fn shop_open_shows_each_owned_item_at_what_165_5_pays() {
     // Buy the generated necklace through 165/4 (`00c75ed0` field order), then open the shop
     // again: the Worth rows describe the bag at open.
     let opened = fixture.open_shop(&mut gateway);
+    let preview = decoded(&opened);
+    assert_eq!(listed(&preview[&NECKLACE]), Some(resale(NECKLACE)), "Buy tooltip before ownership");
+    let mut refresh = vec![165, 0, 2, 0, 1, 0, 0, 0];
+    refresh.extend(NECKLACE.to_le_bytes());
+    let refreshed = decoded(&send(&mut gateway, &refresh));
+    assert_eq!(refreshed[&NECKLACE], preview[&NECKLACE], "late definition refresh");
     let list = opened
         .iter()
         .find(|packet| packet.starts_with(&[165, 0, 10, 0]))

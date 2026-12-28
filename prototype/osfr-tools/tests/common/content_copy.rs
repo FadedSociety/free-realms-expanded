@@ -26,7 +26,7 @@ pub fn copy_with_fights(from: &std::path::Path, to: &std::path::Path) {
     copy_tree(&shipped.join("fights"), &to.join("fights"));
     for file in [
         "behaviours.json", "attacks.json", "entrances.json", "power_ups.json",
-        "field_kill_rewards.json", "status_effects.json",
+        "field_kill_rewards.json", "loot_tables.json", "status_effects.json",
     ] {
         fs::copy(shipped.join(file), to.join(file)).unwrap();
     }

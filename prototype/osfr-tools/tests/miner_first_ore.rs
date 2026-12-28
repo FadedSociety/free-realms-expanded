@@ -10,8 +10,8 @@
 //! reward and the deferred smelting/coal step are (R). This suite's synthetic board pays one
 //! ore per win, so the Rush Order tests patch only their private fixture copy to pay six.
 //!
-//! Therin (9000000217), the guildmaster of the Singing Crystal Mines, is a POI anchor in the
-//! Snowhill content; the `npc_spawns_extra.json` row added here is the drawable actor. The
+//! Therin (9000000217) stands by his barrel inside the Singing Crystal Mines. His Snowhill
+//! interaction row and `npc_spawns_extra.json` body share the same reference spawn. The
 //! quest is offered by the real NPC router and counts one Copper Ore (item definition 2739)
 //! gathered from a live Snowhill copper vein through the ordinary Type8 Mining18 round, then
 //! the return Talk at Therin opens the 49/13 end screen and 49/14 pays 5 coins + 15 Miner XP.
@@ -32,9 +32,8 @@
 //! - 49/14 QuestEndReply constructor `00a864c0`: one u32 quest id.
 //! - 35/2 AddNpc body reader `00921a10`: actor u64 first, then name id, then model id. The
 //!   name is a `Global.Text.<id>` id (client formats `Global.Text.%d` at `0x01804c14`), so the
-//!   spawn supplies `Global.Text.185` ("Therin"), not the Snowhill row's raw `ucdt` hash
-//!   943830538. The shipped client `Models.txt` row 381 is `dwarf_therin_m.adr` and that model
-//!   is in the pack catalogue/manifest; Legacy's row 46 `dwarf_m_therin.adr` is not shipped.
+//!   spawn supplies `Global.Text.185` ("Therin") and `Global.Text.15394` ("Miner Trainer").
+//!   The shipped client `Models.txt` row 381 is `dwarf_therin_m.adr`.
 //!
 //! The shared fixture, packet builders and refusal helpers come from
 //! `tests/support/npc_quest_chain.rs`; the one-goal work board and the node/round helpers
@@ -48,6 +47,8 @@
 mod mining_quest_chain;
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
+#[path = "support/placement.rs"]
+mod placement;
 
 use mining_quest_chain::{
     COPPER_ORE, Fixture, MINING_XP_PER_WIN, active_mining, assert_offer_ids, copper_nodes,
@@ -66,6 +67,7 @@ use osfr_tools::{
     character_store::CharacterState, gameplay::Gameplay, inventory::MAX_ITEMS, mining,
     profiles::ProfileState, quest_engine::QuestStatus, startup_world::NpcSpawn,
 };
+use placement::{distance, xyz};
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
 
@@ -900,10 +902,15 @@ fn therin_is_drawable_and_the_quest_content_resolves() {
     assert_eq!(therin_row["name_string_id"], json!(185), "Global.Text.185");
     assert_eq!(therin_row["model_id"], json!(381));
     assert_eq!(therin_row["model_file_name"], json!("dwarf_therin_m.adr"));
-    assert_eq!(therin_row["legacy_npc_id"], json!(1201));
-    assert_eq!(therin_row["heading"], json!(0.0));
-    let position: [f64; 3] = serde_json::from_value(therin_row["position"].clone()).unwrap();
-    assert!(position.iter().all(|value| value.is_finite()));
+    let position = xyz(&therin_row["position"]);
+    let barrel = rows
+        .iter()
+        .find(|row| row["name"] == "Therin's Barrel")
+        .expect("Therin's Barrel at the crystal carts");
+    assert!(
+        (1.0..2.5).contains(&distance(position, xyz(&barrel["position"]))),
+        "the trainer should stand beside his barrel, not on it or at the travel POI"
+    );
     for source in ["legacy-data", "client", "reconstructed"] {
         assert!(
             has_source(therin_row, source),
@@ -911,11 +918,11 @@ fn therin_is_drawable_and_the_quest_content_resolves() {
         );
     }
 
-    // The Snowhill row is unchanged (a POI anchor, not a duplicate drawable) and the spawn
-    // reuses its position exactly.
+    // The interaction target and drawn trainer must coincide without a second regional body.
     let snowhill = read_json(&content.join("npcs/snowhill.json"));
-    let therin_npc = row(&snowhill["records"].as_array().unwrap(), THERIN);
-    assert_eq!(therin_npc["placement"], json!("poi_anchor"));
+    let therin_npc = row(snowhill["records"].as_array().unwrap(), THERIN);
+    assert!(therin_npc["model_id"].is_null());
+    assert_eq!(therin_npc["heading"], therin_row["heading"]);
     assert_eq!(therin_npc["name"], json!("Therin"));
     assert_eq!(therin_npc["name_string_id"], json!(185));
     assert_eq!(therin_npc["position"], therin_row["position"]);
@@ -935,9 +942,10 @@ fn therin_is_drawable_and_the_quest_content_resolves() {
     for npc in &drawn {
         assert_eq!(npc.actor_id, THERIN);
         assert_eq!(npc.name_string_id, 185);
+        assert_eq!(npc.sub_text_name_string_id, 15_394);
         assert_eq!(npc.model_id, 381);
         for axis in 0..3 {
-            assert!((npc.position[axis] - position[axis] as f32).abs() < 0.01);
+            assert!((npc.position[axis] - position[axis]).abs() < 0.01);
         }
     }
 
@@ -1029,19 +1037,28 @@ fn therin_is_drawable_and_the_quest_content_resolves() {
         .filter(|spawn| spawn["pool_key"] == "snowhill-copper")
         .collect();
     assert_eq!(copper_spawns.len(), 5, "five reconstructed copper veins");
+    // The far vein is across the curved track from the foot of Spruce's wooden ramp
+    // (9YtorempHmc, 268 s). The others are around the trainer's end of the same room.
+    let ramp = [483.0, 47.07, 329.0];
+    let range = node_type["interact_range"].as_f64().unwrap();
+    let mut in_reach = 0;
     for spawn in &copper_spawns {
-        let node: [f64; 3] = serde_json::from_value(spawn["position"].clone()).unwrap();
-        let distance = node
-            .iter()
-            .zip(position)
-            .map(|(a, b)| (a - b).powi(2))
-            .sum::<f64>()
-            .sqrt();
+        let node = xyz(&spawn["position"]);
+        let to_trainer = distance(node, position);
         assert!(
-            distance < 20.0,
-            "a copper vein is not beside Therin: {distance} m"
+            (node[1] - position[1]).abs() < 0.1
+                && (to_trainer < 20.0 || distance(node, ramp) < range),
+            "copper vein outside the first cavern: {node:?}"
         );
+        if to_trainer < range {
+            in_reach += 1;
+        }
     }
+    let active = pool["max_active_nodes"].as_u64().unwrap() as usize;
+    assert!(
+        copper_spawns.len() - in_reach < active,
+        "every full pool must include a vein within interaction range of Therin"
+    );
     let board = read_json(&content.join(mining::CONTENT_FILE));
     assert_eq!(board["game_id"], json!(mining::MINING_GAME_ID));
     assert_eq!(board["profile_id"], json!(MINER));

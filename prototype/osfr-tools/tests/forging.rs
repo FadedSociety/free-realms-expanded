@@ -289,20 +289,31 @@ fn native_header_info_payload_launch_and_finish_match_compiled_community() {
     assert_eq!(g.cancel().replies, vec![vector("remove")]);
     assert!(!g.active());
     let mut g = before_drop(&f);
+    g.tick(6000).unwrap();
+    send(&mut g, "FRServer_Pause\ttrue");
+    g.tick(4000).unwrap();
+    send(&mut g, "FRServer_Pause\tfalse");
     send(&mut g, "OnChainMsg\t3,8,3,9,3,10,");
     send(&mut g, "OnLevelEventMsg\t50\t3\t10");
-    send(&mut g, "OnNextLevelMsg");
-    let mut fixture_state = g.state().clone();
-    let a = fixture_state.active.as_mut().unwrap();
-    a.score = 900;
-    a.remaining_ms = 174_000;
-    a.wall_ms = 6000;
-    let mut g = f.load(Some(fixture_state));
+    // The 6-second chain bonus restored the countdown, not time played.
+    assert!(!g.tick(u32::MAX).unwrap().changed);
+    assert!(send(&mut g, "OnNextLevelMsg").completed);
+    let mut g = f.load(Some(g.state().clone()));
+    // Keep the compiled total row, then the movie's type-101 statistics.
+    let mut scores = crafting_results::vector("forging_scores");
+    scores[15..19].copy_from_slice(&3_i32.to_le_bytes());
+    for label in ["m3_HighestChain", "m3_TotalTilesCollected"] {
+        scores.extend((label.len() as i32).to_le_bytes());
+        scores.extend(label.as_bytes());
+        for field in [-1_i32, 101, 3, -1, 0] {
+            scores.extend(field.to_le_bytes());
+        }
+    }
     assert_eq!(
         send(&mut g, "FRServer_GameOver").replies,
         vec![
             crafting_results::vector("forging_won"),
-            crafting_results::vector("forging_scores"),
+            scores,
             crafting_results::vector("forging_remove")
         ]
     );
@@ -348,6 +359,8 @@ fn native_results_ack_waits_for_actual_close_and_never_repeats_board_reward() {
     let mut restored = f.load(Some(terminal));
     assert!(!restored.handle(&ack).unwrap().changed);
     assert!(send(&mut restored, "OnNextLevelMsg").transaction.is_none());
+    assert!(send(&mut restored, "FRServer_GameOver").replies.is_empty());
+    assert!(request_start(&mut restored).replies.is_empty());
     let close = send(&mut g, "FRServer_GameClose");
     assert!(close.changed && close.replies.is_empty() && close.transaction.is_none());
     assert!(!g.active());
@@ -699,6 +712,35 @@ fn no_moves_reshuffles_through_original_clear_build_queue_protocol() {
     assert_eq!(g.state().active.as_ref().unwrap().reshuffles, 1);
     assert_eq!(g.state().active.as_ref().unwrap().tile_queue.len(), 70);
     assert!(out.transaction.is_none());
+}
+
+#[test]
+fn unstarted_deadline_releases_the_offer_and_loss_can_close_and_retry() {
+    let f = Fixture::new();
+    let mut g = f.load(None);
+    g.begin(16).unwrap();
+    let expired = g.tick(u32::MAX).unwrap();
+    assert_eq!(expired.replies, vec![vector("remove")]);
+    assert!(expired.transaction.is_none() && !g.active());
+
+    g.begin(16).unwrap();
+    request_start(&mut g);
+    send(&mut g, "OnConnectMsg");
+    send(&mut g, "OnStartGameMsg\t0");
+    send(&mut g, "OnStartLevelMsg\t0");
+    let lost = id(&g);
+    g.tick(180_000).unwrap();
+    assert!(request_start(&mut g).replies.is_empty());
+    let result = send(&mut g, "FRServer_GameOver");
+    assert_eq!(result.replies.iter().map(|p| p[2]).collect::<Vec<_>>(), [18, 47, 19]);
+    assert_eq!(result.replies[0][15], 0);
+    assert!(result.transaction.is_none() && result.payout.is_none());
+    assert!(send(&mut g, "FRServer_GameClose").replies.is_empty());
+    g.begin(16).unwrap();
+    assert_ne!(id(&g), lost);
+    assert!(g.handle(&payload_packet(lost, "FRServer_GameClose").unwrap()).unwrap().replies.is_empty());
+    assert_eq!(g.state().active.as_ref().unwrap().phase, ForgingPhase::Offered);
+    assert_eq!(g.state().completed, 0);
 }
 
 #[test]

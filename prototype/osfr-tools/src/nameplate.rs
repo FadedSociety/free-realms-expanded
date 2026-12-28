@@ -200,9 +200,8 @@ impl Goal {
     }
 }
 
-/// The content NPC ids that keep their name whatever their model: every quest's giver, every
-/// talk or delivery target of a live quest (enabled and with steps, as
-/// `QuestEngine::is_enabled`), and the vendors the caller names.
+/// Vendors and the givers, talk targets and delivery targets of live quests keep their names.
+/// Disabled and empty records don't override a scene's nameplate (see `QuestEngine::is_enabled`).
 #[derive(Clone, Debug, Default)]
 pub struct Named(BTreeSet<u64>);
 
@@ -221,8 +220,8 @@ impl Named {
                     continue;
                 }
                 for quest in crate::world::read_rows::<Quest>(&path)?.records {
-                    ids.insert(quest.giver_npc_id);
-                    if quest.enabled {
+                    if quest.enabled && !quest.objectives.is_empty() {
+                        ids.insert(quest.giver_npc_id);
                         ids.extend(quest.objectives.iter().flat_map(Goal::talk_targets));
                     }
                 }

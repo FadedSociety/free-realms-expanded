@@ -194,6 +194,7 @@ impl EncounterEngine {
             shared_sender: None,
             field_combat: false,
             field_grace_until: 0,
+            ninja_concealment_until: 0,
             knocked_out_at: None,
             paid_revive_cost: revive::RETAIL_REVIVE_COST,
             battles: Arc::default(),

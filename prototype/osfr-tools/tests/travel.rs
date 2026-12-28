@@ -197,6 +197,7 @@ fn moving_merchant_updates_the_pin_and_announces_the_same_town_once() {
     game.set_event_clock(Some(7_200_000));
     game.tick(&here, 2_000).unwrap();
     for (index, stone) in [13, 3, 4, 16, 14, 152].into_iter().enumerate() {
+        // Leave a full event poll interval between departure and the next arrival.
         let now = 6_000 + index as u64 * 5_000;
         game.set_event_clock(Some(index as u64 * 10_800_000));
         let arrival = game.tick(&here, now).unwrap();

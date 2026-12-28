@@ -93,9 +93,9 @@ impl Gameplay {
         let Some((run, _)) = self.presents_now() else { return };
         self.twelve_days.get_or_insert(Presents { run, earned: 0 });
         let hint = match n {
-            2 => "Choose Snowball Fighting at Calvin Coldcastle. Gather six piles, then click each Red Team target up close.",
-            6 => "Choose Defend the Gifting Tree at Candi Ivy. Gather 15 piles, then click each Snowman Invader up close.",
-            12 => "Choose Abominable Invasion at Candi Ivy. Gather ten piles, then click the marked Abominable Snowman once per throw.",
+            2 => "Talk to Calvin Coldcastle in Snowhill to join Snowball Fighting. Stay until either team lands 80 hits, then return to Trina.",
+            6 => "When Snowhill is attacked, take Anti-Snowman Snowballs from a pile and knock out 15 Snowman Invaders.",
+            12 => "During the attack, hit the Abominable Snowman ten times with Anti-Snowman Snowballs. You don’t have to defeat him.",
             _ => return,
         };
         out.replies.push(chat::system(hint));

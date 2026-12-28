@@ -332,6 +332,16 @@
     }
    ]
   },
+  "icicle_drop": {
+   "icon_id": 283,
+   "name_id": 22876,
+   "default_ms": 5000,
+   "source": [
+    {"kind": "client", "evidence": "Global.Text 22876–7 Icicle Drop, Frostfang Cavern. Images.txt 283 icon_abil_wizard_icenova_32.dds matches the blue shards."},
+    {"kind": "video", "evidence": "qiQ0G64UQts 62–66, 76–80, 152–156s: shards under the portrait during Mammoth combat, unlike the boot at 194s. dEZ9xaerhXg 112–116s: player keeps attacking."},
+    {"kind": "reconstructed", "evidence": "(R) Five-second marker; no freeze or movement penalty established."}
+   ]
+  },
   "frost": {
    "default_ms": 5000,
    "source": [
@@ -343,6 +353,17 @@
      "kind": "reconstructed",
      "evidence": "(R) marker only"
     }
+   ]
+  },
+  "hungering_darkness": {
+   "name_id": 5101013,
+   "icon_id": 3117,
+   "default_ms": 6500,
+   "source": [
+    {"kind": "client", "evidence": "Global.Text 5101013–14 Hungering Darkness, overworld Necronomicus."},
+    {"kind": "reconstructed", "evidence": "(R) uSIHgVhmk1E 44 and 60: Fossil skull is the closest original HUD image; raw small image 3117, not the image set."},
+    {"kind": "video", "evidence": "uSIHgVhmk1E 40–46s: skull tooltip at 44s shows Hungering Darkness with 00:02 left. Red hits recur; stun warnings outlast the skull. ORdQRt3BlBU 464–470s: similar skull through the loot notice."},
+    {"kind": "reconstructed", "evidence": "(R) 6.5 s with one hit per second at the attack's damage. No stun or health transfer attributed to the skull."}
    ]
   },
   "poison": {
@@ -371,6 +392,17 @@
      "kind": "reconstructed",
      "evidence": "(R) duration and size: takes 20% more for 6 s"
     }
+   ]
+  },
+  "cray_sand": {
+   "name_id": 5101488,
+   "icon_id": 3846,
+   "dealt": 0.8,
+   "default_ms": 4000,
+   "source": [
+    {"kind": "client", "evidence": "G5101488–89: reduce the opponent's damage for a few seconds, not damage taken."},
+    {"kind": "video", "evidence": "USbT8xq59VY 802 and 858: sand and sword with downward arrow on player."},
+    {"kind": "reconstructed", "evidence": "(R) Closest original status art 3846. Four seconds, 20% as for Kick Dirt."}
    ]
   },
   "attack_down": {

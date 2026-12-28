@@ -524,7 +524,7 @@ fn application_handler(body: &[u8]) -> &'static str {
         (Some(101), _) if body.get(2) == Some(&9) => "matchmaking",
         // Join, leave, start and create run in the session's room routing.
         (Some(101), _) if matches!(body.get(2), Some(1 | 2 | 3 | 5)) => "game_room",
-        (Some(141), Some(1 | 3 | 6 | 13)) | (Some(41), Some(129)) => "matchmaking",
+        (Some(141), Some(1 | 3 | 6 | 10 | 13)) | (Some(41), Some(129)) => "matchmaking",
         (Some(15), Some(1)) => "social_chat",
         (Some(67), Some(2 | 3)) => "quick_chat",
         (Some(26), Some(4 | 6 | 8 | 10 | 23)) => "npc_interaction",
@@ -725,6 +725,22 @@ fn application_messages(bytes: &[u8]) -> io::Result<Vec<&[u8]>> {
     Ok(messages)
 }
 
+// Defer the server launch until the entire packet bundle has had a chance to
+// report its own jump. Do not clone staged gameplay on unrelated traffic.
+fn flush_seaside_jump(
+    gameplay: &mut Option<staging::StagedGameplay>,
+    state: &CharacterState,
+    now_ms: u64,
+    outcome: &mut GatewayOutcome,
+) {
+    if let Some(game) = gameplay
+        && game.seaside_jump_pending()
+        && let Some(packet) = game.flush_seaside_jump(state, now_ms)
+    {
+        outcome.replies.push(wrapped(&packet));
+    }
+}
+
 fn wrapped(inner: &[u8]) -> Vec<u8> {
     let mut message = vec![5, 0, 1];
     message.extend_from_slice(&(inner.len() as u32).to_le_bytes());
@@ -883,6 +899,7 @@ impl Gateway {
             snapshot
         };
         if let Some(game) = &mut gameplay {
+            game.use_session_avatar(&base.self_data, None);
             game.exclude_startup_npcs(
                 startup_snapshot
                     .world
@@ -1157,9 +1174,7 @@ impl Gateway {
         gameplay.adopt_coin_store_lists(&mut snapshot.catalogues.coin_store);
         gameplay.set_stock_text(self.stock_text.clone());
         gameplay.set_role(self.role);
-        if let Some(identity) = &self.identity {
-            gameplay.set_character_name(identity.display_name());
-        }
+        gameplay.use_session_avatar(&self.self_data_template, self.identity.as_ref());
         self.gameplay = Some(gameplay.into());
         Ok(())
     }
@@ -1321,7 +1336,7 @@ impl Gateway {
         // L012, T514: a match, house or fishing hole keeps its own world return.
         self.gameplay
             .as_deref()
-            .and_then(|game| game.soccer_return(&self.state).or_else(|| game.scene_return()))
+            .and_then(|game| game.snow_return().or_else(|| game.soccer_return(&self.state)).or_else(|| game.scene_return()))
             .unwrap_or_else(|| self.transfer_origin.as_ref().unwrap_or(&self.state).clone())
     }
 
@@ -1411,6 +1426,7 @@ impl Gateway {
             if let Some(return_location) = game.abandon_kart_for_reconnect() {
                 self.state = return_location;
             }
+            if let Some(back) = game.snow_return() { self.state = back; }
             if let Some(return_location) = game.abandon_soccer_for_reconnect(&self.state) {
                 self.state = return_location;
             }
@@ -1541,6 +1557,7 @@ impl Gateway {
                     loaded = true;
                 }
                 Event::Position(update, jump) => {
+                    let accepted_jump;
                     if !ready {
                         // Movement from the prior scene can already be queued
                         // when a begin-zoning reply is emitted.
@@ -1613,7 +1630,10 @@ impl Gateway {
                             continue;
                         }
                         MovementDecision::Accept | MovementDecision::Clamp => {
-                            if gameplay.as_deref().is_some_and(|game| game.arena_blocks_step(&state, validated.state.position)) {
+                            if gameplay.as_deref().is_some_and(|game| {
+                                game.snow_blocks_step(&state, validated.state.position, now_ms)
+                                    || game.arena_blocks_step(&state, validated.state.position)
+                            }) {
                                 interrupted = true;
                                 set_trace(&mut trace, event_index, "rejected", None,
                                     Some("arena_barrier".into()), Some("reject"));
@@ -1647,7 +1667,8 @@ impl Gateway {
                                 .is_none()
                                 && let Some(to) = gameplay
                                     .as_deref_mut()
-                                    .and_then(|game| game.house_teleport(&state, None))
+                                    .and_then(|game| game.house_teleport(&state, None)
+                                        .or_else(|| game.playground_portal(&state, None)))
                             {
                                 state.position = to.position;
                                 state.rotation = to.rotation;
@@ -1662,6 +1683,7 @@ impl Gateway {
                                 outcome.state_changed = true;
                                 send_location = true;
                             }
+                            accepted_jump = jump.filter(|_| !send_location);
                             if send_location {
                                 outcome.replies.push(wrapped(&dev_teleport::location_packet(
                                     state.position,
@@ -1676,6 +1698,9 @@ impl Gateway {
                             raven_landed = game.raven_step(&state, raven_lift, now_ms, update.state, jump);
                         }
                         let result = game.on_location(&state, now_ms)?;
+                        if let Some(jump) = accepted_jump {
+                            game.note_seaside_jump(&state, now_ms, jump);
+                        }
                         outcome.state_changed |= result.changed;
                         outcome.gameplay_changed |= result.changed;
                         outcome
@@ -1927,6 +1952,9 @@ impl Gateway {
         {
             outcome.replies.push(wrapped(&popup));
         }
+        if loaded {
+            flush_seaside_jump(&mut gameplay, &state, now_ms, &mut outcome);
+        }
         budget.stage(&outcome.replies[counted_replies..])?;
         self.jump_relay =
             impulse.map(|impulse| crate::jump_relay::relay(state.guid, &movement_state, impulse));
@@ -1966,9 +1994,14 @@ impl Gateway {
             && !game.accepts_kart_loading_application(&[33, 0])
             && !game.derby_active()
             && !game.is_soccer_active()
+            && !game.snow_active()
             && !game.pirates_active()
         {
-            return Ok(self.pet_tick(now_ms));
+            let mut outcome = self.pet_tick(now_ms);
+            if self.loaded {
+                flush_seaside_jump(&mut self.gameplay, &self.state, now_ms, &mut outcome);
+            }
+            return Ok(outcome);
         }
         let mut gameplay = game.clone();
         let result = gameplay.tick_with_pets(&self.state, now_ms)?;
@@ -1980,6 +2013,14 @@ impl Gateway {
             nearby: result.nearby.clone(),
             ..Default::default()
         };
+        if let Some(at) = gameplay.snow_landing(self.state.guid) {
+            self.state.position = at;
+            self.movement_state = MovementState::new(self.state.zone_id, at, self.state.rotation);
+            self.last_movement_ms = Some(now_ms);
+            self.expected_discontinuity = Some(ExpectedDiscontinuity::developer_teleport(self.state.zone_id, at));
+            outcome.replies.push(wrapped(&dev_teleport::location_packet(at, self.state.rotation)));
+            outcome.state_changed = true;
+        }
         if let Some(zone) = result.zoning {
             outcome.began_zoning = true;
             if self.state.zone_id == zone.zone_id {
@@ -2021,6 +2062,9 @@ impl Gateway {
                 .push(crate::zone_transition::encode(&scene)?);
         }
         self.gameplay = Some(gameplay);
+        if self.loaded {
+            flush_seaside_jump(&mut self.gameplay, &self.state, now_ms, &mut outcome);
+        }
         Ok(outcome)
     }
 }

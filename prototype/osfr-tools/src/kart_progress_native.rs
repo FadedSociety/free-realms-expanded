@@ -5,7 +5,7 @@
 //! * subtype 14 `VehicleRacePacketUpdateVehicleRaceProgressData` — `FUN_00b9fc80` reads 73 bytes in
 //!   this order, every read bounds-checked:
 //!   `u64 racer guid @0x00`, `i32 slot @0x08`, `f32 @0x0c`, `f32 @0x10`, `i32 laps completed @0x14`,
-//!   `u8 local-racer flag @0x18`, `i32 lap limit @0x19`, `f32 @0x1d`, `f32 best lap @0x21`,
+//!   `u8 lap timer flag @0x18`, `i32 lap limit @0x19`, `f32 lap clock @0x1d`, `f32 best lap @0x21`,
 //!   `f32 total time @0x25`, `u64 x4 @0x29/@0x31/@0x39/@0x41`.
 //! * subtype 1 `VehicleRacePacketUpdateVehicleGameState` — one `i32` state (4 bytes), stored at
 //!   `processor+0x194`; the capture carries `3, 4, 5, 6, 7, 8, 9`.
@@ -28,7 +28,7 @@
 //!
 //! Field meaning that the preserved sources do not recover stays positional: `unknown_0c`,
 //! `unknown_10` (stored to racer+0x1614 while the game state is 9 and used by the sort predicate),
-//! `unknown_1d` and the four trailing `u64`s. Float fields are stored as raw `u32` bit patterns so
+//! and the four trailing `u64`s. Float fields are stored as raw `u32` bit patterns so
 //! that NaN, negative zero, denormals and FLT_MAX all round-trip byte for byte.
 //!
 //! Framing is not duplicated here: `kart_racing::decode_racing_frame` already decodes the tunnel
@@ -110,9 +110,11 @@ pub struct ProgressPayload {
     /// used by the results sort predicate. Meaning unrecovered.
     pub unknown_10_bits: u32,
     pub laps_completed: i32,
+    /// Legacy field name. A nonzero byte suppresses the local lap stopwatch and cues
+    /// (`00ba1c70`); the dispatcher selects the local racer by GUID, not this byte.
     pub local_racer: u8,
     pub lap_limit: i32,
-    /// Bit pattern of the `f32` at `0x1d`; meaning unrecovered.
+    /// Current lap clock in seconds (`33/14` capture 23067 -> 23075).
     pub unknown_1d_bits: u32,
     /// Bit pattern of the `f32` at `0x21` (`VehicleRaceResultsDataSource` BestLapTime).
     pub best_lap_bits: u32,

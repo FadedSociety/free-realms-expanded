@@ -113,6 +113,7 @@
   },
   "source": [
     {"kind": "capture", "evidence": "client-baseline-20261228T023821Z: fight 13077 loaded gw_monster_mesa (server-stdout.log:1082–1083, zone 256671), arrival (1050,85.62,1273). Survivor recovered after a one-shot 1152 and Jake spoke while the player was still at the entrance. (R) Hold com_death_static_01 after the fall. rWTxDOHv-eY 170–176 s: the summit challenge precedes the shield by about six seconds, not a timer from zone entry."},
+    {"kind": "reconstructed", "evidence": "(R) Fight 13077 needs one native load of gw_monster_mesa with this roster. Server replay does not verify client rendering."},
     {"kind": "video", "evidence": "rWTxDOHv-eY 2–212 s: entry, three rock bridges, two watering holes and the summit exit registered to gw_monster_mesa minimap tiles."},
     {"kind": "client", "evidence": "gw_monster_mesa.gzne, gw_monster_mesaAreas.xml 6023 and sv_bridge_rock_large_01.adr at (1152,1202), (1308,1016) and (1049,824)."},
     {"kind": "video", "evidence": "rWTxDOHv-eY 0–6s: white Thirst-crazed Sandscale pleads and falls. 12–54s: Scavengers, first rock crossing, Jumping Cactus and Coyote Juice Bottle. 64–80s: lower spring, 436132 and 408147. 88–96s green Bandits; 108–172s flowers, 4/10 and 6 coins. 172–212s: challenge, Jake shield bark, white shock rings, 584 and 167 hits, zero bar and exit with unfinished bonus."},

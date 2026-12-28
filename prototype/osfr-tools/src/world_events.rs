@@ -73,6 +73,8 @@ use std::{
 #[path = "restoration/piece_052.rs"]
 pub mod piece_052;
 use piece_052::{ANIM_ID_WALK, MAX_PATROL_SPEED, movement_packet};
+pub mod luau;
+pub mod snowfall;
 mod schedule;
 use schedule::{Due, Entry, Schedule, ScheduleRow};
 
@@ -883,6 +885,7 @@ impl Builder<'_> {
 /// The live runs, at most one per event key, owned by the gateway host's shared world.
 #[derive(Clone, Debug, Default, PartialEq)]
 pub struct WorldEvents {
+    pub snowfall: snowfall::Snowfall,
     runs: BTreeMap<String, Run>,
     /// Removals for the next tick, sent first: `stop`'s, and the ones a session refused.
     pending: Out,
@@ -914,6 +917,7 @@ struct Run {
     areas: BTreeSet<i32>,
     /// T538: `None` for an event with no `dance_off` row.
     dance_off: Option<LiveDanceOff>,
+    luau: u64,
 }
 
 /// A `cycle_anim` that is running: its next play, its last allowed play and the plays so far.
@@ -1164,6 +1168,7 @@ impl WorldEvents {
             cycles: Vec::new(),
             areas: BTreeSet::new(),
             dance_off,
+            luau: 0,
         };
         self.runs.insert(run.event.key.clone(), run);
         true
@@ -1880,6 +1885,16 @@ impl Run {
         let mut packets: Vec<Vec<u8>> = crate::world::unframe_tunnel(&build_add_npc(&spawn))
             .into_iter()
             .collect();
+        if self.luau != 0 && spawn.is_interactable != 0 {
+            // Same original SC tag and hover cursor as the permanent display mannequins.
+            let icon = crate::npc_notifications::Notification {
+                kind: 1, image_id: 171, state: 123, name_id: spawn.name_string_id,
+                subtext_id: 0, hide_overhead: false, enabled: true,
+            };
+            packets.extend(crate::npc_notifications::encode_add(&[(guid, icon)]));
+            let cursor = crate::npc_presentation::Cursor { id: 17, flag: false };
+            packets.push(crate::npc_presentation::encode_cursors(&[(guid, cursor)]));
+        }
         packets.extend(shown.base_anim.map(|id| animation(guid, id, true)));
         packets.extend(
             shown

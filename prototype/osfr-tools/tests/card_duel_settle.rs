@@ -220,6 +220,94 @@ fn a_deck_picked_from_its_npc_launches_and_credits_the_quest() {
 }
 
 #[test]
+fn rumbledome_challenges_follow_each_deck_and_stop_before_the_release() {
+    use card_duelist::{ZoneQuests, dialogue_choice, dialogue_line, seed_quest};
+    let zone = ZoneQuests { default_file: "sunstone_valley.json", files: &[], runtime: &[] };
+    let fixture = fixture_with(&[3_040_059, 3_040_060, 3_040_061, 3_040_062]);
+    let seed = card_duelist_as(&fixture, CHARACTER).state();
+    for (quest, npc, opening, first, release, reminder) in [
+        (3_040_060, 9_000_000_408, 442197, 1083, 5100294, 5100304),
+        (3_040_059, 9_000_000_370, 442201, 1087, 5100296, 5100306),
+        (3_040_061, 9_000_000_176, 442205, 1091, 5100298, 5100308),
+        (3_040_062, 9_000_000_109, 442209, 1095, 5100300, 5100310),
+    ] {
+        let mut state = seed.clone();
+        seed_quest(&mut state, quest, QuestStatus::Active, &[0; 7]);
+        let mut game = fixture.game(Some(state));
+        let who = zone.at(CHARACTER, npc);
+        // A deck win is not the release. Three round cages; Ghostshadow is in the arena.
+        let (index, model) = match quest {
+            3_040_060 => (0, 4034),
+            3_040_059 => (1, 4027),
+            3_040_061 => (2, 4030),
+            3_040_062 => (3, 4029),
+            _ => unreachable!(),
+        };
+        let prisoner = 9_600_000_410 + index;
+        let drawn = card_duelist::visible_npcs(&mut game, &who);
+        let captive = drawn.iter().find(|s| s.actor_id == prisoner).unwrap();
+        assert_eq!((captive.model_id, captive.hide_nameplate, captive.is_interactable), (model, 0, 0));
+        let cages: Vec<_> = drawn.iter().filter(|s| s.model_id == 367).collect();
+        if index == 3 {
+            assert!(cages.is_empty());
+        } else {
+            assert_eq!(cages.len(), 1);
+            assert_eq!(cages[0].position, captive.position);
+            assert_eq!((cages[0].hide_nameplate, cages[0].is_interactable), (1, 0));
+        }
+        let no_offer = |out: Outcome| assert!(!out.replies.iter().any(|p| p.starts_with(&[39, 0, 16])));
+        let mut previous: Option<Vec<u8>> = None;
+        for deck in 0..4 {
+            let now = 10_000 + u64::from(deck) * 100_000;
+            let page = zone.talk(&mut game, CHARACTER, npc, now);
+            let (body, rows) = dialogue_line(&page.replies);
+            assert_eq!(body, opening + deck, "{quest} deck {deck}");
+            assert_eq!(rows.iter().map(|r| r[2]).collect::<Vec<_>>(), [439430, 14559]);
+            let play = dialogue_choice(rows[0][0] as i32);
+            if let Some(old) = previous.as_ref() {
+                no_offer(send(&mut game, &who, old, now + 2));
+            } else {
+                no_offer(send(&mut game, &who, &dialogue_choice(rows[1][0] as i32), now + 2));
+                no_offer(send(&mut game, &who, &play, now + 3));
+                zone.talk(&mut game, CHARACTER, npc, now + 4);
+                no_offer(send(&mut game, &at(POE), &play, now + 6));
+                assert_eq!(counts(&game, quest), [1, 0, 0, 0, 0, 0, 0]);
+            }
+            zone.talk(&mut game, CHARACTER, npc, now + 10);
+            let offer = send(&mut game, &who, &play, now + 12);
+            let instance = instance_of(&offer);
+            no_offer(send(&mut game, &who, &play, now + 13));
+            open_window(&mut game, instance, now + 20);
+            let stamp = 1_793_000_000 + deck as i32 * 100;
+            start(&mut game, SCENARIO, stamp, now + 100);
+            let end = now + FLOOR_MS + 1_000;
+            let (win, _) = finish(&mut game, SCENARIO, WIN, stamp, end).expect("quest deck win");
+            assert_eq!(win.minigame_id, first + deck);
+            assert!(finish(&mut game, SCENARIO, WIN, stamp, end + 1).is_none());
+            send(&mut game, &who, &client(6, instance), end + 2);
+            send(&mut game, &who, &client(7, instance), end + 3);
+            previous = Some(play);
+        }
+        assert_eq!(counts(&game, quest), [1, 1, 1, 1, 1, 0, 0]);
+        card_duelist::visible_npcs(&mut game, &who);
+        let freed = zone.talk(&mut game, CHARACTER, npc, 500_000);
+        assert_eq!(dialogue_line(&freed.replies).0, release);
+        assert!(game.npc_table().unwrap().visible().contains(&prisoner));
+        let released = zone.answer(&mut game, CHARACTER, npc, 1, 500_010);
+        for guid in std::iter::once(prisoner).chain((index != 3).then_some(prisoner + 10)) {
+            assert!(released.replies.iter().any(|p| p.starts_with(&[35, 0, 3, 0, 1, 0])
+                && p.get(6..14) == Some(guid.to_le_bytes().as_slice())));
+        }
+        let back = zone.talk(&mut game, CHARACTER, npc, 500_020);
+        let (body, rows) = dialogue_line(&back.replies);
+        assert_eq!(body, reminder);
+        assert_eq!(rows.iter().map(|r| r[2]).collect::<Vec<_>>(), [14559]);
+        no_offer(send(&mut game, &who, &previous.unwrap(), 500_030));
+        assert_eq!(counts(&game, quest), [1, 1, 1, 1, 1, 1, 0]);
+    }
+}
+
+#[test]
 fn a_scenario_win_credits_the_row_it_was_launched_from() {
     let (_fixture, mut game) = launched(POES_TRICK_ROW);
     start(&mut game, SCENARIO, 1_793_000_100, 10_000);

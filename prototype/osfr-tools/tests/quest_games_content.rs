@@ -176,7 +176,7 @@ fn the_wand_recipes_run_their_own_forging_rows_and_the_chef_pots_have_recipe_ids
 }
 
 #[test]
-fn biting_back_starts_at_the_snowhill_postboxes_and_bixie_bud_blitz_at_honey() {
+fn biting_back_starts_at_the_snowhill_postboxes_and_bixie_bud_blitz_at_her_keg() {
     let games = Challenges::load(&content())
         .expect("world challenges load")
         .expect("world challenges are shipped");
@@ -187,7 +187,8 @@ fn biting_back_starts_at_the_snowhill_postboxes_and_bixie_bud_blitz_at_honey() {
     assert_eq!(biting.stages[0].model_id, 489, "the PCA Trickster body (as PCA Takedown's Campers)");
     assert_eq!(biting.stages[0].label_id, 130_764, "the things read 'PCA Trickster'");
     let buds = games.get(243).expect("Bixie Bud Blitz is served");
-    assert_eq!(buds.giver, 9_000_000_107, "Honey");
+    assert_eq!(buds.giver, 9_600_000_243, "Honey's Honey Keg");
+    assert_eq!(buds.stages[1].recipients, [9_000_000_107], "hand flowers to Honey");
     assert_eq!(
         buds.stages.iter().map(|s| s.kind).collect::<Vec<_>>(),
         vec![Kind::Collect, Kind::Return]

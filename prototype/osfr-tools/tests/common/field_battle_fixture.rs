@@ -951,7 +951,7 @@ pub fn nearest_spawned_npc(marker: [f32; 3]) -> (f32, u64) {
 
 /// The nearest visible actor from `npc_spawns_extra.json`, the second spawn
 /// source `world.rs` publishes. Rows filtered at load (a captured match, the
-/// missing knocker base model, a non-finite position or `content_key` 0) are
+/// missing base model, a non-finite position or `content_key` 0) are
 /// filtered here too.
 pub fn nearest_extra_spawn(marker: [f32; 3]) -> (f32, u64) {
     let extras = read_json(&content_dir().join("npc_spawns_extra.json"));
@@ -960,7 +960,7 @@ pub fn nearest_extra_spawn(marker: [f32; 3]) -> (f32, u64) {
         if !record["capture_match"].is_null()
             || record["model_file_name"]
                 .as_str()
-                .is_some_and(|name| name.eq_ignore_ascii_case("knocker_m_boss.adr"))
+                .is_some_and(osfr_tools::world::missing_npc_base)
             || record["content_key"].as_u64() == Some(0)
         {
             continue;

@@ -1,6 +1,7 @@
 #[path = "support/ninja_chloe.rs"]
 mod chloe;
 
+use chloe::npc_quest_chain::{dialogue_choice, dialogue_line};
 use osfr_tools::{
     character_store::CharacterState,
     gameplay::{Gameplay, GameplayState, Outcome},
@@ -17,7 +18,8 @@ const TY: u64 = 9_000_000_223;
 const BRENDAN: u64 = 9_500_000_561;
 const KOSHA: u64 = 9_500_000_697;
 const CHLOE: u64 = 9_000_000_047;
-const UNRELATED: u64 = 9_000_000_189;
+const TANDA: u64 = 9_600_000_014;
+const CYNDREELA: u64 = 9_500_000_304;
 const NINJA_PATH: u32 = 3_110_001;
 const STOLEN_AWAY: u32 = 3_110_002;
 // Ninja: Super Star, live since L1221 (it was the disabled "halted" chapter before).
@@ -87,6 +89,7 @@ fn completed_chapter(
         rescues: Vec::new(),
         provisioned: Default::default(),
         treats: None,
+        party_runs: Default::default(),
     }
 }
 
@@ -184,6 +187,20 @@ impl Session {
             "Talk must open the dialogue packet"
         );
         outcome
+    }
+
+    fn lesson(&mut self, npc: u64, lines: &[(u32, u32)]) {
+        let before = self.stealth_counts();
+        let mut page = self.talk(npc);
+        for &(text, label) in lines {
+            let (body, choices) = dialogue_line(&page.replies);
+            assert_eq!(body, text);
+            assert_eq!(choices.len(), 1);
+            assert_eq!(choices[0][2], label);
+            assert_eq!(self.stealth_counts(), before);
+            page = self.send(&dialogue_choice(1));
+        }
+        assert!(page.changed);
     }
 
     fn saved_quests(&self) -> QuestState {
@@ -299,7 +316,7 @@ fn ty_offers_the_stealth_referral_after_stolen_away() {
     let saved = session.saved_quests();
     assert_eq!(saved.pending_offer, None);
     assert_eq!(saved.quests[&STEALTH_REFERRAL].status, QuestStatus::Active);
-    assert_eq!(saved.quests[&STEALTH_REFERRAL].counts, [0, 0, 0, 0]);
+    assert_eq!(saved.quests[&STEALTH_REFERRAL].counts, [0; 5]);
 
     let before = session.game.state();
     let replay = session.send(&quest_reply(STEALTH_REFERRAL));
@@ -308,54 +325,35 @@ fn ty_offers_the_stealth_referral_after_stolen_away() {
 }
 
 #[test]
-fn three_mentors_are_required_in_order() {
-    let mut session = Session::new(KOSHA, Some(active_stealth(vec![0, 0, 0, 0])));
-    for npc_id in [KOSHA, CHLOE, TY] {
-        session = session.reconnect_at(npc_id);
-        let before = session.game.state();
-        let out_of_order = session.talk(npc_id);
-        assert!(!out_of_order.changed, "NPC {npc_id} cannot skip the order");
-        assert_eq!(session.game.state(), before);
-        assert_eq!(session.stealth_counts(), [0, 0, 0, 0]);
-    }
-
+fn four_lessons_finish_on_the_last_answer_before_chloe() {
+    let mut session = Session::new(KOSHA, Some(active_stealth(vec![0; 5])));
+    session.lesson(KOSHA, &[(91631, 1911)]);
+    assert_eq!(session.stealth_counts(), [1, 0, 0, 0, 0]);
+    assert!(!session.send(&dialogue_choice(1)).changed);
+    session = session.reconnect_at(TANDA);
+    session.lesson(TANDA, &[(91633, 2045)]);
     session = session.reconnect_at(BRENDAN);
-    assert!(session.talk(BRENDAN).changed);
-    assert_eq!(session.stealth_counts(), [1, 0, 0, 0]);
-
-    let before = session.game.state();
-    let replay = session.talk(BRENDAN);
-    assert!(!replay.changed);
-    assert_eq!(session.game.state(), before);
-
-    session = session.reconnect_at(KOSHA);
-    assert!(session.talk(KOSHA).changed);
-    assert_eq!(session.stealth_counts(), [1, 1, 0, 0]);
-
-    let before = session.game.state();
-    let replay = session.talk(KOSHA);
-    assert!(!replay.changed);
-    assert_eq!(session.game.state(), before);
-
-    session = session.reconnect_at(CHLOE);
-    assert!(session.talk(CHLOE).changed);
-    assert_eq!(session.stealth_counts(), [1, 1, 1, 0]);
-    assert_eq!(session.saved_quests().pending_turnin, None);
-
-    session = session.reconnect_at(UNRELATED);
-    let before = session.game.state();
-    let unrelated = session.talk(UNRELATED);
-    assert!(!unrelated.changed);
-    assert_eq!(session.game.state(), before);
-    assert_eq!(session.stealth_counts(), [1, 1, 1, 0]);
+    session.lesson(BRENDAN, &[(91635, 1911)]);
+    session = session.reconnect_at(CYNDREELA);
+    session.talk(CYNDREELA);
+    session.send(&dialogue_choice(1));
+    for npc in [CHLOE, TY, BRENDAN] {
+        session = session.reconnect_at(npc);
+        session.talk(npc);
+        assert_eq!(session.stealth_counts(), [1, 1, 1, 0, 0]);
+        assert_eq!(session.saved_quests().pending_turnin, None);
+    }
+    session = session.reconnect_at(CYNDREELA);
+    session.lesson(CYNDREELA, &[(91637, 40), (91639, 91640)]);
+    assert_eq!(session.stealth_counts(), [1, 1, 1, 1, 0]);
 }
 
 #[test]
-fn return_to_ty_settles_once() {
-    let mut session = Session::new(TY, Some(active_stealth(vec![1, 1, 1, 0])));
-    let returned = session.talk(TY);
+fn chloe_settles_once() {
+    let mut session = Session::new(CHLOE, Some(active_stealth(vec![1, 1, 1, 1, 0])));
+    let returned = session.talk(CHLOE);
     assert!(returned.changed);
-    assert_eq!(session.stealth_counts(), [1, 1, 1, 1]);
+    assert_eq!(session.stealth_counts(), [1; 5]);
     assert_eq!(
         session.saved_quests().pending_turnin,
         Some(STEALTH_REFERRAL)
@@ -376,7 +374,7 @@ fn return_to_ty_settles_once() {
         .expect("Talk choice opens the 49/13 end screen");
     assert_eq!(
         u64::from_le_bytes(end[6..14].try_into().unwrap()),
-        TY,
+        CHLOE,
         "the 49/13 names the NPC that opened the screen, not the quest id"
     );
     assert_eq!(
@@ -384,7 +382,7 @@ fn return_to_ty_settles_once() {
         STEALTH_REFERRAL
     );
 
-    let mut session = session.reconnect_at(TY);
+    let mut session = session.reconnect_at(CHLOE);
     assert_eq!(
         session.saved_quests().pending_turnin,
         Some(STEALTH_REFERRAL)
@@ -416,7 +414,7 @@ fn return_to_ty_settles_once() {
     assert!(!replay.changed);
     assert_eq!(session.game.state(), before);
 
-    let session = session.reconnect_at(TY);
+    let session = session.reconnect_at(CHLOE);
     let saved = session.game.state();
     assert_eq!(saved.inventory.coins, coins_before + STEALTH_REWARD_COINS);
     assert_eq!(
@@ -450,7 +448,7 @@ fn halted_mongo_chain_stays_hidden_and_save_reloads() {
     let reloaded = session.reconnect_at(TY);
     let quests = reloaded.saved_quests();
     assert_eq!(quests.quests[&SUPER_STAR].status, QuestStatus::Active);
-    assert_eq!(quests.quests[&SUPER_STAR].counts, [0, 0, 0, 0]);
+    assert_eq!(quests.quests[&SUPER_STAR].counts, [0; 4]);
     assert!(!quests.quests.contains_key(&STEALTH_REFERRAL));
 
     // With Super Star done, the referral runs to its end and its save reloads.
@@ -465,12 +463,17 @@ fn halted_mongo_chain_stays_hidden_and_save_reloads() {
     assert_eq!(quest_id(offer), STEALTH_REFERRAL);
 
     assert!(session.send(&quest_reply(STEALTH_REFERRAL)).changed);
-    for npc_id in [BRENDAN, KOSHA, CHLOE] {
-        session = session.reconnect_at(npc_id);
-        assert!(session.talk(npc_id).changed);
-    }
-    session = session.reconnect_at(TY);
-    assert!(session.talk(TY).changed);
+    // A second route: neither the menu order nor the video's order is mandatory.
+    session = session.reconnect_at(BRENDAN);
+    session.lesson(BRENDAN, &[(91635, 1911)]);
+    session = session.reconnect_at(CYNDREELA);
+    session.lesson(CYNDREELA, &[(91637, 40), (91639, 91640)]);
+    session = session.reconnect_at(KOSHA);
+    session.lesson(KOSHA, &[(91631, 1911)]);
+    session = session.reconnect_at(TANDA);
+    session.lesson(TANDA, &[(91633, 2045)]);
+    session = session.reconnect_at(CHLOE);
+    assert!(session.talk(CHLOE).changed);
     let end = session.send(&quest_choice());
     assert!(
         end.replies
@@ -478,7 +481,7 @@ fn halted_mongo_chain_stays_hidden_and_save_reloads() {
             .any(|body| body.starts_with(&[49, 0, 13, 0]))
     );
 
-    session = session.reconnect_at(TY);
+    session = session.reconnect_at(CHLOE);
     let coins_before = session.game.state().inventory.coins;
     let completed = session.send(&quest_end_reply(STEALTH_REFERRAL));
     assert!(completed.changed);
@@ -487,14 +490,14 @@ fn halted_mongo_chain_stays_hidden_and_save_reloads() {
         coins_before + STEALTH_REWARD_COINS
     );
 
-    let reloaded = session.reconnect_at(TY);
+    let reloaded = session.reconnect_at(CHLOE);
     let saved = reloaded.game.state();
     let quests = saved.npc_quests.as_ref().unwrap();
     assert_eq!(
         quests.quests[&STEALTH_REFERRAL].status,
         QuestStatus::Completed
     );
-    assert_eq!(quests.quests[&STEALTH_REFERRAL].counts, [1, 1, 1, 1]);
+    assert_eq!(quests.quests[&STEALTH_REFERRAL].counts, [1; 5]);
     assert_eq!(quests.quests[&SUPER_STAR].status, QuestStatus::Completed);
     assert_eq!(quests.pending_turnin, None);
     assert_eq!(saved.inventory.coins, coins_before + STEALTH_REWARD_COINS);

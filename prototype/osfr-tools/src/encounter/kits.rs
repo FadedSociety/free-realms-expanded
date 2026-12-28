@@ -311,8 +311,8 @@ fn flat(a: [f32; 3], b: [f32; 3]) -> f32 {
 
 fn by_distance(from: [f32; 3]) -> impl Fn(&&Body, &&Body) -> std::cmp::Ordering {
     move |a, b| {
-        (flat(from, a.position), a.guid)
-            .partial_cmp(&(flat(from, b.position), b.guid))
+        (distance(from, a.position), a.guid)
+            .partial_cmp(&(distance(from, b.position), b.guid))
             .unwrap_or(std::cmp::Ordering::Equal)
     }
 }
@@ -352,7 +352,10 @@ fn resolve_with_radius<'a>(
     alive.sort_by(by_distance(caster.position));
     let lone = alive.len() == 1;
     // Only caster reach uses the footprint. Aim, ordering, jumps and splash keep the real positions.
-    let within = |b: &Body, reach: f32| flat(caster.position, b.position) <= reach + target_radius(b.guid);
+    let within = |b: &Body, reach: f32| {
+        distance(caster.position, b.position) <= reach + target_radius(b.guid)
+            && visible(caster.position, b.position)
+    };
     // The aimed-at enemy: the selected one if it is in reach (a selected enemy out of reach
     // fails instead of silently hitting another), else the nearest in reach.
     let aimed = |reach: f32| -> Result<&'a Body, i32> {
@@ -419,8 +422,8 @@ fn resolve_with_radius<'a>(
                 let next = alive
                     .iter()
                     .copied()
-                    .filter(|b| !hit.iter().any(|h| h.guid == b.guid) && flat(last, b.position) <= jump_range)
-                    .filter(|b| visible(last, b.position))
+                    .filter(|b| !hit.iter().any(|h| h.guid == b.guid)
+                        && distance(last, b.position) <= jump_range && visible(last, b.position))
                     .min_by(by_distance(last));
                 match next {
                     Some(b) => {
@@ -435,7 +438,7 @@ fn resolve_with_radius<'a>(
         Shape::AtTarget { radius, targets: cap } => {
             let first = aimed(ability.range)?;
             primary = Some(first.guid);
-            alive.retain(|b| flat(first.position, b.position) <= radius);
+            alive.retain(|b| distance(first.position, b.position) <= radius);
             alive.sort_by(by_distance(first.position));
             lead_with(&mut alive, primary);
             alive.into_iter()
@@ -652,6 +655,7 @@ impl EncounterEngine {
                         && s.health > 0
                         && distance(position, s.position) <= range + self.target_radius(s.guid)
                         && self.target_visible(position, s.position)
+                        && self.field_sight(position, s.position)
                 })
                 // An unshielded enemy in reach first, then the nearest.
                 .min_by(|a, b| {

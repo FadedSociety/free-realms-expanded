@@ -134,6 +134,12 @@ pub enum Kind {
         model_id: i32,
         poof_effect_id: i32,
     },
+    /// A single puff, then only a timed buff. The recovered 38/16 displays icon and name;
+    /// the status description is separate from the item's confirmation text.
+    NinjaVarnish {
+        poof_effect_id: i32,
+        status_description_id: i32,
+    },
     /// The looping food aura; it starts `delay_ms` after it is applied (0 means now).
     Aura {
         composite_effect_id: i32,
@@ -276,7 +282,8 @@ const STAT: usize = 5;
 const COMBAT: usize = 6;
 const FISHING: usize = 7;
 const SPEED: usize = 8;
-const SLOTS: usize = 9;
+const NINJA_VARNISH: usize = 9;
+const SLOTS: usize = 10;
 
 /// One player's live effects. Session-only: nothing here is saved.
 #[derive(Clone, Debug, PartialEq)]
@@ -322,6 +329,11 @@ pub fn admits(spec: &Spec) -> Result<(), Refusal> {
     }
     match spec.kind {
         Kind::Transform { model_id, .. } if model_id <= 0 => Err(Refusal::Id),
+        Kind::NinjaVarnish { poof_effect_id, status_description_id }
+            if poof_effect_id <= 0 || status_description_id <= 0 || spec.icon_id <= 0 || spec.name_id <= 0 =>
+        {
+            Err(Refusal::Id)
+        }
         Kind::Aura {
             composite_effect_id,
             ..
@@ -381,6 +393,11 @@ impl EffectStack {
         }
     }
 
+    /// Absolute deadline on the session clock, or zero after cancellation or expiry.
+    pub(crate) fn ninja_concealment_until(&self) -> u64 {
+        self.slots[NINJA_VARNISH].map_or(0, |live| live.ends_at)
+    }
+
     pub(crate) fn run_factor(&self) -> f32 {
         match self.slots[SPEED].map(|live| live.spec.kind) {
             Some(Kind::Boost { percent, .. }) => 1.0 + percent as f32 / 100.0,
@@ -413,6 +430,7 @@ impl EffectStack {
         let mut emit = Emit::default();
         let slot = match spec.kind {
             Kind::Transform { .. } => TRANSFORM,
+            Kind::NinjaVarnish { .. } => NINJA_VARNISH,
             Kind::Aura { .. } => AURA,
             Kind::Scale { .. } => SCALE,
             Kind::Boost {
@@ -468,6 +486,11 @@ impl EffectStack {
                 self.slots[TRANSFORM] = Some(live);
                 self.resync(guid, &mut emit);
                 emit.to_self.push(row);
+            }
+            Kind::NinjaVarnish { poof_effect_id, .. } => {
+                emit.both(encode_play_composite_effect(guid, poof_effect_id, position));
+                emit.to_self.push(row);
+                self.slots[slot] = Some(live);
             }
             Kind::Aura { delay_ms, .. } => {
                 emit.to_self.push(row);
@@ -532,7 +555,7 @@ impl EffectStack {
         if due(&self.slots[SCALE]) {
             self.end(guid, SCALE, &mut emit);
         }
-        for slot in [STARS, COINS, STAT, COMBAT, FISHING, SPEED] {
+        for slot in [STARS, COINS, STAT, COMBAT, FISHING, SPEED, NINJA_VARNISH] {
             if due(&self.slots[slot]) {
                 self.end(guid, slot, &mut emit);
             }

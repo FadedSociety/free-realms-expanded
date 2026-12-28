@@ -2642,9 +2642,19 @@
             {
               "kind": "wiki",
               "evidence": "Speak to Monty Dozen (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_card_duelist_monty_has_em_all_4c3e81)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115380: Monty offers spare cards for the blue and yellow board ordered from Delvin."
             }
           ],
-          "npc_id": 9500000604
+          "npc_id": 9500000604,
+          "dialogue_string_id": 115380,
+          "lines": [
+            {
+              "text_id": 115380
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -2654,9 +2664,19 @@
             {
               "kind": "wiki",
               "evidence": "Speak to Delvin (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_card_duelist_monty_has_em_all_4c3e81)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115385: Delvin points to the yellow and blue board on the rocks to his left."
             }
           ],
-          "npc_id": 9500000572
+          "npc_id": 9500000572,
+          "dialogue_string_id": 115385,
+          "lines": [
+            {
+              "text_id": 115385
+            }
+          ]
         },
         {
           "kind": "collect_node",
@@ -5958,7 +5978,7 @@
       ],
       "rewards": [
         {
-          "coins": 5,
+          "coins": 5000,
           "items": [
             {
               "definition_id": 79442,
@@ -5976,6 +5996,10 @@
             {
               "kind": "wiki",
               "evidence": "Baron von Darkcheat (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_baron_von_darkcheat_6d17da)."
+            },
+            {
+              "kind": "video",
+              "evidence": "wtzwGGbU3ZU 0:14-0:22: Gloamstone reward card x5000, then receipt of 5000 coins and one hoverboard; wallet 2880 to 7880."
             }
           ]
         }
@@ -6156,18 +6180,32 @@
             {
               "kind": "wiki",
               "evidence": "Confront Clancy Blackheart (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_card_duelist_heart_of_darkness_434399)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 439441: after losing the Tournament duel Clancy admits working with Freddy Slowhands. Madam Zelda responds in 7950."
             }
           ],
-          "npc_id": 9500000106
+          "npc_id": 9500000106,
+          "lines": [
+            {
+              "text_id": 439441
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
           "id": 7,
-          "text_string_id": 26474,
+          "text_string_id": 26473,
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Return to Madam Zelda (Return to Madam Zelda in Blackspore and tell her what you found out form Clancy Blackheart.) (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_card_duelist_heart_of_darkness_434399)."
+              "evidence": "Return to Madam Zelda (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_card_duelist_heart_of_darkness_434399)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 26473 is the objective title; 26474 is its longer description."
             }
           ],
           "npc_id": 9000000136
@@ -6853,9 +6891,19 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Junkmaker Jort (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_card_duelist_junkmaker_jort_26efa0)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100296: Junkmaker Jort releases the captive after the fourth deck. Fanbyte Card Duelist: Junkmaker Jort, return to the opponent before reporting to Don."
             }
           ],
-          "npc_id": 9000000370
+          "npc_id": 9000000370,
+          "lines": [
+            {
+              "text_id": 5100296
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -7017,9 +7065,19 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Milo E. Lizardo (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_card_duelist_milo_e_lizardo_b3b932)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100294: Milo E. Lizardo releases the captive after the fourth deck. Fanbyte Card Duelist: Milo E. Lizardo, return to the opponent before reporting to Don."
             }
           ],
-          "npc_id": 9000000408
+          "npc_id": 9000000408,
+          "lines": [
+            {
+              "text_id": 5100294
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -7181,9 +7239,19 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Quizzical Yucca (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_card_duelist_quizzical_yucca_440f35)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100298: Quizzical Yucca releases the captive after the fourth deck. Fanbyte Card Duelist: Quizzical Yucca, return to the opponent before reporting to Don."
             }
           ],
-          "npc_id": 9000000176
+          "npc_id": 9000000176,
+          "lines": [
+            {
+              "text_id": 5100298
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -7345,9 +7413,19 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Ironteeth (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_card_duelist_ironteeth_643062)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100300: Ironteeth releases the captive after the fourth deck. Fanbyte Card Duelist: Ironteeth, return to the opponent before reporting to Don."
             }
           ],
-          "npc_id": 9000000109
+          "npc_id": 9000000109,
+          "lines": [
+            {
+              "text_id": 5100300
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -7357,9 +7435,19 @@
             {
               "kind": "wiki",
               "evidence": "Return to Rumble King Don (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_card_duelist_ironteeth_643062)."
+            },
+            {
+              "kind": "video",
+              "evidence": "2nq801iM8kU 3:02–3:06: Don questions the victory over Ironteeth before his separate reward screen. Global.Text 5100302 then 5100193."
             }
           ],
-          "npc_id": 9000000186
+          "npc_id": 9000000186,
+          "lines": [
+            {
+              "text_id": 5100302
+            }
+          ],
+          "complete_after_dialogue": true
         }
       ],
       "rewards": [

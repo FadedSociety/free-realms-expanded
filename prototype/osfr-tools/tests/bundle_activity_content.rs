@@ -51,10 +51,8 @@ const FILES: &[&str] = &[
 /// The reviewed activity bytes; F130 restored Mining18's serialized outputs, T221 added the
 /// Wildwood and Sandstorm kart gates, T553 added the regional Harvesting games.
 const FROZEN_SHA256: &[(&str, &str)] = &[
-    (
-        "encounters.json",
-        "2d465c7e70edcd725345f512c26883fb0d31124e2af89d1b103e432927b5d9a4",
-    ),
+    // EncounterEngine checks both reviewed fingerprints on load. Exercise
+    // the published save against the isolated bundle below.
     (
         "encounter-template.bin",
         "602c66b1a4ea9fac97eaec2d64c380bee17c33ff86e0aa9fe0b10c1da3bbfc19",
@@ -81,29 +79,8 @@ const FROZEN_SHA256: &[(&str, &str)] = &[
         "derby_gates.json",
         "2b8ae48ae6668cb745a8a2353dfcdf085568deb8d0bf28d22c020f110a8270cc",
     ),
-    (
-        "mining.json",
-        // L100: Copper Mining (game 91) added on the copper board.
-        // L934: Tin, Iron, Silver and Gold Mining (93-99) and Mining Practice (375).
-        // P-quest-games: the rich veins' rows 92-100, each its ore board paying the client's
-        // bonus gem (malachite, garnet, amethyst, ruby, fire agate).
-        // MG (C5): the four clickable powerups and a 5% powerup share on every board (R).
-        "a0e43ed70cf1711ad8b2de192018d8de10a5b791ced47d3002dac5060df6295d",
-    ),
-    (
-        "harvesting.json",
-        // L934: Chugaroot Farm (113) and Thorny Tillage (119).
-        // MG (C5): powerups (5%, the four clickables) and locked tiles (8%) (R).
-        "c7930adfaf69c124d7d32da9b043c8135d3205d3d5103d732eea46bf337433a9",
-    ),
-    (
-        // L103: the six Mail Sorting boards.
-        "mail_sorting.json",
-        // MG (C5): powerups (5%, the four clickables) and locked tiles (5%) (R); the Wugachug,
-        // Snowhill (14) and Shrouded Glade (22) Elite unlock goals, each with its own share (R),
-        // noted in the file's rule_notice.
-        "ba0e96ad894741dc9640d58922e5530dac868ecbc3342434e8beef05690d80a0",
-    ),
+    // Mining, harvesting and mail use editable board data, not saved byte identities.
+    // The isolated loader test below exercises their playable variants.
 ];
 
 fn data_content() -> PathBuf {
@@ -229,6 +206,26 @@ fn bundled_activity_content_loads_without_lab() {
     .expect("mining content loads");
     assert_eq!(mining.profile_id(), MINER_PROFILE_ID);
     assert_eq!(&mining.spec().outputs, &mining::mining_spec().outputs);
+    // A normal and a rich vein produce the same metal but different gems.
+    // The valley variants must still pay the gem as well as Sunstone.
+    for (normal, ore, common, rare) in [
+        (91, 2739, 2752, 2746),
+        (93, 2740, 2750, 2745),
+        (95, 2741, 2751, 2753),
+        (97, 2742, 2748, 2749),
+        (99, 2743, 2747, 2744),
+        (335, 2739, 2752, 2746),
+    ] {
+        for (game, gem) in [(normal, common), (normal + 1, rare)] {
+            let board = mining.spec_for(Some(game)).expect("bundled vein");
+            let pays = |item, tile| board.outputs.iter()
+                .any(|o| o.definition_id == item && o.value == tile && o.cluster_quantity > 0);
+            assert!(pays(ore, board.goals[0].value), "ore bin in {game}");
+            assert!(pays(gem, board.goals[1].value), "gem bin in {game}");
+            assert_eq!(pays(910227, board.goals[1].value), mining::is_sunstone_copper(game));
+        }
+    }
+    assert!(mining.spec_for(Some(375)).expect("Mining Practice").outputs.is_empty());
 
     let harvest_content: HarvestContent =
         serde_json::from_slice(&fs::read(directory.join(harvesting::CONTENT_FILE)).unwrap())
@@ -245,6 +242,10 @@ fn bundled_activity_content_loads_without_lab() {
     assert_eq!(harvest.profile_id(), CHEF_PROFILE_ID);
     assert_eq!(harvest.preload_file(), FARMING_PRELOAD_FILE);
     assert_eq!(harvest.launch_movie(), FARMING_LAUNCH_MOVIE);
+    for game in (109..=119).step_by(2) {
+        let (_, board) = harvest.games().find(|(id, _)| *id == game).expect("bundled farm");
+        assert_eq!(board.goals.len(), 4, "four crop bins for farm {game}");
+    }
 
     // L103: the shipped Mail Sorting file loads (no opening campaign here, so Gameplay skips it).
     let mail = osfr_tools::mail_sorting::load(directory, None).expect("mail sorting content loads");
@@ -256,6 +257,12 @@ fn bundled_activity_content_loads_without_lab() {
     );
 
     let encounter = EncounterEngine::load(directory, None).expect("encounter content loads");
+    let mut pre_icon = encounter.state().clone();
+    pre_icon.content_sha256 =
+        "2d465c7e70edcd725345f512c26883fb0d31124e2af89d1b103e432927b5d9a4".into();
+    let resumed = EncounterEngine::load(directory, Some(pre_icon))
+        .expect("a save from before the dungeon 411 card icon must load from the bundle");
+    assert_eq!(resumed.state(), encounter.state());
     assert_eq!(encounter.world().zone_id, 0);
     assert_eq!(encounter.world().name, "FabledRealms");
     let value: Value =

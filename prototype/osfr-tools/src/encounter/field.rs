@@ -9,7 +9,7 @@ use super::*;
 // Content loading and staged reloads. `#[path]` keeps the `encounter` hub
 // untouched; the module is still a descendant of `encounter`.
 #[path = "field_camps.rs"]
-mod field_camps;
+pub(super) mod field_camps;
 #[path = "field_content.rs"]
 pub(super) mod field_content;
 
@@ -50,7 +50,121 @@ pub(crate) fn level_refusal(level: u32, required: u32) -> Option<u32> {
     (level < required).then_some(required)
 }
 
+// A player can be drained by several casters. Tags belong to the victim,
+// so ending one beam must not detach another caster's visual.
+pub(super) fn drain_tag(slot: usize) -> i32 {
+    0x4452_0000 + slot as i32
+}
+
+// Global.Text 440935–36: Zombie Rage. FyAKJ7rbWvc 222–224: a full
+// opening hit, then 1369 alongside fresh 2739 hits on other targets.
+// (R) Once per life on surviving the opening hit; duration and odds inferred.
+const MONSTEROUS: i32 = 944_727;
+const RAGE_TAG: i32 = 0x5241_4745;
+
+fn rage_glow(guid: u64) -> Vec<u8> {
+    // Composite 15886 combines the body glow and both red hand particles.
+    wire::attach(guid, RAGE_TAG, 15886, guid)
+}
+
+#[cfg(test)]
+mod shore_tests;
+
+// USbT8xq59VY 798–802, 870–876 and 1306–1316: a short string of turquoise
+// enemy dots crosses the fighter. G5101486–87 calls these NPCs. (R) The
+// Bubbler's claw contact pays the hit once; the transient bodies are not kills.
+#[derive(Clone)]
+pub(super) struct CrayBubble {
+    pub(super) guid: u64,
+    pub(super) position: [f32; 3],
+    expires: u64,
+    flight: Option<([f32; 2], [f32; 2])>, // launch XZ and unit heading; Cray lines stay put
+}
+
+impl CrayBubble {
+    pub(super) fn ids(caster: u64) -> impl Iterator<Item = u64> {
+        (1u64..=4).map(move |slot| caster | (slot << 49))
+    }
+
+    // XmXY75RsaBw 78–84: five visible at 80, with one track from the body
+    // to ~18 m at ~2.5 m/s. (R) One volley, unequal angles about the target
+    // and a common speed; no evidence of homing, damage or stun on overlap.
+    const FLIGHT_MS: u64 = 7_200;
+    const BEARINGS: [f32; 5] = [-115., -40., 0., 40., 100.];
+
+    pub(super) fn nekark_ids(caster: u64) -> impl Iterator<Item = u64> {
+        (5u64..).take(Self::BEARINGS.len()).map(move |slot| caster | (slot << 49))
+    }
+
+    fn sneeze(caster: u64, [x, y, z]: [f32; 3], target: [f32; 3], now: u64)
+        -> impl Iterator<Item = Self>
+    {
+        let aim = (target[0] - x).atan2(target[2] - z);
+        Self::nekark_ids(caster).zip(Self::BEARINGS).map(move |(guid, degrees)| {
+            let (dx, dz) = (aim + degrees.to_radians()).sin_cos();
+            Self {
+                guid,
+                // (R) Host COG +.944; keep the cyan centre just above the oil.
+                position: [x, y - 0.65, z],
+                expires: now.saturating_add(Self::FLIGHT_MS),
+                flight: Some(([x, z], [dx, dz])),
+            }
+        })
+    }
+
+    pub(super) fn spawn(&self) -> Vec<Vec<u8>> {
+        let [x, y, z] = self.position;
+        let actor = crate::startup_world::NpcSpawn {
+            actor_id: self.guid,
+            name_string_id: if self.flight.is_some() { 5_101_640 } else { 5_101_112 },
+            model_id: 1056, // invisible cube with skeleton, for the water sphere's COG
+            position: [x, y, z, 1.],
+            rotation: [0., 0., 1., 0.],
+            hide_nameplate: 1,
+            disposition: 0,
+            is_interactable: 0,
+            interact_range: 0,
+            composite_effect_id: 5102,
+            ..crate::world::content_spawn_template()
+        };
+        let body = crate::world::unframe_tunnel(&crate::startup_world::build_add_npc(&actor))
+            .expect("AddNpc builder produces a framed tunnel");
+        let mut packets = vec![body];
+        packets.extend(field_marker::instance_dots(&[self.guid]));
+        packets
+    }
+
+    fn line(caster: u64, origin: [f32; 3], target: [f32; 3], ground: &Ground, now: u64)
+        -> impl Iterator<Item = Self> + '_
+    {
+        let face = arena_ai::facing(origin, target).unwrap_or([0., 0., 1.]);
+        Self::ids(caster).zip([-2., 0., 2., 4.]).filter_map(move |(guid, offset)| {
+            let at = [target[0] + face[0] * offset, target[1], target[2] + face[2] * offset];
+            let position = ground.shore_position(at, target)?;
+            arena_ai::clear_segment(ground, target, position).then_some(Self {
+                guid, position, expires: now.saturating_add(1_900), flight: None,
+            })
+        })
+    }
+}
+
 impl FieldEnemy {
+    pub(super) fn end_rage(&mut self, out: &mut EncounterOutcome) {
+        if self.rage_until != 0 {
+            self.rage_until = 0;
+            out.replies.push(wire::detach(self.actor.guid, RAGE_TAG));
+        }
+    }
+
+    pub(super) fn wounded(&mut self, damage: u32, now_ms: u64, out: &mut EncounterOutcome) {
+        if self.actor.definition_id == MONSTEROUS && damage > 0 && self.state.health > 0
+            && self.state.health + damage == self.actor.max_health
+        {
+            self.rage_until = now_ms.saturating_add(4_000);
+            out.replies.push(rage_glow(self.actor.guid));
+        }
+    }
+
     pub(super) fn is_starter(&self) -> bool {
         self.starter.is_some()
     }
@@ -68,11 +182,21 @@ impl FieldEnemy {
             packets.push(wire::spawn_starter(template, &self.actor, self.state.position));
             packets.extend(field_marker::packet(guid, self.marker));
         } else {
-            packets.push(spawn_actor(
-                template, &self.actor, self.state.position, 0, Some(enemy_name_scale), 0, wire::STANDING,
+            packets.push(wire::spawn_field_enemy(
+                template, &self.actor, self.state.position, enemy_name_scale,
             ));
             packets.extend(field_marker::enemy(guid, self.marker));
             packets.extend(enemy_health(guid, self.state.health, self.actor.max_health));
+            // Gloamling com_spawn owns its tar burst and blue flames; no looping overlay.
+            if self.actor.definition_id == 944_735 {
+                packets.push(wire::animation(guid, 1404, false));
+            }
+            if nekark::part(guid) {
+                packets.push(wire::animation(guid, 1301, true));
+                // U22–24/54–56 arms surface here. The watching head is already above water.
+                if guid != nekark::BODY { packets.push(wire::animation(guid, 1404, false)); }
+            }
+            if self.rage_until != 0 { packets.push(rage_glow(guid)); }
         }
     }
 
@@ -81,6 +205,7 @@ impl FieldEnemy {
     }
 
     pub(super) fn reset_motion(&mut self) {
+        self.rage_until = 0;
         self.motion = FieldMotion::Idle;
         self.roam_goal = None;
         self.pause_until = 0;
@@ -539,13 +664,23 @@ impl EncounterEngine {
         if self.active() || self.shared_fields.is_some() {
             return out;
         }
+        let watched = self.field_sim.watcher().is_some();
+        let phase = self.field_sim.nekark_phase(active);
+        if watched != self.field_sim.watcher().is_some() {
+            out.replies.push(if watched { remove(nekark::WATCHING) } else { nekark::watcher_packet() });
+        }
         let mut shown = Vec::new();
         for i in 0..self.field_sim.enemies.len() {
             let f = &mut self.field_sim.enemies[i];
             if f.quest_ids.is_empty() {
                 continue;
             }
-            let present = f.quest_ids.iter().any(|id| active.contains(id));
+            let eligible = f.quest_ids.iter().any(|id| active.contains(id));
+            let present = if nekark::part(f.actor.guid) {
+                eligible && phase.contains(&f.actor.guid)
+            } else {
+                eligible != (f.camp_view == field_camps::CampView::Visitor)
+            };
             if present == f.present {
                 continue;
             }
@@ -562,6 +697,14 @@ impl EncounterEngine {
                     out.replies.push(remove(f.actor.guid));
                 }
                 self.field_sim.moving.remove(&f.actor.guid);
+                if f.camp_view == field_camps::CampView::Shore {
+                    self.field_sim.bubbles.retain(|bubble| {
+                        let remove_now = CrayBubble::ids(f.actor.guid).any(|id| id == bubble.guid)
+                            || f.actor.guid == nekark::BODY && CrayBubble::nekark_ids(nekark::BODY).any(|id| id == bubble.guid);
+                        if remove_now { out.replies.push(remove(bubble.guid)); }
+                        !remove_now
+                    });
+                }
             }
         }
         for i in &shown {
@@ -573,11 +716,9 @@ impl EncounterEngine {
             );
         }
         if !shown.is_empty() {
-            let guids: Vec<u64> = shown
-                .iter()
-                .map(|i| self.field_sim.enemies[*i].actor.guid)
-                .collect();
-            out.replies.push(relevance(&guids, false));
+            out.replies.push(wire::field_relevance(
+                shown.into_iter().map(|i| &self.field_sim.enemies[i]),
+            ));
         }
         out
     }
@@ -601,11 +742,11 @@ impl EncounterEngine {
                     self.wire_state.data.enemy_name_scale,
                     &mut packets,
                 );
-                alive.push(f.actor.guid);
+                alive.push(f);
             }
         }
         if !alive.is_empty() {
-            packets.push(relevance(&alive, false));
+            packets.push(wire::field_relevance(alive.into_iter()));
         }
         packets
     }
@@ -721,6 +862,50 @@ impl EncounterEngine {
         let solo = [self.field_participant(self.solo_guid(), position, true)];
         let players = participants.unwrap_or(&solo);
         let shared = participants.is_some();
+        self.field_sim.bubbles.retain(|bubble| {
+            if now_ms < bubble.expires { return true; }
+            if !shared { out.replies.push(remove(bubble.guid)); }
+            out.changed = true;
+            false
+        });
+        for bubble in &mut self.field_sim.bubbles {
+            let Some(([x, z], [dx, dz])) = bubble.flight else { continue };
+            // Absolute time: a skipped tick must not shorten the path across the water.
+            let age = CrayBubble::FLIGHT_MS.saturating_sub(bubble.expires - now_ms);
+            let metres = age as f32 * 0.0025;
+            bubble.position[0] = x + dx * metres;
+            bubble.position[2] = z + dz * metres;
+            out.replies.push(movement(bubble.guid, bubble.position, [dx, 0., dz]));
+            out.changed |= shared;
+        }
+        if shared {
+            self.field_sim.retain_decoys(|d| {
+                let live = now_ms < d.expires_ms && players.iter().any(|p| p.guid == d.owner);
+                out.changed |= !live;
+                live
+            });
+        }
+        for d in &mut self.field_sim.decoys {
+            if d.walk_left <= 0. {
+                continue;
+            }
+            let step = d.walk_left.min(WANDER_SPEED * elapsed.min(250) as f32 / 1000.);
+            let [x, y, z] = d.position;
+            let goal = [x + d.facing[0] * step, y, z + d.facing[2] * step];
+            if let Some(next) = ground.field_position(goal)
+                && arena_ai::clear_segment(&ground, d.position, next)
+            {
+                d.position = next;
+                d.walk_left -= step;
+                out.replies.push(movement(d.guid, next, d.facing));
+                out.changed |= shared;
+            } else {
+                d.walk_left = 0.;
+            }
+            if d.walk_left <= 0. {
+                out.replies.push(animation(d.guid, 1, true));
+            }
+        }
         let mut engaged = false;
         let mut respawned = Vec::new();
         // The field rules that are data (absent: nothing new is sent), the acts the brains
@@ -731,10 +916,19 @@ impl EncounterEngine {
         let plain = Behaviour::default();
         let no_tags = BTreeMap::new();
         for p in players {
-            self.field_sim.seen.insert(p.guid, p.position);
+            self.field_sim.seen.insert(p.guid, shared::FieldSight {
+                position: p.position,
+                ninja_concealed: now_ms < p.ninja_concealment_until,
+            });
         }
         for (i, f) in self.field_sim.enemies.iter_mut().enumerate() {
             let guid = f.actor.guid;
+            if f.rage_until != 0 && (now_ms >= f.rage_until || !f.present) {
+                f.end_rage(out);
+            }
+            if !f.present || f.state.health == 0 {
+                self.field_sim.windups.remove(&guid);
+            }
             if f.state.health == 0 {
                 if f.respawn_at.is_some_and(|at| now_ms >= at) {
                     f.respawn_at = None;
@@ -748,9 +942,31 @@ impl EncounterEngine {
                 }
                 continue;
             }
+            if nekark::part(guid) && self.field_sim.nekark.is_some_and(|run| now_ms < run.ready_at) {
+                continue;
+            }
             let b = self.behaviour_of.get(&guid).unwrap_or(&plain);
             let program = &b.brain.program;
-            let home = ground.snapped(f.actor.position);
+            let shore = f.camp_view == field_camps::CampView::Shore;
+            let check_path = shore || matches!(program.stance.attack.as_deref(), Some("necrowart_swipe" | "gloam_kick"));
+            // Nekark strikes from a fixed anchor below the water. The walking band
+            // intersects the surface even when both combatants can see each other.
+            let clear_attack = |from, to| {
+                if nekark::part(guid) {
+                    ground.0.as_ref().is_none_or(|(terrain, zone)| {
+                        !terrain.obstacles().sight_blocked(*zone, from, to)
+                    })
+                } else {
+                    arena_ai::clear_segment(&ground, from, to)
+                }
+            };
+            // Hovering sentries already stand at their authored height. Re-snapping
+            // to the cave floor on evade can leave a stationary actor returning forever.
+            let home = if shore || program.stance.movement == Move::Hold {
+                f.actor.position
+            } else {
+                ground.snapped(f.actor.position)
+            };
             let leash = f.leash_radius.unwrap_or(b.leash);
             if !f.present {
                 continue;
@@ -775,7 +991,6 @@ impl EncounterEngine {
             } else {
                 f.roam_radius
             };
-            let threat = f.threat.clone();
             let valid = |p: &&FieldParticipant| {
                 !patrol && p.combat
                     && p.known_npcs
@@ -783,6 +998,7 @@ impl EncounterEngine {
                         .is_none_or(|known| known.contains(&guid))
                     && p.health > 0
                     && now_ms >= p.grace_until
+                    && f.can_notice(p.guid, now_ms < p.ninja_concealment_until)
                     && valid_position(p.position)
                     && (!shared || horizontal_distance(p.position, home) <= leash + b.reach)
                     && (f.attacks && distance(p.position, f.state.position)
@@ -792,8 +1008,12 @@ impl EncounterEngine {
                             f.aggro_range
                         }
                         // L083: whoever hurt it stays a target anywhere within its leash.
-                        || threat.holds(p.guid)
+                        || f.threat.holds(p.guid)
                             && horizontal_distance(p.position, f.state.position) <= leash)
+                    // Stacked ramps share XZ. Don't pursue someone through the roof,
+                    // or round the far side of a rock without a route home.
+                    && (!check_path || (distance(p.position, home) <= leash
+                        && clear_attack(f.state.position, p.position)))
             };
             let mut targets: Vec<&FieldParticipant> = players.iter().filter(valid).collect();
             // Forget anyone who left, fell, or got past the leash. A player
@@ -806,7 +1026,7 @@ impl EncounterEngine {
             }
             let player = self.skills.kit.book.taunter(guid, now_ms)
                 .filter(|id| targets.iter().any(|p| p.guid == *id))
-                .or_else(|| threat.pick(targets.iter().map(|p| p.guid), f.target))
+                .or_else(|| f.threat.pick(targets.iter().map(|p| p.guid), f.target))
                 .and_then(|most| targets.iter().copied().find(|p| p.guid == most))
                 .or_else(|| targets.iter().copied().find(|p| Some(p.guid) == f.target))
                 .or_else(|| {
@@ -823,26 +1043,37 @@ impl EncounterEngine {
                 f.target = None;
                 continue;
             }
-            let position = player.map_or(home, |p| p.position);
-            let delta = player.map_or(f32::MAX, |_| distance(position, f.state.position));
-            f.target = player.map(|p| p.guid);
-            let mitigation = player.map_or(1., |p| p.mitigation);
+            // Keep real player threat, but never add the lure to it. After expiry the
+            // ordinary selection above resumes without a fake attacker or a forced reset.
+            let decoy = if !self.field_sim.decoys.is_empty() && f.can_chase_decoy() {
+                self.field_sim.decoys.iter().rev().find(|d| {
+                    d.draws(f, leash, &ground) && (!shared || players.iter().any(|p| {
+                        p.guid == d.owner && p.known_npcs.as_ref().is_none_or(|set| set.contains(&guid))
+                    }))
+                })
+            } else {
+                None
+            };
+            let position = decoy.map(|d| d.position).or_else(|| player.map(|p| p.position)).unwrap_or(home);
+            f.target = decoy.map(|d| d.guid).or_else(|| player.map(|p| p.guid));
+            let delta = f.target.map_or(f32::MAX, |_| distance(position, f.state.position));
             // (R) A 4 m hysteresis margin avoids target flicker at aggro range.
             // `player` is None for a chaser whose target left aggro range plus the 4 m margin (or, for one
             // on the threat table, the leash): the old distance give-up, now through `valid`.
-            if !patrol && !shared && now_ms < self.field_grace_until
+            if !patrol && !shared && decoy.is_none() && now_ms < self.field_grace_until
                 || horizontal_distance(f.state.position, home) > leash
-                || (f.motion == FieldMotion::Chasing && player.is_none())
+                || (f.motion == FieldMotion::Chasing && f.target.is_none())
             {
                 f.motion = FieldMotion::Returning;
                 f.roam_goal = None;
                 f.target = None;
                 f.threat.clear();
             }
-            if f.motion == FieldMotion::Idle && player.is_some() {
+            if f.motion == FieldMotion::Idle && f.target.is_some() {
                 f.motion = FieldMotion::Chasing;
                 f.roam_goal = None;
             }
+            if f.motion == FieldMotion::Returning { f.end_rage(out); }
             // Giving up ends what the brain remembers; the client is told once that the
             // enemy is running home.
             if f.motion == FieldMotion::Returning
@@ -865,7 +1096,7 @@ impl EncounterEngine {
             // rules can answer a player coming near.
             let nearest = players
                 .iter()
-                .filter(|p| p.health > 0)
+                .filter(|p| p.health > 0 && f.can_notice(p.guid, now_ms < p.ninja_concealment_until))
                 .map(|p| distance(p.position, f.state.position))
                 .min_by(f32::total_cmp);
             let chasing = f.motion == FieldMotion::Chasing;
@@ -884,7 +1115,7 @@ impl EncounterEngine {
                     if let Some(rules) = &field_rules {
                         out.replies.push(wire::state(guid, rules.fight_state));
                     }
-                    if let Some(target) = f.target {
+                    if decoy.is_none() && let Some(target) = f.target {
                         joined.push((guid, f.state.position, target));
                     }
                 }
@@ -895,7 +1126,7 @@ impl EncounterEngine {
                         position: f.state.position,
                         home,
                         target: f.target,
-                        target_distance: player.map(|_| delta),
+                        target_distance: f.target.map(|_| delta),
                         nearest_player: nearest,
                         tags_alive: &no_tags,
                         signals: &[],
@@ -922,16 +1153,24 @@ impl EncounterEngine {
                 ),
                 None => (program.stance.clone(), None, None),
             };
-            let holds = !patrol && stance.movement == Move::Hold;
-            let attack = ordered
-                .as_deref()
-                .or(stance.attack.as_deref())
-                .and_then(|id| program.attack(id));
-            let reach = attack.map_or(b.reach, brain::Attack::reach);
-            if self.skills.stunned(guid, now_ms) && f.motion != FieldMotion::Returning {
-                engaged |= f.motion == FieldMotion::Chasing;
+            let holds = !patrol && stance.movement == Move::Hold && f.motion != FieldMotion::Returning;
+            let stunned = self.skills.stunned(guid, now_ms);
+            if f.motion != FieldMotion::Chasing || stunned || self.skills.fleeing_from(guid, now_ms).is_some() {
+                self.field_sim.windups.remove(&guid);
+            }
+            if stunned && f.motion != FieldMotion::Returning {
+                engaged |= f.motion == FieldMotion::Chasing && decoy.is_none();
                 continue;
             }
+            if let Some(cast) = self.field_sim.windups.get(&guid) && now_ms < cast.contact_ms {
+                engaged = true;
+                continue;
+            }
+            let contact = self.field_sim.windups.remove(&guid);
+            let attack_id = contact.as_ref().map(|c| c.attack.as_str())
+                .or(ordered.as_deref()).or(stance.attack.as_deref());
+            let attack = attack_id.and_then(|id| program.attack(id));
+            let reach = attack.map_or(b.reach, brain::Attack::reach);
             if f.motion == FieldMotion::Idle
                 && f.roam_goal.is_none()
                 && now_ms >= f.pause_until
@@ -941,11 +1180,8 @@ impl EncounterEngine {
                 // (R) Uniform disc samples, stable per GUID; no band/level roll.
                 let angle = f.random() * std::f32::consts::TAU;
                 let radius = f.random().sqrt() * roam.min(leash);
-                f.roam_goal = ground.field_position([
-                    home[0] + radius * angle.cos(),
-                    home[1],
-                    home[2] + radius * angle.sin(),
-                ]);
+                let point = [home[0] + radius * angle.cos(), home[1], home[2] + radius * angle.sin()];
+                f.roam_goal = if shore { ground.shore_position(point, home) } else { ground.field_position(point) };
                 if f.roam_goal.is_none() {
                     f.pause_until = now_ms.saturating_add(3000);
                 }
@@ -956,10 +1192,11 @@ impl EncounterEngine {
                 .fleeing_from(guid, now_ms)
                 .filter(|_| f.motion != FieldMotion::Returning);
             let (backing, hold_at) = match stance.movement {
-                Move::KeepAway { min, max } if player.is_some() => (delta < min, max.max(reach)),
+                Move::KeepAway { min, max } if f.target.is_some() => (delta < min, max.max(reach)),
                 _ => (false, reach),
             };
             let goal = match f.motion {
+                _ if contact.is_some() => None,
                 // A root stops fleeing too; the scare still suppresses attacks below.
                 _ if f.motion != FieldMotion::Returning && self.skills.rooted(guid, now_ms) => None,
                 _ if flee.is_some() => {
@@ -992,10 +1229,13 @@ impl EncounterEngine {
                 let step = (speed * elapsed.min(250) as f32 / 1000.0).min((left - stop).max(0.0));
                 if left > 0.001 && step > 0.0 && !holds {
                     let (next, grounded) =
-                        match advance(f.state.position, goal, left, step, &ground) {
+                        match advance(f.state.position, goal, left, step, &ground, shore) {
                             Ok(next) => (next, true),
                             Err(next) => (next, false),
                         };
+                    let grounded = grounded && (!check_path ||
+                        (arena_ai::clear_segment(&ground, f.state.position, next)
+                            && arena_ai::clear_segment(&ground, home, next)));
                     // Check BEFORE moving. Never take even one step outside home leash.
                     if backing && horizontal_distance(next, home) > leash {
                         // Cornered at the leash while backing off: it stands its ground.
@@ -1020,7 +1260,13 @@ impl EncounterEngine {
                         stand(guid, &mut self.field_sim.moving, out);
                     }
                 }
-                if f.motion != FieldMotion::Chasing && distance(f.state.position, goal) <= 0.001 {
+                // A ramp projects the last step onto the actual floor. Terrain::snapped
+                // preserves authored offsets within the settled band, so compare XZ
+                // separately rather than retrying the final few cm forever.
+                if f.motion != FieldMotion::Chasing
+                    && horizontal_distance(f.state.position, goal) <= 0.001
+                    && (f.state.position[1] - goal[1]).abs() <= crate::terrain::FLOOR_STEP_UP_M
+                {
                     stand(guid, &mut self.field_sim.moving, out);
                     if f.motion == FieldMotion::Returning {
                         if f.state.health != f.actor.max_health {
@@ -1052,109 +1298,198 @@ impl EncounterEngine {
             if f.motion != FieldMotion::Chasing {
                 continue;
             }
-            engaged = true;
+            engaged |= decoy.is_none();
             if flee.is_some() {
                 continue;
             }
-            // A chaser always has a target: one without was sent Returning above.
-            let Some(victim) = player else {
-                continue;
-            };
-            // (R) In the open world an attack lands at once: wind-up and flight are an
-            // arena matter until field attacks get their own landing clock.
             let Some(attack) = attack else {
                 continue;
             };
-            if distance(position, f.state.position) <= reach {
+            if contact.is_some() || distance(position, f.state.position) <= reach {
                 if !backing {
                     stand(guid, &mut self.field_sim.moving, out);
                 }
-                if ordered.is_none()
-                    && self
-                        .field_sim
-                        .attacks
-                        .get(&guid)
+                let drain = attack_id == Some("cultist_drain");
+                if contact.is_none() {
+                    if ordered.is_none() && self.field_sim.attacks.get(&guid)
                         .is_some_and(|last| now_ms.saturating_sub(*last) < attack.interval_ms)
-                {
-                    continue;
-                }
-                self.field_sim.attacks.insert(guid, now_ms);
-                if let Some((ability, launch)) = attack.wire.as_deref().and_then(|key| {
-                    self.wire_state.data.projectile(key, guid, std::iter::once(victim.guid),
-                        attack.animation, attack.projectile_effect, 0)
-                }) {
-                    out.replies.push(wire::cast(guid, victim.guid, ability));
-                    out.replies.push(launch);
-                } else {
-                    out.replies.push(animation(guid, attack.animation, false));
-                }
-                let special = match &attack.special {
-                    Some(special) if f.random() < special.chance => Some(special),
-                    _ => None,
-                };
-                let hit = special.map_or(attack.hit, |s| s.hit);
-                let prior = if shared {
-                    hits.iter()
-                        .filter(|(guid, _)| *guid == victim.guid)
-                        .map(|(_, d)| *d)
-                        .fold(0_u32, u32::saturating_add)
-                } else {
-                    *total_damage
-                };
-                let left = victim.health.saturating_sub(prior);
-                if victim.dodge > 0 && f.random() * 100.0 < victim.dodge as f32 {
-                    continue;
-                }
-                let attack_damage = f.attack_damage(hit * self.skills.kit.book.dealt(guid), mitigation)
-                    .saturating_sub(victim.absorb);
-                let damage = attack_damage.min(left);
-                if damage > 0 && damage < left {
-                    // Field hits carry stat debuffs only. Don't turn arena control,
-                    // displacement or periodic attacks into instant field effects.
-                    let riders: Vec<_> = attack.riders.iter().filter(|r| {
-                        r.tick_ms == 0 && r.knockback == 0. && self.skills.kit.statuses
-                            .row(&r.status)
-                            .is_some_and(|row| row.speed.is_some() || row.dealt.is_some())
-                    }).cloned().collect();
-                    if self.skills.kit.table.is_some() || !riders.is_empty() {
-                        let queue = if shared {
-                            self.field_sim.incoming.entry(victim.guid).or_default()
-                        } else {
-                            // Opening starters can skip the solo arena tick that records this.
-                            self.arena.seen.insert(victim.guid, victim.position);
-                            &mut self.arena.incoming
-                        };
-                        queue.push(arena_ai::IncomingHit {
-                            victim: victim.guid,
-                            attacker: guid,
-                            damage,
-                            riders,
+                    {
+                        continue;
+                    }
+                    if (drain || check_path) && !clear_attack(f.state.position, position) {
+                        continue;
+                    }
+                    self.field_sim.attacks.insert(guid, now_ms);
+                    // An enemy already in reach may not have walked towards the player.
+                    if (decoy.is_some() || drain || check_path) && delta <= reach
+                        && let Some(face) = arena_ai::facing(f.state.position, position)
+                    {
+                        out.replies.push(movement(guid, f.state.position, face));
+                    }
+                    if let Some((ability, launch)) = decoy.is_none().then(|| f.target).flatten()
+                        .and_then(|target| attack.wire.as_deref().and_then(|key| {
+                            self.wire_state.data.projectile(key, guid, std::iter::once(target),
+                                attack.animation, attack.projectile_effect, 0)
+                        }))
+                    {
+                        out.replies.push(wire::cast(guid, f.target.unwrap(), ability));
+                        out.replies.push(launch);
+                    } else {
+                        out.replies.push(animation(guid, attack.animation, false));
+                    }
+                    if attack.windup_ms != 0 && decoy.is_none() && let Some(target) = f.target {
+                        self.field_sim.windups.insert(guid, shared::FieldWindup {
+                            target, attack: attack_id.unwrap().to_owned(),
+                            contact_ms: now_ms.saturating_add(attack.windup_ms),
                         });
+                        continue;
                     }
                 }
-                out.replies.push(wire::enemy_hit(&wire::EnemyHit {
-                    attacker: guid,
-                    target: victim.guid,
-                    damage,
-                    target_max: victim.max_health,
-                    target_current: left.saturating_sub(damage),
-                    effect: self.wire_state.data.hit_effects.impact(
-                        special.map_or(attack.effect, |s| s.effect), special.is_some(), damage, left,
-                    ),
-                    special: special.is_some(),
-                    knockout: damage > 0 && damage == left,
-                }));
-                if shared {
-                    hits.push((victim.guid, damage));
-                } else {
-                    *total_damage = total_damage.saturating_add(attack_damage);
+                if let Some(d) = decoy {
+                    // An indestructible distraction (R), not a participant. Show the swing
+                    // and impact without player damage, procs, credit or a knockout.
+                    out.replies.push(wire::enemy_hit(&wire::EnemyHit {
+                        attacker: guid,
+                        target: d.guid,
+                        damage: 0,
+                        target_max: 1,
+                        target_current: 1,
+                        effect: self.wire_state.data.hit_effects.pick(false, false),
+                        special: false,
+                        knockout: false,
+                    }));
+                    continue;
+                }
+                // Recheck actual positions at contact. A basic or curse never jumps to
+                // the next player. A self-centred slam can hit anyone still inside.
+                let burst = contact.is_some() && attack.kind == brain::AttackKind::Burst && !attack.at_target();
+                let selected = contact.as_ref().map(|cast| cast.target).or(f.target);
+                let origin = f.state.position;
+                for victim in targets.iter().copied().filter(|p| {
+                    (burst || Some(p.guid) == selected) && (contact.is_none() ||
+                        (distance(origin, p.position) <= reach && clear_attack(origin, p.position)))
+                }) {
+                    if attack_id == Some("nekark_sneeze") {
+                        let bubbles = &mut self.field_sim.bubbles;
+                        for bubble in CrayBubble::sneeze(guid, origin, victim.position, now_ms) {
+                            // Re-engagement can restart the rotation while a volley is
+                            // still visible. Reposition its hosts instead of adding twice.
+                            if let Some(old) = bubbles.iter_mut().find(|b| b.guid == bubble.guid) {
+                                out.replies.push(movement(bubble.guid, bubble.position, [0.; 3]));
+                                *old = bubble;
+                            } else {
+                                if !shared { out.replies.extend(bubble.spawn()); }
+                                bubbles.push(bubble);
+                            }
+                        }
+                        out.changed = true;
+                        continue; // No 32/7, dodge roll, proc or threat from a bubble.
+                    }
+                    if attack_id == Some("cray_claw") {
+                        for bubble in CrayBubble::line(guid, origin, victim.position, &ground, now_ms) {
+                            if !shared { out.replies.extend(bubble.spawn()); }
+                            self.field_sim.bubbles.push(bubble);
+                        }
+                        out.changed = true;
+                    }
+                    let special = match &attack.special {
+                        Some(special) if f.random() < special.chance
+                            + if f.rage_until > now_ms { 0.25 } else { 0. } => Some(special),
+                        _ => None,
+                    };
+                    let hit = special.map_or(attack.hit, |s| s.hit);
+                    let prior = if shared {
+                        hits.iter()
+                            .filter(|(guid, _)| *guid == victim.guid)
+                            .map(|(_, d)| *d)
+                            .fold(0_u32, u32::saturating_add)
+                    } else {
+                        *total_damage
+                    };
+                    let left = victim.health.saturating_sub(prior);
+                    if victim.dodge > 0 && f.random() * 100.0 < victim.dodge as f32 {
+                        continue;
+                    }
+                    let attack_damage = f.attack_damage(hit * self.skills.kit.book.dealt(guid), victim.mitigation)
+                        .saturating_sub(victim.absorb);
+                    let damage = attack_damage.min(left);
+                    if damage > 0 && damage < left {
+                        // Field hits carry stat debuffs only. Don't turn arena control,
+                        // displacement or periodic attacks into instant field effects.
+                        let riders: Vec<_> = attack.riders.iter().filter(|r| {
+                            r.tick_ms == 0 && r.knockback == 0. && self.skills.kit.statuses
+                                .row(&r.status)
+                                .is_some_and(|row| row.speed.is_some() || row.dealt.is_some())
+                        }).cloned().collect();
+                        if self.skills.kit.table.is_some() || !riders.is_empty() {
+                            let incoming = arena_ai::IncomingHit {
+                                victim: victim.guid,
+                                attacker: guid,
+                                damage,
+                                riders,
+                            };
+                            if shared {
+                                self.field_sim.incoming.entry(victim.guid).or_default().push(incoming);
+                            } else {
+                                // Opening starters can skip the solo arena tick that records this.
+                                self.arena.seen.insert(victim.guid, victim.position);
+                                self.arena.incoming.push(incoming);
+                            }
+                        }
+                    }
+                    out.replies.push(wire::enemy_hit(&wire::EnemyHit {
+                        attacker: guid,
+                        target: victim.guid,
+                        damage,
+                        target_max: victim.max_health,
+                        target_current: left.saturating_sub(damage),
+                        effect: self.wire_state.data.hit_effects.impact(
+                            special.map_or(attack.effect, |s| s.effect), special.is_some(), damage, left,
+                        ),
+                        special: special.is_some(),
+                        knockout: damage > 0 && damage == left,
+                    }));
+                    if drain && damage != 0 {
+                        // FyAKJ7rbWvc 204–214, 308. (R) +55 alongside -66 suggests
+                        // five sixths. Only damage actually taken can restore health.
+                        let max = f.actor.max_health;
+                        let gain = ((u64::from(damage) * 5 / 6) as u32).min(max - f.state.health);
+                        if gain > 0 {
+                            f.state.health += gain;
+                            out.replies.extend([
+                                wire::hitpoints(guid, guid, true, max as i32, f.state.health as i32, gain as i32, false),
+                                enemy_hp(guid, f.state.health, max),
+                            ]);
+                            out.changed = true;
+                        }
+                        // 15223 already runs in reverse, from the victim back to the caster.
+                        let tag = drain_tag(i);
+                        if let Some((old, _)) = self.field_sim.drains.insert(i, (victim.guid, now_ms.saturating_add(1_800))) {
+                            out.replies.push(wire::detach(old, tag));
+                        }
+                        out.replies.push(wire::attach(victim.guid, tag, 15223, guid));
+                    }
+                    if shared {
+                        hits.push((victim.guid, damage));
+                    } else {
+                        *total_damage = total_damage.saturating_add(attack_damage);
+                    }
                 }
             }
         }
+        self.field_sim.drains.retain(|&slot, &mut (target, until)| {
+            let f = &self.field_sim.enemies[slot];
+            let live = now_ms < until && f.present && f.state.health > 0
+                && f.motion == FieldMotion::Chasing && f.target == Some(target)
+                && !self.skills.stunned(f.actor.guid, now_ms);
+            if !live { out.replies.push(wire::detach(target, drain_tag(slot))); }
+            live
+        });
         // Neighbours join (design 5.4): an idle enemy close to one that just got a target
         // takes up the same target at its next tick, and its own rules hear `ally_engaged`.
         if let Some(rules) = &field_rules {
             for (first, at, target) in joined {
+                let concealed = self.field_sim.seen.get(&target).is_some_and(|p| p.ninja_concealed);
                 let tags = self
                     .behaviour_of
                     .get(&first)
@@ -1168,6 +1503,7 @@ impl EncounterEngine {
                         || f.state.health == 0
                         || f.motion != FieldMotion::Idle
                         || near > rules.join_radius
+                        || !f.can_notice(target, concealed)
                     {
                         continue;
                     }
@@ -1196,7 +1532,7 @@ impl EncounterEngine {
                 self.wire_state.data.enemy_name_scale,
                 &mut out.replies,
             );
-            out.replies.push(relevance(&[f.actor.guid], false));
+            out.replies.push(wire::field_relevance(std::iter::once(f)));
             out.changed = true;
         }
         if !shared && engaged != self.field_combat && !self.world_stage_fighting() {
@@ -1213,6 +1549,235 @@ impl EncounterEngine {
 #[cfg(test)]
 mod ward_tests {
     use super::*;
+
+    #[test]
+    fn nekark_sneeze_travels_from_the_caster_without_a_hit_and_expires_after_disengage() {
+        let (dir, mut engine) = shared::tests::engine();
+        std::fs::remove_dir_all(dir).unwrap();
+        let (mut presets, _) = behaviour::read_presets(
+            &crate::content::bundled_content().join("behaviours.json"),
+        ).unwrap();
+        let body = presets.remove("nekark_body").unwrap();
+        let contact = 10_000 + body.program().attack("nekark_sneeze").unwrap().windup_ms;
+        let caster = shared::tests::TEST_ENEMY;
+        Arc::make_mut(&mut engine.behaviour_of).insert(caster, body);
+        let mut field = engine.take_shared_fields().unwrap();
+        let mut p = engine.field_participant(101, [5., 0., 0.], true);
+        p.dodge = 0;
+        let players = [p];
+        let ids: BTreeSet<_> = CrayBubble::nekark_ids(caster).collect();
+        engine.shared_motion(&mut field, &players, 10_000, 100).unwrap();
+        assert!(ids.iter().all(|&id| field.position(id).is_none()));
+        let (release, hits) = engine.shared_motion(&mut field, &players, contact, 100).unwrap();
+        assert!(hits.is_empty() && !release.replies.iter().any(|p| p.starts_with(&[32, 0, 7, 0])));
+        assert_eq!(ids.len(), 5);
+        for &id in &ids {
+            let [x, _, z] = field.position(id).unwrap();
+            assert_eq!([x, z], [0., 0.]);
+        }
+        let (travel, hits) = engine.shared_motion(&mut field, &[], contact + 2_000, 100).unwrap();
+        assert!(hits.is_empty());
+        let mut positions = Vec::new();
+        for &id in &ids {
+            let [x, y, z] = field.position(id).unwrap();
+            assert!((x.hypot(z) - 5.).abs() < 0.01);
+            assert!(!positions.contains(&[x, z]));
+            positions.push([x, z]);
+            let init = field.initialization(id).unwrap();
+            let spawn = crate::startup_world::parse_add_npc(&init[0]).unwrap();
+            assert_eq!(spawn.position, [x, y, z, 1.]);
+            assert_eq!((spawn.composite_effect_id, spawn.is_interactable), (5102, 0));
+            assert!(travel.replies.iter().any(|p| p.starts_with(&[125, 0]) && p[2..10] == id.to_le_bytes()));
+        }
+        let (end, hits) = engine.shared_motion(&mut field, &[], contact + CrayBubble::FLIGHT_MS, 100).unwrap();
+        assert!(hits.is_empty() && end.rewards.is_empty() && end.kills.is_empty());
+        assert!(ids.iter().all(|&id| field.position(id).is_none()));
+    }
+
+    #[test]
+    fn cave_necrowarts_rage_per_body_not_per_attacker_or_pack() {
+        let root = crate::content::bundled_content();
+        let mut engine = EncounterEngine::load(&root, None).unwrap();
+        engine.load_field_enemies(&root.join("field_enemies.json")).unwrap();
+        engine.load_field_camps(&root).unwrap();
+        engine.load_field_battles(&root.join("field_battles.json")).unwrap();
+        engine.on_zone_ready(11, 0).unwrap();
+        engine.crit_percent = 0;
+        let mut field = engine.take_shared_fields().unwrap();
+        let big = 100_000_003_257;
+        let other = 100_000_003_259;
+        let mini = 100_000_003_269;
+        let miniature = field.initialization(mini).unwrap();
+        let spawn = miniature.iter().find(|p| p.starts_with(&[35, 0, 2, 0])).unwrap();
+        assert_eq!(&spawn[33..37], &0.5_f32.to_le_bytes());
+        let hit = |engine: &mut EncounterEngine, field: &mut SharedFieldState, who, guid, amount, now| {
+            let at = field.position(guid).unwrap();
+            engine.with_shared_fields(field, who, |e| e.strike_damage(guid, at, 2., amount, now, false)).unwrap()
+        };
+        let at = field.position(big).unwrap();
+        let mut p = engine.field_participant(101, at, true);
+        p.known_npcs = Some(BTreeSet::from([big]));
+        p.dodge = 0;
+        p.mitigation = 1.;
+        assert!(engine.shared_motion(&mut field, std::slice::from_ref(&p), 9_900, 100).unwrap().1.is_empty());
+        let first = hit(&mut engine, &mut field, 101, big, 101, 10_000);
+        assert!(first.replies.contains(&rage_glow(big)));
+        assert!(field.initialization(big).unwrap().contains(&rage_glow(big)));
+        let before = field.health(big).unwrap();
+        let next = hit(&mut engine, &mut field, 102, big, 2739, 10_100);
+        assert_eq!(field.health(big), Some(before - 1369));
+        assert!(!next.replies.contains(&rage_glow(big)));
+        // The first swing's roll is between normal and enraged special odds.
+        let (_, hits) = engine.shared_motion(&mut field, std::slice::from_ref(&p), 10_200, 100).unwrap();
+        assert_eq!(hits, [(101, 45)]);
+        let (expiry, _) = engine.shared_motion(&mut field, &[p], 14_000, 100).unwrap();
+        assert!(expiry.replies.contains(&wire::detach(big, RAGE_TAG)));
+        let before = field.health(big).unwrap();
+        let late = hit(&mut engine, &mut field, 101, big, 101, 14_100);
+        assert_eq!(field.health(big), Some(before - 101));
+        assert!(!late.replies.contains(&rage_glow(big)));
+
+        // 3278 is directly above 3259 but over 22 m higher on another ramp.
+        let max = field.health(other);
+        hit(&mut engine, &mut field, 101, other, 10, 15_000);
+        let mut above = engine.field_participant(101, field.position(100_000_003_278).unwrap(), true);
+        above.known_npcs = Some(BTreeSet::from([other]));
+        let (reset, hits) = engine.shared_motion(&mut field, &[above], 15_100, 100).unwrap();
+        assert!(hits.is_empty() && reset.replies.contains(&wire::detach(other, RAGE_TAG)));
+        assert_eq!(field.health(other), max);
+        hit(&mut engine, &mut field, 101, other, 2739, 15_200);
+        let kill = hit(&mut engine, &mut field, 101, other, 2739, 15_300);
+        assert_eq!(kill.kills[0].kind, 944727);
+        assert!(kill.replies.contains(&wire::detach(other, RAGE_TAG)));
+        let mini_hit = hit(&mut engine, &mut field, 101, mini, 10, 15_400);
+        assert!(!mini_hit.replies.contains(&rage_glow(mini)));
+        let kill = hit(&mut engine, &mut field, 101, mini, 5000, 15_500);
+        assert_eq!(kill.kills[0].kind, 944728);
+        assert!(!kill.kills[0].tags.iter().any(|t| t == "shambler"));
+    }
+
+    #[test]
+    fn field_gloam_lord_winds_up_tracks_the_victim_and_stuns_only_in_the_slam() {
+        let root = crate::content::bundled_content();
+        let mut engine = EncounterEngine::load(&root, None).unwrap();
+        engine.load_behaviours(&root.join("behaviours.json")).unwrap();
+        engine.load_field_enemies(&root.join("field_enemies.json")).unwrap();
+        engine.load_field_camps(&root).unwrap();
+        engine.load_field_battles(&root.join("field_battles.json")).unwrap();
+        engine.set_player_job(11, 20);
+        engine.on_zone_ready(11, 0).unwrap();
+        let mut field = engine.take_shared_fields().unwrap();
+        let lord = 9_500_000_508;
+        field.set_active_quests(&BTreeSet::from([3_000_086]), &BTreeSet::new());
+        let home = field.position(lord).unwrap();
+        let mut p = engine.field_participant(101, home, true);
+        p.known_npcs = Some(BTreeSet::from([lord]));
+        p.dodge = 0;
+        p.mitigation = 1.;
+        p.absorb = 0;
+        p.position[0] += 2.;
+        let mut players = [p.clone(), p];
+        players[1].guid = 102;
+        players[1].position[0] += 1.;
+        let tick = |e: &mut EncounterEngine, f: &mut SharedFieldState, ps: &[FieldParticipant], ms| {
+            e.shared_motion(f, ps, ms, 100).unwrap()
+        };
+        let (start, hits) = tick(&mut engine, &mut field, &players, 10_000);
+        assert!(hits.is_empty(), "no impact before the kick");
+        assert!(start.replies.contains(&animation(lord, 1003, false)), "a field attack, not a battle card");
+        players[0].position[0] = home[0] + 6.;
+        assert!(tick(&mut engine, &mut field, &players, 11_025).1.is_empty(),
+            "the kick misses; no transfer to a closer bystander");
+        players[0].position[0] = home[0] + 2.;
+        let (skull, hits) = tick(&mut engine, &mut field, &players, 12_500);
+        assert!(skull.replies.contains(&animation(lord, 1112, false)) && hits.is_empty());
+        assert!(tick(&mut engine, &mut field, &players, 14_097).1.is_empty());
+        let hits = tick(&mut engine, &mut field, &players, 14_098).1;
+        assert!(matches!(hits.as_slice(), [(101, d)] if *d > 0));
+        engine.shared_effects(&mut field, 102, 14_098).unwrap();
+        assert!(!engine.has_status(102, "hungering_darkness", 14_098));
+        let cursed = engine.shared_effects(&mut field, 101, 14_098).unwrap();
+        assert!(engine.has_status(101, "hungering_darkness", 14_098));
+        assert!(!engine.has_status(101, "stun", 14_098));
+        assert!(cursed.replies.iter().any(|r| r.starts_with(&[38, 0, 16, 0])));
+        let (slam, hits) = tick(&mut engine, &mut field, &players, 19_800);
+        assert!(slam.replies.contains(&animation(lord, 1111, false)) && hits.is_empty());
+        players[0].position[0] += 5.;
+        let hits = tick(&mut engine, &mut field, &players, 20_996).1;
+        assert!(matches!(hits.as_slice(), [(102, d)] if *d > 0));
+        engine.shared_effects(&mut field, 102, 20_996).unwrap();
+        assert!(engine.has_status(102, "stun", 20_996));
+        players[0].position[0] -= 5.;
+        tick(&mut engine, &mut field, &players, 27_300);
+        assert_eq!(tick(&mut engine, &mut field, &players, 28_496).1.len(), 2);
+        let (cast, _) = tick(&mut engine, &mut field, &players, 32_500);
+        assert!(cast.replies.contains(&animation(lord, 1112, false)));
+        tick(&mut engine, &mut field, &[], 32_600);
+        assert!(tick(&mut engine, &mut field, &players, 34_098).1.is_empty(), "lost aggro cancels the curse");
+    }
+    #[test]
+    fn cave_drains_only_restore_damage_taken_and_stop_independently() {
+        let root = crate::content::bundled_content();
+        let mut engine = EncounterEngine::load(&root, None).unwrap();
+        engine.load_field_enemies(&root.join("field_enemies.json")).unwrap();
+        engine.load_field_camps(&root).unwrap();
+        engine.load_field_battles(&root.join("field_battles.json")).unwrap();
+        engine.set_player_job(11, 20);
+        engine.on_zone_ready(11, 0).unwrap();
+        let mut field = engine.take_shared_fields().unwrap();
+        let a = 100_000_003_280;
+        let b = 100_000_003_281;
+        let field_home_a = field.position(a).unwrap();
+        let field_home_b = field.position(b).unwrap();
+        let mut at = field_home_a;
+        at[0] += 3.5;
+        let mut p = engine.field_participant(101, at, true);
+        p.known_npcs = Some(BTreeSet::from([a, b]));
+        p.dodge = 0;
+        p.mitigation = 1.;
+        let before = engine.shared_motion(&mut field, std::slice::from_ref(&p), 10_000, 100).unwrap();
+        assert!(before.1.is_empty(), "no automatic attack for walking past");
+        let mut casters = Vec::new();
+        for (guid, plate) in [(a, 440726), (b, 441992)] {
+            let (slot, f) = field.field_sim.enemies.iter_mut().enumerate()
+                .find(|(_, f)| f.actor.guid == guid).unwrap();
+            assert_eq!(f.actor.name_id, plate);
+            assert!(f.instance.is_none() && !f.is_starter());
+            f.state.health = f.actor.max_health - if guid == a { 3 } else { 100 };
+            f.threat.add(p.guid, 1);
+            casters.push((guid, slot, f.state.health));
+        }
+        p.absorb = u32::MAX;
+        let (blocked, _) = engine.shared_motion(&mut field, std::slice::from_ref(&p), 10_100, 100).unwrap();
+        assert!(!blocked.replies.iter().any(|r| r.starts_with(&[35, 0, 41, 0])));
+        for &(guid, _, hp) in &casters { assert_eq!(field.health(guid), Some(hp)); }
+        p.absorb = 3;
+        let (out, hits) = engine.shared_motion(&mut field, std::slice::from_ref(&p), 12_500, 100).unwrap();
+        assert_eq!(hits.len(), 2);
+        for (&(guid, slot, hp), &(victim, damage)) in casters.iter().zip(&hits) {
+            assert_eq!(victim, p.guid);
+            assert!(damage > 3);
+            assert_eq!(field.health(guid), Some(hp + (damage * 5 / 6).min(if guid == a { 3 } else { 100 })));
+            assert!(out.replies.contains(&wire::attach(p.guid, drain_tag(slot), 15223, guid)));
+        }
+        let kill = engine.shared_attack(&mut field, p.guid, a, field_home_a, 11, 12_600).unwrap();
+        assert_eq!(kill.kills[0].kind, 944725);
+        assert!(kill.kills[0].tags.iter().any(|t| t == "fairy cultist"));
+        assert!(kill.replies.contains(&wire::detach(p.guid, drain_tag(casters[0].1))));
+        let end = wire::detach(p.guid, drain_tag(casters[1].1));
+        assert!(!kill.replies.contains(&end));
+        let (expired, _) = engine.shared_motion(&mut field, std::slice::from_ref(&p), 14_400, 100).unwrap();
+        assert!(expired.replies.contains(&end));
+        p.health = 6;
+        let hp = field.health(b).unwrap();
+        let (last, hits) = engine.shared_motion(&mut field, std::slice::from_ref(&p), 14_900, 100).unwrap();
+        assert_eq!(hits, [(p.guid, 6)], "overkill is not drained");
+        assert_eq!(field.health(b), Some(hp + 5));
+        assert!(!last.replies.contains(&end));
+        assert!(engine.shared_motion(&mut field, &[], 15_000, 100).unwrap().0.replies.contains(&end));
+        let kill = engine.shared_attack(&mut field, p.guid, b, field_home_b, 11, 15_500).unwrap();
+        assert_eq!(kill.kills[0].kind, 944726);
+    }
 
     #[test]
     fn ward_pressure_uses_live_motion_and_the_authoritative_field() {
@@ -1288,12 +1853,17 @@ fn advance(
     left: f32,
     step: f32,
     ground: &Ground,
+    shore: bool,
 ) -> Result<[f32; 3], [f32; 3]> {
     let mut next = position;
     for (coord, to) in next.iter_mut().zip(goal) {
         *coord += (to - *coord) / left * step;
     }
-    ground.grounded_position(next, Some(position)).ok_or(next)
+    if shore {
+        ground.shore_position(next, position)
+    } else {
+        ground.grounded_position(next, Some(position))
+    }.ok_or(next)
 }
 
 /// Stop the walk animation if this actor was walking: the `moving` set is the

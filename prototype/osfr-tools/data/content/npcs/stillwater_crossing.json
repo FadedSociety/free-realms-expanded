@@ -1690,41 +1690,54 @@
       "location_evidence": [
         "\"Sacred Grove Shallows\" (3124768930)."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958665,
+          "title": "Shallows: Catch of the Day",
+          "title_string_id": 409716,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Shallows: Catch of the Day (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_shallows_catch_of_the_day_da335a): Callie Kelpcake, repeatable, 40 coins and 50 stars."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 409715–409718, 409779–409796 and fishing_spots.json size-specific items. No client mission ID recovered."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958665
+      ],
       "quests_given_text": [
-        "Fisherman: Fresh Fish Special (title match is weak on the job page)."
+        "Shallows: Catch of the Day"
       ],
       "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted_reason": "Global.Text 409796: Return to Callie Kelpcake. Same giver; default turn-in.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1312.0,
-        -64.3,
-        896.0
+        594.1,
+        -39.9514,
+        322.95
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.5707502844882589,
+        0.98260767,
         0.0,
-        0.8211236890728287
+        0.18569373
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 120,
-          "poi_name": "Sacred Grove Shallows",
-          "match_score": 21
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 120 by longest normalized whole-name score 21; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row stood on the water of the Sacred Grove Shallows fishing area (probe water object water_sanctuary_eastmarsh02.adr, surface y -65.945, lake bed 1 to 2.4 m below) with eight other people. The travel POI \"Sacred Grove Shallows\" (travel.json id 120) arrives on the bank at spawn -1317, -65, 894 and the 2014 placements put the fishing camp there (sg_fishing_pole_02 at -1317.4, -64.6, 899.1; sh_crate_01 and mkt_baitbucket_01 at -1318.6, 900.4), with Reed Stillwater (Legacy spawn) at -1319.8, -65.6, 898.9. Moved onto the dry bank north of the camp (project compass: north = +x), 1 to 3 m above the water, 3.4 m apart, facing the camp; moved 16.5 m north-west from [-1324.63148, -65.9446, 906.678913] to [-1312.0, -64.3, 896.0], world editor /api/probe: stand.y -64.3 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "Emmie Summersong zaBcy3mmZ7w 4:40–4:42 and Strongheart 0LCKMQz3zMs 5:02: Callie stands just past the end post of the crate pen, facing the path. Pink chef hat, jacket with red kerchief, white apron and dark boots. sg_fishing_stream, scene 562 terrain objects: 1254871632 fence corner, 1254871641 stack, 1254871795 lamp. (R) Position [594.1, -39.9514, 322.95] and yaw estimated from the approach and scene geometry, not captured transforms.",
       "source": [
         {
           "kind": "client",
@@ -1733,6 +1746,34 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong zaBcy3mmZ7w 4:40–4:42 and Strongheart 0LCKMQz3zMs 5:02: Callie stands just past the end post of the crate pen, facing the path. Pink chef hat, jacket with red kerchief, white apron and dark boots."
+        },
+        {
+          "kind": "client",
+          "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871632 fence corner, 1254871641 stack, 1254871795 lamp."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Position [594.1, -39.9514, 322.95] and yaw estimated from the approach and scene geometry, not captured transforms."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Shallows: Catch of the Day (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_shallows_catch_of_the_day_da335a): Callie Kelpcake, repeatable, 40 coins and 50 stars."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 409715–409718, 409779–409796 and fishing_spots.json size-specific items. No client mission ID recovered."
+        },
+        {
+          "kind": "client",
+          "evidence": "409715 offers the errand, 409716 names Catch of the Day, 409796–97 send the player back and 409798 asks for outstanding fish. 409718 thanks the player after delivery."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The request for fresh fish applies while any of the five catches remain, never before acceptance or after collection. The exact reminder trigger is not filmed."
         }
       ],
       "field_sources": {
@@ -1872,72 +1913,32 @@
         ],
         "quests_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Stillwater Crossing.md#Part E. Sacred Grove Shallows, row 82; source cell: [client]"
+            "kind": "wiki",
+            "evidence": "Shallows: Catch of the Day (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_shallows_catch_of_the_day_da335a): Callie Kelpcake, repeatable, 40 coins and 50 stars."
           },
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster C - Vick Sapshot and Callie Kelpcake (Sacred Grove Shallows), row 14; name 'Fisherman: Fresh Fish Special'; title id cell 3284614772 / 647619036"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3070018 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+            "evidence": "Global.Text 409715–409718, 409779–409796 and fishing_spots.json size-specific items. No client mission ID recovered."
           }
         ],
         "quest_ids_given": [
           {
+            "kind": "wiki",
+            "evidence": "Shallows: Catch of the Day (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_shallows_catch_of_the_day_da335a): Callie Kelpcake, repeatable, 40 coins and 50 stars."
+          },
+          {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster C - Vick Sapshot and Callie Kelpcake (Sacred Grove Shallows), row 14; name 'Fisherman: Fresh Fish Special'; title id cell 3284614772 / 647619036"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3070018 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+            "evidence": "Global.Text 409715–409718, 409779–409796 and fishing_spots.json size-specific items. No client mission ID recovered."
           }
         ],
         "quests_given_text": [
           {
+            "kind": "wiki",
+            "evidence": "Shallows: Catch of the Day (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_shallows_catch_of_the_day_da335a): Callie Kelpcake, repeatable, 40 coins and 50 stars."
+          },
+          {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Stillwater Crossing.md#Part E. Sacred Grove Shallows, row 82; source cell: [client]"
+            "evidence": "Global.Text 409715–409718, 409779–409796 and fishing_spots.json size-specific items. No client mission ID recovered."
           }
         ],
         "quests_accepted": [
@@ -1948,8 +1949,12 @@
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "Shallows: Catch of the Day (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_shallows_catch_of_the_day_da335a): Callie Kelpcake, repeatable, 40 coins and 50 stars."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409715–409718, 409779–409796 and fishing_spots.json size-specific items. No client mission ID recovered."
           }
         ],
         "vendor_stock": [
@@ -1978,18 +1983,30 @@
         ],
         "position": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:40–4:42 and Strongheart 0LCKMQz3zMs 5:02: Callie stands just past the end post of the crate pen, facing the path. Pink chef hat, jacket with red kerchief, white apron and dark boots."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871632 fence corner, 1254871641 stack, 1254871795 lamp."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Position [594.1, -39.9514, 322.95] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:40–4:42 and Strongheart 0LCKMQz3zMs 5:02: Callie stands just past the end post of the crate pen, facing the path. Pink chef hat, jacket with red kerchief, white apron and dark boots."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871632 fence corner, 1254871641 stack, 1254871795 lamp."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Position [594.1, -39.9514, 322.95] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "position_w": [
@@ -2000,36 +2017,72 @@
         ],
         "rotation": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:40–4:42 and Strongheart 0LCKMQz3zMs 5:02: Callie stands just past the end post of the crate pen, facing the path. Pink chef hat, jacket with red kerchief, white apron and dark boots."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871632 fence corner, 1254871641 stack, 1254871795 lamp."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Position [594.1, -39.9514, 322.95] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:40–4:42 and Strongheart 0LCKMQz3zMs 5:02: Callie stands just past the end post of the crate pen, facing the path. Pink chef hat, jacket with red kerchief, white apron and dark boots."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871632 fence corner, 1254871641 stack, 1254871795 lamp."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Position [594.1, -39.9514, 322.95] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:40–4:42 and Strongheart 0LCKMQz3zMs 5:02: Callie stands just past the end post of the crate pen, facing the path. Pink chef hat, jacket with red kerchief, white apron and dark boots."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871632 fence corner, 1254871641 stack, 1254871795 lamp."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Position [594.1, -39.9514, 322.95] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:40–4:42 and Strongheart 0LCKMQz3zMs 5:02: Callie stands just past the end post of the crate pen, facing the path. Pink chef hat, jacket with red kerchief, white apron and dark boots."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871632 fence corner, 1254871641 stack, 1254871795 lamp."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Position [594.1, -39.9514, 322.95] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:40–4:42 and Strongheart 0LCKMQz3zMs 5:02: Callie stands just past the end post of the crate pen, facing the path. Pink chef hat, jacket with red kerchief, white apron and dark boots."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871632 fence corner, 1254871641 stack, 1254871795 lamp."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Position [594.1, -39.9514, 322.95] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "capture_match": [
@@ -2049,10 +2102,75 @@
             "kind": "reconstructed",
             "evidence": "(R) Review 2026-11-12 (npc-placement-b): the stand-in body was model 7 (humanchild_f_skirtandtunic.adr, the most common model of drawn human female NPCs), a child body whose only idle is the sit loop with no seat anywhere near. The wiki page shows an adult, so the stand-in is the client model whose outfit matches the portrait: fanbyte images/08bb969596071483d00587688e2c481b.jpg (Callie Kelpcake: a chef in a chef's hat, red neckerchief, jacket and apron). Model 359 human_f_chef_01.agr is in no npc_ambient idle row and no npc_poses model row, so it stands on loc_stand. Still a stand-in (the client names no body for her)."
           }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:40–4:42 and Strongheart 0LCKMQz3zMs 5:02: Callie stands just past the end post of the crate pen, facing the path. Pink chef hat, jacket with red kerchief, white apron and dark boots."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871632 fence corner, 1254871641 stack, 1254871795 lamp."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position [594.1, -39.9514, 322.95] and yaw estimated from the approach and scene geometry, not captured transforms."
+          }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:40–4:42 and Strongheart 0LCKMQz3zMs 5:02: Callie stands just past the end post of the crate pen, facing the path. Pink chef hat, jacket with red kerchief, white apron and dark boots."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871632 fence corner, 1254871641 stack, 1254871795 lamp."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position [594.1, -39.9514, 322.95] and yaw estimated from the approach and scene geometry, not captured transforms."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "409715 offers the errand, 409716 names Catch of the Day, 409796–97 send the player back and 409798 asks for outstanding fish. 409718 thanks the player after delivery."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The request for fresh fish applies while any of the five catches remain, never before acceptance or after collection. The exact reminder trigger is not filmed."
+          }
+        ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "409715 offers the errand, 409716 names Catch of the Day, 409796–97 send the player back and 409798 asks for outstanding fish. 409718 thanks the player after delivery."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The request for fresh fish applies while any of the five catches remain, never before acceptance or after collection. The exact reminder trigger is not filmed."
+          }
         ]
       },
       "model_id": 359,
-      "model_file_name": "human_f_chef_01.agr"
+      "model_file_name": "human_f_chef_01.agr",
+      "heading": 2.768037,
+      "fishing_zone_id": 562,
+      "greeting_reason": "No standalone greeting identified. The fresh-fish reminder presupposes an accepted request.",
+      "quest_replies": [
+        {
+          "quest_id": 3958665,
+          "objective_ids": [
+            1,
+            2,
+            3,
+            4,
+            5
+          ],
+          "text_id": 409798,
+          "response_text_id": 4826
+        }
+      ]
     },
     {
       "npc_id": 9500000783,
@@ -2124,34 +2242,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1308.5,
-        -63.438,
-        899.5
+        511.3,
+        -65.0701,
+        440.3
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.7256110024017997,
+        -0.85989886,
         0.0,
-        0.6881051323696514
+        0.51046445
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 120,
-          "poi_name": "Sacred Grove Shallows",
-          "match_score": 21
-        },
-        {
-          "poi_id": 127,
-          "poi_name": "Rainbow Lake",
-          "match_score": 12
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 120 by longest normalized whole-name score 21; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row stood on the water of the Sacred Grove Shallows fishing area (probe water object water_sanctuary_eastmarsh02.adr, surface y -65.945, lake bed 1 to 2.4 m below) with eight other people. The travel POI \"Sacred Grove Shallows\" (travel.json id 120) arrives on the bank at spawn -1317, -65, 894 and the 2014 placements put the fishing camp there (sg_fishing_pole_02 at -1317.4, -64.6, 899.1; sh_crate_01 and mkt_baitbucket_01 at -1318.6, 900.4), with Reed Stillwater (Legacy spawn) at -1319.8, -65.6, 898.9. Moved onto the dry bank north of the camp (project compass: north = +x), 1 to 3 m above the water, 3.4 m apart, facing the camp; moved 12.8 m north-west from [-1319.141447, -65.9446, 906.558118] to [-1308.5, -63.438, 899.5], world editor /api/probe: stand.y -63.438 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "Emmie Summersong O4fy3aWf0pw 0:26–0:30: name and prompt on the moving figure crossing from stone to the tree boardwalk. Red fauxhawk, dark rolled sleeves, grey sandals and charcoal shorts. Fanbyte FR_Mob:Derek portrait deabe93a02a94a00150555c5c4f85d92.jpg and description (circling over the bridges). sg_fishing_stream, scene 562 terrain objects: 1254871456 deck, 1254871455 tree and 1254871584 rope bridge. (R) Position [511.3, -65.0701, 440.3] and yaw estimated from the approach and scene geometry, not captured transforms. Start of the clockwise crossing; O4fy3aWf0pw 0:00–3:18 marker fitted to both decks and roads. Lap closure estimated.",
       "source": [
         {
           "kind": "client",
@@ -2160,6 +2267,22 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong O4fy3aWf0pw 0:26–0:30: name and prompt on the moving figure crossing from stone to the tree boardwalk. Red fauxhawk, dark rolled sleeves, grey sandals and charcoal shorts. Fanbyte FR_Mob:Derek portrait deabe93a02a94a00150555c5c4f85d92.jpg and description (circling over the bridges)."
+        },
+        {
+          "kind": "client",
+          "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871456 deck, 1254871455 tree and 1254871584 rope bridge."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Position [511.3, -65.0701, 440.3] and yaw estimated from the approach and scene geometry, not captured transforms. Start of the clockwise crossing; O4fy3aWf0pw 0:00–3:18 marker fitted to both decks and roads. Lap closure estimated."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 555 human_m_freestyle_09.agr: visual outfit match, not a captured model ID."
         }
       ],
       "field_sources": {
@@ -2353,18 +2476,30 @@
         ],
         "position": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:26–0:30: name and prompt on the moving figure crossing from stone to the tree boardwalk. Red fauxhawk, dark rolled sleeves, grey sandals and charcoal shorts. Fanbyte FR_Mob:Derek portrait deabe93a02a94a00150555c5c4f85d92.jpg and description (circling over the bridges)."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871456 deck, 1254871455 tree and 1254871584 rope bridge."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Position [511.3, -65.0701, 440.3] and yaw estimated from the approach and scene geometry, not captured transforms. Start of the clockwise crossing; O4fy3aWf0pw 0:00–3:18 marker fitted to both decks and roads. Lap closure estimated."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:26–0:30: name and prompt on the moving figure crossing from stone to the tree boardwalk. Red fauxhawk, dark rolled sleeves, grey sandals and charcoal shorts. Fanbyte FR_Mob:Derek portrait deabe93a02a94a00150555c5c4f85d92.jpg and description (circling over the bridges)."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871456 deck, 1254871455 tree and 1254871584 rope bridge."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Position [511.3, -65.0701, 440.3] and yaw estimated from the approach and scene geometry, not captured transforms. Start of the clockwise crossing; O4fy3aWf0pw 0:00–3:18 marker fitted to both decks and roads. Lap closure estimated."
           }
         ],
         "position_w": [
@@ -2375,36 +2510,72 @@
         ],
         "rotation": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:26–0:30: name and prompt on the moving figure crossing from stone to the tree boardwalk. Red fauxhawk, dark rolled sleeves, grey sandals and charcoal shorts. Fanbyte FR_Mob:Derek portrait deabe93a02a94a00150555c5c4f85d92.jpg and description (circling over the bridges)."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871456 deck, 1254871455 tree and 1254871584 rope bridge."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Position [511.3, -65.0701, 440.3] and yaw estimated from the approach and scene geometry, not captured transforms. Start of the clockwise crossing; O4fy3aWf0pw 0:00–3:18 marker fitted to both decks and roads. Lap closure estimated."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:26–0:30: name and prompt on the moving figure crossing from stone to the tree boardwalk. Red fauxhawk, dark rolled sleeves, grey sandals and charcoal shorts. Fanbyte FR_Mob:Derek portrait deabe93a02a94a00150555c5c4f85d92.jpg and description (circling over the bridges)."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871456 deck, 1254871455 tree and 1254871584 rope bridge."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Position [511.3, -65.0701, 440.3] and yaw estimated from the approach and scene geometry, not captured transforms. Start of the clockwise crossing; O4fy3aWf0pw 0:00–3:18 marker fitted to both decks and roads. Lap closure estimated."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:26–0:30: name and prompt on the moving figure crossing from stone to the tree boardwalk. Red fauxhawk, dark rolled sleeves, grey sandals and charcoal shorts. Fanbyte FR_Mob:Derek portrait deabe93a02a94a00150555c5c4f85d92.jpg and description (circling over the bridges)."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871456 deck, 1254871455 tree and 1254871584 rope bridge."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Position [511.3, -65.0701, 440.3] and yaw estimated from the approach and scene geometry, not captured transforms. Start of the clockwise crossing; O4fy3aWf0pw 0:00–3:18 marker fitted to both decks and roads. Lap closure estimated."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:26–0:30: name and prompt on the moving figure crossing from stone to the tree boardwalk. Red fauxhawk, dark rolled sleeves, grey sandals and charcoal shorts. Fanbyte FR_Mob:Derek portrait deabe93a02a94a00150555c5c4f85d92.jpg and description (circling over the bridges)."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871456 deck, 1254871455 tree and 1254871584 rope bridge."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Position [511.3, -65.0701, 440.3] and yaw estimated from the approach and scene geometry, not captured transforms. Start of the clockwise crossing; O4fy3aWf0pw 0:00–3:18 marker fitted to both decks and roads. Lap closure estimated."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:26–0:30: name and prompt on the moving figure crossing from stone to the tree boardwalk. Red fauxhawk, dark rolled sleeves, grey sandals and charcoal shorts. Fanbyte FR_Mob:Derek portrait deabe93a02a94a00150555c5c4f85d92.jpg and description (circling over the bridges)."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871456 deck, 1254871455 tree and 1254871584 rope bridge."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Position [511.3, -65.0701, 440.3] and yaw estimated from the approach and scene geometry, not captured transforms. Start of the clockwise crossing; O4fy3aWf0pw 0:00–3:18 marker fitted to both decks and roads. Lap closure estimated."
           }
         ],
         "capture_match": [
@@ -2415,14 +2586,22 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob:Derek"
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:26–0:30: name and prompt on the moving figure crossing from stone to the tree boardwalk. Red fauxhawk, dark rolled sleeves, grey sandals and charcoal shorts. Fanbyte FR_Mob:Derek portrait deabe93a02a94a00150555c5c4f85d92.jpg and description (circling over the bridges)."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 555 human_m_freestyle_09.agr: visual outfit match, not a captured model ID."
           }
         ],
         "model_file_name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob:Derek"
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:26–0:30: name and prompt on the moving figure crossing from stone to the tree boardwalk. Red fauxhawk, dark rolled sleeves, grey sandals and charcoal shorts. Fanbyte FR_Mob:Derek portrait deabe93a02a94a00150555c5c4f85d92.jpg and description (circling over the bridges)."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 555 human_m_freestyle_09.agr: visual outfit match, not a captured model ID."
           }
         ],
         "greeting_reason": [
@@ -2430,11 +2609,41 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:26–0:30: name and prompt on the moving figure crossing from stone to the tree boardwalk. Red fauxhawk, dark rolled sleeves, grey sandals and charcoal shorts. Fanbyte FR_Mob:Derek portrait deabe93a02a94a00150555c5c4f85d92.jpg and description (circling over the bridges)."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871456 deck, 1254871455 tree and 1254871584 rope bridge."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position [511.3, -65.0701, 440.3] and yaw estimated from the approach and scene geometry, not captured transforms. Start of the clockwise crossing; O4fy3aWf0pw 0:00–3:18 marker fitted to both decks and roads. Lap closure estimated."
+          }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:26–0:30: name and prompt on the moving figure crossing from stone to the tree boardwalk. Red fauxhawk, dark rolled sleeves, grey sandals and charcoal shorts. Fanbyte FR_Mob:Derek portrait deabe93a02a94a00150555c5c4f85d92.jpg and description (circling over the bridges)."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871456 deck, 1254871455 tree and 1254871584 rope bridge."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position [511.3, -65.0701, 440.3] and yaw estimated from the approach and scene geometry, not captured transforms. Start of the clockwise crossing; O4fy3aWf0pw 0:00–3:18 marker fitted to both decks and roads. Lap closure estimated."
+          }
         ]
       },
-      "model_id": 312,
-      "model_file_name": "human_m_freestyle_03.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "model_id": 555,
+      "model_file_name": "human_m_freestyle_09.agr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -2.070143,
+      "fishing_zone_id": 562
     },
     {
       "npc_id": 9500000784,
@@ -2539,29 +2748,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1305.5,
-        -62.325,
-        906.0
+        532.15,
+        -42.2657,
+        294.4
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.8499136581337349,
+        -0.3394988,
         0.0,
-        0.5269219806743053
+        0.94060649
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 120,
-          "poi_name": "Sacred Grove Shallows",
-          "match_score": 21
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 120 by longest normalized whole-name score 21; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row stood on the water of the Sacred Grove Shallows fishing area (probe water object water_sanctuary_eastmarsh02.adr, surface y -65.945, lake bed 1 to 2.4 m below) with eight other people. The travel POI \"Sacred Grove Shallows\" (travel.json id 120) arrives on the bank at spawn -1317, -65, 894 and the 2014 placements put the fishing camp there (sg_fishing_pole_02 at -1317.4, -64.6, 899.1; sh_crate_01 and mkt_baitbucket_01 at -1318.6, 900.4), with Reed Stillwater (Legacy spawn) at -1319.8, -65.6, 898.9. Moved onto the dry bank north of the camp (project compass: north = +x), 1 to 3 m above the water, 3.4 m apart, facing the camp; moved 21.4 m north from [-1326.900869, -65.8164, 906.780675] to [-1305.5, -62.325, 906.0], world editor /api/probe: stand.y -62.325 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "Emmie Summersong O4fy3aWf0pw 2:56 and zaBcy3mmZ7w 4:24: Dwight stands left of the road by the fence, facing the last planks. Blond, bright blue T-shirt and grey cargo shorts; barefoot. sg_fishing_stream, scene 562 terrain objects: 1254871584 rope bridge, 1254871730 fence, 1254871728 lamp. (R) Position [532.15, -42.2657, 294.4] and yaw estimated from the approach and scene geometry, not captured transforms.",
       "source": [
         {
           "kind": "client",
@@ -2570,6 +2773,22 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong O4fy3aWf0pw 2:56 and zaBcy3mmZ7w 4:24: Dwight stands left of the road by the fence, facing the last planks. Blond, bright blue T-shirt and grey cargo shorts; barefoot."
+        },
+        {
+          "kind": "client",
+          "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871584 rope bridge, 1254871730 fence, 1254871728 lamp."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Position [532.15, -42.2657, 294.4] and yaw estimated from the approach and scene geometry, not captured transforms."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 553 human_m_freestyle_07.agr: visual outfit match, not a captured model ID."
         }
       ],
       "field_sources": {
@@ -2763,18 +2982,30 @@
         ],
         "position": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 2:56 and zaBcy3mmZ7w 4:24: Dwight stands left of the road by the fence, facing the last planks. Blond, bright blue T-shirt and grey cargo shorts; barefoot."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871584 rope bridge, 1254871730 fence, 1254871728 lamp."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Position [532.15, -42.2657, 294.4] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 2:56 and zaBcy3mmZ7w 4:24: Dwight stands left of the road by the fence, facing the last planks. Blond, bright blue T-shirt and grey cargo shorts; barefoot."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871584 rope bridge, 1254871730 fence, 1254871728 lamp."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Position [532.15, -42.2657, 294.4] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "position_w": [
@@ -2785,36 +3016,72 @@
         ],
         "rotation": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 2:56 and zaBcy3mmZ7w 4:24: Dwight stands left of the road by the fence, facing the last planks. Blond, bright blue T-shirt and grey cargo shorts; barefoot."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871584 rope bridge, 1254871730 fence, 1254871728 lamp."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Position [532.15, -42.2657, 294.4] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 2:56 and zaBcy3mmZ7w 4:24: Dwight stands left of the road by the fence, facing the last planks. Blond, bright blue T-shirt and grey cargo shorts; barefoot."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871584 rope bridge, 1254871730 fence, 1254871728 lamp."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Position [532.15, -42.2657, 294.4] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 2:56 and zaBcy3mmZ7w 4:24: Dwight stands left of the road by the fence, facing the last planks. Blond, bright blue T-shirt and grey cargo shorts; barefoot."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871584 rope bridge, 1254871730 fence, 1254871728 lamp."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Position [532.15, -42.2657, 294.4] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 2:56 and zaBcy3mmZ7w 4:24: Dwight stands left of the road by the fence, facing the last planks. Blond, bright blue T-shirt and grey cargo shorts; barefoot."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871584 rope bridge, 1254871730 fence, 1254871728 lamp."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Position [532.15, -42.2657, 294.4] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 2:56 and zaBcy3mmZ7w 4:24: Dwight stands left of the road by the fence, facing the last planks. Blond, bright blue T-shirt and grey cargo shorts; barefoot."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871584 rope bridge, 1254871730 fence, 1254871728 lamp."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Position [532.15, -42.2657, 294.4] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "capture_match": [
@@ -2825,14 +3092,22 @@
         ],
         "model_id": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 2:56 and zaBcy3mmZ7w 4:24: Dwight stands left of the road by the fence, facing the last planks. Blond, bright blue T-shirt and grey cargo shorts; barefoot."
+          },
+          {
             "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "evidence": "Models.txt 553 human_m_freestyle_07.agr: visual outfit match, not a captured model ID."
           }
         ],
         "model_file_name": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 2:56 and zaBcy3mmZ7w 4:24: Dwight stands left of the road by the fence, facing the last planks. Blond, bright blue T-shirt and grey cargo shorts; barefoot."
+          },
+          {
             "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "evidence": "Models.txt 553 human_m_freestyle_07.agr: visual outfit match, not a captured model ID."
           }
         ],
         "greeting_reason": [
@@ -2840,11 +3115,41 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 2:56 and zaBcy3mmZ7w 4:24: Dwight stands left of the road by the fence, facing the last planks. Blond, bright blue T-shirt and grey cargo shorts; barefoot."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871584 rope bridge, 1254871730 fence, 1254871728 lamp."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position [532.15, -42.2657, 294.4] and yaw estimated from the approach and scene geometry, not captured transforms."
+          }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 2:56 and zaBcy3mmZ7w 4:24: Dwight stands left of the road by the fence, facing the last planks. Blond, bright blue T-shirt and grey cargo shorts; barefoot."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871584 rope bridge, 1254871730 fence, 1254871728 lamp."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position [532.15, -42.2657, 294.4] and yaw estimated from the approach and scene geometry, not captured transforms."
+          }
         ]
       },
-      "model_id": 555,
-      "model_file_name": "human_m_freestyle_09.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "model_id": 553,
+      "model_file_name": "human_m_freestyle_07.agr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -0.692768,
+      "fishing_zone_id": 562
     },
     {
       "npc_id": 9500000785,
@@ -5376,9 +5681,9 @@
         0.0,
         0.9884702243288492
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "high",
       "placement_candidates": [
         {
           "poi_id": 18,
@@ -5387,7 +5692,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 18. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 0.5 m south from [-1263.207283, -49.042, 789.26331] to [-1263.71, -49.15, 789.26], world editor /api/probe: stand.y -49.15 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) The Graveyard Wraith is the boss inside the Cursed Graveyard, not a resident at the Stillwater warpstone. The old POI 18 offset is retained only as a record. Fight 14018 places the boss at the tomb in the instance.",
       "source": [
         {
           "kind": "client",
@@ -5741,18 +6046,18 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 18 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "kind": "reconstructed",
+            "evidence": "(R) Historical offset from Stillwater Crossing POI 18, not a spawn or a coordinate in the Cursed Graveyard."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "kind": "client",
+            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest row 18 supplies the historical town anchor only."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) The boss has its own position in fights/14018.json, scene sg_stillwater_crossing_combat."
           }
         ],
         "position_w": [
@@ -5773,20 +6078,20 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "video",
+            "evidence": "4pEM5UFXWO4 0-6s and 38-42s: the town warpstone and graveyard gate are separate. 5Su_nfQZyHU 6-20s: the gate starts Cursed Graveyard; the named Wraith appears at the tomb inside."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "wiki",
+            "evidence": "FR Place:Cursed Graveyard lists the dungeon entrance as the battle starter and defeating the graveyard wraith as its primary goal."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) High confidence in the instance assignment, not the old coordinates: Global.Text 115823, 115827 and 115968 agree with the boss and objective visible in 5Su_nfQZyHU at 20s."
           }
         ],
         "placement_candidates": [
@@ -5867,29 +6172,23 @@
       ],
       "services_reason": null,
       "position": [
-        -1313.0,
-        -63.987,
-        903.5
+        375.67,
+        -55.8871,
+        448.61
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.8832636547781797,
+        0.96126551,
         0.0,
-        0.46887665344724994
+        0.27562404
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 120,
-          "poi_name": "Sacred Grove Shallows",
-          "match_score": 21
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 120 by longest normalized whole-name score 21; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row stood on the water of the Sacred Grove Shallows fishing area (probe water object water_sanctuary_eastmarsh02.adr, surface y -65.945, lake bed 1 to 2.4 m below) with eight other people. The travel POI \"Sacred Grove Shallows\" (travel.json id 120) arrives on the bank at spawn -1317, -65, 894 and the 2014 placements put the fishing camp there (sg_fishing_pole_02 at -1317.4, -64.6, 899.1; sh_crate_01 and mkt_baitbucket_01 at -1318.6, 900.4), with Reed Stillwater (Legacy spawn) at -1319.8, -65.6, 898.9. Moved onto the dry bank north of the camp (project compass: north = +x), 1 to 3 m above the water, 3.4 m apart, facing the camp; moved 9.8 m north from [-1322.739479, -64.82256, 902.505048] to [-1313.0, -63.987, 903.5], world editor /api/probe: stand.y -63.987 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "Emmie Summersong O4fy3aWf0pw 0:52–0:58 and zaBcy3mmZ7w 2:04–2:14: hovering beside the red cart, between sacks and barrels, looking toward the open paving. sg_fishing_stream terrain object 1254871393 sh_cart_vendor_01.adr, sacks 1254871216 and barrel 1254871217 opposite the three benches. Sacred Grove Shallows, fishing_spots.json scene 562. (R) Position [375.67, -55.8871, 448.61] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat.",
       "source": [
         {
           "kind": "client",
@@ -5898,6 +6197,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong O4fy3aWf0pw 0:52–0:58 and zaBcy3mmZ7w 2:04–2:14: hovering beside the red cart, between sacks and barrels, looking toward the open paving."
+        },
+        {
+          "kind": "client",
+          "evidence": "sg_fishing_stream terrain object 1254871393 sh_cart_vendor_01.adr, sacks 1254871216 and barrel 1254871217 opposite the three benches. Sacred Grove Shallows, fishing_spots.json scene 562."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Position [375.67, -55.8871, 448.61] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
         }
       ],
       "field_sources": {
@@ -6095,18 +6406,30 @@
         ],
         "position": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:52–0:58 and zaBcy3mmZ7w 2:04–2:14: hovering beside the red cart, between sacks and barrels, looking toward the open paving."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "sg_fishing_stream terrain object 1254871393 sh_cart_vendor_01.adr, sacks 1254871216 and barrel 1254871217 opposite the three benches. Sacred Grove Shallows, fishing_spots.json scene 562."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Position [375.67, -55.8871, 448.61] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:52–0:58 and zaBcy3mmZ7w 2:04–2:14: hovering beside the red cart, between sacks and barrels, looking toward the open paving."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871393 sh_cart_vendor_01.adr, sacks 1254871216 and barrel 1254871217 opposite the three benches. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Position [375.67, -55.8871, 448.61] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "position_w": [
@@ -6117,36 +6440,72 @@
         ],
         "rotation": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:52–0:58 and zaBcy3mmZ7w 2:04–2:14: hovering beside the red cart, between sacks and barrels, looking toward the open paving."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "sg_fishing_stream terrain object 1254871393 sh_cart_vendor_01.adr, sacks 1254871216 and barrel 1254871217 opposite the three benches. Sacred Grove Shallows, fishing_spots.json scene 562."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Position [375.67, -55.8871, 448.61] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:52–0:58 and zaBcy3mmZ7w 2:04–2:14: hovering beside the red cart, between sacks and barrels, looking toward the open paving."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871393 sh_cart_vendor_01.adr, sacks 1254871216 and barrel 1254871217 opposite the three benches. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Position [375.67, -55.8871, 448.61] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:52–0:58 and zaBcy3mmZ7w 2:04–2:14: hovering beside the red cart, between sacks and barrels, looking toward the open paving."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871393 sh_cart_vendor_01.adr, sacks 1254871216 and barrel 1254871217 opposite the three benches. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Position [375.67, -55.8871, 448.61] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:52–0:58 and zaBcy3mmZ7w 2:04–2:14: hovering beside the red cart, between sacks and barrels, looking toward the open paving."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871393 sh_cart_vendor_01.adr, sacks 1254871216 and barrel 1254871217 opposite the three benches. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Position [375.67, -55.8871, 448.61] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:52–0:58 and zaBcy3mmZ7w 2:04–2:14: hovering beside the red cart, between sacks and barrels, looking toward the open paving."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871393 sh_cart_vendor_01.adr, sacks 1254871216 and barrel 1254871217 opposite the three benches. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Position [375.67, -55.8871, 448.61] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "capture_match": [
@@ -6154,8 +6513,38 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:52–0:58 and zaBcy3mmZ7w 2:04–2:14: hovering beside the red cart, between sacks and barrels, looking toward the open paving."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871393 sh_cart_vendor_01.adr, sacks 1254871216 and barrel 1254871217 opposite the three benches. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position [375.67, -55.8871, 448.61] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 0:52–0:58 and zaBcy3mmZ7w 2:04–2:14: hovering beside the red cart, between sacks and barrels, looking toward the open paving."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871393 sh_cart_vendor_01.adr, sacks 1254871216 and barrel 1254871217 opposite the three benches. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position [375.67, -55.8871, 448.61] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
+          }
         ]
-      }
+      },
+      "fishing_zone_id": 562,
+      "heading": 2.583115
     },
     {
       "npc_id": 9000000103,
@@ -6280,106 +6669,11 @@
               "evidence": "title_string_id corrected from raw locale hash 2734608986 to Global.Text id 116493 (content_check text_raw_hash, 2026-10-15)"
             }
           ]
-        },
-        {
-          "quest_id": 3070043,
-          "title": "Fisherman: To the Rescue!",
-          "title_string_id": 412262,
-          "relation": "gives",
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster G - Big J's crew at Wintery Basin (Snowhill), row 39; name 'Fisherman: To the Rescue!'; title id cell 1050206127 / 20799686"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3070043 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-            },
-            {
-              "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 1050206127 to Global.Text id 412262 (content_check text_raw_hash, 2026-10-15)"
-            }
-          ]
-        },
-        {
-          "quest_id": 3070045,
-          "title": "Fisherman: Sunken Treasure",
-          "title_string_id": 412195,
-          "relation": "gives",
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster G - Big J's crew at Wintery Basin (Snowhill), row 41; name 'Fisherman: Sunken Treasure'; title id cell 2827127973 / 3897195439"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3070045 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) source explicitly says after row 40; mapped that page label to the preceding batch content key"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-            },
-            {
-              "kind": "client",
-              "evidence": "title_string_id corrected from raw locale hash 2827127973 to Global.Text id 412195 (content_check text_raw_hash, 2026-10-15)"
-            }
-          ]
-        },
-        {
-          "quest_id": 3953730,
-          "title": "Catch of the Day",
-          "title_string_id": 410067,
-          "relation": "gives",
-          "source": [
-            {
-              "kind": "wiki",
-              "evidence": "Catch of the Day (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_catch_of_the_day_8860b4)."
-            }
-          ]
         }
       ],
       "quest_ids_given": [
         3050015,
-        3050016,
-        3070043,
-        3070045,
-        3953730
+        3050016
       ],
       "quests_given_text": [
         "Chef: Stillwater Inn (unlocks the job), Chef: Gavin Gone Missing. Reminder strings \"Stillwater - reminder:helena - stillwater inn(v2)\" (2667668579) are dev notes. Receives a flier (4062689597). Farmer's Market customer entries \"Farmer's Market - Helena\" (1773285688) and \"Helena's Shopping List\" (3414646744) exist; whether they are this Helena is unproven."
@@ -6426,6 +6720,14 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1691; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2948 (ModelId=957, ModelFileName=fairy_f_helena.agr, NameId=116519)."
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong 4Ee3hpEStUM 05:12-18: named angler Helena on the raised side porch. 4pEM5UFXWO4 01:28-32: the Stillwater Chef is a different pixie."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Mob:Helena distinguishes both roles; image 172190 matches straw hat, red sleeves, suspenders and yellow sandals."
         }
       ],
       "field_sources": {
@@ -6617,174 +6919,22 @@
         ],
         "quests_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Stillwater Crossing.md#Part B. Job trainers and job NPCs, row 45; source cell: [client] [wiki Chef]"
+            "kind": "video",
+            "evidence": "Emmie Summersong 4Ee3hpEStUM 05:12-18: named angler Helena on the raised side porch. 4pEM5UFXWO4 01:28-32: the Stillwater Chef is a different pixie."
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Stillwater Crossing.md#Part B. Job trainers and job NPCs, row 45; source cell: [client] [wiki Chef]"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Chef.md: Quest line > Trainer series 3: Stillwater Crossing (Helena), row S1; name 'Chef: Stillwater Inn'; title id cell ucdt 2218586113 / ugdt 3752834667"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Chef.md: Quest line > Trainer series 3: Stillwater Crossing (Helena), row S1; name 'Chef: Stillwater Inn'; title id cell ucdt 2218586113 / ugdt 3752834667"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3050015 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Chef.md: Quest line > Trainer series 3: Stillwater Crossing (Helena), row S2; name 'Chef: Gavin Gone Missing'; title id cell ucdt 2734608986 / ugdt 273397117"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Chef.md: Quest line > Trainer series 3: Stillwater Crossing (Helena), row S2; name 'Chef: Gavin Gone Missing'; title id cell ucdt 2734608986 / ugdt 273397117"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3050016 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row S1; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster G - Big J's crew at Wintery Basin (Snowhill), row 36; name 'Fisherman: Plenty of Fish'; title id cell 3182666508 / 1419650360"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3070040 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 35; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster G - Big J's crew at Wintery Basin (Snowhill), row 39; name 'Fisherman: To the Rescue!'; title id cell 1050206127 / 20799686"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3070043 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster G - Big J's crew at Wintery Basin (Snowhill), row 41; name 'Fisherman: Sunken Treasure'; title id cell 2827127973 / 3897195439"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3070045 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 40; mapped that page label to the preceding batch content key"
+            "evidence": "Fanbyte FR_Mob:Helena distinguishes both roles; image 172190 matches straw hat, red sleeves, suspenders and yellow sandals."
           }
         ],
         "quest_ids_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Chef.md: Quest line > Trainer series 3: Stillwater Crossing (Helena), row S1; name 'Chef: Stillwater Inn'; title id cell ucdt 2218586113 / ugdt 3752834667"
+            "kind": "video",
+            "evidence": "Emmie Summersong 4Ee3hpEStUM 05:12-18: named angler Helena on the raised side porch. 4pEM5UFXWO4 01:28-32: the Stillwater Chef is a different pixie."
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Chef.md: Quest line > Trainer series 3: Stillwater Crossing (Helena), row S1; name 'Chef: Stillwater Inn'; title id cell ucdt 2218586113 / ugdt 3752834667"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3050015 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Chef.md: Quest line > Trainer series 3: Stillwater Crossing (Helena), row S2; name 'Chef: Gavin Gone Missing'; title id cell ucdt 2734608986 / ugdt 273397117"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/Jobs/Chef.md: Quest line > Trainer series 3: Stillwater Crossing (Helena), row S2; name 'Chef: Gavin Gone Missing'; title id cell ucdt 2734608986 / ugdt 273397117"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3050016 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row S1; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster G - Big J's crew at Wintery Basin (Snowhill), row 36; name 'Fisherman: Plenty of Fish'; title id cell 3182666508 / 1419650360"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3070040 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 35; mapped that page label to the preceding batch content key"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster G - Big J's crew at Wintery Basin (Snowhill), row 39; name 'Fisherman: To the Rescue!'; title id cell 1050206127 / 20799686"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3070043 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster G - Big J's crew at Wintery Basin (Snowhill), row 41; name 'Fisherman: Sunken Treasure'; title id cell 2827127973 / 3897195439"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3070045 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) source explicitly says after row 40; mapped that page label to the preceding batch content key"
+            "evidence": "Fanbyte FR_Mob:Helena distinguishes both roles; image 172190 matches straw hat, red sleeves, suspenders and yellow sandals."
           }
         ],
         "quests_given_text": [
@@ -7582,34 +7732,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1307.5,
-        -62.75,
-        903.0
+        563.15,
+        -58.4121,
+        410.16
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.8112421851755617,
+        -0.8211328,
         0.0,
-        0.5847102846637638
+        0.57073717
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 120,
-          "poi_name": "Sacred Grove Shallows",
-          "match_score": 21
-        },
-        {
-          "poi_id": 127,
-          "poi_name": "Rainbow Lake",
-          "match_score": 12
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 120 by longest normalized whole-name score 21; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row stood on the water of the Sacred Grove Shallows fishing area (probe water object water_sanctuary_eastmarsh02.adr, surface y -65.945, lake bed 1 to 2.4 m below) with eight other people. The travel POI \"Sacred Grove Shallows\" (travel.json id 120) arrives on the bank at spawn -1317, -65, 894 and the 2014 placements put the fishing camp there (sg_fishing_pole_02 at -1317.4, -64.6, 899.1; sh_crate_01 and mkt_baitbucket_01 at -1318.6, 900.4), with Reed Stillwater (Legacy spawn) at -1319.8, -65.6, 898.9. Moved onto the dry bank north of the camp (project compass: north = +x), 1 to 3 m above the water, 3.4 m apart, facing the camp; moved 14.4 m north from [-1321.158004, -65.9446, 907.525618] to [-1307.5, -62.75, 903.0], world editor /api/probe: stand.y -62.75 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "lM7Pzhp9h6k 1:04–1:16 and 5:34–5:36: named quest turn-in beside the hook-sign bait cart and stack of barrels overlooking the road. Not the enclosed lure market. sg_fishing_stream terrain object 1254871515 sh_cart_fishing_vendor_01.adr, barrel stack 1254871513, lamp 1254871514 and pole 1254871519. Sacred Grove Shallows, fishing_spots.json scene 562. (R) Position [563.15, -58.4121, 410.16] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat.",
       "source": [
         {
           "kind": "client",
@@ -7622,6 +7761,26 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "lM7Pzhp9h6k 1:04–1:16 and 5:34–5:36: named quest turn-in beside the hook-sign bait cart and stack of barrels overlooking the road. Not the enclosed lure market."
+        },
+        {
+          "kind": "client",
+          "evidence": "sg_fishing_stream terrain object 1254871515 sh_cart_fishing_vendor_01.adr, barrel stack 1254871513, lamp 1254871514 and pole 1254871519. Sacred Grove Shallows, fishing_spots.json scene 562."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Position [563.15, -58.4121, 410.16] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 409822-27, 409878-83, 409886-90 and 409896: Jonah asks for slugmud skippers, butter flyfish, then baconfish. The later large-fish repeat has its own 409912-14 objectives."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) On Talk while the catch is incomplete. Exact reminder timing not filmed."
         }
       ],
       "field_sources": {
@@ -8031,18 +8190,30 @@
         ],
         "position": [
           {
+            "kind": "video",
+            "evidence": "lM7Pzhp9h6k 1:04–1:16 and 5:34–5:36: named quest turn-in beside the hook-sign bait cart and stack of barrels overlooking the road. Not the enclosed lure market."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "sg_fishing_stream terrain object 1254871515 sh_cart_fishing_vendor_01.adr, barrel stack 1254871513, lamp 1254871514 and pole 1254871519. Sacred Grove Shallows, fishing_spots.json scene 562."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Position [563.15, -58.4121, 410.16] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "lM7Pzhp9h6k 1:04–1:16 and 5:34–5:36: named quest turn-in beside the hook-sign bait cart and stack of barrels overlooking the road. Not the enclosed lure market."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871515 sh_cart_fishing_vendor_01.adr, barrel stack 1254871513, lamp 1254871514 and pole 1254871519. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Position [563.15, -58.4121, 410.16] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "position_w": [
@@ -8053,36 +8224,72 @@
         ],
         "rotation": [
           {
+            "kind": "video",
+            "evidence": "lM7Pzhp9h6k 1:04–1:16 and 5:34–5:36: named quest turn-in beside the hook-sign bait cart and stack of barrels overlooking the road. Not the enclosed lure market."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "sg_fishing_stream terrain object 1254871515 sh_cart_fishing_vendor_01.adr, barrel stack 1254871513, lamp 1254871514 and pole 1254871519. Sacred Grove Shallows, fishing_spots.json scene 562."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Position [563.15, -58.4121, 410.16] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "lM7Pzhp9h6k 1:04–1:16 and 5:34–5:36: named quest turn-in beside the hook-sign bait cart and stack of barrels overlooking the road. Not the enclosed lure market."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871515 sh_cart_fishing_vendor_01.adr, barrel stack 1254871513, lamp 1254871514 and pole 1254871519. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Position [563.15, -58.4121, 410.16] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "lM7Pzhp9h6k 1:04–1:16 and 5:34–5:36: named quest turn-in beside the hook-sign bait cart and stack of barrels overlooking the road. Not the enclosed lure market."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871515 sh_cart_fishing_vendor_01.adr, barrel stack 1254871513, lamp 1254871514 and pole 1254871519. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Position [563.15, -58.4121, 410.16] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "lM7Pzhp9h6k 1:04–1:16 and 5:34–5:36: named quest turn-in beside the hook-sign bait cart and stack of barrels overlooking the road. Not the enclosed lure market."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871515 sh_cart_fishing_vendor_01.adr, barrel stack 1254871513, lamp 1254871514 and pole 1254871519. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Position [563.15, -58.4121, 410.16] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "lM7Pzhp9h6k 1:04–1:16 and 5:34–5:36: named quest turn-in beside the hook-sign bait cart and stack of barrels overlooking the road. Not the enclosed lure market."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871515 sh_cart_fishing_vendor_01.adr, barrel stack 1254871513, lamp 1254871514 and pole 1254871519. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Position [563.15, -58.4121, 410.16] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "capture_match": [
@@ -8094,13 +8301,21 @@
         "model_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AJonah_Relicreel"
+            "evidence": "(R) Models.txt 1585 fairy_m_chip_numbwing.agr supplies the fisherman mesh cap, vest and fan wings. Appearance match only; Jonah retains his own name and services."
+          },
+          {
+            "kind": "video",
+            "evidence": "lM7Pzhp9h6k 1:08-1:10 and 5:36-5:38: Jonah Relicreel close-ups show a fishbone cap, dark vest, short sleeves and marked yellow-green wings."
           }
         ],
         "model_file_name": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AJonah_Relicreel"
+            "evidence": "(R) Models.txt 1585 fairy_m_chip_numbwing.agr supplies the fisherman mesh cap, vest and fan wings. Appearance match only; Jonah retains his own name and services."
+          },
+          {
+            "kind": "video",
+            "evidence": "lM7Pzhp9h6k 1:08-1:10 and 5:36-5:38: Jonah Relicreel close-ups show a fishbone cap, dark vest, short sleeves and marked yellow-green wings."
           }
         ],
         "greeting_reason": [
@@ -8108,11 +8323,77 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "video",
+            "evidence": "lM7Pzhp9h6k 1:04–1:16 and 5:34–5:36: named quest turn-in beside the hook-sign bait cart and stack of barrels overlooking the road. Not the enclosed lure market."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871515 sh_cart_fishing_vendor_01.adr, barrel stack 1254871513, lamp 1254871514 and pole 1254871519. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position [563.15, -58.4121, 410.16] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "lM7Pzhp9h6k 1:04–1:16 and 5:34–5:36: named quest turn-in beside the hook-sign bait cart and stack of barrels overlooking the road. Not the enclosed lure market."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871515 sh_cart_fishing_vendor_01.adr, barrel stack 1254871513, lamp 1254871514 and pole 1254871519. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position [563.15, -58.4121, 410.16] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
+          }
+        ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409827, 409883, 409896: Jonah Relicreel quest reminders."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Match reminders to the active objective, not general Talk. Exact timing unconfirmed."
+          }
         ]
       },
-      "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "model_id": 1585,
+      "model_file_name": "fairy_m_chip_numbwing.agr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "fishing_zone_id": 562,
+      "heading": -1.926786,
+      "quest_replies": [
+        {
+          "quest_id": 3070009,
+          "objective_ids": [
+            1
+          ],
+          "text_id": 409827,
+          "response_text_id": 4826
+        },
+        {
+          "quest_id": 3070010,
+          "objective_ids": [
+            1
+          ],
+          "text_id": 409883,
+          "response_text_id": 4826
+        },
+        {
+          "quest_id": 3070013,
+          "objective_ids": [
+            1
+          ],
+          "text_id": 409896,
+          "response_text_id": 4826
+        }
+      ]
     },
     {
       "npc_id": 9000000124,
@@ -9191,29 +9472,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1312.5,
-        -63.919,
-        899.5
+        604.8,
+        -39.13,
+        308.35
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.7354983197565639,
+        -0.75305765,
         0.0,
-        0.6775265468122053
+        0.65795454
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 120,
-          "poi_name": "Sacred Grove Shallows",
-          "match_score": 21
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 120 by longest normalized whole-name score 21; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row stood on the water of the Sacred Grove Shallows fishing area (probe water object water_sanctuary_eastmarsh02.adr, surface y -65.945, lake bed 1 to 2.4 m below) with eight other people. The travel POI \"Sacred Grove Shallows\" (travel.json id 120) arrives on the bank at spawn -1317, -65, 894 and the 2014 placements put the fishing camp there (sg_fishing_pole_02 at -1317.4, -64.6, 899.1; sh_crate_01 and mkt_baitbucket_01 at -1318.6, 900.4), with Reed Stillwater (Legacy spawn) at -1319.8, -65.6, 898.9. Moved onto the dry bank north of the camp (project compass: north = +x), 1 to 3 m above the water, 3.4 m apart, facing the camp; moved 8.8 m north from [-1321.102274, -64.82256, 901.162709] to [-1312.5, -63.919, 899.5], world editor /api/probe: stand.y -63.919 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "Emmie Summersong zaBcy3mmZ7w 4:46–4:48 and Strongheart 0LCKMQz3zMs 4:50–5:00: Melanie between the drying rack and steps in front of the barrels, facing out. Short dark curls, green logo tee, red Bermuda shorts and sandals, not the beanie and jeans of 3894. sg_fishing_stream, scene 562 terrain objects: 1254871775 fish rack, 1254871792 barrels, 1254871750 house. (R) Position [604.8, -39.13, 308.35] and yaw estimated from the approach and scene geometry, not captured transforms.",
       "source": [
         {
           "kind": "client",
@@ -9226,6 +9501,22 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong zaBcy3mmZ7w 4:46–4:48 and Strongheart 0LCKMQz3zMs 4:50–5:00: Melanie between the drying rack and steps in front of the barrels, facing out. Short dark curls, green logo tee, red Bermuda shorts and sandals, not the beanie and jeans of 3894."
+        },
+        {
+          "kind": "client",
+          "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871775 fish rack, 1254871792 barrels, 1254871750 house."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Position [604.8, -39.13, 308.35] and yaw estimated from the approach and scene geometry, not captured transforms."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 963 human_f_valerie.agr: visual outfit match, not a captured model ID."
         }
       ],
       "field_sources": {
@@ -9491,18 +9782,30 @@
         ],
         "position": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:46–4:48 and Strongheart 0LCKMQz3zMs 4:50–5:00: Melanie between the drying rack and steps in front of the barrels, facing out. Short dark curls, green logo tee, red Bermuda shorts and sandals, not the beanie and jeans of 3894."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871775 fish rack, 1254871792 barrels, 1254871750 house."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Position [604.8, -39.13, 308.35] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:46–4:48 and Strongheart 0LCKMQz3zMs 4:50–5:00: Melanie between the drying rack and steps in front of the barrels, facing out. Short dark curls, green logo tee, red Bermuda shorts and sandals, not the beanie and jeans of 3894."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871775 fish rack, 1254871792 barrels, 1254871750 house."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Position [604.8, -39.13, 308.35] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "position_w": [
@@ -9513,36 +9816,72 @@
         ],
         "rotation": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:46–4:48 and Strongheart 0LCKMQz3zMs 4:50–5:00: Melanie between the drying rack and steps in front of the barrels, facing out. Short dark curls, green logo tee, red Bermuda shorts and sandals, not the beanie and jeans of 3894."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871775 fish rack, 1254871792 barrels, 1254871750 house."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Position [604.8, -39.13, 308.35] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:46–4:48 and Strongheart 0LCKMQz3zMs 4:50–5:00: Melanie between the drying rack and steps in front of the barrels, facing out. Short dark curls, green logo tee, red Bermuda shorts and sandals, not the beanie and jeans of 3894."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871775 fish rack, 1254871792 barrels, 1254871750 house."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Position [604.8, -39.13, 308.35] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:46–4:48 and Strongheart 0LCKMQz3zMs 4:50–5:00: Melanie between the drying rack and steps in front of the barrels, facing out. Short dark curls, green logo tee, red Bermuda shorts and sandals, not the beanie and jeans of 3894."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871775 fish rack, 1254871792 barrels, 1254871750 house."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Position [604.8, -39.13, 308.35] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:46–4:48 and Strongheart 0LCKMQz3zMs 4:50–5:00: Melanie between the drying rack and steps in front of the barrels, facing out. Short dark curls, green logo tee, red Bermuda shorts and sandals, not the beanie and jeans of 3894."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871775 fish rack, 1254871792 barrels, 1254871750 house."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Position [604.8, -39.13, 308.35] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:46–4:48 and Strongheart 0LCKMQz3zMs 4:50–5:00: Melanie between the drying rack and steps in front of the barrels, facing out. Short dark curls, green logo tee, red Bermuda shorts and sandals, not the beanie and jeans of 3894."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871775 fish rack, 1254871792 barrels, 1254871750 house."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Position [604.8, -39.13, 308.35] and yaw estimated from the approach and scene geometry, not captured transforms."
           }
         ],
         "capture_match": [
@@ -9553,14 +9892,22 @@
         ],
         "model_id": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:46–4:48 and Strongheart 0LCKMQz3zMs 4:50–5:00: Melanie between the drying rack and steps in front of the barrels, facing out. Short dark curls, green logo tee, red Bermuda shorts and sandals, not the beanie and jeans of 3894."
+          },
+          {
             "kind": "client",
-            "evidence": "(R) The client model named after this NPC (human_f_melanie.agr); the row drew humanchild_f_skirtandtunic.adr, a generic or another NPC's model. Checked in lab/tools/model-view and against the NPC's wiki picture."
+            "evidence": "Models.txt 963 human_f_valerie.agr: visual outfit match, not a captured model ID."
           }
         ],
         "model_file_name": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:46–4:48 and Strongheart 0LCKMQz3zMs 4:50–5:00: Melanie between the drying rack and steps in front of the barrels, facing out. Short dark curls, green logo tee, red Bermuda shorts and sandals, not the beanie and jeans of 3894."
+          },
+          {
             "kind": "client",
-            "evidence": "(R) The client model named after this NPC (human_f_melanie.agr); the row drew humanchild_f_skirtandtunic.adr, a generic or another NPC's model. Checked in lab/tools/model-view and against the NPC's wiki picture."
+            "evidence": "Models.txt 963 human_f_valerie.agr: visual outfit match, not a captured model ID."
           }
         ],
         "greeting_reason": [
@@ -9568,11 +9915,41 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:46–4:48 and Strongheart 0LCKMQz3zMs 4:50–5:00: Melanie between the drying rack and steps in front of the barrels, facing out. Short dark curls, green logo tee, red Bermuda shorts and sandals, not the beanie and jeans of 3894."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871775 fish rack, 1254871792 barrels, 1254871750 house."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position [604.8, -39.13, 308.35] and yaw estimated from the approach and scene geometry, not captured transforms."
+          }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong zaBcy3mmZ7w 4:46–4:48 and Strongheart 0LCKMQz3zMs 4:50–5:00: Melanie between the drying rack and steps in front of the barrels, facing out. Short dark curls, green logo tee, red Bermuda shorts and sandals, not the beanie and jeans of 3894."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream, scene 562 terrain objects: 1254871775 fish rack, 1254871792 barrels, 1254871750 house."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position [604.8, -39.13, 308.35] and yaw estimated from the approach and scene geometry, not captured transforms."
+          }
         ]
       },
-      "model_id": 3894,
-      "model_file_name": "human_f_melanie.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "model_id": 963,
+      "model_file_name": "human_f_valerie.agr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -1.705394,
+      "fishing_zone_id": 562
     },
     {
       "npc_id": 9000000157,
@@ -11234,6 +11611,18 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1711; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2968 (ModelId=1589, ModelFileName=human_m_capn_sigmundr.agr, NameId=388950)."
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong 4pEM5UFXWO4 04:04–04:08: named Reed beside the boat is human, with beard, yellow lure hat, plaid shirt, brown waders and rod launcher. qzbqGTfsMCE 00:00 and f5VbJjRa4TU 00:00 show the same human at the Shallows."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "FR_Mob:Reed_Stillwater identifies the Stillwater Crossing boat NPC as a human male."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models 1589 human_m_capn_sigmundr.agr matches the visible outfit and legacy 2968, not the winged pixie with scoped rod in fairy_m_reed_stillwater.agr 1594. The name of a model need not identify its user."
         }
       ],
       "field_sources": {
@@ -11647,14 +12036,30 @@
         ],
         "model_id": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4pEM5UFXWO4 04:04–04:08: named Reed beside the boat is human, with beard, yellow lure hat, plaid shirt, brown waders and rod launcher. qzbqGTfsMCE 00:00 and f5VbJjRa4TU 00:00 show the same human at the Shallows."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Mob:Reed_Stillwater identifies the Stillwater Crossing boat NPC as a human male."
+          },
+          {
             "kind": "client",
-            "evidence": "(R) The client model named after this NPC (fairy_m_reed_stillwater.agr); the row drew human_m_capn_sigmundr.agr, a generic or another NPC's model. Checked in lab/tools/model-view and against the NPC's wiki picture."
+            "evidence": "Models 1589 human_m_capn_sigmundr.agr matches the visible outfit and legacy 2968, not the winged pixie with scoped rod in fairy_m_reed_stillwater.agr 1594. The name of a model need not identify its user."
           }
         ],
         "model_file_name": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4pEM5UFXWO4 04:04–04:08: named Reed beside the boat is human, with beard, yellow lure hat, plaid shirt, brown waders and rod launcher. qzbqGTfsMCE 00:00 and f5VbJjRa4TU 00:00 show the same human at the Shallows."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Mob:Reed_Stillwater identifies the Stillwater Crossing boat NPC as a human male."
+          },
+          {
             "kind": "client",
-            "evidence": "(R) The client model named after this NPC (fairy_m_reed_stillwater.agr); the row drew human_m_capn_sigmundr.agr, a generic or another NPC's model. Checked in lab/tools/model-view and against the NPC's wiki picture."
+            "evidence": "Models 1589 human_m_capn_sigmundr.agr matches the visible outfit and legacy 2968, not the winged pixie with scoped rod in fairy_m_reed_stillwater.agr 1594. The name of a model need not identify its user."
           }
         ],
         "greeting_string_id": [
@@ -11669,8 +12074,8 @@
         ]
       },
       "heading": 2.828683,
-      "model_id": 1594,
-      "model_file_name": "fairy_m_reed_stillwater.agr",
+      "model_id": 1589,
+      "model_file_name": "human_m_capn_sigmundr.agr",
       "greeting_string_id": 408272
     },
     {
@@ -13495,29 +13900,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1309.0,
-        -64.463,
-        909.5
+        430.3,
+        -54.9661,
+        397.55
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9220812644453843,
+        -0.99715535,
         0.0,
-        0.38699630716429495
+        0.07537377
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 120,
-          "poi_name": "Sacred Grove Shallows",
-          "match_score": 21
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 120 by longest normalized whole-name score 21; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row stood on the water of the Sacred Grove Shallows fishing area (probe water object water_sanctuary_eastmarsh02.adr, surface y -65.945, lake bed 1 to 2.4 m below) with eight other people. The travel POI \"Sacred Grove Shallows\" (travel.json id 120) arrives on the bank at spawn -1317, -65, 894 and the 2014 placements put the fishing camp there (sg_fishing_pole_02 at -1317.4, -64.6, 899.1; sh_crate_01 and mkt_baitbucket_01 at -1318.6, 900.4), with Reed Stillwater (Legacy spawn) at -1319.8, -65.6, 898.9. Moved onto the dry bank north of the camp (project compass: north = +x), 1 to 3 m above the water, 3.4 m apart, facing the camp; moved 15.0 m north from [-1323.932803, -65.94, 908.731713] to [-1309.0, -64.463, 909.5], world editor /api/probe: stand.y -64.463 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "Emmie Summersong O4fy3aWf0pw 1:28–1:30, zaBcy3mmZ7w 2:34–2:38 and Luna Wilde ngOgm-5fsCk 11:22: Vick stands in the tent opening in front of the crates, facing out towards the fire. Purple shirt, cowboy hat, moustache, fingerless gloves and rope at hip. sg_fishing_stream terrain object 1254871414 sg_tent_02.agr, chest stack 1254871428 and fire 1254871413. Sacred Grove Shallows, fishing_spots.json scene 562. (R) Position [430.3, -54.9661, 397.55] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat.",
       "source": [
         {
           "kind": "client",
@@ -13526,6 +13925,22 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong O4fy3aWf0pw 1:28–1:30, zaBcy3mmZ7w 2:34–2:38 and Luna Wilde ngOgm-5fsCk 11:22: Vick stands in the tent opening in front of the crates, facing out towards the fire. Purple shirt, cowboy hat, moustache, fingerless gloves and rope at hip."
+        },
+        {
+          "kind": "client",
+          "evidence": "sg_fishing_stream terrain object 1254871414 sg_tent_02.agr, chest stack 1254871428 and fire 1254871413. Sacred Grove Shallows, fishing_spots.json scene 562."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Position [430.3, -54.9661, 397.55] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 647 human_m_sheriff_bart_purpleton.agr: cowboyhat, tucked rolled short sleeves, moustache, gloveswpads, bootcutwrope and workboots; visual match to the named host, not a captured actor ID."
         }
       ],
       "field_sources": {
@@ -13795,22 +14210,30 @@
         ],
         "position": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 1:28–1:30, zaBcy3mmZ7w 2:34–2:38 and Luna Wilde ngOgm-5fsCk 11:22: Vick stands in the tent opening in front of the crates, facing out towards the fire. Purple shirt, cowboy hat, moustache, fingerless gloves and rope at hip."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "sg_fishing_stream terrain object 1254871414 sg_tent_02.agr, chest stack 1254871428 and fire 1254871413. Sacred Grove Shallows, fishing_spots.json scene 562."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) Height set to the floor under this spot on the collision data; the anchor's height left the NPC floating."
+            "evidence": "(R) Position [430.3, -54.9661, 397.55] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 1:28–1:30, zaBcy3mmZ7w 2:34–2:38 and Luna Wilde ngOgm-5fsCk 11:22: Vick stands in the tent opening in front of the crates, facing out towards the fire. Purple shirt, cowboy hat, moustache, fingerless gloves and rope at hip."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871414 sg_tent_02.agr, chest stack 1254871428 and fire 1254871413. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Position [430.3, -54.9661, 397.55] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "position_w": [
@@ -13821,36 +14244,72 @@
         ],
         "rotation": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 1:28–1:30, zaBcy3mmZ7w 2:34–2:38 and Luna Wilde ngOgm-5fsCk 11:22: Vick stands in the tent opening in front of the crates, facing out towards the fire. Purple shirt, cowboy hat, moustache, fingerless gloves and rope at hip."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "sg_fishing_stream terrain object 1254871414 sg_tent_02.agr, chest stack 1254871428 and fire 1254871413. Sacred Grove Shallows, fishing_spots.json scene 562."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Position [430.3, -54.9661, 397.55] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 1:28–1:30, zaBcy3mmZ7w 2:34–2:38 and Luna Wilde ngOgm-5fsCk 11:22: Vick stands in the tent opening in front of the crates, facing out towards the fire. Purple shirt, cowboy hat, moustache, fingerless gloves and rope at hip."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871414 sg_tent_02.agr, chest stack 1254871428 and fire 1254871413. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Position [430.3, -54.9661, 397.55] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 1:28–1:30, zaBcy3mmZ7w 2:34–2:38 and Luna Wilde ngOgm-5fsCk 11:22: Vick stands in the tent opening in front of the crates, facing out towards the fire. Purple shirt, cowboy hat, moustache, fingerless gloves and rope at hip."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871414 sg_tent_02.agr, chest stack 1254871428 and fire 1254871413. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Position [430.3, -54.9661, 397.55] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 1:28–1:30, zaBcy3mmZ7w 2:34–2:38 and Luna Wilde ngOgm-5fsCk 11:22: Vick stands in the tent opening in front of the crates, facing out towards the fire. Purple shirt, cowboy hat, moustache, fingerless gloves and rope at hip."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871414 sg_tent_02.agr, chest stack 1254871428 and fire 1254871413. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Position [430.3, -54.9661, 397.55] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 1:28–1:30, zaBcy3mmZ7w 2:34–2:38 and Luna Wilde ngOgm-5fsCk 11:22: Vick stands in the tent opening in front of the crates, facing out towards the fire. Purple shirt, cowboy hat, moustache, fingerless gloves and rope at hip."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871414 sg_tent_02.agr, chest stack 1254871428 and fire 1254871413. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Position [430.3, -54.9661, 397.55] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
           }
         ],
         "capture_match": [
@@ -13861,14 +14320,22 @@
         ],
         "model_id": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 1:28–1:30, zaBcy3mmZ7w 2:34–2:38 and Luna Wilde ngOgm-5fsCk 11:22: Vick stands in the tent opening in front of the crates, facing out towards the fire. Purple shirt, cowboy hat, moustache, fingerless gloves and rope at hip."
+          },
+          {
             "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "evidence": "Models.txt 647 human_m_sheriff_bart_purpleton.agr: cowboyhat, tucked rolled short sleeves, moustache, gloveswpads, bootcutwrope and workboots; visual match to the named host, not a captured actor ID."
           }
         ],
         "model_file_name": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 1:28–1:30, zaBcy3mmZ7w 2:34–2:38 and Luna Wilde ngOgm-5fsCk 11:22: Vick stands in the tent opening in front of the crates, facing out towards the fire. Purple shirt, cowboy hat, moustache, fingerless gloves and rope at hip."
+          },
+          {
             "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "evidence": "Models.txt 647 human_m_sheriff_bart_purpleton.agr: cowboyhat, tucked rolled short sleeves, moustache, gloveswpads, bootcutwrope and workboots; visual match to the named host, not a captured actor ID."
           }
         ],
         "greeting_reason": [
@@ -13876,11 +14343,41 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 1:28–1:30, zaBcy3mmZ7w 2:34–2:38 and Luna Wilde ngOgm-5fsCk 11:22: Vick stands in the tent opening in front of the crates, facing out towards the fire. Purple shirt, cowboy hat, moustache, fingerless gloves and rope at hip."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871414 sg_tent_02.agr, chest stack 1254871428 and fire 1254871413. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position [430.3, -54.9661, 397.55] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong O4fy3aWf0pw 1:28–1:30, zaBcy3mmZ7w 2:34–2:38 and Luna Wilde ngOgm-5fsCk 11:22: Vick stands in the tent opening in front of the crates, facing out towards the fire. Purple shirt, cowboy hat, moustache, fingerless gloves and rope at hip."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_stream terrain object 1254871414 sg_tent_02.agr, chest stack 1254871428 and fire 1254871413. Sacred Grove Shallows, fishing_spots.json scene 562."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position [430.3, -54.9661, 397.55] is estimated from the scene fixtures and GCNK triangle height, not a captured transform. Facing is estimated from the approach. Reed Stillwater remains outside at the boat."
+          }
         ]
       },
-      "model_id": 553,
-      "model_file_name": "human_m_freestyle_07.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "model_id": 647,
+      "model_file_name": "human_m_sheriff_bart_purpleton.agr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "fishing_zone_id": 562,
+      "heading": -2.990702
     },
     {
       "npc_id": 9500000796,
@@ -13944,16 +14441,16 @@
       ],
       "services_reason": null,
       "position": [
-        -1266.94,
-        -49.28,
-        783.34
+        -1299.0,
+        -56.05,
+        818.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.1514153744349448,
+        0.7040695200738295,
         0.0,
-        0.9884702243288492
+        0.7101310519214094
       ],
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
@@ -13966,7 +14463,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 18 by longest normalized whole-name score 19; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) POI 18 identifies the town. Place Vince beside Zachery on the open side of the Adoption Center gate opposite Kanan and Jillian, not at the warpstone. The exact spot is reconstructed on the zone 0 terrain, clear of the fence.",
       "source": [
         {
           "kind": "client",
@@ -14253,17 +14750,21 @@
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Refine the town anchor to the gate of sg_pet_adoption_center_01.adr in FabledRealms_12_-24.gcnk. Four metres north of Zachery, the zone 0 grid gives Y -56.05."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) L1125 warpstone rock: this NPC stood on the warpstone dais (or inside its floating rock, model 280 sg_warpstone_01.adr, now drawn at every stone); moved 3.6 m out to open ground at the height grid's level."
+            "kind": "wiki",
+            "evidence": "FR Mob:Vince places him next to Zachery at the Stillwater Crossing Adoption Center. FR Mob:Zachery places the trainer at the gate."
+          },
+          {
+            "kind": "video",
+            "evidence": "4pEM5UFXWO4 286-294s shows the gate, Kanan and Jillian, not a captured position for Vince."
           }
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "kind": "client",
+            "evidence": "Global.Text 116885 identifies Vince as Zachery's dog; 140331 places Zachery near the Stillwater Crossing Pet Adoption Center."
           }
         ],
         "position_w": [
@@ -14272,14 +14773,16 @@
             "evidence": "(R) Null because no captured NPC float4 W component was joined."
           }
         ],
-        "rotation": [
-          {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=18 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=18 NameId=103701 matches native name_string_id."
-          },
+        "heading": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Face the approach as Kanan does at the same gate."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Yaw quaternion for the reconstructed gate-facing heading."
           }
         ],
         "placement": [
@@ -14325,6 +14828,7 @@
           }
         ]
       },
+      "heading": 1.562224,
       "model_id": 1045,
       "model_file_name": "dog_large_vince.agr"
     },
@@ -14424,16 +14928,16 @@
       ],
       "services_reason": null,
       "position": [
-        -1261.63,
-        -49.253,
-        784.03
+        -1299.0,
+        -56.35,
+        822.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.1514153744349448,
+        0.7040695200738295,
         0.0,
-        0.9884702243288492
+        0.7101310519214094
       ],
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
@@ -14446,7 +14950,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 18 by longest normalized whole-name score 19; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 1.0 m east from [-1261.632612, -49.2551, 783.03493] to [-1261.63, -49.253, 784.03], world editor /api/probe: stand.y -49.253 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) POI 18 identifies the town. Place Zachery outside the Adoption Center gate, beside Vince and opposite Kanan and Jillian. The fence opening near X -1301, Z 823-826 remains clear. This is a terrain-fitted reconstruction, not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -14785,13 +15289,21 @@
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Refine the town anchor to the gate of sg_pet_adoption_center_01.adr in FabledRealms_12_-24.gcnk. The zone 0 grid gives Y -56.35; the obstacle bake leaves the approach from +X clear."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR Mob:Zachery places him at the gate of the Stillwater Crossing Adoption Center. FR Mob:Vince places his dog next to him."
+          },
+          {
+            "kind": "video",
+            "evidence": "4pEM5UFXWO4 286-294s shows the gate, Kanan and Jillian, not a captured position for Zachery."
           }
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "kind": "client",
+            "evidence": "Global.Text 116877 and 140331 place Zachery at the Stillwater Crossing Pet Adoption Center."
           }
         ],
         "position_w": [
@@ -14800,14 +15312,16 @@
             "evidence": "(R) Null because no captured NPC float4 W component was joined."
           }
         ],
-        "rotation": [
-          {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=18 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=18 NameId=103701 matches native name_string_id."
-          },
+        "heading": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Face the approach as Kanan does at the same gate."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Yaw quaternion for the reconstructed gate-facing heading."
           }
         ],
         "placement": [
@@ -14859,346 +15373,9 @@
           }
         ]
       },
+      "heading": 1.562224,
       "model_id": 312,
       "model_file_name": "human_m_freestyle_03.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
-    },
-    {
-      "npc_id": 9600000008,
-      "id_kind": "reconstructed_content_key",
-      "reference_ids": [],
-      "name": "Tad Timbertale",
-      "name_reason": null,
-      "name_string_id": 410140,
-      "name_string_ids": [
-        {
-          "table": "client_locale",
-          "id": 410140
-        }
-      ],
-      "name_string_id_reason": null,
-      "zone": "Stillwater Crossing",
-      "zone_id": 14,
-      "zone_reason": null,
-      "region_pages": [
-        "Stillwater Crossing"
-      ],
-      "presence": "listed",
-      "title_or_role": [
-        "pixie Male, quest giver (fanbyte wiki)"
-      ],
-      "roles": [
-        "quest_giver"
-      ],
-      "enemy_kind": null,
-      "location_evidence": [
-        "By a house on the North-Eastern side of the Wintery Basin."
-      ],
-      "quests_given": [
-        {
-          "quest_id": 3954631,
-          "title": "Keeping the Bears at Bay",
-          "title_string_id": 410104,
-          "relation": "gives",
-          "source": [
-            {
-              "kind": "wiki",
-              "evidence": "Keeping the Bears at Bay (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_keeping_the_bears_at_bay_6b2546)."
-            }
-          ]
-        }
-      ],
-      "quest_ids_given": [
-        3954631
-      ],
-      "quests_given_text": [],
-      "quests_accepted": [],
-      "quests_accepted_reason": null,
-      "vendor_stock": null,
-      "vendor_stock_reason": null,
-      "services": [],
-      "services_reason": null,
-      "position": [
-        386.0,
-        98.1,
-        122.0
-      ],
-      "position_w": 1.0,
-      "rotation": [
-        0.0,
-        0.0,
-        0.0,
-        1.0
-      ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 130,
-          "poi_name": "Wintery Basin",
-          "match_score": 13
-        }
-      ],
-      "capture_match": null,
-      "position_reason": "(R) Beside POI 130 Wintery Basin, on the floor there: the wiki's 'Speak to Tad Timbertale in Wintery Basin'. The earlier spot was by a Stillwater cooking table.",
-      "heading": 0.0,
-      "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr",
-      "source": [
-        {
-          "kind": "wiki",
-          "evidence": "fanbyte wiki https://fr.fanbyte.com/wiki/FR_Mob%3ATad_Timbertale (Wayback 20241110080236)"
-        },
-        {
-          "kind": "client",
-          "evidence": "client npc_name Global.Text 410140"
-        }
-      ],
-      "field_sources": {
-        "npc_id": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new content key above every shipped npc_id"
-          }
-        ],
-        "id_kind": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for id_kind"
-          }
-        ],
-        "reference_ids": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for reference_ids"
-          }
-        ],
-        "name": [
-          {
-            "kind": "client",
-            "evidence": "client npc_name Global.Text 410140 'Tad Timbertale'"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "fanbyte wiki https://fr.fanbyte.com/wiki/FR_Mob%3ATad_Timbertale (Wayback 20241110080236)"
-          }
-        ],
-        "name_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for name_reason"
-          }
-        ],
-        "name_string_id": [
-          {
-            "kind": "client",
-            "evidence": "client npc_name Global.Text 410140"
-          }
-        ],
-        "name_string_ids": [
-          {
-            "kind": "client",
-            "evidence": "client npc_name Global.Text 410140"
-          }
-        ],
-        "name_string_id_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for name_string_id_reason"
-          }
-        ],
-        "zone": [
-          {
-            "kind": "wiki",
-            "evidence": "fanbyte wiki https://fr.fanbyte.com/wiki/FR_Mob%3ATad_Timbertale (Wayback 20241110080236): Wintery Basin, Wintery Basin"
-          }
-        ],
-        "zone_id": [
-          {
-            "kind": "wiki",
-            "evidence": "fanbyte wiki https://fr.fanbyte.com/wiki/FR_Mob%3ATad_Timbertale (Wayback 20241110080236)"
-          }
-        ],
-        "zone_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for zone_reason"
-          }
-        ],
-        "region_pages": [
-          {
-            "kind": "wiki",
-            "evidence": "fanbyte wiki https://fr.fanbyte.com/wiki/FR_Mob%3ATad_Timbertale (Wayback 20241110080236)"
-          }
-        ],
-        "presence": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for presence"
-          }
-        ],
-        "title_or_role": [
-          {
-            "kind": "wiki",
-            "evidence": "fanbyte wiki https://fr.fanbyte.com/wiki/FR_Mob%3ATad_Timbertale (Wayback 20241110080236)"
-          }
-        ],
-        "roles": [
-          {
-            "kind": "wiki",
-            "evidence": "fanbyte wiki https://fr.fanbyte.com/wiki/FR_Mob%3ATad_Timbertale (Wayback 20241110080236) quests given"
-          }
-        ],
-        "enemy_kind": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for enemy_kind"
-          }
-        ],
-        "location_evidence": [
-          {
-            "kind": "wiki",
-            "evidence": "fanbyte wiki https://fr.fanbyte.com/wiki/FR_Mob%3ATad_Timbertale (Wayback 20241110080236)"
-          }
-        ],
-        "quests_given": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for quests_given"
-          }
-        ],
-        "quest_ids_given": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for quest_ids_given"
-          }
-        ],
-        "quests_given_text": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for quests_given_text"
-          }
-        ],
-        "quests_accepted": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for quests_accepted"
-          }
-        ],
-        "quests_accepted_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for quests_accepted_reason"
-          }
-        ],
-        "vendor_stock": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for vendor_stock"
-          }
-        ],
-        "vendor_stock_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for vendor_stock_reason"
-          }
-        ],
-        "services": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for services"
-          }
-        ],
-        "services_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for services_reason"
-          }
-        ],
-        "position": [
-          {
-            "kind": "client",
-            "evidence": "PointOfInterests POI 130 Wintery Basin, this record's own placement candidate."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) Beside POI 130 Wintery Basin, on the floor there: the wiki's 'Speak to Tad Timbertale in Wintery Basin'. The earlier spot was by a Stillwater cooking table."
-          }
-        ],
-        "position_w": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for position_w"
-          }
-        ],
-        "rotation": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) identity yaw: the wiki gives no facing (heading 0.0)"
-          }
-        ],
-        "placement": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for placement"
-          }
-        ],
-        "placement_source": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for placement_source"
-          }
-        ],
-        "placement_confidence": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) low: the position is a neighbour centroid, not a POI position"
-          }
-        ],
-        "placement_candidates": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) (R) whole-name POI matches in the wiki location text and places, sorted by normalized label length descending then POI id ascending; the row stands at a neighbour centroid, not at the POI"
-          }
-        ],
-        "capture_match": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for capture_match"
-          }
-        ],
-        "position_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for position_reason"
-          }
-        ],
-        "heading": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for heading"
-          }
-        ],
-        "model_id": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: most common model of drawn pixie male NPCs"
-          }
-        ],
-        "model_file_name": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: most common model of drawn pixie male NPCs"
-          }
-        ],
-        "greeting_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
-          }
-        ]
-      },
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     }
   ]

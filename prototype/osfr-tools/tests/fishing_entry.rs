@@ -695,6 +695,11 @@ fn every_hole_pays_the_fish_shown_and_credits_the_right_game() {
             }
             assert_eq!(fish["difficulty"], card.at_44, "{name}: {key}");
             assert_eq!(fish["icon_id"], card.at_24, "{name}: {key}");
+            let is_item = fish["source_tags"]["junk"].is_string();
+            assert_eq!(card.at_1c, is_item, "{name}: size and weight only for fish: {key}");
+            if is_item {
+                assert_eq!((card.at_50, card.at_74), (1624, 15881), "{name}: {key}");
+            }
             let item = catalog["items"][key][card.at_3c as usize - 1].as_i64().unwrap() as i32;
             assert!(matches!(catch.quest_events.as_slice(), [
                 QuestEvent::CollectItem { item_id, quantity: 1 },
@@ -839,10 +844,10 @@ fn precision_and_school_edges_are_inclusive_and_locked_schools_fall_back() {
 #[rustfmt::skip]
 const SCENES: [(u64, &str, u32, [f32; 3], f32, f32, bool); 6] = [
     (9_000_000_377, "bw_fishing_medpond", 560, [231.0, -0.24, 295.0], -2.0, 74.0, true),
-    (9_000_000_339, "bw_fishing_stream", 561, [282.1, 0.0, 174.4], -2.0, 58.0, true),
+    (9_600_000_321, "bw_fishing_stream", 561, [282.1, 0.0, 174.4], -2.0, 58.0, true),
     (REED, "sg_fishing_stream", 562, [447.0, -64.68, 325.0], -66.0, 58.0, true),
     (SELVI, "sg_fishing_medpond", 563, [419.0, -62.17, 321.0], -64.46508, 68.0, true),
-    (9_000_000_024, "sh_fishing_medpond", 564, [345.0, 0.48, 259.0], 0.0, 55.0, true),
+    (9_500_005_569, "sh_fishing_medpond", 564, [345.0, 0.48, 259.0], 0.0, 55.0, true),
     (9_500_000_736, "sh_fishing_stream", 565, [507.0, 25.36, 465.0], 23.0, 69.0, true),
 ];
 
@@ -1399,6 +1404,51 @@ fn the_payout_lands_on_the_live_inventory_not_the_entry_snapshot() {
 // ---- quit, leave, disconnect, reconnect ---------------------------------------------------
 
 #[test]
+fn leaving_after_a_paid_reel_delivers_the_bag_update_once_without_a_late_banner() {
+    for after_pull in [false, true] {
+        let mut round = Round::started(true);
+        let cast = round.send(&cast_at(10.0), T0 + 10).unwrap().unwrap();
+        let ServerPacket::SpawnFishRun { run } =
+            ServerPacket::decode_known(Sub::SpawnFishRun, &cast.replies[1][4..]).unwrap()
+        else {
+            panic!("expected a fish run");
+        };
+        // Shallows novice first roll: Rusty Can. Only the chest sits on the hook.
+        assert_eq!(run.fish[0].model, 1624);
+        assert!(run.fish[0].on_hook);
+        assert!(run.fish[1..].iter().all(|fish| !fish.on_hook));
+        round.service.tick(PLAYER, T0 + 10 + bite_ms()).unwrap();
+        round.service.tick(PLAYER, T0 + 10 + hook_ms()).unwrap();
+        let now = T0 + 20 + hook_ms();
+        let paid = round.send(&reel(), now).unwrap().unwrap();
+        assert!(paid.paid && paid.replies.is_empty());
+        let mut replies = Vec::new();
+        if after_pull {
+            replies = round.service.tick(PLAYER, now + fight_ms()).unwrap().replies;
+            let ServerPacket::Result { body } =
+                ServerPacket::decode_known(Sub::Result, &replies[0][4..]).unwrap()
+            else {
+                panic!("expected the pull-up");
+            };
+            assert_eq!((body.at_18, body.at_1c, body.at_50), (4, true, 1624));
+        }
+        let instance = round.service.instance_id(PLAYER).unwrap();
+        let quit = if after_pull { encounter_close(instance) } else { lifecycle(6, instance) };
+        let left = round.send(&quit, now + fight_ms() + 1).unwrap().unwrap();
+        assert!(!left.paid && left.quest_events.is_empty());
+        assert_eq!(status_flags(&left.replies), vec![1]);
+        assert!(!ids(&left.replies).contains(&(138, 14)));
+        replies.extend(left.replies);
+        assert_eq!(ids(&replies).iter().filter(|&&id| id == (38, 2)).count(), 1);
+        assert!(round.service.tick(PLAYER, now + landed_ms()).unwrap().replies.is_empty());
+        assert_eq!(round.fish_held(), 1);
+        round.start();
+        assert!(round.catch(now + 10_000).paid);
+        assert_eq!(round.fish_held(), 2);
+    }
+}
+
+#[test]
 fn quitting_mid_attempt_pays_nothing_and_turns_the_flag_off() {
     for quit in ["41/109", "39/6"] {
         let mut round = Round::started(true);
@@ -1467,7 +1517,6 @@ fn reconnect_releases_the_round_and_keeps_what_was_already_paid() {
 #[test]
 fn straying_past_the_leash_or_leaving_the_zone_ends_the_round_for_free() {
     let mut round = Round::started(true);
-    round.send(&cast_at(10.0), T0 + 10).unwrap();
     // Standing at the spot, ticks keep the round.
     assert!(
         round
@@ -1481,6 +1530,9 @@ fn straying_past_the_leash_or_leaving_the_zone_ends_the_round_for_free() {
     let near = [SPOT[0] + 49.0, SPOT[1], SPOT[2]];
     round.service.supervise(PLAYER, 0, near, T0 + 200).unwrap();
     assert_eq!(round.service.len(), 1);
+    // Cast from the player's new position, but keep the leash rooted at the guide.
+    let cast = round.send(&fishing_packets::cast_at(ACTOR, near, 10.0), T0 + 210).unwrap().unwrap();
+    assert_eq!(ids(&cast.replies), vec![(138, 8), (138, 18)]);
     let far = [SPOT[0] + 51.0, SPOT[1], SPOT[2]];
     let ended = round
         .service

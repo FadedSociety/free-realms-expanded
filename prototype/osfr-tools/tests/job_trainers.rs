@@ -117,6 +117,7 @@ impl Content {
         for file in [
             "opening-abilities.json",
             "field_kill_rewards.json",
+            "loot_tables.json",
             "job_abilities.json",
             "zones.json",
             "npc_spawns_extra.json",

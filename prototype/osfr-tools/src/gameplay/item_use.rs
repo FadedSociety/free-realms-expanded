@@ -71,6 +71,7 @@ impl Gameplay {
         let (_, emit) = self
             .consumable_effects
             .apply(guid, position, spec, now_ms)?;
+        self.sync_ninja_concealment();
         Ok(outcome_of(emit))
     }
 
@@ -96,7 +97,7 @@ impl Gameplay {
                 if self.blocks(|g| g.pets) || !self.game_rules.policy.pet_trials_enabled {
                     return Err("Pet trials are unavailable here.");
                 }
-                let spawn = self.pets.start_trial(guid, at, item_id, now_ms.saturating_add(duration_ms))?;
+                let spawn = self.pets.start_trial(guid, at, item_id, now_ms.saturating_add(duration_ms), None)?;
                 Ok(Outcome {
                     nearby: vec![spawn.clone()],
                     replies: vec![spawn],
@@ -134,6 +135,7 @@ impl Gameplay {
         let emit = self.consumable_effects.tick(guid, now_ms);
         if !emit.is_empty() {
             self.sync_lure(guid);
+            self.sync_ninja_concealment();
             out.absorb(outcome_of(emit));
         }
     }
@@ -175,8 +177,14 @@ impl Gameplay {
         let Some(id) = consumable_effects::parse_strip(inner)? else {
             return Ok(None);
         };
+        if self.snowball_tag() == Some(id) {
+            let mut out = Outcome::default();
+            self.end_snowballs(&mut out)?;
+            return Ok(Some(out));
+        }
         let emit = self.consumable_effects.strip(guid, id).unwrap_or_default();
         self.sync_consumable_buff();
+        self.sync_ninja_concealment();
         self.sync_lure(guid);
         Ok(Some(outcome_of(emit)))
     }
@@ -228,6 +236,12 @@ impl Gameplay {
         }
     }
 
+    fn sync_ninja_concealment(&mut self) {
+        if let Some(engine) = self.encounter.as_mut() {
+            engine.set_ninja_concealment(self.consumable_effects.ninja_concealment_until());
+        }
+    }
+
     /// C3: the encounter engine's share of the live combat buff: Attack (stat 14) deals its value
     /// in percent more damage and Defense (stat 18) takes its value in percent less, until the
     /// buff ends (the engine drops it on time). MaxHealth and MaxMana have no engine hook, so only
@@ -265,6 +279,7 @@ impl Gameplay {
         out.replies
             .extend(self.consumable_effects.resend_to_self(guid, now_ms));
         self.sync_consumable_buff();
+        self.sync_ninja_concealment();
         Ok(())
     }
 
@@ -322,7 +337,8 @@ impl Gameplay {
         });
         let position = character.position;
         let row = definition.and_then(|id| self.item_bar.effect(id));
-        let strike = row.is_some_and(|row| matches!(row.effect, EffectKind::Strike { .. }));
+        let strike = row.and_then(crate::item_bar::Effect::strike);
+        let decoy = row.is_some_and(|row| matches!(row.effect, EffectKind::ThugawugDecoy {}));
         let animation = match row.map(|row| row.effect) {
             Some(EffectKind::Burst { animation_id, .. }) => animation_id,
             Some(EffectKind::Boost { raises: consumable_effects::Boosted::Speed, .. })
@@ -337,42 +353,54 @@ impl Gameplay {
             }
             _ => None,
         };
-        let target = match (self.encounter.as_mut(), field.as_deref_mut()) {
-            _ if !strike => None,
-            (Some(engine), Some(field)) => {
+        let target = match (self.encounter.as_mut(), field.as_deref_mut(), strike) {
+            (Some(engine), _, Some(hit))
+                if hit.bixie_flee_ms > 0 && character.zone_id != engine.world().zone_id => None,
+            (Some(engine), Some(field), Some(hit)) => {
                 engine.with_shared_fields(field, character.guid, |engine| {
-                    Ok(engine.battle_item_target(position, aimed))
+                    Ok(engine.strike_target(&hit, position, aimed))
                 })?
             }
-            (Some(engine), None) => engine.battle_item_target(position, aimed),
-            (None, _) => None,
+            (Some(engine), None, Some(hit)) => engine.strike_target(&hit, position, aimed),
+            _ => None,
         };
         // The 38/25 item template forces self (00a35600). After take_shared_fields the
         // player engine cannot see nearby field enemies. Defer to the host before spending,
         // but keep personal story fights and non-combat items on their own route.
         if field.is_none()
-            && let Some(use_wire::ActivateRequest {
-                slot,
-                target: use_wire::Target::Guid(guid),
-                ..
-            }) = press
             && aimed.is_none()
+            && (press.is_some() || strike.is_some() || decoy)
             && let Some(engine) = &self.encounter
             && !engine.active()
             && character.zone_id == engine.world().zone_id
             && engine.shared_field_guids().next().is_some()
-            && ((strike && target.is_none())
+            && (decoy || (strike.is_some() && target.is_none())
                 || row.and_then(|row| row.scare).is_some_and(|scare| {
                     engine
                         .nearest_battle_item_target(position, scare.radius)
                         .is_none()
                 }))
         {
-            return Ok(Some(Outcome {
-                shared_field: Some(crate::encounter::SharedFieldAction::Item { slot, target: guid }),
-                ..Outcome::default()
-            }));
+            use crate::encounter::SharedFieldAction;
+            // A 42/16 check and its 42/15 confirmation each need a fresh interest-limited
+            // target check, even when the stack isn't bound to a bar slot.
+            let action = match press {
+                Some(use_wire::ActivateRequest { slot, target: use_wire::Target::Guid(target), .. }) =>
+                    Some(SharedFieldAction::Item { slot, target }),
+                None => inner.try_into().ok().map(|request| SharedFieldAction::ImmediateItem { request }),
+                _ => None,
+            };
+            if action.is_some() {
+                return Ok(Some(Outcome { shared_field: action, ..Outcome::default() }));
+            }
         }
+        let placement = if decoy && aimed.is_none() {
+            self.encounter.as_ref().and_then(|engine| {
+                engine.prepare_thugawug_decoy(character, field.as_deref(), now_ms)
+            })
+        } else {
+            None
+        };
         let player = crate::item_bar::Player {
             guid: character.guid,
             alive: self
@@ -384,7 +412,7 @@ impl Gameplay {
                 && !self.blocks(|gates| gates.start),
             can_heal: self.encounter.is_some(),
             transformed: self.consumable_effects.has_transform(),
-            can_strike: target.is_some(),
+            can_strike: target.is_some() || placement.is_some(),
         };
         let Some(reply) = self
             .item_bar
@@ -444,6 +472,11 @@ impl Gameplay {
             .and_then(crate::fishing_service::FishingService::lure_key_for_item);
         if let Some(key) = lure {
             let _ = self.fishing.set_lure(character.guid, Some(key));
+        }
+        if let (Some(placement), Some(_)) = (placement, reply.used_definition) {
+            self.encounter_mut()?.place_thugawug_decoy(
+                field.as_deref_mut(), placement, &mut out.replies,
+            )?;
         }
         if let Some(strike) = reply.strike {
             let throw = move |engine: &mut crate::encounter::EncounterEngine| {
@@ -550,6 +583,129 @@ mod tests {
         }
         bytes.extend(1_u64.to_le_bytes());
         bytes
+    }
+
+    #[test]
+    fn ninja_varnish_puffs_once_and_shares_a_longer_recast_with_inventory() {
+        use crate::abilities::effect_packets::{
+            decode_add_effect_tag, encode_play_composite_effect, encode_remove_effect_tag,
+        };
+        use use_wire::{ImmediateActivation, Target, encode_immediate_activation};
+
+        let release = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+        let mut game = Gameplay::load(&release, None).unwrap();
+        game.encounter = Some(EncounterEngine::load(&crate::content::bundled_content(), None).unwrap());
+        let player = who();
+        let id = game.inventory.grant(0, 911316, 3).unwrap().granted[0].0;
+        let held = |game: &Gameplay| game.inventory.state().items.iter().find(|i| i.id == id).unwrap().count;
+        let use_item = |game: &mut Gameplay, request: &[u8], now| {
+            game.handle_item_bar(request, &player, now, None).unwrap().unwrap()
+        };
+        let bind = use_wire::encode_item_action_bar_assign(0, id);
+        let cast = |target| use_wire::encode_client_request_start_ability(2, 0, Target::Guid(target));
+        let check = encode_immediate_activation(ImmediateActivation::Check, id);
+        let confirm = encode_immediate_activation(ImmediateActivation::Use, id);
+        assert!(use_item(&mut game, &bind, 1).changed);
+        assert!(!use_item(&mut game, &cast(99), 2).changed);
+        assert!(!use_item(&mut game, &check, 3).changed);
+        assert_eq!(held(&game), 3);
+
+        let applied = use_item(&mut game, &cast(0), 1_000);
+        assert!(applied.changed && applied.shared_field.is_none());
+        assert_eq!(held(&game), 2);
+        let smoke = encode_play_composite_effect(player.guid, 21, player.position);
+        assert_eq!(applied.replies.iter().filter(|packet| **packet == smoke).count(), 1);
+        assert_eq!(applied.nearby, [smoke]);
+        let tag = |out: &Outcome| out.replies.iter().find_map(|p| decode_add_effect_tag(p).ok()).unwrap();
+        let (buff, row) = tag(&applied);
+        assert_eq!((row.name_id(), row.icon_id(), row.duration_seconds()), (442079, 8336, 10));
+        let slot = applied.replies.iter().find(|p| p.starts_with(&[38, 0, 25, 0])).unwrap();
+        let slot = crate::item_bar::bar_wire::ActionBarSlot::from_bytes(&slot[12..]).unwrap();
+        assert_eq!((slot.icon_id, slot.quantity, slot.total_refresh_time, slot.cast_age), (8336, 2, 60_000, 0));
+
+        let mut scene = Outcome::default();
+        game.append_item_bar(player.guid, 7_000, &mut scene).unwrap();
+        let (same, remaining) = tag(&scene);
+        assert_eq!((same, remaining.duration_seconds()), (buff, 4));
+        assert!(scene.nearby.is_empty() && !scene.replies.iter().any(|p| p.starts_with(&[35, 0, 16, 0])));
+        let mut expired = Outcome::default();
+        game.tick_consumable_effects(player.guid, 10_999, &mut expired);
+        assert!(expired.replies.is_empty());
+        game.tick_consumable_effects(player.guid, 11_000, &mut expired);
+        assert_eq!(expired.replies, [encode_remove_effect_tag(buff)]);
+        assert!(expired.nearby.is_empty());
+
+        // Even an inventory confirmation staged before the belt press must recheck the recast.
+        assert!(!use_item(&mut game, &confirm, 11_001).changed);
+        assert!(!use_item(&mut game, &press(), 60_999).changed);
+        assert_eq!(held(&game), 2);
+        assert!(!use_item(&mut game, &check, 61_000).changed);
+        let second = use_item(&mut game, &confirm, 61_000);
+        assert!(second.changed && held(&game) == 1);
+        let (buff, _) = tag(&second);
+        let mut cancel = vec![35, 0, 33, 0];
+        cancel.extend(buff.to_le_bytes());
+        let stripped = game.handle_effect_strip(&cancel, player.guid).unwrap().unwrap();
+        assert_eq!(stripped.replies, [encode_remove_effect_tag(buff)]);
+        assert_eq!(game.consumable_effects.ninja_concealment_until(), 0);
+        assert!(!use_item(&mut game, &press(), 61_001).changed);
+        assert_eq!(held(&game), 1);
+    }
+
+    #[test]
+    fn thugawug_decoy_rechecks_interest_before_spending_and_leaves_with_its_owner() {
+        use use_wire::{ImmediateActivation, encode_immediate_activation};
+        let release = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+        let mut game = Gameplay::load(&release, None).unwrap();
+        let content = crate::content::bundled_content();
+        let mut engine = EncounterEngine::load(&content, None).unwrap();
+        engine.load_field_enemies(&content.join("field_enemies.json")).unwrap();
+        engine.load_field_camps(&content).unwrap();
+        engine.load_field_battles(&content.join("field_battles.json")).unwrap();
+        let (patrol, position) = engine.field_enemy_site(944715, None).unwrap();
+        let player = CharacterState { position, ..who() };
+        game.encounter = Some(engine);
+        let mut field = game.take_shared_fields().unwrap();
+        let known = BTreeSet::from([patrol]);
+        let initial: BTreeSet<_> = field.interest_candidates(false).iter().map(|npc| npc.guid).collect();
+        let id = game.inventory.grant(0, 911315, 3).unwrap().granted[0].0;
+        let mut bind = vec![42, 0, 6, 0];
+        bind.extend(0_i32.to_le_bytes());
+        bind.extend(id.to_le_bytes());
+        game.handle_item_bar(&bind, &player, 10, None).unwrap();
+        let held = |game: &Gameplay| game.inventory.state().items.iter()
+            .filter(|i| i.definition_id == 911315).map(|i| i.count).sum::<u32>();
+        let before = held(&game);
+        let mut use_item = |game: &mut Gameplay, request: &[u8], view: &BTreeSet<u64>, now| {
+            let deferred = game.handle_item_bar(request, &player, now, None).unwrap().unwrap();
+            assert!(!deferred.changed);
+            game.handle_shared_field(&deferred.shared_field.unwrap(), &mut field, view, &player, now).unwrap()
+        };
+        let check = encode_immediate_activation(ImmediateActivation::Check, id);
+        let confirm = encode_immediate_activation(ImmediateActivation::Use, id);
+        assert!(!use_item(&mut game, &press(), &BTreeSet::new(), 100).changed);
+        assert!(!use_item(&mut game, &check, &known, 200).changed);
+        assert!(!use_item(&mut game, &confirm, &BTreeSet::new(), 300).changed);
+        assert_eq!(held(&game), before);
+        let accepted = use_item(&mut game, &confirm, &known, 400);
+        assert!(accepted.changed && accepted.replies.contains(&crate::chat::string_say(patrol, 5_100_908)));
+        assert!(!use_item(&mut game, &confirm, &known, 500).changed);
+        assert!(!use_item(&mut game, &press(), &known, 600).changed);
+        assert_eq!(held(&game), before - 1);
+        let added: Vec<_> = field.interest_candidates(false).into_iter()
+            .filter(|npc| !initial.contains(&npc.guid)).collect();
+        assert_eq!(added.len(), 1);
+        field.retain_casters(&BTreeSet::new(), 700);
+        assert!(field.position(added[0].guid).is_none());
+        assert!(field.initialization(added[0].guid).unwrap().is_empty());
+
+        let action = game.handle_item_bar(&press(), &player, 800, None).unwrap().unwrap()
+            .shared_field.unwrap();
+        let early = game.handle_shared_field(&action, &mut field, &known, &player, 800).unwrap();
+        assert!(!early.changed && held(&game) == before - 1, "departure does not reset the recast");
+        let recast = game.item_bar.effect(911315).unwrap().cooldown_ms;
+        let late = game.handle_shared_field(&action, &mut field, &known, &player, 400 + u64::from(recast)).unwrap();
+        assert!(late.changed && held(&game) == before - 2);
     }
 
     /// A player who holds a box on bar slot 0 and is fishing (a busy occupation), or stands

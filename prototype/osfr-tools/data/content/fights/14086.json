@@ -430,6 +430,10 @@
       "evidence": "(R) 506rO_mhaSs 44, 74–82 and 124–126 s: a pile by each group remains after the order. Global.Text 116199 Stolen stuff. The raised loop, projecting handle and blue panel best fit model 333 (sg_collection_node_robgoblin_junkpile_01); the flat 862 trash mesh does not. Estimated positions, scenery only."
     },
     {
+      "kind": "reconstructed",
+      "evidence": "(R) Treat the orders as releases of 2, 3 and 3 servants, not repeated waves. Retain both local credit kinds and the ocean body; no captured servant model or tint. Prince visible and guarded until the eighth falls; estimate beam 5486, bar on damage, first call at 18 s and subsequent calls on engagement. Represent the disposition change (116204) by spawning the attackers at each order, not separate idle doubles. Exact proximity triggers and idle placements are unknown."
+    },
+    {
       "kind": "reference",
       "evidence": "Starter at [-38.98, -32.74, -1186.86]: BJX fork Battles.lua:79 (BJX fork Npcs.json Id 46252, cray_king_lowtide.adr). (R) the fork's own placement, not a captured one; its height is the client's floor there (entrances.json)."
     },

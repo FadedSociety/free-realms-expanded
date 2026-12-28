@@ -320,6 +320,7 @@
   },
   "source": [
     {"kind": "capture", "evidence": "client-baseline-20261228T033820Z: fight 14003 loaded bw_briarheart_caverns (server-stdout.log:245–246, zone 1215) and ran to the exit. Six loads of 254 failed; changeling_elder_m_01_lod0.dme and changeling_elder_m_01.dds are missing. fr_mob_Geomancer_Hailstorm_c134bbfb identifies a male Changeling Wizard."},
+    {"kind": "reconstructed", "evidence": "(R) Fight 14003 needs one native load of bw_briarheart_caverns with this roster. Server replay does not verify client rendering."},
     {
       "kind": "client",
       "evidence": "Global.Text 5707, 92504, goals 16044 and 76355, names 15996, 15997, 16000, 374 and 5091. Warnings 419776, 419783, 93351, 93389, 92408, 92409, 93603, chest refusal 424597; attacks 92403–4, 93573–4, 93599."

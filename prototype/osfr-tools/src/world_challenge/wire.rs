@@ -55,11 +55,11 @@ pub(super) fn objective_update(id: i32, count: i32) -> Vec<u8> {
     objective(2, &[id, count])
 }
 
-pub(super) fn objective_complete(id: i32, points: i32) -> Vec<u8> {
+pub(crate) fn objective_complete(id: i32, points: i32) -> Vec<u8> {
     objective(3, &[id, 0, points])
 }
 
-pub(super) fn objective_fail(id: i32) -> Vec<u8> {
+pub(crate) fn objective_fail(id: i32) -> Vec<u8> {
     objective(4, &[id])
 }
 
@@ -100,7 +100,7 @@ pub(super) fn spawn(
         rotation: [yaw.sin(), 0.0, yaw.cos(), 0.0],
         name_string_id: label_id,
         hide_nameplate: u8::from(label_id == 0),
-        is_interactable: 1,
+        is_interactable: u8::from(range > 0.0),
         interact_range: range.round() as i32,
         unknown_float_51: range,
         ..world::content_spawn_template()

@@ -73,6 +73,14 @@ impl Client {
         let goal = &q.objectives[index];
         let id = goal["recipe_id"].as_u64().unwrap() as u32;
         let r = recipe(id);
+        let materials: &[(i32, u32)] = match id {
+            189 => &[(21787, 15), (18173, 15), (910227, 20), (56, 15), (57, 8)],
+            200 => &[(21788, 10), (57, 3), (2748, 5), (55, 4)],
+            _ => &[],
+        };
+        if !materials.is_empty() {
+            assert!(r.ingredients.iter().map(|p| (p.definition_id, p.count)).eq(materials.iter().copied()));
+        }
         let units = |c: &Client, item| count_definition(c.game.inventory_state(), item);
         let (site, guid) = match q.id {
             3020038 => ([903.6693, -0.93243, 1975.7606], 100_000_090_116),
@@ -100,10 +108,16 @@ impl Client {
                 assert_eq!(journal.progress(q.id).unwrap().counts, [5, 0], "Drakeling is not the device");
             }
             let start = self.send([&[26, 0, 24, 0][..], &id.to_le_bytes()].concat()).unwrap();
-            if cactoid {
+            let expected = match id {
+                189 => Some((1055_i32, 7043_i32)),
+                200 => Some((367, 386115)),
+                _ if cactoid => Some((1047, 1813)),
+                _ => None,
+            };
+            if let Some((game, title)) = expected {
                 let card = start.replies.iter().find(|p| p.starts_with(&[39, 0, 16])).unwrap();
-                assert_eq!(card[11..15], 1047i32.to_le_bytes());
-                assert_eq!(card[15..19], 1813i32.to_le_bytes());
+                assert_eq!(card[11..15], game.to_le_bytes());
+                assert_eq!(card[15..19], title.to_le_bytes());
             }
             let instance = self.game.state().forging.unwrap().active
                 .unwrap_or_else(|| panic!("quest {}: recipe {id} refused: {:?}", q.id, start.replies)).instance_id;

@@ -422,40 +422,44 @@ fn shipped_json() -> Value {
     serde_json::from_slice(&fs::read(content_dir().join("entrances.json")).unwrap()).unwrap()
 }
 
-/// Floren Forest's minimum combat rank is independent of its displayed difficulty.
 #[test]
 fn floren_forest_gate_and_games_require_combat_level_five() {
-    check_combat_gate("floren_forest", 40, 14037, 5, "sg_floren_forest");
+    check_gate_and_games("floren_forest", 40, 14037, 5, "sg_floren_forest");
 }
 
 #[test]
 fn cray_caves_gate_and_games_require_combat_level_thirteen() {
-    check_combat_gate("cray_caves", 115, 14064, 13, "ss_cray_caves");
+    check_gate_and_games("cray_caves", 115, 14064, 13, "ss_cray_caves");
 }
 
-fn check_combat_gate(door: &str, activity: u32, id: u32, minimum: u32, scene: &str) {
+#[test]
+fn bandit_hideout_accepts_the_filmed_rank_three_brawler_in_games_and_at_the_gate() {
+    check_gate_and_games("bandit_hideout", 29, 13002, 3, "sg_bandit_hideout");
+}
+
+fn check_gate_and_games(name: &str, activity: u32, encounter: u32, required: u32, scene: &str) {
     use osfr_tools::activity_portal::{Catalogue, Refusal, Viewer, load_live};
 
     let mut engine = engine();
     let table = table();
-    let gate = row(&table, door);
+    let gate = row(&table, name);
     let portal = Catalogue::new(engine.portal_battles())
         .unwrap()
         .with_live(load_live(&content_dir()).unwrap(), None, vec![])
         .unwrap();
     let viewer = Viewer {
         combat_job: true,
-        level: minimum - 1,
+        level: required - 1,
         crafts: [0; 3],
         postman: 0,
         jobs: &BTreeSet::new(),
         learned: &BTreeSet::new(),
     };
-    assert_eq!(portal.admit(activity, viewer, false), Err(Refusal::LevelTooLow(minimum)));
-    let allowed = portal.admit(activity, Viewer { level: minimum, ..viewer }, false).unwrap();
-    assert_eq!(allowed.id, id);
+    assert_eq!(portal.admit(activity, viewer, false), Err(Refusal::LevelTooLow(required)));
+    let allowed = portal.admit(activity, Viewer { level: required, ..viewer }, false).unwrap();
+    assert_eq!(allowed.id, encounter);
 
-    for level in [minimum - 1, minimum] {
+    for level in [required - 1, required] {
         engine.set_player_job(BRAWLER, level);
         engine
             .handle(&click(gate.guid), 77, gate.at, BRAWLER, 1_000 * u64::from(level))
@@ -463,8 +467,8 @@ fn check_combat_gate(door: &str, activity: u32, id: u32, minimum: u32, scene: &s
         let fight = engine.take_pending_battle(gate.at).unwrap();
         assert_eq!(fight, allowed.id);
         let start = engine.begin(fight, at(gate.at), BRAWLER);
-        if level < minimum {
-            assert!(start.unwrap_err().to_string().contains(&format!("combat level {minimum} required")));
+        if level < required {
+            assert!(start.unwrap_err().to_string().contains(&format!("combat level {required} required")));
             assert!(!engine.active());
             assert_eq!(engine.pending_battle_id(), None);
         } else {
@@ -933,7 +937,7 @@ fn the_bixie_hive_door_runs_the_whole_route() {
         assert!(said(&thanks.replies, guid(&worker), 130474), "worker {n} thanks the player");
         assert!(panel_twins(&out.replies) > 0, "worker {n}: the bonus count on both lists");
     }
-    // The Queen's call brings three waves; the quest that needs the hive waits.
+    // Approaching reveals the captors; the rescue sends the distant reinforcements.
     let mut heard = walk_to(&mut gateway, spot("speaker"), &mut now);
     let guards: Vec<u64> = (0..fight.roster.len())
         .filter(|&i| fight.roster[i].tags.iter().any(|t| t == "guards"))
@@ -977,6 +981,9 @@ fn the_bixie_hive_door_runs_the_whole_route() {
     assert!(panel_twins(&replies) > 0, "the main goal met on both lists");
     // The exit door: the results card.
     replies.extend(walk_to(&mut gateway, fight.exit_spot(), &mut now));
+    assert_eq!(won_flag(&replies), None, "the Hive exit waits for use");
+    now += 500;
+    replies.extend(send(&mut gateway, &interact(fight.guid(None)), now).replies);
     assert_eq!(won_flag(&replies), Some(1), "the results say won");
     assert!(
         replies.iter().any(|r| unframe(r).starts_with(&[39, 0, 47])),
@@ -1822,26 +1829,58 @@ fn crafty_robgoblins_opens_and_finishes_in_the_snowhill_arena() {
     let offered = send(&mut gateway, &interact(starter.guid), 400);
     let card = details(&offered).expect("the holiday starter offers a playable battle");
     let read = encounter_card::read_card(card);
-    assert!(read.goals.iter().any(|goal| goal.key == 422_975 && goal.counters[2] == 20));
+    assert!(read.goals.iter().any(|goal| goal.key == 422_975 && goal.counters[2] == 61));
     let entered = send(&mut gateway, &client_go(card), 500);
     assert!(entered.began_zoning, "{}", chat_text(&entered));
     assert_eq!(gateway.state().zone_id, 1240);
-    arena_spawned(&mut gateway, 600);
+    let mut fought = arena_spawned(&mut gateway, 600).replies;
     let mut now = 1_000;
-    let fought = fight_to_the_exit(&mut gateway, fight.guid(None), &mut now);
+    let crates: BTreeSet<_> = fight.roster.iter().enumerate()
+        .filter(|(_, slot)| slot.definition_id == 1402803)
+        .map(|(slot, _)| fight.guid(Some(slot))).collect();
+    assert_eq!(crates.len(), 18);
+    // Leave every crate intact through victory, then attack one before taking the exit.
+    for _ in 0..900 {
+        if packets(&fought, [35, 0, 2, 0]).iter().any(|p| p[4..12] == fight.guid(None).to_le_bytes()) {
+            break;
+        }
+        now += 700;
+        let Some((target, at)) = standing(&gateway).into_iter().find(|(id, _)| !crates.contains(id)) else {
+            fought.extend(gateway.tick_at(now).unwrap().replies);
+            continue;
+        };
+        fought.extend(walk_to(&mut gateway, [at[0] + 1.5, at[1], at[2]], &mut now));
+        now += 700;
+        fought.extend(send(&mut gateway, &melee(target), now).replies);
+    }
     assert!(packets(&fought, [35, 0, 2, 0]).iter().any(|p| p[4..12] == fight.guid(None).to_le_bytes()));
     let roars: Vec<_> = packets(&fought, [15, 0, 4, 0])
         .into_iter()
         .filter(|p| i32_at(p, 12) == 423_002)
         .map(|p| u64::from_le_bytes(p[4..12].try_into().unwrap()))
         .collect();
-    assert_eq!(roars.len(), 2, "one roar per arriving snowman pack");
-    assert_ne!(roars[0], roars[1]);
+    assert_eq!(roars.iter().collect::<BTreeSet<_>>().len(), 6, "each workshop wakes its snowman");
     for speaker in roars {
         assert!(fight.roster.iter().enumerate().any(|(i, slot)| {
             slot.kind == "evil_snowman" && fight.guid(Some(i)) == speaker
         }));
     }
+    let remaining = standing(&gateway);
+    assert_eq!(remaining.iter().map(|&(guid, _)| guid).collect::<BTreeSet<_>>(), crates);
+    let (target, at) = remaining[0];
+    walk_to(&mut gateway, [at[0] + 1.5, at[1], at[2]], &mut now);
+    let mut splinters = Vec::new();
+    for _ in 0..15 {
+        now += 1_100;
+        splinters.extend(send(&mut gateway, &melee(target), now).replies);
+        splinters.extend(gateway.tick_at(now + 500).unwrap().replies);
+        if !standing(&gateway).iter().any(|&(guid, _)| guid == target) { break; }
+    }
+    assert_eq!(standing(&gateway).len(), 17);
+    assert!(packets(&splinters, [35, 0, 16, 0]).iter().any(|p| i32_at(p, 20) == 16317));
+    assert_eq!(won_flag(&splinters), None);
+    now += 1_000;
+    assert_eq!(won_flag(&walk_to(&mut gateway, fight.exit_spot(), &mut now)), Some(1));
 }
 
 /// A character logged out during the old outdoor fight. The journal and saved enemy
@@ -1973,13 +2012,19 @@ fn the_snarlers_den_runs_in_snow_hill_and_leaving_after_the_last_wolf_pays_the_w
     assert!(rows(&fought, 47, 2).len() >= 10, "every knockout counted on the panel");
     assert_eq!(won_flag(&fought), None, "the door is open, the results wait for it");
 
+    // Frostfang Snarlers pays the membership grant on clear, before the
+    // player leaves. The wheel and completion grant must not pay it again.
+    let cleared = field_battle_fixture::economy(&gateway, &wheel);
+    assert_eq!(cleared.coins - before.coins, 70, "Members Only Bonus");
+    assert_eq!(cleared.prizes, before.prizes, "no wheel item before leaving");
+
     // The owner's way out: the leave, with the door open. The win is paid and the player goes home.
     let left = send(&mut gateway, &client_leave(instance), now + 500);
     assert!(left.began_zoning, "the leave goes home");
     assert!(rows(&left.replies, 39, 68).is_empty(), "no refresh for a closed card");
     let after = field_battle_fixture::economy(&gateway, &wheel);
     let prizes: u32 = after.prizes.values().sum::<u32>() - before.prizes.values().sum::<u32>();
-    let coins = after.coins - before.coins;
+    let coins = after.coins - cleared.coins;
     let pay = fight.rewards.coins;
     assert!(
         (prizes == 1 && coins == pay) || (prizes == 0 && coins == pay + fight.rewards.wheel_coins),
@@ -2298,8 +2343,8 @@ fn dungeon_previews_are_static_and_only_the_gate_offers_the_instance() {
     let file: Value = serde_json::from_slice(&fs::read(content_dir().join("npc_spawns_extra.json")).unwrap()).unwrap();
     let previews: BTreeSet<_> = file["records"].as_array().unwrap().iter()
         .filter(|r| r["dungeon_preview"] == true).map(|r| r["spawn_guid"].as_u64().unwrap()).collect();
-    // Cracked Claw, Bixie Hive, Howling Hills, Arachnia's Lair and the Rumbledome.
-    for id in [3766, 3767, 3768, 3769, 4511, 3759, 3795, 3738] {
+    // Include both Danger Peaks speakers; the conversation grants no interaction.
+    for id in [1664, 3778, 3766, 3767, 3768, 3769, 4511, 3759, 3795, 3738, 3508, 95466] {
         assert!(previews.contains(&(100_000_000_000 + id)));
     }
     let mut visible = BTreeSet::new();
@@ -2318,7 +2363,7 @@ fn dungeon_previews_are_static_and_only_the_gate_offers_the_instance() {
         let guid = u64::from_le_bytes(p[4..12].try_into().unwrap());
         assert!(!previews.contains(&guid), "gate display {guid} received a combat bar");
     }
-    for name in ["cracked_claw_caverns", "cray_marauders"] {
+    for name in ["cracked_claw_caverns", "cray_marauders", "danger_peaks", "sweetwater_climb"] {
         let table = table();
         let door = row(&table, name);
         let out = world.handle(&click(door.guid), 77, door.at, BRAWLER, 2000).unwrap();

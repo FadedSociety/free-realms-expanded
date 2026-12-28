@@ -1112,17 +1112,14 @@ impl WarpRegistry {
     /// The merchant marker uses the local stone's safe arrival (R), except
     /// Snowhill where we have a captured arrival for the stall itself.
     pub(crate) fn merchant_visit(&mut self, stone: i32) -> bool {
-        if self.destination(155).is_none() {
-            return false;
-        }
         if stone == 0 {
             self.merchant_away = true;
-            return true;
-        }
-        if !self.destination(stone).is_some_and(|d| d.is_warpstone) {
-            return false;
+            return self.destination(155).is_some();
         }
         self.merchant_away = false;
+        if self.destination(155).is_none() || !self.destination(stone).is_some_and(|d| d.is_warpstone) {
+            return false;
+        }
         self.requires.insert(155, stone);
         true
     }

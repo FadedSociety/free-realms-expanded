@@ -101,15 +101,19 @@ fn every_live_quest_agrees_with_the_wiki_or_names_its_reason() {
     let keys: BTreeSet<&str> = (calendar["events"].as_array().unwrap().iter())
         .map(|event| event["key"].as_str().unwrap())
         .collect();
+    // The split loader validates each repeat rule, including party-run resets
+    // without an hourly timer, after extracting the client-only locale fields.
+    let engine = osfr_tools::quest_engine::QuestEngine::from_split_content(
+        &osfr().join("data/content"), 1, Default::default(), None,
+    ).unwrap();
     let (mut checked, mut failures, mut differing) = (0, Vec::new(), BTreeSet::new());
     for row in quest_rows().iter().filter(|row| live(row)) {
         let quest = row["id"].as_u64().unwrap();
         if let Some(key) = row["live_event"].as_str() {
             assert!(keys.contains(key), "quest {quest}: live_event {key} is not an event_calendar.json key");
         }
-        if row["repeatable"].as_bool() == Some(true) {
-            assert!(row["repeat_hours"].as_u64().is_some_and(|hours| hours >= 1), "quest {quest}: repeat_hours");
-        }
+        assert_eq!(engine.repeat_hours(quest as u32).is_some(),
+            row["repeatable"].as_bool().unwrap_or(false), "quest {quest}: repeat rule");
         let Some(facts) = row["title_string_id"].as_u64().and_then(|title| by_title.get(&title)) else {
             continue;
         };

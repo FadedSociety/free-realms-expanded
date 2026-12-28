@@ -286,8 +286,10 @@ pub fn produce(slug: &str) -> Option<&'static Produce> {
 
 /// One regional harvesting definition as it appears in MiniGameData.
 ///
-/// `produce` keeps the order of the original locale description
-/// (94149..94154). Every slot's produce is a *selectable* tile: the board value
+/// `produce` is in wire bin order. `GameClient.as` pushes mBin1..4, drawn
+/// left-to-right as mBin3, mBin1, mBin2, mBin4 in game_farming.gfx. Use the
+/// locale order (94149..94154) where no board is pictured.
+/// Every slot's produce is a *selectable* tile: the board value
 /// is `400 + produce type` ([`produce_value_for`]), the basket label is the
 /// client's `farmingValue<value>` string and the basket icon is the movie's
 /// `SelectableTile<type>` frame (`GameLevel.AddSelectableSpawnData` +
@@ -333,7 +335,8 @@ pub const REGIONS: [Region; 6] = [
         description_id: 94152,
         icon_id: HARVESTING_ICON_ID,
         difficulty: 2,
-        produce: ["snowberry", "stainberry", "starnut", "spiralmint"],
+        // ukTXIyG6EKI 276s: Starnut, Snowberry, Spiralmint, Stainberry.
+        produce: ["snowberry", "spiralmint", "starnut", "stainberry"],
     },
     Region {
         game_id: 117,
@@ -341,7 +344,8 @@ pub const REGIONS: [Region; 6] = [
         description_id: 94153,
         icon_id: HARVESTING_ICON_ID,
         difficulty: 2,
-        produce: ["punkin", "sunleaf", "rainleaf", "gummyfruit"],
+        // Harvesting wiki screenshot: Punkin, Rainleaf, Sunleaf, Gummyfruit.
+        produce: ["rainleaf", "sunleaf", "punkin", "gummyfruit"],
     },
     Region {
         game_id: 119,
@@ -774,8 +778,8 @@ pub const RECONSTRUCTED_PLAYABLE_ROWS: i32 = 9;
 pub const RECONSTRUCTED_BORDER: i32 = 1;
 /// Original `aMyGrid` dropzone code (`core/ServerGrid.buildMap` case 4).
 pub const SHAPE_DROPZONE: i32 = 4;
-/// (R) Two-minute visible candidate timer; live server timer tables were not shipped.
-pub const RECONSTRUCTED_DURATION_SECONDS: u32 = 120;
+/// Queensfields Harvesting wiki: 2:15 at start. (R) Shared across farms as in the shipped file.
+pub const RECONSTRUCTED_DURATION_SECONDS: u32 = 135;
 /// (R) Five visible bundles at five tiles per bundle. The live quota is unknown.
 pub const RECONSTRUCTED_QUOTA_TILES: u32 = 25;
 /// (R) Local tiles-per-bundle cadence; the server table is unavailable.
@@ -860,6 +864,9 @@ pub struct HarvestContent {
     pub name_id: i32,
     pub description_id: i32,
     pub icon_id: i32,
+    /// MiniGameData difficulty; older generated documents omitted this field.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub difficulty: Option<u8>,
     /// Preload asset-list name advertised in `39/16`; the recovered farming
     /// list replaces the shared engine's mining default.
     pub preload_file: String,
@@ -1027,6 +1034,7 @@ pub fn content(game_id: i32) -> Result<HarvestContent, HarvestError> {
         name_id: r.name_id,
         description_id: r.description_id,
         icon_id: r.icon_id,
+        difficulty: Some(r.difficulty),
         preload_file: FARMING_PRELOAD_FILE.to_string(),
         launch_movie: FARMING_LAUNCH_MOVIE.to_string(),
         spec: board_spec(game_id)?,
@@ -1048,7 +1056,7 @@ pub fn write_content(directory: &Path, game_id: i32) -> Result<PathBuf, HarvestE
 }
 
 /// Narrow guard for the emitted content. Rejects unknown ids, malformed
-/// boards, produce sets that disagree with the recovered locale order, and
+/// boards, produce sets that disagree with the recovered bin order, and
 /// bundle definitions outside the pinned item table.
 pub fn validate_content(content: &HarvestContent) -> Result<(), HarvestError> {
     let spec = &content.spec;

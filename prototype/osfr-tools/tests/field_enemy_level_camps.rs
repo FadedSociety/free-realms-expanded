@@ -244,9 +244,9 @@ fn four_mid_level_camps_load_with_valid_bands_and_ids() {
         .map(|row| row["guid"].as_u64().unwrap())
         .collect();
     assert_eq!(
-        always_on.len(),
-        32,
-        "12 starter + 8 mid-level + 4 high-level + 6 elite + 2 T889 tent always-on actors"
+        always_on,
+        grouped.keys().copied().collect::<BTreeSet<_>>(),
+        "exactly the grouped population is present without a quest"
     );
     assert_eq!(
         spawned, always_on,
@@ -352,12 +352,7 @@ fn the_actor_and_group_counts_stay_inside_the_loader_bounds() {
     let groups = field["spawn_groups"].as_array().unwrap();
     // TEST DIET (L1193): no row total; the loader's own bounds below are the rule.
     assert!(!enemies.is_empty(), "the field ships actors");
-    assert_eq!(
-        groups.len(),
-        14,
-        "four starter + four mid-level + two high-level + three elite + one T889 tent groups"
-    );
-    assert!(enemies.len() <= 64, "64 actors max");
+    assert!(enemies.len() <= 96, "96 actors max");
     assert!(groups.len() <= 64, "64 groups max");
 
     let sources = enemies

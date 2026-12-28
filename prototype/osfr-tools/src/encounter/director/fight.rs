@@ -491,6 +491,8 @@ pub struct Pose {
     pub effect_from: Option<String>,
     /// One-shot on rescue. Hold position for the farewell instead of fleeing immediately.
     pub rise_animation: i32,
+    /// How long a rescued ally stays visible, measured from the rescue, not its speech.
+    pub farewell_ms: Option<u32>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -619,6 +621,8 @@ pub enum Action {
     OpenExit,
     SetObjective { id: String, state: GoalState },
     Credit { id: String, n: u32 },
+    /// A journal-only milestone, not an extra objective or score on the battle HUD.
+    QuestGoal(String),
     Fail,
     Win,
     DropPowerUps { table: String, at: Option<String> },
@@ -784,6 +788,13 @@ fn action(name: &str, v: &Value) -> Result<Action, String> {
     Ok(match name {
         "spawn_wave" => Action::SpawnWave(text("id")?),
         "open_exit" => Action::OpenExit,
+        "quest_goal" => {
+            let id = text("id")?;
+            if !crate::content::valid_fight_goal(&id) {
+                return Err("invalid quest goal id".into());
+            }
+            Action::QuestGoal(id)
+        }
         "rescue" => Action::Rescue,
         "withdraw" => Action::Withdraw,
         "animation" => Action::Animation(positive_id()?),
@@ -2428,6 +2439,9 @@ impl Fight {
                         at: Some(point), ..
                     } if !self.points.contains_key(point) => {
                         return Err(format!("{at}: unknown point '{point}'"));
+                    }
+                    Action::QuestGoal(id) if self.objectives.iter().any(|o| o.id == *id) => {
+                        return Err(format!("{at}: quest goal '{id}' is already on the HUD"));
                     }
                     Action::Rescue => {
                         let tag = step.on.as_ref().ok_or_else(|| format!("{at}: rescue needs a captive"))?;

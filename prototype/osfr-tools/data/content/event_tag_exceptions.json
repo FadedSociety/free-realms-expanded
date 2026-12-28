@@ -265,11 +265,6 @@
       "reason": "the starter of Merry Vale's year-round Free the Balloons minigame (wiki quest fr_quest_free_the_balloons)"
     },
     {
-      "id": "spawn:100000003916",
-      "looks_like": "spring_eggstravaganza",
-      "reason": "a pet egg (ranching), not an Easter egg"
-    },
-    {
       "id": "spawn:100000004134",
       "looks_like": "halloween",
       "reason": "a spooky dog in Blackspore Swamp, whose swamp is spooky all year"
@@ -433,11 +428,6 @@
       "id": "spawn:100000006446",
       "looks_like": "halloween",
       "reason": "a gathering cauldron prop, used all year"
-    },
-    {
-      "id": "spawn:9500000774",
-      "looks_like": "snow_days",
-      "reason": "the themed-party merchant all year (A Luau, Party for Pets, Winter Party); the holiday outfit is his look"
     }
   ]
 }

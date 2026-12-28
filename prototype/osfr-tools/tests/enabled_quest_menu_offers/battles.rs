@@ -13,9 +13,20 @@ mod world_hunts;
 static DOORS: LazyLock<Table> = LazyLock::new(|| Table::load(&content_dir()).unwrap().unwrap());
 static FIGHTS: LazyLock<Vec<Fight>> = LazyLock::new(|| director::load_dir(&content_dir()).unwrap());
 
+pub(super) fn activated_entrance(actor: u64, id: u32, accepted: &Outcome) -> bool {
+    DOORS.entrances.iter().any(|door| {
+        door.guid == actor && door.fight.is_some() && matches!(
+            &door.quest_gate,
+            Some(osfr_tools::world::QuestGate::During { quest, objectives })
+                if *quest == id && objectives.iter().any(|&goal| npc_quest_chain::objective_activated(accepted, id, goal))
+        )
+    })
+}
+
 // Each defeat objective has a reachable world entrance, in journal order.
 const ROUTES: &[(u32, &[u32])] = &[
-    (3010007, &[14010]), (3030007, &[14017]), (3030017, &[14010]),
+    (3958673, &[14028]), (3958676, &[14028]),
+    (3030007, &[14017]), (3030017, &[14010]),
     (3030028, &[14022]), (3030031, &[13035, 14033]), (3030032, &[14016]),
     (3110008, &[14055, 12365, 13035]), (3160003, &[14061]), (3160007, &[14010]),
     (3957300, &[14021]), (3957337, &[14069]), (3957357, &[14052]),
@@ -25,6 +36,7 @@ const ROUTES: &[(u32, &[u32])] = &[
 ];
 
 const BOSS_ROUTES: &[(u32, &[u32])] = &[
+    (3000074, &[13002]), (3000079, &[14001]),
     (3030015, &[14018]), (3150012, &[14076, 14077, 14030]),
     (3957607, &[13002]), (3957335, &[14057]), (3160029, &[14057]), (3957765, &[14034]),
     (3110003, &[14013, 14013, 14013]), (3958492, &[14013, 14013, 14013]),
@@ -40,6 +52,7 @@ const CLEARS: &[(u32, &[u32])] = &[
     (3958644, &[13076]),
 ];
 
+const CATASTROPHE: u32 = 3_957_934;
 const SECRET_INGREDIENT: u32 = 3_958_158;
 const EYE: u32 = 3_958_528;
 const EGGS: u32 = 3_958_529;
@@ -55,6 +68,7 @@ const TOMMY_RESEARCH: u32 = 3_958_654;
 const SAMPLES: &[(u32, &[u32])] = &[
     (3010013, &[13041]), (3010014, &[13075, 13075]),
     (3957980, &[14013]),
+    (3958194, &[13032, 13032]),
     (3957859, &[14001]), (3090020, &[13007]), (3090025, &[14079]), (3150024, &[14072, 14008]),
     (3090012, &[14041]), (RISKY_RESEARCH, &[14064]), (3090031, &[14034]),
     (3958566, &[14029]), (3958539, &[14034]), (3958540, &[14034]),
@@ -137,6 +151,7 @@ fn dungeon_drops_credit_their_own_fight_and_pay_once() {
 
 pub(super) fn route(id: u32) -> Option<&'static [u32]> {
     match id {
+        CATASTROPHE => return Some(&[14086]),
         3030012 => return Some(&[12365]),
         3030023 => return Some(&[14025]),
         3030022 => return Some(&[14010, 14038, 14038]),
@@ -144,6 +159,8 @@ pub(super) fn route(id: u32) -> Option<&'static [u32]> {
         3030038 => return Some(&[14112]),
         3030040 => return Some(&[14008]),
         3030042 => return Some(&[14008, 14008, 14008, 14052]),
+        3010005 => return Some(&[14076]),
+        3010007 | 3010008 | 3010011 => return Some(&[14010]),
         3010010 => return Some(&[14017, 13003, 13003, 13003]),
         3010026 => return Some(&[14050]),
         3010027 => return Some(&[14011]),
@@ -190,6 +207,54 @@ fn dungeon_samples_survive_leaving_before_the_boss_and_pay_once() {
     check_battles(SAMPLES, "dungeon visits and pickups");
 }
 
+#[test]
+fn chicory_asks_for_four_samples_in_one_cavern_visit() {
+    use npc_quest_chain::{pickups, seed_quest};
+    const QUEST: u32 = 3_958_194;
+    let fixture = battle_fixture().with_bulk_quests();
+    add_battles(&fixture);
+    fixture.copy_content("quest_nodes.json");
+    let (mut state, _) = shipped().eligible(&fixture.game(None).state(), &[QUEST]);
+    seed_quest(&mut state, QUEST, QuestStatus::Active, &[0, 0, 0]);
+    seed_active_profile(&mut state, 43, &[]);
+    quest_loadout::equip_weapon(&mut state, 43);
+    let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
+    state.profiles.as_mut().unwrap().experience.insert(43, curves[&43].xp_for(20));
+    let door = DOORS.entrances.iter().find(|d| d.fight == Some(13032)).unwrap();
+    let at = character_at_for(CHARACTER, 0, door.at);
+    let mut game = fixture.game(Some(state));
+    let mut now = 1000;
+    game.initialize_world(&at, now).unwrap();
+    assert_eq!(game.npc_model(9_500_000_101), None);
+    let mut select = vec![47, 0, 12];
+    select.extend(QUEST.to_le_bytes());
+    let selected = send(&mut game, &at, &select, now + 1);
+    assert!(selected.replies.iter().any(|p| p.starts_with(&[47, 0, 14, 1])
+        && p.get(16..24) == Some(door.guid.to_le_bytes().as_slice())));
+    let mut arena = quest_battle::enter(&mut game, &at, door.guid, QUEST, &mut now);
+    let chicory = pickups("quest-chicory-q3958194").remove(0);
+    let samples = pickups("quest-spotted-mushrooms-q3958194");
+    arena.position = samples[0].position;
+    game.update_npc_visibility(&arena).unwrap();
+    assert!(!game.npc_table().unwrap().visible().contains(&samples[0].guid));
+    assert!(!send(&mut game, &arena, &npc_interact(samples[0].guid), now + 1).changed);
+    arena.position = chicory.position;
+    game.update_npc_visibility(&arena).unwrap();
+    let request = send(&mut game, &arena, &npc_interact(chicory.guid), now + 2);
+    assert!(request.replies.contains(&osfr_tools::chat::string_say(chicory.guid, 5484)));
+    assert_eq!(counts(&game, QUEST), [1, 0, 0]);
+    for sample in samples.iter().skip(1) {
+        arena.position = sample.position;
+        game.update_npc_visibility(&arena).unwrap();
+        now += 100;
+        assert!(send(&mut game, &arena, &npc_interact(sample.guid), now).changed);
+    }
+    arena.position = samples[0].position;
+    game.update_npc_visibility(&arena).unwrap();
+    assert!(!game.npc_table().unwrap().visible().contains(&samples[0].guid));
+    quest_battle::leave(&mut game, &arena, &mut now);
+    assert_eq!(counts(&game, QUEST), [1, 4, 0]);
+}
 #[test]
 fn mac_and_tommy_inspect_one_dais_in_separate_clicks() {
     use npc_quest_chain::{added, pickups, quest_abandon, removed, seed_quest};
@@ -256,6 +321,7 @@ pub(super) fn fight_step(goal: &serde_json::Value) -> bool {
         || matches!(goal["node_type"].as_str(), Some("quest-flower-sample-q3958158" | "quest-eye-of-necrosis"
             | "quest-small-spider-egg" | "quest-mysterious-rock" | "quest-clovers-gear-q3090012"
             | "quest-cray-eggs-q3090030"
+            | "quest-chicory-q3958194" | "quest-spotted-mushrooms-q3958194"
             | "quest-morgan-q3950218" | "quest-bowl-of-curds-q3958027" | "quest-spider-cage-q3958550"
             | "quest-sleepy-spider-q3958551" | "quest-joey-q3958560" | "quest-dirt-pile-q3958561"
             | "quest-injured-bixie-q3090002"
@@ -289,6 +355,174 @@ fn dungeon_clears_reach_their_own_end_screen_and_pay_once() {
 #[test]
 fn battle_quests_reach_their_own_end_screen_and_pay_once() {
     check_battles(ROUTES, "wave battle");
+}
+
+#[test]
+fn cook_off_catastrophe_returns_before_the_prince_falls_and_pays_only_at_tarisa() {
+    use npc_quest_chain::{end_screen_reward, finish_quest, pending_turnin, release_end_screen, talk};
+    use osfr_tools::event_calendar::{Mode, write_override};
+    use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};
+
+    let fixture = battle_fixture().with_bulk_quests();
+    add_battles(&fixture);
+    let live = fixture.open_live_events([]);
+    write_override(&live, "seaside_summer_splash", Some(Mode::On)).unwrap();
+    let mut state = fixture.game(None).state();
+    seed_active_profile(&mut state, 43, &[]);
+    quest_loadout::equip_weapon(&mut state, 43);
+    let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
+    state.profiles.as_mut().unwrap().experience.insert(43, curves[&43].xp_for(5));
+
+    let book = shipped();
+    let quest = &book.records[&CATASTROPHE];
+    let (at, tarisa) = book.giver(CHARACTER, 9_000_000_213).unwrap();
+    let mut client = Client::new(fixture.game(Some(state)), at.clone());
+    client.game.set_event_clock(Some(gates::OPEN_MS));
+    client.game.set_world_dir(Some(live)).unwrap();
+    client.game.initialize_world(&at, client.now).unwrap();
+    client.game.set_game_rules(GameRuleSet::new(MembershipState::new(false, None), RulePolicy::default()));
+    npc_quest_chain::assert_no_offer(&mut client.game, &at, tarisa, &mut client.now, "member errand");
+    client.game.set_game_rules(GameRuleSet::default());
+    let Step::Offer(offer) = client.step(tarisa).unwrap() else { panic!("Tarisa did not offer the hunt") };
+    book.check_offer(quest.giver_npc_id, &offer).unwrap();
+    assert_eq!(offer.1.quest_id, CATASTROPHE);
+    assert!(offer.1.members_only);
+    let prizes = |game: &Gameplay| {
+        [57020, 60255, 15921].map(|item| gateway_vendor::count_definition(game.inventory_state(), item))
+    };
+    let [candles, stickers, shop_candles] = prizes(&client.game);
+    client.now += 10;
+    accept(&mut client.game, &at, CATASTROPHE, client.now);
+    assert_eq!(counts(&client.game, CATASTROPHE), [0, 0]);
+    client.fight_waves(quest, 0, route(CATASTROPHE).unwrap()[0]);
+    assert_eq!(counts(&client.game, CATASTROPHE), [8, 0]);
+    assert_eq!(pending_turnin(&client.game), None);
+
+    client.now += 10;
+    talk(&mut client.game, &at, tarisa, client.now);
+    assert_eq!(pending_turnin(&client.game), Some(CATASTROPHE));
+    let end = release_end_screen(&mut client.game, &at, CATASTROPHE, tarisa, 400104, client.now + 2);
+    assert_eq!(end_screen_reward(&end), (0, 0));
+    assert_eq!(prizes(&client.game), [candles, stickers, shop_candles]);
+    finish_quest(&mut client.game, &at, CATASTROPHE, 43, 0, 0, client.now + 10);
+    let paid = [candles + 1, stickers + 1, shop_candles];
+    assert_eq!(prizes(&client.game), paid);
+    assert_packet_changes_nothing(&mut client.game, &at, &quest_end_reply(CATASTROPHE),
+        client.now + 20, "repeat claim");
+
+    // Check both sides of the cooldown without another full battle.
+    let due = gates::OPEN_MS + u64::from(book.engine.repeat_hours(CATASTROPHE).unwrap()) * 3_600_000;
+    let mut next = gates::replay(&fixture, client.game.state(), quest, due, at);
+    assert_eq!(prizes(&next.game), paid);
+    assert_eq!(next.game.state().npc_quests.unwrap().completions(CATASTROPHE), 1);
+    next.walk(tarisa, Some(CATASTROPHE)).unwrap();
+    accept(&mut next.game, &next.at, CATASTROPHE, next.now + 10);
+    assert_eq!(counts(&next.game, CATASTROPHE), [0, 0]);
+    assert_eq!(prizes(&next.game), paid);
+}
+
+#[test]
+fn cook_off_tarisa_reward_wells_on_preaccepted_and_offer_reload_paths() {
+    use npc_quest_chain::{end_screen_from, has_family, pending_turnin, talk};
+    use osfr_tools::inventory::Inventory;
+
+    let fixture = battle_fixture().with_bulk_quests();
+    add_battles(&fixture);
+    let book = shipped();
+    let quest = &book.records[&CATASTROPHE];
+    let (at, tarisa) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
+    let catalogue = Inventory::load(&content_dir().with_file_name("release"), None).unwrap();
+    let prizes = |game: &Gameplay| {
+        [57020, 60255, 15921].map(|id| gateway_vendor::count_definition(game.inventory_state(), id))
+    };
+    // ClientRewardBundle 008e7930 (startup_selfdata::parse_reward_bundle and
+    // mystery_chest): type 1 has a counted description, then color, member flag
+    // and, on success, the instance word. Don't assume a fixed packet or row size.
+    let check_items = |stage: &str, body: &[u8]| {
+        let word = |bytes: &[u8], at: usize| i32::from_le_bytes(bytes[at..at + 4].try_into().unwrap());
+        assert_eq!(body[0], 1, "{stage}: unsuccessful bundle");
+        assert_eq!(word(body, 61), 2, "{stage}: candle and sticker");
+        let mut row = &body[65..];
+        for id in [57020, 60255] {
+            let item = catalogue.presentation(id).unwrap();
+            assert_eq!(catalogue.definition_gender(id), Some(0), "unisex prize {id}");
+            assert_eq!((word(row, 0), row[4]), (1, 0), "{stage}: visible item {id}");
+            assert_eq!((word(row, 5), word(row, 9), word(row, 13)),
+                (item.icon_id, item.icon_tint, item.name_id), "{stage}: presentation of {id}");
+            assert_eq!((word(row, 17), word(row, 21)), (1, id), "{stage}: stack and definition");
+            let instance = 29 + 4 + usize::try_from(word(row, 29)).unwrap() + 5;
+            assert_eq!(word(row, instance), 0, "{stage}: no owned instance yet");
+            row = &row[instance + 4..];
+        }
+    };
+
+    book.visit_layers(&fixture, &[CATASTROPHE], true, |base, _| {
+        for (identity, preaccepted) in [(style_card_fixture::boy(), true), (style_card_fixture::girl(), false)] {
+            let mut client = Client::new(base.clone(), at.clone());
+            let login = |client: &mut Client| {
+                client.game.apply_identity(&identity).unwrap();
+                client.game.open_quests_directly();
+                client.now += 10;
+                client.game.initialize_world(&at, client.now).unwrap()
+            };
+            let reconnect = |client: &mut Client| {
+                client.game = fixture.reload_serialized(&client.game);
+                client.game.set_event_clock(Some(gates::OPEN_MS));
+                client.game.set_world_dir(Some(fixture.path().join("live"))).unwrap();
+                let loaded = login(client);
+                assert!(loaded.replies.iter().any(|p| has_family(p, 49, 3, Some(CATASTROPHE))));
+                assert!(!loaded.replies.iter().any(|p| has_family(p, 49, 13, Some(CATASTROPHE))));
+            };
+            login(&mut client);
+            let before = prizes(&client.game);
+            let offered = talk(&mut client.game, &at, tarisa, client.now + 10);
+            let card = offered.replies.iter().find_map(|p| decode_quest_offer_49_1(p).ok())
+                .expect("Tarisa's direct 49/1");
+            assert_eq!(card.quest_id, CATASTROPHE);
+            check_items("49/1", &card.reward_bundle_body);
+            client.now += 20;
+            accept(&mut client.game, &at, CATASTROPHE, client.now);
+            if preaccepted {
+                reconnect(&mut client);
+            }
+            assert_eq!(counts(&client.game, CATASTROPHE), [0, 0]);
+            client.play_waves(quest, 0, route(CATASTROPHE).unwrap()[0], false);
+            if !preaccepted {
+                reconnect(&mut client);
+            }
+            assert_eq!(counts(&client.game, CATASTROPHE), [8, 0]);
+            assert_eq!(pending_turnin(&client.game), None);
+            let check_end = |out: Outcome, stage: &str| {
+                assert_eq!(out.replies.iter().filter(|p| has_family(p, 49, 13, None)).count(), 1, "{stage}");
+                let end = end_screen_from(out, CATASTROPHE, tarisa, quest.end_text_string_id);
+                // QuestEndPacket 00c7b990: bundle after the animation, before the final float.
+                println!("Tarisa gender={} preaccepted={preaccepted} {stage}: {} bytes", identity.gender, end.len());
+                check_items(stage, &end[26..end.len() - 4]);
+            };
+            client.now += 10;
+            check_end(talk(&mut client.game, &at, tarisa, client.now), "direct 49/13");
+            assert_eq!(pending_turnin(&client.game), Some(CATASTROPHE));
+            assert_eq!(prizes(&client.game), before);
+            if !preaccepted {
+                reconnect(&mut client);
+                let replies = client.game.update_npc_visibility(&at).unwrap();
+                let spawn = replies.iter().position(|p| p.starts_with(&[35, 0, 2, 0])
+                    && p[4..12] == tarisa.to_le_bytes()).expect("Tarisa's 35/2");
+                assert!(replies[spawn + 1..].iter().any(|p| has_family(p, 49, 13, Some(CATASTROPHE))));
+                check_end(Outcome { replies, ..Outcome::default() }, "pending 49/13");
+                assert_eq!(prizes(&client.game), before);
+            }
+
+            // Direct Thanks can immediately offer Cook-off Contest; only count this claim.
+            let claim = quest_end_reply(CATASTROPHE);
+            let paid = send(&mut client.game, &at, &claim, client.now + 10);
+            assert!(paid.replies.iter().any(|p| has_family(p, 49, 4, Some(CATASTROPHE))));
+            assert_eq!(pending_turnin(&client.game), None);
+            assert_eq!(client.game.state().npc_quests.unwrap().completions(CATASTROPHE), 1);
+            assert_eq!(prizes(&client.game), [before[0] + 1, before[1] + 1, before[2]]);
+            assert_packet_changes_nothing(&mut client.game, &at, &claim, client.now + 20, "duplicate Thanks");
+        }
+    });
 }
 
 #[test]
@@ -571,6 +805,35 @@ fn ree_contracts_open_during_training_and_count_the_right_enemies_across_visits(
         assert_eq!(quest_status(&client.game, contract), QuestStatus::Completed);
         assert_eq!(quest_status(&client.game, milestone), QuestStatus::Active);
         assert_eq!(counts(&client.game, milestone)[0], 1, "Ree is not the trainer turn-in");
+    }
+}
+
+#[test]
+fn greenwood_archer_hunts_count_live_defeats_across_clears_then_pay_at_the_trainer() {
+    let fixture = battle_fixture().with_bulk_quests();
+    add_battles(&fixture);
+    add_combat_kits(&fixture);
+    fixture.copy_content("quest_nodes.json");
+    let book = shipped();
+    let base = fixture.game(None).state();
+    let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
+    let nodes = std::cell::OnceCell::new();
+    for id in [3010005, 3010007, 3010008, 3010011] {
+        let (mut state, _) = book.eligible(&base, &[id]);
+        // Single-target Charged Shot keeps each threshold observable without
+        // hitting the whole pack. No super is needed for Payback.
+        quest_loadout::equip_weapon_id(&mut state, 35, 75022);
+        state.profiles.as_mut().unwrap().experience.insert(35, curves[&35].xp_for(20));
+        let quest = &book.records[&id];
+        let trainer = if id == 3010005 { 9_000_000_387 } else { 9_000_000_106 };
+        assert_eq!(quest.giver_npc_id, trainer);
+        assert_eq!(quest.objectives.last().unwrap()["npc_id"], trainer);
+        let (at, giver) = book.giver(CHARACTER, trainer).unwrap();
+        let mut client = Client::new(fixture.game(Some(state)), at);
+        play_route(&mut client, quest, giver, &nodes, 1);
+        client.game = fixture.reload_serialized(&client.game);
+        assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
+        assert_eq!(client.game.state().npc_quests.unwrap().completions(id), 1);
     }
 }
 
@@ -1069,6 +1332,7 @@ fn check_battles(routes: &[(u32, &[u32])], family: &str) {
     }
     if routes == DROPS {
         fixture.copy_content("field_kill_rewards.json");
+        fixture.copy_content("loot_tables.json");
     }
     if routes == FIELD_RUNS {
         add_combat_kits(&fixture);
@@ -1223,6 +1487,7 @@ impl Client {
             3957502 => Some(13075), // Highroad's Archers share 930012 but must not drop Tavern mail.
             3958504 => Some(14103), // Call of the Wildest's wolf
             3958507 => Some(14086), // Prince of Low Tide's Cray Snappers, outside Cracked Claw
+            CATASTROPHE => Some(14006), // A Snapper in the same scene, but not the Prince's servant.
             _ => None,
         };
         if let Some(other) = wrong {
@@ -1487,10 +1752,17 @@ impl Client {
             assert_eq!(goal["encounter_id"], battle);
             return self.finish_field_battle(quest, i, battle);
         }
-        let door = DOORS.entrances.iter().find(|d| d.fight == Some(battle)).unwrap();
+        let greenwood = matches!(id, 3010005 | 3010007 | 3010008 | 3010011);
+        let prince = id == CATASTROPHE && !wrong_room;
+        let door = DOORS.entrances.iter().find(|d| {
+            d.fight == Some(battle) && (!greenwood || d.at[2] < 0.) // Greenwood shore, not Stillwater
+        }).unwrap();
         let scene = DOORS.scene(door.scene.as_deref().unwrap()).unwrap();
         let fight = FIGHTS.iter().find(|f| f.id == battle).unwrap();
         let credit = door.counts_as.unwrap_or(battle);
+        let bumbler = (id == 3010005).then(|| {
+            fight.guid(Some(fight.roster.iter().position(|a| a.definition_id == 3491).unwrap()))
+        });
         if clear {
             assert!(goal["encounter_id"] == credit || goal["alternatives"].as_array()
                 .is_some_and(|rows| rows.iter().any(|r| r["encounter_id"] == credit)),
@@ -1529,6 +1801,12 @@ impl Client {
             assert_eq!(self.game.npc_model(door.guid), Some(398));
             assert_eq!(counts(&self.game, id), [1, 0, 0]);
             assert!(self.game.can_join_group_battle(battle));
+        }
+        if id == 3010033 {
+            let (_, bullseye) = shipped().giver(CHARACTER, quest.giver_npc_id).unwrap();
+            assert_eq!(door.guid, bullseye, "the quest giver himself opens the duel");
+            assert!(self.game.npc_model(bullseye).is_some());
+            assert_eq!(counts(&self.game, id), [0, 0]);
         }
         if id == 3010027 {
             // A failed hunt keeps the kills, not credit for the boss or the report.
@@ -1759,12 +2037,14 @@ impl Client {
                     3090031 => (1231, 928, 130693, 7),
                     3957859 => (1235, 54, 384093, 5),
                     3957980 => (1206, 68, 14801, 3),
+                    3958194 if i == 0 => (1210, 377, 5458, 1),
+                    3958194 => (1210, 249, 5461, 5),
                     3090020 => (1221, 931, 130638, 6),
                     3090025 => (1234, 84, 130672, 5),
                     3150024 => (1214, 3832, 95007, 1),
                     3958566 => (1230, 584, 74336, 1),
                     3958539 => (1231, 513, 4213, 1),
-                    3950218 => (1216, 468, 2291, 1),
+                    3950218 => (1216, 12, 2291, 1),
                     3958027 => (1216, 349, 93978, 1),
                     3958550 => (1233, 253, 23119, 1),
                     3958551 => (1233, 52, 390655, 1),
@@ -1790,14 +2070,14 @@ impl Client {
                 let sites = pickups(node_type);
                 assert_eq!(sites.len(), total);
                 let personal = matches!(id, 3010013 | 3010014 | 3010032 | 3957859 | 3957980 | 3090020 | 3090025 | 3150024
-                    | 3958632 | 3958652 | MAC_ARTIFACT | TOMMY_RESEARCH);
+                    | 3958194 | 3958632 | 3958652 | MAC_ARTIFACT | TOMMY_RESEARCH);
                 if personal {
                     let credit = osfr_tools::quest_engine::QuestEvent::CollectNode { node_type: node_type.to_owned() };
                     assert!(!self.game.receive_group_credit(credit, None).unwrap().changed);
                     assert_eq!(counts(&self.game, id), expected);
                     self.game.take_group_credits();
                 }
-                for (index, node) in sites.iter().enumerate() {
+                for (index, node) in sites.iter().take(needed as usize).enumerate() {
                     if id == 3957980 && index == 2 {
                         // kKwh4J_HLZU 338–344: Umari drops at 2/3. The last cube
                         // can be collected while the upper exit is open.
@@ -1898,6 +2178,10 @@ impl Client {
             let nettalie = fight.roster.iter().position(|a| a.key == "nettalie").map(|i| fight.guid(Some(i)));
             let mut opened = false;
             let mut qualifying = 0;
+            let mut member = greenwood.then(|| {
+                self.game.take_group_credits();
+                self.game.clone()
+            });
             let mut target = None;
             let mut chest = (battle == 14091).then(|| fight.roster.iter().position(|a| a.key == "treasure").unwrap());
             // Pixie Hunters ends by releasing four dancers, not killing Macannis.
@@ -1929,8 +2213,10 @@ impl Client {
                 // An open route can reach the boss before the required hunt or drop targets.
                 // Clear guards before their protected leader even when the leader is the target.
                 // The visible sentry behind the vortex is not a target until she crosses it.
+                // The Prince is visible even during his opening orders and the gaps between packs.
                 let live = run.enemies.iter().filter(|e| e.health > 0 && !e.dormant && Some(e.guid) != macannis
-                    && (Some(e.guid) != nettalie || e.position[2] < 283.));
+                    && (Some(e.guid) != nettalie || e.position[2] < 283.)
+                    && (!prince || qualifying == 8 || targets.contains(&e.guid)));
                 // Wait out Hildegarde's room handoffs rather than attacking her speaker.
                 let speaking = battle == 14041 && live.clone().any(|e| {
                     fight.roster.iter().enumerate().any(|(slot, actor)| {
@@ -2023,15 +2309,74 @@ impl Client {
                 if goal["kind"] == "defeat" {
                     // A Warrior's Counterattack can finish a different Cultist during
                     // the enemy turn. Count each live target once across both packets.
-                    let deaths = run.enemies.iter().filter(|enemy| {
+                    let exchange = || shot.iter().chain([&tick]);
+                    let mut deaths = run.enemies.iter().filter(|enemy| {
                         enemy.health > 0 && !enemy.dormant && targets.contains(&enemy.guid)
-                            && shot.iter().chain([&tick]).any(|out| enemy_hp(&out.replies, enemy.guid) == Some(0))
+                            && exchange().any(|out| enemy_hp(&out.replies, enemy.guid) == Some(0))
                     }).count() as u32;
+                    if let Some(boss) = bumbler {
+                        // The two rock throwers are allies. They have no enemy HP row;
+                        // the Bumbler's 32/7 knockout, not a player attack, kills each.
+                        deaths += exchange().flat_map(|out| &out.replies).filter(|p| {
+                            p.starts_with(&[32, 0, 7, 0]) && p[4..12] == boss.to_le_bytes()
+                                && p[41] == 1 && targets.contains(&u64::from_le_bytes(p[20..28].try_into().unwrap()))
+                        }).count() as u32;
+                    }
                     qualifying += deaths;
+                    let previous = earned;
                     if !wrong_room {
                         earned = (earned + deaths).min(needed);
                     }
                     assert_eq!(counts(&self.game, id)[i], earned, "quest {id}, battle {battle}, target {target:?}");
+                    if id == CATASTROPHE && wrong_room && qualifying > 0 {
+                        quest_battle::leave(&mut self.game, &arena, &mut self.now);
+                        assert_eq!(counts(&self.game, id), [0, 0], "Marauders' Snapper must not count");
+                        return;
+                    }
+                    if prince && deaths > 0 {
+                        // 506rO_mhaSs at 70, 98 and 146 s: the three groups end at 2, 5 and 8.
+                        let standing = run.enemies.iter().filter(|e| {
+                            e.health > 0 && !e.dormant && targets.contains(&e.guid)
+                        }).count() as u32;
+                        let end = match previous { 0..=1 => 2, 2..=4 => 5, _ => 8 };
+                        assert_eq!(previous + standing, end, "servants in the released pack");
+                    }
+                    if let Some(member) = &mut member {
+                        for event in self.game.take_group_credits() {
+                            member.receive_group_credit(event, None).unwrap();
+                        }
+                        assert_eq!(counts(member, id)[0], earned, "quest {id}: grouped Archer");
+                        assert!(member.take_group_credits().is_empty(), "no echo");
+                    }
+                    if greenwood || prince {
+                        use npc_quest_chain::{objective_activated, objective_complete, objective_update};
+                        if previous < earned {
+                            assert!(exchange().any(|out| objective_update(out, id, 1, earned)));
+                        }
+                        let finished = previous < needed && earned == needed;
+                        assert_eq!(exchange().any(|out| objective_complete(out, id, 1)), finished);
+                        assert_eq!(exchange().any(|out| objective_activated(out, id, 2)), finished);
+                        if finished {
+                            assert_eq!(qualifying, needed - before);
+                            assert!(!exchange().any(|out| npc_quest_chain::added(out, fight.guid(None))));
+                            let active = self.game.state().encounter.unwrap().active.unwrap();
+                            assert_eq!(active.phase, EncounterPhase::Fighting);
+                            if prince {
+                                let boss = fight.guid(Some(fight.roster.iter().position(|a| a.boss).unwrap()));
+                                assert_eq!(counts(&self.game, id), [8, 0]);
+                                assert!(exchange().any(|out| objective_update(out, id, 1, 8)
+                                    && objective_complete(out, id, 1) && objective_activated(out, id, 2)
+                                    && targets.iter().any(|&guid| enemy_hp(&out.replies, guid) == Some(0))),
+                                    "the eighth knockout itself activates Return to Tarisa");
+                                assert!(active.enemies.iter().any(|e| e.guid == boss && e.health > 0 && !e.dormant),
+                                    "Return to Tarisa must be active while the Prince is still alive");
+                            }
+                            if let Some(boss) = bumbler {
+                                assert!(active.enemies.iter().any(|e| e.guid == boss && e.health > 0 && !e.dormant),
+                                    "Return to Lugabow opens while the Bumbler is still fighting");
+                            }
+                        }
+                    }
                 }
                 if let Some((guid, pos)) = &mut escort {
                     for p in &tick.replies {
@@ -2084,11 +2429,21 @@ impl Client {
                 (3150002, 14055) => assert_eq!(counts(&self.game, id), [3, 0]),
                 (3150003, 14013) => assert_eq!(counts(&self.game, id), [1, before + 2, 0],
                     "only the two Bouncers count; the return to Morninglory is separate"),
+                (3010005, 14076) => {
+                    assert_eq!((before, qualifying, needed), (wins * 8, 8, 9));
+                    assert_eq!(counts(&self.game, id), [if wins == 0 { 8 } else { 9 }, 0]);
+                }
+                (3010007, 14010) => assert_eq!(counts(&self.game, id), [20, 0]),
+                (3010008, 14010) => {
+                    assert_eq!((before, qualifying, needed), (wins * 28, 28, 30));
+                    assert_eq!(counts(&self.game, id), [if wins == 0 { 28 } else { 30 }, 0, 0]);
+                }
+                (3010011, 14010) => assert_eq!(counts(&self.game, id), [5, 0]),
                 (3010026, 14050) => assert_eq!(counts(&self.game, id), [12, 0]),
                 (3010027, 14011) => assert_eq!(counts(&self.game, id), [1, 1, 10, 0]),
                 (3010028, 14012) => assert_eq!(counts(&self.game, id), [1, 1, 0]),
                 (3010034, 14008) => assert_eq!(counts(&self.game, id), [12, 0]),
-                (3030022, 14010) => assert_eq!(earned, 20, "one creek clear has 28 Pondblasters"),
+                (3030022, 14010) => assert_eq!(earned, 20, "one creek clear has 28 Pondblasters; the counter caps at 20"),
                 (3030022, 14038) => assert_eq!(counts(&self.game, id), [20, 10, 4, 0],
                     "both snake hunts finish on the same trip; the return is separate"),
                 (3010031, 14011) => assert_eq!(earned - before, 14, "neither boss nor starter counts"),

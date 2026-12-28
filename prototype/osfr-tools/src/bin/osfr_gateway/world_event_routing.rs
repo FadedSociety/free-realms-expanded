@@ -211,9 +211,23 @@ pub(super) fn schedule(world: &mut SharedWorld, options: &Options) {
 /// saw) and one log line; the runner owes it the removals it missed and shows it the live
 /// actors again later (`WorldEvents::refused`). Only that session is affected (worker rule 17).
 pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u64, unix_ms: u64) {
+    let areas = &world.client_areas;
+    let winter = areas.calendar().is_running("snow_days", areas, unix_ms);
+    if let Some(warning) = world.world_events.snowfall.advance(unix_ms, winter) {
+        let message = wrap_application(&warning);
+        for session in sessions.values_mut().filter(|s| s.gateway.is_world_loaded()) {
+            if let Err(error) = session.queue_shared_message(&message) {
+                event(json!({"event":"world_event_delivery_refused",
+                    "character":session.character_guid,"reason":error.to_string()}));
+            }
+        }
+    }
+    let before = world.world_events.parties();
     let packets = world
         .world_events
         .tick(now_ms, unix_ms, &world.players, &mut world.client_areas);
+    let after = world.world_events.parties();
+    if before != after { update_luaus(sessions, after); }
     participate(world, sessions, now_ms);
     let mut refused: BTreeMap<SessionId, Vec<Vec<u8>>> = BTreeMap::new();
     for (recipient, packet) in packets {
@@ -233,5 +247,11 @@ pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u
     }
     for (session, undelivered) in refused {
         world.world_events.refused(session, undelivered);
+    }
+}
+
+pub(super) fn update_luaus(sessions: &mut SessionMap, parties: world_events::luau::Parties) {
+    for session in sessions.values_mut() {
+        if let Some(game) = session.gateway.gameplay_mut() { game.update_luaus(parties); }
     }
 }

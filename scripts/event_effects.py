@@ -43,10 +43,8 @@ def scale(value, ms):
     return {"scale": {"scale": value, "duration_ms": ms, "icon_id": CHANGEFORM_ICON}}
 
 
-def burst(effect, ms, at_target=False, animation=None):
+def burst(effect, ms, at_target=False):
     body = {"composite_effect_id": effect, "duration_ms": ms}
-    if animation is not None:
-        body["animation_id"] = animation
     if at_target:
         body["at_target"] = True
     return {"burst": body}
@@ -85,6 +83,12 @@ FORK = "BubbaJoeX fork ItemAbilities.json"
 # (key, event, effect, cooldown_ms or None for the duration, evidence). The key is an item id or
 # an English item name.
 ROWS = [
+    (911314, "southern_wilds", strike(damage=254, radius=10.0, bixie_flee_ms=4_000), 60_000,
+     "Wild Bixie Bomb, locale 442111 and 442481-2: damage and briefly scare nearby Southern Wilds bixies; 0Xb2hC8365Y 440-448 reward x3. Slot 5 dark at 492s, half clear at 520s, clear by 554s. Item and activation ids, single use, Frag Orb base damage, 10 m around user and Scare Orb duration (R)"),
+    (911315, "southern_wilds", {"thugawug_decoy": {}}, 60_000,
+     "U64bIZ85IKI 472/570 Thugawhomp awards three. r3jxLZdlBWI 44–48s: male Greenwood Archer, Bandit Patrolman attacks (Global.Text 5100908), gone by 50s. Slot 7 clock clears from 44s to 104s. Global.Text 442112 and 442483 restrict the diversion to Wilds Thugawugs. Item and activation ids, single use, 10 m and six seconds (R)"),
+    (911316, "southern_wilds", {"ninja_varnish": {"poof_effect_id": 21, "duration_ms": 10_000, "icon_id": 8336, "status_description_id": 442484}}, 60_000,
+     "NtjR5zpRDoQ 74–78s reward x3, 144–154s smoke and timed tin icon, recast sweep to 170s. Global.Text 442113/442484. Local item and activation ids, single use, smoke 21 and timing (R)"),
     # Halloween (Super Spooktacular)
     (10433, "halloween", transform(3316, 5 * MIN), None,
      "fanbyte Vampire_Cake_Slice 'Illusion: Black Bat - 5 minutes' (client locale 6630); model 3316 bat_black.adr"),
@@ -273,8 +277,8 @@ C3_ROWS = [
      "Crispy Choychoy Delight: wiki List of Recipes (Chef) rev 45318 'Increases movement speed'; lower of client texts 3023/3024 (+30%/+50%) for power 1 vs Royal Stew Du Jour power 3, 30 minutes like other Chef foods (R)"),
     (31234, C3, stat(27, 2, 30 * MIN), None,
      "Chrono Sour Fruit, ability 404; +2 Timing for 30 minutes like 31232 and 31244 with the same Timing food text 47447 (R)"),
-    (55831, C3, burst(16530, 3_000, animation=3306), FIREWORK,
-     "Gold Badge: text 388135 'Show off to your friends', fanbyte unlimited activation; cosmetic cheer 3306 emo_cheer with 16530 PFX_stars_gold_head_cheer-land for 3 s (R: not a recovered badge effect)"),
+    (55831, C3, burst(15224, 90_000), None,
+     "Gold Badge: nMfdVC9LHNU 0-88s, one gold crest on the chest with sparks, side-on at 58s. ActorCompositeEffectDefinitions.xml 15224 PFX_shield_gold_spine-upper_loop, shield_gold_st_pt_small_loop_l.xml and shield.dds. 90 s to cover the filmed interval (R; expiry not seen)"),
     (30, C3, restore(health=40, over_ms=15_000, cast=16324), 30000,
      "item text 'This potion heals over a set amount of time.'; 40% health over 15 s, cast 16324; recast 30 s (" + FORK + " ability 3093)"),
     (32, C3, restore(health=55, over_ms=15_000, cast=16324), 30000,

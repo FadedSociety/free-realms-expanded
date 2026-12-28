@@ -5,6 +5,23 @@
 //! `crate::fishing_service`; this file only binds it to the session.
 use super::*;
 use crate::fishing_service::{Change, FISHERMAN_PROFILE};
+use crate::world_events::piece_052 as patrol;
+
+pub(super) const DEREK: u64 = 9_500_000_783;
+pub(super) const SHALLOWS: u32 = 562;
+const DEREK_ROUTE: &[(u64, [f32; 3])] = include!("../../data/content/shallows_walk.in");
+
+// A time interval and a horizontal heading are required for every leg.
+const _: () = {
+    assert!(DEREK_ROUTE.len() >= 2 && DEREK_ROUTE[0].0 == 0);
+    let mut i = 1;
+    while i < DEREK_ROUTE.len() {
+        let (start, from) = DEREK_ROUTE[i - 1];
+        let (end, to) = DEREK_ROUTE[i];
+        assert!(end > start && (from[0] != to[0] || from[2] != to[2]));
+        i += 1;
+    }
+};
 
 #[derive(Clone, Debug)]
 pub(super) struct FishingHole {
@@ -13,12 +30,83 @@ pub(super) struct FishingHole {
     /// The round's start packets (its 39/16 offer and what makes it ready), sent once the hole
     /// scene has loaded.
     pending: Vec<Vec<u8>>,
+    greetings: crate::npc_ambient::Greetings,
+    speech_ms: u64,
     /// The hole scene sent at Go fish!. `current_zone` reports it, so the membership registry
     /// gives the visit its own instance, as for a house lot.
     scene: crate::zone_transition::ZoneTransition,
 }
 
+impl FishingHole {
+    fn matches(&self, character: &CharacterState) -> bool {
+        self.return_to.guid == character.guid
+            && u32::try_from(self.scene.id) == Ok(character.zone_id)
+    }
+}
+
 impl Gameplay {
+    // A zone ID alone cannot reveal fishing actors or award exploration credit.
+    pub(super) fn outside_fishing_visit(&self, character: &CharacterState) -> bool {
+        // All six client fishing maps are private, even without a guide table loaded.
+        matches!(character.zone_id, 560..=565) && !self.in_loaded_hole(character)
+    }
+
+    pub(super) fn in_loaded_hole(&self, character: &CharacterState) -> bool {
+        self.fishing_hole.as_ref().is_some_and(|hole| {
+            hole.pending.is_empty() && hole.matches(character)
+                && self.fishing.instance_id(character.guid).is_some()
+        })
+    }
+
+    /// Only the first matching Loaded consumes the offer, credits arrival and
+    /// starts the visit clock. A duplicate load must not rewind a visible actor.
+    pub(super) fn fishing_scene_loaded(
+        &mut self, character: &CharacterState, now_ms: u64,
+    ) -> io::Result<Outcome> {
+        let mut out = Outcome::default();
+        let Some(hole) = &mut self.fishing_hole else { return Ok(out) };
+        if !hole.matches(character) || hole.pending.is_empty()
+            || self.fishing.instance_id(character.guid).is_none()
+        {
+            return Ok(out);
+        }
+        out.replies = std::mem::take(&mut hole.pending);
+        if character.zone_id == SHALLOWS
+            && let Some(view) = &mut self.npc_visibility
+        {
+            view.start_private_walk(SHALLOWS, DEREK, DEREK_ROUTE, now_ms);
+        }
+        self.npc_location_event(character, &mut out)?;
+        self.sync_tracked_target(character, &mut out);
+        Ok(out)
+    }
+
+    pub(super) fn sample_fishing_walk(&mut self, character: &CharacterState, now_ms: u64) {
+        if character.zone_id == SHALLOWS && self.in_loaded_hole(character)
+            && let Some(view) = &mut self.npc_visibility
+        {
+            view.sample_private_walk(now_ms);
+        }
+    }
+
+    fn tick_fishing_walk(
+        &mut self, character: &CharacterState, now_ms: u64, out: &mut Outcome,
+    ) -> io::Result<()> {
+        if character.zone_id != SHALLOWS || !self.in_loaded_hole(character) {
+            return Ok(());
+        }
+        if let Some(view) = &mut self.npc_visibility {
+            view.sample_private_walk(now_ms);
+            if view.walk_needs_view(character.position) {
+                out.replies.extend(self.update_npc_visibility(character)?);
+            }
+        }
+        if let Some(view) = &mut self.npc_visibility {
+            view.stream_private_walk(&mut out.replies);
+        }
+        Ok(())
+    }
+
     /// The NPC menu's admitted Go fish!. An in-place round answers now; a hole round zones the
     /// player into the hole and holds its start packets for the load.
     pub(super) fn start_fishing_trip(
@@ -44,19 +132,20 @@ impl Gameplay {
             out.replies = change.replies;
             return;
         };
+        self.close_hole_menu();
         out.scene_zoning = Some(scene.clone());
         self.fishing_hole = Some(FishingHole {
             return_to: character.clone(),
             pending: change.replies,
+            greetings: Default::default(),
+            speech_ms: 0,
             scene,
         });
     }
 
-    /// After a hole or (L931) the derby arena loads (`initialize_world`, like `housing_loaded`):
-    /// the held start packets. A second load resends nothing.
+    /// Other minigame scenes release their held start packets after loading.
     pub(super) fn minigame_scene_loaded(&mut self) -> Option<Vec<Vec<u8>>> {
-        let hole = (self.fishing_hole.as_mut()).map(|hole| std::mem::take(&mut hole.pending));
-        hole.or_else(|| self.derby_arena_loaded())
+        self.derby_arena_loaded()
             .or_else(|| self.pirates_arena_loaded())
             .or_else(|| self.garage_loaded())
     }
@@ -102,6 +191,12 @@ impl Gameplay {
     /// round itself goes with `reset_session`, which runs next.
     pub fn abandon_scene_for_reconnect(&mut self) -> Option<CharacterState> {
         let hole = self.fishing_hole.take().map(|hole| hole.return_to);
+        if hole.is_some() {
+            if let Some(view) = &mut self.npc_visibility {
+                view.stop_private_walk();
+            }
+            self.close_hole_menu();
+        }
         let arena = self
             .derby
             .as_mut()
@@ -134,7 +229,51 @@ impl Gameplay {
             out.replies = change.replies;
         }
         self.leave_fishing_hole(&mut out)?;
+        self.tick_fishing_walk(character, now_ms, &mut out)?;
+        // Only the owner of a fully loaded hole knows its private cast. The gateway
+        // dispatches shared-field speech, never these actors.
+        if self.in_loaded_hole(character) && self.npc_ambient().is_some()
+            && let (Some(hole), Some(ambient), Some(view)) = (
+                &mut self.fishing_hole, &self.npc_ambient, &self.npc_visibility,
+            )
+            && now_ms > hole.speech_ms
+        {
+            let known = view.visible();
+            hole.greetings.retain_known(known);
+            let mut updates = Vec::new();
+            ambient.speech_for_known(
+                known, |_| true, 0, (hole.speech_ms, now_ms),
+                |guid, position, radius, cooldown| {
+                    let distance_sq: f32 = character.position.iter().zip(position)
+                        .map(|(a, b)| (a - b).powi(2)).sum();
+                    let near = distance_sq <= radius * radius;
+                    match cooldown {
+                        Some(ms) => hole.greetings.enter(guid, near, now_ms, ms),
+                        None => near.then_some(now_ms),
+                    }
+                },
+                &mut updates,
+            );
+            hole.speech_ms = now_ms;
+            for update in updates {
+                out.replies.extend(update.packets(character.guid));
+            }
+        }
         Ok(out)
+    }
+
+    /// Menus are transient; never carry a shop, reply or choice over a cast or transfer.
+    pub(super) fn close_hole_menu(&mut self) {
+        if let Some(menu) = &mut self.npc_interaction {
+            menu.consume_active();
+        }
+        if let Some(shop) = &mut self.npc_coin_shop {
+            shop.open_merchant(Vec::new());
+        }
+        self.pending_quest_choice = None;
+        self.pending_choice_packets.clear();
+        self.quest_conversation = None;
+        self.last_npc_dialogue = None;
     }
 
     /// Every end of a hole round (39/6, 26/42, 41/109, a server `end`) zones the player back to
@@ -146,7 +285,13 @@ impl Gameplay {
             .filter(|_| self.fishing.is_empty())
         {
             out.scene_zoning = Some(self.world_zoning(&hole.return_to)?);
+            if let Some(view) = &mut self.npc_visibility
+                && let Some(guid) = view.stop_private_walk()
+            {
+                out.replies.push(patrol::animation_packet(guid, patrol::ANIM_ID_STAND, true));
+            }
             self.fishing_hole = None;
+            self.close_hole_menu();
         }
         Ok(())
     }

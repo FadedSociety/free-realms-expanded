@@ -403,6 +403,153 @@
           "evidence": "(R) T501: minted id 3000377 = 3000300 + (fork QuestId 3077 - 3000); XP rung 30 (three goals and the last quest of a three-quest chain); coin value 18 is the fork's RewardCoins."
         }
       ]
+    },
+    {
+      "id": 3000372,
+      "title_string_id": 74294,
+      "intro_text_string_id": 74293,
+      "description_string_id": 74295,
+      "end_text_string_id": 74296,
+      "giver_npc_id": 9500000432,
+      "prerequisite_quest_ids": [
+        3958198
+      ],
+      "members_only": true,
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "model_id": 1301605,
+          "in_fight": 13016,
+          "count": 15,
+          "text_string_id": 115674,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Small Shambler Sporelings including acolyte escorts count. Named kills can come in either order. Liana opens the crystal in this run; no evidence for requiring all other errands before its use."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "model_id": 1301613,
+          "in_fight": 13016,
+          "count": 1,
+          "text_string_id": 115676,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74293–74296, 115674–115679, 115681–115682, 115684–115685, 388235. Liana’s Crystal is 115705, not a Dark Crystal."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "model_id": 1301614,
+          "in_fight": 13016,
+          "count": 1,
+          "text_string_id": 115678,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74293–74296, 115674–115679, 115681–115682, 115684–115685, 388235. Liana’s Crystal is 115705, not a Dark Crystal."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 4,
+          "model_id": 1301619,
+          "in_fight": 13016,
+          "count": 1,
+          "text_string_id": 115681,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74293–74296, 115674–115679, 115681–115682, 115684–115685, 388235. Liana’s Crystal is 115705, not a Dark Crystal."
+            }
+          ]
+        },
+        {
+          "kind": "fight_goal",
+          "id": 5,
+          "fight_id": 13016,
+          "goal": "prism_destroyed",
+          "count": 1,
+          "text_string_id": 115684,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "bigwy8MmCKc 00:36 Mayor before 1/15 at 00:48; 01:22 history confirms the hunt finishes. 02:24 Liana followed by a separate X on Liana’s Crystal and Destroy the prism at 02:32, pillars still 7/10."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74293–74296, 115674–115679, 115681–115682, 115684–115685, 388235. Liana’s Crystal is 115705, not a Dark Crystal."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "npc_id": 9500000432,
+          "text_string_id": 388235,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 74293–74296, 115674–115679, 115681–115682, 115684–115685, 388235. Liana’s Crystal is 115705, not a Dark Crystal."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 113,
+          "items": [
+            {
+              "definition_id": 23565,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "FR Quest: At the End of the Rainbow (fr_quest_at_the_end_of_the_rainbow_ae3c91.html): after Where is Lugunwump?, membership to begin, 113 coins and one Kings Key for Sacred Keys. Backtracking is allowed."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Item 23565, Kings Key: Sacred Keys collection 195, entry 1440."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "FR Quest: At the End of the Rainbow (fr_quest_at_the_end_of_the_rainbow_ae3c91.html): after Where is Lugunwump?, membership to begin, 113 coins and one Kings Key for Sacred Keys. Backtracking is allowed."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 74293–74296, 115674–115679, 115681–115682, 115684–115685, 388235. Liana’s Crystal is 115705, not a Dark Crystal."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "FR Quest: At the End of the Rainbow (fr_quest_at_the_end_of_the_rainbow_ae3c91.html): after Where is Lugunwump?, membership to begin, 113 coins and one Kings Key for Sacred Keys. Backtracking is allowed."
+        },
+        {
+          "kind": "video",
+          "evidence": "bigwy8MmCKc 00:36 Mayor before 1/15 at 00:48; 01:22 history confirms the hunt finishes. 02:24 Liana followed by a separate X on Liana’s Crystal and Destroy the prism at 02:32, pillars still 7/10."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Small Shambler Sporelings including acolyte escorts count. Named kills can come in either order. Liana opens the crystal in this run; no evidence for requiring all other errands before its use."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

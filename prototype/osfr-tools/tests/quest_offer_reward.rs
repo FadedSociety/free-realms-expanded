@@ -163,14 +163,13 @@ fn the_offer_card_carries_the_authored_reward() {
     assert_eq!(decoded.quest_id, REWARD_QUEST);
 
     let bundle = engine(CHARACTER)
-        .quest_reward_bundle(REWARD_QUEST)
+        .quest_reward_bundle(REWARD_QUEST, None)
         .expect("the authored reward encodes");
     assert_eq!(
         decoded.reward_bundle_body, bundle,
         "the card carries the same bundle the 49/13 turn-in builds"
     );
-    // No enabled content record authors display rows, so the real cardinality is
-    // the 69-byte base; the coin and star words are no longer zeros.
+    // This quest has no item rewards.
     assert_eq!(decoded.reward_bundle_body.len(), 69);
     assert_eq!(
         i32::from_le_bytes(bundle[1..5].try_into().unwrap()),
@@ -212,7 +211,7 @@ fn an_empty_reward_quest_still_sends_the_69_byte_base() {
     assert_eq!(decoded.quest_id, EMPTY_REWARD_QUEST);
 
     let bundle = engine(CHARACTER)
-        .quest_reward_bundle(EMPTY_REWARD_QUEST)
+        .quest_reward_bundle(EMPTY_REWARD_QUEST, None)
         .expect("an empty reward still encodes");
     assert_eq!(decoded.reward_bundle_body, bundle);
     assert_eq!(decoded.reward_bundle_body.len(), 69);
@@ -362,15 +361,15 @@ fn a_malformed_reward_is_refused_without_mutation() {
     let engine = QuestEngine::new(3, vec![definition], CharacterEligibility::default(), None)
         .expect("display rows are not validated at engine construction");
     let state_before = serde_json::to_vec(engine.state()).unwrap();
-    let bundle = engine.quest_reward_bundle(7).unwrap_err();
+    let bundle = engine.quest_reward_bundle(7, None).unwrap_err();
     assert_eq!(bundle.kind(), std::io::ErrorKind::InvalidData);
-    let end = engine.quest_end_packet(7, 1).unwrap_err();
+    let end = engine.quest_end_packet(7, 1, None).unwrap_err();
     assert_eq!(
         end.kind(),
         std::io::ErrorKind::InvalidData,
         "the offer and turn-in refuse the same row"
     );
-    assert!(engine.quest_reward_bundle(8).is_err(), "unknown quest");
+    assert!(engine.quest_reward_bundle(8, None).is_err(), "unknown quest");
     assert_eq!(
         serde_json::to_vec(engine.state()).unwrap(),
         state_before,
@@ -403,6 +402,7 @@ fn a_refused_offer_changes_nothing() {
 fn two_players_see_their_own_offer_reward() {
     let first_fixture = Fixture::for_character(318_101);
     let second_fixture = Fixture::for_character(318_102);
+    let catalogue = osfr_tools::inventory::Inventory::load(second_fixture.path(), None).unwrap();
     let mut first = first_fixture.game(None);
     let mut second = second_fixture.game(None);
     let first_character = character_at(318_101, COBBLESTONE_GIVER);
@@ -431,12 +431,12 @@ fn two_players_see_their_own_offer_reward() {
 
     assert_eq!(
         first_body,
-        engine(318_101).quest_reward_bundle(REWARD_QUEST).unwrap()
+        engine(318_101).quest_reward_bundle(REWARD_QUEST, None).unwrap()
     );
     assert_eq!(
         second_body,
         engine(318_102)
-            .quest_reward_bundle(SECOND_REWARD_QUEST)
+            .quest_reward_bundle(SECOND_REWARD_QUEST, Some((&catalogue, 0)))
             .unwrap()
     );
     assert_eq!(

@@ -259,29 +259,30 @@ pub struct Pin {
 impl Pin {
     /// `None` is the "no pin" message, which clears the client's pin.
     pub fn encode(pin: Option<&Pin>) -> Vec<u8> {
-        let mut packet = vec![47, 0, 14];
-        let Some(pin) = pin else {
-            packet.push(0);
-            return packet;
-        };
-        packet.push(1);
-        for dword in [pin.quest_id, 0, pin.objective_id] {
+        pin.map_or_else(|| vec![47, 0, 14, 0], |pin| pin.encode_named(0))
+    }
+
+    /// Encode an active pin with its locale id, or zero for the client's fallback.
+    pub fn encode_named(&self, name_id: u32) -> Vec<u8> {
+        let mut packet = Vec::with_capacity(48);
+        packet.extend([47, 0, 14, 1]);
+        for dword in [self.quest_id, 0, self.objective_id] {
             packet.extend(dword.to_le_bytes());
         }
-        packet.extend(pin.guid.to_le_bytes());
-        packet.extend(0u32.to_le_bytes());
-        for float in [pin.position[0], pin.position[1], pin.position[2], 1.0] {
+        packet.extend(self.guid.to_le_bytes());
+        packet.extend(name_id.to_le_bytes());
+        for float in [self.position[0], self.position[1], self.position[2], 1.0] {
             packet.extend(float.to_le_bytes());
         }
-        packet.extend(pin.zone_id.to_le_bytes());
+        packet.extend(self.zone_id.to_le_bytes());
         packet
     }
 }
 
 /// Where the server knows things are. Each lookup answers "unknown" with `None`.
 pub struct Places<'a> {
-    /// NPC id -> position (zone 0, the one continent; regional labels are not zones).
-    pub npc: &'a dyn Fn(u64) -> Option<[f32; 3]>,
+    /// NPC id -> (visible destination, scene, position). An instance may route via its guide.
+    pub npc: &'a dyn Fn(u64) -> Option<(u64, u32, [f32; 3])>,
     /// Actor kind and optional required starter -> (guid, home position) of a field enemy.
     pub enemy: &'a dyn Fn(u32, Option<u64>) -> Option<(u64, [f32; 3])>,
     /// Reach-POI id -> (zone, position).
@@ -305,7 +306,12 @@ pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Opt
         ObjectiveKind::TalkToNpc { npc_id }
         | ObjectiveKind::InteractNpc { npc_id }
         | ObjectiveKind::DeliverItem { npc_id, .. } => {
-            (*npc_id, OPEN_WORLD_ZONE, (places.npc)(*npc_id)?)
+            (places.npc)(*npc_id)?
+        }
+        ObjectiveKind::UseAbility { ability_id: crate::opening_abilities::SPRAY,
+            target_actor_kind_id: Some(actor_kind_id) } => {
+            let (guid, position) = (places.enemy)(*actor_kind_id, None)?;
+            (guid, OPEN_WORLD_ZONE, position)
         }
         ObjectiveKind::KillActorKind { actor_kind_id } => {
             // Lugabow sends the Archer to the Greenwood clearing, Hilforn to the lake
@@ -329,7 +335,13 @@ pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Opt
             };
             (guid, OPEN_WORLD_ZONE, position)
         }
-        ObjectiveKind::EnterFight { fight_id: encounter_id }
+        // Both the apprentice and the specimens are inside Mushroom Cavern.
+        ObjectiveKind::CollectNode { .. } if quest_id == 3_958_194 => {
+            let (guid, position) = (places.battle)(13032)?;
+            (guid, OPEN_WORLD_ZONE, position)
+        }
+        ObjectiveKind::FightGoal { fight_id: encounter_id, .. }
+        | ObjectiveKind::EnterFight { fight_id: encounter_id }
         | ObjectiveKind::CompleteDungeon { encounter_id } => {
             let (guid, position) = (places.battle)(*encounter_id)?;
             (guid, OPEN_WORLD_ZONE, position)
@@ -345,7 +357,7 @@ pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Opt
         // pin nothing.
         ObjectiveKind::AnyOf { .. } => {
             let npc_id = objective.kind.talk_targets().next()?;
-            (npc_id, OPEN_WORLD_ZONE, (places.npc)(npc_id)?)
+            (places.npc)(npc_id)?
         }
         _ => return None,
     };
@@ -359,20 +371,34 @@ pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Opt
     })
 }
 
-/// The tracked-target pin of the character's own selected quest (R): its first open
-/// objective that has a place, as long as the place is in the character's current zone.
+/// The pin and locale id for the selected quest's first locatable open objective (R),
+/// as long as the place is in the character's current zone. A named field takes
+/// precedence over the individual enemy or battle marker only for its own objective.
 /// `objectives` are the quest's open objectives (`QuestEngine::current_objectives`).
 pub fn tracked_pin(
     selected: Option<u32>,
     objectives: &[&QuestObjective],
     zone_id: u32,
     places: &Places,
-) -> Option<Pin> {
+    field_location: impl Fn(u32, u32) -> Option<crate::content::FieldLocation>,
+) -> Option<(Pin, u32)> {
     let quest_id = selected?;
     objectives
         .iter()
-        .find_map(|objective| locate(quest_id, objective, places))
-        .filter(|pin| pin.zone_id == zone_id)
+        .find_map(|objective| {
+            if let Some(field) = field_location(quest_id, objective.id) {
+                let pin = Pin {
+                    quest_id,
+                    objective_id: objective.id,
+                    guid: 0,
+                    zone_id: OPEN_WORLD_ZONE,
+                    position: field.position,
+                };
+                return Some((pin, field.name_id));
+            }
+            locate(quest_id, objective, places).map(|pin| (pin, 0))
+        })
+        .filter(|(pin, _)| pin.zone_id == zone_id)
 }
 
 /// What the client currently shows. `update` returns the 47/14 to send when the wanted pin
@@ -381,15 +407,24 @@ pub fn tracked_pin(
 /// first call sends the pin again.
 #[derive(Clone, Debug, Default)]
 pub struct Tracker {
-    sent: Option<Pin>,
+    sent: Option<(Pin, u32)>,
 }
 
 impl Tracker {
     pub fn update(&mut self, wanted: Option<Pin>) -> Option<Vec<u8>> {
+        self.update_field(wanted, None)
+    }
+
+    pub(crate) fn update_field(&mut self, wanted: Option<Pin>, name: Option<u32>) -> Option<Vec<u8>> {
+        // A visible actor override (e.g. a pickup) never inherits a field's label.
+        let wanted = wanted.map(|pin| (pin, if pin.guid == 0 { name.unwrap_or(0) } else { 0 }));
         if wanted == self.sent {
             return None;
         }
         self.sent = wanted;
-        Some(Pin::encode(wanted.as_ref()))
+        Some(match wanted {
+            Some((pin, name_id)) => pin.encode_named(name_id),
+            None => Pin::encode(None),
+        })
     }
 }

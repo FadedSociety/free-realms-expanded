@@ -16,7 +16,7 @@ fn inventory_content_dir() -> PathBuf {
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("../../../lab/reports/round70-native-20261016T061000Z/content")
+                .join("data/release")
         })
 }
 
@@ -235,11 +235,14 @@ fn vendor_stock_is_loadable_and_supported_by_content_evidence() {
             unresolved_keys.insert(npc_id),
             "duplicate unresolved vendor {npc_id}"
         );
-        assert!(
-            npc_roles
-                .get(&npc_id)
-                .is_some_and(|roles| roles.contains("vendor"))
-        );
+        // The historical inventory survey includes retired counters. A former seller
+        // may remain as a quest giver but must not also have a live stock record.
+        let roles = npc_roles.get(&npc_id).expect("surveyed NPC still has a source row");
+        if !roles.contains("vendor") {
+            assert!(!vendor_keys.contains(&npc_id));
+            assert!(vendor_data["retired_vendors"].as_array().unwrap().iter().any(|r|
+                r["npc_id"].as_u64() == Some(npc_id) && r["retirement"].as_str().is_some_and(|s| !s.is_empty())));
+        }
         assert!(
             row["reason"]
                 .as_str()
@@ -306,6 +309,12 @@ fn vendor_stock_is_loadable_and_supported_by_content_evidence() {
     let coverage = &vendor_data["coverage"];
     let stocked = npc_interaction::stocked_vendor_ids(&content).unwrap();
     assert!(vendor_keys.insert(edwin_id), "Edwin also appears as a coin vendor");
+    // Separate physical counters share their source vendor's stock.
+    for counters in vendor_data["vendor_counters"].as_object().into_iter().flat_map(|m| m.values()) {
+        for id in counters.as_array().into_iter().flatten() {
+            vendor_keys.insert(id.as_u64().expect("vendor counter NPC ID is an integer"));
+        }
+    }
     assert!(vendor_keys.is_subset(&stocked), "coin and fixed SC vendors must be indexed");
     let stops = stocked.len() - vendor_keys.len();
     assert_eq!(stops, 6);

@@ -2,6 +2,27 @@
 use super::*;
 
 impl Gameplay {
+    // The identity-free gateway sends the startup avatar, not an unknown wearer.
+    // Match build_self_message without granting creation clothing or changing the save.
+    pub(crate) fn use_session_avatar(
+        &mut self,
+        template: &crate::startup_selfdata::SelfData,
+        identity: Option<&CharacterIdentity>,
+    ) {
+        if let Some(identity) = identity {
+            self.gender = identity.gender;
+            self.set_character_name(identity.display_name());
+        } else {
+            self.gender = template.gender as i32;
+            let mut name = template.name.first.clone();
+            if !template.name.last.is_empty() {
+                if !name.is_empty() { name.push(' '); }
+                name.push_str(&template.name.last);
+            }
+            self.set_character_name(name);
+        }
+    }
+
     pub fn apply_identity(&mut self, identity: &CharacterIdentity) -> io::Result<bool> {
         self.remember_identity_look(identity);
         self.set_character_name(identity.display_name());

@@ -379,6 +379,11 @@ fn a_credit_expires_and_a_bad_row_changes_nothing() {
         .unwrap(),
     )
     .unwrap();
+    fs::copy(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content/loot_tables.json"),
+        fixture.dir().join("loot_tables.json"),
+    )
+    .unwrap();
     fixture.write_rewards(&shipped);
     assert!(Gameplay::load(fixture.dir(), None).is_ok());
 }

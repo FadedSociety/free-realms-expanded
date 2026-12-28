@@ -347,7 +347,7 @@ impl AchievementBindings {
                 key: definition.key.clone(),
                 client_id: named.map(|_| client_id),
                 counter_key,
-                objective_id: 1,
+                objective_id: if client_id == UNITED_WE_STAND { FIRST_COMBINER_OBJECTIVE } else { 1 },
                 threshold,
                 trophy_id: reward.client_trophy_id,
                 reward: empty_grant(),
@@ -416,12 +416,15 @@ impl AchievementBindings {
     /// 150/7 progress or 150/3 completion arrives (the client ignores those for an unknown id,
     /// `00badec0` cases 3 and 7). Layout from the client reader `bade40` -> `badc70` (a count,
     /// then one `0093ca50` record each); the fields marked (R) are placed by name, not proven.
-    pub fn initialize_packet(&self, state: &AchievementState) -> Vec<u8> {
+    pub fn initialize_packet(&self, state: &AchievementState, rides: CombinerRides, now: u64) -> Vec<u8> {
         let mut packet = packet_u16_u32(150, 4);
         put_u32(&mut packet, self.client_rows.len() as u32);
         for row in &self.client_rows {
             let done = state.completed.contains(&row.key);
-            let current = if done {
+            let combiner = row.client_id == UNITED_WE_STAND;
+            let current = if combiner {
+                rides.count()
+            } else if done {
                 row.threshold
             } else {
                 state.counters.get(&row.key).copied().unwrap_or(0).min(row.threshold)
@@ -439,24 +442,19 @@ impl AchievementBindings {
             put_u32(&mut packet, row.name_id);
             put_u32(&mut packet, row.description_id);
             packet.push(0); // members only
-            packet.extend(finished.to_le_bytes()); // time started (R: the finish time when done)
-            packet.extend(finished.to_le_bytes()); // time finished
+            // (R) No acquisition date is saved. Use observation time for a partial set.
+            let started = if combiner && !done && current > 0 { now } else { finished };
+            packet.extend(started.to_le_bytes());
+            packet.extend(finished.to_le_bytes());
             let progress = if required == 0 { 0.0 } else { (current as f32 / required as f32).min(1.0) };
             packet.extend(progress.to_le_bytes()); // the bar, 0 to 1
-            packet.extend(EMPTY_REWARD_BUNDLE); // reward bundle `008e7930`
-            put_u32(&mut packet, 1); // one objective, the counter
-            put_u32(&mut packet, 1); // key
-            put_u32(&mut packet, 1); // definition id (the rules' objective id)
-            put_u32(&mut packet, row.name_id);
-            put_u32(&mut packet, row.description_id);
-            packet.push(0);
-            packet.extend(EMPTY_REWARD_BUNDLE);
-            put_u32(&mut packet, if done { 2 } else { 1 });
-            put_u32(&mut packet, current);
-            put_u32(&mut packet, required);
-            put_u32(&mut packet, 0);
-            packet.push(0);
-            put_u32(&mut packet, 0);
+            if combiner {
+                rides.write_preview(&mut packet, row.icon_id);
+            } else {
+                packet.extend(EMPTY_REWARD_BUNDLE);
+                put_u32(&mut packet, 1);
+                write_objective(&mut packet, [1, 1, row.name_id, row.description_id], done, current, required);
+            }
             // A67: IconData, an ImageSets.txt id and its tint (live 2014 values; 0 drew "OOPS!").
             put_u32(&mut packet, row.icon_id);
             put_u32(&mut packet, row.icon_tint_id);
@@ -477,6 +475,9 @@ impl AchievementBindings {
     }
 
     pub(crate) fn member_coins_for_fight(&self, fight: u32) -> u32 {
+        // This chapter mission has no dungeon guide. QJEHVYJWq1Y 56s and
+        // oqBVt0Z_bqs 82–86s show one Members Only Bonus, not a second purse on exit.
+        if fight == 13136 { return 473; }
         self.dungeon_by_fight.get(&fight).map_or(0, |d| d.member_coins)
     }
 
@@ -885,6 +886,85 @@ const EMPTY_REWARD_BUNDLE: [u8; 69] = {
     bundle
 };
 
+fn write_objective(out: &mut Vec<u8>, ids: [u32; 4], done: bool, current: u32, required: u32) {
+    for id in ids { // key, definition, name, description
+        put_u32(out, id);
+    }
+    out.push(0);
+    out.extend(EMPTY_REWARD_BUNDLE);
+    put_u32(out, if done { 2 } else { 1 });
+    put_u32(out, current);
+    put_u32(out, required);
+    put_u32(out, 0);
+    out.push(0);
+    put_u32(out, 0);
+}
+
+pub(crate) const UNITED_WE_STAND: u32 = 1045;
+const FIRST_COMBINER_OBJECTIVE: u32 = 29484;
+
+/// Ordered like the five live objectives, not the order of acquisition or inventory slots.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct CombinerRides([bool; 5]);
+
+impl FromIterator<i32> for CombinerRides {
+    fn from_iter<T: IntoIterator<Item = i32>>(mount_ids: T) -> Self {
+        let mut rides = Self::default();
+        for id in mount_ids {
+            if let Some(i) = [13421, 13456, 13457, 13458, 13459].iter().position(|&ride| ride == id) {
+                rides.0[i] = true;
+            }
+        }
+        rides
+    }
+}
+
+impl CombinerRides {
+    pub(crate) fn count(self) -> u32 {
+        self.0.into_iter().map(u32::from).sum()
+    }
+
+    // 2014 150/4, also 0007-login.bin[184724..185424]. This is the unsuccessful
+    // (preview) form of type 1: no item GUID, no 50/1 envelope, no grant.
+    fn write_preview(self, out: &mut Vec<u8>, icon: u32) {
+        out.extend_from_slice(&EMPTY_REWARD_BUNDLE[..13]);
+        put_u32(out, 15);
+        out.extend_from_slice(&EMPTY_REWARD_BUNDLE[17..53]);
+        for value in [icon, 442675, 1, 1] { // bundle icon, name, entry count, type
+            put_u32(out, value);
+        }
+        out.push(0); // hidden
+        for value in [icon, 0, 442675, 1, 78398, 0, 0, 3] { // item, empty string, text color
+            put_u32(out, value);
+        }
+        out.push(0); // members only
+        put_u32(out, 9418); // bundle description
+        put_u32(out, self.0.len() as u32);
+        for (i, owned) in self.0.into_iter().enumerate() {
+            let i = i as u32;
+            let name = 5102300 + i * 2;
+            let ids = [i + 1, FIRST_COMBINER_OBJECTIVE + i, name, name + 1];
+            write_objective(out, ids, owned, u32::from(owned), 1);
+        }
+    }
+
+    /// (R) 150/7 addresses a definition (as in 150/6), not the ordinal map key.
+    /// Each changed objective has its own count but shares the achievement bar.
+    pub(crate) fn append_changes(self, before: Self, packets: &mut Vec<Vec<u8>>) {
+        let progress = self.count() as f32 / self.0.len() as f32;
+        for (i, owned) in self.0.into_iter().enumerate() {
+            if owned != before.0[i] {
+                packets.push(achievement_progress_packet(
+                    UNITED_WE_STAND,
+                    FIRST_COMBINER_OBJECTIVE + i as u32,
+                    u32::from(owned),
+                    progress,
+                ));
+            }
+        }
+    }
+}
+
 /// A67: a `job_rank:<job>` counter holds the rank minus 1, but the window shows levels
 /// ("Reach Level 4" reads 1/4 at level 1, as live's JobRank objective counted).
 fn shown(counter_key: &str, value: u32) -> u32 {
@@ -1008,12 +1088,12 @@ impl AchievementProgression {
             if staged_state.completed.contains(&rule.key) {
                 continue;
             }
-            if let Some(id) = rule.client_id {
+            // A scalar observation cannot identify which combiner rides changed.
+            if let Some(id) = rule.client_id.filter(|&id| id != UNITED_WE_STAND) {
+                let count = shown(&rule.counter_key, current);
+                let required = shown(&rule.counter_key, rule.threshold);
                 packets.push(achievement_progress_packet(
-                    id,
-                    rule.objective_id,
-                    shown(&rule.counter_key, current),
-                    shown(&rule.counter_key, rule.threshold),
+                    id, rule.objective_id, count, (count as f32 / required as f32).min(1.0),
                 ));
             }
             if current >= rule.threshold {
@@ -1074,14 +1154,12 @@ fn achievement_progress_packet(
     achievement_id: u32,
     objective_id: u32,
     current: u32,
-    threshold: u32,
+    progress: f32,
 ) -> Vec<u8> {
     let mut packet = packet_u16_u32(150, 7);
     for value in [achievement_id, objective_id, current] {
         put_u32(&mut packet, value);
     }
-    // R: normalized objective progress; the native constructor stores an f32.
-    let progress = (current as f32 / threshold as f32).min(1.0);
     packet.extend(progress.to_le_bytes());
     packet
 }
@@ -1716,6 +1794,8 @@ pub struct ProgressionExtrasState {
     pub titles: TitleState,
     #[serde(default)]
     pub claimed_ids: BTreeSet<u64>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    playground_day: Option<u64>,
     #[serde(default)]
     achievements: AchievementState,
     #[serde(default)]
@@ -1742,6 +1822,7 @@ pub struct ProgressionOutcome {
 pub struct ProgressionExtras {
     titles: TitleState,
     claims: ClaimWindow,
+    pub(crate) playground_day: Option<u64>,
     achievements: AchievementState,
     collections: CollectionLedger,
 }
@@ -1771,6 +1852,7 @@ impl ProgressionExtras {
         Ok(Self {
             titles: saved.titles,
             claims: ClaimWindow::from_saved(saved.claimed_ids, saved.pending_claims)?,
+            playground_day: saved.playground_day,
             achievements: saved.achievements,
             collections: saved.collections,
         })
@@ -1780,6 +1862,7 @@ impl ProgressionExtras {
         ProgressionExtrasState {
             titles: self.titles.clone(),
             claimed_ids: self.claims.claimed_ids().clone(),
+            playground_day: self.playground_day,
             achievements: self.achievements.clone(),
             pending_claims: self.claims.pending_state(),
             collections: self.collections.clone(),
@@ -1789,6 +1872,7 @@ impl ProgressionExtras {
     pub fn is_empty(&self) -> bool {
         self.titles.is_empty()
             && self.claims.claimed_ids().is_empty()
+            && self.playground_day.is_none()
             && self.claims.pending_count() == 0
             && self.achievements == AchievementState::default()
             && self.collections == CollectionLedger::default()
@@ -1842,6 +1926,19 @@ impl ProgressionExtras {
         self.achievements = state;
     }
 
+    // Instant world rewards have no inbox row. Reserve bit 62 for their actor GUIDs;
+    // achievement receipts use bit 63. The same saved history bounds both paths.
+    pub(crate) fn has_world_claim(&self, guid: u64) -> bool {
+        self.claims.claimed.contains(&(guid | (1 << 62)))
+    }
+
+    pub(crate) fn record_world_claim(&mut self, guid: u64) -> bool {
+        let id = guid | (1 << 62);
+        self.claims.claimed.len() + self.claims.pending_count() < MAX_CLAIM_HISTORY
+            && !self.claims.pending.contains_key(&id)
+            && self.claims.claimed.insert(id)
+    }
+
     /// Trusted server/store code queues a claim. No client request can name or
     /// synthesize the reward.
     pub fn issue_server_grant(&mut self, claim_id: u64, grant: RewardGrant) -> io::Result<()> {
@@ -1876,6 +1973,24 @@ impl ProgressionExtras {
             }
         }
         self.claims.pending_count() != before
+    }
+
+    /// Pay a newly earned item trophy through its normal claim receipt. A full
+    /// bag leaves it in the inbox, with no tracker or invented claim response.
+    pub(crate) fn deliver_trophy_item(
+        &mut self,
+        key: &str,
+        rewards: &RewardState,
+    ) -> Option<(Inventory, Vec<Vec<u8>>)> {
+        let id = achievement_claim_id(key);
+        let item = self.claims.pending.get(&id)?;
+        if self.claims.claimed.len() >= MAX_CLAIM_HISTORY {
+            return None;
+        }
+        let (next, packets) = apply_award(rewards, &item.grant, &claim_grant_key(&[id])).ok()?;
+        self.claims.pending.remove(&id);
+        self.claims.claimed.insert(id);
+        Some((next.inventory, packets))
     }
 
     /// Also repairs saves from before a title or item was bound. Never replay

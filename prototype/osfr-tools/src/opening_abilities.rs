@@ -44,6 +44,30 @@ const JOB_ROWS: i32 = 3;
 /// (R) The last visible key leaves the weapon pair and held power-up intact.
 pub(crate) const TRAINING_SLOT: i32 = JOB_ROWS;
 
+// 0Xb2hC8365Y 374–428: story tool on key 4, never on the held drop's key 3.
+#[derive(Clone, Copy)]
+pub enum FourthSlot<'a> {
+    Lesson(&'a JobAbility),
+    Sprayer,
+}
+
+// Local ability keys use the client text keys; the original wire keys are unknown.
+pub(crate) const HIDE: i32 = 442283;
+pub(crate) const HIDE_ENERGY: i32 = 25;
+pub(crate) const SPRAY: i32 = 441989;
+
+impl FourthSlot<'_> {
+    fn append_slot(self, replies: &mut Vec<Vec<u8>>, toolbar: &mut Vec<u8>) {
+        match self {
+            Self::Lesson(skill) => skill.append_slot(replies, toolbar),
+            Self::Sprayer => {
+                replies.push(definition(SPRAY, SPRAY, 441990, 7522, 0));
+                ability_entry(toolbar, SPRAY, 0, 7522, SPRAY, 0.0);
+            }
+        }
+    }
+}
+
 /// What the live slot-7 weapon means for one combat job's toolbar (T521).
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum WeaponLabel {
@@ -532,29 +556,28 @@ impl OpeningAbilities {
         power_up: Option<&PowerUpSlot>,
         weapon: WeaponLabel,
         facts: Option<&WeaponFacts>,
-        training: Option<&JobAbility>,
+        fourth: Option<FourthSlot<'_>>,
     ) -> io::Result<Vec<Vec<u8>>> {
         if profile_id <= 0 {
             return Err(invalid("invalid hotbar profile"));
         }
-        let training = training.filter(|_| weapon != WeaponLabel::Unarmed);
+        let fourth = fourth.filter(|slot| {
+            weapon != WeaponLabel::Unarmed || matches!(slot, FourthSlot::Sprayer)
+        });
         if let (Some(table), Ok(job)) = (self.kit_table(profile_id), u32::try_from(profile_id)) {
             let none = WeaponFacts::default();
             let facts = facts.unwrap_or(&none);
             let level = level.clamp(1, 20) as u8;
             let bar = table.bar(job, level, facts);
             let kit = table.kit_for(job, facts);
-            let mut toolbar = vec![36, 0, 5, 0];
-            put(&mut toolbar, profile_id);
-            put(&mut toolbar, 8);
+            let mut toolbar = bar_header(profile_id);
             let mut replies = Vec::new();
             for (index, slot) in bar.slots.iter().enumerate() {
                 if let Some(power_up) = power_up.filter(|_| index as i32 == crate::power_ups::SLOT) {
-                    replies.push(definition(power_up.definition_id, power_up.name_id, 0, power_up.icon_id, 0));
-                    ability_entry(&mut toolbar, power_up.definition_id, 0, power_up.icon_id, power_up.name_id, 0.0);
+                    power_up.append_slot(&mut replies, &mut toolbar);
                     continue;
                 }
-                if let Some(skill) = training.filter(|_| index as i32 == TRAINING_SLOT) {
+                if let Some(skill) = fourth.filter(|_| index as i32 == TRAINING_SLOT) {
                     skill.append_slot(&mut replies, &mut toolbar);
                     continue;
                 }
@@ -584,11 +607,9 @@ impl OpeningAbilities {
             replies.push(toolbar);
             return Ok(replies);
         }
-        let mut toolbar = vec![36, 0, 5, 0];
-        put(&mut toolbar, profile_id);
-        put(&mut toolbar, 8);
-        let mut replies = Vec::new();
         if let Some(basic) = self.basics.get(&profile_id) {
+            let mut toolbar = bar_header(profile_id);
+            let mut replies = Vec::new();
             if weapon == WeaponLabel::Unarmed {
                 put(&mut toolbar, 0);
             } else {
@@ -609,29 +630,16 @@ impl OpeningAbilities {
                 // HandlerActionBar:setButtonData (native populate 0x008ee3d0).
                 ability_entry(&mut toolbar, basic.definition_id, 0, basic.icon_id, name_id, 0.0);
             }
-            let mut bar = self.job_bar(profile_id, level);
-            if let Some(skill) = training {
-                bar[(TRAINING_SLOT - 1) as usize] = Some(skill);
-            }
+            let bar = self.job_bar(profile_id, level);
             for (index, ability) in bar.into_iter().enumerate() {
+                if let Some(skill) = fourth.filter(|_| index as i32 + 1 == TRAINING_SLOT) {
+                    skill.append_slot(&mut replies, &mut toolbar);
+                    continue;
+                }
                 if let Some(power_up) =
                     power_up.filter(|_| index as i32 + 1 == crate::power_ups::SLOT)
                 {
-                    replies.push(definition(
-                        power_up.definition_id,
-                        power_up.name_id,
-                        0,
-                        power_up.icon_id,
-                        0,
-                    ));
-                    ability_entry(
-                        &mut toolbar,
-                        power_up.definition_id,
-                        0,
-                        power_up.icon_id,
-                        power_up.name_id,
-                        0.0,
-                    );
+                    power_up.append_slot(&mut replies, &mut toolbar);
                     continue;
                 }
                 // An unarmed job shows no skill rows, but a held power-up kept
@@ -644,11 +652,49 @@ impl OpeningAbilities {
                 };
                 ability.append_slot(&mut replies, &mut toolbar);
             }
+            replies.push(toolbar);
+            Ok(replies)
         } else {
-            toolbar.extend([0; 32]);
+            Ok(Self::noncombat_bar(profile_id, power_up, profile_id == 1,
+                matches!(fourth, Some(FourthSlot::Sprayer))))
+        }
+    }
+
+    /// Social jobs and packages with no combat campaign still have the eight
+    /// client slots. Their temporary field action needs no weapon or job kit.
+    pub(crate) fn noncombat_bar(
+        profile: i32, power_up: Option<&PowerUpSlot>, hide: bool, spray: bool,
+    ) -> Vec<Vec<u8>> {
+        let mut toolbar = bar_header(profile);
+        let mut replies = Vec::new();
+        for slot in 0..8 {
+            if slot == 0 && hide {
+                replies.push(definition(HIDE, HIDE, 442284, 8345, HIDE_ENERGY));
+                ability_entry(&mut toolbar, HIDE, HIDE_ENERGY, 8345, HIDE, 0.0);
+            } else if slot == TRAINING_SLOT && spray {
+                FourthSlot::Sprayer.append_slot(&mut replies, &mut toolbar);
+            } else if let Some(action) = power_up.filter(|s| !s.combat_only && slot == crate::power_ups::SLOT) {
+                action.append_slot(&mut replies, &mut toolbar);
+            } else {
+                put(&mut toolbar, 0);
+            }
         }
         replies.push(toolbar);
-        Ok(replies)
+        replies
+    }
+}
+
+pub(crate) fn bar_header(profile: i32) -> Vec<u8> {
+    let mut toolbar = vec![36, 0, 5, 0];
+    put(&mut toolbar, profile);
+    put(&mut toolbar, 8);
+    toolbar
+}
+
+impl PowerUpSlot {
+    fn append_slot(&self, replies: &mut Vec<Vec<u8>>, toolbar: &mut Vec<u8>) {
+        replies.push(definition(self.definition_id, self.name_id, self.description_id, self.icon_id, 0));
+        ability_entry(toolbar, self.definition_id, 0, self.icon_id, self.name_id, f32::from(self.range_m));
     }
 }
 
@@ -663,7 +709,7 @@ impl JobAbility {
 
 /// The evidenced 160-byte 36/13 definition: id at 4, name at 10, description
 /// at 14, icon at 18 and energy cost at 50; optional fields stay zero.
-fn definition(
+pub(crate) fn definition(
     id: i32,
     name_id: i32,
     description_id: i32,
@@ -689,7 +735,7 @@ fn definition(
 /// energy cost, icon, name, then 4, the range as a float (the live bar carries 5.0, 10.0 or
 /// 15.0 there: p12 36/5 t=546232; 0.0 is the same bytes as the older integer 0), 1, the
 /// id again, 0 and the trailing ForceDismount byte.
-fn ability_entry(
+pub(crate) fn ability_entry(
     toolbar: &mut Vec<u8>,
     definition_id: i32,
     energy_cost: i32,

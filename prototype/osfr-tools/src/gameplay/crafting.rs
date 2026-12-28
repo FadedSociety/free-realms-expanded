@@ -928,6 +928,18 @@ impl Gameplay {
             // so only the run's facts are new (the same split as the Type8 gather path).
             self.npc_minigame_result(&result.replies, out)?;
         }
+        if job == CraftingJob::Chef && result.changed && !self.in_rehearsal() {
+            // ScoreSet follows a round popup. Only MovieWin above settles the quest.
+            // A quit, loss or lower final total must put the unearned goal back.
+            let score = self.cooking.as_ref().and_then(Cooking::playing_roast_score);
+            if score.is_some() != self.roast_notice_shown {
+                self.roast_notice_shown = false;
+                if let Some(notice) = self.npc_quests.as_ref().and_then(|q| q.roast_notice(score)) {
+                    self.roast_notice_shown = score.is_some();
+                    out.replies.extend(notice.encode_exact());
+                }
+            }
+        }
         out.changed |= result.changed;
         out.replies.extend(result.replies);
         Ok(())

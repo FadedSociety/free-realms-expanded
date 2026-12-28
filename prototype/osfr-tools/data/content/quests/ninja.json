@@ -395,80 +395,116 @@
         {
           "kind": "talk_to_npc",
           "id": 1,
-          "npc_id": 9500000561,
-          "text_string_id": 90423,
+          "npc_id": 9500000697,
+          "text_string_id": 90411,
+          "dialogue_string_id": 91631,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 91631,
+              "response_text_id": 1911
+            }
+          ],
           "source": [
             {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Entry line (Ty, Lakeshore), row E4; locale 573579885: 'Speak to Brendan in Seaside to learn secrets of stealth.'"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) the E4 mentor stop is bound to the spawned Seaside NPC key 9500000561 named Brendan"
+              "kind": "video",
+              "evidence": "HTgrcqZB9I8 1:52–1:56 Kosha: padded shoes; Thanks!"
             },
             {
               "kind": "client",
-              "evidence": "T403 goal text Global.Text 90423 'Speak to Brendan in Seaside to learn secrets of stealth.': client hash 573579885 = Global.Text 90423, cited here."
+              "evidence": "Global.Text 90411: Speak to Kosha in Shrouded Glade Dialogue: 91631/1911."
             }
           ]
         },
         {
           "kind": "talk_to_npc",
           "id": 2,
-          "npc_id": 9500000697,
-          "text_string_id": 90412,
+          "npc_id": 9600000014,
+          "text_string_id": 90420,
+          "dialogue_string_id": 91633,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 91633,
+              "response_text_id": 2045
+            }
+          ],
           "source": [
             {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Entry line (Ty, Lakeshore), row E4; locale 1664864679: 'Speak to Kosha in Shrouded Glade to learn secrets of stealth.'"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) the E4 mentor stop is bound to the spawned Shrouded Glade NPC key 9500000697 named Kosha"
+              "kind": "video",
+              "evidence": "HTgrcqZB9I8 3:06–3:10 Tanda: hazards underfoot; Got it!"
             },
             {
               "kind": "client",
-              "evidence": "T403 goal text Global.Text 90412 'Speak to Kosha in Shrouded Glade to learn secrets of stealth.': client hash 1664864679 = Global.Text 90412, cited here."
+              "evidence": "Global.Text 90420: Speak to Tanda T. Toes in Snowhill Dialogue: 91633/2045."
             }
           ]
         },
         {
           "kind": "talk_to_npc",
           "id": 3,
-          "npc_id": 9000000047,
-          "text_string_id": 90450,
+          "npc_id": 9500000561,
+          "text_string_id": 90422,
+          "dialogue_string_id": 91635,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 91635,
+              "response_text_id": 1911
+            }
+          ],
           "source": [
             {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Entry line (Ty, Lakeshore), row E4; locale 1346410582: 'Return to Chloe in Blackspore'"
+              "kind": "video",
+              "evidence": "HTgrcqZB9I8 5:00 Brendan: fluid movements; Thanks!"
             },
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Ninja.md: Quest line > Entry line (Ty, Lakeshore), row E4; description 3950551441 directs the player to find Chloe in Blackspore after the stealth lessons."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) the E4 continuation stop is bound to the spawned Blackspore Swamp NPC key 9000000047 named Chloe"
-            },
-            {
-              "kind": "client",
-              "evidence": "T403 goal text Global.Text 90450 'Return to Chloe in Blackspore': client hash 1346410582 = Global.Text 90450, cited here."
+              "evidence": "Global.Text 90422: Speak to Brendan in Seaside Dialogue: 91635/1911."
             }
           ]
         },
         {
           "kind": "talk_to_npc",
           "id": 4,
-          "npc_id": 9000000223,
-          "text_string_id": 90402,
-          "source": [
+          "npc_id": 9500000304,
+          "text_string_id": 90424,
+          "dialogue_string_id": 91637,
+          "complete_after_dialogue": true,
+          "lines": [
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T107 authors the return to giver Ty as the final ordered talk step so the existing quest engine opens the normal turn-in at Ty after the three mentor visits; the E4 client text does not expose a separate turn-in stop."
+              "text_id": 91637,
+              "response_text_id": 40
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T403 goal text Global.Text 90402 'Return to Ty in Lakeshore': client return line to Ty in Lakeshore from the same 904xx goal series as steps 1-3."
+              "text_id": 91639,
+              "response_text_id": 91640
+            }
+          ],
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "HTgrcqZB9I8 6:04–6:08 Cyndreela: More... then silence and Ah, I get it."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90424: Speak to Cyndreela in Greenwood Forest Dialogue: 91637/40, 91639/91640."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "npc_id": 9000000047,
+          "text_string_id": 90426,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "HTgrcqZB9I8 6:10–7:06 Chloe is the remaining goal and opens the reward page in Blackspore."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90426: Speak to Chloe in Blackspore Closing text: 78851."
             }
           ]
         }
@@ -498,7 +534,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T202: Silence is Golden... and Deadly is a four-talk mentor chain. Ninja.md gives no per-quest XP; 20 Ninja (profile 2) job XP is the T202 (R) multi-step rung and the existing five-coin amount is unchanged."
+              "evidence": "(R) T202: The four lessons and Chloe report train Ninja (profile 2); L926 supersedes the original XP estimate."
             },
             {
               "kind": "wiki",
@@ -522,27 +558,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) objectives are authored in E4 order: Brendan, Kosha, Chloe, then return to Ty; the split quest engine runs objectives in array order"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) the three E4 mentor stops use spawned regional NPC keys; Ty is the authored fourth talk step and turn-in giver; no Tanda T. Toes row is spawned or substituted"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) prerequisite is completed 3110002, skipping disabled 3110003 because its troll-fort encounter is unavailable; the recovered chapter occurs after E3 and 3110003 remains unchanged and disabled"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) exact E4 reward values are unknown; this chapter pays a five-coin referral fallback and does not grant the retired Amateur Ninja Blade or another substitute weapon"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
         },
         {
           "kind": "reconstructed",
@@ -551,9 +571,17 @@
         {
           "kind": "wiki",
           "evidence": "prerequisite 3110003: the Silence page's series box puts Ninja: Super Star before it ('<< previous'), and Super Star's own box puts Stolen Away before it; the T107 skip of the disabled 3110003 ends with L1221 (lab/references/fanbyte-fr-full-20261112/pages/fr/fr_quest_Ninja_Super_Star_d4f3960a.html)"
+        },
+        {
+          "kind": "video",
+          "evidence": "HTgrcqZB9I8 0:00–0:54 Ty offers the lesson; tracker 0:54–2:20 lists concurrent visits. Kosha 1:52, Tanda 3:06, Brendan 5:00, Cyndreela 6:04; Chloe receives the report at 6:54 and offers the next chapter at 7:08."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 78848, 78851: Ty sends the player to Chloe. Tracker description 101240; objectives 90411/20/22/24/26."
         }
       ],
-      "description_string_id": 78850,
+      "description_string_id": 101240,
       "intro_text_string_id": 78848,
       "end_text_string_id": 78851,
       "enabled": true

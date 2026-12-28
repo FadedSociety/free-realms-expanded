@@ -172,7 +172,7 @@ const DEFINITION_COIN_PRICE: std::ops::Range<usize> = 28..32;
 
 /// The native member quote is calculated from both fields in the cached row.
 #[derive(Clone, Copy)]
-pub(crate) struct CoinQuote {
+pub struct CoinQuote {
     pub cost: u32,
     pub discount: Option<u32>,
 }
@@ -785,6 +785,14 @@ impl Inventory {
 
     pub fn state(&self) -> &InventoryState {
         &self.state
+    }
+
+    /// A placed item leaves the bag but keeps its original instance ID.
+    pub(crate) fn reserve_through(&mut self, id: i32) {
+        let next = self.state.next_instance_id.unwrap_or_else(|| {
+            i64::from(self.state.items.iter().map(|row| row.id).max().unwrap_or(0)) + 1
+        });
+        self.state.next_instance_id = Some(next.max(i64::from(id) + 1));
     }
 
     /// Whether the loaded catalogue defines this item id. Read-only helper for
@@ -2308,7 +2316,9 @@ fn weapon_image(set: i32) -> Option<i32> {
         (6235, 30192), (6236, 30195), (6251, 30204), (6256, 30201), (6257, 30198),
         (6258, 30207), (6387, 30982), (6388, 30988), (6390, 30997), (6391, 31003),
         (6392, 31009), (6394, 31021), (8427, 44864), (8428, 44870), (8429, 44876),
-        (8430, 44882), (8431, 44888), (8432, 44894), (8503, 45320),
+        (8430, 44882), (8431, 44888), (8432, 44894),
+        (8463, 45094), (8464, 45100), (8465, 45106), (8467, 45118), (8468, 45124),
+        (8469, 45130), (8503, 45320),
     ];
     IMAGES.binary_search_by_key(&set, |&(id, _)| id).ok().map(|i| IMAGES[i].1)
 }

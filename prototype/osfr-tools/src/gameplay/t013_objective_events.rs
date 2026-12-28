@@ -353,7 +353,7 @@ fn play_cooking(game: &mut Gameplay, character: &CharacterState, base_ms: u64) {
         &crate::cooking::payload_packet(instance, "FRServer_ReadyForGameData").unwrap(),
         base_ms + 1,
     );
-    for stage in [1, 2, 3, 6, 17, 7] {
+    for stage in [2, 3, 1, 8, 6, 17, 7] {
         for kind in 0..4 {
             let text = format!("FRServer_StatUpdate\t{stage}\t{kind}\t1)");
             send(
@@ -365,7 +365,7 @@ fn play_cooking(game: &mut Gameplay, character: &CharacterState, base_ms: u64) {
         }
     }
     for kind in 4..8 {
-        let text = format!("FRServer_StatUpdate\t-1\t{kind}\t6)");
+        let text = format!("FRServer_StatUpdate\t-1\t{kind}\t7)");
         send(
             game,
             character,

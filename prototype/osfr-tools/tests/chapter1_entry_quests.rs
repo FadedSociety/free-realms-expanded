@@ -124,7 +124,10 @@ fn take_a_number_follows_an_entry_quest_and_ends_with_the_queen() {
     for (step, npc) in [PUX, BERTABOO, PUX, QUILLS, QUEEN].into_iter().enumerate() {
         now += 10;
         let changed = if npc == BERTABOO {
-            talk_bound(&mut game, guid, npc, now)
+            let (runtime, spot) = recruit_spawn(npc);
+            let reply = talk(&mut game, &character_at_for(guid, 0, spot), runtime, now);
+            assert_eq!(dialogue_body(&reply), 393_178, "the waitress answers Pux's accusation");
+            reply.changed
         } else {
             talk(&mut game, &at(guid, "sanctuary.json", npc), npc, now).changed
         };

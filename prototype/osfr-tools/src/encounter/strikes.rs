@@ -108,6 +108,7 @@ impl EncounterEngine {
                     .last_attack
                     .is_some_and(|last| now_ms.saturating_sub(last) < self.rules.basic_gate_ms)
             || swing && !self.target_visible(position, s.position)
+            || swing && !self.field_sight(position, s.position)
         {
             return Ok((EncounterOutcome::default(), false));
         }
@@ -139,6 +140,8 @@ impl EncounterEngine {
         {
             // (R) As for damage_reduction in status_effects.json: 20% less, once per hit.
             percent_of_hit(damage, 80)
+        } else if damage > 0 && field_index.is_some_and(|i| self.field_sim.enemies[i].rage_until > now_ms) {
+            (damage / 2).max(1)
         } else {
             self.protected_damage(guid, damage)
         };
@@ -204,6 +207,9 @@ impl EncounterEngine {
             }),
             ..Default::default()
         };
+        if let Some(i) = field_index {
+            self.field_sim.enemies[i].wounded(dealt, now_ms, &mut out);
+        }
         self.enemy_hit_taken(guid, dealt, hp, max_health, now_ms, &mut out);
         if hp == 0 {
             self.settle_enemy_death(guid, field_index, now_ms, "you", &mut out);
@@ -238,7 +244,11 @@ impl EncounterEngine {
             // 35/3 queues fall and rest immediately, then waits before fading
             // (0096b520). Explicit KO instead drops the boss bar at once.
             let delay = if keep_body { 10_000 } else { self.rules.death_delay(field_index.is_some()) };
-            self.enemy_death_packets(guid, delay, &mut out.replies);
+            if nekark::part(guid) {
+                nekark::collapse(guid, &mut out.replies);
+            } else {
+                self.enemy_death_packets(guid, delay, &mut out.replies);
+            }
         }
         // A farewell keeps the empty strip, not a second copy of the body.
         if boss && !keep_body && !self.fight_run().is_some_and(|run| {
@@ -256,8 +266,16 @@ impl EncounterEngine {
         if let Some(i) = field_index {
             self.field_sim.moving.remove(&guid);
             self.field_sim.attacks.remove(&guid);
+            if let Some((target, _)) = self.field_sim.drains.remove(&i) {
+                out.replies.push(wire::detach(target, field::drain_tag(i)));
+            }
             let f = &mut self.field_sim.enemies[i];
-            f.respawn_at = Some(now_ms.saturating_add(f.respawn_ms));
+            f.end_rage(out);
+            if nekark::part(guid) {
+                self.field_sim.defeated_part(guid, now_ms);
+            } else {
+                f.respawn_at = Some(now_ms.saturating_add(f.respawn_ms));
+            }
         } else if let (Some(active), Some(d)) = (&self.state.active, self.dungeon()) {
             let (count, goal) = goal_progress(d, active);
             if !directed && !d.completion_only {
@@ -282,7 +300,8 @@ impl EncounterEngine {
             .is_none_or(|a| a.phase == EncounterPhase::Fighting)
         {
             let reward =
-                field_index.and_then(|_| self.field_rewards.reward_for(definition, level));
+                field_index.filter(|_| !nekark::part(guid))
+                    .and_then(|_| self.field_rewards.reward_for(definition, level));
             let engaged = field_index.and_then(|i| self.field_sim.enemies[i].target);
             self.pace_heal_drop(guid, killed_at, now_ms, out);
             self.credit_field_kill(

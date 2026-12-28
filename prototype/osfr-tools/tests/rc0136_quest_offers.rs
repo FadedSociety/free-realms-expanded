@@ -352,7 +352,7 @@ fn every_enabled_quest_offer_has_its_own_text() {
 }
 
 /// Enabled quests with no offer line in the client strings, none on the wiki and no description.
-const SILENT: &[u64] = &[3_000_200, 3_040_032, 3_070_002, 3_080_037, 3_140_002];
+const SILENT: &[u64] = &[3_000_200, 3_040_032, 3_070_002, 3_140_002];
 
 #[test]
 fn going_batty_finds_its_bat_in_the_memorial_caverns() {

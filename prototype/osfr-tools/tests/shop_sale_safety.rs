@@ -77,15 +77,6 @@ const START_COINS: u32 = 100_000;
 /// T794: the synthetic collect quest the fixture installs.
 const COLLECT_QUEST: u32 = 9_900_794;
 
-/// Every vendor-stocked row the coin store refuses on the integration tip, with the reason it is
-/// blocked. The content test fails if this list and the shipped `vendors.json` disagree in either
-/// direction, so binding a Pet Pal in pets content must remove its row here.
-/// Tower tickets cannot grant admission. Keep their refusal explicit until redemption exists.
-const REVIEWED_UNSELLABLE: &[(i32, &str)] = &[
-    (70455, "private parties use invitations, not tickets"),
-    (70456, "private parties use invitations, not tickets"),
-    (70457, "private parties use invitations, not tickets"),
-];
 
 fn data_content() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content")
@@ -149,7 +140,7 @@ fn assert_unbound_pet_item_is_still_unbound() {
     assert!(
         pets.definition_for_item(UNBOUND_PET).is_none(),
         "pets content now binds item {UNBOUND_PET}, so the coin store sells it; pick another \
-         unbound type-2 row for this refusal and update REVIEWED_UNSELLABLE"
+         unbound type-2 row for this refusal"
     );
 }
 
@@ -579,14 +570,11 @@ fn rides_and_house_lots_are_refused_while_furniture_is_sold() {
     assert_eq!(count_definition(&inventory_of(&gateway), FURNITURE), 1);
 }
 
-/// The shipped content gate: every item any vendor stocks is either sellable for coins by the
-/// current rules or listed above with its reason. Fails in both directions so binding a Pet Pal
-/// in pets content, restocking a blocked row, or changing an item's type all need a deliberate
-/// update here.
+/// A shipped counter must never advertise a row the coin store refuses.
 #[test]
 fn every_shipped_vendor_item_is_sellable_or_reviewed_unsellable() {
     let data = data_content();
-    let inventory_content = round70_content::source();
+    let inventory_content = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
     let inventory = Inventory::load(&inventory_content, None).expect("inventory catalogue loads");
     let catalogue =
         StoreCatalogue::load(&data.join("stores.json")).expect("the shipped store catalogue loads");
@@ -620,12 +608,7 @@ fn every_shipped_vendor_item_is_sellable_or_reviewed_unsellable() {
             }
         }
     }
-    let reviewed: BTreeMap<i32, &str> = REVIEWED_UNSELLABLE.iter().copied().collect();
-    assert_eq!(
-        blocked, reviewed,
-        "the coin store's blocked vendor rows changed; a bound Pet Pal must leave \
-         REVIEWED_UNSELLABLE and a newly blocked row must join it"
-    );
+    assert!(blocked.is_empty(), "unsellable vendor stock: {blocked:?}");
 }
 
 /// A definition that is present but truncated before its Type field cannot be classified, so the

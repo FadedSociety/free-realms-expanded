@@ -275,7 +275,7 @@ fn private_chef_gather_cooking_atomic_once_gates_restore_cancel() {
     g.set_trace_enabled(true);
     let early = send(&mut g, &win, now);
     assert_eq!(early.trace[0].outcome, "rejected");
-    assert_eq!(early.trace[0].reason.as_deref(), Some("cooking victory before six rounds"));
+    assert_eq!(early.trace[0].reason.as_deref(), Some("cooking victory before recipe completion"));
     assert_eq!(g.snapshot(), before);
     movie::rounds(&mut g, now);
     let before = g.snapshot();

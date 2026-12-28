@@ -716,15 +716,15 @@ fn raven_loot_equips_on_its_own_jobs_even_when_the_recipient_is_an_archer() {
         fs::copy(root.join("content").join(name), scratch.path().join(name)).unwrap();
     }
     let mut inventory = Inventory::load(scratch.path(), None).unwrap();
-    let feathered = inventory.definition_record(910231).unwrap();
-    assert_eq!(inventory.weapon_ability(0, ITEM_ABILITY_BASE + 2 * 910231), Some((910231, 0)));
+    let feathered = inventory.definition_record(911681).unwrap();
+    assert_eq!(inventory.weapon_ability(0, ITEM_ABILITY_BASE + 2 * 911681), Some((911681, 0)));
     assert_eq!(&feathered[feathered.len() - 20..feathered.len() - 16], &45320_i32.to_le_bytes());
-    inventory.grant_bundle(0, &[(910231, 1), (910232, 1), (910233, 1)]).unwrap();
+    inventory.grant_bundle(0, &[(911681, 1), (911682, 1), (911683, 1)]).unwrap();
     // Slot 13 is shared, but the effect-only shard is Wizard gear, not an all-job rune.
     for (id, profile, slot, name, model, texture, effect) in [
-        (910231, 32, 7, 442921, "axe_ar_ag_weapon_harpieaxe.adr", "harpie", 0),
-        (910232, 2, 2, 442529, "herooflight_<race>_<gender>_hands_holgloves.adr", "hero-ninja-P", 0),
-        (910233, 12, 13, 442940, "", "", 17009),
+        (911681, 32, 7, 442921, "axe_ar_ag_weapon_harpieaxe.adr", "harpie", 0),
+        (911682, 2, 2, 442529, "herooflight_<race>_<gender>_hands_holgloves.adr", "hero-ninja-P", 0),
+        (911683, 12, 13, 442940, "", "", 17009),
     ] {
         let card = inventory.presentation(id).unwrap();
         assert_eq!(card.name_id, name);

@@ -2,8 +2,9 @@
 //! (BubbaJoeX fork of Open-Source-Free-Realms/Sanctuary @1ff876a, `src/Sanctuary.Game/Resources/Definitions/
 //! Rewards/*.cs` and the drop rolls in `src/Sanctuary.Game/RewardManager.cs`, AGPL-3.0).
 //!
-//! A table rolls one entry by weight. An entry is an item with a quantity, coins, active-job XP, another
-//! table (rolled in turn), or nothing. Content lives in `data/content/loot_tables.json`, so new tables, bags
+//! A table rolls one entry by weight. An entry is an item with a quantity and optional accompanying
+//! coins, coins alone, active-job XP, another table (rolled in turn), or nothing. Content lives in
+//! `data/content/loot_tables.json`, so new tables, bags
 //! and mob drops are rows, not code. The whole file is checked at load: bounded sizes, weights and amounts,
 //! provenance on every table, and table references that exist and do not loop.
 //!
@@ -50,6 +51,9 @@ pub enum Entry {
         definition_id: i32,
         #[serde(default = "one")]
         quantity: u32,
+        /// Added once per roll, not once per copy of the item.
+        #[serde(default)]
+        coins: u32,
     },
     Coins {
         weight: u32,
@@ -149,8 +153,13 @@ impl LootTables {
                         Entry::Item {
                             definition_id,
                             quantity,
+                            coins,
                             ..
-                        } => *definition_id > 0 && (1..=MAX_QUANTITY).contains(quantity),
+                        } => {
+                            *definition_id > 0
+                                && (1..=MAX_QUANTITY).contains(quantity)
+                                && *coins <= MAX_AMOUNT
+                        }
                         Entry::Coins { amount, .. } | Entry::JobXp { amount, .. } => {
                             (1..=MAX_AMOUNT).contains(amount)
                         }
@@ -202,7 +211,8 @@ impl LootTables {
             entries.iter().all(|entry| match entry {
                 Entry::Coins { .. } | Entry::JobXp { .. } => false,
                 Entry::Table { key, .. } => self.pays_only_items(key),
-                Entry::Item { .. } | Entry::Nothing { .. } => true,
+                Entry::Item { coins, .. } => *coins == 0,
+                Entry::Nothing { .. } => true,
             })
         })
     }
@@ -241,11 +251,15 @@ impl LootTables {
             Entry::Item {
                 definition_id,
                 quantity,
+                coins,
                 ..
-            } => match loot.items.iter_mut().find(|(id, _)| id == definition_id) {
-                Some((_, count)) => *count = count.saturating_add(*quantity),
-                None => loot.items.push((*definition_id, *quantity)),
-            },
+            } => {
+                loot.coins = loot.coins.saturating_add(*coins);
+                match loot.items.iter_mut().find(|(id, _)| id == definition_id) {
+                    Some((_, count)) => *count = count.saturating_add(*quantity),
+                    None => loot.items.push((*definition_id, *quantity)),
+                }
+            }
             Entry::Coins { amount, .. } => loot.coins = loot.coins.saturating_add(*amount),
             Entry::JobXp { amount, .. } => loot.job_xp = loot.job_xp.saturating_add(*amount),
             Entry::Table { key, .. } => self.roll_into(key, below, loot, depth + 1),
@@ -308,6 +322,23 @@ mod tests {
     }
 
     #[test]
+    fn an_item_with_coins_pays_once_and_cannot_enter_an_item_only_pool() {
+        let loot = tables(json!([
+            {"key": "outer", "source": source(), "entries": [
+                {"kind": "table", "weight": 1, "key": "inner"}
+            ]},
+            {"key": "inner", "source": source(), "entries": [
+                {"kind": "item", "weight": 1, "definition_id": 77, "quantity": 2, "coins": 4}
+            ]}
+        ]))
+        .unwrap();
+        assert!(!loot.pays_only_items("outer"));
+        let roll = loot.roll("outer", &mut |_| 0);
+        assert_eq!(roll.coins, 4);
+        assert_eq!(roll.items, [(77, 2)]);
+    }
+
+    #[test]
     fn bad_content_refuses_to_load() {
         let entry = json!({ "kind": "coins", "weight": 1, "amount": 5 });
         for (why, rows) in [
@@ -326,6 +357,10 @@ mod tests {
             (
                 "zero quantity",
                 json!([{ "key": "a", "source": source(), "entries": [{ "kind": "item", "weight": 1, "definition_id": 5, "quantity": 0 }] }]),
+            ),
+            (
+                "item coins over cap",
+                json!([{ "key": "a", "source": source(), "entries": [{ "kind": "item", "weight": 1, "definition_id": 5, "coins": MAX_AMOUNT + 1 }] }]),
             ),
             (
                 "unknown table",

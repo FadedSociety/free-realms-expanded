@@ -1120,6 +1120,71 @@ fn a_full_bag_refuses_the_whole_grant_and_a_retry_gets_the_kit() {
 }
 
 #[test]
+fn placed_blocks_survive_loot_with_a_stale_or_missing_bag_counter() {
+    let content = Content::with_houses();
+    let mut source = content.game();
+    granted(&mut source);
+    let mut base = source.state();
+    let first = base.inventory.items.iter().map(|i| i.id).max().unwrap() + 1;
+    let last = first + KIT_BLOCKS as i32 - 1;
+    let house = base.housing.as_mut().unwrap().lots.iter_mut().find(|l| !l.fixtures.is_empty()).unwrap();
+    for (i, block) in house.fixtures.iter_mut().enumerate() {
+        block.item_instance_id = first as u32 + i as u32;
+    }
+    for next in [None, Some(i64::from(first)), Some(i64::from(last) + 80)] {
+        let mut saved = base.clone();
+        saved.inventory.next_instance_id = next;
+        let mut game = Gameplay::load(&content.0, Some(saved)).unwrap();
+        let blocks = standing(&game);
+        let (_, chicken) = decorating(&mut game);
+        let fixture = place_item(&mut game, chicken);
+        game.handle_in_world(&pickup(fixture), &character(), 7_000).unwrap();
+        let new_id = owned(&game, CHICKEN)[0].0;
+        assert!(new_id > last && i64::from(new_id) >= next.unwrap_or(1));
+        let reloaded = Gameplay::load(&content.0, Some(game.state())).unwrap();
+        assert_eq!(standing(&reloaded), blocks);
+    }
+}
+
+#[test]
+fn old_loot_aliases_are_repaired_once_without_rekeying_bag_or_visible_fixture_guids() {
+    let content = Content::with_houses();
+    let loot = [[911331, 911336], [75312, 76097]]; // Nekark/Sunspark and Snarling Hedges
+    let rows: Vec<_> = loot.into_iter().flatten().chain([KIT_BLOCK, TABLE_CHAIR])
+        .map(|id| item_catalogue::sized_row(id as u32, 64)).collect();
+    item_catalogue::write(&content.0, &rows);
+    let mut game = content.game();
+    granted(&mut game);
+    let mut base = game.state();
+    let first = base.inventory.items.iter().map(|i| i.id).max().unwrap() + 1;
+    let expected = standing(&game);
+    let lot = base.housing.as_mut().unwrap().lots.iter_mut().find(|l| !l.fixtures.is_empty()).unwrap();
+    for (i, block) in lot.fixtures.iter_mut().enumerate() {
+        block.item_instance_id = first as u32 + i as u32;
+    }
+    for pair in loot {
+        let mut saved = base.clone();
+        saved.inventory.items.extend([single(first, pair[0]), single(first + 1, pair[1])]);
+        saved.inventory.next_instance_id = Some(i64::from(first) + 2);
+        let items = saved.inventory.items.clone();
+        let restored = Gameplay::load(&content.0, Some(saved)).unwrap();
+        assert_eq!(restored.inventory_state().items, items);
+        let blocks = standing(&restored);
+        assert_eq!(blocks.len(), expected.len());
+        for old in &expected {
+            let mut fixed = blocks.iter().find(|b| b.fixture_guid == old.fixture_guid).unwrap().clone();
+            assert!(fixed.item_instance_id > first as u32 + 1);
+            fixed.item_instance_id = old.item_instance_id;
+            assert_eq!(&fixed, old);
+        }
+        let again = Gameplay::load(&content.0, Some(restored.state())).unwrap();
+        assert_eq!(standing(&again), blocks);
+        assert_eq!(again.inventory_state(), restored.inventory_state());
+    }
+    base.inventory.items.push(single(first, KIT_BLOCK));
+    assert!(Gameplay::load(&content.0, Some(base)).is_err(), "same furniture still in bag");
+}
+#[test]
 fn kit_ids_skip_an_id_a_lot_already_holds() {
     // A pre-condo save with no id counter whose lot-1 fixture holds the id just above the bag's
     // highest row (that item left the bag when it was placed).

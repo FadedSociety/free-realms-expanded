@@ -87,7 +87,7 @@
   ],
   "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
   "source": [
-    {"kind": "reconstructed", "evidence": "(R) Fight 14118 in sg_random_encounter_02 needs one native load at the current arrival."},
+    {"kind": "reconstructed", "evidence": "(R) Fight 14118 needs one native load of sg_random_encounter_02 with this roster. Server replay does not verify client rendering."},
     {"kind": "wiki", "evidence": "Fanbyte Wizard: Feeding the Storyteller (9e7191ae): defeat the Geomancer as a Wizard; stop two healers while fending off waves. Robgoblin_Geomancer_FR_Battle.html: Wilds North, tier 2, defeat the Geomancer, three knockouts, Battles without Prize Wheel."},
     {"kind": "client", "evidence": "Global.Text 42053/73658 title and card, 72836 goal, 71841–42 Geomancer and Healer. Encounter 110: 72281–82 Lesser Heal, 72528–29 Geomancer Boulder, 72987/72990 line after the healers fall, 115671 teleport. These are strings, not effect or spell IDs."},
     {"kind": "legacy-data", "evidence": "Sanctuary-BubbaJoeX Resources/Battles.json 47: icon, zone, arrival, exit, three waves and nine positions, boss in the last wave. Npcs.json 46140: name 71841, mage 191, scale 1.3; 46028 Knuckle Head, 46019 Wiz-ord. Lxzxrus ClientActivityDefinitions.json 110 matches the card and difficulty."},

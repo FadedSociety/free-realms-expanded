@@ -3237,7 +3237,7 @@ fn cobblestone_starter_chain_runs_in_order() {
 
     offer_and_accept(&mut game, SAMANTHA_ID, INTRODUCE_YOURSELF_ID);
     let (at_ricky, _) = talk(&mut game, RICKY);
-    turn_in(&mut game, &at_ricky, INTRODUCE_YOURSELF_ID, 116_463); // QF: Ricky's closing line
+    turn_in(&mut game, &at_ricky, INTRODUCE_YOURSELF_ID, 94_388);
 
     offer_and_accept(&mut game, RICKY, CALL_THE_CREW);
     let (_, early) = talk(&mut game, RICKY);
@@ -3245,22 +3245,21 @@ fn cobblestone_starter_chain_runs_in_order() {
         !has(&early, &[49, 0, 13, 0], CALL_THE_CREW),
         "Ricky before Shakey must not complete"
     );
-    let (_, at_shakey) = talk(&mut game, SHAKEY);
+    let (shakey, at_shakey) = talk(&mut game, SHAKEY);
     let shakey_dialogue = at_shakey
         .iter()
         .find(|p| p.starts_with(&[26, 0, 3, 0]))
         .expect("Shakey answers with a dialog");
-    assert_eq!(
-        npc_interaction::decode_dialogue_26_3(shakey_dialogue)
-            .unwrap()
-            .initial_dwords[0],
-        94_258,
-        "Shakey says his step line"
-    );
+    let dialogue = npc_interaction::decode_dialogue_26_3(shakey_dialogue).unwrap();
+    assert_eq!(dialogue.initial_dwords[0], 384_144, "Shakey names both trainers");
+    assert_eq!(dialogue.choices[0][2], 4826, "Shakey offers Exit");
     assert!(
         has(&at_shakey, &[49, 0, 9, 0], CALL_THE_CREW),
         "Shakey completes step 1"
     );
+    let mut exit = vec![26, 0, 6, 0];
+    exit.extend(dialogue.choices[0][0].to_le_bytes());
+    game.handle_in_world(&exit, &shakey, clock.get() + 2).unwrap();
     let (at_ricky, _) = talk(&mut game, RICKY);
     turn_in(&mut game, &at_ricky, CALL_THE_CREW, 94_257);
 

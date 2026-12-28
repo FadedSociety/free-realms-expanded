@@ -11,6 +11,11 @@ use crate::players::SessionId;
 use std::collections::{BTreeMap, BTreeSet, VecDeque};
 use std::fmt;
 
+mod snowfight;
+pub use snowfight::{
+    SnowRequest, snow_dismiss, snow_invite, snow_record, snow_request, snow_row, snow_select,
+};
+
 const FAMILY_MATCHMAKING: u16 = 141;
 const FAMILY_GROUP_LAUNCH: u16 = 175;
 const FAMILY_LOBBY: u16 = 101;
@@ -869,25 +874,32 @@ pub struct Packet141 {
 }
 
 impl Packet141 {
-    pub fn encode(&self) -> Vec<u8> {
-        let mut bytes = Vec::with_capacity(4 + self.body.len());
+    fn start(sub_op: u16, body_len: usize) -> Vec<u8> {
+        let mut bytes = Vec::with_capacity(4 + body_len);
         bytes.extend(FAMILY_MATCHMAKING.to_le_bytes());
-        bytes.extend(self.sub_op.to_le_bytes());
+        bytes.extend(sub_op.to_le_bytes());
+        bytes
+    }
+
+    pub fn encode(&self) -> Vec<u8> {
+        let mut bytes = Self::start(self.sub_op, self.body.len());
         bytes.extend(&self.body);
         bytes
     }
 
-    pub fn decode(bytes: &[u8]) -> Result<Self, MatchmakingError> {
+    fn split(bytes: &[u8]) -> Result<(u16, &[u8]), MatchmakingError> {
         if bytes.len() < 4
             || bytes.len() > 1024 * 1024 + 4
             || read_u16(bytes, 0)? != FAMILY_MATCHMAKING
         {
             return Err(MatchmakingError::InvalidPacket);
         }
-        Ok(Self {
-            sub_op: read_u16(bytes, 2)?,
-            body: bytes[4..].to_vec(),
-        })
+        Ok((read_u16(bytes, 2)?, &bytes[4..]))
+    }
+
+    pub fn decode(bytes: &[u8]) -> Result<Self, MatchmakingError> {
+        let (sub_op, body) = Self::split(bytes)?;
+        Ok(Self { sub_op, body: body.to_vec() })
     }
 }
 
@@ -956,11 +968,17 @@ pub fn encode_cancel_match_request(request_id: u64) -> Vec<u8> {
 }
 
 pub fn decode_cancel_match_request(bytes: &[u8]) -> Result<u64, MatchmakingError> {
-    let packet = Packet141::decode(bytes)?;
-    if packet.sub_op != 6 || packet.body.len() != 8 {
+    let (6, body) = Packet141::split(bytes)? else {
+        return Err(MatchmakingError::InvalidPacket);
+    };
+    cancel_id(body)
+}
+
+fn cancel_id(body: &[u8]) -> Result<u64, MatchmakingError> {
+    if body.len() != 8 {
         return Err(MatchmakingError::InvalidPacket);
     }
-    read_u64(&packet.body, 0)
+    read_u64(body, 0)
 }
 
 /// 141/15 matchmaking service status has one boolean byte after the header.
@@ -1169,14 +1187,12 @@ impl EmptyRunningListResponse {
     }
 }
 
-/// The matchmaking rows backed by supported activities. Only field-battle rows
-/// are published: one solo queue per battle id, zero statistics (R). Chess and
-/// soccer use the activity portal, not the queue window. The row width and
-/// field order are the native 141/2 layout (`00a9d9c0`).
+/// One solo queue per field battle, followed by the World-hosted queues in
+/// their 141/2 display order. Only those appended rows have live statistics.
 #[derive(Debug)]
 pub struct Listings {
     rows: Vec<QueueRow>,
-    hosted: Option<(usize, u32, u32)>,
+    hosted: Vec<(u32, u32)>,
 }
 
 impl Listings {
@@ -1207,17 +1223,22 @@ impl Listings {
             ));
         }
         check_count(rows.len())?;
-        Ok(Self { rows, hosted: None })
+        Ok(Self { rows, hosted: Vec::new() })
     }
 
-    /// One more row: a queue the World fills itself (Pirate's Plunder's).
-    pub(crate) fn with_hosted_queue(mut self, row: QueueRow, stats: (u32, u32)) -> Result<Self, MatchmakingError> {
-        if self.hosted.is_some() || self.rows.iter().any(|known| known.queue_id() == row.queue_id()) {
+    /// Append a queue before publishing the list or selecting it via 141/12.
+    /// `stats` supplies that row's entries in the two 141/14 arrays, in wire order.
+    pub fn with_hosted_queue(
+        mut self,
+        row: QueueRow,
+        stats: (u32, u32),
+    ) -> Result<Self, MatchmakingError> {
+        if self.rows.iter().any(|known| known.queue_id() == row.queue_id()) {
             return Err(MatchmakingError::InvalidQueue);
         }
-        self.hosted = Some((self.rows.len(), stats.0, stats.1));
+        check_count(self.rows.len() + 1)?;
+        self.hosted.push(stats);
         self.rows.push(row);
-        check_count(self.rows.len())?;
         Ok(self)
     }
 
@@ -1232,10 +1253,10 @@ impl Listings {
     pub fn queue_stats(&self, session_key: u64) -> Result<Vec<u8>, MatchmakingError> {
         let mut values_a = vec![0; self.rows.len()];
         let mut values_b = vec![0; self.rows.len()];
-        // (R) Align pending counts and average seconds with the 141/2 list order.
-        if let Some((index, waiting, seconds)) = self.hosted {
-            values_a[index] = waiting;
-            values_b[index] = seconds;
+        let first = self.rows.len() - self.hosted.len();
+        for (index, &(a, b)) in self.hosted.iter().enumerate() {
+            values_a[first + index] = a;
+            values_b[first + index] = b;
         }
         QueueStatsResponse { session_key, values_a, values_b }.encode()
     }
@@ -1371,19 +1392,34 @@ pub fn encode_request_record(
     player: u64,
     since_unix: u64,
 ) -> Vec<u8> {
-    let mut body = request.to_le_bytes().to_vec();
-    body.extend(0_u32.to_le_bytes());
-    body.extend(queue_id.to_le_bytes());
-    body.extend(player.to_le_bytes());
-    for word in [0_u32; 4] {
-        body.extend(word.to_le_bytes());
-    }
-    body.extend(since_unix.to_le_bytes());
-    body.push(1);
-    for word in [0_u32; 5] {
-        body.extend(word.to_le_bytes());
-    }
-    Packet141 { sub_op, body }.encode()
+    request_record(sub_op, request, queue_id, player, since_unix, 0, 0)
+}
+
+// Fixed request body with no participants and two empty name strings.
+const REQUEST_BODY_LEN: usize = 69;
+
+fn request_record(
+    sub_op: u16,
+    request: u64,
+    queue_id: u32,
+    player: u64,
+    since_unix: u64,
+    group_id: i32,
+    param1: u32,
+) -> Vec<u8> {
+    let mut bytes = Packet141::start(sub_op, REQUEST_BODY_LEN);
+    bytes.extend(request.to_le_bytes());
+    bytes.extend(0_u32.to_le_bytes());
+    bytes.extend(queue_id.to_le_bytes());
+    bytes.extend(player.to_le_bytes());
+    bytes.extend(group_id.to_le_bytes());
+    bytes.extend(0_u32.to_le_bytes());
+    bytes.extend(param1.to_le_bytes());
+    bytes.extend(0_u32.to_le_bytes()); // participant count
+    bytes.extend(since_unix.to_le_bytes());
+    bytes.push(1);
+    bytes.extend([0; 20]); // name ids and two string lengths
+    bytes
 }
 
 /// Exact header-only family-175 message. Semantics of the last two header

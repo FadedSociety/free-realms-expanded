@@ -494,7 +494,7 @@ impl EncounterEngine {
         let leash = self.behaviour_of.get(&guid).map_or(12.0, |b| b.leash);
         if field {
             let f = self.field_sim.enemies.iter().find(|f| f.actor.guid == guid)?;
-            let target = f.target.and_then(|t| self.field_sim.seen.get(&t).copied());
+            let target = f.target.and_then(|t| self.field_sim.seen.get(&t).map(|p| p.position));
             return Some((
                 f.state.position,
                 f.actor.position,
@@ -902,6 +902,7 @@ impl EncounterEngine {
         let Some(target) = target else {
             return;
         };
+        let concealed = self.field_sim.seen.get(&target).is_some_and(|p| p.ninja_concealed);
         for f in &mut self.field_sim.enemies {
             let tagged = self
                 .behaviour_of
@@ -913,6 +914,7 @@ impl EncounterEngine {
                 && f.present
                 && f.state.health > 0
                 && f.motion == FieldMotion::Idle
+                && f.can_notice(target, concealed)
                 && distance(f.state.position, at) <= 30.0
             {
                 f.threat.add(target, 0);

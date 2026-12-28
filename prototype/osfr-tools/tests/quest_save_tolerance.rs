@@ -73,6 +73,34 @@ fn state(id: u32, counts: Vec<u32>, status: QuestStatus) -> QuestState {
         rescues: Vec::new(),
         provisioned: Default::default(),
         treats: None,
+        party_runs: Default::default(),
+    }
+}
+
+#[test]
+fn trina_preserves_pending_course_wins_but_one_live_hit_stays_one() {
+    const TRINA: u64 = 9_000_000_492;
+    for (id, required, kind) in [
+        (3_958_516, 15, ObjectiveKind::KillActorKind { actor_kind_id: 1907 }),
+        (3_958_522, 10, ObjectiveKind::UseAbility { ability_id: 421181, target_actor_kind_id: Some(1944) }),
+    ] {
+        let mut quest = definition(id, 1);
+        quest.turnin_npc_id = TRINA;
+        quest.objectives[0].kind = kind;
+        quest.objectives[0].required = required;
+        for pending in [false, true] {
+            let mut saved = state(id, vec![1], QuestStatus::Active);
+            saved.pending_turnin = pending.then_some(id);
+            saved.pending_turnin_actor = pending.then_some(TRINA);
+            for _ in 0..2 {
+                let engine = QuestEngine::new(1, vec![quest.clone()], eligibility(20), Some(saved)).unwrap();
+                saved = engine.state().clone();
+                assert_eq!(saved.quests[&id].counts, [if pending { required } else { 1 }]);
+                assert_eq!(saved.quests[&id].status, QuestStatus::Active);
+                assert_eq!(saved.pending_turnin, pending.then_some(id));
+                assert_eq!(saved.pending_turnin_actor, pending.then_some(TRINA));
+            }
+        }
     }
 }
 
@@ -120,6 +148,55 @@ fn house_call_preserves_greylis_pending_reward_and_legacy_rescues_stay_in_the_ba
     old["released_travelers"] = json!([0x4e4f_4403_0000_0001_u64]);
     let saved: QuestState = serde_json::from_value(old).unwrap();
     assert_eq!(saved.rescues, [(3_110_011, 0x4e4f_4403_0000_0001)]);
+}
+
+#[test]
+fn unpaid_cards_follow_the_local_finisher_without_losing_progress() {
+    for (id, old_actor, local) in [
+        (3_955_756, 9_000_000_136, 9_500_000_038),
+        (3_080_015, 9_500_000_948, 9_600_000_500),
+        (3_080_016, 9_500_000_164, 9_600_000_500),
+        (3_080_017, 9_500_000_164, 9_500_000_868),
+        (3_080_036, 9_500_000_086, 9_600_000_501),
+        (3_080_037, 9_500_000_164, 9_600_000_501),
+        (3_080_038, 9_500_000_164, 9_000_000_409),
+    ] {
+        let mut quest = definition(id, 2);
+        quest.turnin_npc_id = local;
+        let mut old = state(id, vec![2, 2], QuestStatus::Active);
+        old.pending_turnin = Some(id);
+        old.pending_turnin_actor = Some(old_actor);
+        let engine = QuestEngine::new(1, vec![quest], eligibility(1), Some(old)).unwrap();
+        assert_eq!(engine.state().pending_turnin, Some(id));
+        assert_eq!(engine.state().pending_turnin_actor, Some(local));
+        assert_eq!(engine.state().quests[&id].counts, [2, 2]);
+    }
+}
+
+#[test]
+fn legacy_verve_visit_and_unpaid_card_survive_without_reopening_a_paid_challenge() {
+    let id = 3_080_003;
+    let mut quest = definition(id, 1);
+    quest.turnin_npc_id = 9_500_000_956;
+    quest.objectives[0].required = 1;
+    for (old, status, pending) in [
+        ([0, 0], QuestStatus::Active, false),
+        ([1, 0], QuestStatus::Active, false),
+        ([1, 1], QuestStatus::Active, true),
+        ([1, 1], QuestStatus::Completed, false),
+    ] {
+        let mut saved = state(id, old.to_vec(), status.clone());
+        saved.pending_turnin = pending.then_some(id);
+        saved.pending_turnin_actor = pending.then_some(9_500_000_911);
+        for _ in 0..2 {
+            let engine = QuestEngine::new(1, vec![quest.clone()], eligibility(1), Some(saved)).unwrap();
+            saved = engine.state().clone();
+            assert_eq!(saved.quests[&id].counts, [old[0]]);
+            assert_eq!(saved.quests[&id].status, status);
+            assert_eq!(saved.pending_turnin, pending.then_some(id));
+            assert_eq!(saved.pending_turnin_actor, pending.then_some(quest.turnin_npc_id));
+        }
+    }
 }
 
 #[test]
@@ -201,6 +278,42 @@ fn stunt_double_keeps_the_finish_without_reopening_rewards() {
             assert_eq!(saved.quests[&id].status, status);
             assert_eq!(saved.pending_turnin, end);
             assert_eq!(saved.pending_turnin_actor, end.map(|_| 9_000_000_357));
+        }
+    }
+}
+
+#[test]
+fn briarwood_preserves_earned_catches_and_bags_without_reopening_old_rewards() {
+    for (id, totals, cases) in [
+        (3_070_019, vec![2, 1, 2, 1], vec![
+            (vec![0, 0], vec![0, 0, 0, 0]),
+            (vec![1, 0], vec![2, 0, 0, 0]),
+            (vec![1, 1], vec![2, 1, 2, 0]),
+            (vec![2, 1, 1, 0], vec![2, 1, 1, 0]),
+        ]),
+        (3_070_026, vec![1, 1, 1], vec![
+            (vec![0, 0], vec![0, 0, 0]),
+            (vec![1, 0], vec![1, 1, 0]),
+            (vec![1, 0, 0], vec![1, 0, 0]),
+        ]),
+    ] {
+        let mut quest = definition(id, totals.len());
+        for (goal, &required) in quest.objectives.iter_mut().zip(&totals) {
+            goal.required = required;
+        }
+        let active = cases.into_iter().map(|(old, expected)| (old, QuestStatus::Active, None, expected));
+        for (old, status, pending, expected) in active.chain([
+            (vec![1, 1], QuestStatus::Active, Some(id), totals.clone()),
+            (vec![1, 1], QuestStatus::Completed, None, totals),
+        ]) {
+            let mut saved = state(id, old, status.clone());
+            saved.pending_turnin = pending;
+            for _ in 0..2 {
+                saved = QuestEngine::new(1, vec![quest.clone()], eligibility(1), Some(saved)).unwrap().state().clone();
+                assert_eq!(saved.quests[&id].counts, expected);
+                assert_eq!(saved.quests[&id].status, status);
+                assert_eq!(saved.pending_turnin, pending);
+            }
         }
     }
 }

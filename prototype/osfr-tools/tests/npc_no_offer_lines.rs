@@ -5,7 +5,7 @@
 //! first payload dword up as `Global.Text.<id>`).
 //!
 //! `Gameplay::talk_to_npc` now picks, in order: a completed talk step's own line, the greeting,
-//! the quest line (`QuestEngine::talk_line`: an active quest's open goal line, else the closing
+//! the quest line (`QuestEngine::talk_line`: an active quest's open goal, a follow-up, else the closing
 //! line of the last quest handed in here), then the stock "Hello!" (`Global.Text.139503`).
 //! Every body must be a stock client line: the launcher's `locale-additions.json` rows are on
 //! no install until the launcher writes them.
@@ -179,6 +179,75 @@ fn sweep(shipped: &Shipped, gateway: &mut Gateway) -> Sweep {
 }
 
 #[test]
+fn merk_directs_the_player_to_dorn_after_payment_and_on_the_next_visit() {
+    use npc_quest_chain::{character_at, dialogue_choice, dialogue_closed, dialogue_line, end_screen_from, quest_end_reply, seed_quest, send, talk};
+    let fixture = Fixture::new().with_bulk_quests();
+    let merk = 9_500_000_690;
+    let aiding = 3_000_380;
+    let at = character_at(0, npc_location(merk).1);
+    let mut game = fixture.game(None);
+    assert_ne!(dialogue_line(&talk(&mut game, &at, merk, 1000).replies).0, 440477);
+    let mut state = game.state();
+    seed_quest(&mut state, aiding, QuestStatus::Active, &[0]);
+    let mut game = fixture.game(Some(state));
+    game.open_quests_directly();
+    end_screen_from(talk(&mut game, &at, merk, 1100), aiding, merk, 440468);
+    let paid = send(&mut game, &at, &quest_end_reply(aiding), 1200);
+    let (body, choices) = dialogue_line(&paid.replies);
+    assert_eq!(body, 440477);
+    assert_eq!(choices.len(), 1);
+    assert_eq!(choices[0][2], 14559);
+    let close = dialogue_choice(choices[0][0] as i32);
+    assert!(dialogue_closed(&send(&mut game, &at, &close, 1300).replies));
+    let replay = send(&mut game, &at, &quest_end_reply(aiding), 1400);
+    assert!(!replay.replies.iter().any(|p| p.starts_with(&[26, 0, 3, 0])));
+    let mut resumed = fixture.game(Some(game.state()));
+    let revisit = talk(&mut resumed, &at, merk, 1500);
+    assert_eq!(dialogue_line(&revisit.replies), (body, choices));
+}
+
+#[test]
+fn bart_recalls_the_snakes_only_after_the_errand_and_not_over_an_active_poster_goal() {
+    use npc_quest_chain::{character_at, dialogue_line, seed_quest, talk};
+    let fixture = Fixture::new().with_bulk_quests();
+    let bart = 9_500_000_002;
+    let at = character_at(0, npc_location(bart).1);
+    let mut state = fixture.game(None).state();
+    seed_quest(&mut state, 3_953_055, QuestStatus::Completed, &[1, 1]);
+    let mut before = fixture.game(Some(state.clone()));
+    assert_ne!(dialogue_line(&talk(&mut before, &at, bart, 1000).replies).0, 384679);
+    seed_quest(&mut state, 3_954_709, QuestStatus::Completed, &[1, 1, 1]);
+    let mut after = fixture.game(Some(state.clone()));
+    let (body, choices) = dialogue_line(&talk(&mut after, &at, bart, 1100).replies);
+    assert_eq!(body, 384679);
+    assert_eq!(choices.len(), 1);
+    assert_eq!(choices[0][2], 4826);
+    seed_quest(&mut state, 3_953_055, QuestStatus::Active, &[0, 0]);
+    let mut active = fixture.game(Some(state));
+    assert_eq!(dialogue_line(&talk(&mut active, &at, bart, 1200).replies).0, 384106);
+}
+
+#[test]
+fn drixi_sends_the_player_inside_only_when_morgan_can_be_found() {
+    use npc_quest_chain::{character_at, counts, dialogue_line, seed_quest, talk};
+    let fixture = Fixture::new().with_bulk_quests();
+    let drixi = 9_500_000_124;
+    let quest = 3_950_218;
+    let at = character_at(0, npc_location(drixi).1);
+    for (progress, line) in [
+        ([0, 0, 0, 0, 0], 388969), // First talk: Banx and Xander are still missing.
+        ([1, 1, 1, 0, 0], 3992),   // Morgan is available in the second valley.
+        ([1, 1, 1, 1, 0], 388974), // Rescued; only the report to the farmer remains.
+    ] {
+        let mut state = fixture.game(None).state();
+        seed_quest(&mut state, quest, QuestStatus::Active, &progress);
+        let mut game = fixture.game(Some(state));
+        assert_eq!(dialogue_line(&talk(&mut game, &at, drixi, 1000).replies).0, line);
+        assert_eq!(counts(&game, quest), [1, progress[1], progress[2], progress[3], 0]);
+    }
+}
+
+#[test]
 fn every_quest_npc_says_a_stock_line_when_it_offers_nothing() {
     let shipped = shipped();
     let fixture = Fixture::for_character(CHARACTER).with_bulk_quests();
@@ -217,15 +286,17 @@ fn every_quest_npc_says_a_stock_line_when_it_offers_nothing() {
             "{status:?}: most Talks offered something"
         );
         if status == QuestStatus::Completed {
-            // Nothing is active, so no step line: the greeting, the closing line, or Hello.
+            // Nothing is active. Filmed repeat visits take priority over replaying a hand-in.
             for (&npc, &body) in &pass.quiet {
                 let closing = (shipped.enabled.iter())
                     .filter(|id| shipped.engine.turnin_npc_id(**id) == Some(npc))
                     .filter_map(|id| shipped.engine.end_text_string_id(*id))
                     .last();
-                let want = (shipped.greetings.get(&npc).copied())
-                    .or(closing)
-                    .unwrap_or(HELLO);
+                let want = match npc {
+                    9_500_000_690 => 440477,
+                    9_500_000_002 => 384679,
+                    _ => shipped.greetings.get(&npc).copied().or(closing).unwrap_or(HELLO),
+                };
                 if body != want {
                     failures.push(format!("{status:?}: {npc} said {body}, not {want}"));
                 }

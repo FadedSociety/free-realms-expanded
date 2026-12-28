@@ -1626,6 +1626,12 @@ impl EncounterEngine {
                     }
                 }
                 DirectorAct::Signal(name) => self.run.signals.push(name),
+                // Script-only milestones are not among the HUD goals projected by tell.
+                DirectorAct::Fact(FightFact::Goal { fight, goal, done, of })
+                    if !def.objectives.iter().any(|row| row.id == goal) =>
+                {
+                    out.facts.push(FightFact::Goal { fight, goal, done, of });
+                }
                 DirectorAct::Fact(FightFact::Freed { kind, guid }) => {
                     out.facts.push(FightFact::Freed { kind, guid });
                 }
@@ -1873,16 +1879,17 @@ impl EncounterEngine {
                     self.send_extra(run, guid, out);
                 }
             } else if run.bind.shown.contains(&guid) {
-                // (R) A freed captive runs a few steps for the way in and is gone FLEE_MS later
-                // (the guide: "tell them it is safe to leave"); any other ally goes at once.
+                // A freed captive either flees or stands for a farewell. Its credit is
+                // already final; other departing allies disappear immediately.
                 let (since, first) = match run.bind.clocks.entry(format!("fled:{i}")) {
                     std::collections::btree_map::Entry::Vacant(slot) => (*slot.insert(now_ms), true),
                     std::collections::btree_map::Entry::Occupied(slot) => (*slot.get(), false),
                 };
                 let gone = run.lives[i] == Life::Gone;
+                let pose = pose_of(&def, i);
                 if gone && first {
                     // Helped up: it stands and its pose effect goes before it runs.
-                    if let Some(pose) = pose_of(&def, i) {
+                    if let Some(pose) = pose {
                         if pose.effect > 0 {
                             out.replies.push(wire::detach(guid, POSE_TAG));
                         }
@@ -1901,7 +1908,8 @@ impl EncounterEngine {
                     let at = [from[0] + way[0] * step, from[1], from[2] + way[2] * step];
                     out.replies.push(movement(guid, at, way));
                 }
-                if !gone || now_ms >= since + FLEE_MS {
+                let hold = pose.and_then(|p| p.farewell_ms).map_or(FLEE_MS, u64::from);
+                if !gone || now_ms.saturating_sub(since) >= hold {
                     run.bind.shown.remove(&guid);
                     let slot = &def.roster[i];
                     if run.lives[i] == Life::Dead {
@@ -2161,6 +2169,12 @@ impl EncounterEngine {
                 self.fight_state.briefing = Some(Briefing { speaker: guid, page: 0, close_echo: false });
                 out.dialogue = Some((guid, text));
             }
+            return;
+        }
+        if interaction.is_some_and(|a| a.single_use)
+            && run.slot_of(guid).is_some_and(|i| def.roster[i].guarded_by.is_some())
+            && !at.is_some_and(|p| distance(position, p) <= wire::OBJECT_REACH as f32)
+        {
             return;
         }
         if interaction.is_some_and(|a| a.cure_poison) {
@@ -2423,6 +2437,20 @@ impl EncounterEngine {
         out: &mut EncounterOutcome,
     ) {
         let (id, required, signal) = match self.fight_run().map(|r| r.fight) {
+            Some(13016) => {
+                use crate::quest_engine::QuestStatus;
+                let active = |id| journal.progress(id).filter(|p| p.status == QuestStatus::Active);
+                let rainbow = active(3_000_372);
+                if rainbow.is_some_and(|p| p.counts.get(1..4).is_some_and(|goals| goals.contains(&0)))
+                    || active(3_000_084).is_some_and(|p| p.counts.get(..3).is_some_and(|goals| goals.contains(&0)))
+                {
+                    self.fight_signal("den_kidnappers", now_ms, out);
+                }
+                if rainbow.is_some_and(|p| p.counts.get(4) == Some(&0)) {
+                    self.fight_signal("den_prism", now_ms, out);
+                }
+                return;
+            }
             Some(14050) => (3958551, 1, "grexan_trainer"),
             Some(14003) => (3958563, 4, "oakheart_elements"),
             Some(13076) => (3958644, 1, "rescue_bogse"),

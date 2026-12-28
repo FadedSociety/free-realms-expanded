@@ -9,6 +9,19 @@ use std::fs;
 use std::io::{self, Read};
 use std::path::Path;
 
+pub const JOB_CENTER: u32 = 910016;
+const SPLIT_RELEASE: &str = "c1f5ed3b124bdc35a5b51f56cbe596f83c88efa577242495b02b0421832a4470";
+const UNIFIED_RELEASE: &str = "c658e1658d98ef49568a54276a52aef6f03c1a58a956337ccec54175faa33110";
+
+/// Stock speech IDs in the order observed in yrpmMEqgcL4. A panel response
+/// continues a conversation; only the final response is an opening interaction.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum JobCenterDialogue {
+    Offer,
+    Talk(&'static [u32]),
+    TurnIn,
+}
+
 fn invalid(message: &str) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, message)
 }
@@ -39,6 +52,83 @@ pub struct OpeningState {
     pub content_sha256: String,
     pub stages: BTreeMap<u32, OpeningProgress>,
     pub discoveries: BTreeSet<u32>,
+}
+
+impl OpeningProgress {
+    fn validate(
+        &self,
+        eligible: bool,
+        ordered: bool,
+        requirements: impl ExactSizeIterator<Item = u32>,
+    ) -> io::Result<()> {
+        if self.counts.len() != requirements.len()
+            || (self.accepted && !eligible)
+            || self.rewarded != self.completed
+        {
+            return Err(invalid("inconsistent opening progression save"));
+        }
+        // A partial ordered goal must not pre-credit any later input.
+        let mut finished = true;
+        for (&count, required) in self.counts.iter().zip(requirements) {
+            if count > required || (count != 0 && (!self.accepted || (ordered && !finished))) {
+                return Err(invalid("inconsistent opening progression save"));
+            }
+            finished &= count == required;
+        }
+        if self.completed && (!self.accepted || !finished) {
+            return Err(invalid("inconsistent opening progression save"));
+        }
+        Ok(())
+    }
+}
+
+impl OpeningState {
+    fn validate_and_migrate(&mut self, content: &OpeningContent, hash: &str) -> io::Result<()> {
+        let split = self.content_sha256 == SPLIT_RELEASE && hash == UNIFIED_RELEASE;
+        if self.version != 1
+            || (!split && self.content_sha256 != hash)
+            || self.stages.len() != content.stages.len() + usize::from(split)
+        {
+            return Err(invalid("opening save does not match this content version"));
+        }
+        if self.discoveries.iter().any(|id| !content.discoveries.iter().any(|d| d.id == *id)) {
+            return Err(invalid("opening save contains an unknown discovery"));
+        }
+        let mut story_complete = true;
+        let mut all_complete = true;
+        for stage in &content.stages {
+            let progress = self.stages.get(&stage.id)
+                .ok_or_else(|| invalid("opening save has unknown stages"))?;
+            if split && stage.id == JOB_CENTER {
+                // Old saves had a single linear chain, including all three bonuses.
+                progress.validate(all_complete, true, [1; 4].into_iter())?;
+                self.stages.get(&910017)
+                    .ok_or_else(|| invalid("opening save missing the old epilogue"))?
+                    .validate(progress.completed, true, [1; 5].into_iter())?;
+            } else {
+                progress.validate(
+                    if stage.optional { all_complete } else { story_complete },
+                    stage.ordered,
+                    stage.objectives.iter().map(|goal| goal.required),
+                )?;
+            }
+            all_complete &= progress.completed;
+            story_complete &= stage.optional || progress.completed;
+        }
+        if split {
+            // In-memory cutover only, before journal snapshots. The old wallet, gear
+            // and profile unlocks are independent: never revoke or reissue them.
+            let tail = self.stages.remove(&910017).expect("validated epilogue");
+            let job = self.stages.get_mut(&JOB_CENTER).expect("validated Job Center");
+            job.completed = tail.completed;
+            job.rewarded = tail.rewarded;
+            // Only a turned-in epilogue is grandfathered. Other job/hat checks
+            // cannot establish a Hide cast or a second conversation.
+            job.counts.extend([tail.counts[0], u32::from(tail.completed), u32::from(tail.completed)]);
+            self.content_sha256 = hash.to_owned();
+        }
+        Ok(())
+    }
 }
 
 #[derive(Clone, Debug, Default, PartialEq, Eq, Serialize, Deserialize)]
@@ -143,6 +233,10 @@ pub struct OpeningStage {
     pub description: String,
     pub giver_guid: u64,
     pub turnin_guid: u64,
+    #[serde(default)]
+    pub optional: bool,
+    #[serde(default)]
+    pub separate_turnin: bool,
     pub ordered: bool,
     pub objectives: Vec<OpeningObjective>,
     pub reward: OpeningReward,
@@ -174,6 +268,25 @@ struct OpeningContent {
     discoveries: Vec<OpeningDiscovery>,
     stages: Vec<OpeningStage>,
     provenance: serde_json::Value,
+}
+
+impl OpeningContent {
+    /// Ordered bonus work keeps its own place alongside the main story. Give
+    /// an accepted farm job priority for the existing crafting and gather UI;
+    /// otherwise show the story first. Both routes receive gameplay events.
+    fn available(&self, state: &OpeningState) -> [Option<&OpeningStage>; 2] {
+        let mut unfinished = self.stages.iter().filter(|s| !state.stages[&s.id].completed);
+        let first = unfinished.next();
+        let Some(bonus) = first.filter(|s| s.optional) else {
+            return [first, None];
+        };
+        let story = unfinished.find(|s| !s.optional);
+        if story.is_some() && !state.stages[&bonus.id].accepted {
+            [story, first]
+        } else {
+            [first, story]
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -248,7 +361,7 @@ impl OpeningEngine {
             serde_json::from_slice(&bytes).map_err(|_| invalid("invalid opening content JSON"))?;
         Self::validate_content(&content)?;
         let hash = format!("{:x}", Sha256::digest(&bytes));
-        let state = state.unwrap_or_else(|| OpeningState {
+        let mut state = state.unwrap_or_else(|| OpeningState {
             version: 1,
             content_sha256: hash.clone(),
             discoveries: BTreeSet::new(),
@@ -268,45 +381,7 @@ impl OpeningEngine {
                 })
                 .collect(),
         });
-        if state.version != 1
-            || state.content_sha256 != hash
-            || state.stages.len() != content.stages.len()
-        {
-            return Err(invalid("opening save does not match this content version"));
-        }
-        let mut earlier_complete = true;
-        for stage in &content.stages {
-            let progress = state
-                .stages
-                .get(&stage.id)
-                .ok_or_else(|| invalid("opening save has unknown stages"))?;
-            // Ordered events only advance the first unfinished objective. A saved
-            // checkpoint must not pre-credit later inputs, even after a partial count.
-            let mut finished = true;
-            for (&count, goal) in progress.counts.iter().zip(&stage.objectives) {
-                if count > goal.required
-                    || (count != 0 && (!progress.accepted || (stage.ordered && !finished)))
-                {
-                    return Err(invalid("inconsistent opening progression save"));
-                }
-                finished &= count == goal.required;
-            }
-            if progress.counts.len() != stage.objectives.len()
-                || (progress.accepted && !earlier_complete)
-                || progress.rewarded != progress.completed
-                || (progress.completed && (!progress.accepted || !finished))
-            {
-                return Err(invalid("inconsistent opening progression save"));
-            }
-            earlier_complete = progress.completed;
-        }
-        if state
-            .discoveries
-            .iter()
-            .any(|id| !content.discoveries.iter().any(|d| d.id == *id))
-        {
-            return Err(invalid("opening save contains an unknown discovery"));
-        }
+        state.validate_and_migrate(&content, &hash)?;
         Ok(Self {
             content: std::sync::Arc::new(content),
             state,
@@ -447,12 +522,13 @@ impl OpeningEngine {
         }
     }
 
-    /// Whether the active stage needs this actor now: to offer the stage, for the talk, gather or interact
-    /// goal it is on (any open one if the stage is unordered), or to turn it in once goals are done.
+    /// Check both current routes, including a bonus the player hasn't taken yet.
     pub fn wants_actor(&self, guid: u64) -> bool {
-        let Some(stage) = self.active_stage() else {
-            return false;
-        };
+        self.content.available(&self.state).into_iter().flatten()
+            .any(|stage| self.stage_wants_actor(stage, guid))
+    }
+
+    fn stage_wants_actor(&self, stage: &OpeningStage, guid: u64) -> bool {
         let progress = &self.state.stages[&stage.id];
         if !progress.accepted {
             return stage.giver_guid == guid;
@@ -470,6 +546,10 @@ impl OpeningEngine {
                     actor.guid == guid && matches!(actor.action,
                         Some(OpeningTrigger::Gather { resource_id: id }) if id == resource_id)
                 }),
+                OpeningTrigger::Craft { recipe_id } => self.actors().iter().any(|actor| {
+                    actor.guid == guid && matches!(actor.action,
+                        Some(OpeningTrigger::Craft { recipe_id: id }) if id == recipe_id)
+                }),
                 _ => false,
             }
         };
@@ -482,12 +562,60 @@ impl OpeningEngine {
         }
     }
 
+    pub(crate) fn tracking(&self, id: u32) -> bool {
+        self.state.stages.get(&id).is_some_and(|p| p.accepted && !p.completed)
+    }
+
+    /// Use the rebound world GUID. Job switches and self actions have no
+    /// physical destination; the previous speaker's pin must then clear.
+    pub(crate) fn tracked_actor(&self, id: u32) -> Option<crate::quest_journal::Pin> {
+        let stage = self.stages().iter().find(|stage| stage.id == id)?;
+        let counts = &self.state.stages.get(&id)?.counts;
+        let next = stage.objectives.iter().zip(counts).find(|(g, n)| **n < g.required);
+        let (objective_id, guid) = match next {
+            Some((goal, _)) => match goal.trigger {
+                OpeningTrigger::Talk { actor_guid } | OpeningTrigger::Interact { actor_guid } => (goal.id, actor_guid),
+                _ => return None,
+            },
+            None => (stage.objectives.last()?.id, stage.turnin_guid),
+        };
+        let actor = self.actors().iter().find(|actor| actor.guid == guid)?;
+        Some(crate::quest_journal::Pin {
+            quest_id: id, objective_id, guid, zone_id: actor.zone_id, position: actor.position,
+        })
+    }
+
     pub fn active_stage(&self) -> Option<&OpeningStage> {
-        self.content
-            .stages
-            .iter()
-            // `load` proves every content stage has its progress record.
-            .find(|s| self.state.stages.get(&s.id).is_some_and(|p| !p.completed))
+        self.content.available(&self.state)[0]
+    }
+
+    /// Not the old four-talk checkpoint, and not merely all objectives checked.
+    pub fn job_center_complete(&self) -> bool {
+        self.state.stages.get(&JOB_CENTER).is_some_and(|p| p.rewarded && p.counts.len() == 7)
+    }
+
+    /// Derive the next screen from the live actor binding and the ordered
+    /// checkpoint. Merely displaying it never accepts or advances anything.
+    pub fn job_center_dialogue(&self, guid: u64) -> Option<JobCenterDialogue> {
+        let stage = self.content.available(&self.state).into_iter().flatten()
+            .find(|s| s.id == JOB_CENTER && s.separate_turnin)?;
+        if !self.stage_wants_actor(stage, guid) {
+            return None;
+        }
+        let progress = &self.state.stages[&JOB_CENTER];
+        if !progress.accepted {
+            return Some(JobCenterDialogue::Offer);
+        }
+        let lines: &'static [u32] = match progress.counts.iter().position(|&n| n == 0) {
+            Some(0) => &[5100564, 5100566],
+            Some(1) => &[5100568, 5100574],
+            Some(2) => &[5100576, 5100578],
+            Some(3) => &[5100617],
+            Some(6) => &[5100619],
+            None => return Some(JobCenterDialogue::TurnIn),
+            _ => return None,
+        };
+        Some(JobCenterDialogue::Talk(lines))
     }
 
     /// Read-only view of every content stage, including completed ones. Callers
@@ -507,9 +635,11 @@ impl OpeningEngine {
         self.location = None;
         self.selected_profile = None;
     }
+    pub fn story_complete(&self) -> bool {
+        self.stages().iter().all(|s| s.optional || self.state.stages[&s.id].rewarded)
+    }
     pub fn complete(&self) -> bool {
-        self.active_stage().is_none()
-            && self.state.discoveries.len() == self.content.discoveries.len()
+        self.state.discoveries.len() == self.content.discoveries.len() && self.story_complete()
     }
 
     pub fn journal_entries(&self) -> Vec<OpeningJournalEntry> {
@@ -571,7 +701,8 @@ impl OpeningEngine {
             && let Some(progress) = self.state.stages.get(&stage.id)
         {
             outcome.messages.push(format!(
-                "{}: {}",
+                "{}{}: {}",
+                if stage.optional { "Optional: " } else { "" },
                 stage.title,
                 if progress.accepted {
                     "active"
@@ -609,8 +740,8 @@ impl OpeningEngine {
             outcome
                 .messages
                 .push("Opening story complete. Your progress and rewards are saved.".into());
-            outcome.completed_opening = self.complete();
         }
+        outcome.completed_opening = self.complete();
         outcome
     }
 
@@ -620,6 +751,10 @@ impl OpeningEngine {
         let command = words.last().copied().unwrap_or("status");
         if matches!(command, "accept" | "turnin") {
             if let Some(stage) = self.active_stage() {
+                // This chapter uses the native Accept / Thanks responses, not chat.
+                if stage.id == JOB_CENTER && stage.separate_turnin {
+                    return self.status();
+                }
                 let accepted = self.state.stages.get(&stage.id).is_some_and(|p| p.accepted);
                 if command == "accept" && accepted {
                     return self.status();
@@ -753,6 +888,18 @@ impl OpeningEngine {
         Ok(outcome)
     }
 
+    /// Restore equipment/job context on login or after an interaction. An
+    /// already equipped Adventurer is not a deliberate Jobs menu selection.
+    pub fn sync_profile(&mut self, profile_id: i32) -> io::Result<OpeningOutcome> {
+        if profile_id == 1
+            && self.state.stages.get(&JOB_CENTER).is_some_and(|p| p.accepted && !p.completed)
+        {
+            self.selected_profile = Some(profile_id);
+            return Ok(OpeningOutcome::default());
+        }
+        self.on_event(OpeningEvent::ClassSelected { profile_id })
+    }
+
     pub fn on_event(&mut self, event: OpeningEvent) -> io::Result<OpeningOutcome> {
         match event {
             OpeningEvent::Gather {
@@ -820,10 +967,6 @@ impl OpeningEngine {
         if let OpeningEvent::ClassSelected { profile_id } = event {
             self.selected_profile = Some(profile_id);
         }
-        let Some(stage) = self.active_stage().cloned() else {
-            outcome.completed_opening = self.complete();
-            return Ok(outcome);
-        };
         let talking_guid = match event {
             OpeningEvent::Talk { actor_id } => Some(actor_id),
             _ => None,
@@ -836,20 +979,52 @@ impl OpeningEngine {
                 return Ok(outcome);
             }
         }
-        let Some(progress) = self.state.stages.get_mut(&stage.id) else {
-            return Ok(outcome);
-        };
+        let mut suggest_next = false;
+        for stage in self.content.available(&self.state).into_iter().flatten() {
+            if stage.id == JOB_CENTER && matches!(event, OpeningEvent::AbilityUsed { .. })
+                && self.selected_profile != Some(1)
+            {
+                continue;
+            }
+            let progress = self.state.stages.get_mut(&stage.id).expect("validated opening stage");
+            Self::advance(stage, progress, event, talking_guid, &mut outcome);
+            // Sunspark hands straight into The Way of the Wilds. Don't steer
+            // the player away to an unrelated optional task in chat.
+            suggest_next |= progress.completed && !(stage.id == JOB_CENTER && stage.separate_turnin);
+        }
+        if suggest_next {
+            if let Some(next) = self.active_stage() {
+                let label = if next.optional { "Optional" } else { "Next" };
+                outcome.messages.push(format!("{label}: {}. Talk to its guide.", next.title));
+            } else {
+                outcome.messages.push(
+                    "Opening story complete. Explore your discoveries and return safely.".into(),
+                );
+            }
+        }
+        outcome.completed_opening = self.complete();
+        Ok(outcome)
+    }
+
+    fn advance(
+        stage: &OpeningStage,
+        progress: &mut OpeningProgress,
+        event: OpeningEvent,
+        talking_guid: Option<u64>,
+        outcome: &mut OpeningOutcome,
+    ) {
+        let native = stage.id == JOB_CENTER && stage.separate_turnin;
         let newly_accepted = !progress.accepted && talking_guid == Some(stage.giver_guid);
         if newly_accepted {
             progress.accepted = true;
             outcome.changed = true;
             outcome.unlock_profiles = stage.unlock_profiles.clone();
-            outcome
-                .messages
-                .push(format!("Accepted: {}. {}", stage.title, stage.description));
+            if !native {
+                outcome.messages.push(format!("Accepted: {}. {}", stage.title, stage.description));
+            }
         }
         if !progress.accepted {
-            return Ok(outcome);
+            return;
         }
         let next = progress
             .counts
@@ -923,10 +1098,11 @@ impl OpeningEngine {
                     .saturating_add(quantity)
                     .min(goal.required);
                 outcome.changed = true;
-                outcome.messages.push(format!(
-                    "{}: {}/{}.",
-                    goal.description, progress.counts[i], goal.required
-                ));
+                if !native {
+                    outcome.messages.push(format!(
+                        "{}: {}/{}.", goal.description, progress.counts[i], goal.required
+                    ));
+                }
             }
         }
         let done = progress
@@ -934,28 +1110,20 @@ impl OpeningEngine {
             .iter()
             .zip(&stage.objectives)
             .all(|(n, g)| *n == g.required);
+        if done && stage.separate_turnin && next.is_some() {
+            return;
+        }
         if done && talking_guid == Some(stage.turnin_guid) && !newly_accepted {
             progress.completed = true;
             progress.rewarded = true;
             outcome.changed = true;
             if stage.reward.coins != 0 || !stage.reward.items.is_empty() {
-                outcome.rewards.push(stage.reward);
+                outcome.rewards.push(stage.reward.clone());
             }
             outcome.completed_title_ids.push(stage.title_id);
-            outcome
-                .messages
-                .push(format!("Completed: {}.", stage.title));
-            if let Some(next) = self.active_stage() {
-                outcome
-                    .messages
-                    .push(format!("Next: {}. Talk to its guide.", next.title));
-            } else {
-                outcome.completed_opening = self.complete();
-                outcome.messages.push(
-                    "Opening story complete. Explore your discoveries and return safely.".into(),
-                );
+            if !native {
+                outcome.messages.push(format!("Completed: {}.", stage.title));
             }
         }
-        Ok(outcome)
     }
 }

@@ -116,13 +116,16 @@ pub const SLOT: i32 = 2;
 /// caches. (R) The original server's definition id is unrecovered.
 pub const DEFINITION_BASE: i32 = 90_000_000;
 
-/// One held kind as the client's own key slot needs it: the synthetic
-/// definition id, the client name id and the icon id.
+/// Temporary action on key 3. Combat drops are self casts; public event
+/// actions can have a target range and work on noncombat jobs too.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Slot {
     pub definition_id: i32,
     pub name_id: i32,
     pub icon_id: i32,
+    pub description_id: i32,
+    pub range_m: u16,
+    pub combat_only: bool,
 }
 
 /// Who shares a kill (R, W158 slice 2b): every player who dealt damage to the
@@ -189,6 +192,9 @@ impl PowerUps {
             definition_id: DEFINITION_BASE.checked_add(i32::try_from(kind.name_id?).ok()?)?,
             name_id: i32::try_from(kind.name_id?).ok()?,
             icon_id: i32::try_from(kind.icon_id?).ok()?,
+            description_id: 0,
+            range_m: 0,
+            combat_only: true,
         })
     }
 

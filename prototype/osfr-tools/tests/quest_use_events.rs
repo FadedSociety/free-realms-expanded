@@ -5,10 +5,9 @@
 //! ability and item-bar requests) or `Gameplay::handle_shared_field` (the shared-field cast),
 //! with the shipped request encoders from `item_bar::use_wire` (`00a342e0` body, sender
 //! `00a35150`; 42/6 assign `00c14720`; 42/16 check `00c109f0`; 42/15 use `00c10940`). The quest
-//! catalogue is the production split loader over a scratch copy of `data/content`; only the
-//! objective under test differs, because the shipped quests that name these steps are still
-//! disabled (line endings and provenance stay in the authored files). The one exception is
-//! Pondblaster Payback (3010011), enabled by T895 and walked here from the shipped data.
+//! catalogue is the production split loader over a scratch copy of `data/content`. Synthetic
+//! use goals exercise the cast and item events; shipped Pondblaster Payback counts defeats,
+//! not Explosive Arrow casts, then requires a report to Hilforn.
 //!
 //! The session fixture, saved-state round trip and quest packet helpers come from the canonical
 //! `tests/support/npc_quest_chain.rs`; this file adds only the synthetic field population, the
@@ -25,13 +24,13 @@ mod quest_records;
 
 use npc_quest_chain::{
     Fixture, accept, assert_packet_changes_nothing, character_at_for, content_dir,
-    content_position, counts, finish_quest, has_family,
-    objective_complete, objective_update, offer, pending_turnin, quest_reply, quest_status,
+    content_position, counts, end_screen_reward, finish_quest, has_family, objective_activated,
+    objective_complete, objective_update, offer, pending_turnin, quest_end_reply, quest_reply, quest_status,
     read_json, release_end_screen, saved, seed_quest, send, talk,
 };
 use osfr_tools::{
     character_store::CharacterState,
-    encounter::{ActiveEncounter, EncounterPhase, EnemyState, SharedFieldAction},
+    encounter::{ActiveEncounter, EncounterPhase, EnemyState, SharedFieldAction, director},
     gameplay::{Gameplay, GameplayState, Outcome},
     item_bar::use_wire::{
         ImmediateActivation, Target, encode_client_request_start_ability,
@@ -49,6 +48,8 @@ const B: u64 = 702;
 const ARCHER: i32 = 35;
 /// Archer: Achieve Level 5, the shipped prerequisite of Pondblaster Payback.
 const ARCHER_5: u32 = 3_010_009;
+const PAYBACK: u32 = 3_010_011;
+const HILFORN: u64 = 9_000_000_106;
 /// Archer toolbar 2, level 5 (`job_abilities.json` definition 62019, name 4830 "Explosive Arrow").
 const EXPLOSIVE_ARROW: i32 = 62019;
 /// The shipped `Robgoblin Pondblasters` enemy definition (`enemies.json` row 1294).
@@ -376,11 +377,16 @@ fn an_accepted_ability_on_the_target_credits_the_objective() {
     );
     let at = [0.0, 0.0, 0.0];
     let character = character_at_for(A, 0, at);
-    let mut game = archer(&fixture, A, at);
+    let mut state = archer_state(&fixture, A);
+    seed_quest(&mut state, ARCHER_5, QuestStatus::Completed, &[1; 3]);
+    seed_quest(&mut state, PAYBACK, QuestStatus::Active, &[1, 0]);
+    let mut game = fixture.game_as(A, Some(state));
+    game.initialize_world(&character, 0).unwrap();
     assert_eq!(counts(&game, QUEST), [0]);
 
     let out = cast(&mut game, &character, 2, ENEMY_GUID, 0);
     assert_eq!(counts(&game, QUEST), [1], "one accepted cast, one credit");
+    assert_eq!(counts(&game, PAYBACK), [1, 0], "a cast after one kill is not Payback");
     assert!(
         objective_update(&out, QUEST, OBJECTIVE, 1),
         "49/9 must report the credited objective"
@@ -934,81 +940,38 @@ fn only_the_caster_is_credited() {
     );
 }
 
-/// T789 follow-up: 3010011's use step casts an Archer-only ability (Explosive Arrow 62019), so
-/// the record must gate its offer to that job and level. Without the gate another job could
-/// accept it and reach a step its toolbar can never resolve; the shipped content carries the
-/// guide's Band 2 (Archer level 5 to 10) as `job: 35, min_level: 5`.
 #[test]
 fn the_pondblaster_quest_requires_archer_level_five() {
-    const SHIPPED_QUEST: u32 = 3_010_011;
-    const GIVER_NPC: u64 = 9_000_000_106;
-
     let fixture = Fixture::for_character(A);
     let catalogue = fixture.quest_catalogue();
-    let path = catalogue.join("quests/archer.json");
-    let mut document = read_json(&path);
-    let record = document["records"]
-        .as_array_mut()
-        .expect("archer records")
-        .iter_mut()
-        .find(|record| record["id"].as_u64() == Some(u64::from(SHIPPED_QUEST)))
-        .expect("the shipped Archer record exists");
-    // The offer gate fields are asserted as shipped; this private copy only drops the
-    // prerequisite so the gate is the one thing under test.
-    assert_eq!(
-        record["job"].as_u64(),
-        Some(35),
-        "the offer gate is the Archer job"
-    );
-    assert_eq!(record["min_level"].as_u64(), Some(5), "Archer level 5");
-    record["enabled"] = json!(true);
-    record["prerequisite_quest_ids"] = json!([]);
-    fs::write(&path, serde_json::to_vec(&document).unwrap()).unwrap();
+    let mut state = fixture.game_as(A, None).state();
+    seed_quest(&mut state, ARCHER_5, QuestStatus::Completed, &[1; 3]);
 
-    let offered = |job: &str, level: u8| {
+    let offered = |job: &str, level: u8, done: bool| {
         let mut eligibility = eligibility();
         eligibility.job_levels = std::collections::BTreeMap::from([(job.to_owned(), level)]);
-        let mut engine = QuestEngine::from_split_content(&catalogue, A, eligibility, None)
-            .expect("the altered catalogue loads");
-        engine.offer(SHIPPED_QUEST, GIVER_NPC).changed
+        let saved = if done { state.npc_quests.clone() } else { None };
+        let mut engine = QuestEngine::from_split_content(&catalogue, A, eligibility, saved).unwrap();
+        engine.offer(PAYBACK, HILFORN).changed
     };
-    assert!(offered("archer", 5), "an Archer at level 5 is offered it");
-    assert!(
-        !offered("archer", 4),
-        "an Archer below level 5 is not offered the level-5 step"
-    );
-    assert!(
-        !offered("brawler", 20),
-        "another job cannot accept a step its bar can never cast"
-    );
+    assert!(offered("archer", 5, true));
+    assert!(!offered("archer", 5, false), "rank alone cannot skip Archer 5");
+    assert!(!offered("archer", 4, true), "one rank short");
+    assert!(!offered("brawler", 20, true), "Archer must be learned");
 }
 
 #[test]
 fn the_shipped_pondblaster_quest_completes_end_to_end() {
-    /// The authored record this slice fills in: Archer "Pondblaster Payback".
-    const SHIPPED_QUEST: u32 = 3_010_011;
-    /// The record's shipped giver in `npcs/greenwood_forest.json`.
-    const GIVER_NPC: u64 = 9_000_000_106;
-    /// The record's end text (locale 383172).
+    const FIGHT: u32 = 14_010;
     const END_TEXT: u32 = 383_172;
+    const GLOVES: i32 = 75_740;
 
-    let document = read_json(&content_dir().join("field_enemies.json"));
-    let field_row = document["enemies"]
-        .as_array()
-        .expect("shipped field enemies")
-        .iter()
-        .find(|row| row["definition_id"].as_u64() == Some(u64::from(POND_BLASTER)))
-        .expect("the shipped field content carries the Pondblaster");
-    let enemy_guid = field_row["guid"].as_u64().unwrap();
-    let enemy_at: [f32; 3] = serde_json::from_value(field_row["position"].clone()).unwrap();
     let fixture = Fixture::for_character(A);
-    // T895: the shipped record is enabled behind Archer 5 (3010009), so this walks the shipped
-    // data unchanged: the prerequisite is done, nothing is patched.
-    let record = shipped_quest(SHIPPED_QUEST);
-    assert!(record.enabled, "the shipped record is enabled");
+    quest_battle::add_battles(&fixture);
+    let record = shipped_quest(PAYBACK);
+    assert!(record.enabled);
     assert_eq!(record.prerequisite_quest_ids, [ARCHER_5]);
-    let (coins, profile_xp) = record.reward_totals(ARCHER);
-    assert!(coins > 0 && profile_xp > 0, "the reward is authored");
+    assert_eq!(record.reward_totals(ARCHER), (0, 88));
 
     let mut state = fixture.game_as(A, None).state();
     seed_quest(&mut state, ARCHER_5, QuestStatus::Completed, &[1; 3]);
@@ -1020,55 +983,69 @@ fn the_shipped_pondblaster_quest_completes_end_to_end() {
     }
     equip_weapon(&mut state, ARCHER);
     let mut game = fixture.game_as(A, Some(state));
-    let at_giver = character_at_for(A, 0, content_position("greenwood_forest.json", GIVER_NPC));
+    let at_giver = character_at_for(A, 0, content_position("greenwood_forest.json", HILFORN));
     game.initialize_world(&at_giver, 0).unwrap();
 
     let mut now = 10_000;
-    offer(&mut game, &at_giver, GIVER_NPC, SHIPPED_QUEST, now);
-    accept(&mut game, &at_giver, SHIPPED_QUEST, now + 2);
-    now += 20;
-    // The quest-gated field actor spawns on the session tick once the quest is active.
-    let at_enemy = character_at_for(A, 0, enemy_at);
-    game.tick(&at_enemy, now).unwrap();
-    let mut arena = quest_battle::enter(&mut game, &at_enemy, enemy_guid, SHIPPED_QUEST, &mut now);
+    offer(&mut game, &at_giver, HILFORN, PAYBACK, now);
+    accept(&mut game, &at_giver, PAYBACK, now + 2);
+    assert_eq!(counts(&game, PAYBACK), [0, 0]);
+    let doors = director::entrances::Table::load(&content_dir()).unwrap().unwrap();
+    let door = doors.entrances.iter().find(|d| d.fight == Some(FIGHT)).unwrap();
+    let fight = director::load_dir(&content_dir()).unwrap().into_iter().find(|f| f.id == FIGHT).unwrap();
+    let at_enemy = character_at_for(A, 0, door.at);
+    let mut arena = quest_battle::enter(&mut game, &at_enemy, door.guid, PAYBACK, &mut now);
 
-    // The defeat opens the ordered ability step. Use a second, living
-    // Pondblaster so the cast need not kill its target in one hit.
-    quest_battle::kill(&mut game, &mut arena, &mut now);
-    assert_eq!(counts(&game, SHIPPED_QUEST), [1, 0]);
-    let next = quest_battle::target(&game);
-    arena.position = next.position;
-    arena.position[2] += 5.0;
-    now += 1_000;
-    let out = cast(&mut game, &arena, 2, next.guid, now);
-    assert!(objective_update(&out, SHIPPED_QUEST, 2, 1));
-    assert_eq!(counts(&game, SHIPPED_QUEST), [1, 1]);
+    // Basic attacks alone suffice. Tick through the gaps between waves, leaving before victory.
+    let mut kills = 0;
+    for _ in 0..60 {
+        now += 1_000;
+        game.tick(&arena, now).unwrap();
+        let run = game.state().encounter.unwrap().active.unwrap();
+        assert_eq!(run.encounter_id, FIGHT);
+        let Some(enemy) = run.enemies.iter().find(|e| e.health > 0 && !e.dormant) else {
+            continue;
+        };
+        let hit = quest_battle::kill_target(&mut game, &mut arena, &mut now, enemy);
+        if fight.roster.iter().enumerate().any(|(slot, actor)| {
+            actor.definition_id == POND_BLASTER && fight.guid(Some(slot)) == enemy.guid
+        }) {
+            kills += 1;
+            assert!(objective_update(&hit, PAYBACK, 1, kills));
+        }
+        assert_eq!(counts(&game, PAYBACK), [kills, 0]);
+        if kills == 5 {
+            assert!(objective_complete(&hit, PAYBACK, 1));
+            assert!(objective_activated(&hit, PAYBACK, 2));
+            break;
+        }
+    }
+    assert_eq!(kills, 5);
+    assert_eq!(pending_turnin(&game), None);
     quest_battle::leave(&mut game, &arena, &mut now);
+    assert_packet_changes_nothing(
+        &mut game, &at_giver, &quest_end_reply(PAYBACK), now, "no report to Hilforn yet",
+    );
 
-    // The real giver opens the end screen; 49/14 completes the record and pays its reward once.
-    let talked = talk(&mut game, &at_giver, GIVER_NPC, now);
-    assert!(talked.changed, "the final Talk opens the turn-in");
-    assert_eq!(pending_turnin(&game), Some(SHIPPED_QUEST));
-    let end = release_end_screen(
-        &mut game,
-        &at_giver,
-        SHIPPED_QUEST,
-        GIVER_NPC,
-        END_TEXT,
-        now + 2,
+    let gloves = |game: &Gameplay| -> u32 {
+        game.state().inventory.items.iter()
+            .filter(|item| item.definition_id == GLOVES)
+            .map(|item| item.count)
+            .sum()
+    };
+    let before = gloves(&game);
+    let talked = talk(&mut game, &at_giver, HILFORN, now + 10);
+    assert!(objective_complete(&talked, PAYBACK, 2));
+    assert_eq!(counts(&game, PAYBACK), [5, 1]);
+    assert_eq!(pending_turnin(&game), Some(PAYBACK));
+    let end = release_end_screen(&mut game, &at_giver, PAYBACK, HILFORN, END_TEXT, now + 12);
+    assert_eq!(end_screen_reward(&end), (0, 88));
+    assert_eq!(gloves(&game), before, "the end screen is only a preview");
+    finish_quest(&mut game, &at_giver, PAYBACK, ARCHER, 0, 88, now + 14);
+    assert_eq!(gloves(&game), before + 1, "one pair of Point Blank Archer Gloves");
+    assert_packet_changes_nothing(
+        &mut game, &at_giver, &quest_end_reply(PAYBACK), now + 16, "duplicate Payback claim",
     );
-    assert!(end.starts_with(&[49, 0, 13, 0, 0, 0]));
-    now += 4;
-    finish_quest(
-        &mut game,
-        &at_giver,
-        SHIPPED_QUEST,
-        ARCHER,
-        coins,
-        profile_xp,
-        now,
-    );
-    assert_eq!(quest_status(&game, SHIPPED_QUEST), QuestStatus::Completed);
 }
 
 /// T895: Archer Departure (3010012) follows Pondblaster Payback (3010011), the guide's order, so
@@ -1076,17 +1053,11 @@ fn the_shipped_pondblaster_quest_completes_end_to_end() {
 /// Pondblasters are dealt with. Driven through the real offer and accept packets.
 #[test]
 fn archer_departure_waits_for_pondblaster_payback() {
-    const PONDBLASTER: u32 = 3_010_011;
     const DEPARTURE: u32 = 3_010_012;
-    const GIVER_NPC: u64 = 9_000_000_106;
-    assert_eq!(
-        shipped_quest(DEPARTURE).prerequisite_quest_ids,
-        [PONDBLASTER]
-    );
+    assert_eq!(shipped_quest(DEPARTURE).prerequisite_quest_ids, [PAYBACK]);
 
-    // An Archer at rank 5 who finished Archer 5; `done` adds quests finished on top.
-    let hilforn = |done: &[u32]| {
-        let fixture = Fixture::for_character(A);
+    let fixture = Fixture::for_character(A);
+    let hilforn = |paid: bool| {
         let mut state = fixture.game_as(A, None).state();
         {
             let profiles = state.profiles.as_mut().expect("the fixture has profiles");
@@ -1095,16 +1066,16 @@ fn archer_departure_waits_for_pondblaster_payback() {
             profiles.experience.insert(ARCHER, 400);
         }
         seed_quest(&mut state, ARCHER_5, QuestStatus::Completed, &[1; 3]);
-        for quest in done {
-            seed_quest(&mut state, *quest, QuestStatus::Completed, &[1, 1]);
+        if paid {
+            seed_quest(&mut state, PAYBACK, QuestStatus::Completed, &[5, 1]);
         }
         let mut game = fixture.game_as(A, Some(state));
-        let at = character_at_for(A, 0, content_position("greenwood_forest.json", GIVER_NPC));
+        let at = character_at_for(A, 0, content_position("greenwood_forest.json", HILFORN));
         game.initialize_world(&at, 0).unwrap();
         (game, at)
     };
 
-    let (mut game, at) = hilforn(&[]);
+    let (mut game, at) = hilforn(false);
     assert_packet_changes_nothing(
         &mut game,
         &at,
@@ -1112,8 +1083,8 @@ fn archer_departure_waits_for_pondblaster_payback() {
         100,
         "accepting Departure before Pondblaster Payback",
     );
-    offer(&mut game, &at, GIVER_NPC, PONDBLASTER, 1_000);
+    offer(&mut game, &at, HILFORN, PAYBACK, 1_000);
 
-    let (mut game, at) = hilforn(&[PONDBLASTER]);
-    offer(&mut game, &at, GIVER_NPC, DEPARTURE, 1_000);
+    let (mut game, at) = hilforn(true);
+    offer(&mut game, &at, HILFORN, DEPARTURE, 1_000);
 }

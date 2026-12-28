@@ -51,7 +51,6 @@ PLAYTEST = {
     "briarwood-exploration-coins-elite.json": (LXZ_FIX, FIX_CHECK, None),
     "blackspore-exploration-coins-elite.json": (LXZ_FIX, FIX_CHECK, None),
 }
-NOTES = {2039: f"cannot be reached on foot; it waits for a reachable spot ({LXZ}@{LXZ_FIX} {FIX_DOC})"}
 
 # Legacy id, or the full actor guid for a placement without one. Match the player's
 # minimap at pickup, not the route's starting point or the order in the guide.
@@ -80,12 +79,20 @@ LANDMARKS = {
     2092: (2053, "Oceanfront Property. Bridge north of the Luxurious Homes (Sundancer); B0MJB_43Mys 48-58s."),
     2093: (2050, "Cliff Diving. Offshore arch west of the homes; h8cat5auEqA 50-56s."),
     2094: (2052, "Sea-cret Spot. Swim southeast from the arch to the cliff near the dojo; uhM3h5OTPNk 42-48s."),
+    2095: (2051, "Up Sandy Rocks. Seaside ridge above the suspension bridge; 5wPWW4obhSw 174-180s, player -998/-1000, named pickup."),
     2096: (2046, "Water Off The Beach. Post Office waterfall near Enve LeStamp; nML-OqGdS7I 18-24s."),
     2101: (2047, "Just Hanging Out. Palm near the Pet Center by Tazinna; 1gt4j8_A5Hc 42-50s."),
+    2103: (1940, "Two Trees. Between the pair of trees above the warpstone; 0KZmiiv707M 20-30s, ii3sbIqPM_U 12-20s."),
     2104: (1969, "Snowy Peaks. Brewery overlook; vdnGQfKZEpQ 48-52s."),
     2105: (2022, "Wugachug Lookout. Hill northwest of the warpstone; lO-Y93qFcgA 22-24s."),
     2106: (1968, "The Ledge of Relaxation. Ledge west of the warpstone; 4Jrh9LNnFII 17-18s."),
+    2107: (2021, "Rabbit Rinsing. In the west river waterfall; 2GoLGmioef8 26-30s, QRvzf2pn6qA 36-40s."),
     2108: (2020, "Pine For Cover. Tree ledge east of the warpstone; 3RTWouOotsQ 16-18s."),
+    2109: (2023, "Stage Presence. Roof over the drums, amp and singers; FMJhD6JeqqA 16-20s, player 79/-407."),
+    2110: (2024, "Wugachug Spy Spot. Fir above Chugawoot Farm behind Shifty; _4vPHcFOSG0 76-104s, player 118/-330."),
+    2113: (1960, "Mortal Resting Place. Inside the tent beside Janica, bw_tent_01 within 0.3 m; G9omVEA-uVQ 32-38s."),
+    2117: (1962, "Ghastly Mining. Southern cliff past the spectres and planks above Haunted Mines; FUYwlM8oykw 42-74s and Blackspore Rare walkthrough."),
+    2122: (1963, "Beyond Watchful Eyes. Far northern cove around the wall beyond the tree roots; BE5CPKyYu6k 46-50s."),
     2302: (2056, "Party Tent. Tent beside Sugaboo; HO9U3RD8Zu4 16-18s."),
     2303: (1971, "A Sunny Harvest. Northwest sunflower patch; xegFab8oaRk 28-30s."),
     2304: (1941, "Rooted grip. Western tree roots; Oa-JwM60kJQ 26-28s."),
@@ -101,7 +108,11 @@ LANDMARKS = {
     2477: (2063, "Tree Cover. Tree beyond the ironworks falls."),
     2478: (2064, "Left Falls. Waterfall east of the cavern entrance."),
     2479: (2061, "Up The Palace Walls. West palace wall opposite Anura; Z6RnQ9rEesQ 50-56s."),
+    2480: (2065, "Darvon's Hook. Glowing crystal alcove left of the descent ramp; xiaSl00JgKU 6-14s and sNQUG-ushkE 116s."),
+    2481: (1951, "Darvon's Spot. Rock dead end below the bridge; KKYXlYPkv2o 20-28s names the entry, sNQUG-ushkE 148s locates the end."),
+    2482: (1952, "Break Free. Grate by the rope bridges; mu9Y82K62nk 8-12s, player -908/281, named pickup."),
     2483: (1936, "Break my Fall. Memorial Caverns waterfall near Lorna; g6mBk_gSfu4 12-18s."),
+    2484: (2066, "A Small Cell. Under the walkway, behind cell bars; 8B_AYC7_x64 28-32s, JGD0bAuXsWY 20-24s."),
     4445: (2189, "Abandoned Mine. Rumble Ridge mine near Golmie and Junkmaker Jort; Mgm7Ux7ee9k 16-20s."),
     4446: (2188, "Wheelie Pete's Roadhouse. FabledRealmsAreas.xml AMB_Emit_Roadhouse_Sign, Wheelie Pete nearby; GWo-qqBTpc4 14s."),
     4447: (2202, "Vulture Alley. Cluster of vulture_sunstone.adr actors within 10 m."),
@@ -135,6 +146,7 @@ LANDMARKS = {
     4490: (1984, "Rocking the River. Rock at the river crossing; I0TICcmk4nQ 10-12s."),
     4491: (1982, "Perfect Robgoblin View. Hill over Robgoblin Treasure Trove; cffN4ftLSHI 42-46s."),
     4492: (1945, "Troll Scope. Overlook at Forest Troll Village; huZ4Hl_YSIc 34-38s."),
+    36196: (2195, "The Great Rift. Waterfall ledge below sv_bridge_rock_small_01; xFyMZdlwfeM 92-114s, player 623/2395 reports already collected."),
     36199: (2198, "Drake Boneyard. High bone field by Quetzalcoatl, two gw_bones_01.adr props within 15 m; GWo-qqBTpc4 116-124s."),
 }
 # Additional placements: the actor's own source carries the measured minimap and video.
@@ -278,8 +290,6 @@ def main(out):
     gaps = [{"collection_id": c["id"], "entry_id": e["id"], "reason": reason(e["id"])}
             for c in catalogue["collections"] if c["id"] in EXPLORATION
             for e in c["entries"] if e["id"] not in by_entry]
-    notes = [{"entry_id": entry, "spawn_guid": by_entry[entry]["spawn_guid"],
-              "note": f"coin {by_entry[entry]['legacy_npc_id']} {note}"} for entry, note in NOTES.items()]
 
     def full(repo, rev):
         return git(repo, "rev-parse", rev).strip()
@@ -310,7 +320,7 @@ def main(out):
                             " CollectionCoin InteractRange 12; not recovered from the client",
         },
         "records": records,
-        "gaps": {"entries_without_coin": gaps, "notes": notes},
+        "gaps": {"entries_without_coin": gaps, "notes": []},
     }
     with open(out, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(json.dumps(document, indent=2) + "\n")

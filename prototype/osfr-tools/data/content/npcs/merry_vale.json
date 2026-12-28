@@ -1326,6 +1326,7 @@
     },
     {
       "npc_id": 9500000371,
+      "live_event": "festival_of_hearts",
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
       "name": "Arianna",
@@ -1760,6 +1761,16 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) fixed default Talk greeting: the recovered speaker line above is shown on every Talk because the original server greeting/phase table was not recovered; no text is invented."
+          }
+        ],
+        "live_event": [
+          {
+            "kind": "wiki",
+            "evidence": "FR_Mob:Arianna and FR_Quest:Sleeping_Pixie place her across the river east of the Ever Rainbow during the Festival of Hearts."
+          },
+          {
+            "kind": "video",
+            "evidence": "usbUSmHkxFM 132-138 s: sleeping Arianna beside the tree, Sleeping Pixie objectives and Festival of Hearts announcement."
           }
         ]
       },
@@ -12655,6 +12666,7 @@
     },
     {
       "npc_id": 9500000393,
+      "live_event": "festival_of_hearts",
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
       "name": "Jecca Ruchcups",
@@ -13121,6 +13133,16 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
+          }
+        ],
+        "live_event": [
+          {
+            "kind": "wiki",
+            "evidence": "FR_Mob:Jecca_Ruchcups places her by the heart flower during the Festival of Hearts for Mending Hearts and Secret Admirer."
+          },
+          {
+            "kind": "video",
+            "evidence": "VKnnCyvPl2M 30 s: Jecca Ruchcups marker 13 m away among the heart balloons, Love Potion and Cudip markers."
           }
         ]
       },
@@ -14046,9 +14068,9 @@
         }
       ],
       "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "zone": "Merry Vale",
+      "zone_id": 9,
+      "zone_reason": null,
       "region_pages": [
         "Merry Vale"
       ],
@@ -14061,7 +14083,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Not stated; the wiki names her only as the giver."
+        "Beside the balloon fence at the Merry Vale postboxes, on the opposite side from Postmaster Vixie. Joyce is visible both with and without Festival of Hearts decorations."
       ],
       "quests_given": [
         {
@@ -14214,16 +14236,8 @@
         ],
         "zone": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part F. Festival of Hearts NPCs, row 119; source cell: [client][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part F. Festival of Hearts NPCs, row 119; source cell: [client][wiki]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "video",
+            "evidence": "vz8wKkeHfB4 @420 and @424: Joyce beside the Merry Vale Postboxes across from the rainbow stage."
           }
         ],
         "zone_id": [
@@ -14234,16 +14248,8 @@
         ],
         "zone_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part F. Festival of Hearts NPCs, row 119; source cell: [client][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part F. Festival of Hearts NPCs, row 119; source cell: [client][wiki]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "video",
+            "evidence": "vz8wKkeHfB4 @424 shows Joyce and the named Merry Vale Postboxes together."
           }
         ],
         "region_pages": [
@@ -14306,12 +14312,12 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part F. Festival of Hearts NPCs, row 119; source cell: [client][wiki]"
+            "kind": "wiki",
+            "evidence": "FR_Mob:Joyce places the Forget-Me-Not giver by the Merry Vale postboxes during the Festival of Hearts."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part F. Festival of Hearts NPCs, row 119; source cell: [client][wiki]"
+            "kind": "video",
+            "evidence": "p9QakOBlhOs @10 shows the Joyce marker during Stone Heart's attack. vz8wKkeHfB4 @420 and @424 show Joyce left of the postboxes; @422 crops her out. td3W-XncHIo @294 shows her name by the regular balloons; e7bwvJdPnxw @24 shows the same figure at that fence. These sightings establish the body outside the festival, not availability of the quest."
           }
         ],
         "quests_given": [
@@ -14478,6 +14484,7 @@
     },
     {
       "npc_id": 9500000397,
+      "live_event": "festival_of_hearts",
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
       "name": "Kendra",
@@ -14498,9 +14505,9 @@
         }
       ],
       "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "zone": "Merry Vale",
+      "zone_id": 9,
+      "zone_reason": null,
       "region_pages": [
         "Merry Vale"
       ],
@@ -14513,7 +14520,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Not stated; placed only by \"spray it on a few different people around Merry Vale\" (1119599046)."
+        "p9QakOBlhOs 0:38–0:40: Kendra on roadside grass facing Tyra’s pair, not town center. 5kJgid-XlGM 3:04–3:16 confirms the two fans."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -14527,16 +14534,16 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1177.180342,
-        -34.8787,
-        -441.953955
+        -1055.8,
+        -39.89,
+        -474.9
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.6954169800098072,
+        0.558930784,
         0.0,
-        0.7186064457782433
+        0.829214314
       ],
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
@@ -14549,7 +14556,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 14 by longest normalized whole-name score 10; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-1175.443696, -34.879, -440.155605]: it stood 1.9 m from Rylan; the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) Stand behind the audience on the approach to Tyra, facing the two spectators. Height from terrain; exact feet and yaw not surveyed. Retain Festival of Hearts only.",
       "source": [
         {
           "kind": "client",
@@ -14558,6 +14565,26 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "p9QakOBlhOs 0:38–0:40: Kendra on roadside grass facing Tyra’s pair, not town center. 5kJgid-XlGM 3:04–3:16 confirms the two fans."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Stand behind the audience on the approach to Tyra, facing the two spectators. Height from terrain; exact feet and yaw not surveyed. Retain Festival of Hearts only."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Mob:Kendra character portrait https://zam.zamimg.com/images/2/1/212c5250157ef77ecb9cdd3b8fb2e01f.th96.png"
+        },
+        {
+          "kind": "video",
+          "evidence": "p9QakOBlhOs 0:38–0:40: adult with dark rounded bob, pale long blazer, slim dark trousers and red pumps. Separate from the two fans."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 549 human_f_freestyle_08.agr: skintone6, curly hair (120), concrete shirtwtie blazer, stormcloud skinny trousers and barndoor pumps. The portrait shows the tie. No change to Festival of Hearts gating."
         }
       ],
       "field_sources": {
@@ -14623,28 +14650,20 @@
         ],
         "zone": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part D. Townsfolk and visitors, row 82; source cell: [client] (weak)"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "video",
+            "evidence": "p9QakOBlhOs 0:38–0:40: Kendra on roadside grass facing Tyra’s pair, not town center. 5kJgid-XlGM 3:04–3:16 confirms the two fans."
           }
         ],
         "zone_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) zone_id is a stable content-package key assigned from page order, not a recovered server zone id"
+            "kind": "video",
+            "evidence": "p9QakOBlhOs 0:38–0:40: Kendra on roadside grass facing Tyra’s pair, not town center. 5kJgid-XlGM 3:04–3:16 confirms the two fans."
           }
         ],
         "zone_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part D. Townsfolk and visitors, row 82; source cell: [client] (weak)"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "video",
+            "evidence": "p9QakOBlhOs 0:38–0:40: Kendra on roadside grass facing Tyra’s pair, not town center. 5kJgid-XlGM 3:04–3:16 confirms the two fans."
           }
         ],
         "region_pages": [
@@ -14691,8 +14710,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part D. Townsfolk and visitors, row 82; source cell: [client] (weak)"
+            "kind": "video",
+            "evidence": "p9QakOBlhOs 0:38–0:40: Kendra on roadside grass facing Tyra’s pair, not town center. 5kJgid-XlGM 3:04–3:16 confirms the two fans."
           }
         ],
         "quests_given": [
@@ -14751,18 +14770,18 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=14 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=14 NameId=4428 matches native name_string_id."
+            "kind": "video",
+            "evidence": "p9QakOBlhOs 0:38–0:40: Kendra on roadside grass facing Tyra’s pair, not town center. 5kJgid-XlGM 3:04–3:16 confirms the two fans."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Stand behind the audience on the approach to Tyra, facing the two spectators. Height from terrain; exact feet and yaw not surveyed. Retain Festival of Hearts only."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Stand behind the audience on the approach to Tyra, facing the two spectators. Height from terrain; exact feet and yaw not surveyed. Retain Festival of Hearts only."
           }
         ],
         "position_w": [
@@ -14773,12 +14792,8 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=14 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=14 NameId=4428 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Stand behind the audience on the approach to Tyra, facing the two spectators. Height from terrain; exact feet and yaw not surveyed. Retain Festival of Hearts only."
           }
         ],
         "placement": [
@@ -14813,14 +14828,30 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AKendra"
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Kendra character portrait https://zam.zamimg.com/images/2/1/212c5250157ef77ecb9cdd3b8fb2e01f.th96.png"
+          },
+          {
+            "kind": "video",
+            "evidence": "p9QakOBlhOs 0:38–0:40: adult with dark rounded bob, pale long blazer, slim dark trousers and red pumps. Separate from the two fans."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 549 human_f_freestyle_08.agr: skintone6, curly hair (120), concrete shirtwtie blazer, stormcloud skinny trousers and barndoor pumps. The portrait shows the tie. No change to Festival of Hearts gating."
           }
         ],
         "model_file_name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AKendra"
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Kendra character portrait https://zam.zamimg.com/images/2/1/212c5250157ef77ecb9cdd3b8fb2e01f.th96.png"
+          },
+          {
+            "kind": "video",
+            "evidence": "p9QakOBlhOs 0:38–0:40: adult with dark rounded bob, pale long blazer, slim dark trousers and red pumps. Separate from the two fans."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 549 human_f_freestyle_08.agr: skintone6, curly hair (120), concrete shirtwtie blazer, stormcloud skinny trousers and barndoor pumps. The portrait shows the tie. No change to Festival of Hearts gating."
           }
         ],
         "greeting_reason": [
@@ -14828,10 +14859,16 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "live_event": [
+          {
+            "kind": "wiki",
+            "evidence": "FR_Mob:Kendra lists her during the Festival of Hearts for Potion Testing: Version 7.0, the event quest's first test subject (client 427198-427199)."
+          }
         ]
       },
-      "model_id": 7,
-      "model_file_name": "humanchild_f_skirtandtunic.adr",
+      "model_id": 549,
+      "model_file_name": "human_f_freestyle_08.agr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -14848,9 +14885,9 @@
         }
       ],
       "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "zone": "Merry Vale",
+      "zone_id": 9,
+      "zone_reason": null,
       "region_pages": [
         "Merry Vale"
       ],
@@ -14863,7 +14900,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Not stated."
+        "Hovering above the cut stump by the road near the Chugawug tents."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -14999,16 +15036,8 @@
         ],
         "zone": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part C. The Mainstage fairy show, row 58; source cell: [client][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part C. The Mainstage fairy show, row 58; source cell: [client][wiki]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "video",
+            "evidence": "td3W-XncHIo 2:40 and vz8wKkeHfB4 4:00 show Krissa above the cut stump beside the Merry Vale road."
           }
         ],
         "zone_id": [
@@ -15019,16 +15048,8 @@
         ],
         "zone_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part C. The Mainstage fairy show, row 58; source cell: [client][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part C. The Mainstage fairy show, row 58; source cell: [client][wiki]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "video",
+            "evidence": "td3W-XncHIo 2:40 and vz8wKkeHfB4 4:00 show Krissa above the cut stump beside the Merry Vale road."
           }
         ],
         "region_pages": [
@@ -15091,12 +15112,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part C. The Mainstage fairy show, row 58; source cell: [client][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part C. The Mainstage fairy show, row 58; source cell: [client][wiki]"
+            "kind": "video",
+            "evidence": "td3W-XncHIo 2:40 and vz8wKkeHfB4 4:00 show Krissa above the cut stump beside the Merry Vale road."
           }
         ],
         "quests_given": [
@@ -15245,21 +15262,17 @@
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1028; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2282 (ModelId=458, ModelFileName=sprite_basic_f.adr, NameId=41257)."
           }
         ],
-        "greeting_string_id": [
+        "greeting_reason": [
           {
             "kind": "client",
-            "evidence": "(R) speaker inferred: Client locale Global.Text.2898: \"The day star is gone, we're down here alone, but we found a way to survive. The rainbow of life, it provides.\" (en_us_data.dat line 29544, JenkinsLookup2 hash 1115395599). Inferred from the audition scene: 2897 says \"Let's see what you brought, Krissa!\" and 2905 answers \"That's marvelous, Krissa!\", so 2898-2899 and 2904 are Krissa's audition speech. Guide row: notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md line 58."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) fixed default Talk greeting: the recovered speaker line above is shown on every Talk because the original server greeting/phase table was not recovered; no text is invented. The speaker link is inferred; see the client source."
+            "evidence": "Global.Text.2898 is an audition verse, not a greeting. Joona introduces Krissa at 2897 and praises her performance at 2905."
           }
         ]
       },
       "heading": 3.032539,
       "model_id": 458,
       "model_file_name": "sprite_basic_f.adr",
-      "greeting_string_id": 2898
+      "greeting_reason": "Global.Text.2898 is an audition verse, not a greeting. Joona introduces Krissa at 2897 and praises her performance at 2905."
     },
     {
       "npc_id": 9500000399,
@@ -17485,6 +17498,18 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:964; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2212 (ModelId=7, ModelFileName=humanchild_f_skirtandtunic.adr, NameId=40569)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Mob:Lynzi_Humblehoop character portrait https://zam.zamimg.com/images/9/0/90f57ccf23fd6a4e1ff6dc606188659c.th96.png"
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong 5kJgid-XlGM 3:24–3:28: girl in green and pink to the right of Aida, not the quest giver."
+        },
+        {
+          "kind": "client",
+          "evidence": "humanchild_f_skirtandtunic.adr green tint on the default auburn-haired, floral-skirt material. Hue inferred from the visible tunic, not a captured tint packet."
         }
       ],
       "field_sources": {
@@ -17751,11 +17776,26 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:964; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2212 (ModelId=7, ModelFileName=humanchild_f_skirtandtunic.adr, NameId=40569)."
           }
+        ],
+        "tint_alias": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Lynzi_Humblehoop character portrait https://zam.zamimg.com/images/9/0/90f57ccf23fd6a4e1ff6dc606188659c.th96.png"
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong 5kJgid-XlGM 3:24–3:28: girl in green and pink to the right of Aida, not the quest giver."
+          },
+          {
+            "kind": "client",
+            "evidence": "humanchild_f_skirtandtunic.adr green tint on the default auburn-haired, floral-skirt material. Hue inferred from the visible tunic, not a captured tint packet."
+          }
         ]
       },
       "heading": 1.489996,
       "model_id": 7,
-      "model_file_name": "humanchild_f_skirtandtunic.adr"
+      "model_file_name": "humanchild_f_skirtandtunic.adr",
+      "tint_alias": "green"
     },
     {
       "npc_id": 9500000403,
@@ -18717,10 +18757,10 @@
           ]
         },
         {
-          "quest_id": null,
+          "quest_id": 3000086,
           "title": "Unmasking the Villain",
-          "title_string_id": null,
-          "relation": "page_lists",
+          "title_string_id": 441746,
+          "relation": "gives",
           "source": [
             {
               "kind": "client",
@@ -18738,13 +18778,26 @@
         }
       ],
       "quest_ids_given": [
+        3000086,
         3000370
       ],
       "quests_given_text": [
         "A Very Merry Welcome (he hands out the list of people to visit, 477430737); Party Flyers (1552129612); The Party Pooper, Busting the Fourth Wall, Cakey Clue (wiki list); the kidnapping chain (Mayor McFairy!, Unmasking the Villain: \"Mayor McFairy ... has given me all of the tools I need to enter the cavern north of Merry Vale\", 1876015264); points players to Yvelle (1210912217); is named as the hand-in after cheering visitors up (\"Now that you've spread cheer to everyone, speak to the Mayor of Merry Vale!\", 4155924993, by wording). See the quest table."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3000085,
+          "title": "Mayor McFairy!",
+          "title_string_id": 441742,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441741–441744, 441891–441897, 441920, 4420189, 4420191, 4420193: ask Mayor McFairy, remove seals from the cultist caverns, return to the Mayor for the forging."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -19064,14 +19117,18 @@
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 441897 and 441744: the Mayor receives the seals at the end of Mayor McFairy!"
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 441897 directs the player to return to Mayor McFairy at the end of Mayor McFairy!"
+          },
+          {
+            "kind": "video",
+            "evidence": "0f61157aZCo 00:10: chat shows Mayor McFairy's forging line (441744), Mayor McFairy! completed, then Unmasking the Villain started and his offer (441745)."
           }
         ],
         "vendor_stock": [
@@ -27036,6 +27093,7 @@
     },
     {
       "npc_id": 9500000422,
+      "live_event": "festival_of_hearts",
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
       "name": "Rylan",
@@ -27067,7 +27125,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Not an NPC until the reunion (\"You're here now, Rylan, and I couldn't be happier!\", 3852378652)."
+        "Behind Arianna's tree across the river east of the Ever Rainbow, only after speaking to her in Sleeping Pixie."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -27079,29 +27137,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1188.634,
-        -35.4369,
-        -431.306
+        -1018.696,
+        -26.54882,
+        -109.2357
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.6954169800098072,
         0.0,
-        0.7186064457782433
+        0.0,
+        1.0
       ],
       "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 14,
-          "poi_name": "Merry Vale",
-          "match_score": 0
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 14. This is not a recovered NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-1173.646772, -35.2139, -440.864097]: it stood 18 m away on a guessed point (zone centre); the placement research (opus/pieces/npc-placement, 2026-11-11) puts it at the place its own location text names: ../lab/content/startup-snapshot/startup.json world.points_of_interest id=14 (Merry Vale, name per ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json); the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) Arianna's tree marks the reunion site only. Rylan's offset, facing and model are unknown; Sleeping Pixie has no playable quest record, so there is no public spawn.",
       "source": [
         {
           "kind": "client",
@@ -27299,12 +27351,12 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part F. Festival of Hearts NPCs, row 116; source cell: [client][wiki]"
+            "kind": "wiki",
+            "evidence": "FR_Mob:Rylan places him behind the tree across the river east of the Ever Rainbow. FR_Quest:Sleeping_Pixie (Closing Comments): he appears only after speaking to awakened Arianna, before returning to Cudip."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part F. Festival of Hearts NPCs, row 116; source cell: [client][wiki]"
+            "kind": "video",
+            "evidence": "usbUSmHkxFM 2:14 shows the Sleeping Pixie objective changing from Find Arianna to Wake Arianna at the tree, before Rylan appears."
           }
         ],
         "quests_given": [
@@ -27379,18 +27431,22 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 14 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3327, Arianna (4756), not a Rylan spawn."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Mob:Rylan places him behind the tree across the river east of the Ever Rainbow. FR_Quest:Sleeping_Pixie (Closing Comments): he appears only after speaking to awakened Arianna, before returning to Cudip."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Arianna's tree marks the reunion site only. Rylan's offset, facing and model are unknown; Sleeping Pixie has no playable quest record, so there is no public spawn."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Arianna's tree marks the reunion site only. Rylan's offset, facing and model are unknown; Sleeping Pixie has no playable quest record, so there is no public spawn."
           }
         ],
         "position_w": [
@@ -27401,36 +27457,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 14 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Identity rotation; no facing recovered for the reunion."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Unanchored: the reunion site is known, but no transform for Rylan was recovered."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Arianna's tree marks the reunion site only. Rylan's offset, facing and model are unknown; Sleeping Pixie has no playable quest record, so there is no public spawn."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Low: the coordinates are a scene reference, not a measured position for Rylan."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) No POI candidates; the scene is at Arianna’s tree."
           }
         ],
         "capture_match": [
@@ -27439,32 +27491,24 @@
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
         ],
-        "greeting_string_id": [
+        "greeting_reason": [
           {
             "kind": "client",
-            "evidence": "Global.Text.427591, quest-lines index strings row (quest_dialog). Speaker proof: first-person apology addressed to Arianna; the next client row 427592 is the reply addressed to Rylan by name, and the row before the pair, 427589, is his npc_name."
+            "evidence": "Global.Text.427479 and 427483: wake and speak to Arianna; 427591 is Rylan’s apology and 427592 is her reply."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) T894: the reunion-scene line is used as the fixed Talk greeting; the original server greeting/phase binding is not recovered and no text is invented."
+            "kind": "wiki",
+            "evidence": "FR_Quest:Sleeping_Pixie (Closing Comments) attributes the exchange to Rylan and Arianna and rules out further conversation."
           }
         ],
-        "model_id": [
+        "live_event": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob:Rylan"
-          }
-        ],
-        "model_file_name": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob:Rylan"
+            "kind": "wiki",
+            "evidence": "FR_Mob:Rylan and FR_Quest:Sleeping_Pixie restrict Rylan to the Festival of Hearts reunion after speaking to Arianna. The calendar gate covers the event, not the quest phase."
           }
         ]
       },
-      "greeting_string_id": 427591,
-      "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr"
+      "greeting_reason": "Global.Text.427591 is addressed to Arianna during their reunion. She replies at 427592; neither can be spoken to again."
     },
     {
       "npc_id": 9500000423,
@@ -27918,6 +27962,70 @@
       ],
       "quests_given": [
         {
+          "quest_id": 3000082,
+          "title": "The Mystery Caravan",
+          "title_string_id": 441730,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "sRZTndtc-kg 00:18–00:34: Merry Vale Mysteries pays 24 at Shaggy, then a separate The Mystery Caravan offer previews 41 coins and opens one Search for clues with a ??? arrow at 267 m."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000083,
+          "title": "Confront the Cultists",
+          "title_string_id": 441734,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441733–441736, 441873–441877, 440726. The only named target is Cultist Initiate, not a Fairy Cultist or a Necrowart."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000084,
+          "title": "Secrets of the Den",
+          "title_string_id": 441738,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441737–441740, 441879–441889: three named kidnappers, then Shaggy. No Shambler, pillar, crystal or Exit goal."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000085,
+          "title": "Mayor McFairy!",
+          "title_string_id": 441742,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441741–441744, 441891–441897, 441920, 4420189, 4420191, 4420193: ask Mayor McFairy, remove seals from the cultist caverns, return to the Mayor for the forging."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000087,
+          "title": "No More Necro(nomicus)",
+          "title_string_id": 4420198,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "4420197–4420205: Shaggy sends the player to Captain Sunspark in Sanctuary. G442681: the Southern Wilds history records one ancient pair of boots on return."
+            },
+            {
+              "kind": "video",
+              "evidence": "4SI-Bc7n0TY 18, USbT8xq59VY 914: history and Archer of Light Boots tooltip. Not a filmed hand-in."
+            }
+          ]
+        },
+        {
           "quest_id": null,
           "title": "The Mystery Cavern",
           "title_string_id": null,
@@ -27936,34 +28044,43 @@
               "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part E. The kidnapping story and the caves under the town, row 100; source cell: [client][video][wiki]"
             }
           ]
-        },
+        }
+      ],
+      "quest_ids_given": [
+        3000082,
+        3000083,
+        3000084,
+        3000085,
+        3000087
+      ],
+      "quests_given_text": [
+        "Shaggy receives Merry Vale Mysteries from Jojo and offers The Mystery Caravan (sRZTndtc-kg 00:18–00:34). The wiki lists The Mystery Cavern. The later series 4 investigations include Confront the Cultists, Secrets of the Den and Mayor McFairy!"
+      ],
+      "quests_accepted": [
         {
-          "quest_id": null,
-          "title": "Merry Vale Mysteries",
-          "title_string_id": null,
-          "relation": "page_lists",
+          "quest_id": 3000086,
+          "title": "Unmasking the Villain",
+          "title_string_id": 441746,
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part E. The kidnapping story and the caves under the town, row 100; source cell: [client][video][wiki]"
-            },
+              "evidence": "Global.Text 441745–48 and 441899–905: Mayor McFairy gives the means, locate the passage, defeat Necronomicus, report to Shaggy. G440729–30 names the Gloam Lord."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000081,
+          "title": "Merry Vale Mysteries",
+          "title_string_id": 4420174,
+          "source": [
             {
               "kind": "video",
-              "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part E. The kidnapping story and the caves under the town, row 100; source cell: [client][video][wiki]"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part E. The kidnapping story and the caves under the town, row 100; source cell: [client][video][wiki]"
+              "evidence": "sRZTndtc-kg 00:00–00:16: Merry Vale Mysteries tracks a single Talk to Shaggy Mysterychaser, followed by his Thanks panel."
             }
           ]
         }
       ],
-      "quest_ids_given": [],
-      "quests_given_text": [
-        "The Mystery Cavern (wiki giver; no such client title); Merry Vale Mysteries (wiki appearance; client title 188921892); the series 4 quests Confront the Cultists, Secrets of the Den and Mayor McFairy! (his lines: help investigate the cave in the north part of town, 2242379250; explore the depths of the Den of Secrets, 1819244747; \"find out what Mayor McFairy knows about the kidnappings\", 2843375695). The Mystery Caravan ends with \"Seek out Jojo's friend, Shaggy Mysterychaser, in Merry Vale\" (2054282005)."
-      ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -28264,7 +28381,7 @@
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+            "evidence": "(R) 3000082 binds the recorded 4-1 offer, sRZTndtc-kg 00:22–00:24. 3000083–85 continue through Global.Text 441733–441744, 441873–441897."
           }
         ],
         "quests_given_text": [
@@ -32345,18 +32462,14 @@
           ]
         },
         {
-          "quest_id": null,
+          "quest_id": 3000372,
           "title": "At the End of the Rainbow",
-          "title_string_id": null,
-          "relation": "page_lists",
+          "title_string_id": 74294,
+          "relation": "gives",
           "source": [
             {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part D. Townsfolk and visitors, row 77; source cell: [client][wiki]"
-            },
-            {
               "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/NPCs/NPCs - Merry Vale.md#Part D. Townsfolk and visitors, row 77; source cell: [client][wiki]"
+              "evidence": "FR Quest: At the End of the Rainbow (fr_quest_at_the_end_of_the_rainbow_ae3c91.html): after Where is Lugunwump?, membership to begin, 113 coins and one Kings Key for Sacred Keys. Backtracking is allowed."
             }
           ]
         },
@@ -32395,7 +32508,8 @@
       ],
       "quest_ids_given": [
         3000371,
-        3958198
+        3958198,
+        3000372
       ],
       "quests_given_text": [
         "Suspicious Serenity (wiki giver; \"Wugunbump thinks that something strange is going on around Merry Vale ... talk to the family members of the missing children\", 1729137906, 1472403084); Where is Lugunwump? (wiki giver; search the three bridges, 3112934980, 3841763330); At the End of the Rainbow (wiki giver); The Party Pooper (wiki: he appears; \"Try cheering Wugunbump up with the famous Merry Vale cotton candy!\", 1500338333)."
@@ -32658,7 +32772,7 @@
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) T501: Suspicious Serenity (3000371) is given here, minted from Lxzxrus QuestId 3071; the fork's TargetGuid hands it in at the same NPC."
+            "evidence": "(R) T501: Suspicious Serenity (3000371) is given here, minted from Lxzxrus QuestId 3071; the fork's TargetGuid hands it in at the same NPC. After Where is Lugunwump?, 3000372 finishes Cotton Candy here (FR Quest: At the End of the Rainbow)."
           }
         ],
         "quests_given_text": [

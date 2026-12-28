@@ -114,7 +114,7 @@
     "bonus": {"items": [[38824, 1], [38825, 1]]}
   },
   "source": [
-    {"kind": "reconstructed", "evidence": "(R) Fight 13076 in gw_buried_temple needs one native load at the current arrival."},
+    {"kind": "reconstructed", "evidence": "(R) Fight 13076 needs one native load of gw_buried_temple with this roster. Server replay does not verify client rendering."},
     {"kind": "video", "evidence": "eKu9opRtAKU 22–136: six attackable holes with spiders still fighting after collapse; 144–198 and 250–320: red crystal-to-Rocklar healing and green protection; 214/226: Garros calls and 224: red beam and crosses; 324–408: queen keeps both beams into defeat, enslaved arrivals then freed allies."},
     {"kind": "video", "evidence": "NPOUNxzd-wI starts with Venoxa near 74%. Two white-blue beams, first and second freed speeches 22/46, Hiss! and Hisss! 30/54. No observed prerequisite artifact use."},
     {"kind": "client", "evidence": "Global.Text 407578–80, 407778–79, 407810–11, 407825–26, 407839–40, 408161–62, 408256–57, 408565/588/590, 409321–24/329, 409340–41, 409585–86/593–94/636–37, 409897–98/919–20/933/939, 410058/141/223–24, 439020–23. Models.txt, AnimationTypes.xml, ActorSockets.xml, ActorCompositeEffectDefinitions.xml and packed ActorParticleEmitterDefinitions.xml / ADR clip bindings."},

@@ -3988,10 +3988,14 @@
             {
               "kind": "client",
               "evidence": "Global.Text 439991 'Smelt Iron Bars', the goal line after this quest's title in the client's string table."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Supply one complete Tank Top order (I8gxr12N6Gg 0:00), 15 Iron Bars. The goal names the material, not a count."
             }
           ],
           "recipe_id": 6,
-          "quantity": 1
+          "quantity": 15
         },
         {
           "kind": "craft_recipe",

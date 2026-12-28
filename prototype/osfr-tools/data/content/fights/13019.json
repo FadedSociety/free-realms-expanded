@@ -121,6 +121,7 @@
   "source": [
     {"kind": "reconstructed", "evidence": "(R) Move the eighth group’s Berserker 0.79 m toward its pack, clear of the rock on the cavern floor. Walkable offsets use the client sg_changeling_caverns mesh, not captured transforms."},
     {"kind": "capture", "evidence": "client-baseline-20261226T131913Z: fight 13019 loaded sg_changeling_caverns. Active run and world_ready at zone 1213 (server-stdout.log:183,184); client requested sg_changeling_caverns resources. Arrival only, not a roster or clear check."},
+    {"kind": "reconstructed", "evidence": "(R) Fight 13019 needs one native load of sg_changeling_caverns with this roster. Server replay does not verify client rendering."},
     {"kind": "client", "evidence": "Start panel: Images.txt 664 (icon_ui_combatstart_panelgraphic_chcaverns.dds); CombatPanels activity 38, not the Games thumbnail or marker."},
     {"kind": "client", "evidence": "Card: Global.Text 5703, 16114, icon 683 (the fork battle's own ids)."},
     {"kind": "wiki", "evidence": "fr_mob_Amoranth_c987f836: Treant, no portrait. The large leaf fan is also visible in forgotten_caves_detail.dds behind the fire without the boss. (R) Exact body and scale unresolved."},

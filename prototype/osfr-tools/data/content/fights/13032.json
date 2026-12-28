@@ -12,6 +12,7 @@
     "arena": "bw_mushroom_cave",
     "arrive": [158.425, 19.482, 150.956],
     "exit_door": [251.5, 30.654, 181.5],
+    "exit_requires_use": true,
     "heading": [0.447, 0, 0.894]
   },
   "rules": {
@@ -381,7 +382,7 @@
     "drops": []
   },
   "source": [
-    {"kind": "reconstructed", "evidence": "(R) Fight 13032 in bw_mushroom_cave needs one native load at the current arrival."},
+    {"kind": "reconstructed", "evidence": "(R) Fight 13032 needs one native load of bw_mushroom_cave with this roster. Server replay does not verify client rendering."},
     {"kind": "reference", "evidence": "Dungeons_Battles Doc.pdf pp. 19–21: start, 31 distinct bat and 45 distinct wolf positions, three Bat Holes, four Giant Man Eating Fungi and Marasmius. Repeated coordinates counted once. Positions rounded to millimetres."},
     {"kind": "video", "evidence": "Uf9-gNfwEI4 0–32: five lives; Defeat Marasmius! above the 0/6 Sprouting Budlings bonus. Red-winged bats in the tunnel, then the first Bat Hole; red Marasmius lines at 28 and 32. 38–96: green and yellow-purple wolves, southern and bridge fungi, 47-coin drops."},
     {"kind": "video", "evidence": "Uf9-gNfwEI4 100–146: bridge bats and second hole; wolves at fork, east bats, third hole, chest blocked while attacked at 134 and 142, +47 at 146. 154–172: green clouds round mushrooms, Marasmius walking by pit, arm strikes and dust; boss bar after hit and main goal completes at zero with 0/6 and enemies left."},

@@ -342,13 +342,23 @@ impl Waves {
     }
 }
 
+#[derive(Clone, Copy, Debug)]
+struct TowerRank {
+    kind: i32,
+    rank: u32,
+}
+
 /// What the open game's goals have counted, and which are settled.
 #[derive(Clone, Debug, Default)]
 struct GoalTally {
-    /// Towers built, by tower type.
+    /// `Towers.addTower` consumes a new number even if init fails. Gaps are legal;
+    /// the same placement cannot be counted twice, even after a sale.
+    last_built: Option<u32>,
+    placed: BTreeMap<u32, TowerRank>,
+    pending_sale: Option<u32>,
+    /// Lifetime counts by type, not the number still on the board.
     built: BTreeMap<i32, u32>,
-    /// Upgraded towers: tower type, the movie's tower number.
-    upgraded: BTreeSet<(i32, u32)>,
+    upgraded: BTreeMap<i32, u32>,
     /// The last count sent, by goal.
     sent: BTreeMap<u32, u32>,
     settled: BTreeSet<u32>,
@@ -363,12 +373,10 @@ fn goal_ticks(rules: &[GoalRule], tally: &mut GoalTally, score: u32, won: bool) 
         if tally.settled.contains(&rule.goal) {
             continue;
         }
-        let built = tally.built.get(&rule.tower).copied().unwrap_or(0);
-        let upgraded = (tally.upgraded.iter()).filter(|(kind, _)| *kind == rule.tower).count();
         let count = match rule.counts {
             GoalCount::Win => u32::from(won),
-            GoalCount::Build | GoalCount::Avoid => built,
-            GoalCount::Upgrade => u32::try_from(upgraded).unwrap_or(u32::MAX),
+            GoalCount::Build | GoalCount::Avoid => tally.built.get(&rule.tower).copied().unwrap_or(0),
+            GoalCount::Upgrade => tally.upgraded.get(&rule.tower).copied().unwrap_or(0),
             GoalCount::Score => score,
         };
         if matches!(rule.counts, GoalCount::Build | GoalCount::Upgrade)
@@ -458,8 +466,8 @@ impl TdOutcome {
 pub struct TowerDefense {
     levels: Arc<BTreeMap<i32, Level>>,
     tables: Arc<TableMenus>,
-    /// Tower row id (`TOWER_ID`) to its type, for the movie's tower reports.
-    tower_kinds: Arc<BTreeMap<u32, i32>>,
+    /// `Tower.GetDBId` reports the row for the current rank, not the type.
+    tower_rows: Arc<BTreeMap<u32, TowerRank>>,
     tally: GoalTally,
     win_coins: u32,
     min_stage_ms: u32,
@@ -475,14 +483,20 @@ impl TowerDefense {
 
     pub fn new(content: &TdContent) -> io::Result<Self> {
         let levels = content.levels()?;
-        let tower_kinds = (content.towers.iter())
+        let tower_rows: BTreeMap<_, _> = (content.towers.iter())
             .filter_map(|row| {
                 let mut fields = row.split('^');
-                Some((fields.next()?.parse().ok()?, fields.next()?.parse().ok()?))
+                let id = fields.next()?.parse().ok()?;
+                let kind = fields.next()?.parse().ok()?;
+                let rank = fields.next()?.parse().ok()?;
+                Some((id, TowerRank { kind, rank }))
             })
             .collect();
+        if tower_rows.len() != content.towers.len() {
+            return Err(invalid("invalid or duplicate tower defense rank row"));
+        }
         Ok(Self {
-            tower_kinds: Arc::new(tower_kinds),
+            tower_rows: Arc::new(tower_rows),
             tally: GoalTally::default(),
             tables: Arc::new(content.table_menus(&levels)?),
             levels: Arc::new(levels),
@@ -642,6 +656,15 @@ impl TowerDefense {
             });
         }
         let number = |text: &str| text.parse::<u32>().ok();
+        let tower_row = |row: &str| self.tower_rows.get(&number(row)?).copied();
+        // Tower.sellTower announces the attempt even during construction. Only
+        // a completed sale immediately reports a refund as negative MoneySpent.
+        if let Some(id) = self.tally.pending_sale.take()
+            && let ["FRServer_MoneySpent", amount] = fields.as_slice()
+            && amount.parse::<i64>().is_ok_and(|value| value < 0)
+        {
+            self.tally.placed.remove(&id);
+        }
         let mut out = match fields.as_slice() {
             ["FRServer_ReadyForGameData"] => TdOutcome::refused("the game's data was already sent"),
             ["FRServer_CompletedStage", args @ ..] => {
@@ -667,25 +690,49 @@ impl TowerDefense {
                 }
                 Err(reason) => TdOutcome::refused(reason),
             },
-            ["FRServer_TowerBuilt", _, row] => {
-                if let Some(kind) = number(row).and_then(|row| self.tower_kinds.get(&row)) {
-                    *self.tally.built.entry(*kind).or_default() += 1;
-                }
-                TdOutcome::ack()
-            }
-            ["FRServer_TowerUpgraded", tower, row, _] => {
-                let kind = number(row).and_then(|row| self.tower_kinds.get(&row));
-                if let (Some(kind), Some(tower)) = (kind, number(tower))
-                    && self.tally.upgraded.len() < MAX_TOWERS
+            ["FRServer_TowerBuilt", tower, row] => {
+                let (Some(id), Some(base)) = (number(tower), tower_row(row)) else {
+                    return Ok(TdOutcome::refused("unknown tower placement"));
+                };
+                if base.rank != 0
+                    || !level.row.towers.contains(&base.kind)
+                    || self.tally.last_built.is_some_and(|last| id <= last)
+                    || self.tally.placed.len() >= MAX_TOWERS
                 {
-                    self.tally.upgraded.insert((*kind, tower));
+                    return Ok(TdOutcome::refused("invalid tower placement"));
+                }
+                self.tally.last_built = Some(id);
+                self.tally.placed.insert(id, base);
+                let count = self.tally.built.entry(base.kind).or_default();
+                *count = count.saturating_add(1);
+                TdOutcome::ack()
+            }
+            ["FRServer_TowerUpgraded", tower, row, rank] => {
+                let placed = number(tower).and_then(|id| self.tally.placed.get_mut(&id));
+                let (Some(current), Some(next)) = (placed, tower_row(row)) else {
+                    return Ok(TdOutcome::refused("unknown tower upgrade"));
+                };
+                if next.kind != current.kind
+                    || number(rank) != Some(next.rank)
+                    || current.rank.checked_add(1) != Some(next.rank)
+                {
+                    return Ok(TdOutcome::refused("invalid tower upgrade"));
+                }
+                *current = next;
+                // F60aMWGo3a0 66–150s: further ranks of the same Dwarf are not new towers.
+                if next.rank == 1 {
+                    let count = self.tally.upgraded.entry(next.kind).or_default();
+                    *count = count.saturating_add(1);
                 }
                 TdOutcome::ack()
             }
-            // The movie keeps its money, towers and kills; these only tell the server what it did.
+            ["FRServer_TowerSold", tower] => {
+                self.tally.pending_sale = number(tower);
+                TdOutcome::ack()
+            }
+            // The movie keeps its money and kills; these only tell the server what it did.
             ["FRServer_ScoreIncrement", _]
             | ["FRServer_EnemyDied", _]
-            | ["FRServer_TowerSold", _]
             | ["FRServer_MoneySpent", _]
             | ["FRServer_MoneyEarned", _]
             | ["FRServer_PowerUpCollected" | "FRServer_PowerUpUsed"] => TdOutcome::ack(),
@@ -695,23 +742,17 @@ impl TowerDefense {
                     Waves::Invalid(reason) => Err(reason),
                     _ => Err("a win before every stage, or with no lives"),
                 };
-                match verdict {
-                    Ok(total) => {
-                        let mut won = self.settle(instance, &play, true, total, now_ms, payer)?;
-                        // Bounded by `checked_total`; `as` floors a finite total.
-                        let ticks = goal_ticks(&level.row.progress, &mut self.tally, total as u32, true);
-                        won.replies.splice(0..0, ticks);
-                        won
-                    }
-                    Err(reason) => TdOutcome {
+                return match verdict {
+                    Ok(total) => self.settle(instance, &play, true, total, now_ms, payer),
+                    Err(reason) => Ok(TdOutcome {
                         refused: Some(reason),
                         ..self.settle(instance, &play, false, play.score, now_ms, None)?
-                    },
-                }
+                    }),
+                };
             }
             ["FRServer_GameLost", total] => {
                 let total = checked_total(total, &play).unwrap_or(play.score);
-                self.settle(instance, &play, false, total, now_ms, None)?
+                return self.settle(instance, &play, false, total, now_ms, None);
             }
             _ => TdOutcome::refused("not a Tower Defense message"),
         };
@@ -752,7 +793,15 @@ impl TowerDefense {
             (true, None) => self.runs.finish_win_without_reward(instance, &finish)?,
             (false, _) => self.runs.finish(instance, &finish, None)?,
         };
-        Ok(TdOutcome::from_run(run))
+        let mut out = TdOutcome::from_run(run);
+        if out.accepted {
+            // preEndGame sends the raw total even if the final hit came between
+            // periodic ScoreSet reports. Settle score goals before either result.
+            let rules = &self.levels[&play.game_id].row.progress;
+            let ticks = goal_ticks(rules, &mut self.tally, finish.score, won);
+            out.replies.splice(0..0, ticks);
+        }
+        Ok(out)
     }
 }
 
@@ -814,13 +863,16 @@ mod tests {
         let mut td = TowerDefense::new(&content()).unwrap();
         let instance = start(&mut td, 156);
         let upgrade = |td: &mut TowerDefense, tower: u32| {
+            let build = format!("FRServer_TowerBuilt\t{tower}\t120");
+            assert!(say(td, instance, &build, 3_000).accepted);
             let text = format!("FRServer_TowerUpgraded\t{tower}\t121\t1");
             say(td, instance, &text, 3_000)
         };
         // A Garden Tower built moves nothing: this goal counts upgrades.
         assert!(ticks(&say(&mut td, instance, "FRServer_TowerBuilt\t1\t30", 3_000)).is_empty());
         assert_eq!(ticks(&upgrade(&mut td, 9)), [(47, 2, 3, 1), (45, 2, 3, 1)]);
-        assert!(ticks(&upgrade(&mut td, 9)).is_empty(), "the same tower again");
+        let again = say(&mut td, instance, "FRServer_TowerUpgraded\t9\t122\t2", 3_000);
+        assert!(again.accepted && ticks(&again).is_empty(), "the same tower again");
         for tower in [10, 11] {
             upgrade(&mut td, tower);
         }
@@ -838,6 +890,65 @@ mod tests {
         assert_eq!(ticks(&score), [(47, 3, 5, 0), (45, 3, 5, 0)]);
         // A row no game has counts for nothing.
         assert!(ticks(&say(&mut td, instance, "FRServer_TowerBuilt\t23\t9999", 3_000)).is_empty());
+    }
+
+    #[test]
+    fn placement_and_upgrade_goals_follow_the_movies_tower_numbers() {
+        let mut td = TowerDefense::new(&content()).unwrap();
+        let id = start(&mut td, 350);
+        let placement = "FRServer_TowerBuilt\t0\t90";
+        let upgrade = "FRServer_TowerUpgraded\t0\t91\t1";
+        let first = say(&mut td, id, placement, 2_100);
+        assert_eq!(ticks(&first), [(47, 2, 2, 1), (45, 2, 2, 1)]);
+        for report in [
+            placement,
+            "FRServer_TowerBuilt\t1\t91",
+            "FRServer_TowerBuilt\t1\t30",
+            "FRServer_TowerUpgraded\t1\t91\t1",
+            "FRServer_TowerUpgraded\t0\t11\t1",
+            "FRServer_TowerUpgraded\t0\t91\t2",
+            "FRServer_TowerUpgraded\t0\t92\t2",
+        ] {
+            let out = say(&mut td, id, report, 2_200);
+            assert!(!out.accepted && ticks(&out).is_empty(), "{report}");
+        }
+        say(&mut td, id, "FRServer_TowerSold\t0", 2_300);
+        say(&mut td, id, "FRServer_MoneySpent\t-8", 2_300);
+        assert!(ticks(&say(&mut td, id, upgrade, 2_400)).is_empty());
+        assert!(ticks(&say(&mut td, id, placement, 2_400)).is_empty());
+
+        // A failed init consumes number 1. A sale attempt during construction
+        // doesn't refund number 2; it is still eligible for its first upgrade.
+        let next = say(&mut td, id, "FRServer_TowerBuilt\t2\t90", 2_500);
+        assert_eq!(ticks(&next), [(47, 2, 2, 2), (45, 2, 2, 2)]);
+        say(&mut td, id, "FRServer_TowerSold\t2", 2_600);
+        say(&mut td, id, "FRServer_MoneySpent\t15", 2_700);
+        let met = say(&mut td, id, "FRServer_TowerUpgraded\t2\t91\t1", 2_700);
+        assert_eq!(ticks(&met), [(47, 2, 3, 1), (45, 2, 3, 1), (47, 3, 3, 0), (45, 3, 3, 0)]);
+
+        say(&mut td, id, "FRServer_GameLost\t0", 3_000);
+        td.route_with(&[26, 0, 42, 0], 3_100, None).unwrap();
+        let retry = start(&mut td, 350);
+        assert_eq!(ticks(&say(&mut td, retry, placement, 4_000)), ticks(&first));
+    }
+
+    #[test]
+    fn a_last_hit_can_meet_the_score_goal_without_turning_a_loss_into_a_win() {
+        let mut td = TowerDefense::new(&content()).unwrap();
+        let id = start(&mut td, 156);
+        let elite = td.levels[&156].row.progress.iter().find(|r| r.counts == GoalCount::Score).unwrap();
+        let (goal, target) = (elite.goal, elite.target);
+        say(&mut td, id, "FRServer_CompletedStage\t0", 3_000);
+        say(&mut td, id, &format!("FRServer_ScoreSet\t{}", target - 1), 9_000);
+        say(&mut td, id, "FRServer_LivesCount\t0", 9_100);
+        let lost = say(&mut td, id, &format!("FRServer_GameLost\t{target}.2"), 9_100);
+        assert_eq!(ticks(&lost), [(47, 3, goal, 0), (45, 3, goal, 0)]);
+        assert!(lost.replies[0].starts_with(&[47, 0, 3]));
+        assert_eq!(texts(&lost), ["OnGameLostMsg"]);
+        let screen = result(&lost).unwrap();
+        assert_eq!(screen[15], 0);
+        assert_eq!(screen[24..28], target.to_le_bytes());
+        assert!(say(&mut td, id, "FRServer_GameOver", 10_000).replies.is_empty());
     }
 
     /// The basic rows stand on their tables with three goals: no limit and no Elite.
@@ -1231,6 +1342,11 @@ mod tests {
         cases.push(c);
         let mut c = good.clone();
         c.towers[1] = c.towers[1].replacen("^1^", "^0^", 1);
+        cases.push(c);
+        let mut c = good.clone();
+        let first_id = c.towers[0].split('^').next().unwrap();
+        let (_, rest) = c.towers[1].split_once('^').unwrap();
+        c.towers[1] = format!("{first_id}^{rest}");
         cases.push(c);
         for (n, case) in cases.iter().enumerate() {
             assert!(TowerDefense::new(case).is_err(), "case {n}");

@@ -4882,14 +4882,14 @@
           "evidence": "Half a Dozen (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_half_a_dozen_8a85e1)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 103046: the picture for Tozer’s family. (R) Matched to the recipient and errand, not the generic thanks."
         }
       ],
       "description_string_id": 103043,
       "intro_text_string_id": 103043,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 103046
     },
     {
       "id": 3950216,
@@ -4905,9 +4905,19 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Heddy (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_heading_for_safety_e05398)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 101278: Heddy sends the player to Tince on the Boardwalk."
             }
           ],
-          "npc_id": 9500000588
+          "npc_id": 9500000588,
+          "dialogue_string_id": 101278,
+          "lines": [
+            {
+              "text_id": 101278
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -4917,9 +4927,19 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Tince Hammerdudley in Seaside (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_heading_for_safety_e05398)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 101284: Tince gives Heddy’s ore."
             }
           ],
-          "npc_id": 9500000636
+          "npc_id": 9500000636,
+          "dialogue_string_id": 101284,
+          "lines": [
+            {
+              "text_id": 101284
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -4929,9 +4949,19 @@
             {
               "kind": "wiki",
               "evidence": "Return to Heddy (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_heading_for_safety_e05398)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 101291: Heddy finishes Aziwug’s helmet."
             }
           ],
-          "npc_id": 9500000588
+          "npc_id": 9500000588,
+          "dialogue_string_id": 101291,
+          "lines": [
+            {
+              "text_id": 101291
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -4965,14 +4995,14 @@
           "evidence": "Heading for Safety (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_heading_for_safety_e05398)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 101264: Aziwug refusing the helmet. (R) Matched to the recipient and errand, not the generic thanks."
         }
       ],
       "description_string_id": 101261,
       "intro_text_string_id": 101261,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 101264
     },
     {
       "id": 3950218,
@@ -5065,14 +5095,14 @@
           "evidence": "Hide 'n Seek (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_hide_n_seek_c2b0be)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 9549: Morgan was in Arachnia's Lair?! Phew. It's a good thing you stopped by when you did. 5477 and 5479 pair Find Morgan with Return to Farmer Brambleback; Drixi already identifies the lair in 3992."
         }
       ],
       "description_string_id": 115942,
       "intro_text_string_id": 24794,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 9549
     },
     {
       "id": 3950229,
@@ -5342,14 +5372,14 @@
           "evidence": "Job Reference (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_job_reference_363640)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 70986: Virtalot is a guard again and leaves to change for work, matching the Job Reference turn-in and move to the party tent."
         }
       ],
       "description_string_id": 70983,
       "intro_text_string_id": 70983,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 70986
     },
     {
       "id": 3950247,
@@ -5570,15 +5600,15 @@
           "evidence": "Event quest: offered only while event summer_camp runs; event_calendar.json event summer_camp's quest list (scripts/quest_fidelity.py)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 429032: closing line for Meet and Greet, after visiting all the counselors."
         }
       ],
       "description_string_id": 429031,
       "intro_text_string_id": 429029,
       "enabled": true,
       "live_event": "summer_camp",
-      "end_text_string_id": 416261
+      "end_text_string_id": 429032
     },
     {
       "id": 3950273,
@@ -6087,15 +6117,15 @@
           "evidence": "Event quest: offered only while event summer_camp runs; event_calendar.json event summer_camp's quest list (scripts/quest_fidelity.py)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 429098: closing line for Rags to Riches, after visiting all the counselors."
         }
       ],
       "description_string_id": 429097,
       "intro_text_string_id": 429095,
       "enabled": true,
       "live_event": "summer_camp",
-      "end_text_string_id": 416261
+      "end_text_string_id": 429098
     },
     {
       "id": 3950348,
@@ -6724,9 +6754,19 @@
             {
               "kind": "wiki",
               "evidence": "Find Zek (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_sweet_incentive_4731a2)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 41412–41416: Zek asks for pie, admits he was caught and promises to return to the Matron. 41418 requires the pie first."
             }
           ],
-          "npc_id": 9500000324
+          "npc_id": 9500000324,
+          "lines": [
+            {
+              "text_id": 41416
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -6760,14 +6800,14 @@
           "evidence": "Sweet Incentive (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_sweet_incentive_4731a2)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 41402–41406: Matron Murgla asks for the pie and thanks the player for finding Zek on return."
         }
       ],
       "description_string_id": 41404,
       "intro_text_string_id": 41402,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 41406
     },
     {
       "id": 3950399,
@@ -6778,14 +6818,24 @@
         {
           "kind": "talk_to_npc",
           "id": 1,
-          "text_string_id": 429549,
+          "text_string_id": 429550,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Find \"Bob\" (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_that_robgoblin_s_story_c9b34a)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 429550, 429552: find Bob; Robbie admits he spent the treasure. Matron Murgla answers at turn-in."
             }
           ],
-          "npc_id": 9500000318
+          "npc_id": 9500000318,
+          "lines": [
+            {
+              "text_id": 429552
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -7007,13 +7057,13 @@
           "evidence": "(R) 49/1 offer line: the client strings hold none for this quest, so the wiki's offer text (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_the_mighty_mekaletaliki_09504b) is Global.Text 6200012, a row the launcher adds from data/release/locale-additions.json (ShowQuestStartScreen 0x00a94be0 shows it as QuestNpcIntroTextMessage)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 9888: Malarkilanihani introduces himself and acknowledges his brother’s message."
         }
       ],
       "description_string_id": 16257,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 9888
     },
     {
       "id": 3950425,
@@ -7225,12 +7275,17 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 427790, 16180 and 16072 distinguish the three rounds. 115948 describes the common tag-in-order rule."
         }
       ],
-      "description_string_id": 115948,
+      "description_string_id": 427790,
       "intro_text_string_id": 24795,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 416261,
+      "journal_description_string_id": 115948
     },
     {
       "id": 3950437,
@@ -7346,17 +7401,22 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 427790, 16180 and 16072 distinguish the three rounds. 115948 describes the common tag-in-order rule."
         }
       ],
-      "description_string_id": 115948,
+      "description_string_id": 16180,
       "intro_text_string_id": 24796,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 416261,
+      "journal_description_string_id": 115948
     },
     {
       "id": 3950438,
       "title_string_id": 17211,
-      "intro_text_string_id": 6200013,
+      "intro_text_string_id": 24797,
       "giver_npc_id": 9500000118,
       "prerequisite_quest_ids": [
         3950437
@@ -7502,17 +7562,18 @@
           "evidence": "Toad Tag - Round 3 (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_toad_tag_round_3_df414f)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) 49/1 offer line: the client strings hold none for this quest, so the wiki's offer text (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_toad_tag_round_3_df414f) is Global.Text 6200013, a row the launcher adds from data/release/locale-additions.json (ShowQuestStartScreen 0x00a94be0 shows it as QuestNpcIntroTextMessage)."
+          "kind": "client",
+          "evidence": "Global.Text 24797 lists the nine tags in this exact order. 9586 congratulates the Toad Tag master after the final round."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 427790, 16180 and 16072 distinguish the three rounds. 115948 describes the common tag-in-order rule."
         }
       ],
-      "description_string_id": 115948,
+      "description_string_id": 16072,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 9586,
+      "journal_description_string_id": 115948
     },
     {
       "id": 3950443,
@@ -8404,7 +8465,7 @@
     {
       "id": 3951126,
       "title_string_id": 16462,
-      "intro_text_string_id": 6200014,
+      "intro_text_string_id": 24901,
       "giver_npc_id": 9500000096,
       "prerequisite_quest_ids": [],
       "objectives": [
@@ -8453,8 +8514,8 @@
           "evidence": "Barrels of Fun (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_barrels_of_fun_d26dda)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) 49/1 offer line: the client strings hold none for this quest, so the wiki's offer text (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_barrels_of_fun_d26dda) is Global.Text 6200014, a row the launcher adds from data/release/locale-additions.json (ShowQuestStartScreen 0x00a94be0 shows it as QuestNpcIntroTextMessage)."
+          "kind": "client",
+          "evidence": "Global.Text 24901 is Bubaba's offer in Fanbyte fr_quest_Barrels_of_Fun_c99d3488:8–9, with the client's spelling and highlighting of the Sweetwater Sasparilla shipment and Thistlerow."
         },
         {
           "kind": "reconstructed",
@@ -9158,11 +9219,16 @@
         {
           "kind": "client",
           "evidence": "Closing line from the client's own quest block: title 91524 + 2 = 91526, a quest_dialog line that reads as the turn-in reply (lead read, A23)."
+        },
+        {
+          "kind": "video",
+          "evidence": "0DfZHC3DcHY 00:42: Missing Books helper 116555 above goal 116551 at 5/6; the room shown is not a pickup location."
         }
       ],
       "description_string_id": 91525,
       "enabled": true,
-      "end_text_string_id": 91526
+      "end_text_string_id": 91526,
+      "journal_description_string_id": 116555
     },
     {
       "id": 3951362,
@@ -9216,8 +9282,8 @@
           "evidence": "Picking Up Chicks (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_picking_up_chicks_e4a523)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) 49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): (R) the client's string block [intro, title, description, end] around title 37984, as the nearest quests with a known intro (lab/reports/locale-id-to-text.json)."
+          "kind": "video",
+          "evidence": "-zp-94_-ImE 404s offer card and 410s chat: Tamara's Picking Up Chicks offer matches client string 37983 (lab/reports/locale-id-to-text.json)."
         },
         {
           "kind": "wiki",
@@ -9228,14 +9294,14 @@
           "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "video",
+          "evidence": "-zp-94_-ImE 792s and 804s chat: between Return to Tamara and Picking Up Chicks Quest Completed, Tamara says 'Thank you for finding the chicks for me!' (client string 9724, not the longer 37993)."
         }
       ],
       "enabled": true,
       "repeatable": true,
       "repeat_hours": 24,
-      "end_text_string_id": 416261
+      "end_text_string_id": 9724
     },
     {
       "id": 3951364,
@@ -9578,9 +9644,28 @@
             {
               "kind": "wiki",
               "evidence": "Speak to Andante (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_words_of_wooing_a61c15)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 73930 names Corflugg and Zargoomi. Andante's advice in 73944 is what 73657 asks the player to relay and Corflugg repeats in 72072."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use stock Continue (386270) to read and acknowledge the advice before returning to Corflugg. The original buttons and credit timing are unknown."
             }
           ],
-          "npc_id": 9500000085
+          "npc_id": 9500000085,
+          "lines": [
+            {
+              "text_id": 73930,
+              "response_text_id": 386270
+            },
+            {
+              "text_id": 73944,
+              "response_text_id": 386270
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -9642,7 +9727,18 @@
               "evidence": "Find Whisperwing (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_x_marks_the_where_is_everyone_4a4e74)."
             }
           ],
-          "npc_id": 9500000232
+          "npc_id": 9500000232,
+          "lines": [
+            {
+              "text_id": 38628,
+              "response_text_id": 7276
+            },
+            {
+              "text_id": 38631,
+              "response_text_id": 386270
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -9654,7 +9750,18 @@
               "evidence": "Find Dayflower (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_x_marks_the_where_is_everyone_4a4e74)."
             }
           ],
-          "npc_id": 9500000119
+          "npc_id": 9500000119,
+          "lines": [
+            {
+              "text_id": 38628,
+              "response_text_id": 7276
+            },
+            {
+              "text_id": 38631,
+              "response_text_id": 386270
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -9666,7 +9773,18 @@
               "evidence": "Find Purra (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_x_marks_the_where_is_everyone_4a4e74)."
             }
           ],
-          "npc_id": 9500000200
+          "npc_id": 9500000200,
+          "lines": [
+            {
+              "text_id": 38628,
+              "response_text_id": 7276
+            },
+            {
+              "text_id": 38631,
+              "response_text_id": 386270
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -9698,6 +9816,18 @@
         {
           "kind": "wiki",
           "evidence": "X Marks the... Where is Everyone (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_x_marks_the_where_is_everyone_4a4e74)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_X_Marks_the_Where_is_Everyone_2e8f1345:12–13 quotes the same question, player answer 'Yes.' and relieved reply for each lost pixie: Whisperwing, Dayflower and Purra."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 38628 asks about Glimmer and going home; 38631 is the pixie's reply. Both match the quoted exchange."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use the matching stock 'Yes.' (7276) and credit each rescue after acknowledging the reply with Continue (386270). The original button IDs and credit timing are unknown."
         },
         {
           "kind": "client",
@@ -10027,7 +10157,9 @@
       "title_string_id": 421001,
       "intro_text_string_id": 421000,
       "giver_npc_id": 9500000743,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3958675
+      ],
       "objectives": [
         {
           "kind": "craft_recipe",
@@ -10099,12 +10231,19 @@
         {
           "kind": "wiki",
           "evidence": "end_text_string_id 421003: the page's closing line, a client locale id (lab/references/quest-table-20261102/quests.json wiki:fr_quest_curious_gift_baskets_3cdd14)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Snow Days (fb_Category_Snow_Days.html:48–49; wiki 2502-48701-940c11a846d2:7–26): member daily unlocked by An Unexpected Gift."
         }
       ],
       "description_string_id": 421002,
       "enabled": true,
       "live_event": "snow_days",
-      "end_text_string_id": 421003
+      "end_text_string_id": 421003,
+      "members_only": true,
+      "repeatable": true,
+      "repeat_hours": 24
     },
     {
       "id": 3951987,
@@ -10421,7 +10560,9 @@
       "id": 3952343,
       "title_string_id": 421070,
       "giver_npc_id": 9500000725,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3958675
+      ],
       "objectives": [
         {
           "kind": "collect_node",
@@ -10489,13 +10630,20 @@
         {
           "kind": "wiki",
           "evidence": "end_text_string_id 421072: the page's closing line, a client locale id (lab/references/quest-table-20261102/quests.json wiki:fr_quest_pretty_presents_0a1c33)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Snow Days (fb_Category_Snow_Days.html:48–49; wiki 2502-48701-940c11a846d2:7–26): member daily unlocked by An Unexpected Gift."
         }
       ],
       "description_string_id": 421071,
       "intro_text_string_id": 421069,
       "enabled": true,
       "live_event": "snow_days",
-      "end_text_string_id": 421072
+      "end_text_string_id": 421072,
+      "members_only": true,
+      "repeatable": true,
+      "repeat_hours": 24
     },
     {
       "id": 3952371,
@@ -10906,7 +11054,7 @@
           "coins": 5,
           "items": [
             {
-              "definition_id": 15921,
+              "definition_id": 57020,
               "count": 1,
               "source": [
                 {
@@ -10915,7 +11063,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 2 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) Fanbyte fr_item_Star_Shot_Candle_1ecd37d5.html:13–21,32–40: untradeable quest candle. Item table 57020, not the 22,500-coin shop version 15921."
                 }
               ]
             },
@@ -11746,19 +11894,11 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Find the small fluffy animal with a bushy tail somewhere in Durango Zoo (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_are_you_sirius_b892f9)."
+              "evidence": "Are You Sirius? 3ddb70db: one rabbit on the grass west-southwest of Tom, across from Zanna. 102157 describes hopping."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) seen: grey squirrel with a bushy tail (sheets/d_creatures.png r0c0, tile of squirrel.adr)"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "wiki: step text in quests.merged.json (wiki:fr_quest_are_you_sirius_b892f9)."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "wiki: 'His tail is fluffy as he jumps through town'"
+              "kind": "client",
+              "evidence": "Global.Text 391780 describes the search; 102149 returns to Tom Shalsey."
             }
           ],
           "node_type": "quest-animal",
@@ -12369,19 +12509,11 @@
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Find the dark feathered animal somewhere in Durango Zoo (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_did_that_just_happen_00f85b)."
+              "evidence": "Did That Just Happen? ffcc1c86: a single bluish-purple bird on sacks across the path west of Tom. 102141 calls it a raven."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) seen: dark blue and purple raven with spread wings (sheets/d_creatures.png r0c1, tile of birds_raven.adr)"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "wiki: step text in quests.merged.json (wiki:fr_quest_did_that_just_happen_00f85b)."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "pickup_name keeps 'somewhere' on the end, so that is the word model_for looks up; wiki: 'dark feathered wings', the avian Tom lost"
+              "kind": "client",
+              "evidence": "Global.Text 102147 describes the search; 102149 returns to Tom Shalsey."
             }
           ],
           "node_type": "quest-somewhere",
@@ -12696,7 +12828,7 @@
     {
       "id": 3953125,
       "title_string_id": 19155,
-      "intro_text_string_id": 6200016,
+      "intro_text_string_id": 24929,
       "giver_npc_id": 9500000280,
       "prerequisite_quest_ids": [],
       "objectives": [
@@ -12793,16 +12925,16 @@
           "evidence": "Enough For Dinner (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_enough_for_dinner_849959)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) 49/1 offer line: the client strings hold none for this quest, so the wiki's offer text (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_enough_for_dinner_849959) is Global.Text 6200016, a row the launcher adds from data/release/locale-additions.json (ShowQuestStartScreen 0x00a94be0 shows it as QuestNpcIntroTextMessage)."
+          "kind": "video",
+          "evidence": "-zp-94_-ImE 796s offer card and 804s chat: Tamara's Enough For Dinner offer about supplies lost in the fires and harvesting in the nearby garden matches client string 24929 (lab/reports/locale-id-to-text.json)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "video",
+          "evidence": "-zp-94_-ImE 888s Enough For Dinner turn-in card and 892s completion chat: Tamara says 'This will go a long way toward helping keep everyone fed. Thank you for your help!' (client string 9656)."
         }
       ],
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 9656
     },
     {
       "id": 3953151,
@@ -13076,14 +13208,14 @@
           "evidence": "Forgetful Tanning (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_forgetful_tanning_e3c95c)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 101946: Ellie baking in the sun. (R) Matched to the recipient and errand, not the generic thanks."
         }
       ],
       "description_string_id": 101935,
       "intro_text_string_id": 101943,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 101946
     },
     {
       "id": 3953164,
@@ -13734,12 +13866,12 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "evidence": "(R) Global.Text 102009: thanks between Miguel’s offer and ball summary (102006, 102008) and Hewey’s Escape (102010). Not filmed."
         }
       ],
       "description_string_id": 102008,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 102009
     },
     {
       "id": 3953201,
@@ -14014,12 +14146,12 @@
           "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the wiki offer line matches client id 101474 (0.99) (lab/reports/locale-id-to-text.json)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 101477: Pogo finding Nessi. (R) Matched to the recipient and errand, not the generic thanks."
         }
       ],
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 101477
     },
     {
       "id": 3953285,
@@ -14516,14 +14648,14 @@
           "evidence": "Sharing is Caring (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_sharing_is_caring_62d362)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 101978: Brendan’s unexpected gift of lotion. (R) Matched to the recipient and errand, not the generic thanks."
         }
       ],
       "description_string_id": 101970,
       "intro_text_string_id": 101975,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 101978
     },
     {
       "id": 3953315,
@@ -15147,14 +15279,14 @@
           "evidence": "Two Feet No Socks (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_two_feet_no_socks_da032d)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 101381: Sockalug declining his socks. (R) Matched to the recipient and errand, not the generic thanks."
         }
       ],
       "description_string_id": 101378,
       "intro_text_string_id": 101378,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 101381
     },
     {
       "id": 3953370,
@@ -15821,7 +15953,7 @@
     {
       "id": 3953730,
       "title_string_id": 410067,
-      "giver_npc_id": 9000000103,
+      "giver_npc_id": 9600000318,
       "prerequisite_quest_ids": [],
       "objectives": [
         {
@@ -15892,14 +16024,14 @@
         {
           "kind": "talk_to_npc",
           "id": 6,
-          "text_string_id": 116922,
+          "text_string_id": 410089,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Return to Helena (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_catch_of_the_day_8860b4)."
             }
           ],
-          "npc_id": 9000000103
+          "npc_id": 9600000318
         }
       ],
       "rewards": [
@@ -15925,10 +16057,22 @@
         {
           "kind": "client",
           "evidence": "Closing line from the client's own quest block: title 410067 + 2 = 410069, a quest_dialog line that reads as the turn-in reply (lead read, A23)."
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong 4Ee3hpEStUM 05:12-18: named angler Helena on the raised side porch. 4pEM5UFXWO4 01:28-32: the Stillwater Chef is a different pixie."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Mob:Helena distinguishes both roles; image 172190 matches straw hat, red sleeves, suspenders and yellow sandals."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 116519, 410066-69, 410089 and 412261-64; Models.txt 1588 human_f_fisherman_02.agr."
         }
       ],
       "job": 137,
-      "description_string_id": 410066,
+      "description_string_id": 410068,
       "intro_text_string_id": 410066,
       "enabled": true,
       "end_text_string_id": 410069
@@ -16014,6 +16158,667 @@
       "repeatable": true,
       "repeat_hours": 24,
       "end_text_string_id": 409946
+    },
+    {
+      "id": 3958666,
+      "title_string_id": 409953,
+      "intro_text_string_id": 409952,
+      "description_string_id": 409954,
+      "end_text_string_id": 409955,
+      "giver_npc_id": 9500000342,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "any_of",
+          "id": 1,
+          "text_string_id": 409958,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fish for the Fire (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_fish_for_the_fire_adb880). Repeatable, Fisherman 10: reel in six Peachy Perch, return to Clark, 15 coins and 34 stars."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Local quest key and 24-hour repeat period. Journal and wiki do not specify a size; counting all Peachy Perch. 412553 mentions medium perch but its trigger and attribution are unverified."
+            }
+          ],
+          "count": 6,
+          "alternatives": [
+            {
+              "kind": "collect_item",
+              "item_id": 68050
+            },
+            {
+              "kind": "collect_item",
+              "item_id": 68051
+            },
+            {
+              "kind": "collect_item",
+              "item_id": 68052
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 409960,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fish for the Fire (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_fish_for_the_fire_adb880). Repeatable, Fisherman 10: reel in six Peachy Perch, return to Clark, 15 coins and 34 stars."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 409952-55, 409958 and 409960: offer, title, journal, closing, catch and return to Clark."
+            }
+          ],
+          "npc_id": 9500000342
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 15,
+          "items": [],
+          "job_xp": {
+            "137": 34
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fish for the Fire (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_fish_for_the_fire_adb880). Repeatable, Fisherman 10: reel in six Peachy Perch, return to Clark, 15 coins and 34 stars."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Fish for the Fire (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_fish_for_the_fire_adb880). Repeatable, Fisherman 10: reel in six Peachy Perch, return to Clark, 15 coins and 34 stars."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 409952-55, 409958 and 409960: offer, title, journal, closing, catch and return to Clark."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local quest key and 24-hour repeat period. Journal and wiki do not specify a size; counting all Peachy Perch. 412553 mentions medium perch but its trigger and attribution are unverified."
+        }
+      ],
+      "enabled": true,
+      "job": 137,
+      "min_level": 10,
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3958667,
+      "title_string_id": 410048,
+      "intro_text_string_id": 410047,
+      "description_string_id": 410049,
+      "end_text_string_id": 410050,
+      "giver_npc_id": 9600000320,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "any_of",
+          "id": 1,
+          "text_string_id": 410054,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "A Reel Deal (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_a_reel_deal_f9315d; FR_Quest:A_Reel_Deal): Fisherman 5, repeatable, eight Pacu Pacu, then return to Calvin for 34 coins. No job stars listed."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410047-50, 410054-57: offer, title, journal, closing, Pacu Pacu catch and return to Calvin Codscale."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Local quest number and standard 24-hour repeat interval. Count both Pacu Pacu sizes; the journal gives no size restriction."
+            }
+          ],
+          "count": 8,
+          "alternatives": [
+            {
+              "kind": "collect_item",
+              "item_id": 68028
+            },
+            {
+              "kind": "collect_item",
+              "item_id": 68029
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 410056,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "A Reel Deal (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_a_reel_deal_f9315d; FR_Quest:A_Reel_Deal): Fisherman 5, repeatable, eight Pacu Pacu, then return to Calvin for 34 coins. No job stars listed."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410047-50, 410054-57: offer, title, journal, closing, Pacu Pacu catch and return to Calvin Codscale."
+            }
+          ],
+          "npc_id": 9600000320
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 34,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "A Reel Deal (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_a_reel_deal_f9315d; FR_Quest:A_Reel_Deal): Fisherman 5, repeatable, eight Pacu Pacu, then return to Calvin for 34 coins. No job stars listed."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "A Reel Deal (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_a_reel_deal_f9315d; FR_Quest:A_Reel_Deal): Fisherman 5, repeatable, eight Pacu Pacu, then return to Calvin for 34 coins. No job stars listed."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 410047-50, 410054-57: offer, title, journal, closing, Pacu Pacu catch and return to Calvin Codscale."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local quest number and standard 24-hour repeat interval. Count both Pacu Pacu sizes; the journal gives no size restriction."
+        }
+      ],
+      "enabled": true,
+      "job": 137,
+      "min_level": 5,
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3958668,
+      "title_string_id": 410100,
+      "intro_text_string_id": 410099,
+      "description_string_id": 410101,
+      "journal_description_string_id": 411059,
+      "end_text_string_id": 410102,
+      "giver_npc_id": 9500005645,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "collect_item",
+          "id": 1,
+          "text_string_id": 411060,
+          "item_id": 68003,
+          "quantity": 6,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_Breaking_the_Ice_0a8eb4f2.html: Ernest McScuttle in Wintery Basin, Fisherman level 18. Repeatable. Reel in six sticks of dynamite, blast six ice holes, return to Ernest. 14 coins and 30 stars."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410099-102: offer, title, description, closing. 411059-65: journal, sticks, holes and Ernest. 411088: active reminder. Item 68003 is a dry stick, not 68002."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "text_string_id": 411062,
+          "node_type": "quest-ice-hole-q3070038",
+          "quantity": 6,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_Breaking_the_Ice_0a8eb4f2.html: Ernest McScuttle in Wintery Basin, Fisherman level 18. Repeatable. Reel in six sticks of dynamite, blast six ice holes, return to Ernest. 14 coins and 30 stars."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410099-102: offer, title, description, closing. 411059-65: journal, sticks, holes and Ernest. 411088: active reminder. Item 68003 is a dry stick, not 68002."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 410515,
+          "npc_id": 9500005645,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_Breaking_the_Ice_0a8eb4f2.html: Ernest McScuttle in Wintery Basin, Fisherman level 18. Repeatable. Reel in six sticks of dynamite, blast six ice holes, return to Ernest. 14 coins and 30 stars."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410099-102: offer, title, description, closing. 411059-65: journal, sticks, holes and Ernest. 411088: active reminder. Item 68003 is a dry stick, not 68002."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 14,
+          "items": [],
+          "job_xp": {
+            "137": 30
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_Breaking_the_Ice_0a8eb4f2.html: Ernest McScuttle in Wintery Basin, Fisherman level 18. Repeatable. Reel in six sticks of dynamite, blast six ice holes, return to Ernest. 14 coins and 30 stars."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_Breaking_the_Ice_0a8eb4f2.html: Ernest McScuttle in Wintery Basin, Fisherman level 18. Repeatable. Reel in six sticks of dynamite, blast six ice holes, return to Ernest. 14 coins and 30 stars."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 410099-102: offer, title, description, closing. 411059-65: journal, sticks, holes and Ernest. 411088: active reminder. Item 68003 is a dry stick, not 68002."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local key and 24-hour repeat interval. Use the same six Basin ice holes as Joining Big J’s Crew, without the crew’s intermediate delivery. No other prerequisite recorded."
+        }
+      ],
+      "enabled": true,
+      "job": 137,
+      "min_level": 18,
+      "repeatable": true,
+      "repeat_hours": 24
+    },
+    {
+      "id": 3958669,
+      "title_string_id": 422865,
+      "intro_text_string_id": 422864,
+      "description_string_id": 422866,
+      "journal_description_string_id": 422874,
+      "end_text_string_id": 422849,
+      "giver_npc_id": 9500000069,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "wear_luau_outfit",
+          "id": 1,
+          "text_string_id": 422875,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 422877,
+          "npc_id": 9500000069,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 450,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Regional copies of one errand for the three hosts (wiki 10677); server quest keys and exact eligible variants unknown."
+        }
+      ],
+      "enabled": true,
+      "repeatable": true
+    },
+    {
+      "id": 3958670,
+      "title_string_id": 422865,
+      "intro_text_string_id": 422864,
+      "description_string_id": 422866,
+      "journal_description_string_id": 422874,
+      "end_text_string_id": 422849,
+      "giver_npc_id": 9500000540,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "wear_luau_outfit",
+          "id": 1,
+          "text_string_id": 422875,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 422877,
+          "npc_id": 9500000540,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 450,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Regional copies of one errand for the three hosts (wiki 10677); server quest keys and exact eligible variants unknown."
+        }
+      ],
+      "enabled": true,
+      "repeatable": true
+    },
+    {
+      "id": 3958671,
+      "title_string_id": 422865,
+      "intro_text_string_id": 422864,
+      "description_string_id": 422866,
+      "journal_description_string_id": 422874,
+      "end_text_string_id": 422849,
+      "giver_npc_id": 9500001540,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "wear_luau_outfit",
+          "id": 1,
+          "text_string_id": 422875,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 422877,
+          "npc_id": 9500001540,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 450,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Regional copies of one errand for the three hosts (wiki 10677); server quest keys and exact eligible variants unknown."
+        }
+      ],
+      "enabled": true,
+      "repeatable": true
+    },
+    {
+      "id": 3958672,
+      "title_string_id": 423159,
+      "intro_text_string_id": 423158,
+      "description_string_id": 423160,
+      "journal_description_string_id": 424776,
+      "end_text_string_id": 423161,
+      "giver_npc_id": 9500000774,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "wear_winter_outfit",
+          "id": 1,
+          "text_string_id": 424777,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_Winter_Party_7ca4f608: once per party; Winterwear, Snow Days costumes, then speak to Tiger. Wiki 12098 revision 35916 also names tacky sweaters."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 423158–61, 424752, 424776–78, 422877 and 4633. Holiday Party Mystery Gift 76630."
+            },
+            {
+              "kind": "video",
+              "evidence": "z6seY4ZWU18 02:04–02:18: Snowhill bench circle, red cap, green sweater, Winter Party offer, gift preview."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 422877,
+          "npc_id": 9500000774,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_Winter_Party_7ca4f608: once per party; Winterwear, Snow Days costumes, then speak to Tiger. Wiki 12098 revision 35916 also names tacky sweaters."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 423158–61, 424752, 424776–78, 422877 and 4633. Holiday Party Mystery Gift 76630."
+            },
+            {
+              "kind": "video",
+              "evidence": "z6seY4ZWU18 02:04–02:18: Snowhill bench circle, red cap, green sweater, Winter Party offer, gift preview."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 76630,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Fanbyte fr_quest_Winter_Party_7ca4f608: once per party; Winterwear, Snow Days costumes, then speak to Tiger. Wiki 12098 revision 35916 also names tacky sweaters."
+                },
+                {
+                  "kind": "client",
+                  "evidence": "Global.Text 423158–61, 424752, 424776–78, 422877 and 4633. Holiday Party Mystery Gift 76630."
+                },
+                {
+                  "kind": "video",
+                  "evidence": "z6seY4ZWU18 02:04–02:18: Snowhill bench circle, red cap, green sweater, Winter Party offer, gift preview."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_Winter_Party_7ca4f608: once per party; Winterwear, Snow Days costumes, then speak to Tiger. Wiki 12098 revision 35916 also names tacky sweaters."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 423158–61, 424752, 424776–78, 422877 and 4633. Holiday Party Mystery Gift 76630."
+            },
+            {
+              "kind": "video",
+              "evidence": "z6seY4ZWU18 02:04–02:18: Snowhill bench circle, red cap, green sweater, Winter Party offer, gift preview."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_Winter_Party_7ca4f608: once per party; Winterwear, Snow Days costumes, then speak to Tiger. Wiki 12098 revision 35916 also names tacky sweaters."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 423158–61, 424752, 424776–78, 422877 and 4633. Holiday Party Mystery Gift 76630."
+        },
+        {
+          "kind": "video",
+          "evidence": "z6seY4ZWU18 02:04–02:18: Snowhill bench circle, red cap, green sweater, Winter Party offer, gift preview."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local errand key. Count one worn holiday piece, not merely owning it; exact variant list unknown."
+        }
+      ],
+      "enabled": true,
+      "repeatable": true,
+      "live_event": "winter_party"
     },
     {
       "id": 3953973,
@@ -16353,17 +17158,30 @@
       ],
       "objectives": [
         {
-          "kind": "finish_minigame",
+          "kind": "any_of",
           "id": 1,
           "text_string_id": 429179,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Complete the Artifacts Schmartifacts! or Jenny's Scavenger Hunt minigame (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_certified_treasure_hunter_53ce56)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 429179: either Artifact Hunt (57) or Jenny’s Scavenger Hunt (1038), one completed hunt total."
             }
           ],
-          "minigame_id": 1038,
-          "count": 1
+          "count": 1,
+          "alternatives": [
+            {
+              "kind": "finish_minigame",
+              "minigame_id": 57
+            },
+            {
+              "kind": "finish_minigame",
+              "minigame_id": 1038
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -17652,6 +18470,10 @@
         {
           "kind": "client",
           "evidence": "Closing line from the client's own quest block: title 409693 + 2 = 409695, a quest_dialog line that reads as the turn-in reply (lead read, A23)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "FR_Place:Sacred_Grove_Shallows, Quests (FR_Place_Sacred_Grove_Shallows_3713f882.html): Keep it Clean level 5, Fish or Flowers? level 10, Shallows: Catch of the Day level 14, Fisherman."
         }
       ],
       "job": 137,
@@ -17660,7 +18482,138 @@
       "enabled": true,
       "repeatable": true,
       "repeat_hours": 24,
-      "end_text_string_id": 409695
+      "end_text_string_id": 409695,
+      "min_level": 5
+    },
+    {
+      "id": 3958665,
+      "title_string_id": 409716,
+      "giver_npc_id": 9000000041,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "collect_item",
+          "id": 1,
+          "text_string_id": 409779,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 409779: Reel in an extra large Flutterfish."
+            }
+          ],
+          "item_id": 68044,
+          "quantity": 1
+        },
+        {
+          "kind": "collect_item",
+          "id": 2,
+          "text_string_id": 409782,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 409782: Reel in a large Cheery Salmon."
+            }
+          ],
+          "item_id": 68064,
+          "quantity": 1
+        },
+        {
+          "kind": "collect_item",
+          "id": 3,
+          "text_string_id": 409784,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 409784: Reel in an extra large Butter Flyfish."
+            }
+          ],
+          "item_id": 68055,
+          "quantity": 1
+        },
+        {
+          "kind": "collect_item",
+          "id": 4,
+          "text_string_id": 409792,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 409792: Reel in a large Chipsen Fish."
+            }
+          ],
+          "item_id": 68068,
+          "quantity": 1
+        },
+        {
+          "kind": "collect_item",
+          "id": 5,
+          "text_string_id": 409794,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 409794: Reel in a medium Slugmud Skipper."
+            }
+          ],
+          "item_id": 68049,
+          "quantity": 1
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "text_string_id": 409796,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 409796: Return to Callie Kelpcake."
+            }
+          ],
+          "npc_id": 9000000041
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 40,
+          "items": [],
+          "job_xp": {
+            "137": 50
+          },
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Shallows: Catch of the Day (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_shallows_catch_of_the_day_da335a): Callie Kelpcake, repeatable, 40 coins and 50 stars."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Shallows: Catch of the Day (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_shallows_catch_of_the_day_da335a): Callie Kelpcake, repeatable, 40 coins and 50 stars."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 409715–409718, 409779–409796 and fishing_spots.json size-specific items. No client mission ID recovered."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "FR_Place:Sacred_Grove_Shallows, Quests (FR_Place_Sacred_Grove_Shallows_3713f882.html): Keep it Clean level 5, Fish or Flowers? level 10, Shallows: Catch of the Day level 14, Fisherman."
+        },
+        {
+          "kind": "video",
+          "evidence": "0LCKMQz3zMs 4:58: Salmon, Butter Flyfish and Chipsen checked while Flutterfish remains open."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local quest key. As with the other Catch of the Day quests, the wiki gives no repeat interval; one day assumed."
+        }
+      ],
+      "job": 137,
+      "min_level": 14,
+      "description_string_id": 409717,
+      "intro_text_string_id": 409715,
+      "enabled": true,
+      "repeatable": true,
+      "repeat_hours": 24,
+      "end_text_string_id": 409718
     },
     {
       "id": 3954475,
@@ -17953,9 +18906,27 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Arestol (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_cool_kids_a7981f)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 384426: Arestol lends one ice journal after his books are back."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 384424: refuses notes until the missing books are recovered."
             }
           ],
-          "npc_id": 9500000651
+          "npc_id": 9500000651,
+          "lines": [
+            {
+              "text_id": 384426
+            }
+          ],
+          "complete_after_dialogue": true,
+          "requires_completion": {
+            "quest_id": 3951322,
+            "refusal_text_id": 384424
+          }
         },
         {
           "kind": "talk_to_npc",
@@ -17965,9 +18936,19 @@
             {
               "kind": "wiki",
               "evidence": "Take the notes to Suni (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_cool_kids_a7981f)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 384428: Suni needs a third experimenter."
             }
           ],
-          "npc_id": 9500000715
+          "npc_id": 9500000715,
+          "lines": [
+            {
+              "text_id": 384428
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -17977,9 +18958,19 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Nayli (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_cool_kids_a7981f)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 384430: Nayli declines because she lost her sense of taste last time."
             }
           ],
-          "npc_id": 9500000707
+          "npc_id": 9500000707,
+          "lines": [
+            {
+              "text_id": 384430
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -18013,14 +19004,19 @@
           "evidence": "Cool Kids (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_cool_kids_a7981f)."
         },
         {
+          "kind": "client",
+          "evidence": "Global.Text 384410–13: Suni’s offer and closing, leading into the mishap in Encased in Ice. 384415 helper; 384701 while awaiting the notes."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "evidence": "(R) Arestol’s loan depends on returning the books, not Suni’s initial request. Exact timing and gestures not recorded."
         }
       ],
       "description_string_id": 384412,
       "intro_text_string_id": 384410,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 384413,
+      "journal_description_string_id": 384415
     },
     {
       "id": 3954573,
@@ -18230,13 +19226,19 @@
         {
           "kind": "client",
           "evidence": "Closing line from the client's own quest block: title 409948 + 2 = 409950, a quest_dialog line that reads as the turn-in reply (lead read, A23)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Quest:Finicky_Felines, repeatable, members only to begin, Fisherman level 5. White cats around the water, grass and trees inside Rainbow Lake; Global.Text 410019."
         }
       ],
       "job": 137,
       "enabled": true,
       "repeatable": true,
       "repeat_hours": 24,
-      "end_text_string_id": 409950
+      "end_text_string_id": 409950,
+      "min_level": 5,
+      "members_only": true
     },
     {
       "id": 3954584,
@@ -18464,13 +19466,13 @@
           "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the quest table matched the wiki offer line to client id 41207 (lab/reports/locale-id-to-text.json)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 41211: Raeya thanks the player for the fire supplies and mentions the flame flowers."
         }
       ],
       "description_string_id": 41209,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 41211
     },
     {
       "id": 3954588,
@@ -19188,13 +20190,15 @@
       ],
       "rewards": [
         {
-          "coins": 5,
+          "coins": 17,
           "items": [],
-          "job_xp": {},
+          "job_xp": {
+            "137": 30
+          },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Keeping the Bears at Bay (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_keeping_the_bears_at_bay_6b2546)."
+              "evidence": "Fanbyte fr_quest:Keeping_the_Bears_at_Bay (FR_Quest_Keeping_the_Bears_at_Bay_637c594d.html), reward panel: 17 Coins, 30 Stars. This quest advances Fisherman."
             }
           ]
         }
@@ -19944,7 +20948,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) (R) Zk_zh3FS1_s 1:08–1:18 and 0-8dyaBN6rs 1:52: one or two Snowman Coals awarded on a hit, not a second interaction. The 100 knockouts are a different quest (420292)."
+              "evidence": "(R) Zk_zh3FS1_s 1:08–1:18 and 0-8dyaBN6rs 1:52: one or two Snowman Coals awarded on a hit, not a second interaction. The 100 knockouts are a different quest (420292)."
             }
           ],
           "quantity": 50,
@@ -20007,8 +21011,8 @@
           "evidence": "Repeatable: the wiki marks it repeatable (https://fr.fanbyte.com/wiki/FR_Quest:Snowman_Showdown)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
+          "kind": "wiki",
+          "evidence": "Snow Days, Fanbyte Category:Snow Days (2013-12-04) line 48 and 2502-48701-940c11a846d2.wiki line 18: Snowman Showdown from Everett (continuously repeatable). Each trade consumes 50 Snowman Coal."
         },
         {
           "kind": "wiki",
@@ -20020,7 +21024,7 @@
       "enabled": true,
       "live_event": "snow_days",
       "repeatable": true,
-      "repeat_hours": 24,
+      "repeat_hours": 0,
       "end_text_string_id": 420814
     },
     {
@@ -21682,7 +22686,9 @@
       "id": 3954907,
       "title_string_id": 420722,
       "giver_npc_id": 9000000143,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3958675
+      ],
       "objectives": [
         {
           "kind": "finish_minigame",
@@ -21762,6 +22768,10 @@
         {
           "kind": "wiki",
           "evidence": "end_text_string_id 420724: the page's closing line, a client locale id (lab/references/quest-table-20261102/quests.json wiki:fr_quest_holiday_recital_ccf51b)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Snow Days (fb_Category_Snow_Days.html:48–49; wiki 2502-48701-940c11a846d2:7–26): member daily unlocked by An Unexpected Gift."
         }
       ],
       "description_string_id": 420723,
@@ -21770,7 +22780,8 @@
       "live_event": "snow_days",
       "repeatable": true,
       "repeat_hours": 24,
-      "end_text_string_id": 420724
+      "end_text_string_id": 420724,
+      "members_only": true
     },
     {
       "id": 3954923,
@@ -23279,18 +24290,23 @@
             },
             {
               "kind": "wiki",
-              "evidence": "fr.fanbyte.com/wiki/FR_Mob:Wompugg: Chugawug, male, Farnum's Farm, 'South of the farm, in the hills'; portrait on file (not compared). Quest page: 'Follow the green quest arrow to speak to Wompugg'."
+              "evidence": "Looking for Trouble directs the player to Wompugg. FR_Mob:Wompugg identifies a male Chugawug Archer in the hills south of Farnum's Farm."
             },
             {
-              "kind": "wiki",
-              "evidence": "npc_name 37719 'Wompugg'; 38573 'Speak with Wompugg near Farnum Farmstead'; 37994 'Wompugg is a Greenwood chugawug'; Models.txt 65 chugawug_m_greenwood_soldier.adr."
+              "kind": "client",
+              "evidence": "Global.Text 37719 names Wompugg, 37721 is his reply, and 38573 places him near Farnum Farmstead. Models.txt 214 is the male Greenwood archer."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) No video sighting. Greenwood soldier body by race, gender and the client's 'Greenwood chugawug' line; record 9500000282's model 13 is the female body, against the wiki. Position is that record's unanchored spot: in the hills, 25 m above Uncle Irving, but 150 m east of him and only about 50 m sou"
+              "kind": "legacy-data",
+              "evidence": "FreeRealms-Legacy FabledRealms.lua:1981 and Npcs.json Id=3238 (NameId=37719, ModelId=214) supply the regional speaker's farm-area spawn."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 37721: Wompugg asks that the chugs be sent back."
             }
           ],
-          "npc_id": 9500000282
+          "npc_id": 9500000282,
+          "dialogue_string_id": 37721
         },
         {
           "kind": "talk_to_npc",
@@ -23316,9 +24332,14 @@
             {
               "kind": "wiki",
               "evidence": "spawn_guid 100000090035"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Match Global.Text 37747 to the pen encounter by the order of the client goals and Fanbyte Looking for Trouble 2cc12f7c. Quest interaction only."
             }
           ],
-          "npc_id": 9500003929
+          "npc_id": 9500003929,
+          "dialogue_string_id": 37747
         },
         {
           "kind": "talk_to_npc",
@@ -23344,9 +24365,14 @@
             {
               "kind": "wiki",
               "evidence": "spawn_guid 100000090036"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Match Global.Text 37748 to the defense tables encounter by the order of the client goals and Fanbyte Looking for Trouble 2cc12f7c. Quest interaction only."
             }
           ],
-          "npc_id": 9500003931
+          "npc_id": 9500003931,
+          "dialogue_string_id": 37748
         },
         {
           "kind": "talk_to_npc",
@@ -23372,9 +24398,14 @@
             {
               "kind": "wiki",
               "evidence": "spawn_guid 100000090037"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Match Global.Text 37749 to the trees encounter by the order of the client goals and Fanbyte Looking for Trouble 2cc12f7c. Quest interaction only."
             }
           ],
-          "npc_id": 9500003930
+          "npc_id": 9500003930,
+          "dialogue_string_id": 37749
         },
         {
           "kind": "talk_to_npc",
@@ -23408,14 +24439,14 @@
           "evidence": "Looking for Trouble (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_looking_for_trouble_4e4e3d)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 37724: Uncle Irving asks the player to warn Hartley after chasing the chugawugs away."
         }
       ],
       "enabled": true,
       "intro_text_string_id": 37716,
       "description_string_id": 37718,
-      "end_text_string_id": 416261
+      "end_text_string_id": 37724
     },
     {
       "id": 3955201,
@@ -23749,7 +24780,17 @@
           "kind": "talk_to_npc",
           "id": 1,
           "text_string_id": 73563,
+          "lines": [
+            {
+              "text_id": 73617,
+              "response_text_id": 4826
+            }
+          ],
           "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Glumleaf: first Freidi reply, Global.Text 73617, matches first goal 73563. French locale 2698892409 uses masculine 'trouvé'."
+            },
             {
               "kind": "wiki",
               "evidence": "Find Glumleaf (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_lost_and_found_7a2a5a)."
@@ -23764,7 +24805,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) No video sighting. Generic male changeling body by the wiki's race and gender. Wiki corner from the Lost and Found page. The hedge pieces in prop_placements_2014.tsv all carry one origin (-814.7, -50, 1778.9), so the walls are unknown: this spot is 45 m off that origin toward the wiki's corner, "
+              "evidence": "(R) No video sighting. Generic male changeling body by the wiki's race and gender. Wiki corner from the Lost and Found page. Passage checked against zone_0.hgt and zone_0.obs, matching Glumleaf in npcs/briarwood.json. The exact retail transform is unknown."
             }
           ],
           "npc_id": 9500000141
@@ -23773,7 +24814,17 @@
           "kind": "talk_to_npc",
           "id": 2,
           "text_string_id": 73565,
+          "lines": [
+            {
+              "text_id": 73620,
+              "response_text_id": 4826
+            }
+          ],
           "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Glowlum: second Freidi reply, Global.Text 73620, matches second goal 73565. Intervening 73619 concerns the Robgoblin Trove."
+            },
             {
               "kind": "wiki",
               "evidence": "Find Glowlum (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_lost_and_found_7a2a5a)."
@@ -23788,7 +24839,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) No video sighting. Generic female changeling body by the wiki's race and gender. Wiki corner from the Lost and Found page. The hedge pieces in prop_placements_2014.tsv all carry one origin (-814.7, -50, 1778.9), so the walls are unknown: this spot is 45 m off that origin toward the wiki's corner"
+              "evidence": "(R) No video sighting. Generic female changeling body by the wiki's race and gender. Wiki corner from the Lost and Found page. Passage checked against zone_0.hgt and zone_0.obs, matching Glowlum in npcs/briarwood.json. The exact retail transform is unknown."
             }
           ],
           "npc_id": 9500000140
@@ -23797,7 +24848,17 @@
           "kind": "talk_to_npc",
           "id": 3,
           "text_string_id": 73567,
+          "lines": [
+            {
+              "text_id": 73623,
+              "response_text_id": 4826
+            }
+          ],
           "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Noctelun: third Freidi reply, Global.Text 73623, matches third goal 73567."
+            },
             {
               "kind": "wiki",
               "evidence": "Find Noctelun (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_lost_and_found_7a2a5a)."
@@ -23812,7 +24873,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) No video sighting. Generic male changeling body by the wiki's race and gender. Wiki corner from the Lost and Found page. The hedge pieces in prop_placements_2014.tsv all carry one origin (-814.7, -50, 1778.9), so the walls are unknown: this spot is 45 m off that origin toward the wiki's corner, "
+              "evidence": "(R) No video sighting. Generic male changeling body by the wiki's race and gender. Wiki corner from the Lost and Found page. Passage checked against zone_0.hgt and zone_0.obs, matching Noctelun in npcs/briarwood.json. The exact retail transform is unknown."
             }
           ],
           "npc_id": 9500000186
@@ -23821,7 +24882,17 @@
           "kind": "talk_to_npc",
           "id": 4,
           "text_string_id": 73569,
+          "lines": [
+            {
+              "text_id": 73625,
+              "response_text_id": 4826
+            }
+          ],
           "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Lumfall: fourth Freidi reply, Global.Text 73625, matches fourth goal 73569. French 'Perdue' and Spanish 'Perdida' at 1979285412 agree with 'her' in 73570."
+            },
             {
               "kind": "wiki",
               "evidence": "Find Lumfall (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_lost_and_found_7a2a5a)."
@@ -23836,7 +24907,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) No video sighting. Generic female changeling body by the wiki's race and gender. Wiki corner from the Lost and Found page. The hedge pieces in prop_placements_2014.tsv all carry one origin (-814.7, -50, 1778.9), so the walls are unknown: this spot is 45 m off that origin toward the wiki's corner"
+              "evidence": "(R) Lumfall's talk point follows NPC 9500000167 in npcs/briarwood.json and spawn 100000090024 in npc_spawns_extra.json, fitted to a passage near the NW corner using zone_0.hgt and zone_0.obs. Lost and Found gives the corner, not an exact position."
             }
           ],
           "npc_id": 9500000167
@@ -23845,7 +24916,17 @@
           "kind": "talk_to_npc",
           "id": 5,
           "text_string_id": 73571,
+          "lines": [
+            {
+              "text_id": 73627,
+              "response_text_id": 4826
+            }
+          ],
           "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Jellum: fifth Freidi reply, Global.Text 73627, matches fifth goal 73571. The speaker hid from Glumleaf; French 3178979521 uses masculine 'perdu', consistent with 'him' in 73572."
+            },
             {
               "kind": "wiki",
               "evidence": "Find Jellum (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_lost_and_found_7a2a5a)."
@@ -23860,7 +24941,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) No video sighting. Generic male changeling body by the wiki's race and gender. Wiki corner from the Lost and Found page. The hedge pieces in prop_placements_2014.tsv all carry one origin (-814.7, -50, 1778.9), so the walls are unknown: this spot is 45 m off that origin toward the wiki's corner, "
+              "evidence": "(R) Jellum's talk point follows NPC 9500000146 in npcs/briarwood.json and spawn 100000090025 in npc_spawns_extra.json, fitted to a passage in the NE corner using zone_0.hgt and zone_0.obs. Lost and Found gives the corner, not an exact position."
             }
           ],
           "npc_id": 9500000146
@@ -23898,6 +24979,14 @@
         },
         {
           "kind": "client",
+          "evidence": "Global.Text 73617, 73620, 73623, 73625 and 73627 are the five hiders' replies naming Freidi (locale/en_us_data.dat hashes 2698892409, 2656946898, 376286568, 1979285412 and 3178979521)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Pair the five unnamed replies in client order with the friends in Freidi's reminder 139295. Their name IDs 73531, 73535, 73536, 73550, 73551, goals 73563–73571 and Fanbyte Lost and Found goals agree on that order. No speaker-labelled footage found. Use Exit 4826 as in Call the Crew! (CRhgVPzBnCg 2418–2420s)."
+        },
+        {
+          "kind": "client",
           "evidence": "Closing line from the client's own quest block: title 72897 + 2 = 72899, a quest_dialog line that reads as the turn-in reply (lead read, A23)."
         }
       ],
@@ -23928,9 +25017,51 @@
             {
               "kind": "wiki",
               "evidence": "Jet (npc 9500000590) stands within 2 m of Bandy Randi's video-solved position, x=-486.8 z=-1197.9"
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 101719: Jet asks about the outfit. Ashby says black jacket and red dress (101729); shoes and necklace (101727) match her thanks (101732). (R) Branch order and retries from 101720–28."
             }
           ],
-          "npc_id": 9500000590
+          "npc_id": 9500000590,
+          "dialogue_string_id": 101719,
+          "lines": [
+            {
+              "text_id": 101719,
+              "choices": [
+                {
+                  "response_text_id": 101720,
+                  "retry": true,
+                  "then": [
+                    {
+                      "text_id": 101723,
+                      "response_text_id": 101724
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 101721,
+                  "retry": true,
+                  "then": [
+                    {
+                      "text_id": 101725,
+                      "response_text_id": 101724
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 101722,
+                  "then": [
+                    {
+                      "text_id": 101727,
+                      "response_text_id": 101728
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -23964,14 +25095,14 @@
           "evidence": "Pearls for Ashby (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_pearls_for_ashby_e4e50d)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 101732: Ashby praising the shoes, necklace and pearl. (R) Matched to the recipient and errand, not the generic thanks."
         }
       ],
       "enabled": true,
       "intro_text_string_id": 101729,
       "description_string_id": 101714,
-      "end_text_string_id": 416261
+      "end_text_string_id": 101732
     },
     {
       "id": 3955248,
@@ -24283,7 +25414,7 @@
           "coins": 0,
           "items": [
             {
-              "definition_id": 22921,
+              "definition_id": 57111,
               "count": 1,
               "source": [
                 {
@@ -24292,7 +25423,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 36 rows (colours and genders); the lowest id is used for each wearer."
+                  "evidence": "(R) Straw Hat: untradeable, not for sale, same icon 4005 and tint 237 as shop hat 22921. Exact hue unconfirmed."
                 }
               ]
             },
@@ -25854,13 +26985,13 @@
           "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the wiki offer line matches client id 36485 (0.99) (lab/reports/locale-id-to-text.json)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 9707: Mino accepts the briar thorn."
         }
       ],
       "description_string_id": 36484,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 9707
     },
     {
       "id": 3955752,
@@ -26000,7 +27131,7 @@
       "source": [
         {
           "kind": "wiki",
-          "evidence": "Being Prepared (Team Vampire) (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_being_prepared_team_vampire_ed9f91)."
+          "evidence": "Being Prepared (Team Werewolf) 8394b234: Lon accepts the chicken. Drake is the vampire branch."
         },
         {
           "kind": "reconstructed",
@@ -26012,14 +27143,104 @@
         },
         {
           "kind": "client",
-          "evidence": "Closing line from the client's own quest block: title 432210 + 2 = 432212, a quest_dialog line that reads as the turn-in reply (lead read, A23)."
+          "evidence": "Global.Text 432260, 432262–63, 432266 and 432268: Lon, the werewolves and the chicken."
         }
       ],
-      "description_string_id": 432211,
+      "description_string_id": 432262,
       "enabled": true,
       "intro_text_string_id": 432260,
       "live_event": "halloween",
-      "end_text_string_id": 432212
+      "end_text_string_id": 432263
+    },
+    {
+      "id": 3955757,
+      "title_string_id": 432210,
+      "giver_npc_id": 9000000136,
+      "prerequisite_quest_ids": [
+        3952082
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 432215,
+          "node_type": "quest-drake-chicken",
+          "quantity": 1,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Being Prepared (Team Vampire) 2a702f22: after A Dark Future, catch the scared chicken south of Madam Zelda, bring it to Drake, receive a Vampire Cake Slice. First Bite is next."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 432206–12, 432215, 432217 and 432219: choose the vampires, feed Drake, then hear why he keeps the chicken as a pet."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 432217,
+          "npc_id": 9500000020,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Being Prepared (Team Vampire) 2a702f22: after A Dark Future, catch the scared chicken south of Madam Zelda, bring it to Drake, receive a Vampire Cake Slice. First Bite is next."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 432206–12, 432215, 432217 and 432219: choose the vampires, feed Drake, then hear why he keeps the chicken as a pet."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [
+            {
+              "definition_id": 10433,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Being Prepared (Team Vampire) 2a702f22: after A Dark Future, catch the scared chicken south of Madam Zelda, bring it to Drake, receive a Vampire Cake Slice. First Bite is next."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Being Prepared (Team Vampire) 2a702f22: after A Dark Future, catch the scared chicken south of Madam Zelda, bring it to Drake, receive a Vampire Cake Slice. First Bite is next."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Same five coins as the werewolf counterpart, amount not documented."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Being Prepared (Team Vampire) 2a702f22: after A Dark Future, catch the scared chicken south of Madam Zelda, bring it to Drake, receive a Vampire Cake Slice. First Bite is next."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 432206–12, 432215, 432217 and 432219: choose the vampires, feed Drake, then hear why he keeps the chicken as a pet."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local quest key for the second Being Prepared card. The two cards share their displayed title, not their reward or recipient."
+        }
+      ],
+      "description_string_id": 432211,
+      "intro_text_string_id": 432209,
+      "end_text_string_id": 432212,
+      "live_event": "halloween",
+      "enabled": true
     },
     {
       "id": 3955781,
@@ -26553,63 +27774,29 @@
             },
             {
               "kind": "wiki",
-              "evidence": "steps.json already answers the next table row ('Mino should be playing...') with the same NPC"
+              "evidence": "compass: the client's POI table (pois.json) puts Snowhill at x +51 and Blackspore at x -2141, Seaside at z -1042 and Briarwood at z +1632, Merry Vale at z -434 and Lakeshore at z +946, so north is +x and east is +z; the probe calls x 'latitude' and z 'longitude'"
             },
             {
-              "kind": "wiki",
-              "evidence": "compass: the client's POI table (pois.json) puts Snowhill at x +51 and Blackspore at x -2141, Seaside at z -1042 and Briarwood at z +1632, Merry Vale at z -434 and Lakeshore at z +946, so north is +x and east is +z; the probe calls x 'latitude' and z 'longitude'"
+              "kind": "client",
+              "evidence": "Global.Text 36481: Silas saw the child head south into Briarwood."
             }
           ],
-          "npc_id": 9500001385
+          "npc_id": 9500001385,
+          "lines": [
+            {
+              "text_id": 36481
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
           "id": 2,
-          "text_string_id": 36476,
-          "source": [
-            {
-              "kind": "wiki",
-              "evidence": "Mino should be playing near the waterfall east of Lakeshore (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_finding_mino_831f54)."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "client 36476 has this wording; wiki: Silas Emptyhook near the waterfall advances the quest"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "row 9500001385 is bound to spawn 100000003069 (model 32)"
-            }
-          ],
-          "npc_id": 9500001385
-        },
-        {
-          "kind": "talk_to_npc",
-          "id": 3,
           "text_string_id": 36477,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Find Mino Tendersole (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_finding_mino_831f54)."
-            }
-          ],
-          "npc_id": 9500000180
-        },
-        {
-          "kind": "talk_to_npc",
-          "id": 4,
-          "text_string_id": 36478,
-          "source": [
-            {
-              "kind": "wiki",
-              "evidence": "Check if Mino Tendersole is in Briarwood (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_finding_mino_831f54)."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "wiki target(s): ['Mino Tendersole', 'Briarwood']"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "wiki: step text in quests.merged.json (wiki:fr_quest_finding_mino_831f54)."
             }
           ],
           "npc_id": 9500000180
@@ -26638,14 +27825,18 @@
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 36482: Mino answers that his mother worries too much."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 36475/76 and 36477/78 are two objective/description pairs. Silas redirects the search to Briarwood (36481); Mino answers there (36482)."
         }
       ],
       "description_string_id": 36473,
       "intro_text_string_id": 36479,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 36482
     },
     {
       "id": 3955824,
@@ -27124,7 +28315,7 @@
       "title_string_id": 432272,
       "giver_npc_id": 9500000038,
       "prerequisite_quest_ids": [
-        3952082
+        3955756
       ],
       "objectives": [
         {
@@ -27198,6 +28389,10 @@
         {
           "kind": "wiki",
           "evidence": "end_text_string_id 432274: the page's closing line, a client locale id (lab/references/quest-table-20261102/quests.json wiki:fr_quest_howl_of_hunger_c7899a)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Being Prepared (Team Werewolf) 8394b234: Madam Zelda sends the player to Lon Blackforest. Howl of Hunger 2426023c follows the chicken hand-in."
         }
       ],
       "description_string_id": 432273,
@@ -28256,12 +29451,12 @@
           "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the wiki offer line matches client id 40519 (0.96) (lab/reports/locale-id-to-text.json)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 9584: Ivan acknowledges the scary cave and returned satchel."
         }
       ],
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 9584
     },
     {
       "id": 3955914,
@@ -31624,24 +32819,16 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) no camp props, place or region shapes, client areas or robgoblin spawns stand south of the warpstone in the tile objects, /api/geography/shapes or our content (the only robgoblin props nearby are hsg_robgoblincone_01 on the peak at (-25.6, 105.9, 485.8) and the vault cart at (195, 28.5, 423)); t"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) the phone-booth disguise is not checked"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "compass: the client's POI table (pois.json) puts Snowhill at x +51 and Blackspore at x -2141, Seaside at z -1042 and Briarwood at z +1632, Merry Vale at z -434 and Lakeshore at z +946, so north is +x and east is +z; the probe calls x 'latitude' and z 'longitude'"
+              "evidence": "(R) Centre of toppled snowman and two robgoblins in FabledRealms.lua 33599/33603/33604, south of Snowhill Warpstone. Sa3wS4GrqKw 2s; approach within earshot (8 m)."
             }
           ],
           "zone_id": 0,
           "position": [
-            0.0,
-            29.8,
-            370.0
+            28.078,
+            22.614,
+            352.842
           ],
-          "radius": 30
+          "radius": 8
         },
         {
           "kind": "talk_to_npc",
@@ -31722,13 +32909,382 @@
         {
           "kind": "wiki",
           "evidence": "end_text_string_id 420557: the page's closing line, a client locale id (lab/references/quest-table-20261102/quests.json wiki:fr_quest_the_perfect_disguise_4ee3f9)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_The_Perfect_Disguise_7edeff7f: member quest. Candi closes with Global.Text 420286, not the booth payment prompt 420557."
         }
       ],
       "description_string_id": 420285,
       "intro_text_string_id": 420283,
       "enabled": true,
       "live_event": "snow_days",
-      "end_text_string_id": 420557
+      "end_text_string_id": 420286,
+      "members_only": true
+    },
+    {
+      "id": 3958673,
+      "title_string_id": 420602,
+      "giver_npc_id": 9500000733,
+      "prerequisite_quest_ids": [
+        3956145
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 420606,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Robgoblin_Robbery_Ring_c447eaee: Candi Ivy, Snow Days, members only. Destroy 18 supplies, then return for an Alpine or Subarctic Winterwear Hat."
+            },
+            {
+              "kind": "video",
+              "evidence": "Crafty Robgoblins, fight 14028. rFtZwsqnERo 0–38s and SlGnBqLQDh0 28–30, 74–78s: each destroyed crate counts, not a wave kill or the clear."
+            }
+          ],
+          "model_id": 1402803,
+          "in_fight": 14028,
+          "count": 18
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 419846,
+          "npc_id": 9500000733,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Robgoblin_Robbery_Ring_c447eaee: Candi Ivy, Snow Days, members only. Destroy 18 supplies, then return for an Alpine or Subarctic Winterwear Hat."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 76587,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Robgoblin_Robbery_Ring_c447eaee: Candi Ivy, Snow Days, members only. Destroy 18 supplies, then return for an Alpine or Subarctic Winterwear Hat."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Matching PC client item definition; one wearable per compatible gender."
+                }
+              ]
+            },
+            {
+              "definition_id": 76602,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Robgoblin_Robbery_Ring_c447eaee: Candi Ivy, Snow Days, members only. Destroy 18 supplies, then return for an Alpine or Subarctic Winterwear Hat."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Matching PC client item definition; one wearable per compatible gender."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Robgoblin_Robbery_Ring_c447eaee: Candi Ivy, Snow Days, members only. Destroy 18 supplies, then return for an Alpine or Subarctic Winterwear Hat."
+            }
+          ]
+        }
+      ],
+      "description_string_id": 420603,
+      "intro_text_string_id": 420287,
+      "enabled": true,
+      "live_event": "snow_days",
+      "members_only": true,
+      "end_text_string_id": 420290,
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Robgoblin_Robbery_Ring_c447eaee: Candi Ivy, Snow Days, members only. Destroy 18 supplies, then return for an Alpine or Subarctic Winterwear Hat."
+        },
+        {
+          "kind": "video",
+          "evidence": "Crafty Robgoblins, fight 14028. rFtZwsqnERo 0–38s and SlGnBqLQDh0 28–30, 74–78s: each destroyed crate counts, not a wave kill or the clear."
+        }
+      ]
+    },
+    {
+      "id": 3958674,
+      "title_string_id": 420292,
+      "giver_npc_id": 9500000733,
+      "prerequisite_quest_ids": [
+        3958673
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 420662,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Snowmen_Disassembly_8e7aaaf8: Candi Ivy, Snow Days, members only. Knock out 100 ordinary invaders, not the Abominable Snowman. Alpine or Subarctic Winterwear Jacket."
+            },
+            {
+              "kind": "video",
+              "evidence": "Zk_zh3FS1_s 66–70, 184–198; 2fhn8kePbKQ 354–471: 81/100 into next invasion, return at 100, one jacket."
+            }
+          ],
+          "model_id": 1907,
+          "count": 100
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 419846,
+          "npc_id": 9500000733,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Snowmen_Disassembly_8e7aaaf8: Candi Ivy, Snow Days, members only. Knock out 100 ordinary invaders, not the Abominable Snowman. Alpine or Subarctic Winterwear Jacket."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 76588,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Snowmen_Disassembly_8e7aaaf8: Candi Ivy, Snow Days, members only. Knock out 100 ordinary invaders, not the Abominable Snowman. Alpine or Subarctic Winterwear Jacket."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Matching PC client item definition; one wearable per compatible gender."
+                }
+              ]
+            },
+            {
+              "definition_id": 76603,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Snowmen_Disassembly_8e7aaaf8: Candi Ivy, Snow Days, members only. Knock out 100 ordinary invaders, not the Abominable Snowman. Alpine or Subarctic Winterwear Jacket."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Matching PC client item definition; one wearable per compatible gender."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Snowmen_Disassembly_8e7aaaf8: Candi Ivy, Snow Days, members only. Knock out 100 ordinary invaders, not the Abominable Snowman. Alpine or Subarctic Winterwear Jacket."
+            }
+          ]
+        }
+      ],
+      "description_string_id": 420661,
+      "intro_text_string_id": 420291,
+      "enabled": true,
+      "live_event": "snow_days",
+      "members_only": true,
+      "end_text_string_id": 420294,
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Snowmen_Disassembly_8e7aaaf8: Candi Ivy, Snow Days, members only. Knock out 100 ordinary invaders, not the Abominable Snowman. Alpine or Subarctic Winterwear Jacket."
+        },
+        {
+          "kind": "video",
+          "evidence": "Zk_zh3FS1_s 66–70, 184–198; 2fhn8kePbKQ 354–471: 81/100 into next invasion, return at 100, one jacket."
+        }
+      ]
+    },
+    {
+      "id": 3958675,
+      "title_string_id": 420296,
+      "giver_npc_id": 9500000733,
+      "prerequisite_quest_ids": [
+        3958674
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "text_string_id": 419863,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_An_Unexpected_Gift_9fcba151: Candi Ivy, Snow Days, members only. Collect the named present and return; Holiday Mystery Gift contains Tacky Reindeer Sweater."
+            },
+            {
+              "kind": "video",
+              "evidence": "2fhn8kePbKQ 471–504: member offer, Mysterious Present at tree, Candi and sweater, then O, Gifting Tree... trophy."
+            }
+          ],
+          "node_type": "quest-mysterious-present",
+          "quantity": 1
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 419846,
+          "npc_id": 9500000733,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_An_Unexpected_Gift_9fcba151: Candi Ivy, Snow Days, members only. Collect the named present and return; Holiday Mystery Gift contains Tacky Reindeer Sweater."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 76633,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_An_Unexpected_Gift_9fcba151: Candi Ivy, Snow Days, members only. Collect the named present and return; Holiday Mystery Gift contains Tacky Reindeer Sweater."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Client Holiday Mystery Gift variant; contents in mystery_chests.json."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_An_Unexpected_Gift_9fcba151: Candi Ivy, Snow Days, members only. Collect the named present and return; Holiday Mystery Gift contains Tacky Reindeer Sweater."
+            }
+          ]
+        }
+      ],
+      "description_string_id": 420670,
+      "intro_text_string_id": 420295,
+      "enabled": true,
+      "live_event": "snow_days",
+      "members_only": true,
+      "end_text_string_id": 420298,
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_An_Unexpected_Gift_9fcba151: Candi Ivy, Snow Days, members only. Collect the named present and return; Holiday Mystery Gift contains Tacky Reindeer Sweater."
+        },
+        {
+          "kind": "video",
+          "evidence": "2fhn8kePbKQ 471–504: member offer, Mysterious Present at tree, Candi and sweater, then O, Gifting Tree... trophy."
+        }
+      ]
+    },
+    {
+      "id": 3958676,
+      "title_string_id": 420832,
+      "giver_npc_id": 9500000733,
+      "prerequisite_quest_ids": [
+        3958675
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "text_string_id": 420837,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Bye_Bye_Supplies_46893d0a: Candi Ivy, Snow Days, members only. Destroy 18 supply crates, return for a Holiday Mystery Gift. Repeat once a day."
+            },
+            {
+              "kind": "video",
+              "evidence": "Crafty Robgoblins, fight 14028. rFtZwsqnERo 0–38s and SlGnBqLQDh0 28–30, 74–78s: each destroyed crate counts, not a wave kill or the clear."
+            }
+          ],
+          "model_id": 1402803,
+          "in_fight": 14028,
+          "count": 18
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 419846,
+          "npc_id": 9500000733,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Bye_Bye_Supplies_46893d0a: Candi Ivy, Snow Days, members only. Destroy 18 supply crates, return for a Holiday Mystery Gift. Repeat once a day."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 1912,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Bye_Bye_Supplies_46893d0a: Candi Ivy, Snow Days, members only. Destroy 18 supply crates, return for a Holiday Mystery Gift. Repeat once a day."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Client Holiday Mystery Gift variant; contents in mystery_chests.json."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Bye_Bye_Supplies_46893d0a: Candi Ivy, Snow Days, members only. Destroy 18 supply crates, return for a Holiday Mystery Gift. Repeat once a day."
+            }
+          ]
+        }
+      ],
+      "description_string_id": 420833,
+      "intro_text_string_id": 420831,
+      "enabled": true,
+      "live_event": "snow_days",
+      "members_only": true,
+      "end_text_string_id": 420834,
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Bye_Bye_Supplies_46893d0a: Candi Ivy, Snow Days, members only. Destroy 18 supply crates, return for a Holiday Mystery Gift. Repeat once a day."
+        },
+        {
+          "kind": "video",
+          "evidence": "Crafty Robgoblins, fight 14028. rFtZwsqnERo 0–38s and SlGnBqLQDh0 28–30, 74–78s: each destroyed crate counts, not a wave kill or the clear."
+        }
+      ],
+      "repeatable": true,
+      "repeat_hours": 24
     },
     {
       "id": 3956165,
@@ -32145,9 +33701,19 @@
             {
               "kind": "wiki",
               "evidence": "Speak to Ethan (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_a_trip_to_the_swamp_bd13dd)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 415984: A Trip to the Swamp 2bdd250a quotes Ethan on borrowing the spectacles and refusing to go back."
             }
           ],
-          "npc_id": 9500000022
+          "npc_id": 9500000022,
+          "lines": [
+            {
+              "text_id": 415984
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "collect_node",
@@ -32404,9 +33970,25 @@
             {
               "kind": "wiki",
               "evidence": "Speak to Chef Safrie (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_birthday_cake_bake_off_b32518)."
+            },
+            {
+              "kind": "video",
+              "evidence": "K-cv0Q2zJVc 3:56–4:04: Chef Safrie describes her cake in the sponsorship conversation. One Thanks. reply."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 428457 and 407512. Not her generic greeting."
             }
           ],
-          "npc_id": 9000000045
+          "npc_id": 9000000045,
+          "dialogue_string_id": 428457,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 428457,
+              "response_text_id": 407512
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -32863,7 +34445,7 @@
       "title_string_id": 432222,
       "giver_npc_id": 9500000020,
       "prerequisite_quest_ids": [
-        3955756
+        3955757
       ],
       "objectives": [
         {
@@ -32876,16 +34458,12 @@
               "evidence": "Find Bogwart - 0/5 (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_first_bite_9c56fa)."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) wiki: Drake Sullenfangs stands in the Sinking Graveyard and asks for plants to try; the bogwart grows around his spot (the research places him beside Lord William IV). No source shows the plants."
+              "kind": "wiki",
+              "evidence": "Fanbyte FR Quest:First Bite (fr_quest_First_Bite_09c65a9f.html), Tips: Bogworts are in the swampy areas between the cemetery and the warpstone."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) spots checked 2026-11-10 with Studio's terrain probe: standable, open on seven of eight sides, slope at most 16 degrees, 5 m clear of every placed actor and node."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) spot [-2439.06, -31.29, 1193.93] moved to [-2437.06, -31.35, 1193.93]: the server's collision check (zz_node_repair) found the first one unreachable or inside a prop."
+              "evidence": "(R) Estimate the seven Bogwart sites (432227) on the banks by the cattails between the Sinking Graveyard and sg_warpstone_01.adr. The 2014 prop list and zone_0 terrain locate the banks, not the individual plants."
             }
           ],
           "node_type": "quest-drake-bogwart",
@@ -32901,12 +34479,12 @@
               "evidence": "Find Pink Azalea - 0/5 (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_first_bite_9c56fa)."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) wiki: Drake Sullenfangs stands in the Sinking Graveyard and asks for plants to try; the azaleas are the outer ring around his spot. Client 77719 'Pink Azalea' names them. No source shows the plants."
+              "kind": "wiki",
+              "evidence": "Fanbyte FR Quest:First Bite (fr_quest_First_Bite_09c65a9f.html), Tips: Pink Azaleas are in northern Blackspore near the tunnel entrance."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) spots checked 2026-11-10 with Studio's terrain probe: standable, open on seven of eight sides, slope at most 16 degrees, 5 m clear of every placed actor and node."
+              "evidence": "(R) Estimate the seven Pink Azalea sites (432229) on the Blackspore side of sg_blackspore_tunnel_01/02.adr, beyond the last streetlamp and palisade. The 2014 prop list and zone_0 terrain locate the approach, not the individual plants."
             }
           ],
           "node_type": "quest-drake-pink-azalea",
@@ -32965,6 +34543,10 @@
         {
           "kind": "wiki",
           "evidence": "Event quest: offered only while event halloween runs; the wiki files it under 'Super Spooktacular' (https://fr.fanbyte.com/wiki/FR_Quest:First_Bite) (scripts/quest_fidelity.py)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Being Prepared (Team Vampire) 2a702f22: after A Dark Future, catch the scared chicken south of Madam Zelda, bring it to Drake, receive a Vampire Cake Slice. First Bite is next."
         }
       ],
       "description_string_id": 432223,
@@ -33013,9 +34595,14 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Kim McScuttle at Rainbow Lake (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_fish_or_flowers_3b7aa2)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 411973: Kim answers the fish bouquet delivery, as quoted in Fanbyte FR_Quest:Fish_or_Flowers."
             }
           ],
-          "npc_id": 9500000347
+          "npc_id": 9500000347,
+          "dialogue_string_id": 411973
         },
         {
           "kind": "talk_to_npc",
@@ -33032,17 +34619,15 @@
       ],
       "rewards": [
         {
-          "coins": 5,
+          "coins": 36,
           "items": [],
-          "job_xp": {},
+          "job_xp": {
+            "137": 120
+          },
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Fish or Flowers (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_fish_or_flowers_3b7aa2)."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) The wiki lists no coins for this quest; it pays the usual few coins (5) so the end screen has a reward."
+              "evidence": "Fanbyte FR_Quest:Fish_or_Flowers, reward strip: 36 coins, 120 Fisherman stars."
             }
           ]
         }
@@ -33059,13 +34644,18 @@
         {
           "kind": "client",
           "evidence": "Global.Text intro_text_string_id 411961: the strings beside this quest's title in the client's string table, read by eye on 2026-11-10 (the tool pairs a line only when it can match its speaker)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "FR_Place:Sacred_Grove_Shallows, Quests (FR_Place_Sacred_Grove_Shallows_3713f882.html): Keep it Clean level 5, Fish or Flowers? level 10, Shallows: Catch of the Day level 14, Fisherman."
         }
       ],
       "job": 137,
       "description_string_id": 411963,
       "enabled": true,
       "end_text_string_id": 411964,
-      "intro_text_string_id": 411961
+      "intro_text_string_id": 411961,
+      "min_level": 10
     },
     {
       "id": 3957099,
@@ -38058,9 +39648,19 @@
             {
               "kind": "wiki",
               "evidence": "Speak to Counselor Edmond (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_confronting_bigfoot_111bbf)."
+            },
+            {
+              "kind": "video",
+              "evidence": "L27vxozHOls 4:36: Edmond sends the player back to Chatty after the reveal. Global.Text 429083."
             }
           ],
-          "npc_id": 9500000297
+          "npc_id": 9500000297,
+          "lines": [
+            {
+              "text_id": 429083
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -38070,9 +39670,19 @@
             {
               "kind": "wiki",
               "evidence": "Return to Chatty (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_confronting_bigfoot_111bbf)."
+            },
+            {
+              "kind": "video",
+              "evidence": "L27vxozHOls 4:48: Chatty names Bob and asks the player to give him his regards. Global.Text 429087; Robbie answers on the reward screen at 5:20."
             }
           ],
-          "npc_id": 9500000294
+          "npc_id": 9500000294,
+          "lines": [
+            {
+              "text_id": 429087
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -38152,14 +39762,15 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) lab/tools/quest_wire.py: enemy 'cray' is definition [930074, 930075]"
+              "evidence": "(R) 506rO_mhaSs 46–48, 98–100, 146, 152–154: 1/8, 5/8, completion then Return to Teaspoon before the Prince dies. Only the 2+3+3 Royal Servants in Prince of the Low Tide count; both local kinds also occur elsewhere."
             }
           ],
           "kinds": [
             930074,
-            930075
+            930008
           ],
-          "count": 8
+          "count": 8,
+          "in_fight": 14086
         },
         {
           "kind": "talk_to_npc",
@@ -38179,7 +39790,7 @@
           "coins": 0,
           "items": [
             {
-              "definition_id": 15921,
+              "definition_id": 57020,
               "count": 1,
               "source": [
                 {
@@ -38188,7 +39799,7 @@
                 },
                 {
                   "kind": "reconstructed",
-                  "evidence": "(R) This name has 2 rows (colours); the lowest id is used."
+                  "evidence": "(R) Fanbyte fr_item_Star_Shot_Candle_1ecd37d5.html:13–21,32–40: untradeable quest candle. Item table 57020, not the 22,500-coin shop version 15921."
                 }
               ]
             },
@@ -38218,12 +39829,12 @@
           "evidence": "Cook-off Catastrophe (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_cook_off_catastrophe_a4a407)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_Cook_off_Catastrophe_013b1ec7.html:8–15,24: member, level 5 in any combat job. No Chef prerequisite."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 400104: more knockouts welcome; trade the Seaside Stickers at Sizzlebottom. (R) Tarisa’s closing."
         },
         {
           "kind": "wiki",
@@ -38236,19 +39847,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) the wiki gives no period; once a day, as every page that names one says: repeat_hours 24."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) This quest stays disabled (L1202, 2026-11-13): the wiki's goal is 'Knock out some Cray Royal Servants! (0/8)' in the battle 'Prince of the Low Tide!', but that door's fight (fights/14052.json) holds Bandit Patrolmen, Thugawug Stompers and Brugo, no cray, and enemy 930075 is placed nowhere. On again once the fight has its Cray Royal Servants."
         }
       ],
       "description_string_id": 400103,
+      "journal_description_string_id": 400103,
       "intro_text_string_id": 400084,
-      "enabled": false,
-      "end_text_string_id": 416261,
+      "enabled": true,
+      "end_text_string_id": 400104,
       "live_event": "seaside_summer_splash",
       "repeatable": true,
-      "repeat_hours": 24
+      "repeat_hours": 24,
+      "members_only": true,
+      "min_level": 5
     },
     {
       "id": 3957935,
@@ -40274,16 +41884,21 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "collect_node",
           "id": 1,
           "text_string_id": 22606,
           "source": [
             {
               "kind": "wiki",
               "evidence": "Find Chicory (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_what_a_slacker_cf2608)."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte What a Slacker cf2608: Chicory just inside Mushroom Cavern, spotted mushrooms throughout the cave."
             }
           ],
-          "npc_id": 9500000101
+          "node_type": "quest-chicory-q3958194",
+          "quantity": 1
         },
         {
           "kind": "collect_node",
@@ -40334,14 +41949,14 @@
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 22606–07 sends the player to Chicory inside the cavern. 5484 requests the mushrooms; 9518 is Sperry’s response to finding Chicory."
         }
       ],
       "description_string_id": 116019,
       "intro_text_string_id": 16897,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 9518
     },
     {
       "id": 3958198,
@@ -40361,21 +41976,17 @@
               "evidence": "Search past the south bridge leading out of Merry Vale (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_where_is_lugunwump_a7522c)."
             },
             {
-              "kind": "wiki",
-              "evidence": "road_graph.json node 877, where a client road (FabledRealms.map) leaves the Merry Vale warpstone's 200 m ring"
-            },
-            {
               "kind": "reconstructed",
-              "evidence": "(R) which exit is the south bridge is a guess from the map's road ends"
+              "evidence": "(R) FabledRealms.map road_graph.json node 1914, outbound beyond the south sh_bridge_01 at XZ -1239.13, -428.97 in both 2009 and 2014 prop_placements. Search radius inferred, not a captured trigger."
             }
           ],
           "zone_id": 0,
           "position": [
-            -992.0,
-            -40.2,
-            -524.6
+            -1259.7352,
+            -38.62874,
+            -431.30804
           ],
-          "radius": 25
+          "radius": 8
         },
         {
           "kind": "visit_position",
@@ -40387,21 +41998,17 @@
               "evidence": "Search past the north bridge leading out of Merry Vale (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_where_is_lugunwump_a7522c)."
             },
             {
-              "kind": "wiki",
-              "evidence": "road_graph.json node 1582, a client road leaving the Merry Vale warpstone's 200 m ring"
-            },
-            {
               "kind": "reconstructed",
-              "evidence": "(R) which exit is the north bridge is a guess from the map's road ends"
+              "evidence": "(R) FabledRealms.map road_graph.json node 856, outbound beyond the north sh_bridge_01 at XZ -833.51, -392.41 in both 2009 and 2014 prop_placements. Search radius inferred, not a captured trigger."
             }
           ],
           "zone_id": 0,
           "position": [
-            -1020.5,
-            -34.2,
-            -270.5
+            -799.78485,
+            -34.00853,
+            -390.27875
           ],
-          "radius": 25
+          "radius": 12
         },
         {
           "kind": "visit_position",
@@ -40413,21 +42020,17 @@
               "evidence": "Search past the west bridge leading out of Merry Vale (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_where_is_lugunwump_a7522c)."
             },
             {
-              "kind": "wiki",
-              "evidence": "road_graph.json node 1907, the westmost client road leaving the Merry Vale warpstone's 200 m ring"
-            },
-            {
               "kind": "reconstructed",
-              "evidence": "(R) which exit is the west bridge is a guess from the map's road ends"
+              "evidence": "(R) FabledRealms.map road_graph.json node 881, outbound beyond the west sh_bridge_01 at XZ -901.96, -689.47 in both 2009 and 2014 prop_placements. Search radius inferred, not a captured trigger."
             }
           ],
           "zone_id": 0,
           "position": [
-            -1382.5,
-            -44.8,
-            -448.6
+            -870.9329,
+            -38.53299,
+            -709.667
           ],
-          "radius": 25
+          "radius": 9
         },
         {
           "kind": "talk_to_npc",
@@ -40437,9 +42040,20 @@
             {
               "kind": "wiki",
               "evidence": "Speak to Liana (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_where_is_lugunwump_a7522c)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) G387007–8 say Liana appears; G74190 dismisses the scarf as a fairy's and claims to have seen the sister. Fanbyte requires all bridges even if west is first."
             }
           ],
-          "npc_id": 9500000390
+          "npc_id": 9500000390,
+          "dialogue_string_id": 74190,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 74190
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -40481,7 +42095,7 @@
           "evidence": "(R) Turn-in text from the client's own quest block (title + 2, scripts/quest_text_backfill.py rules): 73425 'That... that's Lugunwump's scarf!<BR><BR>She must be inside that cave!'."
         }
       ],
-      "description_string_id": 73422,
+      "description_string_id": 73424,
       "intro_text_string_id": 73422,
       "enabled": true,
       "end_text_string_id": 73425
@@ -41440,11 +43054,17 @@
               "evidence": "The fisherman at the hole."
             },
             {
-              "kind": "wiki",
-              "evidence": "spawn_guid 100000090038"
+              "kind": "client",
+              "evidence": "Global.Text 92639 matches the fisherman’s reply on The Hole Thing: the hole is open and he offers one of his fish."
             }
           ],
-          "npc_id": 9500005942
+          "npc_id": 9500005942,
+          "dialogue_string_id": 92639,
+          "lines": [
+            {
+              "text_id": 92639
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -42627,9 +44247,19 @@
             {
               "kind": "wiki",
               "evidence": "Ask Counselor Jacen about \"Bigfoot\" (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_bigfooted_friend_76f340)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 429221: Jacen explains why Bigfoot needs protection and sends the player after the rival counselors."
             }
           ],
-          "npc_id": 9500000298
+          "npc_id": 9500000298,
+          "lines": [
+            {
+              "text_id": 429221
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "complete_dungeon",
@@ -42651,9 +44281,19 @@
             {
               "kind": "wiki",
               "evidence": "Return to Robbie (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_bigfooted_friend_76f340)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 429227: Robbie asks the player to taunt Camp Chatty after defending Bigfoot."
             }
           ],
-          "npc_id": 9500000318
+          "npc_id": 9500000318,
+          "lines": [
+            {
+              "text_id": 429227
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -42789,7 +44429,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) The timed Snowhill challenge 733 in world_challenges.json; only the server-settled win counts."
+              "evidence": "(R) 733 links Day 2 to the end of a Snowball Fighting match (queue 51). Complete, not win: either team at 80 hits, never a forfeit."
             }
           ],
           "minigame_id": 733,
@@ -43146,7 +44786,7 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "finish_minigame",
+          "kind": "defeat",
           "id": 1,
           "text_string_id": 441165,
           "source": [
@@ -43155,12 +44795,12 @@
               "evidence": "Global.Text 441165: Defeat attacking snowmen in Snowhill."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) The timed Snowhill challenge 734 in world_challenges.json; only the server-settled win counts."
+              "kind": "wiki",
+              "evidence": "fr_quest_Day_6_Defend_the_Gifting_Tree_e53f6497: knock over 15 attacking snowmen with Anti-Snowman Snowballs near the Gifting Tree."
             }
           ],
-          "minigame_id": 734,
-          "count": 1
+          "model_id": 1907,
+          "count": 15
         }
       ],
       "rewards": [
@@ -43429,7 +45069,7 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "finish_minigame",
+          "kind": "use_ability",
           "id": 1,
           "text_string_id": 441201,
           "source": [
@@ -43438,12 +45078,17 @@
               "evidence": "Global.Text 441201: Hit the Abominable Snowman with snowballs."
             },
             {
+              "kind": "wiki",
+              "evidence": "fr_quest_Day_12_Abominable_Invasion_054503da: hit the Abominable Snowman ten times. Defeating him is not required."
+            },
+            {
               "kind": "reconstructed",
-              "evidence": "(R) The timed Snowhill challenge 735 in world_challenges.json; only the server-settled win counts."
+              "evidence": "(R) Global.Text 441200, 441317: use the pile's ability on the Abominable Snowman (model 1944). The Anti-Snowman Snowball name 421181 keys the server hit counter, not a client cast id."
             }
           ],
-          "minigame_id": 735,
-          "count": 1
+          "ability_id": 421181,
+          "target_actor_kind_id": 1944,
+          "count": 10
         }
       ],
       "rewards": [
@@ -45445,6 +47090,71 @@
       "live_event": "summer_camp",
       "repeatable": true,
       "repeat_hours": 24
+    },
+    {
+      "id": 3958677,
+      "title_string_id": 117252,
+      "giver_npc_id": 9500000773,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "finish_minigame",
+          "id": 1,
+          "text_string_id": 117262,
+          "minigame_id": 127,
+          "count": 1,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Shooshbooming, fr_quest_Shooshbooming_c9ad8cea (Fanbyte, 2010-01-03). Members only. Finish the run, return to Tad for 9 coins and free trips to the top."
+            },
+            {
+              "kind": "client",
+              "evidence": "MiniGameData 127; Global.Text 36770 Shooshbooming Barrel, 431182 interact at the summit."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 140812,
+          "npc_id": 9500000773,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Shooshbooming, fr_quest_Shooshbooming_c9ad8cea (Fanbyte, 2010-01-03). Members only. Finish the run, return to Tad for 9 coins and free trips to the top."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 9,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Shooshbooming, fr_quest_Shooshbooming_c9ad8cea (Fanbyte, 2010-01-03). Members only. Finish the run, return to Tad for 9 coins and free trips to the top."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Shooshbooming, fr_quest_Shooshbooming_c9ad8cea (Fanbyte, 2010-01-03). Members only. Finish the run, return to Tad for 9 coins and free trips to the top."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Stable local quest key. The client supplies title 117252 and game 127, not the quest number."
+        }
+      ],
+      "enabled": true,
+      "members_only": true,
+      "intro_text_string_id": 117251,
+      "description_string_id": 117253,
+      "end_text_string_id": 117254
     }
   ]
 }

@@ -9,7 +9,7 @@
 //! Client rules: the 35/10 handler skips a guid the client has not spawned (`00984960`), a full
 //! record needs an image key that resolves to a minimap image (`01025670`), and the marker dies
 //! with the actor (so no 35/11). The decoder is `support/quest_marker_packets.rs`.
-use osfr_tools::{startup_world::parse_add_npc, world::NpcVisibility};
+use osfr_tools::{encounter::EncounterEngine, startup_world::parse_add_npc, world::NpcVisibility};
 use serde_json::{Value, json};
 use std::{collections::BTreeSet, fs};
 
@@ -155,6 +155,62 @@ fn shipped_content_marks_every_always_on_enemy_as_combat() {
 }
 
 #[test]
+fn hostile_field_spawns_carry_numbered_plates_and_localized_titles() {
+    // Use the real template: the fixture's zeroed profile would mask a missing
+    // bypass on Jintaka. Exercise all three variable strings before the title.
+    let fixture = Fixture::copied();
+    rewrite(&fixture, |file| {
+        let row = file["enemies"].as_array_mut().unwrap().iter_mut()
+            .find(|row| row["guid"] == 9_500_000_321_u64).unwrap();
+        row["texture_alias"] = json!("armor");
+        row["tint_alias"] = json!("red");
+    });
+    let dir = content_dir();
+    let mut engine = EncounterEngine::load(&dir, None).unwrap();
+    engine.load_behaviours(&dir.join("behaviours.json")).unwrap();
+    engine.load_field_enemies(fixture.field_path()).unwrap();
+    engine.load_field_camps(&dir).unwrap();
+    let mut field = engine.take_shared_fields().unwrap();
+    assert!(field.initialization(9_500_000_508).unwrap().is_empty());
+    field.set_active_quests(&BTreeSet::from([3_000_086]), &BTreeSet::new());
+    let spawn = |guid| {
+        let packets = field.initialization(guid).unwrap();
+        assert_eq!(cursors(&packets), [(guid, Some(11), false)], "one fight cursor");
+        parse_add_npc(&packets[spawn_index(&packets, guid).unwrap()]).unwrap()
+    };
+
+    for (guid, name, title, profile, image, prominent) in [
+        (131_000_103_001, 440711, 0, 2001, 45719, 0),
+        (131_000_103_010, 440712, 0, 2003, 45718, 0),
+        (100_000_003_525, 440717, 0, 2007, 45722, 0),
+        (100_000_003_524, 440718, 0, 2006, 45721, 0),
+        (100_000_004_128, 440724, 440725, 0, 45720, 1),
+        (9_500_000_321, 440719, 440720, 8, 0, 1),
+        (9_500_000_508, 440729, 440730, 0, 45724, 1),
+    ] {
+        let npc = spawn(guid);
+        assert_eq!((npc.name_string_id, npc.sub_text_name_string_id), (name, title), "{guid}");
+        assert_eq!((npc.active_profile, npc.nameplate_image_id), (profile, image), "{guid}");
+        assert_eq!((npc.disposition, npc.interact_range, npc.name_color), (0, 100, -65536));
+        assert_eq!((npc.hide_nameplate, npc.unknown_flag_41, npc.name_scale), (0, prominent, 0.0));
+        assert!(npc.unknown_float_51 > 0.0 && npc.unknown_float_51 < 0.1,
+            "zero would restore the session’s seven-metre X prompt");
+        assert_eq!((npc.image_set_id, npc.notification_image_set_id), (0, 0));
+        if guid == 9_500_000_321 {
+            assert_eq!(npc.npc_name, "Stompenmugg");
+            assert_eq!(npc.texture_alias, "armor");
+            assert_eq!(npc.tint_alias, "red");
+        }
+    }
+
+    // No inferred badge from a neighbouring Bixie's level or weapon.
+    let other = spawn(131_000_103_015);
+    assert_eq!(other.name_string_id, 440713);
+    assert_eq!((other.sub_text_name_string_id, other.name_color), (-1, 0));
+    assert_eq!((other.active_profile, other.nameplate_image_id), (8, 0));
+}
+
+#[test]
 fn a_quest_unlocked_enemy_is_marked_when_it_appears() {
     let file = field_file();
     let row = file["enemies"]
@@ -271,6 +327,7 @@ fn a_respawned_enemy_gets_its_marker_again() {
         }
     }
     let packets = back.expect("the wolf respawns");
+    assert_eq!(cursors(&packets), [(WOLF, Some(11), false)]);
     assert_eq!(
         marker_after_spawn(&packets, WOLF),
         Some(enemy_marker(&file["combat_marker"], WOLF))

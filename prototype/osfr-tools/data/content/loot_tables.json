@@ -1,0 +1,120 @@
+{
+  "schema_version": 1,
+  "tables": [
+    {
+      "key": "low-tide-field",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "USbT8xq59VY 840–842: 9 coins and Journeyman Wizard Gloves; uqxnwGlcDSY 180–182: 24 coins and Urgent Care Medic Boots during 2x Coins."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Two unisex pairings at equal weights. Second base inferred as 12 before Power Hour. Exact drop odds unknown."
+        }
+      ],
+      "entries": [
+        {
+          "kind": "item",
+          "weight": 1,
+          "definition_id": 76405
+        },
+        {
+          "kind": "item",
+          "weight": 1,
+          "definition_id": 76085,
+          "coins": 3
+        }
+      ]
+    },
+    {
+      "key": "shore-cray",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "USbT8xq59VY 798, 820, 874–876: individual 2, 1 and 3 coin lines during shore combat."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) One base coin, equal weights on the observed small amounts; no certain source for the nearby Swooper, housing and potion drops."
+        }
+      ],
+      "entries": [
+        {
+          "kind": "nothing",
+          "weight": 1
+        },
+        {
+          "kind": "coins",
+          "weight": 1,
+          "amount": 1
+        },
+        {
+          "kind": "coins",
+          "weight": 1,
+          "amount": 2
+        }
+      ]
+    },
+    {
+      "key": "necronomicus-field",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "VESH7sGwKkQ 230–232s: 8 coins and one Base Defense Warrior Helm. uSIHgVhmk1E 82s: 12 coins and one Down-N-Out Brawler Bandana. ORdQRt3BlBU 472s: 7 coins and one Apprentice Wizard Shoes. The Wild weapons, Wilds Wall and Wilds Wood-Frame Square Window in these receipts lack verified release item IDs and are omitted."
+        },
+        {
+          "kind": "client",
+          "evidence": "Release item-table.json: item 76315 → Global.Text 133323 Base Defense Warrior Helm; item 75850 → Global.Text 132858 Down-N-Out Brawler Bandana; items 76379/76380 → 133387 Apprentice Wizard Shoes, same class and slot with different GenderUsage."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Equal weights for the three observed pairs; shoe fit follows the release models, not recovered probabilities or an exhaustive loot list. Coins here are additional to the 7 in field_kill_rewards.json."
+        }
+      ],
+      "entries": [
+        {
+          "kind": "item",
+          "weight": 1,
+          "definition_id": 76315,
+          "quantity": 1,
+          "coins": 1
+        },
+        {
+          "kind": "item",
+          "weight": 1,
+          "definition_id": 75850,
+          "quantity": 1,
+          "coins": 5
+        },
+        {
+          "kind": "item",
+          "weight": 1,
+          "definition_id": 76379,
+          "quantity": 1
+        }
+      ]
+    },
+    {
+      "key": "robgoblin-shiny",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "Bcja1dF01z4 4:42–4:44: Robgoblin Kaboomer defeat followed by one Robgoblin Shiny. Also 9:00, 16:46."
+        },
+        {
+          "kind": "client",
+          "evidence": "Item 18173: Global.Text 8460 Robgoblin Shiny."
+        }
+      ],
+      "entries": [
+        {
+          "kind": "item",
+          "weight": 1,
+          "definition_id": 18173,
+          "quantity": 1
+        }
+      ]
+    }
+  ]
+}

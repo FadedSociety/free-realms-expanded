@@ -185,16 +185,6 @@
       },
       "source": "(R) rc-0136 pacing for Tormented Spirits!: tuned so a solo Brawler at its recommended level wins it in 60-150 s in the simulator (tests/instance_pacing.rs); every value is local balance; L1198: the owner kept the natural enemy curve (2026-11-13: 'Remove the damage and 2x hp'), so this fight's 60-150 s solo pace comes from 5 waves 15 s apart"
     },
-    "14028": {
-      "wave_gap_ms": 8500,
-      "attack_ms": 2300,
-      "heals": {
-        "chance": 0.8,
-        "budget_pct": 400,
-        "cooldown_ms": 3000
-      },
-      "source": "(R) Crafty Robgoblins: keep the four authored packs and their 20 kills. Use the field approach, recovery interval, swing cadence and capped heart drops for solo play."
-    },
     "14033": {
       "wave_gap_ms": 15000,
       "attack_ms": 2300,
@@ -410,13 +400,14 @@
     "14086": {
       "waves": 3,
       "local_aggro": true,
+      "wave_gap_ms": 15000,
       "attack_ms": 2300,
       "heals": {
         "chance": 0.8,
         "budget_pct": 400,
         "cooldown_ms": 3000
       },
-      "source": "(R) 506rO_mhaSs 26–174 s: 2/8 then 5/8, Return before the Prince engages. Walk to each post after the previous group falls; no repeated rounds. Attack timing and heals are local balance."
+      "source": "(R) 506rO_mhaSs 26–174 s: three orders, 2/8 and 5/8 between groups, Return before the Prince engages. Play the 2+3+3 servants once. The gap (capped by groups.max_gap_ms), attacks and heal budget retain local balance."
     },
     "14088": {
       "waves": 6,

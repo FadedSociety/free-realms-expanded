@@ -74,6 +74,7 @@ impl Gameplay {
         let pirates = || self.pirates_table().map(u64::from);
         chess.or(self.checkers.hosted_table()).or_else(derby).or_else(pirates)
             .or_else(|| self.soccer_room.as_ref().map(|room| u64::from(room.id)))
+            .or_else(|| self.snow_seat.as_ref().map(|seat| u64::from(seat.id)))
     }
 
     /// The World no longer holds the game this player sits in.
@@ -82,6 +83,7 @@ impl Gameplay {
             derby.orphan();
         }
         self.orphan_pirates();
+        if let Some(seat) = &mut self.snow_seat { seat.lost = true; }
         if let Some(room) = &mut self.soccer_room {
             room.lost = true;
         }
@@ -102,10 +104,14 @@ impl Gameplay {
             }
             HostedTable::Pirates(pirates) => self.lend_pirates(*pirates),
             HostedTable::Soccer(table) => self.lend_soccer(table),
+            HostedTable::Snowfight(game) => self.snow_table = Some(game),
         }
     }
 
     pub(crate) fn reclaim_table(&mut self) -> Option<(HostedTable, Vec<ChessMessage>)> {
+        if let Some(table) = self.snow_table.take() {
+            return Some((HostedTable::Snowfight(table), crate::hosted_table::messages(std::mem::take(&mut self.snow_relay))));
+        }
         let chess = self.chess.as_mut().and_then(ChessService::reclaim);
         let chess = chess.map(|(table, relay)| (HostedTable::Chess(table), relay));
         let checkers = self.checkers.reclaim();

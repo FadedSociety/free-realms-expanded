@@ -14,6 +14,7 @@ import json
 import struct
 import sys
 import zlib
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -163,6 +164,36 @@ def install(root: Path, cache: Path = CACHE) -> None:
     for target, data in checked:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
+
+
+def stage_terrain_calendar(client: Path, content: Path, now: datetime) -> None:
+    """Only edit the new run copy. Never bake a launch year into a release."""
+    target = client / "custom/TerrainCalendarDefinitions.txt"
+    areas = content / "client_areas.json"
+    if not target.is_file() or not areas.is_file():
+        return
+    config = json.loads(areas.read_bytes())
+    winter = next((s for s in config["seasons"] if s["name"] == "Snow Days"), None)
+    if winter is None:
+        return
+    # 010c6060 compares both yearly boundaries in 2000, so Dec..Jan is
+    # always empty. Stage a single absolute interval spanning the new year.
+    offset = timedelta(minutes=config["utc_offset_minutes"])
+    today = (now.astimezone(timezone.utc) + offset).date()
+    start = winter["start_month"], winter["start_day"]
+    end = winter["end_month"], winter["end_day"]
+    year = today.year - (start > end and (today.month, today.day) <= end)
+    first = datetime(year, *start) - offset
+    limit = datetime(year + (start > end), *end) + timedelta(days=1) - offset
+    rows = target.read_bytes().splitlines(keepends=True)
+    for i, row in enumerate(rows):
+        if row.startswith(b"1^Christmas^"):
+            fields = row.split(b"^")
+            fields[2:5] = [first.strftime("%Y-%m-%dT%H:%M:%SZ").encode(),
+                           limit.strftime("%Y-%m-%dT%H:%M:%SZ").encode(), b"0"]
+            rows[i] = b"^".join(fields)
+            target.write_bytes(b"".join(rows))
+            break
 
 
 def build(out: Path, cache: Path = CACHE) -> dict:

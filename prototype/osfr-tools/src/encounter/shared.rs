@@ -3,6 +3,21 @@ use super::field::Wander;
 use super::field_rewards::KillCredit;
 use super::*;
 
+/// The cast belongs to the physical enemy, not the session driving this tick.
+#[derive(Clone)]
+pub(super) struct FieldWindup {
+    pub(super) target: u64,
+    pub(super) attack: String,
+    pub(super) contact_ms: u64,
+}
+
+/// The last field tick's observations for relocation and scripted pack alerts.
+#[derive(Clone, Copy)]
+pub(super) struct FieldSight {
+    pub(super) position: [f32; 3],
+    pub(super) ninja_concealed: bool,
+}
+
 /// (R) The one field-simulation value. The engine and the world each own one
 /// `FieldSim`, and `with_shared_fields` swaps the whole value in and out for a
 /// single action. A future per-field collection belongs in here, never as a
@@ -12,11 +27,19 @@ pub(super) struct FieldSim {
     /// Field enemies: health, presence, motion, roam/leash and respawn clocks.
     pub(super) enemies: Vec<FieldEnemy>,
     pub(super) grove: Option<raven::Grove>,
+    pub(super) nekark: Option<nekark::Run>,
+    /// Temporary friendly actors use the same interest set, never the attackable roster.
+    pub(super) decoys: Vec<super::battle_items::ThugawugDecoy>,
+    pub(super) bubbles: Vec<field::CrayBubble>,
+    pub(super) decoy_serial: u32,
     /// Patrols belong to physical actors, not to the battle several of them can start.
     pub(super) wander: BTreeMap<u64, Wander>,
     /// Enemy GUID to its last attack time. `tick_encounter` and `tick_field`
     /// read and write it; `reset_session` clears it selectively on exit.
     pub(super) attacks: BTreeMap<u64, u64>,
+    /// Casting field roster slot -> (victim, visual expiry). Only live drain beams.
+    pub(super) drains: BTreeMap<usize, (u64, u64)>,
+    pub(super) windups: BTreeMap<u64, FieldWindup>,
     /// The next member effects pass consumes each landed hit once, before the next motion.
     pub(super) incoming: BTreeMap<u64, Vec<arena_ai::IncomingHit>>,
     pub(super) statuses: kits::status::StatusSet,
@@ -30,8 +53,7 @@ pub(super) struct FieldSim {
     /// What each field enemy's brain remembers, from the moment it notices a player until
     /// it is home again or dead (`field.rs`).
     pub(super) brains: BTreeMap<u64, super::brain::Memory>,
-    /// Where each player stood at the last field tick (a relocation faces its target).
-    pub(super) seen: BTreeMap<u64, [f32; 3]>,
+    pub(super) seen: BTreeMap<u64, FieldSight>,
     /// Enemies the client was told are running home, until it is told they arrived.
     pub(super) homing: BTreeSet<u64>,
     /// PB2: every grouped player in this field as (group, position), and the open-world reach
@@ -79,6 +101,8 @@ pub enum SharedFieldAction {
         slot: i32,
         target: u64,
     },
+    /// A confirmed 42/15 or checked 42/16 inventory use, centred on the sender.
+    ImmediateItem { request: [u8; 8] },
     Interact {
         target: u64,
         flag: u8,
@@ -92,6 +116,7 @@ pub enum SharedFieldAction {
 impl SharedFieldAction {
     pub fn target(&self) -> u64 {
         match *self {
+            Self::ImmediateItem { .. } => 0,
             Self::Ability { target, .. }
             | Self::Item { target, .. }
             | Self::Interact { target, .. }
@@ -108,6 +133,7 @@ impl SharedFieldAction {
                 target.to_le_bytes().to_vec(),
             ]
             .concat(),
+            Self::ImmediateItem { request } => request.to_vec(),
             Self::Item { slot, target } => [
                 header(36, 10),
                 2_i32.to_le_bytes().to_vec(),
@@ -194,6 +220,9 @@ impl SharedFieldState {
             .iter()
             .find(|f| f.actor.guid == guid)
             .map(|f| f.state.position)
+            .or_else(|| self.field_sim.watcher().filter(|w| w.guid == guid).map(|w| w.position))
+            .or_else(|| self.field_sim.decoys.iter().find(|d| d.guid == guid).map(|d| d.position))
+            .or_else(|| self.field_sim.bubbles.iter().find(|b| b.guid == guid).map(|b| b.position))
             .or_else(|| {
                 self.battles
                     .iter()
@@ -229,6 +258,9 @@ impl SharedFieldState {
         self.dots
             .retain(|caster, dots| ready.contains(caster) && !dots.is_empty());
         self.field_sim.incoming.retain(|victim, _| ready.contains(victim));
+        self.field_sim.windups.retain(|_, cast| ready.contains(&cast.target));
+        // Runs even if the last player left and no engine will drive motion again.
+        self.field_sim.retain_decoys(|d| ready.contains(&d.owner) && now_ms < d.expires_ms);
         // Players who left the field neither share future kills nor keep drops.
         for (player, credits) in &mut self.field_sim.kills.credits {
             let present = ready.contains(player);
@@ -284,14 +316,21 @@ impl SharedFieldState {
     /// outside them is gone at once, mid-chase or not, so nothing of an ended event stays.
     pub fn set_active_quests(&mut self, active: &BTreeSet<u32>, events: &BTreeSet<String>) {
         self.events.clone_from(events);
+        let phase = self.field_sim.nekark_phase(active);
         for f in &mut self.field_sim.enemies {
             if self.field_sim.grove.is_some() && raven::combatant(f.actor.guid) {
                 continue; // The reveal owns both halves of the Queen/Raven swap.
             }
             let on = in_event(&f.actor, events);
-            let eligible =
-                f.quest_ids.is_empty() || f.quest_ids.iter().any(|id| active.contains(id));
-            f.present = on && (eligible || f.motion != FieldMotion::Idle && f.state.health > 0);
+            // Visitors and campaign players can coexist. The per-viewer interest
+            // list hides the other role; only the combat role needs a quest holder.
+            let eligible = f.camp_view == field_camps::CampView::Visitor
+                || f.quest_ids.is_empty() || f.quest_ids.iter().any(|id| active.contains(id));
+            f.present = if nekark::part(f.actor.guid) {
+                eligible && phase.contains(&f.actor.guid)
+            } else {
+                on && (eligible || f.motion != FieldMotion::Idle && f.state.health > 0)
+            };
             if !(eligible && on) && f.motion == FieldMotion::Chasing {
                 f.motion = FieldMotion::Returning;
                 f.target = None;
@@ -322,6 +361,15 @@ impl SharedFieldState {
                 position: f.state.position,
                 engaged: f.motion == FieldMotion::Chasing,
             })
+            .chain(self.field_sim.watcher())
+            .chain(self.field_sim.bubbles.iter().map(|b| crate::world::NpcInterest {
+                guid: b.guid, position: b.position, engaged: true,
+            }))
+            .chain(self.field_sim.decoys.iter().map(|d| crate::world::NpcInterest {
+                guid: d.guid,
+                position: d.position,
+                engaged: true,
+            }))
             // L1187 (lead): F2's rule (a battle row an entrance stands for is not drawn) and EV's
             // (a battle runs only during its event) together.
             .chain((self.doors.drawn(&self.battles))
@@ -338,6 +386,15 @@ impl SharedFieldState {
     pub fn initialization(&self, guid: u64) -> io::Result<Vec<Vec<u8>>> {
         if let Some(packets) = self.grove_scenery(guid) {
             return Ok(packets);
+        }
+        if guid == nekark::WATCHING && self.field_sim.watcher().is_some() {
+            return Ok(vec![nekark::watcher_packet()]);
+        }
+        if let Some(bubble) = self.field_sim.bubbles.iter().find(|b| b.guid == guid) {
+            return Ok(bubble.spawn());
+        }
+        if let Some(decoy) = self.field_sim.decoys.iter().find(|d| d.guid == guid) {
+            return Ok(vec![decoy.spawn()?]);
         }
         if let Some(f) = self
             .field_sim
@@ -357,8 +414,10 @@ impl SharedFieldState {
             } else {
                 1
             };
-            packets.push(animation(guid, pose, true));
-            packets.push(relevance(&[guid], false));
+            if !nekark::part(guid) || pose != 1 {
+                packets.push(animation(guid, pose, true));
+            }
+            packets.push(wire::field_relevance(std::iter::once(f)));
             return Ok(packets);
         }
         if let Some(b) = self.open_battles().find(|b| b.spawner.guid == guid) {
@@ -406,7 +465,12 @@ impl EncounterEngine {
         self.field_sim.homes = self.field_sim.enemies.iter().map(|f| f.actor.clone()).collect();
         // Field-only battles have no separate world actor. Keep their actual
         // field GUIDs, not a second prompt or interaction target for the spawner.
-        let battles: Vec<_> = self.battles.iter().filter(|b| !b.field_only).cloned().collect();
+        // A fixed journal door can be a Talk actor before and after the challenge.
+        // Leave its one body and both 26/8 and 26/10 with the viewer's quest router.
+        let private: BTreeSet<_> = self.entrances().into_iter().flat_map(|table| &table.entrances)
+            .filter(|row| row.quest_gate.is_some()).map(|row| row.guid).collect();
+        let battles: Vec<_> = self.battles.iter()
+            .filter(|b| !b.field_only && !private.contains(&b.spawner.guid)).cloned().collect();
         self.shared_fields = Some(Arc::new(
             self.field_sim
                 .enemies
@@ -418,8 +482,12 @@ impl EncounterEngine {
         Some(SharedFieldState {
             field_sim: FieldSim {
                 enemies: std::mem::take(&mut self.field_sim.enemies),
+                nekark: self.field_sim.nekark.take(),
                 wander: std::mem::take(&mut self.field_sim.wander),
                 grove: self.field_sim.grove.take(),
+                decoys: std::mem::take(&mut self.field_sim.decoys),
+                bubbles: std::mem::take(&mut self.field_sim.bubbles),
+                decoy_serial: self.field_sim.decoy_serial,
                 ..FieldSim::default()
             },
             dots: BTreeMap::new(),
@@ -434,6 +502,10 @@ impl EncounterEngine {
             // Closed until the host's first tick names the running events.
             events: BTreeSet::new(),
         })
+    }
+
+    pub(crate) fn uses_shared_field(&self) -> bool {
+        self.shared_fields.is_some()
     }
 
     pub fn shared_field_guids(&self) -> impl Iterator<Item = u64> + '_ {
@@ -628,15 +700,11 @@ impl EncounterEngine {
         self.with_shared_fields(runtime, sender, |engine| {
             let mut out = EncounterOutcome::default();
             engine.tick_job_effects(now_ms, &mut out)?;
-            if let Some(hits) = engine.field_sim.incoming.remove(&sender)
-                && !engine.god && engine.state.player_health > 0
-                && let Some(at) = engine.field_sim.seen.get(&sender).copied()
-            {
-                for hit in hits {
-                    for rider in hit.riders {
-                        engine.apply_status(sender, &rider.status, rider.ms, now_ms, &mut out);
+            if let Some(hits) = engine.field_sim.incoming.remove(&sender) {
+                if let Some(sight) = engine.field_sim.seen.get(&sender).copied() {
+                    for hit in &hits {
+                        engine.react_to_incoming(hit, sight.position, now_ms, &mut out)?;
                     }
-                    engine.react_to_hit(hit.attacker, hit.damage, at, now_ms, &mut out)?;
                 }
             }
             engine.claim_kill_credits(sender, now_ms, &mut out);

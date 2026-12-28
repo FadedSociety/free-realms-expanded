@@ -3,6 +3,7 @@
 //! the second part is the frozen interface the other combat pieces call. Piece P1
 //! (`combat-wire`) owns the bodies.
 use super::*;
+use director::fight::EnemyPlate;
 
 #[path = "wire_templates.rs"]
 pub mod templates;
@@ -254,11 +255,25 @@ pub(super) fn instance_relevance(guids: &[u64], guide: bool) -> impl Iterator<It
 }
 
 fn relevance_with(guids: &[u64], guide: bool, cursor: u8) -> Vec<u8> {
+    cursor_rows(guids.iter().enumerate().map(|(i, &guid)| {
+        (guid, if guide && i == 0 { TALK_CURSOR } else { cursor })
+    }))
+}
+
+/// Field bodies already carry their own map markers. Only a starter opens a menu.
+pub(super) fn field_relevance<'a>(actors: impl ExactSizeIterator<Item = &'a FieldEnemy>) -> Vec<u8> {
+    cursor_rows(actors.map(|f| {
+        (f.actor.guid, if f.is_starter() { COMBAT_CURSOR } else { FIGHT_CURSOR })
+    }))
+}
+
+fn cursor_rows(rows: impl ExactSizeIterator<Item = (u64, u8)>) -> Vec<u8> {
     let mut b = header(35, 12);
-    b.extend((guids.len() as i32).to_le_bytes());
-    for (i, g) in guids.iter().enumerate() {
-        b.extend(g.to_le_bytes());
-        b.extend([1, if guide && i == 0 { TALK_CURSOR } else { cursor }, 0]);
+    b.reserve(4 + rows.len() * 11);
+    b.extend((rows.len() as i32).to_le_bytes());
+    for (guid, cursor) in rows {
+        b.extend(guid.to_le_bytes());
+        b.extend([1, cursor, 0]);
     }
     b
 }
@@ -313,21 +328,13 @@ pub fn zone_begin_packet(zone: &ZoneTransition) -> Vec<u8> {
     b
 }
 
-/// AddNpc `interact_range` (+133) for an engine actor: the guide 12 m, an instance enemy 100, an
-/// open-world enemy 0, captives, talkers and pickups 3. The X prompt's distance test is separate:
-/// 00baf6e0 reads actor +0x1818 (AddNpc float +237 or the session default).
-/// The Kaboomers' 3 drew the prompt over them (owner, rc-0137),
-/// and so did every dungeon enemy whose hit comes from its rank (owner 2026-11-13: "add an
-/// identifier for enemies spawned in dungeons and inside instances"). `enemy` is that marker.
-/// L1213 (A43): an instance enemy with reach 0 could not be clicked at all (the click walked the
-/// player to it and never attacked). Live sent its instance hostiles 100 with 35/12 cursor 11
-/// (p12: all 52 Bixie Soldier, Battlemage and wave-wolf AddNpc rows), and with both the press-X
-/// prompt stays off them and a click attacks (native, 2026-11-14). Open-world enemies keep 0 and
-/// cursor 1, as before; they are not checked natively with 100 (R).
+/// AddNpc +133 controls click-to-walk. Field combatants use the live instance
+/// pair (reach 100, cursor 11); guides, opening actors and interactable props
+/// still have their own approach ranges.
 fn reach(disposition: i32, enemy: bool, instance: bool) -> i32 {
     match disposition {
         2 => 12,
-        0 if enemy && instance => INSTANCE_ENEMY_REACH,
+        0 if enemy && instance => FIGHT_REACH,
         0 if enemy => 0,
         _ => OBJECT_REACH,
     }
@@ -346,8 +353,8 @@ pub(super) fn spawn_coin(template: &[u8], actor: &Actor) -> Vec<u8> {
     packet
 }
 
-/// Live's AddNpc reach for an instance hostile (p12).
-const INSTANCE_ENEMY_REACH: i32 = 100;
+/// Client click reach only. Server damage range still comes from the job and weapon.
+const FIGHT_REACH: i32 = 100;
 
 pub(super) struct SpawnMotion {
     pub stand: i32,
@@ -360,12 +367,56 @@ pub(super) const STANDING: SpawnMotion = SpawnMotion { stand: 1, speed: 3.0 };
 /// (`content_spawn_template`), retaining this actor's name, texture, scale and motion.
 pub(super) fn spawn_starter(template: &[u8], a: &Actor, position: [f32; 3]) -> Vec<u8> {
     let mut packet = spawn_actor(template, a, position, 1, None, 100, STANDING);
-    // Last five AddNpc words follow the variable strings. As for static entrances,
-    // ActiveProfile must not take precedence over the crossed-swords NameplateImageId.
-    let end = packet.len();
-    packet[end - 20..end - 16].fill(0);
-    packet[end - 4..].copy_from_slice(&default_battle_icon().to_le_bytes());
+    set_plate_image(&mut packet, 0, default_battle_icon());
     packet
+}
+
+// The last five AddNpc words follow the variable strings. Profile 0 lets the
+// explicit image win when there is no known matching profile (009622f0).
+fn set_plate_image(packet: &mut [u8], profile: i32, image: i32) {
+    let end = packet.len();
+    packet[end - 20..end - 16].copy_from_slice(&profile.to_le_bytes());
+    packet[end - 4..].copy_from_slice(&image.to_le_bytes());
+}
+
+/// Only fighting field bodies use these plates, not starters or instance
+/// copies of the same definition. The numbered art is not the server level.
+pub(super) fn spawn_field_enemy(
+    template: &[u8],
+    a: &Actor,
+    position: [f32; 3],
+    enemy_name_scale: f32,
+) -> Vec<u8> {
+    let mut b = actor_body(template, a, position, 0, FIGHT_REACH, STANDING);
+    // The X popup tests a *different* radius (+237). Zero falls back to 7 m.
+    // Keep the fight cursor clickable without advertising a talk interaction.
+    b[237..241].copy_from_slice(&0.01_f32.to_le_bytes());
+    let plate = field_plate(&mut b, a.definition_id);
+    finish_actor(b, a, a.nameplate.or(plate), Some(enemy_name_scale))
+}
+
+fn field_plate(b: &mut [u8], definition_id: i32) -> Option<EnemyPlate> {
+    use EnemyPlate::{Normal, Prominent};
+    let (plate, subtitle, badge) = match definition_id {
+        // Captured 35/2 profile and image pairs: p12 Bixies, packets_4 Thugawugs.
+        944_711 => (Normal, 0_i32, Some((2001, 45719))), // Soldier
+        944_712 => (Normal, 0, Some((2003, 45718))),     // Battlemage
+        950_013 => (Normal, 0, Some((2007, 45722))),     // Stomper
+        944_718 => (Normal, 0, Some((2006, 45721))),     // Guardian
+        // RoGlWNilawU 0:08: Jintaka, Ninja Sensei, level 2 with three skulls.
+        944_724 => (Prominent, 440_725, Some((0, 45720))),
+        // VESH7sGwKkQ 212: field badge 3 with three marks; uSIHgVhmk1E 62: title.
+        930_014 => (Prominent, 440_730, Some((0, 45724))),
+        // r3jxLZdlBWI 6:18: Stompenmugg, Thugawug Saboteur; no legible badge.
+        930_043 => (Prominent, 440_720, None),
+        _ => return None,
+    };
+    b[151..155].copy_from_slice(&subtitle.to_le_bytes());
+    b[212..216].copy_from_slice(&(-65_536_i32).to_le_bytes()); // red name
+    if let Some((profile, image)) = badge {
+        set_plate_image(b, profile, image);
+    }
+    Some(plate)
 }
 
 pub(super) fn spawn_actor(
@@ -377,7 +428,19 @@ pub(super) fn spawn_actor(
     interact_range: i32,
     motion: SpawnMotion,
 ) -> Vec<u8> {
-    use director::fight::EnemyPlate;
+    let b = actor_body(template, a, position, disposition, interact_range, motion);
+    finish_actor(b, a, a.nameplate, enemy_name_scale)
+}
+
+// Keep template offsets fixed until all presentation fields have been written.
+fn actor_body(
+    template: &[u8],
+    a: &Actor,
+    position: [f32; 3],
+    disposition: i32,
+    interact_range: i32,
+    motion: SpawnMotion,
+) -> Vec<u8> {
     let mut b = template.to_vec();
     b[4..12].copy_from_slice(&a.guid.to_le_bytes());
     b[12..16].copy_from_slice(&a.name_id.to_le_bytes());
@@ -407,22 +470,31 @@ pub(super) fn spawn_actor(
     b[137..141].copy_from_slice(&2_i32.to_le_bytes());
     b[141..145].copy_from_slice(&3_i32.to_le_bytes());
     b[145..149].copy_from_slice(&motion.stand.to_le_bytes());
+    b[233..237].copy_from_slice(&2_i32.to_le_bytes());
+    b
+}
+
+fn finish_actor(
+    mut b: Vec<u8>,
+    a: &Actor,
+    plate: Option<EnemyPlate>,
+    enemy_name_scale: Option<f32>,
+) -> Vec<u8> {
     // AddNpc flag 41 (+273 in the decoded record) sets actor +0x141 bit 0
     // at 0092f94a. ProxiedCharacter__Process tests MSB-first bit 15 at
     // 00974682 to show the model-anchored HP bar even without selection.
     // Scenery can hide its label without ever requesting a combat bar.
-    if a.nameplate.is_some() || enemy_name_scale.is_some() {
-        b[110] = u8::from(a.nameplate == Some(EnemyPlate::Hidden));
+    if plate.is_some() || enemy_name_scale.is_some() {
+        b[110] = u8::from(plate == Some(EnemyPlate::Hidden));
     }
     b[173] = 0;
     if let Some(scale) = enemy_name_scale {
         // p12 Frostfang: ordinary wolves hide their names, only the Alpha forces its bar.
         // An explicit native plate leaves the client to size the text (0097414B).
-        b[173] = u8::from(matches!(a.nameplate, None | Some(EnemyPlate::Prominent)));
-        let name_scale = if a.nameplate.is_none() { scale } else { 0.0 };
+        b[173] = u8::from(matches!(plate, None | Some(EnemyPlate::Prominent)));
+        let name_scale = if plate.is_none() { scale } else { 0.0 };
         b[326..330].copy_from_slice(&name_scale.to_le_bytes());
     }
-    b[233..237].copy_from_slice(&2_i32.to_le_bytes());
     replace_string(&mut b, 106, &a.name);
     if !a.tint_alias.is_empty() {
         replace_string(&mut b, 85, &a.tint_alias);
@@ -920,8 +992,18 @@ impl EncounterEngine {
         // The native movement queue advances at actor +0x3ec. A slower AddNpc
         // leaves the model behind its first chase steps until it snaps forward.
         let mut motion = STANDING;
-        if instance && enemy && let Some(b) = self.behaviour_of.get(&a.guid) {
-            motion.speed = b.move_speed;
+        let mut position = position;
+        if instance && enemy {
+            if let Some(b) = self.behaviour_of.get(&a.guid) {
+                motion.speed = b.move_speed;
+            }
+            // A scene refresh during a jump must agree with the last movement
+            // packet, without issuing a second jump impulse or moving loot.
+            if let Some(jump) = self.arena.jumps.get(&a.guid)
+                && self.arena.moving.contains(&a.guid)
+            {
+                position[1] = jump.airborne_y;
+            }
         }
         spawn_actor(&self.content.template, a, position, disposition, scale, range, motion)
     }

@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 import zlib
+from datetime import datetime, timezone
 from pathlib import Path
 
 
@@ -29,6 +30,16 @@ class ClientOverlayTest(unittest.TestCase):
     def tearDown(self):
         shutil.rmtree(self.temp)
 
+    def test_snow_days_crosses_january_and_preserves_other_terrain_rows(self):
+        calendar = self.client / "custom/TerrainCalendarDefinitions.txt"
+        calendar.parent.mkdir(parents=True)
+        other = b"2^Valentines^2014-02-04T00:00:00Z^2014-03-11T23:59:59Z^1^0\r\n"
+        calendar.write_bytes(b"1^Christmas^2013-11-22T00:00:00Z^2014-01-13T23:59:59Z^1^0\r\n" + other)
+        content = ROOT / "prototype/osfr-tools/data/content"
+        for y, m, d, start in [(2026, 12, 1, 2026), (2027, 1, 14, 2026), (2027, 1, 15, 2027)]:
+            client_overlay.stage_terrain_calendar(self.client, content, datetime(y, m, d, tzinfo=timezone.utc))
+            row = f"1^Christmas^{start}-12-01T00:00:00Z^{start + 1}-01-15T00:00:00Z^0^0\r\n"
+            self.assertEqual(calendar.read_bytes(), row.encode() + other)
     def test_overlay_is_what_the_harness_installs(self):
         manifest = client_overlay.build(self.out)
         bundle_common.verify_manifest(self.out)

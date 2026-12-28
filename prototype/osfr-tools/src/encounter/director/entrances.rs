@@ -682,6 +682,10 @@ impl EncounterEngine {
         Some(table.combat_marker?.image_id)
     }
 
+    pub(crate) fn fixed_entrance(&self, guid: u64) -> bool {
+        self.fight_state.doors.fixed(guid)
+    }
+
     /// Heading and scale of an entrance's actor, for the world's own view of it.
     pub fn entrance_pose(&self, guid: u64) -> Option<(f32, f32)> {
         self.fight_state.doors.pose(guid)

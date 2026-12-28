@@ -150,7 +150,8 @@
       "target": {
         "actor": "bigfoot"
       },
-      "primary": true
+      "primary": true,
+      "delay_ms": 30000
     }
   ],
   "script": [
@@ -376,6 +377,14 @@
     {
       "kind": "video",
       "evidence": "s4q4D_xmPoU 0:24–38 greeting, 1:54/2:16/2:38 red boss calls, stun warnings 1:56 and 2:34, 3:12–42 Robbie/Edmond exchange and exit 15–17 m away between lamps. No secondary bear quota."
+    },
+    {
+      "kind": "reference",
+      "evidence": "L27vxozHOls 3:12–3:48 and s4q4D_xmPoU 3:12–3:48: eleven white lines from Robbie and Edmond, including Edmond’s “But why?” (46993), before the results. (R) Relative intervals and the 30 s exit hold are estimated from sampled frames."
+    },
+    {
+      "kind": "reference",
+      "evidence": "L27vxozHOls 0:36–0:52, 1:16–1:28, 2:58 and s4q4D_xmPoU 0:18–0:36: Edmond’s five approach lines, Tyra calls for help and thanks the player after her own two bears. Bigfoot uses the first recording’s roar; other runs include 429004/429005. (R) Proximity thresholds and cadence."
     }
   ]
 }

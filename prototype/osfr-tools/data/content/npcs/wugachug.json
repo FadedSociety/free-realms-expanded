@@ -1747,10 +1747,10 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Four party guests. Never givers."
+        "Party guest; talk and delivery target for Twingnbor, not a quest giver."
       ],
       "roles": [
-        "quest_giver"
+        "ambient"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -1905,21 +1905,17 @@
         "title_or_role": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 48; source cell: [client]"
+            "evidence": "Global.Text 46730, 46738 and 46740 name these four guests as targets; the quests with titles 46729 and 46739 start at Twingnbor."
           }
         ],
         "roles": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 48; source cell: [client]"
+            "evidence": "Global.Text 46730 and 46740: speak to and deliver to Sal, Delilah, Happalot and Chuggoom."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "kind": "video",
+            "evidence": "jIehyPj4RWA@96 Twingnbor has the quest marker by the barrel; @126 Chuggoom and Delilah, @136 Happalot and @138 Sal are guests around the tent and serving table."
           }
         ],
         "enemy_kind": [
@@ -3722,10 +3718,10 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Four party guests. Never givers."
+        "Party guest; talk and delivery target for Twingnbor, not a quest giver."
       ],
       "roles": [
-        "quest_giver"
+        "ambient"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -3880,21 +3876,17 @@
         "title_or_role": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 48; source cell: [client]"
+            "evidence": "Global.Text 46730, 46738 and 46740 name these four guests as targets; the quests with titles 46729 and 46739 start at Twingnbor."
           }
         ],
         "roles": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 48; source cell: [client]"
+            "evidence": "Global.Text 46730 and 46740: speak to and deliver to Sal, Delilah, Happalot and Chuggoom."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "kind": "video",
+            "evidence": "jIehyPj4RWA@96 Twingnbor has the quest marker by the barrel; @126 Chuggoom and Delilah, @136 Happalot and @138 Sal are guests around the tent and serving table."
           }
         ],
         "enemy_kind": [
@@ -5345,40 +5337,7 @@
       "location_evidence": [
         "\"a mountaintop located south of Wugachug\" (wiki); client \"the mountains above Wugachug\" (952567617), \"the clearing behind\" Chugzy (2381626551)."
       ],
-      "quests_given": [
-        {
-          "quest_id": null,
-          "title": "Countering the Cavalry",
-          "title_string_id": null,
-          "relation": "page_lists",
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part D. The Heroes story, the Chug-a-Mug Challenge and Sweetwater Climb, row 90; source cell: [client][wiki]"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part D. The Heroes story, the Chug-a-Mug Challenge and Sweetwater Climb, row 90; source cell: [client][wiki]"
-            }
-          ]
-        },
-        {
-          "quest_id": null,
-          "title": "Elf Ex Machina",
-          "title_string_id": null,
-          "relation": "page_lists",
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part D. The Heroes story, the Chug-a-Mug Challenge and Sweetwater Climb, row 90; source cell: [client][wiki]"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part D. The Heroes story, the Chug-a-Mug Challenge and Sweetwater Climb, row 90; source cell: [client][wiki]"
-            }
-          ]
-        }
-      ],
+      "quests_given": [],
       "quest_ids_given": [],
       "quests_given_text": [
         "None. Target of Countering the Cavalry and Elf Ex Machina (defeat the general, 18296552, 1236821161, 3459931782). The battle: \"Ninjawug Outpost\" (battle title ucdt 1221122866, 1518065739; ugdt 3856289000); \"Flying Pig Dojo!\" (2574423346); ability \"Flying Pig Strike\" (740212651)."
@@ -5403,12 +5362,12 @@
         0.0,
         0.89127100297647
       ],
-      "placement": "legacy_data",
-      "placement_source": "legacy_data_spawn",
-      "placement_confidence": "medium",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "low",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "Legacy built-content spawn coordinates copied from lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2909; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4243 (ModelId=4468, ModelFileName=chugawug_m_ninjawug_bixie_rider_general_01.adr, NameId=442916). (R) matched by the spawn's client name (talk_spawns.py) (R).",
+      "position_reason": "Legacy built-content spawn coordinates copied from lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2909; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4243 (ModelId=4468, ModelFileName=chugawug_m_ninjawug_bixie_rider_general_01.adr, NameId=442916). (R) matched by the spawn's client name (talk_spawns.py) (R). Story encounter anchor only, not a standing outdoor quest giver. The ordinary mountaintop is empty.",
       "source": [
         {
           "kind": "client",
@@ -5425,6 +5384,14 @@
         {
           "kind": "legacy-data",
           "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2909; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4243 (ModelId=4468, ModelFileName=chugawug_m_ninjawug_bixie_rider_general_01.adr, NameId=442916). (R) The spawn's client NameId resolves to 'General Wugashima', the row's name (talk_spawns.py)."
+        },
+        {
+          "kind": "video",
+          "evidence": "C6Zj04drY_4 2:12–2:32 and O1OZO99VbHA 0:00–0:26: empty summit. dU5nJrlvMSs 0:00–0:42, 1:34–1:36: mounted enemy during the encounter, then departs."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "General Wugashima revision 48788: target in Countering the Cavalry and Elf Ex Machina; not the giver."
         }
       ],
       "field_sources": {
@@ -5632,12 +5599,12 @@
         ],
         "quests_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part D. The Heroes story, the Chug-a-Mug Challenge and Sweetwater Climb, row 90; source cell: [client][wiki]"
+            "kind": "video",
+            "evidence": "C6Zj04drY_4 2:12–2:32 and O1OZO99VbHA 0:00–0:26: empty summit. dU5nJrlvMSs 0:00–0:42, 1:34–1:36: mounted enemy during the encounter, then departs."
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part D. The Heroes story, the Chug-a-Mug Challenge and Sweetwater Climb, row 90; source cell: [client][wiki]"
+            "evidence": "General Wugashima revision 48788: target in Countering the Cavalry and Elf Ex Machina; not the giver."
           }
         ],
         "quest_ids_given": [
@@ -5734,20 +5701,32 @@
         ],
         "placement": [
           {
-            "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2909; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4243 (ModelId=4468, ModelFileName=chugawug_m_ninjawug_bixie_rider_general_01.adr, NameId=442916)."
+            "kind": "video",
+            "evidence": "C6Zj04drY_4 2:12–2:32 and O1OZO99VbHA 0:00–0:26: empty summit. dU5nJrlvMSs 0:00–0:42, 1:34–1:36: mounted enemy during the encounter, then departs."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "General Wugashima revision 48788: target in Countering the Cavalry and Elf Ex Machina; not the giver."
           }
         ],
         "placement_source": [
           {
-            "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2909; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4243 (ModelId=4468, ModelFileName=chugawug_m_ninjawug_bixie_rider_general_01.adr, NameId=442916)."
+            "kind": "video",
+            "evidence": "C6Zj04drY_4 2:12–2:32 and O1OZO99VbHA 0:00–0:26: empty summit. dU5nJrlvMSs 0:00–0:42, 1:34–1:36: mounted enemy during the encounter, then departs."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "General Wugashima revision 48788: target in Countering the Cavalry and Elf Ex Machina; not the giver."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Medium means one name-matched reference spawn and no competing regional row; not native-client confirmation."
+            "kind": "video",
+            "evidence": "C6Zj04drY_4 2:12–2:32 and O1OZO99VbHA 0:00–0:26: empty summit. dU5nJrlvMSs 0:00–0:42, 1:34–1:36: mounted enemy during the encounter, then departs."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "General Wugashima revision 48788: target in Countering the Cavalry and Elf Ex Machina; not the giver."
           }
         ],
         "placement_candidates": [
@@ -6144,14 +6123,14 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Name entry with no client text."
+        "Supplies merchant."
       ],
       "roles": [
         "ambient"
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Near the warpstone: markers at 60 m to 80 m (ii3sbIqPM_U/00000, /00004, /00014); a blue-marker nameplate in OHuwchqU5V0/00110 to /00146. The recordings label some of these \"type unclear\"."
+        "At the first supplies stall near the cooking fire, across the thoroughfare from the postboxes."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -6345,8 +6324,8 @@
         ],
         "title_or_role": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part B. The Thoroughfare, the farm and the cooking tents, row 62; source cell: [client name][video (low)]"
+            "kind": "video",
+            "evidence": "jIehyPj4RWA@40: Glugalot <Supplies> with a gold coin; inventory not shown."
           },
           {
             "kind": "video",
@@ -6379,8 +6358,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part B. The Thoroughfare, the farm and the cooking tents, row 62; source cell: [client name][video (low)]"
+            "kind": "video",
+            "evidence": "jIehyPj4RWA@36–42: the camera turns from the postboxes to Glugalot behind the counter."
           },
           {
             "kind": "video",
@@ -8323,10 +8302,10 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Four party guests. Never givers."
+        "Party guest; talk and delivery target for Twingnbor, not a quest giver."
       ],
       "roles": [
-        "quest_giver"
+        "ambient"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -8481,21 +8460,17 @@
         "title_or_role": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 48; source cell: [client]"
+            "evidence": "Global.Text 46730, 46738 and 46740 name these four guests as targets; the quests with titles 46729 and 46739 start at Twingnbor."
           }
         ],
         "roles": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 48; source cell: [client]"
+            "evidence": "Global.Text 46730 and 46740: speak to and deliver to Sal, Delilah, Happalot and Chuggoom."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "kind": "video",
+            "evidence": "jIehyPj4RWA@96 Twingnbor has the quest marker by the barrel; @126 Chuggoom and Delilah, @136 Happalot and @138 Sal are guests around the tent and serving table."
           }
         ],
         "enemy_kind": [
@@ -8658,7 +8633,7 @@
       "reference_ids": [],
       "name": "Hoodgepodger Woomplot",
       "name_reason": null,
-      "name_string_id": null,
+      "name_string_id": 41265,
       "name_string_ids": [
         {
           "table": "ucdt",
@@ -8669,7 +8644,7 @@
           "id": 2210137748
         }
       ],
-      "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
+      "name_string_id_reason": "The visible name is Woomplot (Global.Text 41265); Hoodgepodger is the title in objective 45771.",
       "zone": "Wugachug",
       "zone_id": 17,
       "zone_reason": null,
@@ -8681,11 +8656,11 @@
         "A drink-maker in \"Chugawug Village\": \"She'll give you a drink that will queench Bulb's thirst.\" (4285047538)."
       ],
       "roles": [
-        "quest_giver"
+        "ambient"
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Chugawug Village\" (the old name of Wugachug, 714187144)."
+        "Under the orange canopy by the barrels, between the boiling pot and the stage benches, facing the thoroughfare."
       ],
       "quests_given": [
         {
@@ -8714,30 +8689,32 @@
       ],
       "services_reason": null,
       "position": [
-        -79.29,
-        37.648,
-        -440.94
+        52.63826,
+        24.74841,
+        -400.792
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.3159900593219822,
+        -0.9239752719857097,
         0.0,
-        0.9487625005288153
+        0.38245221500068965
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 12,
-          "poi_name": "Wugachug",
-          "match_score": 8
-        }
-      ],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 12 by longest normalized whole-name score 8; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 5.3 m south-east from [-75.787517, 38.789, -444.942995] to [-79.29, 37.648, -440.94], the lab terrain bake: terrain floor, no obstacle over it. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "FabledRealms.lua:392 supplies the female stall actor's XYZ and heading, not a retail capture. jIehyPj4RWA@68–74 identifies her as Woomplot at the barrel canopy, also visible at M58EXMsXqKU@78. Do not reuse legacy 1625's Wompugg name: Global.Text 38573 places Wompugg at Farnum Farmstead.",
       "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:392 and src/Resources/Npcs.json Id=1625 (transform and female model only)."
+        },
+        {
+          "kind": "video",
+          "evidence": "jIehyPj4RWA@70: Woomplot stands facing the road in front of the barrels; separate from the chug at the fire."
+        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part B. The Thoroughfare, the farm and the cooking tents, row 66; source cell: [client]"
@@ -8793,7 +8770,11 @@
         "name_string_id": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part B. The Thoroughfare, the farm and the cooking tents, row 66; source cell: [client]"
+            "evidence": "Global.Text 41265 is Woomplot; 45742 and 45771 name Woomplot and Hoodgepodger Woomplot in the same Bulb errand."
+          },
+          {
+            "kind": "video",
+            "evidence": "jIehyPj4RWA@70: Woomplot over the female chug at the barrel stall."
           }
         ],
         "name_string_ids": [
@@ -8805,7 +8786,7 @@
         "name_string_id_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part B. The Thoroughfare, the farm and the cooking tents, row 66; source cell: [client]"
+            "evidence": "Global.Text 41265, 45742 and 45771 distinguish the name from the longer objective text."
           }
         ],
         "zone": [
@@ -8859,15 +8840,11 @@
         "roles": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part B. The Thoroughfare, the farm and the cooking tents, row 66; source cell: [client]"
+            "evidence": "Global.Text 45739 labels Thirsty Bulb NOT LIVE. Woomplot supplies the drink in objectives 45742 and 45772, not the quest."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "kind": "video",
+            "evidence": "jIehyPj4RWA@72 shows the named chug drinking at her stall without a quest marker."
           }
         ],
         "enemy_kind": [
@@ -8878,8 +8855,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part B. The Thoroughfare, the farm and the cooking tents, row 66; source cell: [client]"
+            "kind": "video",
+            "evidence": "jIehyPj4RWA@68–74 and M58EXMsXqKU@78 show the barrel canopy between the boiling pot and the stage."
           }
         ],
         "quests_given": [
@@ -8938,67 +8915,84 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=12 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=12 NameId=3505 matches native name_string_id."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:392, Id=1625, GUID 100000001625."
           }
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "kind": "video",
+            "evidence": "jIehyPj4RWA@70–74 and M58EXMsXqKU@78 agree on the stall; the XYZ comes from legacy 1625."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 38573 places Wompugg near Farnum Farmstead, not at this Wugachug stall."
           }
         ],
         "position_w": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "kind": "legacy-data",
+            "evidence": "FabledRealms.lua:392 gives XYZ and heading only."
           }
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=12 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=12 NameId=3505 matches native name_string_id."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "kind": "legacy-data",
+            "evidence": "FabledRealms.lua:392 heading -2.356695, converted to a Y-axis yaw quaternion."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "legacy-data",
+            "evidence": "FabledRealms.lua:392 recovers the stall transform for 1625."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "legacy-data",
+            "evidence": "FabledRealms.lua:392, GUID 100000001625."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "kind": "video",
+            "evidence": "jIehyPj4RWA@70 and M58EXMsXqKU@78 show the same female at the barrel canopy, consistent with the recovered transform."
           }
         ],
         "placement_candidates": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "kind": "legacy-data",
+            "evidence": "FabledRealms.lua:392 supplies a direct transform; no POI candidates used."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "evidence": "(R) Legacy spawn, not a captured startup AddNpc."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FabledRealms.lua:392 heading -2.356695; faces the thoroughfare as in jIehyPj4RWA@70."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1625, ModelId=13. Female chug visible at jIehyPj4RWA@70; exact model variant from legacy data."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1625, ModelFileName=chugawug_f_01.adr."
           }
         ]
-      }
+      },
+      "heading": -2.356695,
+      "model_id": 13,
+      "model_file_name": "chugawug_f_01.adr"
     },
     {
       "npc_id": 9500000986,
@@ -9366,7 +9360,7 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Vegetable seller; a Chef Farmer's Market customer (\"Lumlot's Shopping List\", title ucdt 939434390)."
+        "Crafting Supplies merchant; vegetable seller and Chef Farmer's Market customer (\"Lumlot's Shopping List\", title ucdt 939434390)."
       ],
       "roles": [
         "quest_giver",
@@ -9569,6 +9563,10 @@
           }
         ],
         "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "M58EXMsXqKU@74: Lumlot <Crafting Supplies> behind produce bins beside the perched owl."
+          },
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part B. The Thoroughfare, the farm and the cooking tents, row 60; source cell: [client][video (low)]"
@@ -13030,9 +13028,9 @@
         0.0,
         0.1236292122739152
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "medium",
       "placement_candidates": [
         {
           "poi_id": 82,
@@ -13046,7 +13044,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 82 by longest normalized whole-name score 16; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row stood about 1.4 m under the terrain. Moved onto open terrain; moved 3.8 m south-east from [147.15443, 37.941364, -469.97418] to [145.7, 37.014, -466.5], world editor /api/probe: stand.y 37.014 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Pollentine is the boss inside Sweetwater Climb, not a resident at the gate. The old POI 82 offset is retained for reference only; fight 14029 places her in the instance.",
       "source": [
         {
           "kind": "client",
@@ -13419,7 +13417,7 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) The gate coordinates are not a boss spawn. Sweetwater Climb fight 14029 owns Rebel Mage Pollentine (definition 1402919, name 74022)."
           }
         ],
         "position_w": [
@@ -13440,20 +13438,24 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Global.Text 389217: Enter Sweetwater Climb and defeat Rebel Mage Pollentine."
+          },
+          {
+            "kind": "video",
+            "evidence": "jIehyPj4RWA 396-408s shows the gate, bear and rabbit; l-KJnbZShSk 152-156s shows Pollentine's boss bar in the battle."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "wiki",
+            "evidence": "FR Place:Sweetwater Climb distinguishes the entrance that starts the battle from Pollentine, its target."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The sources establish the encounter, not an exact boss transform."
           }
         ],
         "placement_candidates": [
@@ -13919,10 +13921,10 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Four party guests. Never givers."
+        "Party guest; talk and delivery target for Twingnbor, not a quest giver."
       ],
       "roles": [
-        "quest_giver"
+        "ambient"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -14077,21 +14079,17 @@
         "title_or_role": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 48; source cell: [client]"
+            "evidence": "Global.Text 46730, 46738 and 46740 name these four guests as targets; the quests with titles 46729 and 46739 start at Twingnbor."
           }
         ],
         "roles": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part A. The entrance, the Sasparilla Brewery and the Party Tent, row 48; source cell: [client]"
+            "evidence": "Global.Text 46730 and 46740: speak to and deliver to Sal, Delilah, Happalot and Chuggoom."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "kind": "video",
+            "evidence": "jIehyPj4RWA@96 Twingnbor has the quest marker by the barrel; @126 Chuggoom and Delilah, @136 Happalot and @138 Sal are guests around the tent and serving table."
           }
         ],
         "enemy_kind": [
@@ -16972,7 +16970,7 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Lucca's friend and taste tester (\"the pickiest palate I know\", 139529904); wiki: Wugachug vendor of level 9 Chef tools and level 20 Chef clothing."
+        "Supplies merchant; Lucca's friend and taste tester (\"the pickiest palate I know\", 139529904); wiki: Wugachug vendor of level 9 Chef tools and level 20 Chef clothing."
       ],
       "roles": [
         "quest_giver",
@@ -17219,6 +17217,10 @@
           }
         ],
         "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "M58EXMsXqKU@56: Tatounbor <Supplies> behind the bins; the frame does not show stock."
+          },
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wugachug.md#Part B. The Thoroughfare, the farm and the cooking tents, row 61; source cell: [client][video (low)][wiki Chef]"
@@ -19181,7 +19183,20 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "quest_gate": [
+          {
+            "kind": "wiki",
+            "evidence": "FR Quest:Job Reference and FR Mob:Virtalot: turn in Job Reference to Virtalot by the chess table; she disappears on completion."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 70977, 70981 and 70986: Job Reference ends with the return to Virtalot and her change back to guard duty."
+          }
         ]
+      },
+      "quest_gate": {
+        "until_completed": 3950239
       },
       "heading": -2.873708,
       "model_id": 222,
@@ -20110,9 +20125,9 @@
       "services": [],
       "services_reason": null,
       "position": [
-        65.689,
+        59.5,
         24.7,
-        -408.971
+        -444.0
       ],
       "position_w": 1.0,
       "rotation": [
@@ -20123,7 +20138,7 @@
       ],
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
+      "placement_confidence": "medium",
       "placement_candidates": [
         {
           "poi_id": 12,
@@ -20132,10 +20147,13 @@
         }
       ],
       "capture_match": null,
-      "position_reason": null,
+      "position_reason": "(R) Guard Virtalot stands opposite Guard Thoomlug at the Party Tent, not at the town centroid by the stage. The right-hand gate post and the guard marker constrain the spot; the exact transform is reconstructed.",
       "heading": 0.0,
-      "model_id": 222,
-      "model_file_name": "chugawug_f_02.adr",
+      "model_id": 64,
+      "model_file_name": "chugawug_f_greenwood_soldier.adr",
+      "quest_gate": {
+        "after_completed": 3950239
+      },
       "source": [
         {
           "kind": "wiki",
@@ -20309,12 +20327,12 @@
         ],
         "position": [
           {
-            "kind": "legacy-data",
-            "evidence": "centroid of legacy spawns at the same wiki place: Boranug, Brockoom, Chuggoom, Cook Yumtumlot, Delilah, Farmer Murglot, Gooplemoop, Happalot"
+            "kind": "video",
+            "evidence": "D0hwTI4DZPs 472s: two guards flank the Party Tent gate. 90Z6pulf-6w 394-398s passes the guards; at 410s the Guard Virtalot marker reads 41 m."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) the giver stands among the NPCs the wiki puts at the same place"
+            "evidence": "(R) D0hwTI4DZPs 472s minimap dot near X60.8 Z-443.4, adjusted clear of the right post on the zone 0 floor. The spot is 41.6 m from the 90Z6pulf-6w 410s map fix at X38.6 Z-479.94."
           }
         ],
         "position_w": [
@@ -20332,25 +20350,25 @@
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for placement"
+            "evidence": "(R) Wugachug POI anchor refined to the Party Tent entrance using the two guards in D0hwTI4DZPs 472s."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for placement_source"
+            "evidence": "(R) Wugachug is the regional POI match; the guard post is reconstructed, not a captured transform."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low: the position is a neighbour centroid, not a POI position"
+            "evidence": "(R) Medium: the wiki and two recordings agree on the gate, but minimap dots and ranges are approximate."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) (R) whole-name POI matches in the wiki location text and places, sorted by normalized label length descending then POI id ascending; the row stands at a neighbour centroid, not at the POI"
+            "evidence": "(R) Wugachug is the whole-name match for the town in FR Mob:Guard Virtalot."
           }
         ],
         "capture_match": [
@@ -20362,7 +20380,7 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for position_reason"
+            "evidence": "(R) FR Quest:Job Reference places her by the Party Tent; the second guard is to the right of the gate as seen from the road in D0hwTI4DZPs 472s."
           }
         ],
         "heading": [
@@ -20374,13 +20392,23 @@
         "model_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) stand-in body: most common model of drawn chugawug female NPCs"
+            "evidence": "(R) FR Mob:Guard Virtalot identifies a female Chugawug; D0hwTI4DZPs 472s shows the second spear guard. Client model 64 is the female soldier counterpart to Thoomlug's 65."
           }
         ],
         "model_file_name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: most common model of drawn chugawug female NPCs"
+            "kind": "client",
+            "evidence": "Resources/Models.txt 64: chugawug_f_greenwood_soldier.adr."
+          }
+        ],
+        "quest_gate": [
+          {
+            "kind": "wiki",
+            "evidence": "FR Quest:Job Reference and FR Mob:Guard Virtalot: Guard Virtalot replaces Virtalot at the Party Tent only after Job Reference is complete."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 70986 announces the change to guard duty; 45161 names Guard Virtalot."
           }
         ]
       }

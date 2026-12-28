@@ -369,7 +369,7 @@ impl StoreCatalogue {
 
     /// Native windows discount the definition's base cost themselves. Seasonal
     /// and quest stock get their quotes on outgoing records, not at login.
-    pub(crate) fn permanent_coin_prices(&self) -> impl Iterator<Item = (i32, crate::inventory::CoinQuote)> + '_ {
+    pub fn permanent_coin_prices(&self) -> impl Iterator<Item = (i32, crate::inventory::CoinQuote)> + '_ {
         self.items.iter().filter(|item| item.live_event.is_none() && !quest_stock(item.item_id))
             .filter_map(|item| Some((item.item_id, item.coin_quote()?)))
     }
@@ -447,6 +447,9 @@ pub struct CoinShop {
     // Merchant-only definitions are visible to the client's bundle lookup at login.
     // Only the open window (above) authorizes a purchase.
     visit_stock: Arc<[station_cash::VisitRow]>,
+    pub(crate) party_display: Option<(u64, station_cash::VisitRow)>,
+    pub(crate) luau_seller: Option<crate::world_events::luau::Site>,
+    pub(crate) pending_luau: Option<crate::world_events::luau::Site>,
     /// B2: every Marketplace listing, in season or not; `sc_catalogue` is the in-season view
     /// every order, list, display and offer reads.
     sc_all: Arc<station_cash::Catalogue>,
@@ -613,6 +616,9 @@ impl CoinShop {
             open_stock: Vec::new(),
             sc_window: None,
             visit_stock: Arc::default(),
+            party_display: None,
+            luau_seller: None,
+            pending_luau: None,
         })
     }
 
@@ -707,19 +713,18 @@ impl CoinShop {
         Ok(ledger.check(&limit, run, self.buyer, quantity).err())
     }
 
-    /// B2: one sale of `quantity` units of `item_id` under its stock limit. An unlimited row runs
+    /// B2: one sale of `quantity` units under its stock limit. An unlimited row runs
     /// `sell` as it is. A limited one holds the counters' lock across the sale: a spent stock or
     /// share answers `refused` and sells nothing; otherwise the units are counted (and saved)
     /// before `sell` runs and handed back when it reports no sale, so a crash never oversells.
     fn limited<T>(
         &mut self,
-        item_id: i32,
+        bound: Option<(shop_stock::Limit, u64)>,
         quantity: u32,
-        stock: Option<(shop_stock::Limit, u64)>,
         refused: impl FnOnce(&mut Self, shop_stock::Refusal) -> T,
         sell: impl FnOnce(&mut Self) -> io::Result<(T, bool)>,
     ) -> io::Result<T> {
-        let Some((limit, run)) = stock else {
+        let Some((limit, run)) = bound else {
             return Ok(sell(self)?.0);
         };
         let path = self.stock_path();
@@ -758,7 +763,7 @@ impl CoinShop {
                             if let Some(Err(error)) = path.as_deref().map(|path| ledger.save(path))
                             {
                                 eprintln!(
-                                    "shop stock give-back for item {item_id} not saved: {error}"
+                                    "shop stock give-back for {} not saved: {error}", limit.group
                                 );
                             }
                             other.map(|(out, _)| out)
@@ -782,17 +787,16 @@ impl CoinShop {
         busy: bool,
         grant_lot: station_cash::LotGrant,
     ) -> io::Result<Result<station_cash::OrderOutcome, shop_stock::Refusal>> {
-        let (item_id, stock) = match &visit {
-            Some((row, run)) => (row.listing.item_id, run.map(|run| (visit_limit(row), run))),
+        let stock = match &visit {
+            Some((row, run)) => run.map(|run| (visit_limit(row), run)),
             None => {
                 let id = order.details.first().and_then(|d| i32::try_from(d.bundle_id).ok()).unwrap_or(0);
-                (id, self.limit_now(id))
+                self.limit_now(id)
             }
         };
         self.limited(
-            item_id,
-            1,
             stock,
+            1,
             |_, refusal| Err(refusal),
             |shop| {
                 let buyer = shop.checkout();
@@ -822,6 +826,7 @@ impl CoinShop {
     pub fn open_merchant(&mut self, stock: Vec<i32>) {
         self.open_stock = stock;
         self.sc_window = None;
+        self.party_display = None;
     }
 
     /// An open purchase window can outlive a quest or an outstanding objective.
@@ -906,6 +911,7 @@ impl CoinShop {
     /// F3: a Station Cash window (66/42) listing `bundles` was just sent, a display's shop.
     pub fn open_sc_merchant(&mut self, context: [u32; 3], bundles: Vec<u32>) {
         self.sc_window = Some(ScWindow::Display { context, bundles });
+        self.party_display = None;
         self.open_stock.clear();
     }
 
@@ -922,8 +928,14 @@ impl CoinShop {
         let [bundle, quantity] = request.initial_dwords;
         let [rental, tint, tracking_id] = request.trailing_dwords;
         let refuse = || Some(vendor_refusal(tracking_id, RESULT_FAILURE));
+        let party = self.party_display;
         let (context, visit) = match self.sc_window.as_ref()? {
             ScWindow::Display { context, bundles } if bundles.contains(&bundle) => (context, None),
+            ScWindow::Display { context, .. }
+                if party.is_some_and(|(_, row)| row.listing.bundle_id == bundle) =>
+            {
+                (context, party.map(|(_, row)| (row, None)))
+            }
             ScWindow::Visit { context, run, first, .. } => {
                 let Some(row) = self.visit_rows(*first).find(|row| row.listing.bundle_id == bundle) else {
                     return refuse();
@@ -1366,9 +1378,8 @@ impl CoinShop {
         tint: i32,
     ) -> io::Result<CoinShopOutcome> {
         self.limited(
-            item_id,
-            quantity,
             self.limit_now(item_id),
+            quantity,
             |shop, refusal| {
                 let code = match refusal {
                     shop_stock::Refusal::Busy => RESULT_SERVICE_UNAVAILABLE,
@@ -1407,11 +1418,14 @@ impl CoinShop {
                 merchant_id,
             ));
         };
+        let ticket = item_id == crate::world_events::luau::TICKET;
         // T529: what the item is matters before any price or quantity work. The reply and the
         // unchanged state are the existing invalid-item failure; nothing is debited or granted.
         if !self.inventory.has_definition(item_id)
             || self.sale_block(item_id).is_some()
             || (quest_stock(item_id) && !self.open_stock.contains(&item_id))
+            || (ticket && (quantity != 1 || tint != 0 || self.luau_seller.is_none()
+                || self.pending_luau.is_some() || !self.open_stock.contains(&item_id)))
         {
             return Ok(self.failure(
                 1,
@@ -1520,6 +1534,17 @@ impl CoinShop {
         let mut next_state = self.inventory.state().clone();
         next_state.coins = coins;
         let mut staged = Inventory::load(&self.inventory_content, Some(next_state))?;
+        if ticket {
+            // Client 5102399: activation is the delivery. No inventory stack or buy-back item.
+            self.pending_luau = self.luau_seller.take();
+            self.inventory = staged;
+            let receipt = transaction_complete(1, RESULT_SUCCESS, transaction_id, item_id,
+                None, tint, quantity, unit_price, merchant_id);
+            return Ok(CoinShopOutcome {
+                result_code: RESULT_SUCCESS, transaction_id, changed: true,
+                replies: vec![coin_balance_packet(coins), receipt], granted: Vec::new(),
+            });
+        }
         let record = self.merchant_grant_record(item_id)?;
         let granted = match staged.grant_with_record(0, item_id, quantity, tint, record, None) {
             Ok(granted) => granted,
@@ -1668,6 +1693,12 @@ impl CoinShop {
             let mut row = record.to_vec();
             if let Some(quote) = self.quote_override(id) {
                 quote.write(&mut row);
+            }
+            // A late 165/2 or 165/8 refresh must not overwrite the Worth just
+            // advertised by the open merchant with the catalogue default.
+            if self.open_stock.contains(&id) && let Some(worth) = self.sell_worth_override(id) {
+                crate::inventory::set_resell_value(&mut row, worth)
+                    .ok_or_else(|| invalid("invalid merchant resale value"))?;
             }
             batch.push(row);
         }

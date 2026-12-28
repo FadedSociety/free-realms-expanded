@@ -413,6 +413,8 @@ fn invalid_runtime_json_is_rejected() {
         json!({"kind":"finish_minigame","minigame_id":57,"count":1,"artifact_count":"bowls","require":{"min_score":20}}),
         json!({"kind":"equip_item","definition_id":-1}),
         json!({"kind":"visit_position","zone_id":0,"position":[0.,0.,0.],"radius":0.}),
+        json!({"kind":"visit_position","zone_id":0,"position":[0.,0.,0.],"radius":8.,"marker_name_id":0}),
+        json!({"kind":"visit_position","zone_id":2,"position":[0.,0.,0.],"radius":8.,"marker_name_id":441918}),
         json!({"kind":"reach_poi","poi_id":1,"zone_id":0,"position":[0.,0.,0.],"radius":1001.}),
     ] {
         goal["id"] = 1.into();

@@ -576,7 +576,12 @@ fn two_drivers_share_one_match_and_each_is_paid_once() {
     assert!(creates(&world.send(&mut a, &register_for(ka), 7_000)).is_empty());
     let made = world.send(&mut b, &register_for(kb), 7_000);
     let cars = creates(&made);
-    assert_eq!(cars, creates(&world.heard(&a)), "both clients hear the same setup");
+    let host_setup = world.heard(&a);
+    assert_eq!(cars, creates(&host_setup), "both clients hear the same setup");
+    for setup in [&made, &host_setup] {
+        let config = setup.iter().find(|p| p.starts_with(&[34, 0, 19, 0])).unwrap();
+        assert_eq!(&config[4..8], &120.0_f32.to_le_bytes(), "the host selected two minutes");
+    }
     assert_eq!(cars.len(), 3, "two drivers and the AI car that fills the third seat");
     let named = |name: &str| cars.iter().find(|car| car.name == name.as_bytes()).unwrap();
     assert_eq!(named("Host One").key, ka);

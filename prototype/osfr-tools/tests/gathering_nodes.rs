@@ -7,6 +7,10 @@
 
 #[path = "common/content_copy.rs"]
 mod content_copy;
+#[path = "common/field_battle_fixture.rs"]
+mod field_battle_fixture;
+#[path = "support/quest_loadout.rs"]
+mod quest_loadout;
 #[path = "support/json.rs"]
 mod json;
 #[path = "support/pickup_packets.rs"]
@@ -652,11 +656,12 @@ fn mining_chain(run: &Type8Run) -> Vec<(usize, usize)> {
 /// Play the shipped Mining18 board through ordinary match/fall messages. The
 /// board is read only to choose legal client moves; the server still owns the
 /// quotas, drops and payout.
-fn finish_shipped_mining(gateway: &mut Gateway, id: i32, base_ms: u64) {
+fn finish_shipped_mining(gateway: &mut Gateway, id: i32, base_ms: u64) -> u64 {
+    let [primary, _] = osfr_tools::minigame::goal_done_packets(1);
     for step in 0..6000 {
         let run = mining_run(gateway);
         if run.phase == Type8Phase::LevelComplete {
-            return;
+            return base_ms + step * 2;
         }
         let idle: Vec<(usize, usize)> = run
             .idle
@@ -685,11 +690,16 @@ fn finish_shipped_mining(gateway: &mut Gateway, id: i32, base_ms: u64) {
             matches!(run.board[y * SIDE + x], 600..800).then_some((x, y))
         });
         if let Some((x, y)) = falling {
-            send(
-                gateway,
-                &payload(id, &format!("OnLevelEventMsg\t50\t{x}\t{y}")),
-                base_ms + step * 2,
-            );
+            let now = base_ms + step * 2;
+            let fall = send(gateway, &payload(id, &format!("OnLevelEventMsg\t50\t{x}\t{y}")), now);
+            // Numbered ore boards keep playing after the primary goal lights up.
+            if inners(&fall).contains(&primary.as_slice()) {
+                let run = mining_run(gateway);
+                assert_eq!(run.phase, Type8Phase::Playing);
+                let end = now + u64::from(run.remaining_ms);
+                tick(gateway, end);
+                return end;
+            }
             continue;
         }
         let chain = mining_chain(&run);
@@ -783,11 +793,11 @@ fn a_rich_copper_vein_starts_rich_copper_mining_and_pays_copper_and_malachite() 
     {
         send(&mut gateway, packet, 2_100 + 20 * step as u64);
     }
-    finish_shipped_mining(&mut gateway, id, 2_200);
+    let end = finish_shipped_mining(&mut gateway, id, 2_200);
     assert_eq!(mining_run(&gateway).phase, Type8Phase::LevelComplete);
     assert_eq!(count(&gateway, 2739), 0, "nothing before the win request");
 
-    send(&mut gateway, &payload(id, "OnNextLevelMsg"), 20_000);
+    send(&mut gateway, &payload(id, "OnNextLevelMsg"), end + 100);
     assert_eq!(mining_run(&gateway).phase, Type8Phase::Won);
     assert!(
         count(&gateway, 2739) >= 16,
@@ -1777,7 +1787,12 @@ fn pickup_worlds(
                     if quest["enabled"] == false {
                         steps.insert(key, None);
                     } else {
-                        if step == states.len() {
+                        // Both inspections are first objectives at the same dais. Mac's
+                        // open objective hides Tommy's, so give Tommy a journal without Mac.
+                        if key == "quest-temple-tommy-research" {
+                            step += 1;
+                        }
+                        while states.len() <= step {
                             states.push(base.state());
                         }
                         let journal = states[step].npc_quests.as_mut().unwrap();
@@ -1807,6 +1822,41 @@ fn pickup_worlds(
         })
         .collect();
     (steps, worlds)
+}
+
+// Dungeon collection crates are personal to the active fight and combat job.
+fn material_world(dir: &Path, base: &Gameplay) -> Gameplay {
+    const BRAWLER: i32 = 43;
+    let mut state = base.state();
+    let profiles = state.profiles.as_mut().unwrap();
+    profiles.active = BRAWLER;
+    let curves = osfr_tools::profiles::load_curves(dir).unwrap();
+    profiles.experience.insert(BRAWLER, curves[&BRAWLER].xp_for(20));
+    quest_loadout::equip_weapon(&mut state, BRAWLER);
+    let mut game = Gameplay::load(dir, Some(state)).unwrap();
+    game.seed_collection_rolls(1);
+    game
+}
+
+fn enter_material_room(
+    game: &mut Gameplay,
+    doors: &osfr_tools::encounter::director::entrances::Table,
+    fight: u32,
+    who: &CharacterState,
+) {
+    let door = doors.entrances.iter().find(|d| d.fight == Some(fight)).unwrap();
+    let mut at = CharacterState { zone_id: 0, position: door.at, ..who.clone() };
+    game.initialize_world(&at, 1_000).unwrap();
+    game.update_npc_visibility(&at).unwrap();
+    let click = NpcInteractRequest { target: door.guid, trailing_flag: false }.encode();
+    let card = game.handle_in_world(&click, &at, 1_100).unwrap();
+    let details = card.replies.iter().find(|p| p.starts_with(&[41, 0, 114, 0])).unwrap();
+    let go = game.handle_in_world(&field_battle_fixture::go(details), &at, 1_200).unwrap();
+    let zone = go.zoning.expect("Go enters the material node's fight");
+    assert_eq!(zone.zone_id, who.zone_id);
+    at.zone_id = zone.zone_id;
+    at.position = zone.position;
+    game.initialize_world(&at, 1_300).unwrap();
 }
 
 /// rc-0136 F4 gather 2 (owner, build 3a3280a3: "there are flowers in front of the dog house and
@@ -1857,19 +1907,44 @@ fn every_placed_plant_and_node_is_clickable_and_answers() {
         }
     }
     assert!(rows.iter().any(|row| row.3) && rows.iter().any(|row| !row.3));
+    let fighter = material_world(&dir, &base);
+    let doors = osfr_tools::encounter::director::entrances::Table::load(&dir).unwrap().unwrap();
     let mut base = base;
     base.bind_npc_quest_catalogue(&dir, 1).unwrap();
     let (steps, worlds) = pickup_worlds(&dir, &base);
     let mut faults = Vec::new();
     for (guid, at, name, wild, zone) in &rows {
         let step = nodes.pickup_kind(*guid).map(|key| steps[key]);
-        let mut game = step.flatten().map_or(&base, |i| &worlds[i]).clone();
+        let materials = *zone != 0 && nodes.is_collect(*guid);
+        let mut game = if materials {
+            fighter.clone()
+        } else {
+            step.flatten().map_or(&base, |i| &worlds[i]).clone()
+        };
         let who = CharacterState {
             guid: 1,
             zone_id: *zone,
             position: *at,
             rotation: [1.0, 0.0, 0.0],
         };
+        let request = NpcInteractRequest { target: *guid, trailing_flag: false }.encode();
+        if matches!(nodes.pickup_kind(*guid),
+            Some("quest-cat-2" | "quest-ice-hole-q3070038" | "quest-bear-2" | "quest-pour-ink-q3070021")) {
+            // The positive cases load the trip in fisherman_entry_chain and enabled_quest_menu_offers.
+            let outside = game.update_npc_visibility(&who).unwrap();
+            assert!(!pickup_packets::added(&outside, *guid), "{guid} before loading its fishing hole");
+            let denied = game.handle_in_world(&request, &who, 100).unwrap();
+            assert!(!denied.changed && !denied.replies.is_empty(), "{guid} outside its trip");
+            continue;
+        }
+        if materials {
+            let outside = game.update_npc_visibility(&who).unwrap();
+            assert!(!pickup_packets::added(&outside, *guid), "{guid} drawn without a fight");
+            let denied = game.handle_in_world(&request, &who, 100).unwrap();
+            assert!(!denied.changed && !denied.replies.is_empty(), "{guid} outside its fight");
+            let fight = u32::try_from(nodes.game_id(*guid).unwrap()).unwrap();
+            enter_material_room(&mut game, &doors, fight, &who);
+        }
         let drawn = game.update_npc_visibility(&who).unwrap();
         if step == Some(None) {
             assert!(quest_marker_packets::spawn_index(&drawn, *guid).is_none(), "disabled {name}");
@@ -1907,14 +1982,14 @@ fn every_placed_plant_and_node_is_clickable_and_answers() {
             game.state().inventory.items.iter().map(|item| item.count).sum()
         };
         let before = held(&game);
-        let request = NpcInteractRequest {
-            target: *guid,
-            trailing_flag: false,
-        };
-        let replies = game.handle_in_world(&request.encode(), &who, 10_000).unwrap().replies;
+        let replies = game.handle_in_world(&request, &who, 10_000).unwrap().replies;
         let said = |needle: &str| pickup_packets::said(&replies, needle);
         if replies.is_empty() {
             faults.push(format!("{guid} {name}: the click is not answered"));
+        } else if materials {
+            assert!(pickup_packets::removed(&replies, *guid), "{guid} not consumed");
+            assert!(replies.iter().any(|p| p.starts_with(&[38, 0, 10, 0])), "{guid} no entry");
+            assert_eq!(held(&game), before + 1, "{guid} missing Brawler material");
         } else if *zone != 0 {
             // The matching live run is exercised in enabled_quest_menu_offers.
             // Merely occupying the right coordinates cannot grant credit.
@@ -3808,8 +3883,8 @@ fn games_window_ore_rows_pay_their_own_ore_at_their_miner_rank() {
         assert_eq!(started_game(&started).0, game, "row {row}");
         let id = active(&gateway, MINING).expect("the ore run is offered") as i32;
         begin_level(&mut gateway, id, 2_100);
-        finish_shipped_mining(&mut gateway, id, 2_200);
-        send(&mut gateway, &payload(id, "OnNextLevelMsg"), 5_000);
+        let end = finish_shipped_mining(&mut gateway, id, 2_200);
+        send(&mut gateway, &payload(id, "OnNextLevelMsg"), end + 100);
         assert_eq!(mining_run(&gateway).phase, Type8Phase::Won, "row {row}");
         for ore in ORES {
             // A tile that falls past a met quota still pays.
@@ -3818,7 +3893,7 @@ fn games_window_ore_rows_pay_their_own_ore_at_their_miner_rank() {
             assert!(right, "row {row}: ore {ore} holds {held}");
         }
         let paid_state = gateway.snapshot();
-        send(&mut gateway, &payload(id, "OnNextLevelMsg"), 5_100);
+        send(&mut gateway, &payload(id, "OnNextLevelMsg"), end + 200);
         assert_eq!(
             gateway.snapshot(),
             paid_state,

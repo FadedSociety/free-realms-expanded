@@ -545,10 +545,14 @@
         {
           "kind": "wiki",
           "evidence": "Warrior: Warrior's Rites, fr_quest_warrior_warrior_s_rites_a3d73b.html:184-185,205-207: Morninglory sends the initiate on to One With Your Weapon."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Warrior: One With Your Weapon ac511c38 quotes Morninglory’s offer (Global.Text 24865). 22579 describes the errand in third person."
         }
       ],
       "description_string_id": 22581,
-      "intro_text_string_id": 22579,
+      "intro_text_string_id": 24865,
       "enabled": true,
       "end_text_string_id": 2140
     },

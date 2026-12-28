@@ -1,20 +1,13 @@
 //! The current player's Pixiewood route, including unbound ambient actors.
 use super::*;
-use crate::npc_interaction::{self, INTERACTION_RADIUS};
+use crate::npc_interaction;
 
 impl Gameplay {
-    fn treat_distance(&self, at: &CharacterState, guid: u64) -> Option<f32> {
-        if at.zone_id != 0 { return None; }
-        let (_, _, pos) = self.npc_visibility.as_ref()?.model_location(guid)?;
-        let distance: f32 = pos.iter().zip(at.position).map(|(&a, b)| (a - b).powi(2)).sum();
-        (distance <= (INTERACTION_RADIUS * INTERACTION_RADIUS) as f32).then_some(distance)
-    }
-
     pub(super) fn scare_treat_giver(&mut self, at: &CharacterState, out: &mut Outcome) {
         let Some(run) = self.npc_quests.as_ref().and_then(|engine| engine.treats()) else { return };
         // 67/3 has no actor target. Choose one marked body, never the entire crowd.
         let nearest = run.targets()
-            .filter_map(|guid| Some((guid, self.treat_distance(at, guid)?)))
+            .filter_map(|guid| Some((guid, self.overworld_actor_distance_sq(at, guid)?)))
             .min_by(|a, b| a.1.total_cmp(&b.1));
         if let Some((guid, _)) = nearest
             && self.npc_quests.as_mut().is_some_and(|engine| engine.scare(guid))
@@ -29,7 +22,7 @@ impl Gameplay {
         let Some(engine) = self.npc_quests.as_ref() else { return Ok(None) };
         let Some((ready, line)) = engine.treat_line(guid) else { return Ok(None) };
         let mut out = Outcome::default();
-        if self.in_rehearsal() || self.blocks(|gates| gates.location) || self.treat_distance(at, guid).is_none() {
+        if self.in_rehearsal() || self.blocks(|gates| gates.location) || self.overworld_actor_distance_sq(at, guid).is_none() {
             return Ok(Some(out));
         }
         // L8GVYeD4dKE 0:34: a close-up with a single Exit row, not a floating chat bubble.

@@ -113,15 +113,15 @@ fn objective_less_quest_is_hidden_and_skipped_by_the_talk_offer_path() {
 
 #[test]
 fn combat_errands_check_the_best_learned_fighter_not_the_active_trade() {
-    for id in [3958570, 3958590, 3958593] {
-        let gate = QuestRequirements { player_level: Some(15), ..Default::default() };
+    for (id, level) in [(3957934, 5), (3958570, 15), (3958590, 15), (3958593, 15)] {
+        let gate = QuestRequirements { player_level: Some(level), ..Default::default() };
         let mut player = eligibility(20);
         player.job_levels.insert("chef".into(), 20);
-        player.job_levels.insert("brawler".into(), 14);
+        player.job_levels.insert("brawler".into(), level - 1);
         let mut game = QuestEngine::new(CHARACTER, vec![definition(id, valid_objective(), gate)], player.clone(), None).unwrap();
         assert_eq!(game.offer(id, QUEST_GIVER).denial, Some(QuestDenial::Level));
         player.player_level = 1;
-        player.job_levels.insert("medic".into(), 15);
+        player.job_levels.insert("medic".into(), level);
         game.set_eligibility(player);
         assert!(game.offer(id, QUEST_GIVER).changed);
     }

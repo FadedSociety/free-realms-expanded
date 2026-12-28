@@ -312,13 +312,19 @@ fn npc_spawn_models_names_positions_and_capture_matches_are_valid() {
         }
     }
 
-    let broken_model_rows: Vec<_> = extra_rows
-        .iter()
-        .filter(|row| row["model_file_name"] == "knocker_m_boss.adr")
-        .collect();
-    // T468 retired 10170 and 17596; 25841 is still in the world.
-    assert_eq!(broken_model_rows.len(), 1);
-    assert!(!catalog_names.contains("knocker_m_boss.dme"));
+    // Download references are not installed meshes. Keep the placement and
+    // skip the body only until its real base is present in the client packs.
+    for (id, mesh) in [
+        (25841, "knocker_m_boss.dme"),
+        (1642, "bearcub_m.dme"),
+        (1781, "mkt_boombox_headbanger_01_lod0.dme"),
+        (2233, "hsg_fireworks_01_lod0.dme"),
+        (23019, "penguin_surfer_01_lod0.dme"),
+    ] {
+        let row = extra_rows.iter().find(|row| row["legacy_npc_id"] == id).unwrap();
+        assert!(!catalog_names.contains(mesh), "recovered mesh: {mesh}");
+        assert!(world::missing_npc_base(row["model_file_name"].as_str().unwrap()));
+    }
 
     // Placing a guessed NPC with evidence moves it between these two counts (W117 moved 4);
     // the regional total is the invariant, not either count. T379 appended two unanchored
@@ -444,13 +450,14 @@ fn retired_legacy_spawns_stay_out_of_the_world() {
         let legacy_id = row["legacy_npc_id"].as_u64().unwrap();
         let retirement = &row["retired"];
         let evidence = retirement["evidence"].as_str().unwrap();
-        if matches!(legacy_id, 4762 | 4763) {
-            assert_eq!(retirement["kind"], "video");
-            assert!(evidence.contains("SAuRqhHCcIg") && evidence.contains("1GykwwwFti8"));
-        } else {
-            assert_eq!(retirement["kind"], "reference", "retired spawn {guid}");
-            assert!(evidence.contains("9c5ef6b"), "missing removal source: {guid}");
-            reference_count += 1;
+        match retirement["kind"].as_str() {
+            Some("reference") => {
+                assert!(evidence.contains("9c5ef6b"), "missing removal source: {guid}");
+                reference_count += 1;
+            }
+            Some("video") => assert!(evidence.contains("SAuRqhHCcIg") && evidence.contains("1GykwwwFti8")),
+            Some("reconstructed") => assert!(evidence.starts_with("(R) ") && evidence.len() > 80),
+            other => panic!("unsourced retirement {guid}: {other:?}"),
         }
         assert!(
             !live_guids.contains(&guid),
@@ -486,17 +493,23 @@ fn retired_legacy_spawns_stay_out_of_the_world() {
     }
     assert!(table_visible, "Checkers & Chess disappeared with the props");
 
-    // Legacy 1215, inside the west-edge stacks: nothing retired is drawn there.
-    for packet in visibility
-        .update(0, [-2538.731, 0.04500806, -425.8167])
-        .unwrap()
-    {
-        if packet.starts_with(&[35, 0, 2, 0]) {
-            let guid = startup_world::parse_add_npc(&packet).unwrap().actor_id;
-            assert!(
-                !retired_guids.contains(&guid),
-                "retired spawn {guid} is drawn"
-            );
+    // Keep the legitimate Ghost Ninjas. The overlapping model display was on
+    // the same patch of beach, not an alternative phase of those opponents.
+    for position in [
+        [-2538.731, 0.04500806, -425.8167], [-924.41, -40.93, -1125.16],
+        [-564., -46., -1263.],
+        [-836.35, 57.49, 607.78], [-2693.92, 0.04, -81.18],
+        [-2571.02, -0.45, 163.52], [-2598.26, -2.94, 402.10],
+    ] {
+        visibility.update(0, position).unwrap();
+        assert!(visibility.visible().iter().all(|id| !retired_guids.contains(id)));
+        if position == [-564., -46., -1263.] {
+            for id in [100_000_001_844, 100_000_001_845, 100_000_001_846, 100_000_001_850] {
+                assert!(visibility.visible().contains(&id), "south beach actor {id}");
+            }
+        } else if position[2] < -1100.0 {
+            assert!(visibility.visible().contains(&100_000_004_221));
+            assert!(visibility.visible().contains(&100_000_004_227));
         }
     }
 }

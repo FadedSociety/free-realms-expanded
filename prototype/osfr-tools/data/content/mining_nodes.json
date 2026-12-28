@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "provenance": {
-    "placement": "(R) Reconstructed for W171: copper veins beside Therin (Snowhill, NPC 9000000217 at 405.4,47.1,347.1); heights sampled from lab/terrain/zone_0.hgt. No native capture of ore node placements exists.",
+    "placement": "(R) W171 sites 1–5 in the first Singing Crystal Mines cavern, not captured transforms. 9YtorempHmc: beside the orange crystal cart (184 s), by Tennin's wall (198 s), between the barrels and mine door under the platform (286–302 s), and on the crystal side of the track bend opposite Spruce's ramp (268 s). The other entrance-side site follows the right-hand Copper Mining marker in wstXCsranVg at 38–44 s, not the Mining Practice marker at 68 s. Landmarks: FabledRealms_4_4.gcnk cart 1259130024, tracks_01/05, crystals_pile_grp_01 and scaffolding; sh_mines_01_cave_02.cdt floor Y 47.0717, not surface terrain. Sites avoid the static copper props 1259130069–1259130084 and the separate recovered world pool.",
     "model": "Models.txt 259 = sg_harvesting_node_ore_01.adr (Mining Node Common), asset graph: copper texture present",
     "name": "client locale 3010554754 'Copper Vein'",
     "policy": "(R) max_active_nodes, respawn_seconds and interact_range are tunable server policy; no drop table (the Mining18 board pays)."
@@ -410,9 +410,9 @@
       "pool_key": "snowhill-copper",
       "zone_definition_id": 13,
       "position": [
-        399.4,
-        46.9,
-        351.1
+        456.3,
+        47.0717,
+        330.4
       ],
       "heading": 0.0,
       "source_tag": "reconstructed_R"
@@ -422,9 +422,9 @@
       "pool_key": "snowhill-copper",
       "zone_definition_id": 13,
       "position": [
-        396.4,
-        46.8,
-        345.1
+        451.0,
+        47.0717,
+        343.1
       ],
       "heading": 0.0,
       "source_tag": "reconstructed_R"
@@ -434,9 +434,9 @@
       "pool_key": "snowhill-copper",
       "zone_definition_id": 13,
       "position": [
-        401.4,
-        47.6,
-        339.1
+        439.0,
+        47.0717,
+        329.3
       ],
       "heading": 0.0,
       "source_tag": "reconstructed_R"
@@ -446,9 +446,9 @@
       "pool_key": "snowhill-copper",
       "zone_definition_id": 13,
       "position": [
-        407.4,
-        48.0,
-        357.1
+        466.0,
+        47.0717,
+        351.8
       ],
       "heading": 0.0,
       "source_tag": "reconstructed_R"
@@ -458,9 +458,9 @@
       "pool_key": "snowhill-copper",
       "zone_definition_id": 13,
       "position": [
-        393.4,
-        46.3,
-        355.1
+        487.0,
+        47.0717,
+        319.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed_R"

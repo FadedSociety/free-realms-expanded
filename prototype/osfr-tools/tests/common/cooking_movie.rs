@@ -26,22 +26,23 @@ pub fn text(g: &mut Gateway, text: &str, now: u64) -> osfr_tools::gateway::Gatew
     native[11..15].copy_from_slice(&(-1i32).to_le_bytes());
     send(g, &native, now)
 }
+const STEW: [i32; 7] = [2, 3, 1, 8, 6, 17, 7];
 pub fn start(g: &mut Gateway, now: u64) {
     let mut b = vec![39, 0, 5];
     for n in [instance(g), -1, -1] {
         b.extend(n.to_le_bytes());
     }
     assert_eq!(send(g, &b, now).replies.len(), 2);
-    assert_eq!(text(g, "FRServer_ReadyForGameData", now).replies.len(), 8);
+    assert_eq!(text(g, "FRServer_ReadyForGameData", now).replies.len(), STEW.len() + 2);
 }
 pub fn rounds(g: &mut Gateway, now: u64) {
-    for stage in [1, 2, 3, 6, 17, 7] {
+    for stage in STEW {
         for kind in 0..4 {
             text(g, &format!("FRServer_StatUpdate\t{stage}\t{kind}\t1)"), now);
         }
     }
     for kind in 4..8 {
-        text(g, &format!("FRServer_StatUpdate\t-1\t{kind}\t6)"), now);
+        text(g, &format!("FRServer_StatUpdate\t-1\t{kind}\t{})", STEW.len()), now);
     }
 }
 pub fn play(g: &mut Gateway, now: u64) {

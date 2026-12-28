@@ -234,6 +234,51 @@
         {"on": "actor:bigfoot", "say": {"text_id": 429413, "how": "white"}, "wait_ms": 2000},
         {"on": "actor:bigfoot", "say": {"text_id": 429414, "how": "white"}, "wait_ms": 4000}
       ]
+    },
+    {
+      "id": "defended",
+      "when": {
+        "tag_dead": {
+          "tag": "counselors",
+          "left": 0
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 429412,
+            "how": "white"
+          },
+          "on": "actor:bigfoot"
+        },
+        {
+          "say": {
+            "text_id": 429413,
+            "how": "white"
+          },
+          "on": "actor:bigfoot",
+          "wait_ms": 2000
+        }
+      ]
+    },
+    {
+      "id": "farewell",
+      "when": {
+        "signal": {
+          "name": "exit"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 429414,
+            "how": "white"
+          },
+          "on": "actor:bigfoot"
+        }
+      ]
     }
   ],
   "rewards": {
@@ -484,6 +529,14 @@
     {
       "kind": "video",
       "evidence": "kQoH_WQamSw 2:04–2:24, 2:46–2:48: approach the torch-flanked recess, four attackers converge, Exit prompt between the torches just behind Bigfoot. (R) Infer scene 1239, approach heading and offsets using the client prop layout and sampled floors."
+    },
+    {
+      "kind": "reference",
+      "evidence": "kQoH_WQamSw 2:44–2:52: Bigfoot celebrates, calls the player back to camp and mentions Chatty as results open. Global.Text 429412–429414. (R) Second line approximately two seconds later; last line bound to taking the exit."
+    },
+    {
+      "kind": "reference",
+      "evidence": "kQoH_WQamSw 2:12–2:16: Bigfoot welcomes the player, Edmond calls out in red, Bigfoot answers. Four contacts appear at the start of this exchange."
     }
   ]
 }

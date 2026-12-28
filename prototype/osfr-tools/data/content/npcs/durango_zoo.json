@@ -2016,13 +2016,13 @@
         }
       ],
       "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "Page marks this as quest-text-only, weakly placed, or quest-only; no regional spawn is asserted.",
+      "zone": "Durango Zoo",
+      "zone_id": 4,
+      "zone_reason": null,
       "region_pages": [
         "Durango Zoo"
       ],
-      "presence": "mentioned_only",
+      "presence": "listed",
       "title_or_role": [
         "Field-trip helper who takes the headcount: \"Nugglewug has just done a headcount of the field trip and the group of kids is short by one!\" (1831307263). The speaker says \"I haven't told the teacher yet\" (2061710255), so the teacher is a separate, unnamed person."
       ],
@@ -2032,7 +2032,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "The zoo, by the quest text (\"Glenn should be somewhere around the zoo.\", 3069490493). Nugglewug has no place sentence."
+        "Durango Zoo: outside the rail at the path junction above the lakeside docks, by the large tree and red-roofed stand (t7P1Ifo6RSg@232–236)."
       ],
       "quests_given": [
         {
@@ -2179,28 +2179,20 @@
         ],
         "zone": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Durango Zoo.md#Part C. Quest-only characters, row 46; source cell: [client]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "video",
+            "evidence": "Emmie Summersong t7P1Ifo6RSg@232, @234, @236 shows Nugglewug on the Durango Zoo path above the pier."
           }
         ],
         "zone_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) zone_id is a stable content-package key assigned from page order, not a recovered server zone id"
+            "evidence": "(R) Durango Zoo regional content key 4, not a native scene ID."
           }
         ],
         "zone_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Durango Zoo.md#Part C. Quest-only characters, row 46; source cell: [client]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "video",
+            "evidence": "t7P1Ifo6RSg@234 identifies the NPC at the zoo path junction."
           }
         ],
         "region_pages": [
@@ -2211,12 +2203,8 @@
         ],
         "presence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Durango Zoo.md#Part C. Quest-only characters, row 46; source cell: [client]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) presence is a directory classification derived from the guide section"
+            "kind": "video",
+            "evidence": "t7P1Ifo6RSg@234 shows the actual body, nameplate and quest icon, not merely a quest reference."
           }
         ],
         "title_or_role": [
@@ -2247,8 +2235,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Durango Zoo.md#Part C. Quest-only characters, row 46; source cell: [client]"
+            "kind": "video",
+            "evidence": "t7P1Ifo6RSg@232–236: outside the rail beside the path to the docks. Recovered spawn retained."
           }
         ],
         "quests_given": [

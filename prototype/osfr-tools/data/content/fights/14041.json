@@ -13,6 +13,7 @@
     "arrive": [264.3, 31.744, 224.5],
     "heading": [0.38, 0, 0.925],
     "exit_door": [62, 30.529, 151],
+    "exit_requires_use": true,
     "fall_below": 10,
     "rooms": [{"id": "bruisers", "box": [237, 10, 111, 344, 83, 197], "landing": {"phase": 1, "at": [277, 17.864, 137.3], "heading": [0.72, 0, 0.694]}}, {"id": "wizards", "box": [92, 10, 124, 203, 83, 243], "landing": {"phase": 2, "at": [171.7, 20.464, 181.2], "heading": [0.25, 0, 0.968]}}, {"id": "chamber", "box": [40, 10, 111, 91, 83, 176], "landing": {"phase": 3, "at": [75.4, 31.006, 156.5], "heading": [-0.585, 0, -0.811]}}]
   },
@@ -102,6 +103,8 @@
   "source": [
     {"kind": "capture", "evidence": "Store guest 20261228T080312Z-2f9c1770: fight 14041 loaded sg_robgoblin_trove at [264.3, 31.744, 224.5] (1208). Invulnerable, checkpoint travel, real attacks. Three crew closed to 2.40–2.41 m, four grounded Wiz-ords, cart debris, three medic calls, 45 defeats including eight repeats, results and return. Shirt tint differed between wheel and tooltip."},
     {"kind": "reconstructed", "evidence": "(R) Fight 14041 in sg_robgoblin_trove needs one native load at this arrival on Windows outside the assisted Wine guest. client-baseline-20261220T065936Z landed 90.8 m away from the current entry; do not count it as a match."},
+    {"kind": "reconstructed", "evidence": "(R) Fight 14041 needs one native load of sg_robgoblin_trove with this roster. Server replay does not verify client rendering."},
+    {"kind": "video", "evidence": "WuTrZmFvTmI 230–236s: Goal Complete, 210 coins, then Exit (X or click). WAuFAJdCCo4 512–516s: Exit prompt with the bonus unfinished, followed by results."},
     {"kind": "client", "evidence": "Global.Text 5697, 7067, goals 7012 and 140123; host 7588, 7600, 7601, 7592, 7596; medic calls 23394, 23396, 23397. The four distinct sg_robgoblin_trove map islands align to zone 1208 collision."},
     {"kind": "video", "evidence": "qCG_K2piQgE 0–24s: opening speaker and two incantations; transfers at 22–24, 58–60 and 138–140s. 34–52 and 114–124s: two mobile homes. 68–70s: spellbook. 106–110s: armored guard. 142–162s: three medic calls and boss goal. 178s: 103 stars."},
     {"kind": "video", "evidence": "WuTrZmFvTmI 0–22s: approach and first landing; 28–32s: alternate book location and Warrior bonus before the first cart; 62–68s: next room; 106–110s: armored guard; 172–192s: final transfer. Minimap registration gives approximate player positions, not NPC coordinates."},

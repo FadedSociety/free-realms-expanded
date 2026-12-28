@@ -1494,16 +1494,21 @@ fn independent_wreck(gateway: &osfr_tools::derby_gateway::DerbyGateway, seed: u6
     }).unwrap();
     assert_eq!(Some(grid[1]), derby.road_height_at(grid), "park at the actual 34/10; no synthetic landing");
     count_down(&mut derby, &[HUMAN]);
-    let mut hits = BTreeMap::<ParticipantKey, usize>::new();
+    let mut damage = BTreeMap::<ParticipantKey, (u32, usize)>::new();
     for now in (4_150..=244_100).step_by(50) {
         derby.handle_client(HUMAN, &pose_packet(HUMAN, grid), now).unwrap();
         for msg in messages(&derby.tick(now).unwrap()) {
             match msg {
-                DerbyMessage::VehicleHit(h) if h.reporter != HUMAN && h.other != HUMAN => {
-                    *hits.entry(h.other).or_default() += 1;
+                DerbyMessage::VehicleState(s) if s.key != HUMAN => {
+                    let (received, hits) = damage.entry(s.key).or_default();
+                    if s.damage_received > *received {
+                        *received = s.damage_received;
+                        *hits += 1;
+                    }
                 }
                 DerbyMessage::Announcer { kind: 2, first, second, .. } if first != HUMAN && second != HUMAN => {
-                    assert!(hits[&second] > 1, "a fresh car must not die to its first rival hit");
+                    assert!(damage[&first].1 > 1, "a fresh car must not die to its first rival hit");
+                    assert_eq!(derby.driver(first).unwrap().health, 0);
                     assert_eq!(derby.driver(HUMAN).unwrap().damage_dealt, 0);
                     return true;
                 }

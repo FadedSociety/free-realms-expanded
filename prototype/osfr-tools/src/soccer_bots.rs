@@ -138,6 +138,11 @@ pub enum BotEvent {
         tackler: u64,
         victim: u64,
     },
+    /// The carrier evaded a slide and kept the ball (retail frame 9094).
+    Dodged {
+        tackler: u64,
+        carrier: u64,
+    },
     /// L949: a keeper's save, ball in hand or throw: its goalie state, shown for `hold` seconds.
     Goalie {
         player: u64,
@@ -172,6 +177,8 @@ pub struct BotMemory {
     pub chasing: bool,
     /// L955: who last passed to this player, and when.
     pub passed_by: Option<(u64, f32)>,
+    /// A human teammate called for a pass during this possession.
+    pub called_by: Option<u64>,
     /// L955: where this player was when it last moved, and when (for idle teammates).
     pub last_at: Option<([f32; 3], f32)>,
     /// L955: a support run under way (until it arrives) and a chaser holding off a carrier.
@@ -264,6 +271,7 @@ pub const BASE_STATS: Stats = Stats {
 pub fn knock_down(memory: &mut BTreeMap<u64, BotMemory>, tackler: u64, victim: u64, now: f32) {
     let hit = ratio(memory.get(&tackler).and_then(|m| m.stats), |s| s.tackle);
     let victim = memory.entry(victim).or_default();
+    victim.called_by = None;
     victim.down_until = now
         + KNOCKDOWN * hit * boost(victim.tough_boost, now) / ratio(victim.stats, |s| s.toughness);
 }
@@ -479,6 +487,7 @@ pub fn step(
         .filter_map(|(id, s)| s.position.map(|p| (id, s.team, s.slot, p)))
         .collect();
     let mut events = Vec::new();
+    let mut missed_slide = None;
     // L956: opponents already marked (each once). Kept men are claimed up front, so a bot earlier
     // in id order does not take a later bot's man.
     let mut marked: BTreeSet<u64> = bots
@@ -505,6 +514,19 @@ pub fn step(
         let holder = authority.possession();
         let holder_team = holder.and_then(|id| authority.player(id)).map(|s| s.team);
         let in_reach = |mate_at: [f32; 3]| flat_distance(mate_at, at) <= pass_radius;
+        // A call is only an outlet preference. The caller must still be on the field,
+        // on this side and able to receive; normal pass physics and interception apply.
+        let caller = if holder == Some(bot) {
+            memory.get(&bot).and_then(|m| m.called_by).filter(|id| {
+                !bots.contains(id)
+                    && memory.get(id).is_none_or(|m| now >= m.down_until)
+                    && authority.player(*id).is_some_and(|p| {
+                        p.team == state.team && p.position.is_some_and(in_reach)
+                    })
+            })
+        } else {
+            None
+        };
 
         // Keeper: slide along the own goal line with the ball.
         if state.slot == KEEPER_SLOT {
@@ -586,6 +608,7 @@ pub fn step(
                     hold_until: None,
                     in_hand: false,
                     blocking: false,
+                    called_by: None,
                     ..*mind
                 };
                 continue;
@@ -616,10 +639,15 @@ pub fn step(
                     });
                 }
                 Some(_) => {
+                    mind.called_by = None;
                     let mate = roster
                         .iter()
                         .filter(|&&(id, team, _, p)| team == state.team && id != bot && in_reach(p))
-                        .min_by(|a, b| flat_distance(a.3, at).total_cmp(&flat_distance(b.3, at)));
+                        .min_by(|a, b| {
+                            (Some(a.0) != caller).cmp(&(Some(b.0) != caller)).then_with(|| {
+                                flat_distance(a.3, at).total_cmp(&flat_distance(b.3, at))
+                            })
+                        });
                     let thrown = mate
                         .and_then(|&(id, _, _, at)| pass(authority, bot, id, at, strength))
                         .or_else(|| clear(authority));
@@ -641,6 +669,15 @@ pub fn step(
         // Carrier: shoot through an open line, pass when a team-mate is better placed, or dribble
         // goalward into space. L956: read with `soccer_eval` (League-Soccer's ratings).
         if holder == Some(bot) {
+            memory.entry(bot).or_default().called_by = None;
+            if let Some(mate) = caller
+                && let Some(mate_at) = authority.player(mate).and_then(|p| p.position)
+                && let Some(kick) = pass(authority, bot, mate, mate_at, strength)
+            {
+                memory.entry(mate).or_default().passed_by = Some((bot, now));
+                events.push(kick);
+                continue;
+            }
             let flat = |p: [f32; 3]| [p[0], p[2]];
             let opponents: Vec<[f32; 2]> = roster
                 .iter()
@@ -677,6 +714,7 @@ pub fn step(
                     && slot != KEEPER_SLOT
                     && !passed_back
                     && !idle
+                    && memory.get(&id).is_none_or(|m| now >= m.down_until)
                     && in_reach(p)
             });
             let best = mates
@@ -764,12 +802,11 @@ pub fn step(
         let chasing = chaser[(state.team & 1) as usize].is_some_and(|(id, _)| id == bot);
         // An opponent has the ball: the chaser closes in and slide-tackles.
         if let (Some(carrier), Some(team)) = (holder, holder_team) {
-            if team != state.team && chasing {
-                let carrier_at = roster
-                    .iter()
-                    .find(|r| r.0 == carrier)
-                    .map(|r| r.3)
-                    .unwrap_or(ball);
+            if team != state.team && chasing
+                && let Some(opponent) = authority.player(carrier)
+                && opponent.slot != KEEPER_SLOT
+            {
+                let carrier_at = opponent.position.unwrap_or(ball);
                 // L955: a carrier that cannot be tackled yet is shadowed, not run into.
                 let open = tackleable(memory, carrier, now);
                 // Hold off only between the carrier and our own goal. Once
@@ -805,6 +842,9 @@ pub fn step(
                     let landed = if aim_roll(bot, now) < TACKLE_LANDS {
                         authority.tackle(bot, TACKLE_REACH)?
                     } else {
+                        if bots.contains(&carrier) {
+                            missed_slide = Some((bot, carrier));
+                        }
                         None
                     };
                     if let Some(victim) = landed {
@@ -919,6 +959,15 @@ pub fn step(
             events.push(stopped(bot, at, ball));
         }
     }
+    // (R) Reuse the missed-challenge roll and the player's juke cooldown. Wait until
+    // both bots have acted: a carrier that already passed or shot cannot juke with it.
+    if let Some((tackler, carrier)) = missed_slide
+        && authority.possession() == Some(carrier)
+        && juke(memory, carrier, now)
+    {
+        memory.entry(tackler).or_default().sliding_until = now + SLIDE_DURATION;
+        events.push(BotEvent::Dodged { tackler, carrier });
+    }
     Ok(events)
 }
 
@@ -1023,7 +1072,7 @@ fn bot_kick(
     target: Option<u64>,
 ) -> Option<BotEvent> {
     let power = power.min(authority.config().physics.max_kick_power);
-    let sequence = authority.player(bot).map_or(0, |state| state.sequence) + 1;
+    let sequence = authority.player(bot)?.sequence.checked_add(1)?;
     let now = authority.server_time();
     let kick = Intent::Kick {
         player: bot,

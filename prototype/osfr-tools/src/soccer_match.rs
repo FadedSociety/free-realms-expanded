@@ -939,7 +939,9 @@ impl Authority {
                 Some(position) => distance(position, next) > self.config.physics.control_radius,
                 None => true,
             };
-            if clear {
+            // A quick click can stop on the turf without ever travelling a control radius.
+            // Once stopped it can be picked up again, even by the original kicker.
+            if clear || self.ball_velocity == [0.0; 3] {
                 self.toucher_clear = true;
             }
         }
@@ -963,7 +965,8 @@ impl Authority {
                     if state.team == target.team && Some(player) != self.live_pass {
                         return None;
                     }
-                } else if !self.toucher_clear {
+                } else if !self.toucher_clear && self.last_touch == Some(player) {
+                    // Only the kicker has to wait for clearance, not a closing defender.
                     return None;
                 }
                 let position = state.position?;

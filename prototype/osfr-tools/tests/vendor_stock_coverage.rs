@@ -11,9 +11,10 @@
 //! the stock of 23 more by analogy, (R) per `vendors.json`
 //! `provenance.p_vendor_stock`, and gave the undrawn ones a body). Edwin's
 //! paintings are fixed Station Cash stock, separate from Cragara's timed stock.
-//! Five records lack stock: the Pet Adoption Center building, an aggregate
-//! record for anonymous shopkeepers, Gulsh (no Vaultberry row), Saffron (pets are earned,
-//! owner's call) and the Sanctuary Luau host (not a private ticket shop).
+//! Four records lack coin stock: the Pet Adoption Center building, an aggregate
+//! record for anonymous shopkeepers, Gulsh (no Vaultberry row), and Saffron
+//! (pets are earned, owner's call). The Sanctuary Luau host sells immediate
+//! activation, not entry.
 //! Every one is enumerated and either stocked or listed as an explicit,
 //! evidence-backed exception, so a new vendor or a newly empty window fails here
 //! instead of passing silently.
@@ -104,9 +105,10 @@ const REPRODUCED_FULLY_GRANTABLE_VENDORS: usize = 165;
 /// cannot keep the total while hiding a reachable-stock regression. L924 gave six
 /// more unstocked vendor-role NPCs a body, so the world draws them (54: 30 stocked, 24 unstocked).
 /// P-vendor-stock stocked 23 hub vendors and drew the seven of them that had no body
-/// (Gulsh and Saffron are still drawn without stock). The filmed Sanctuary Tiger
-/// also stands without stock. The Adoption Center building and aggregate stay undrawn.
-const SELECTED_HUB_SPAWNED_UNSTOCKED_VENDOR_COUNT: usize = 3;
+/// (Gulsh and Saffron are still drawn without stock; Edwin is a fixed Station
+/// Cash counter and the Sanctuary Tiger sells Luau activation). The Adoption
+/// Center building and aggregate stay undrawn.
+const SELECTED_HUB_SPAWNED_UNSTOCKED_VENDOR_COUNT: usize = 2;
 /// Stocked `vendors.json` records whose NPC placement has neither a `legacy_data`
 /// row nor an `npc_spawns_extra` actor, so the production visibility loader never
 /// spawns them. T372 spawned the last ten; this stays zero so a regression that
@@ -150,7 +152,6 @@ const SELECTED_HUB_STOCK_EXCEPTIONS: &[StockException] = &[
     unresolved(9_500_000_463),
     unresolved(9_500_000_492),
     unresolved(9_500_000_529),
-    unresolved(9_500_000_540),
 ];
 
 fn content_dir() -> PathBuf {
@@ -162,7 +163,7 @@ fn inventory_content_dir() -> PathBuf {
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("../../../lab/reports/round70-native-20261016T061000Z/content")
+                .join("data/release")
         })
 }
 
@@ -249,7 +250,7 @@ fn selected_hub_vendors(content: &Path) -> Vec<VendorNpc> {
             let vendor_role = record["roles"]
                 .as_array()
                 .is_some_and(|roles| roles.iter().any(|role| role.as_str() == Some("vendor")));
-            if !vendor_role {
+            if !vendor_role || record["presence"] == "retired" {
                 continue;
             }
             vendors.push(VendorNpc {
@@ -695,7 +696,7 @@ fn at_least_twenty_more_vendor_rows_are_fully_grantable() {
         );
     }
 
-    // The travelling SC merchant is not a coin vendor. No coin seller may have an empty window.
+    // The travelling SC merchant (Cragara) is not a coin record. No coin seller may have an empty window.
     let emptied: BTreeMap<u64, &str> = vendors["vendors"]
         .as_array()
         .expect("vendor records are an array")

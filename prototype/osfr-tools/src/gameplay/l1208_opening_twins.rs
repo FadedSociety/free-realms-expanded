@@ -152,7 +152,227 @@ fn a_twin_the_player_already_took_stays_in_the_journal() {
         rescues: Vec::new(),
         provisioned: Default::default(),
         treats: None,
+        party_runs: Default::default(),
     };
     let game = game_with(opening_through(stage.id + 1), Some(saved));
     assert_eq!(game.npc_quests.as_ref().unwrap().progress(twin), Some(&active));
+}
+
+#[test]
+fn southern_wilds_requires_real_training_then_resumes_three_distinct_crates_and_pays_each_report_once() {
+    use crate::opening::JOB_CENTER;
+    use crate::quest_engine::QuestEvent::*;
+    const CAPTAIN: u64 = 9_500_000_565;
+    const LARKSPUR: u64 = 9_500_000_532;
+    const STRANGER: u64 = 100_000_060_037;
+    const JOJO: u64 = 9_500_000_312;
+    const CARGO: &str = "quest-caravan-cargo-q3000066";
+    const GLUGMORT: u64 = 9_000_000_334;
+    let before = game_with(opening_through(JOB_CENTER), None);
+    assert!(!before.npc_quests.unwrap().can_offer(3_000_064, CAPTAIN));
+    let game = game_with(opening_through(JOB_CENTER + 1), None);
+    let mut bag = RewardState::new(Inventory::load(&release(), None).unwrap(), game.reward_profiles(), 500);
+    let mut engine = game.npc_quests.unwrap();
+    let reports = [2, 44, 98, 52, 98, 258, 58, 152, 58, 118, 324, 122, 52, 112, 104, 424, 104, 24, 41, 25, 60, 25, 80, 100];
+    for (i, coins) in reports.into_iter().enumerate() {
+        let id = 3_000_064 + i as u32;
+        let giver = match id {
+            3_000_064 => CAPTAIN,
+            3_000_065..=3_000_070 => LARKSPUR,
+            3_000_082..=3_000_085 | 3_000_087 => 9_500_000_424,
+            3_000_086 => 9_500_000_405,
+            3_000_077.. => JOJO,
+            _ => GLUGMORT,
+        };
+        let report = match id {
+            3_000_081..=3_000_084 | 3_000_086 => 9_500_000_424,
+            3_000_085 => 9_500_000_405,
+            3_000_087 => CAPTAIN,
+            3_000_076.. => JOJO,
+            3_000_070.. => GLUGMORT,
+            _ => LARKSPUR,
+        };
+        assert!(engine.offer(id, giver).changed, "offer {id}");
+        assert!(engine.accept(id).changed, "accept {id}");
+        let kill = |actor_kind_id, count| KillActorKind { actor_kind_id, count };
+        match id {
+            3_000_065 => {
+                engine.on_event(kill(944712, 9)).unwrap();
+                assert_eq!(engine.progress(id).unwrap().counts, [0, 0]);
+                engine.on_event(kill(944711, 9)).unwrap();
+            }
+            3_000_066 => {
+                assert!(!engine.claim_pickup(CARGO, 100883));
+                engine.on_event(VisitPosition { zone_id: 0, position: [-1581.3, -29.86475, 121.7] }).unwrap();
+                engine.on_event(TalkToNpc { npc_id: STRANGER }).unwrap();
+                assert!(!engine.wants_node(CARGO));
+                engine.on_event(DialogueFinished { quest_id: id, objective_id: 2, npc_id: STRANGER }).unwrap();
+                for actor in 100883..=100885 {
+                    assert!(engine.claim_pickup(CARGO, actor));
+                    engine.on_event(CollectNode { node_type: CARGO.into() }).unwrap();
+                    if actor == 100883 {
+                        let saved = serde_json::from_slice(&serde_json::to_vec(engine.state()).unwrap()).unwrap();
+                        engine = game_with(opening_through(JOB_CENTER + 1), Some(saved)).npc_quests.unwrap();
+                        assert!(!engine.claim_pickup(CARGO, actor), "cannot reuse one crate on login");
+                    }
+                }
+                assert_eq!(engine.progress(id).unwrap().counts, [1, 1, 3, 0]);
+            }
+            3_000_067 => {
+                let spray = |target| UseAbility { ability_id: 441989, target_actor_kind_id: Some(target) };
+                assert!(engine.needs_bixie_spray());
+                for _ in 0..5 { engine.on_event(spray(944712)).unwrap(); }
+                engine.on_event(spray(944713)).unwrap();
+                assert_eq!(engine.progress(id).unwrap().counts, [0, 5, 0]);
+                assert!(engine.needs_bixie_spray());
+                for _ in 0..5 { engine.on_event(spray(944711)).unwrap(); }
+                assert!(!engine.needs_bixie_spray());
+            }
+            3_000_068 => {
+                engine.on_event(kill(944714, 1)).unwrap();
+                assert_eq!(engine.progress(id).unwrap().counts, [0, 1, 0]);
+                engine.on_event(kill(944713, 4)).unwrap();
+            }
+            3_000_069 => {
+                engine.on_event(EnterFight { fight_id: 13003 }).unwrap();
+                engine.on_event(CompleteDungeon { encounter_id: 13003 }).unwrap();
+                assert_eq!(engine.progress(id).unwrap().counts, [0, 0, 0]);
+                engine.on_event(FightGoal { fight_id: 13003, goal: "queen_rescued".into(), done: 1, of: 1 }).unwrap();
+                engine.on_event(CompleteDungeon { encounter_id: 13003 }).unwrap();
+            }
+            3_000_071 => {
+                // Route in the reverse of the filmed order; the report stays locked
+                // until both scouts answered, and cannot be satisfied by a repeat.
+                for scout in [100_000_060_040, 100_000_060_040] {
+                    engine.on_event(TalkToNpc { npc_id: scout }).unwrap();
+                    engine.on_event(TalkToNpc { npc_id: GLUGMORT }).unwrap();
+                    assert_eq!(engine.progress(id).unwrap().counts, [0, 1, 0]);
+                    assert!(engine.state().pending_turnin.is_none());
+                }
+                engine.on_event(TalkToNpc { npc_id: 100_000_060_039 }).unwrap();
+            }
+            3_000_072 => {
+                engine.on_event(kill(3460, 8)).unwrap(); // other Bandit Patrolman encounters
+                engine.on_event(kill(944715, 7)).unwrap();
+                assert_eq!(engine.progress(id).unwrap().counts, [7, 0]);
+                engine.on_event(kill(944715, 1)).unwrap();
+            }
+            3_000_073 => {
+                const NOTE: &str = "quest-scouting-note-q3000073";
+                for site in 100886..=100889 {
+                    assert!(engine.claim_pickup(NOTE, site));
+                    engine.on_event(CollectNode { node_type: NOTE.into() }).unwrap();
+                    assert!(!engine.claim_pickup(NOTE, site));
+                }
+                assert_eq!(engine.progress(id).unwrap().counts, [4, 0]);
+            }
+            3_000_074 | 3_000_079 => {
+                use crate::encounter::{KillFact, Rank};
+                let (kind, room, zone) = if id == 3_000_074 { (1300219, 12360, 1201) } else { (930047, 14001, 1235) };
+                let boss = |kind, fight| Kill { fact: KillFact {
+                    kind, guid: 1, rank: Rank::Elite, tags: Vec::new(), zone, area: None,
+                    fight, solo: false, job: 35, ability: None, item: None,
+                }};
+                engine.on_event(EnterFight { fight_id: room }).unwrap();
+                engine.on_event(boss(kind, None)).unwrap();
+                engine.on_event(boss(kind, Some(13003))).unwrap();
+                engine.on_event(boss(1300220, Some(room))).unwrap();
+                assert_eq!(engine.progress(id).unwrap().counts, [0, 0]);
+                engine.on_event(boss(kind, Some(room))).unwrap();
+                assert_eq!(engine.progress(id).unwrap().counts, [1, 0]);
+            }
+            3_000_075 => {
+                for other in [944718, 950013, 1300219] { engine.on_event(kill(other, 1)).unwrap(); }
+                assert_eq!(engine.progress(id).unwrap().counts, [0, 0]);
+                engine.on_event(kill(930043, 1)).unwrap();
+            }
+            3_000_076 => {
+                for npc_id in [JOJO, 9_500_000_295, 9_500_000_318] {
+                    engine.on_event(TalkToNpc { npc_id }).unwrap();
+                }
+                assert_eq!(engine.progress(id).unwrap().counts, [0, 0, 0, 0]);
+                for (objective_id, npc_id) in [(1, 9_500_000_294), (2, 9_500_000_318), (3, 9_500_000_295)] {
+                    engine.on_event(DialogueFinished { quest_id: id, objective_id, npc_id }).unwrap();
+                }
+                assert_eq!(engine.progress(id).unwrap().counts, [1, 1, 1, 0]);
+            }
+            3_000_077 => {
+                engine.on_event(kill(944721, 9)).unwrap();
+                engine.on_event(kill(944722, 4)).unwrap();
+                assert_eq!(engine.progress(id).unwrap().counts, [9, 0]);
+                engine.on_event(kill(944721, 2)).unwrap();
+            }
+            3_000_078 => {
+                const SCRAP: &str = "quest-obstacle-course-q3000078";
+                for site in (100894..=100898).rev() {
+                    assert!(engine.claim_pickup(SCRAP, site));
+                    engine.on_event(CollectNode { node_type: SCRAP.into() }).unwrap();
+                    assert!(!engine.claim_pickup(SCRAP, site));
+                }
+            }
+            3_000_080 => {
+                engine.on_event(kill(944722, 4)).unwrap();
+                engine.on_event(kill(944724, 1)).unwrap();
+                engine.on_event(TalkToNpc { npc_id: JOJO }).unwrap();
+                assert_eq!(engine.progress(id).unwrap().counts, [0, 1, 0]);
+                engine.on_event(kill(944723, 4)).unwrap();
+            }
+            3_000_082 => {
+                engine.on_event(VisitPosition { zone_id: 0, position: [-917.7, -37.3, -680.38] }).unwrap();
+            }
+            3_000_083 => {
+                engine.on_event(kill(944726, 6)).unwrap();
+                engine.on_event(kill(944725, 5)).unwrap();
+                engine.on_event(TalkToNpc { npc_id: report }).unwrap();
+                assert_eq!(engine.progress(id).unwrap().counts, [5, 0]);
+                engine.on_event(kill(944725, 1)).unwrap();
+            }
+            3_000_084 => {
+                use crate::encounter::{KillFact, Rank};
+                let den = |kind, fight| Kill { fact: KillFact {
+                    kind, guid: 1, rank: Rank::Normal, tags: Vec::new(), zone: 1205, area: None,
+                    fight: Some(fight), solo: true, job: 35, ability: None, item: None,
+                }};
+                engine.on_event(den(1301618, 13016)).unwrap();
+                engine.on_event(den(1301619, 13003)).unwrap();
+                engine.on_event(CompleteDungeon { encounter_id: 13016 }).unwrap();
+                assert_eq!(engine.progress(id).unwrap().counts, [0; 4]);
+                for kind in [1301619, 1301614, 1301613] { engine.on_event(den(kind, 13016)).unwrap(); }
+            }
+            3_000_085 => {
+                engine.on_event(DialogueFinished { quest_id: id, objective_id: 1, npc_id: report }).unwrap();
+                for _ in 0..3 {
+                    engine.on_event(CollectNode { node_type: "quest-mysterious-artifact-q3000085".into() }).unwrap();
+                }
+            }
+            3_000_086 => {
+                engine.on_event(VisitPosition { zone_id: 0, position: [-808., -48.7685, -708.] }).unwrap();
+                engine.on_event(Kill { fact: crate::encounter::KillFact {
+                    guid: 9_500_000_508, kind: 930014, rank: crate::encounter::Rank::Normal,
+                    tags: Vec::new(), zone: 0, area: None, fight: None, solo: true,
+                    job: 35, ability: None, item: None,
+                }}).unwrap();
+            }
+            _ => {}
+        }
+        engine.on_event(TalkToNpc { npc_id: report }).unwrap();
+        if engine.state().pending_turnin.is_none() {
+            assert!(engine.begin_named_target_turnin(id, report).changed, "report {id}");
+        }
+        let (paid, next) = engine.finish_turnin(id, &bag).unwrap();
+        assert_eq!(paid.denial, None, "reward {id}");
+        assert_eq!(paid.rewards[0].coins, coins);
+        assert_eq!(engine.progress(id).unwrap().status, QuestStatus::Completed);
+        bag = next;
+        assert!(!engine.finish_turnin(id, &bag).unwrap().0.changed);
+        assert!(!engine.can_offer(id, giver));
+    }
+    assert_eq!(bag.inventory.state().items.iter().filter(|i| (911317..=911322).contains(&i.definition_id))
+        .map(|i| i.count).sum::<u32>(), 1, "one pair across the whole Wilds book");
+    assert_eq!(bag.inventory.state().items.iter().filter(|i| i.definition_id == 911314)
+        .map(|i| i.count).sum::<u32>(), 3);
+    assert_eq!(bag.inventory.state().items.iter().filter(|i| i.definition_id == 911315)
+        .map(|i| i.count).sum::<u32>(), 3);
+    assert_eq!(bag.inventory.state().items.iter().filter(|i| i.definition_id == 911316)
+        .map(|i| i.count).sum::<u32>(), 3);
 }

@@ -105,13 +105,13 @@ fn a_won_craft_lands_its_wheel_and_carries_the_recipes_payout() {
     }
     game.handle(&go).unwrap();
     text(&mut game, "FRServer_ReadyForGameData");
-    for stage in STAGES {
+    for stage in [2, 3, 1, 8, 6, 17, 7] {
         for kind in 0..4 {
             text(&mut game, &format!("FRServer_StatUpdate\t{stage}\t{kind}\t1)"));
         }
     }
     for kind in 4..8 {
-        text(&mut game, &format!("FRServer_StatUpdate\t-1\t{kind}\t6)"));
+        text(&mut game, &format!("FRServer_StatUpdate\t-1\t{kind}\t7)"));
     }
     let instance = id(&game);
     let won = text(&mut game, "FRServer_GameWon\t900\t0");

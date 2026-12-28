@@ -449,8 +449,9 @@ pub struct Goal {
     /// Global.Text ids; the client puts the category prefix in front of the name itself.
     pub name_id: u32,
     pub description_id: u32,
-    /// `ObjectiveCategoryPrefix*`: 1 Primary, 2 Secondary, 3 Job, 4 Bonus, 5 Elite.
+    /// `ObjectiveCategoryPrefix*`: 0 unprefixed, 1 Primary, 2 Secondary, 3 Job, 4 Bonus, 5 Elite.
     pub category: u32,
+    /// The live Goals panel's bonus flag, distinct from the results screen's grouping.
     #[serde(default)]
     pub bonus: bool,
     /// The Reward Stars column reads the goal's bundle.
@@ -473,7 +474,11 @@ impl Goal {
         for value in [self.id, self.name_id, self.description_id] {
             out.extend(value.to_le_bytes());
         }
-        out.push(u8::from(self.bonus));
+        // Score totals count offer flags (009ad620/009ad6a0), but completions sum
+        // categories 0–1 vs 2–5 (00c42330/00c42340). A non-bonus failure condition
+        // is excluded from both counts (009b6700); don't turn it into a goal.
+        let score_bonus = self.category >= 2 && (!self.failure_condition || self.bonus);
+        out.push(u8::from(score_bonus));
         // The 69-byte `008e7930` bundle, the quest writer's layout with no display rows.
         out.push(1);
         for value in [self.coins, self.stars, 0, 0, 0, 0] {
@@ -496,6 +501,10 @@ impl Goal {
 /// Postman record has type 0, so its offer stays 0.
 pub const fn offer_job_type(job: i32) -> i32 {
     match job {
+        2 | 11 | 12 | 32 | 35 | 43 => 2,
+        48 => 5,
+        49 => 7,
+        52 => 8,
         14 => 9,
         45 => 10,
         16 => 12,
@@ -555,19 +564,23 @@ impl RunSpec {
     fn validate(&self) -> io::Result<()> {
         if self.game_id <= 0
             || self.type_id < 0
+            // In-world courses can be unrated (MiniGameData 674).
             || !(1..=5).contains(&self.difficulty)
+                && !(self.difficulty == 0 && matches!(self.mode, RunMode::InWorld))
             || self.profile_type < 0
             || self.reward_bundles.len() > 1024 * 1024
             || self.reward_bundles.len() < EMPTY_REWARD_BUNDLES_BYTES
             || self.objectives.len() > MAX_GOALS
-            || self.objectives.iter().any(|goal| !(1..=5).contains(&goal.category))
+            || self.objectives.iter().any(|goal| {
+                goal.category > 5 || (goal.category == 0 && !matches!(self.mode, RunMode::InWorld))
+            })
             || self.flags.iter().any(|flag| *flag > 1)
             // Flag `+616` asks for the end-of-game dialog on 39/19 (`009bf190`). Flash and card
             // runs keep it: without the flag the handler runs Lua `:QuitGameWithNoEndGameScreen`,
-            // which re-entered the leave and overflowed the client on a card exit (T856). L960: an
-            // encounter with no end screen of its own (fishing) clears it, so that Lua restores
-            // the HUD; with the flag set, 39/19 left fishing's HUD half hidden (native 2026-11-04).
-            || (self.flags[4] != 1 && !matches!(self.mode, RunMode::Encounter { .. }))
+            // which re-entered the leave and overflowed the client on a card exit (T856).
+            // Fishing (L960) and in-world challenges use that path to restore the HUD directly.
+            || (self.flags[4] != 1
+                && !matches!(self.mode, RunMode::Encounter { .. } | RunMode::InWorld))
             || self.preload_file.len() > 1024
             || self
                 .preload_file
@@ -1338,7 +1351,7 @@ impl MinigameRuns {
 }
 
 /// 39/16 info record: reader `009bfc50` / body reader `009bdd70`.
-fn info_packet(instance_id: i32, spec: &RunSpec) -> io::Result<Vec<u8>> {
+pub(crate) fn info_packet(instance_id: i32, spec: &RunSpec) -> io::Result<Vec<u8>> {
     let mut bytes = family39_header(16, instance_id, spec.game_id);
     info_body(&mut bytes, spec)?;
     bytes.extend(0_i32.to_le_bytes());
@@ -1474,7 +1487,7 @@ enum Payout {
 }
 
 /// Server acknowledgement 39/17; client reader `009b9550`.
-fn start_ack_packet(instance_id: i32, game_id: i32) -> Vec<u8> {
+pub(crate) fn start_ack_packet(instance_id: i32, game_id: i32) -> Vec<u8> {
     family39_header(17, instance_id, game_id)
 }
 
@@ -1532,6 +1545,24 @@ pub(crate) fn payload_packet(
     Ok(bytes)
 }
 
+pub(crate) fn game_over_packet(
+    instance_id: i32,
+    game_id: i32,
+    won: bool,
+    stars: u32,
+    elapsed_seconds: u32,
+    score: i32,
+) -> io::Result<Vec<u8>> {
+    let stars = i32::try_from(stars).map_err(invalid)?;
+    let elapsed = i32::try_from(elapsed_seconds).map_err(invalid)?;
+    let mut game_over = family39_header(18, instance_id, game_id);
+    game_over.push(u8::from(won));
+    for value in [stars, elapsed, score] {
+        game_over.extend(value.to_le_bytes());
+    }
+    Ok(game_over)
+}
+
 /// Ordered terminal sequence: 39/18 (`009ad480`), 39/47 (`009bb030` /
 /// row reader `009b2b30`), then 39/19 (`009bf190`).
 fn result_packets(
@@ -1542,13 +1573,7 @@ fn result_packets(
     elapsed_seconds: u32,
     score: i32,
 ) -> io::Result<Vec<Vec<u8>>> {
-    let stars = i32::try_from(stars).map_err(invalid)?;
-    let elapsed = i32::try_from(elapsed_seconds).map_err(invalid)?;
-    let mut game_over = family39_header(18, instance_id, game_id);
-    game_over.push(u8::from(won));
-    for value in [stars, elapsed, score] {
-        game_over.extend(value.to_le_bytes());
-    }
+    let game_over = game_over_packet(instance_id, game_id, won, stars, elapsed_seconds, score)?;
 
     let mut scores = family39_header(47, instance_id, game_id);
     scores.extend(1_i32.to_le_bytes());

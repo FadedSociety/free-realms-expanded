@@ -40,7 +40,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Near the Lakeshore Cooking Table."
+        "By the low fence beside Merri's Fish, Pie and Fruit display."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -280,6 +280,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#Shops and gear merchants, row 75; source cell: [client name][wiki]"
+          },
+          {
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 146 and 178-184 s: Alexander <Warrior Gear> by the fence and Fruit marker; Lorraine is at the Cooking Table at 60 s."
           }
         ],
         "quests_given": [
@@ -476,7 +480,7 @@
         3953839
       ],
       "quests_given_text": [
-        "Clear a dozen calico catfish; title not found."
+        "Is it Safe to Swim?"
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -485,29 +489,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -718.81885,
-        -11.1,
-        789.2786
+        541.5,
+        -64.4345,
+        381.5
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.37885615235798015,
+        -0.61747336,
         0.0,
-        0.9254555720403368
+        0.78659179
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 127,
-          "poi_name": "Rainbow Lake",
-          "match_score": 12
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 127 by longest normalized whole-name score 12; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "Emmie Summersong sg_afcrO5xk 03:12–03:14 and 03:28–03:30, gold-winged pixie on the water side of the lamp and fence. Plate indistinct; association inferred from the portrait and swimming quest. Fanbyte FR_Mob:Archie_Tingletoes, Rainbow Lake and named portrait. sg_fishing_medpond scene 563 terrain object 1254856370 sg_streetlamp_01, 1254856494 sh_corral_piece_01 and 1254856379 sh_crate_barrel_combo_01. (R) Coordinates [541.5, -64.4345, 381.5] and heading estimated from fixtures and GCNK floor, not captured transforms.",
       "source": [
         {
           "kind": "client",
@@ -516,6 +514,26 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong sg_afcrO5xk 03:12–03:14 and 03:28–03:30, gold-winged pixie on the water side of the lamp and fence. Plate indistinct; association inferred from the portrait and swimming quest."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Mob:Archie_Tingletoes, Rainbow Lake and named portrait."
+        },
+        {
+          "kind": "client",
+          "evidence": "sg_fishing_medpond scene 563 terrain object 1254856370 sg_streetlamp_01, 1254856494 sh_corral_piece_01 and 1254856379 sh_crate_barrel_combo_01."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Coordinates [541.5, -64.4345, 381.5] and heading estimated from fixtures and GCNK floor, not captured transforms."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 527 fairy_m_freestyle_03.agr: red flame hair, olive stitched shirt and yellow fan wings. Visual match, not a captured model ID."
         }
       ],
       "field_sources": {
@@ -668,7 +686,7 @@
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#Rainbow Lake and the McScuttle farm, row 64; source cell: [client]"
+            "evidence": "Global.Text 409944 and the active Fisherman quest binding."
           }
         ],
         "quests_accepted": [
@@ -709,18 +727,38 @@
         ],
         "position": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:12–03:14 and 03:28–03:30, gold-winged pixie on the water side of the lamp and fence. Plate indistinct; association inferred from the portrait and swimming quest."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Archie_Tingletoes, Rainbow Lake and named portrait."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=127 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=127 NameId=93710 matches native name_string_id."
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856370 sg_streetlamp_01, 1254856494 sh_corral_piece_01 and 1254856379 sh_crate_barrel_combo_01."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Coordinates [541.5, -64.4345, 381.5] and heading estimated from fixtures and GCNK floor, not captured transforms."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:12–03:14 and 03:28–03:30, gold-winged pixie on the water side of the lamp and fence. Plate indistinct; association inferred from the portrait and swimming quest."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Archie_Tingletoes, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856370 sg_streetlamp_01, 1254856494 sh_corral_piece_01 and 1254856379 sh_crate_barrel_combo_01."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Coordinates [541.5, -64.4345, 381.5] and heading estimated from fixtures and GCNK floor, not captured transforms."
           }
         ],
         "position_w": [
@@ -731,36 +769,92 @@
         ],
         "rotation": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:12–03:14 and 03:28–03:30, gold-winged pixie on the water side of the lamp and fence. Plate indistinct; association inferred from the portrait and swimming quest."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Archie_Tingletoes, Rainbow Lake and named portrait."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=127 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=127 NameId=93710 matches native name_string_id."
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856370 sg_streetlamp_01, 1254856494 sh_corral_piece_01 and 1254856379 sh_crate_barrel_combo_01."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Coordinates [541.5, -64.4345, 381.5] and heading estimated from fixtures and GCNK floor, not captured transforms."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:12–03:14 and 03:28–03:30, gold-winged pixie on the water side of the lamp and fence. Plate indistinct; association inferred from the portrait and swimming quest."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Archie_Tingletoes, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856370 sg_streetlamp_01, 1254856494 sh_corral_piece_01 and 1254856379 sh_crate_barrel_combo_01."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Coordinates [541.5, -64.4345, 381.5] and heading estimated from fixtures and GCNK floor, not captured transforms."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:12–03:14 and 03:28–03:30, gold-winged pixie on the water side of the lamp and fence. Plate indistinct; association inferred from the portrait and swimming quest."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Archie_Tingletoes, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856370 sg_streetlamp_01, 1254856494 sh_corral_piece_01 and 1254856379 sh_crate_barrel_combo_01."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Coordinates [541.5, -64.4345, 381.5] and heading estimated from fixtures and GCNK floor, not captured transforms."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:12–03:14 and 03:28–03:30, gold-winged pixie on the water side of the lamp and fence. Plate indistinct; association inferred from the portrait and swimming quest."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Archie_Tingletoes, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856370 sg_streetlamp_01, 1254856494 sh_corral_piece_01 and 1254856379 sh_crate_barrel_combo_01."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Coordinates [541.5, -64.4345, 381.5] and heading estimated from fixtures and GCNK floor, not captured transforms."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:12–03:14 and 03:28–03:30, gold-winged pixie on the water side of the lamp and fence. Plate indistinct; association inferred from the portrait and swimming quest."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Archie_Tingletoes, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856370 sg_streetlamp_01, 1254856494 sh_corral_piece_01 and 1254856379 sh_crate_barrel_combo_01."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Coordinates [541.5, -64.4345, 381.5] and heading estimated from fixtures and GCNK floor, not captured transforms."
           }
         ],
         "capture_match": [
@@ -771,14 +865,22 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AArchie_Tingletoes"
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Archie_Tingletoes, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 527 fairy_m_freestyle_03.agr: red flame hair, olive stitched shirt and yellow fan wings. Visual match, not a captured model ID."
           }
         ],
         "model_file_name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AArchie_Tingletoes"
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Archie_Tingletoes, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 527 fairy_m_freestyle_03.agr: red flame hair, olive stitched shirt and yellow fan wings. Visual match, not a captured model ID."
           }
         ],
         "greeting_reason": [
@@ -786,11 +888,49 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:12–03:14 and 03:28–03:30, gold-winged pixie on the water side of the lamp and fence. Plate indistinct; association inferred from the portrait and swimming quest."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Archie_Tingletoes, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856370 sg_streetlamp_01, 1254856494 sh_corral_piece_01 and 1254856379 sh_crate_barrel_combo_01."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Coordinates [541.5, -64.4345, 381.5] and heading estimated from fixtures and GCNK floor, not captured transforms."
+          }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:12–03:14 and 03:28–03:30, gold-winged pixie on the water side of the lamp and fence. Plate indistinct; association inferred from the portrait and swimming quest."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Archie_Tingletoes, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856370 sg_streetlamp_01, 1254856494 sh_corral_piece_01 and 1254856379 sh_crate_barrel_combo_01."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Coordinates [541.5, -64.4345, 381.5] and heading estimated from fixtures and GCNK floor, not captured transforms."
+          }
         ]
       },
-      "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "model_id": 527,
+      "model_file_name": "fairy_m_freestyle_03.agr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -1.331053,
+      "fishing_zone_id": 563
     },
     {
       "npc_id": 9500000341,
@@ -1516,7 +1656,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Bry can be found in Lakeshore\"; \"near her card table\" (3689849076); \"Lakeshore to the northeast of Sanctuary\" (3189575644). \"Bry's Custom Gaming Table\" (588485962). No video."
+        "\"Bry can be found in Lakeshore\"; \"near her card table\" (3689849076); \"Lakeshore to the northeast of Sanctuary\" (3189575644). \"Bry's Custom Gaming Table\" (588485962). By the table above the dock steps, past Checkers & Chess."
       ],
       "quests_given": [
         {
@@ -1917,6 +2057,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 38; source cell: [client][wiki]"
+          },
+          {
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 194-198 s: the route passes Chaz and Checkers & Chess, then Bry's card icon and table at the top of the wooden dock approach."
           }
         ],
         "quests_given": [
@@ -2249,7 +2393,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Lakeshore Fishing Village\" (2087382628); \"in Lakeshore\" (459411207). Also a chess opponent: \"Beat Chaz Strongarm at a game of chess\" (4143409940). No video."
+        "\"Lakeshore Fishing Village\" (2087382628); \"in Lakeshore\" (459411207). Also a chess opponent: \"Beat Chaz Strongarm at a game of chess\" (4143409940). Beside Checkers & Chess, opposite Rourke Ironfist."
       ],
       "quests_given": [
         {
@@ -2529,6 +2673,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 36; source cell: [client][wiki]"
+          },
+          {
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 152-158 and 194 s: Chaz Strongarm beside the Checkers & Chess table, across from Rourke."
           }
         ],
         "quests_given": [
@@ -2710,10 +2858,29 @@
       "location_evidence": [
         "\"At Rainbow Lake\" (744473930)."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958666,
+          "title": "Fish for the Fire",
+          "title_string_id": 409953,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fish for the Fire (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_fish_for_the_fire_adb880). Repeatable, Fisherman 10: reel in six Peachy Perch, return to Clark, 15 coins and 34 stars."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 409952-55, 409958 and 409960: offer, title, journal, closing, catch and return to Clark."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3958666
+      ],
       "quests_given_text": [
-        "Bring peachy perch (2504544310, 3118703981); title not found."
+        "Fish for the Fire"
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -2722,29 +2889,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -721.72793,
-        -6.88701,
-        790.798453
+        508.2,
+        -64.9836,
+        356.7
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.37885615235798015,
+        0.40356555,
         0.0,
-        0.9254555720403368
+        0.91495073
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 127,
-          "poi_name": "Rainbow Lake",
-          "match_score": 12
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 127 by longest normalized whole-name score 12; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "Emmie Summersong sg_afcrO5xk 2:14-16 and 4:06: quest marker by the tent, different merchant by the boat. Luna Wilde ngOgm-5fsCk 13:49.37-50: pale knit cap, blue-grey hoodie, backpack and dark flares under the quest marker. sg_fishing_medpond 563 terrain object 1254856481 tent, 1254856477 fire and 1254856484 basket. (R) [508.2, -64.9836, 356.7] and facing estimated from scenery and terrain, not captured transforms.",
       "source": [
         {
           "kind": "client",
@@ -2753,6 +2914,38 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fish for the Fire (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_fish_for_the_fire_adb880). Repeatable, Fisherman 10: reel in six Peachy Perch, return to Clark, 15 coins and 34 stars."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 409952-55, 409958 and 409960: offer, title, journal, closing, catch and return to Clark."
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong sg_afcrO5xk 2:14-16 and 4:06: quest marker by the tent, different merchant by the boat. Luna Wilde ngOgm-5fsCk 13:49.37-50: pale knit cap, blue-grey hoodie, backpack and dark flares under the quest marker."
+        },
+        {
+          "kind": "client",
+          "evidence": "sg_fishing_medpond 563 terrain object 1254856481 tent, 1254856477 fire and 1254856484 basket."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) [508.2, -64.9836, 356.7] and facing estimated from scenery and terrain, not captured transforms."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 557 human_m_freestyle_11.agr (also 505), snow beanie, raincloud hoodie, raisin backpack and navy bootcuts. Outfit match, not a captured ID."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 409957-61 and 409973: Clark wants Peachy Perch to cook at the camp. The hunger line presupposes his request; not a greeting or an inventory-loss branch."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) On Talk while the catch is incomplete. Exact reminder timing not filmed."
         }
       ],
       "field_sources": {
@@ -2892,20 +3085,32 @@
         ],
         "quests_given": [
           {
+            "kind": "wiki",
+            "evidence": "Fish for the Fire (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_fish_for_the_fire_adb880). Repeatable, Fisherman 10: reel in six Peachy Perch, return to Clark, 15 coins and 34 stars."
+          },
+          {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#Rainbow Lake and the McScuttle farm, row 65; source cell: [client]"
+            "evidence": "Global.Text 409952-55, 409958 and 409960: offer, title, journal, closing, catch and return to Clark."
           }
         ],
         "quest_ids_given": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+            "kind": "wiki",
+            "evidence": "Fish for the Fire (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_fish_for_the_fire_adb880). Repeatable, Fisherman 10: reel in six Peachy Perch, return to Clark, 15 coins and 34 stars."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409952-55, 409958 and 409960: offer, title, journal, closing, catch and return to Clark."
           }
         ],
         "quests_given_text": [
           {
+            "kind": "wiki",
+            "evidence": "Fish for the Fire (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_fish_for_the_fire_adb880). Repeatable, Fisherman 10: reel in six Peachy Perch, return to Clark, 15 coins and 34 stars."
+          },
+          {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#Rainbow Lake and the McScuttle farm, row 65; source cell: [client]"
+            "evidence": "Global.Text 409952-55, 409958 and 409960: offer, title, journal, closing, catch and return to Clark."
           }
         ],
         "quests_accepted": [
@@ -2946,58 +3151,114 @@
         ],
         "position": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 2:14-16 and 4:06: quest marker by the tent, different merchant by the boat. Luna Wilde ngOgm-5fsCk 13:49.37-50: pale knit cap, blue-grey hoodie, backpack and dark flares under the quest marker."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=127 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=127 NameId=93710 matches native name_string_id."
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856481 tent, 1254856477 fire and 1254856484 basket."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) [508.2, -64.9836, 356.7] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 2:14-16 and 4:06: quest marker by the tent, different merchant by the boat. Luna Wilde ngOgm-5fsCk 13:49.37-50: pale knit cap, blue-grey hoodie, backpack and dark flares under the quest marker."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856481 tent, 1254856477 fire and 1254856484 basket."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) [508.2, -64.9836, 356.7] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "position_w": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 2:14-16 and 4:06: quest marker by the tent, different merchant by the boat. Luna Wilde ngOgm-5fsCk 13:49.37-50: pale knit cap, blue-grey hoodie, backpack and dark flares under the quest marker."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856481 tent, 1254856477 fire and 1254856484 basket."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "evidence": "(R) [508.2, -64.9836, 356.7] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "rotation": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 2:14-16 and 4:06: quest marker by the tent, different merchant by the boat. Luna Wilde ngOgm-5fsCk 13:49.37-50: pale knit cap, blue-grey hoodie, backpack and dark flares under the quest marker."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=127 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=127 NameId=93710 matches native name_string_id."
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856481 tent, 1254856477 fire and 1254856484 basket."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) [508.2, -64.9836, 356.7] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 2:14-16 and 4:06: quest marker by the tent, different merchant by the boat. Luna Wilde ngOgm-5fsCk 13:49.37-50: pale knit cap, blue-grey hoodie, backpack and dark flares under the quest marker."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856481 tent, 1254856477 fire and 1254856484 basket."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) [508.2, -64.9836, 356.7] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 2:14-16 and 4:06: quest marker by the tent, different merchant by the boat. Luna Wilde ngOgm-5fsCk 13:49.37-50: pale knit cap, blue-grey hoodie, backpack and dark flares under the quest marker."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856481 tent, 1254856477 fire and 1254856484 basket."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) [508.2, -64.9836, 356.7] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 2:14-16 and 4:06: quest marker by the tent, different merchant by the boat. Luna Wilde ngOgm-5fsCk 13:49.37-50: pale knit cap, blue-grey hoodie, backpack and dark flares under the quest marker."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856481 tent, 1254856477 fire and 1254856484 basket."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) [508.2, -64.9836, 356.7] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 2:14-16 and 4:06: quest marker by the tent, different merchant by the boat. Luna Wilde ngOgm-5fsCk 13:49.37-50: pale knit cap, blue-grey hoodie, backpack and dark flares under the quest marker."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856481 tent, 1254856477 fire and 1254856484 basket."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) [508.2, -64.9836, 356.7] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "capture_match": [
@@ -3005,8 +3266,87 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 2:14-16 and 4:06: quest marker by the tent, different merchant by the boat. Luna Wilde ngOgm-5fsCk 13:49.37-50: pale knit cap, blue-grey hoodie, backpack and dark flares under the quest marker."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856481 tent, 1254856477 fire and 1254856484 basket."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [508.2, -64.9836, 356.7] and facing estimated from scenery and terrain, not captured transforms."
+          }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 2:14-16 and 4:06: quest marker by the tent, different merchant by the boat. Luna Wilde ngOgm-5fsCk 13:49.37-50: pale knit cap, blue-grey hoodie, backpack and dark flares under the quest marker."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856481 tent, 1254856477 fire and 1254856484 basket."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [508.2, -64.9836, 356.7] and facing estimated from scenery and terrain, not captured transforms."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 557 human_m_freestyle_11.agr (also 505), snow beanie, raincloud hoodie, raisin backpack and navy bootcuts. Outfit match, not a captured ID."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 2:14-16 and 4:06: quest marker by the tent, different merchant by the boat. Luna Wilde ngOgm-5fsCk 13:49.37-50: pale knit cap, blue-grey hoodie, backpack and dark flares under the quest marker."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 557 human_m_freestyle_11.agr (also 505), snow beanie, raincloud hoodie, raisin backpack and navy bootcuts. Outfit match, not a captured ID."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 2:14-16 and 4:06: quest marker by the tent, different merchant by the boat. Luna Wilde ngOgm-5fsCk 13:49.37-50: pale knit cap, blue-grey hoodie, backpack and dark flares under the quest marker."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No separate greeting established. Global.Text 409957-61 and 409973: Clark wants Peachy Perch to cook at the camp. The hunger line presupposes his request; not a greeting or an inventory-loss branch."
+          }
+        ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409973: Clark quest reminders."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Match reminders to the active objective, not general Talk. Exact timing unconfirmed."
+          }
         ]
-      }
+      },
+      "heading": 0.830821,
+      "fishing_zone_id": 563,
+      "model_id": 557,
+      "model_file_name": "human_m_freestyle_11.agr",
+      "quest_replies": [
+        {
+          "quest_id": 3958666,
+          "objective_ids": [
+            1
+          ],
+          "text_id": 409973,
+          "response_text_id": 4826
+        }
+      ],
+      "greeting_reason": "No separate greeting established. Global.Text 409957-61 and 409973: Clark wants Peachy Perch to cook at the camp. The hunger line presupposes his request; not a greeting or an inventory-loss branch."
     },
     {
       "npc_id": 9500000343,
@@ -3395,7 +3735,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "His family's farm at Rainbow Lake (388651916, 1292351581); later at the Sacred Grove Shallows tournament (2610015718)."
+        "Darklit Lagoon for the bitter beta and creeping cod contests (409212–20, 419155–64).",
+        "Katie directs the player from the farm to the tournament in Sacred Grove Shallows (410031–36). The Wintery Basin crew has a separate instance actor."
       ],
       "quests_given": [
         {
@@ -3490,41 +3831,42 @@
       "quests_given_text": [
         "Fisherman: McScuttle Family Farm (fish up Katie McScuttle's boots, 1523245831) and Fisherman: Setting Ernest Straight."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3070007,
+          "title": "Fisherman: Find Your Own Spot!",
+          "title_string_id": 409213,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 409173–75, 409212, 409217 and 409220: Ernest challenges the player to catch three bitter beta in Darklit Lagoon. 419155–64: Karl judges the cod at the same spot. 410031–36 refers to a later tournament, not a farm spawn."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": "409220 sends the bitter beta to Ernest. The cod goes to Karl (419163).",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1303.4,
-        -62.293,
-        900.6
+        231.0,
+        -1.8,
+        193.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.04116836219830328,
+        0.30517743,
         0.0,
-        0.9991522236145548
+        0.95229551
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 120,
-          "poi_name": "Sacred Grove Shallows",
-          "match_score": 21
-        },
-        {
-          "poi_id": 127,
-          "poi_name": "Rainbow Lake",
-          "match_score": 12
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 120 by longest normalized whole-name score 21; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-1324.767979, -65.8164, 901.701782]: it stood 2.2 m from Guppie; the new spot is on walkable ground clear of props and other bodies. (R) PL-A npc-placement-a, 2026-11-12: moved from [-1327.243649, -65.8164, 901.353849]: it stood on the pond water at the Sacred Grove Shallows (a flat 53-triangle lid 2.3 m over the bed); his location text says he later joins the Shallows tournament, so he now stands on the bank with the Shallows group; the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) Dry bank facing the water near Karl. Wr6hS71i99U 2:18–24 shows fishing pixies by the reeds, but neither name resolves. Exact position and yaw inferred.",
       "source": [
         {
           "kind": "client",
@@ -3533,6 +3875,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 409173–75, 409212, 409217 and 409220: Ernest challenges the player to catch three bitter beta in Darklit Lagoon. 419155–64: Karl judges the cod at the same spot. 410031–36 refers to a later tournament, not a farm spawn."
+        },
+        {
+          "kind": "client",
+          "evidence": "bw_fishing_medpond terrain object bs_cattails_01.adr at (235.78, -2.45, 200.47) near the overturned fishing boat. Global.Text 409212 and 409217: Darklit Lagoon."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Dry bank facing the water near Karl. Wr6hS71i99U 2:18–24 shows fishing pixies by the reeds, but neither name resolves. Exact position and yaw inferred."
         }
       ],
       "field_sources": {
@@ -3667,7 +4021,7 @@
         "location_evidence": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#Rainbow Lake and the McScuttle farm, row 63; source cell: [client]"
+            "evidence": "Global.Text 409173–75, 409212, 409217 and 409220: Ernest challenges the player to catch three bitter beta in Darklit Lagoon. 419155–64: Karl judges the cod at the same spot. 410031–36 refers to a later tournament, not a farm spawn."
           }
         ],
         "quests_given": [
@@ -3782,14 +4136,14 @@
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 409173–75, 409212, 409217 and 409220: Ernest challenges the player to catch three bitter beta in Darklit Lagoon. 419155–64: Karl judges the cod at the same spot. 410031–36 refers to a later tournament, not a farm spawn."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 409173–75, 409212, 409217 and 409220: Ernest challenges the player to catch three bitter beta in Darklit Lagoon. 419155–64: Karl judges the cod at the same spot. 410031–36 refers to a later tournament, not a farm spawn."
           }
         ],
         "vendor_stock": [
@@ -3819,17 +4173,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "bw_fishing_medpond terrain object bs_cattails_01.adr at (235.78, -2.45, 200.47) near the overturned fishing boat. Global.Text 409212 and 409217: Darklit Lagoon."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Dry bank facing the water near Karl. Wr6hS71i99U 2:18–24 shows fishing pixies by the reeds, but neither name resolves. Exact position and yaw inferred."
           }
         ],
         "position_reason": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object bs_cattails_01.adr at (235.78, -2.45, 200.47) near the overturned fishing boat. Global.Text 409212 and 409217: Darklit Lagoon."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Dry bank facing the water near Karl. Wr6hS71i99U 2:18–24 shows fishing pixies by the reeds, but neither name resolves. Exact position and yaw inferred."
           }
         ],
         "position_w": [
@@ -3841,35 +4199,51 @@
         "rotation": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=120 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=120 NameId=408591 matches native name_string_id."
+            "evidence": "bw_fishing_medpond terrain object bs_cattails_01.adr at (235.78, -2.45, 200.47) near the overturned fishing boat. Global.Text 409212 and 409217: Darklit Lagoon."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Dry bank facing the water near Karl. Wr6hS71i99U 2:18–24 shows fishing pixies by the reeds, but neither name resolves. Exact position and yaw inferred."
           }
         ],
         "placement": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object bs_cattails_01.adr at (235.78, -2.45, 200.47) near the overturned fishing boat. Global.Text 409212 and 409217: Darklit Lagoon."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Dry bank facing the water near Karl. Wr6hS71i99U 2:18–24 shows fishing pixies by the reeds, but neither name resolves. Exact position and yaw inferred."
           }
         ],
         "placement_source": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object bs_cattails_01.adr at (235.78, -2.45, 200.47) near the overturned fishing boat. Global.Text 409212 and 409217: Darklit Lagoon."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Dry bank facing the water near Karl. Wr6hS71i99U 2:18–24 shows fishing pixies by the reeds, but neither name resolves. Exact position and yaw inferred."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object bs_cattails_01.adr at (235.78, -2.45, 200.47) near the overturned fishing boat. Global.Text 409212 and 409217: Darklit Lagoon."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Dry bank facing the water near Karl. Wr6hS71i99U 2:18–24 shows fishing pixies by the reeds, but neither name resolves. Exact position and yaw inferred."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object bs_cattails_01.adr at (235.78, -2.45, 200.47) near the overturned fishing boat. Global.Text 409212 and 409217: Darklit Lagoon."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Dry bank facing the water near Karl. Wr6hS71i99U 2:18–24 shows fishing pixies by the reeds, but neither name resolves. Exact position and yaw inferred."
           }
         ],
         "capture_match": [
@@ -3895,11 +4269,57 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object bs_cattails_01.adr at (235.78, -2.45, 200.47) near the overturned fishing boat. Global.Text 409212 and 409217: Darklit Lagoon."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Dry bank facing the water near Karl. Wr6hS71i99U 2:18–24 shows fishing pixies by the reeds, but neither name resolves. Exact position and yaw inferred."
+          }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object bs_cattails_01.adr at (235.78, -2.45, 200.47) near the overturned fishing boat. Global.Text 409212 and 409217: Darklit Lagoon."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Dry bank facing the water near Karl. Wr6hS71i99U 2:18–24 shows fishing pixies by the reeds, but neither name resolves. Exact position and yaw inferred."
+          }
+        ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409222: bitter beta reminder; 419165: creeping cod reminder. 4826 exits."
+          }
         ]
       },
       "model_id": 1586,
       "model_file_name": "fairy_m_ernest_mcscuttle.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": 0.6202495,
+      "fishing_zone_id": 560,
+      "quest_replies": [
+        {
+          "quest_id": 3070007,
+          "objective_ids": [
+            1
+          ],
+          "text_id": 409222,
+          "response_text_id": 4826
+        },
+        {
+          "quest_id": 3070011,
+          "objective_ids": [
+            1
+          ],
+          "text_id": 419165,
+          "response_text_id": 4826
+        }
+      ]
     },
     {
       "npc_id": 9500000344,
@@ -3934,7 +4354,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Lakeshore Crafting Station, near the cooking table."
+        "At the Lakeshore Crafting Station beside Norvin's Barrel, near Masa."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -4172,6 +4592,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#Shops and gear merchants, row 76; source cell: [client name][wiki]"
+          },
+          {
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 128 s: Grasberg <Miner Gear> beside Norvin's Barrel, with Masa <Blacksmith Gear & Recipies> and the anvil beyond."
           }
         ],
         "quests_given": [
@@ -4718,29 +5142,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -733.983265,
-        9.3241,
-        948.257716
+        -939.0,
+        -7.65,
+        943.8
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9726779459158872,
+        0.97476893,
         0.0,
-        0.2321585956385215
+        0.22321632
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 9,
-          "poi_name": "Lakeshore",
-          "match_score": 9
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 9 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-732.585283, 9.3916, 950.33031]: it stood 2.7 m from quest-treats; the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) Campfire-side standing point facing the fire on the clear ground between cot and spit. Exact slot and yaw not recorded.",
       "source": [
         {
           "kind": "client",
@@ -4753,6 +5171,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 40534 and 41219 return Ivan and Raeya to the camp south of Lakeshore. The 2014 terrain object bw_campfire_01.adr at (-937.55,940.80) stands between tents beside the spit, opposite Raeya 23617."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Campfire-side standing point facing the fire on the clear ground between cot and spit. Exact slot and yaw not recorded."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Scary Stories acb281: Ivan at camp with three other pixies."
         }
       ],
       "field_sources": {
@@ -5019,17 +5449,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=9 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=9 NameId=18899 matches native name_string_id."
+            "evidence": "Global.Text 40534 and 41219 return Ivan and Raeya to the camp south of Lakeshore. The 2014 terrain object bw_campfire_01.adr at (-937.55,940.80) stands between tents beside the spit, opposite Raeya 23617."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Campfire-side standing point facing the fire on the clear ground between cot and spit. Exact slot and yaw not recorded."
           }
         ],
         "position_reason": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 40534 and 41219 return Ivan and Raeya to the camp south of Lakeshore. The 2014 terrain object bw_campfire_01.adr at (-937.55,940.80) stands between tents beside the spit, opposite Raeya 23617."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Campfire-side standing point facing the fire on the clear ground between cot and spit. Exact slot and yaw not recorded."
           }
         ],
         "position_w": [
@@ -5041,35 +5475,51 @@
         "rotation": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=9 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=9 NameId=18899 matches native name_string_id."
+            "evidence": "Global.Text 40534 and 41219 return Ivan and Raeya to the camp south of Lakeshore. The 2014 terrain object bw_campfire_01.adr at (-937.55,940.80) stands between tents beside the spit, opposite Raeya 23617."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Campfire-side standing point facing the fire on the clear ground between cot and spit. Exact slot and yaw not recorded."
           }
         ],
         "placement": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 40534 and 41219 return Ivan and Raeya to the camp south of Lakeshore. The 2014 terrain object bw_campfire_01.adr at (-937.55,940.80) stands between tents beside the spit, opposite Raeya 23617."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Campfire-side standing point facing the fire on the clear ground between cot and spit. Exact slot and yaw not recorded."
           }
         ],
         "placement_source": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 40534 and 41219 return Ivan and Raeya to the camp south of Lakeshore. The 2014 terrain object bw_campfire_01.adr at (-937.55,940.80) stands between tents beside the spit, opposite Raeya 23617."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Campfire-side standing point facing the fire on the clear ground between cot and spit. Exact slot and yaw not recorded."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 40534 and 41219 return Ivan and Raeya to the camp south of Lakeshore. The 2014 terrain object bw_campfire_01.adr at (-937.55,940.80) stands between tents beside the spit, opposite Raeya 23617."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Campfire-side standing point facing the fire on the clear ground between cot and spit. Exact slot and yaw not recorded."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 40534 and 41219 return Ivan and Raeya to the camp south of Lakeshore. The 2014 terrain object bw_campfire_01.adr at (-937.55,940.80) stands between tents beside the spit, opposite Raeya 23617."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Campfire-side standing point facing the fire on the clear ground between cot and spit. Exact slot and yaw not recorded."
           }
         ],
         "capture_match": [
@@ -5095,11 +5545,22 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 40534 and 41219 return Ivan and Raeya to the camp south of Lakeshore. The 2014 terrain object bw_campfire_01.adr at (-937.55,940.80) stands between tents beside the spit, opposite Raeya 23617."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Campfire-side standing point facing the fire on the clear ground between cot and spit. Exact slot and yaw not recorded."
+          }
         ]
       },
       "model_id": 468,
       "model_file_name": "fairy_druid_m.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": 2.6913671
     },
     {
       "npc_id": 9600000100,
@@ -5513,7 +5974,7 @@
         3954580
       ],
       "quests_given_text": [
-        "Feed her cats toothy tetra (3085461285, 3501614680; title not found); receives Derek's cheery-salmon bouquet (412924721, 3141180838)."
+        "Finicky Felines"
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -5522,29 +5983,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -719.835929,
-        -7.888,
-        786.624588
+        646.0,
+        -59.2114,
+        375.35
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.37885615235798015,
+        -0.55935501,
         0.0,
-        0.9254555720403368
+        0.8289282
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 127,
-          "poi_name": "Rainbow Lake",
-          "match_score": 12
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 127 by longest normalized whole-name score 12; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "Emmie Summersong sg_afcrO5xk 03:38-42 places a quest marker to the right of the barn. Luna Wilde ngOgm-5fsCk 14:56-58 resolves Kim McScuttle with butterfly wings at the silo post, behind the crates. sg_fishing_medpond 563 terrain object 1254856539 silo, 1254856520 barn. (R) [646.0, -59.2114, 375.35] and facing estimated from scenery and terrain, not captured transforms.",
       "source": [
         {
           "kind": "client",
@@ -5553,6 +6008,26 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Mob:Kim_McScuttle, Rainbow Lake and named portrait."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 357 fairy_f_freestyle_02.agr: baseball cap, silky hair, striped tank and butterfly wings. Visual match, not a captured model ID."
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong sg_afcrO5xk 03:38-42 places a quest marker to the right of the barn. Luna Wilde ngOgm-5fsCk 14:56-58 resolves Kim McScuttle with butterfly wings at the silo post, behind the crates."
+        },
+        {
+          "kind": "client",
+          "evidence": "sg_fishing_medpond 563 terrain object 1254856539 silo, 1254856520 barn."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) [646.0, -59.2114, 375.35] and facing estimated from scenery and terrain, not captured transforms."
         }
       ],
       "field_sources": {
@@ -5705,7 +6180,7 @@
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#Rainbow Lake and the McScuttle farm, row 62; source cell: [client]"
+            "evidence": "Global.Text 409948 and the active Fisherman quest binding."
           }
         ],
         "quests_accepted": [
@@ -5746,58 +6221,114 @@
         ],
         "position": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:38-42 places a quest marker to the right of the barn. Luna Wilde ngOgm-5fsCk 14:56-58 resolves Kim McScuttle with butterfly wings at the silo post, behind the crates."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=127 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=127 NameId=93710 matches native name_string_id."
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856539 silo, 1254856520 barn."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) [646.0, -59.2114, 375.35] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:38-42 places a quest marker to the right of the barn. Luna Wilde ngOgm-5fsCk 14:56-58 resolves Kim McScuttle with butterfly wings at the silo post, behind the crates."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856539 silo, 1254856520 barn."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) [646.0, -59.2114, 375.35] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "position_w": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:38-42 places a quest marker to the right of the barn. Luna Wilde ngOgm-5fsCk 14:56-58 resolves Kim McScuttle with butterfly wings at the silo post, behind the crates."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856539 silo, 1254856520 barn."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "evidence": "(R) [646.0, -59.2114, 375.35] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "rotation": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:38-42 places a quest marker to the right of the barn. Luna Wilde ngOgm-5fsCk 14:56-58 resolves Kim McScuttle with butterfly wings at the silo post, behind the crates."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=127 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=127 NameId=93710 matches native name_string_id."
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856539 silo, 1254856520 barn."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) [646.0, -59.2114, 375.35] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:38-42 places a quest marker to the right of the barn. Luna Wilde ngOgm-5fsCk 14:56-58 resolves Kim McScuttle with butterfly wings at the silo post, behind the crates."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856539 silo, 1254856520 barn."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) [646.0, -59.2114, 375.35] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:38-42 places a quest marker to the right of the barn. Luna Wilde ngOgm-5fsCk 14:56-58 resolves Kim McScuttle with butterfly wings at the silo post, behind the crates."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856539 silo, 1254856520 barn."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) [646.0, -59.2114, 375.35] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:38-42 places a quest marker to the right of the barn. Luna Wilde ngOgm-5fsCk 14:56-58 resolves Kim McScuttle with butterfly wings at the silo post, behind the crates."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856539 silo, 1254856520 barn."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) [646.0, -59.2114, 375.35] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:38-42 places a quest marker to the right of the barn. Luna Wilde ngOgm-5fsCk 14:56-58 resolves Kim McScuttle with butterfly wings at the silo post, behind the crates."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856539 silo, 1254856520 barn."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) [646.0, -59.2114, 375.35] and facing estimated from scenery and terrain, not captured transforms."
           }
         ],
         "capture_match": [
@@ -5808,14 +6339,22 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AKim_McScuttle"
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Kim_McScuttle, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 357 fairy_f_freestyle_02.agr: baseball cap, silky hair, striped tank and butterfly wings. Visual match, not a captured model ID."
           }
         ],
         "model_file_name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AKim_McScuttle"
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Kim_McScuttle, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 357 fairy_f_freestyle_02.agr: baseball cap, silky hair, striped tank and butterfly wings. Visual match, not a captured model ID."
           }
         ],
         "greeting_reason": [
@@ -5823,11 +6362,41 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:38-42 places a quest marker to the right of the barn. Luna Wilde ngOgm-5fsCk 14:56-58 resolves Kim McScuttle with butterfly wings at the silo post, behind the crates."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856539 silo, 1254856520 barn."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [646.0, -59.2114, 375.35] and facing estimated from scenery and terrain, not captured transforms."
+          }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:38-42 places a quest marker to the right of the barn. Luna Wilde ngOgm-5fsCk 14:56-58 resolves Kim McScuttle with butterfly wings at the silo post, behind the crates."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856539 silo, 1254856520 barn."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [646.0, -59.2114, 375.35] and facing estimated from scenery and terrain, not captured transforms."
+          }
         ]
       },
-      "model_id": 456,
-      "model_file_name": "fairy_druid_f.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "model_id": 357,
+      "model_file_name": "fairy_f_freestyle_02.agr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -1.187215,
+      "fishing_zone_id": 563
     },
     {
       "npc_id": 9500000348,
@@ -5862,7 +6431,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Near the Lakeshore Cooking Table; \"Serve Kimi\" (3315167773) puts her among Merri's customers (inferred)."
+        "Across the road from Dori Tendersole, against the rock face; \"Serve Kimi\" (3315167773) puts her among Merri's customers (inferred)."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -6100,6 +6669,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#Shops and gear merchants, row 77; source cell: [client name][wiki]"
+          },
+          {
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 182-184 s: the archer merchant is against the rock face across the road from Dori, not at Lorraine's Cooking Table."
           }
         ],
         "quests_given": [
@@ -6276,7 +6849,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Near the Lakeshore Cooking Table."
+        "Beside the lakeside handcart and buckets near Rourke Ironfist and Checkers & Chess."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -6514,6 +7087,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#Shops and gear merchants, row 78; source cell: [client name][wiki]"
+          },
+          {
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 188-194 s: Kristane <Brawler Gear> beside the cart on the lake side of the road, followed by Rourke and the game table."
           }
         ],
         "quests_given": [
@@ -6690,7 +7267,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"East, edge of lake\" (wiki Brawler vendor list); \"Serve Lacy Trembletoes\" (1803653735, inferred). No wiki NPC page."
+        "\"East, edge of lake\" (wiki Brawler vendor list); \"Serve Lacy Trembletoes\" (1803653735, inferred). The NPC page places her near Checkers & Chess; 2011 footage shows a merchant marker, not proof of a 2014 spawn."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -6930,6 +7507,14 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#Shops and gear merchants, row 81; source cell: [client name][wiki Brawler]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Mob:Lacy_Trembletoes (fr_mob_Lacy_Trembletoes_e03ca744.html): Lakeshore, near the chess and checkers table."
+          },
+          {
+            "kind": "video",
+            "evidence": "Z5WhI1a0Y8Q 0 s and hc_oiTCAeyc 0 and 10 s: Lacy Trembletoes merchant markers in 2011. The Brawler Gear nameplate at the cart in lhR_LLvTIug 188 s reads Kristane."
           }
         ],
         "quests_given": [
@@ -7945,29 +8530,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -734.610358,
-        9.09,
-        940.892496
+        596.6,
+        -64.9455,
+        343.8
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9726779459158872,
+        0.9661131,
         0.0,
-        0.2321585956385215
+        0.25811911
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 9,
-          "poi_name": "Lakeshore",
-          "match_score": 9
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 9 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "Emmie Summersong sg_afcrO5xk 03:50–03:58: Lizzie Larkspur by the broken blue and yellow kart, cattails and fallen trunk. Pink jacket, dark shorts, light pigtails. sg_fishing_medpond scene 563 terrain object 1254856528 sg_broken_racecar_01 and cattails 1254856530–32. Global.Text 426673 names Lizzie. (R) Position estimated from cattails against the shore in Luna Wilde ngOgm-5fsCk 14:18–14:22 (upload date 2026, recording date unresolved), GCNK triangle 7703. Facing the wreck. Not a captured transform.",
       "source": [
         {
           "kind": "client",
@@ -7980,6 +8559,22 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong sg_afcrO5xk 03:50–03:58: Lizzie Larkspur by the broken blue and yellow kart, cattails and fallen trunk. Pink jacket, dark shorts, light pigtails."
+        },
+        {
+          "kind": "client",
+          "evidence": "sg_fishing_medpond scene 563 terrain object 1254856528 sg_broken_racecar_01 and cattails 1254856530–32. Global.Text 426673 names Lizzie."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Position estimated from cattails against the shore in Luna Wilde ngOgm-5fsCk 14:18–14:22 (upload date 2026, recording date unresolved), GCNK triangle 7703. Facing the wreck. Not a captured transform."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 962 human_f_raina_rush.agr has rosepetal jacket and boots, stormcloud shorts and pigtails. Visual reconstruction, not proof of a shared actor or dialogue."
         }
       ],
       "field_sources": {
@@ -8245,18 +8840,30 @@
         ],
         "position": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:50–03:58: Lizzie Larkspur by the broken blue and yellow kart, cattails and fallen trunk. Pink jacket, dark shorts, light pigtails."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=9 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=9 NameId=18899 matches native name_string_id."
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856528 sg_broken_racecar_01 and cattails 1254856530–32. Global.Text 426673 names Lizzie."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Position estimated from cattails against the shore in Luna Wilde ngOgm-5fsCk 14:18–14:22 (upload date 2026, recording date unresolved), GCNK triangle 7703. Facing the wreck. Not a captured transform."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:50–03:58: Lizzie Larkspur by the broken blue and yellow kart, cattails and fallen trunk. Pink jacket, dark shorts, light pigtails."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856528 sg_broken_racecar_01 and cattails 1254856530–32. Global.Text 426673 names Lizzie."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Position estimated from cattails against the shore in Luna Wilde ngOgm-5fsCk 14:18–14:22 (upload date 2026, recording date unresolved), GCNK triangle 7703. Facing the wreck. Not a captured transform."
           }
         ],
         "position_w": [
@@ -8267,36 +8874,72 @@
         ],
         "rotation": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:50–03:58: Lizzie Larkspur by the broken blue and yellow kart, cattails and fallen trunk. Pink jacket, dark shorts, light pigtails."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=9 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=9 NameId=18899 matches native name_string_id."
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856528 sg_broken_racecar_01 and cattails 1254856530–32. Global.Text 426673 names Lizzie."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Position estimated from cattails against the shore in Luna Wilde ngOgm-5fsCk 14:18–14:22 (upload date 2026, recording date unresolved), GCNK triangle 7703. Facing the wreck. Not a captured transform."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:50–03:58: Lizzie Larkspur by the broken blue and yellow kart, cattails and fallen trunk. Pink jacket, dark shorts, light pigtails."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856528 sg_broken_racecar_01 and cattails 1254856530–32. Global.Text 426673 names Lizzie."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Position estimated from cattails against the shore in Luna Wilde ngOgm-5fsCk 14:18–14:22 (upload date 2026, recording date unresolved), GCNK triangle 7703. Facing the wreck. Not a captured transform."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:50–03:58: Lizzie Larkspur by the broken blue and yellow kart, cattails and fallen trunk. Pink jacket, dark shorts, light pigtails."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856528 sg_broken_racecar_01 and cattails 1254856530–32. Global.Text 426673 names Lizzie."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Position estimated from cattails against the shore in Luna Wilde ngOgm-5fsCk 14:18–14:22 (upload date 2026, recording date unresolved), GCNK triangle 7703. Facing the wreck. Not a captured transform."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:50–03:58: Lizzie Larkspur by the broken blue and yellow kart, cattails and fallen trunk. Pink jacket, dark shorts, light pigtails."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856528 sg_broken_racecar_01 and cattails 1254856530–32. Global.Text 426673 names Lizzie."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Position estimated from cattails against the shore in Luna Wilde ngOgm-5fsCk 14:18–14:22 (upload date 2026, recording date unresolved), GCNK triangle 7703. Facing the wreck. Not a captured transform."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:50–03:58: Lizzie Larkspur by the broken blue and yellow kart, cattails and fallen trunk. Pink jacket, dark shorts, light pigtails."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856528 sg_broken_racecar_01 and cattails 1254856530–32. Global.Text 426673 names Lizzie."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Position estimated from cattails against the shore in Luna Wilde ngOgm-5fsCk 14:18–14:22 (upload date 2026, recording date unresolved), GCNK triangle 7703. Facing the wreck. Not a captured transform."
           }
         ],
         "capture_match": [
@@ -8304,8 +8947,60 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:50–03:58: Lizzie Larkspur by the broken blue and yellow kart, cattails and fallen trunk. Pink jacket, dark shorts, light pigtails."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856528 sg_broken_racecar_01 and cattails 1254856530–32. Global.Text 426673 names Lizzie."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position estimated from cattails against the shore in Luna Wilde ngOgm-5fsCk 14:18–14:22 (upload date 2026, recording date unresolved), GCNK triangle 7703. Facing the wreck. Not a captured transform."
+          }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:50–03:58: Lizzie Larkspur by the broken blue and yellow kart, cattails and fallen trunk. Pink jacket, dark shorts, light pigtails."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856528 sg_broken_racecar_01 and cattails 1254856530–32. Global.Text 426673 names Lizzie."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position estimated from cattails against the shore in Luna Wilde ngOgm-5fsCk 14:18–14:22 (upload date 2026, recording date unresolved), GCNK triangle 7703. Facing the wreck. Not a captured transform."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:50–03:58: Lizzie Larkspur by the broken blue and yellow kart, cattails and fallen trunk. Pink jacket, dark shorts, light pigtails."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 962 human_f_raina_rush.agr has rosepetal jacket and boots, stormcloud shorts and pigtails. Visual reconstruction, not proof of a shared actor or dialogue."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:50–03:58: Lizzie Larkspur by the broken blue and yellow kart, cattails and fallen trunk. Pink jacket, dark shorts, light pigtails."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 962 human_f_raina_rush.agr has rosepetal jacket and boots, stormcloud shorts and pigtails. Visual reconstruction, not proof of a shared actor or dialogue."
+          }
         ]
-      }
+      },
+      "heading": 2.619443,
+      "fishing_zone_id": 563,
+      "model_id": 962,
+      "model_file_name": "human_f_raina_rush.agr"
     },
     {
       "npc_id": 9500000354,
@@ -9172,7 +9867,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Merri can be found to the southeast of Snowhill in Lakeshore Fishing Village\" (9582519); \"Merri De'Flor is in Lakeshore\" (446677410). No video."
+        "\"Merri can be found to the southeast of Snowhill in Lakeshore Fishing Village\" (9582519); \"Merri De'Flor is in Lakeshore\" (446677410). At the foot of the house steps beside the food display."
       ],
       "quests_given": [
         {
@@ -9575,6 +10270,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 27; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 148 and 176-182 s: Merri De'Flor stands between the house steps and the crates and barrels marked Fish, Pie and Fruit."
           }
         ],
         "quests_given": [
@@ -10476,19 +11175,16 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AMino_Tendersole"
-          }
-        ],
-        "model_file_name": [
+            "kind": "wiki",
+            "evidence": "Finding Mino 831f54: Dori gives the quest and Silas answers by the waterfall. Mino himself is at Thistlerow (9500000180), not the Lakeshore warpstone."
+          },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AMino_Tendersole"
+            "kind": "client",
+            "evidence": "Global.Text 36481 sends the player to Briarwood; 36482 is Mino’s response."
           }
         ]
       },
-      "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr"
+      "model_id": null
     },
     {
       "npc_id": 9500000358,
@@ -11280,9 +11976,9 @@
         }
       ],
       "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "zone": "Lakeshore",
+      "zone_id": 8,
+      "zone_reason": null,
       "region_pages": [
         "Lakeshore"
       ],
@@ -11295,7 +11991,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Lakeshore (wiki: \"Natali in Lakeshore\"). The client has no location sentence. This row is wiki placement only."
+        "lhR_LLvTIug 1:18–1:30: quest pixie at blue kettle between drying racks and buckets; 6OaFGcWBbLk 5:20 Natali 33 m and Anvil 21 m exclude the old solve 125 m from the anvil."
       ],
       "quests_given": [
         {
@@ -11399,9 +12095,9 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -698.1,
-        -0.216,
-        986.3
+        -721.9529,
+        9.966442,
+        885.3096
       ],
       "position_w": null,
       "rotation": [
@@ -11410,12 +12106,12 @@
         0.0,
         0.954648155698227
       ],
-      "placement": "video_index",
-      "placement_source": "video_archive_index",
-      "placement_confidence": "high",
+      "placement": "reference_data",
+      "placement_source": "reference_spawn",
+      "placement_confidence": "medium",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "Video archive placement index (2026-10-29): Natali solved at x=-698.1 z=986.3, error 4.0 m, 2 sightings in 2 videos (dot+rings), confidence high; height sampled from the zone-0 terrain grid. Replaces the Sanctuary-main reference placement [-721.9529, 9.966442, 885.3096].",
+      "position_reason": "(R) Use the reference stand between client racks 1254791449/50, buckets 1254791451/52 and kettle 1254791453 rather than the two-sighting dot solve.",
       "source": [
         {
           "kind": "client",
@@ -11428,6 +12124,14 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "lhR_LLvTIug 1:18–1:30: quest pixie at blue kettle between drying racks and buckets; 6OaFGcWBbLk 5:20 Natali 33 m and Anvil 21 m exclude the old solve 125 m from the anvil."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use the reference stand between client racks 1254791449/50, buckets 1254791451/52 and kettle 1254791453 rather than the two-sighting dot solve."
         }
       ],
       "field_sources": {
@@ -11525,36 +12229,20 @@
         ],
         "zone": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 42; source cell: [client][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 42; source cell: [client][wiki]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 1:18–1:30: quest pixie at blue kettle between drying racks and buckets; 6OaFGcWBbLk 5:20 Natali 33 m and Anvil 21 m exclude the old solve 125 m from the anvil."
           }
         ],
         "zone_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) zone_id is a stable content-package key assigned from page order, not a recovered server zone id"
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 1:18–1:30: quest pixie at blue kettle between drying racks and buckets; 6OaFGcWBbLk 5:20 Natali 33 m and Anvil 21 m exclude the old solve 125 m from the anvil."
           }
         ],
         "zone_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 42; source cell: [client][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 42; source cell: [client][wiki]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 1:18–1:30: quest pixie at blue kettle between drying racks and buckets; 6OaFGcWBbLk 5:20 Natali 33 m and Anvil 21 m exclude the old solve 125 m from the anvil."
           }
         ],
         "region_pages": [
@@ -11617,12 +12305,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 42; source cell: [client][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 42; source cell: [client][wiki]"
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 1:18–1:30: quest pixie at blue kettle between drying racks and buckets; 6OaFGcWBbLk 5:20 Natali 33 m and Anvil 21 m exclude the old solve 125 m from the anvil."
           }
         ],
         "quests_given": [
@@ -11698,13 +12382,21 @@
         "position": [
           {
             "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Natali solved at x=-698.1 z=986.3, error 4.0 m, 2 sightings in 2 videos (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
+            "evidence": "lhR_LLvTIug 1:18–1:30: quest pixie at blue kettle between drying racks and buckets; 6OaFGcWBbLk 5:20 Natali 33 m and Anvil 21 m exclude the old solve 125 m from the anvil."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the reference stand between client racks 1254791449/50, buckets 1254791451/52 and kettle 1254791453 rather than the two-sighting dot solve."
+          },
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3767 spawnNpcWithGuid(33545); src/Resources/Npcs.json Id=33545"
           }
         ],
         "position_reason": [
           {
-            "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Natali solved at x=-698.1 z=986.3, error 4.0 m, 2 sightings in 2 videos (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
+            "kind": "reconstructed",
+            "evidence": "(R) Use the reference stand between client racks 1254791449/50, buckets 1254791451/52 and kettle 1254791453 rather than the two-sighting dot solve."
           }
         ],
         "position_w": [
@@ -11721,26 +12413,26 @@
         ],
         "placement": [
           {
-            "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Natali solved at x=-698.1 z=986.3, error 4.0 m, 2 sightings in 2 videos (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3767 spawnNpcWithGuid(33545); src/Resources/Npcs.json Id=33545"
           }
         ],
         "placement_source": [
           {
-            "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Natali solved at x=-698.1 z=986.3, error 4.0 m, 2 sightings in 2 videos (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3767 spawnNpcWithGuid(33545); src/Resources/Npcs.json Id=33545"
           }
         ],
         "placement_confidence": [
           {
-            "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Natali solved at x=-698.1 z=986.3, error 4.0 m, 2 sightings in 2 videos (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3767 spawnNpcWithGuid(33545); src/Resources/Npcs.json Id=33545"
           }
         ],
         "placement_candidates": [
           {
-            "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Natali solved at x=-698.1 z=986.3, error 4.0 m, 2 sightings in 2 videos (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3767 spawnNpcWithGuid(33545); src/Resources/Npcs.json Id=33545"
           }
         ],
         "capture_match": [
@@ -12885,25 +13577,17 @@
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:4149; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=23617 (ModelId=366, ModelFileName=fairy_f_freestyle_03.agr, NameId=40410)."
           }
         ],
-        "greeting_string_id": [
+        "greeting_reason": [
           {
             "kind": "client",
-            "evidence": "T298: en_us_data.dat Global.Text.41207, JenkinsLookup2 hash 3015081219, line 79651. The Lakeshore guide row 45 names Raeya Alderspark the giver of Flickering Flames; Global.Text.41207 is the first-person offer line immediately before the quest title Global.Text.41208 ('our campfire... I am running out of supplies'), matching the guide's description of her campfire and its bixie-wax and flame-flower supplies. Guide: notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md line 45. See notes/Research/NPC Greetings Lakeshore and Wilds.md for the locale line, hash and anchors."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) T298: use this verified speaker's locale speech as the fixed default Talk greeting; the original server greeting/phase binding is not recovered and no text is invented."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) T298: the offer-speech link is inferred from locale adjacency, not recovered from a client greeting binding. Global.Text.41207 is the first-person line immediately before the quest title Global.Text.41208, and the guide row names the NPC the giver; no recovered server greeting or phase table exists."
+            "evidence": "Global.Text 41207 opens Flickering Flames (3954585), not general conversation."
           }
         ]
       },
       "heading": -1.745226,
       "model_id": 366,
       "model_file_name": "fairy_f_freestyle_03.agr",
-      "greeting_string_id": 41207
+      "greeting_reason": "41207 opens Flickering Flames (3954585), not general conversation."
     },
     {
       "npc_id": 9000000185,
@@ -12942,7 +13626,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"In Lakeshore\" (434419887, 3927842639). No video."
+        "\"In Lakeshore\" (434419887, 3927842639). Beside Checkers & Chess, opposite Chaz Strongarm."
       ],
       "quests_given": [
         {
@@ -13276,6 +13960,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 37; source cell: [client][wiki]"
+          },
+          {
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 152-156 s: Rourke Ironfist stands on the cart side of the game table, across from Chaz."
           }
         ],
         "quests_given": [
@@ -13584,7 +14272,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Wiki: Lakeshore. The client gives no place. A bear-keeper's line blames him: \"How am I supposed to make sure no animals leave the park if Sam insists on letting them 'roam freely'!?\" (2726196253)."
+        "At the main entrance of Durango Zoo, beside the path near the zoo map. A bear-keeper's line blames him: \"How am I supposed to make sure no animals leave the park if Sam insists on letting them 'roam freely'!?\" (2726196253)."
       ],
       "quests_given": [
         {
@@ -13853,6 +14541,14 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Durango Zoo.md#Part A. Zoo staff, row 28; source cell: [client name + 1 string][wiki Sam, Durango Zoo]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Mob:Sam_Durango (fr_mob_Sam_Durango_3287c556.html): at the main entrance of Durango Zoo."
+          },
+          {
+            "kind": "video",
+            "evidence": "t7P1Ifo6RSg 18-26 s: entering through the arch passes the zoo map and Sam Durango's quest marker beside the path."
           }
         ],
         "quests_given": [
@@ -14057,7 +14753,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"On the docks here in Lakeshore\" (2130433632, 3685316205). Asset name \"fairy_m_selvi_slowreel\" (2909359773)."
+        "\"On the docks here in Lakeshore\" (2130433632, 3685316205). Asset name \"fairy_m_selvi_slowreel\" (2909359773).",
+        "Emmie Summersong hHtAeghTFRo@54, @56, @58 and @60: Selvi Slowreel <Fishing Equipment> hovering just beyond the bait bucket and paired fishing rods. lhR_LLvTIug@206, @208 and @210 place that display at the bend in the boardwalk."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -14073,33 +14770,32 @@
       ],
       "services_reason": null,
       "position": [
-        -734.72658,
-        8.9784,
-        944.802104
+        -709.25,
+        -5.62,
+        795.85
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9726779459158872,
+        -0.8277018881672576,
         0.0,
-        0.2321585956385215
+        0.5611680535493414
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "heading": -1.95,
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 9,
-          "poi_name": "Lakeshore",
-          "match_score": 9
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 9 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-737.152319, 9.3028, 945.406909]: it stood 2.0 m from Lacy Trembletoes; the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) hHtAeghTFRo@56 and lhR_LLvTIug@208 identify the bait bucket and two rods at the dock bend, not the single rod and buckets on the nearer platform. Estimate Selvi's anchor behind the crate at deck height from the bucket and crate bases, facing the approach.",
       "source": [
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 28; source cell: [client]"
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong hHtAeghTFRo@54–60 and lhR_LLvTIug@206–210: named winged vendor and wider boardwalk view."
         },
         {
           "kind": "reconstructed",
@@ -14243,6 +14939,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 28; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "hHtAeghTFRo@56: name and vendor title above the yellow-winged pixie behind the two rods. lhR_LLvTIug@208 shows both fishing displays."
           }
         ],
         "quests_given": [
@@ -14302,57 +15002,63 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=9 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=9 NameId=18899 matches native name_string_id."
+            "evidence": "FabledRealms terrain object 1254791435 mkt_baitbucket_01.adr (-711.12, -5.60, 794.66), crate 1254791436 (-710.22, -5.64, 795.01) and fishing poles 1254791437–38 on platform 1254791397 (Map placements.csv)."
+          },
+          {
+            "kind": "video",
+            "evidence": "hHtAeghTFRo@54–60: Selvi is immediately behind the crate. lhR_LLvTIug@208–210: far side of the dock bend beyond the separate single-rod crate."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) XZ offset estimated from the two views. Deck elevation midway between crate and bucket bases, not the lake bed."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) The paired rods distinguish the vendor's display from the other crate."
           }
         ],
         "position_w": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "evidence": "(R) No captured NPC float4 W."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Estimate toward the bait bucket and arriving players from the profile in hHtAeghTFRo@58 and rear view in lhR_LLvTIug@208."
           }
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=9 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=9 NameId=18899 matches native name_string_id."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Y-axis quaternion from estimated heading."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Relative to the dock display, not a captured NPC transform."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain objects 1254791435–38."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Medium: named vendor and unique display visible, but the hover offset is estimated."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) The dock terrain object match replaces the village POI guess."
           }
         ],
         "capture_match": [
@@ -14757,7 +15463,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Lakeshore (\"Return to Sunni in Lakeshore\", 1110836504)."
+        "Lakeshore (\"Return to Sunni in Lakeshore\", 1110836504).",
+        "5OSdL8tVAd8@166 and @168: the boy stands on grass beside his dog, between the fishing crates at the round house and the lamp at the fork."
       ],
       "quests_given": [
         {
@@ -14797,18 +15504,12 @@
         0.0,
         0.2321585956385215
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 9,
-          "poi_name": "Lakeshore",
-          "match_score": 9
-        }
-      ],
+      "placement": "video_index",
+      "placement_source": "video_archive_index",
+      "placement_confidence": "high",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 9 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-736.440609, 10.0337, 951.919403]: it stood 205 m away on a guessed point (POI spiral); the placement research (opus/pieces/npc-placement, 2026-11-11) puts it at the video placement index: ../lab/reports/placement/solved-checked.json key sunni; the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) Video archive placement index (2026-10-29): Sunni at x=-859.3 z=788.4, error 3.2 m, 3 sightings in 1 video (dots), confidence high. Zone-0 terrain gives y=3.146; the heading remains reconstructed from the Lakeshore POI.",
       "source": [
         {
           "kind": "client",
@@ -14952,6 +15653,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 34; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "5OSdL8tVAd8@166, @168: Sunni marker closes from 22 to 9 m beside the crates. Upright boy in a pale shirt and blue shorts with a dog, matching the Pookie objective (Global.Text.46630)."
           }
         ],
         "quests_given": [
@@ -15010,18 +15715,18 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=9 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=9 NameId=18899 matches native name_string_id."
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29), solved-checked.json key sunni: x=-859.3 z=788.4. 5OSdL8tVAd8 174 and 378 s show Sunni markers at 28 and 51 m."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "kind": "client",
+            "evidence": "Zone-0 terrain grid at the indexed point gives y=3.146, near the fishing bucket and poles."
           }
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29), key sunni: 3 sightings in 1 video (5OSdL8tVAd8); estimated error 3.2 m."
           }
         ],
         "position_w": [
@@ -15042,26 +15747,26 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29): Sunni's position is solved from green minimap dots in 5OSdL8tVAd8."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29): lab/reports/placement/solved-checked.json key sunni."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29): high confidence for Sunni, 3 sightings in 1 video, error 3.2 m."
           }
         ],
         "placement_candidates": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29): the dot solve for Sunni supersedes the Lakeshore POI candidate."
           }
         ],
         "capture_match": [
@@ -15141,7 +15846,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Ty in Lakeshore\" (163808205); wiki: southern Lakeshore, outside his hut; client: \"Somewhere near calm water\" (1640494944). [video: nameplate, speaker lines and a Dojo story scene in \"History of the Dojo\", not a standing position, 1ps4QFcmi0Q/00038, /00042, /00098]"
+        "\"Ty in Lakeshore\" (163808205); outside his hut by the steps and campfire; client: \"Somewhere near calm water\" (1640494944). [video: nameplate, speaker lines and a Dojo story scene in \"History of the Dojo\", not a standing position, 1ps4QFcmi0Q/00038, /00042, /00098]"
       ],
       "quests_given": [
         {
@@ -15252,31 +15957,15 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) objectives are authored in E4 order: Brendan, Kosha, Chloe, then return to Ty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T107 binds the three mentor stops to spawned regional NPC keys and adds Ty as the final talk step and turn-in giver"
-            },
-            {
-              "kind": "reconstructed",
               "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) prerequisite is completed 3110002, skipping disabled 3110003 because its troll-fort encounter is unavailable"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) exact E4 reward values are unknown; the chapter pays a five-coin referral fallback and grants no weapon"
             },
             {
               "kind": "client",
               "evidence": "title_string_id corrected from raw locale hash 3233537318 to Global.Text id 78849 (content_check text_raw_hash, 2026-10-15)"
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) L1221: the prerequisite is now Ninja: Super Star 3110003 (live with its Hot Springs Haven steps); the skip noted above no longer applies"
+              "kind": "video",
+              "evidence": "HTgrcqZB9I8 0:00–0:54 Ty offers the lesson; tracker 0:54–2:20 lists concurrent visits. Kosha 1:52, Tanda 3:06, Brendan 5:00, Cyndreela 6:04; Chloe receives the report at 6:54 and offers the next chapter at 7:08."
             }
           ]
         },
@@ -15444,15 +16133,6 @@
       ],
       "quests_accepted": [
         {
-          "quest_id": 3110004,
-          "source": [
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T107 returns the chapter to giver Ty after Brendan, Kosha and Chloe; bind the normal turn-in to the existing Ty content key."
-            }
-          ]
-        },
-        {
           "quest_id": 3110012,
           "source": [
             {
@@ -15462,7 +16142,7 @@
           ]
         }
       ],
-      "quests_accepted_reason": "E4 client text names the three mentor stops; T107 reconstructs the return to Ty as the normal giver turn-in. Return to the Mentor ends with Ty after the Bat Cave rescue.",
+      "quests_accepted_reason": "Return to the Mentor ends with Ty after the Bat Cave rescue.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -15770,6 +16450,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Lakeshore.md#The fishing village, docks and lanes, row 39; source cell: [client][video][wiki]"
+          },
+          {
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 332 s: Ty <Ninja Trainer> stands outside at the hut steps beside the campfire."
           }
         ],
         "quests_given": [
@@ -16020,19 +16704,11 @@
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) T107 returns Ninja: Silence is Golden... and Deadly to giver Ty after the three mentor visits"
-          },
-          {
             "kind": "client",
             "evidence": "Global.Text 78872–78875, 90526, 90542 and 92145–92154: Frostpetal sends the Ninja back to Ty. He asks the player to continue against the Shadow Talon."
           }
         ],
         "quests_accepted_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) T107 returns Ninja: Silence is Golden... and Deadly to giver Ty after the three mentor visits"
-          },
           {
             "kind": "client",
             "evidence": "Global.Text 78872–78875, 90526, 90542 and 92145–92154: Frostpetal sends the Ninja back to Ty. He asks the player to continue against the Shadow Talon."
@@ -17372,6 +18048,658 @@
         ]
       },
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+    },
+    {
+      "npc_id": 9600000317,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Farmhand",
+      "name_reason": null,
+      "name_string_id": 412601,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 412601
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Lakeshore",
+      "zone_id": 8,
+      "zone_reason": null,
+      "region_pages": [
+        "Lakeshore"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Farmhand"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "McScuttle farm garden at Rainbow Lake."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "No hand-in shown.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No sales shown.",
+      "services": [],
+      "services_reason": "Only an ambient line observed.",
+      "model_id": 784,
+      "model_file_name": "human_m_farmhand_02.agr",
+      "hide_nameplate": true,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+        },
+        {
+          "kind": "video",
+          "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+        },
+        {
+          "kind": "client",
+          "evidence": "sg_fishing_medpond 563 terrain object 1254856404 and 1254856416 garden wheelbarrows."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) [623.8, -60.0, 394.5] and facing estimated from scenery and terrain, not captured transforms."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "name": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "services": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "hide_nameplate": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412601 Farmhand and 413607. Models.txt 784 human_m_farmhand_02.agr matches the visible garments."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Local actor key and generic role; no personal nameplate visible."
+          }
+        ],
+        "position": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856404 and 1254856416 garden wheelbarrows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [623.8, -60.0, 394.5] and facing estimated from scenery and terrain, not captured transforms."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856404 and 1254856416 garden wheelbarrows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [623.8, -60.0, 394.5] and facing estimated from scenery and terrain, not captured transforms."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856404 and 1254856416 garden wheelbarrows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [623.8, -60.0, 394.5] and facing estimated from scenery and terrain, not captured transforms."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856404 and 1254856416 garden wheelbarrows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [623.8, -60.0, 394.5] and facing estimated from scenery and terrain, not captured transforms."
+          }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856404 and 1254856416 garden wheelbarrows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [623.8, -60.0, 394.5] and facing estimated from scenery and terrain, not captured transforms."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856404 and 1254856416 garden wheelbarrows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [623.8, -60.0, 394.5] and facing estimated from scenery and terrain, not captured transforms."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856404 and 1254856416 garden wheelbarrows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [623.8, -60.0, 394.5] and facing estimated from scenery and terrain, not captured transforms."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856404 and 1254856416 garden wheelbarrows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [623.8, -60.0, 394.5] and facing estimated from scenery and terrain, not captured transforms."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856404 and 1254856416 garden wheelbarrows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [623.8, -60.0, 394.5] and facing estimated from scenery and terrain, not captured transforms."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "video",
+            "evidence": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond 563 terrain object 1254856404 and 1254856416 garden wheelbarrows."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [623.8, -60.0, 394.5] and facing estimated from scenery and terrain, not captured transforms."
+          }
+        ]
+      },
+      "position": [
+        623.8,
+        -60.0,
+        394.5
+      ],
+      "position_w": null,
+      "heading": -1.418914,
+      "rotation": [
+        0.0,
+        -0.65142188,
+        0.0,
+        0.75871571
+      ],
+      "fishing_zone_id": 563,
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_candidates": [],
+      "placement_confidence": "medium",
+      "position_reason": "Luna Wilde ngOgm-5fsCk 14:40-50: unnamed worker in a red hat, blue kerchief and green shirt between the garden rows. Speech bubble matches 413607. sg_fishing_medpond 563 terrain object 1254856404 and 1254856416 garden wheelbarrows. (R) [623.8, -60.0, 394.5] and facing estimated from scenery and terrain, not captured transforms."
     }
   ]
 }

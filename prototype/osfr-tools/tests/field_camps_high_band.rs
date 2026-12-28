@@ -279,14 +279,6 @@ fn the_loader_accepts_the_high_camps_and_exposes_them() {
 fn the_high_camps_use_verified_w102_centres_and_unique_guids() {
     let field = shipped_field();
     let enemies = field["enemies"].as_array().unwrap();
-    let groups = field["spawn_groups"].as_array().unwrap();
-    // TEST DIET (L1193): no row total; every row is checked by what it is, not by how many.
-    assert_eq!(
-        groups.len(),
-        14,
-        "eight pre-T296 + two HIGH + three elite T332 + one T889 tent groups"
-    );
-
     let mut guids = BTreeSet::new();
     let mut areas = BTreeSet::new();
     for row in enemies {
@@ -295,6 +287,9 @@ fn the_high_camps_use_verified_w102_centres_and_unique_guids() {
             "duplicate actor GUID {}",
             row["guid"]
         );
+        if row["quest_ids"] == json!([]) {
+            assert!(row["spawn_area"].is_object(), "{} needs a patrol area", row["guid"]);
+        }
         if let Some(area) = row.get("spawn_area") {
             assert!(
                 areas.insert(area["id"].as_str().unwrap().to_owned()),
@@ -303,7 +298,6 @@ fn the_high_camps_use_verified_w102_centres_and_unique_guids() {
             );
         }
     }
-    assert_eq!(areas.len(), 32, "32 actors carry a spawn area");
     assert_eq!(guids.len(), enemies.len(), "every field actor has its own GUID");
 
     for (index, (guid, level, area, reference_guid)) in HIGH.into_iter().enumerate() {
@@ -444,12 +438,6 @@ fn the_existing_camps_and_rewards_are_unchanged() {
     let field = shipped_field();
     let enemies = field["enemies"].as_array().unwrap();
     let groups = field["spawn_groups"].as_array().unwrap();
-    // TEST DIET (L1193): no row total; every row is checked by what it is, not by how many.
-    assert_eq!(
-        groups.len(),
-        14,
-        "eight pre-T296 + two HIGH + three elite T332 + one T889 tent groups"
-    );
 
     assert_eq!(
         enemies

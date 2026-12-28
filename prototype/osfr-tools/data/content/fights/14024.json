@@ -293,6 +293,7 @@
   },
   "source": [
     {"kind": "capture", "evidence": "client-baseline-20261227T003752Z: fight 14024 loaded bw_mo_mushrooms. Active run and world_ready at zone 1232 (server-stdout.log:18,19); client requested bw_mo_mushrooms resources. Arrival only, not a roster or clear check."},
+    {"kind": "reconstructed", "evidence": "(R) Fight 14024 needs one native load of bw_mo_mushrooms with this roster. Server replay does not verify client rendering."},
     {
       "kind": "client",
       "evidence": "Global.Text 4469/92480 (card and giant mushroom shambler), 92413/130721 (goals), 4656/20237 (defeat knights to bring out Necrolaceous), 92424/92432 (Dark Spore Blade Strike/Stump Stomp), 130597 (Necro Spore) and 424598 (chest refusal). Assets_manifest.txt:76343 lists bw_mo_mushrooms.gzne.z."
