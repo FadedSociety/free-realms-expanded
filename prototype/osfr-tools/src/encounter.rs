@@ -1122,6 +1122,20 @@ impl EncounterEngine {
         self.fight_state.card_from = None;
     }
 
+    /// A canceled preview can leave the native hub holding the old game. The
+    /// next portal launch has no intervening Go card to replace that game.
+    fn close_battle_preview(&mut self) -> EncounterOutcome {
+        let Some((battle, instance, _)) = self.pending_battle else {
+            return EncounterOutcome::default();
+        };
+        self.cancel_battle_card();
+        self.fight_state.dismissed_battle = Some(battle);
+        EncounterOutcome {
+            replies: vec![wire::terminate(battle, instance)],
+            ..Default::default()
+        }
+    }
+
     pub fn reset_session(&mut self) {
         self.cancel_battle_card();
         self.skills.clear();
@@ -1442,9 +1456,7 @@ impl EncounterEngine {
                 {
                     self.exit()
                 } else {
-                    // Closing the start screen releases its pending Go.
-                    self.cancel_battle_card();
-                    Ok(EncounterOutcome::default())
+                    Ok(self.close_battle_preview())
                 }
             }
 
@@ -1459,7 +1471,7 @@ impl EncounterEngine {
                         return self.leave(now_ms);
                     }
                 } else if self.pending_battle_matches(inner) {
-                    self.cancel_battle_card();
+                    return Ok(self.close_battle_preview());
                 }
                 Ok(EncounterOutcome::default())
             }

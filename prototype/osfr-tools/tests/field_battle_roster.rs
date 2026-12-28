@@ -1345,9 +1345,19 @@ fn closing_the_start_screen_releases_the_pending_go() {
     send(&mut gateway, &switch_job(BRAWLER), 300);
     let screen = open_battle(&mut gateway, spawner_guid, row, 400);
 
+    let terminated = |out: &GatewayOutcome, card: &[u8]| {
+        let mut packets = out.replies.iter().map(|p| unframe(p))
+            .filter(|p| p.starts_with(&[41, 0, 121, 0]));
+        let close = packets.next().expect("release the native hub before a portal launch");
+        assert_eq!(&close[4..12], &card[4..12]);
+        assert!(packets.next().is_none());
+    };
     // 26/42 is the four-byte end-screen Close (constructor 0x008a2eb0).
     let closed = send(&mut gateway, &[26, 0, 42, 0], 500);
     assert!(!closed.began_zoning);
+    terminated(&closed, &screen);
+    let duplicate = send(&mut gateway, &[26, 0, 42, 0], 510);
+    assert!(!duplicate.replies.iter().any(|p| unframe(p).starts_with(&[41, 0, 121, 0])));
     let before_go = gateway.snapshot();
     let replay = send(&mut gateway, &go(&screen), 600);
     assert!(!replay.began_zoning && !replay.state_changed);
@@ -1375,6 +1385,7 @@ fn closing_the_start_screen_releases_the_pending_go() {
         .to_vec();
     let left = send(&mut gateway, &cancel_packet(i32_at(&screen, 8)), 800);
     assert!(!left.began_zoning);
+    terminated(&left, &screen);
     let before_go = gateway.snapshot();
     let replay = send(&mut gateway, &go(&screen), 900);
     assert!(!replay.began_zoning && !replay.state_changed);
