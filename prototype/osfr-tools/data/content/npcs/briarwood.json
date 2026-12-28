@@ -19660,8 +19660,8 @@
         0.0,
         0.8864477860580978
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "medium",
       "placement_candidates": [
         {
@@ -19671,8 +19671,12 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 71 by longest normalized whole-name score 11; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "Client 319328099 and Undercover Sister place Dewybloom inside the Briar Patch, not at its outdoor gate. The former POI offset is retained only as a record.",
       "source": [
+        {
+          "kind": "wiki",
+          "evidence": "fr mob:Dewybloom and fr quest:Undercover Sister: at the entrance inside the dungeon. Magicbloom in Bristlewood gives the quest."
+        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Briar Patch, Bristlewood Glade and the wizard Sven, row 99; source cell: [client]"

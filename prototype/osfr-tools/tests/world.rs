@@ -635,6 +635,19 @@ fn extra_spawn_display_fields_out_of_bounds_refuse_the_load() {
 }
 
 #[test]
+fn briar_patch_approach_shows_sven_not_the_interior_escort() {
+    let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let mut visibility = world::NpcVisibility::load(&dir).unwrap();
+    let packets = visibility.update(0, [-407.6, -54.72, 2094.95]).unwrap();
+    let actors: Vec<_> = packets.iter()
+        .filter(|packet| packet.starts_with(&[35, 0, 2, 0]))
+        .map(|packet| startup_world::parse_add_npc(packet).unwrap().actor_id)
+        .collect();
+    assert!(actors.contains(&9_000_000_209), "Sven is outside the gate");
+    assert!(!actors.contains(&9_500_000_121), "Dewybloom intercepted the gate prompt");
+}
+
+#[test]
 fn the_sealed_vault_has_one_gold_chest_and_non_interactive_mist() {
     let dir = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
     let cave = [-1317.82, -38.8358, 309.27];
