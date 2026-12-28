@@ -2167,6 +2167,33 @@ fn arachnia_webs_bind_to_their_spinner_and_the_princesses_are_optional() {
 }
 
 #[test]
+fn grexan_web_burst_follows_the_rescued_traveler_once_not_on_redraw_or_late_join() {
+    let (mut engine, fight, now) = enter_dungeon(14050);
+    let mut peer = engine.clone();
+    let (web, at) = actor(&fight, "cocoon_1");
+    let freed = engine.handle(&click(web), 77, at, WARRIOR, now + 500).unwrap();
+    let added = spawned(&freed.replies);
+    let traveler = ["traveler_1", "traveler_2"].map(|key| actor(&fight, key).0)
+        .into_iter().find(|id| added.contains(id)).unwrap();
+    let burst = |p: &Vec<u8>| p.starts_with(&[35, 0, 41, 0])
+        && p[12..16] == 4_i32.to_le_bytes() && p[16..20] == 16322_i32.to_le_bytes();
+    let mut effects = freed.replies.iter().enumerate().filter(|(_, p)| burst(p));
+    let (index, effect) = effects.next().unwrap();
+    assert_eq!(effect[4..12], traveler.to_le_bytes());
+    assert!(spawned(&freed.replies[..index]).contains(&traveler));
+    assert!(effects.next().is_none());
+    let arena = engine.open_arena(77).unwrap();
+    assert!(peer.enter_arena(&arena, 78));
+    for client in [&mut engine, &mut peer] {
+        let redraw = client.on_zone_ready(WARRIOR, now + 600).unwrap();
+        assert!(spawned(&redraw.replies).contains(&traveler));
+        assert!(!redraw.replies.iter().any(burst));
+    }
+    let again = engine.handle(&click(web), 77, at, WARRIOR, now + 700).unwrap();
+    assert!(!again.replies.iter().any(burst));
+}
+
+#[test]
 fn grexan_travelers_speak_while_running_away_then_leave_without_an_escort() {
     let (mut engine, fight, mut now) = enter_dungeon(14050);
     for (site, line) in [(3, 139301), (1, 139301), (2, 139300)] {

@@ -185,6 +185,8 @@ impl PartialEq for Saved {
 pub(in crate::encounter) struct Bind {
     /// The door and the allies clients have been sent.
     pub shown: BTreeSet<u64>,
+    /// One-shot effects for allies woken by this step, never by a save or scene redraw.
+    pub(super) ally_wakes: Vec<(usize, i32)>,
     /// The shared door is visible before its minimap indicator arrives.
     pub(super) exit_marker_due: Option<u64>,
     /// One-shot props whose visible response has finished, not just whose click was accepted.
@@ -1124,6 +1126,12 @@ impl Run {
                                 .collect();
                             for s in woken {
                                 self.lives[s] = Life::Alive;
+                                let slot = &self.def.roster[s];
+                                if slot.side == Side::Ally
+                                    && let Some(effect) = self.def.resolved[&slot.kind].wake_effect_id
+                                {
+                                    self.bind.ally_wakes.push((s, effect));
+                                }
                             }
                         }
                         _ => {}

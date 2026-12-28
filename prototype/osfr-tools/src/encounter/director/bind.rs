@@ -1871,6 +1871,12 @@ impl EncounterEngine {
                 }
             }
         }
+        // The client needs AddNpc before it can attach the emergence to the ally.
+        for (i, effect) in run.bind.ally_wakes.drain(..) {
+            if run.lives[i] == Life::Alive {
+                out.replies.push(wire::attach(def.guid(Some(i)), WAKE_TAG, effect, 0));
+            }
+        }
     }
 
     /// Tell this player's client what changed in the run since it was last told: goal rows,
