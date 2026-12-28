@@ -2543,6 +2543,24 @@ fn highroad_tent_archers_back_away_and_shoot_in_the_roaming_encounter() {
 }
 
 #[test]
+fn pondblasters_at_hilforns_lake_and_stillwater_open_the_same_creek_locally() {
+    let world = engine();
+    let sites: Vec<_> = table().entrances.into_iter().filter(|e| e.fight == Some(14010)).collect();
+    let greenwood = &sites[0];
+    assert!((greenwood.at[0] + 1407.).hypot(greenwood.at[2] + 709.) < 4.);
+    assert_eq!(greenwood.model_id, 4, "the filmed red marker is a male Robgoblin, not a hut");
+    let hut = sites.iter().find(|e| e.guid == 100000004499).unwrap();
+    assert_eq!(hut.model_id, 1914);
+    for (near, far) in [(greenwood, hut), (hut, greenwood)] {
+        let mut client = world.clone();
+        client.handle(&click(near.guid), 77, near.at, BRAWLER, 1000).unwrap();
+        assert_eq!(client.take_pending_battle(far.at), None);
+        client.handle(&click(near.guid), 77, near.at, BRAWLER, 2000).unwrap();
+        assert_eq!(client.take_pending_battle(near.at), Some(14010));
+    }
+}
+
+#[test]
 fn thistlerow_asps_patrol_independently_and_start_the_same_maze_from_either_end() {
     let mut world = engine();
     let sites = table().entrances.into_iter().filter(|e| e.fight == Some(14038)).collect::<Vec<_>>();

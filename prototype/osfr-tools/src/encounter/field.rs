@@ -299,7 +299,7 @@ impl EncounterEngine {
             ),
             encounter_header(107, b.id, instance),
         ];
-        self.pending_battle = Some((b.id, instance));
+        self.pending_battle = Some((b.id, instance, b.spawner.guid));
         packets
     }
 
@@ -350,23 +350,23 @@ impl EncounterEngine {
     /// where the click opened the card): an out-of-reach Go starts nothing, and the
     /// caller reports the refusal (A33). `None` covers both cases.
     pub fn take_pending_battle(&mut self, position: [f32; 3]) -> Option<u32> {
-        let (id, _) = self.pending_battle.take()?;
+        let (id, _, starter) = self.pending_battle.take()?;
         // Owner 2026-11-13: Go from a hooligan's card "didn't send me into an instance": the
         // hooligan had wandered off while the card was read. Go counts from the click's spot.
         let from = self.fight_state.card_from.take();
         let clicked_near = from.is_some_and(|from| distance(position, from) <= LINKED_CLICK_REACH);
         let near = clicked_near
-            || self.battles.iter().filter(|b| b.id == id && !b.field_only).any(|b| {
+            || self.battles.iter().find(|b| b.spawner.guid == starter && !b.field_only).is_some_and(|b| {
                 let marker = self.marker_position(b);
                 distance(position, marker) <= BATTLE_SCREEN_RADIUS
-                    || self.linked_actor_near(b.spawner.guid, marker, position)
+                    || self.linked_actor_near(starter, marker, position)
             });
         near.then_some(id)
     }
 
     /// The battle whose waiting card is open, without consuming it.
     pub fn pending_battle_id(&self) -> Option<u32> {
-        self.pending_battle.map(|(id, _)| id)
+        self.pending_battle.map(|(id, _, _)| id)
     }
 
     /// L1191: whether `position` is within reach of an actor whose click opens `starter`'s card
@@ -502,7 +502,7 @@ impl EncounterEngine {
         );
         // A marker cannot inherit the previous linked actor's click location.
         self.fight_state.card_from = None;
-        self.pending_battle = Some((id, instance));
+        self.pending_battle = Some((id, instance, guid));
         EncounterOutcome {
             replies: vec![
                 details_packet(

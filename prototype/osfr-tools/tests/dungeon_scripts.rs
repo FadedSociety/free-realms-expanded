@@ -60,7 +60,7 @@ fn fights() -> BTreeMap<u32, Fight> {
 #[test]
 fn filmed_five_knockout_encounters_share_the_allowance_across_players() {
     let catalogue = fights();
-    for id in [12365, 14007, 14019, 14021, 14028, 14076, 14081, 14115, 14117] {
+    for id in [12365, 14007, 14010, 14019, 14021, 14028, 14076, 14081, 14115, 14117] {
         let mut replay = fight_kit::Replay::start(&catalogue[&id], 2);
         for taken in 1..=5 {
             replay.fact(director::Signal::PlayerDown { guid: 1 + taken % 2 });
@@ -1548,6 +1548,56 @@ fn take_dungeon_exit(engine: &mut EncounterEngine, fight: &Fight, now: u64) {
 
 fn remaining_health(engine: &EncounterEngine, guid: u64) -> u32 {
     engine.state().active.as_ref().unwrap().enemies.iter().find(|e| e.guid == guid).unwrap().health
+}
+
+#[test]
+fn pondblasters_both_bridges_count_twenty_eight_but_rock_head_also_blocks_the_exit() {
+    let mut engine = shipped_engine();
+    engine.load_behaviours(&content_dir().join("behaviours.json")).unwrap();
+    engine.prepare_fights().unwrap();
+    engine.set_player_guid(77);
+    engine.set_player_job(BRAWLER, 20);
+    engine.begin(14010, at([0.; 3]), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 1000).unwrap();
+    engine.toggle_god();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    let zone = engine.zone().unwrap();
+    assert_eq!(zone.name, "sg_random_encounter_creek");
+    assert!((zone.position[0] - 163.).hypot(zone.position[2] - 163.) < 3.);
+    let rock = actor(&fight, "rock_head").0;
+    let mut now = 1000;
+    let mut count = 0;
+    for (pack, total) in [("near", 6), ("bank", 12), ("ridge", 20), ("far", 28), ("rock_head", 28)] {
+        for (slot, row) in fight.roster.iter().enumerate().filter(|(_, row)| {
+            row.key == pack || row.tags.iter().any(|tag| tag == pack)
+        }) {
+            let target = fight.guid(Some(slot));
+            let mut killed = false;
+            for _ in 0..80 {
+                let (_, pos, _) = engine.standing_enemies().into_iter().find(|e| e.0 == target).unwrap();
+                now += 750;
+                let hit = engine.attack(target, pos, BRAWLER, 0, now).unwrap();
+                let tick = engine.tick(pos, BRAWLER, now + 250).unwrap();
+                if let Some(k) = hit.kills.iter().chain(&tick.kills).find(|k| k.guid == target) {
+                    assert_eq!(k.fight, Some(14010));
+                    if target == rock {
+                        assert_ne!(k.kind, 1294);
+                    } else {
+                        assert_eq!(k.kind, 1294);
+                        count += 1;
+                    }
+                    killed = true;
+                    break;
+                }
+            }
+            assert!(killed, "could not reach {}", row.key);
+        }
+        assert_eq!(count, total, "{pack}");
+        assert_eq!(engine.fight_run().unwrap().exit_is_open(), pack == "rock_head");
+    }
+    let exit = click(fight.guid(None));
+    let won = engine.handle(&exit, 77, fight.exit_spot(), BRAWLER, now + 500).unwrap();
+    assert_eq!((won.win_completed, won.rewards.len()), (Some(14010), 1));
 }
 
 #[test]

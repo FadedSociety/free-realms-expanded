@@ -2082,7 +2082,7 @@ impl Client {
                 (3010027, 14011) => assert_eq!(counts(&self.game, id), [1, 1, 10, 0]),
                 (3010028, 14012) => assert_eq!(counts(&self.game, id), [1, 1, 0]),
                 (3010034, 14008) => assert_eq!(counts(&self.game, id), [12, 0]),
-                (3030022, 14010) => assert_eq!(earned, (before + 18).min(20), "Boomers do not count"),
+                (3030022, 14010) => assert_eq!(earned, 20, "one creek clear has 28 Pondblasters"),
                 (3030022, 14038) => assert_eq!(counts(&self.game, id), [20, 10, 4, 0],
                     "both snake hunts finish on the same trip; the return is separate"),
                 (3010031, 14011) => assert_eq!(earned - before, 14, "neither boss nor starter counts"),

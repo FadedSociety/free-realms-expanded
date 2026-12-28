@@ -702,7 +702,7 @@ impl EncounterEngine {
         } else if table.launch == Launch::Direct {
             let name = (self.battles.iter().find(|b| b.spawner.guid == guid))
                 .map_or("", |b| b.spawner.name.as_str());
-            self.pending_battle = Some((door.encounter, instance));
+            self.pending_battle = Some((door.encounter, instance, guid));
             fight_menu(guid, name, table.fight_menu, door.encounter)
         } else {
             return None;
@@ -741,14 +741,15 @@ impl EncounterEngine {
         inner.len() == 16
             && inner.starts_with(&[26, 0, 10, 0])
             && crate::le::i32(inner, 12) == Some(table.fight_menu.event_id)
-            && crate::le::u64(inner, 4)
-                .and_then(|guid| doors.rows.get(&guid))
-                .is_some_and(|door| self.pending_battle.map(|(id, _)| id) == Some(door.encounter))
+            && self.pending_battle.is_some_and(|(id, _, starter)| {
+                crate::le::u64(inner, 4) == Some(starter)
+                    && doors.rows.get(&starter).is_some_and(|door| door.encounter == id)
+            })
     }
 
     /// The 41/120 for an automatic job switch on a placed entrance or roaming skirmish.
     pub fn entrance_job_notice(&self, player: u64) -> Option<Vec<u8>> {
-        let (id, instance) = self.pending_battle?;
+        let (id, instance, _) = self.pending_battle?;
         let table = self.fight_state.doors.table.as_ref().filter(|_| self.is_entrance_battle(id))?;
         Some(participant_message(
             id,

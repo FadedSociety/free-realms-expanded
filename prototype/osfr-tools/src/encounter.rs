@@ -655,10 +655,11 @@ pub struct EncounterEngine {
     paid_revive_cost: u32,
     battles: Arc<Vec<FieldBattle>>,
     skirmishes: Option<Arc<skirmish::Policy>>,
-    /// Start screen shown for (battle id, instance id); Go (41/108) starts it.
+    /// Start screen shown for (battle id, instance id, starter GUID). Two
+    /// distant starters may share a fight, but never each other's Go radius.
     /// Session-local: cleared by a successful `begin`, by a close/leave
     /// packet, and by Go once the player has left the marker; never saved.
-    pending_battle: Option<(u32, i32)>,
+    pending_battle: Option<(u32, i32, u64)>,
     // Ground heights (osfr-terrain grids); without them enemies keep the
     // heights they interpolate.
     terrain: Option<Arc<Terrain>>,
@@ -1098,7 +1099,7 @@ impl EncounterEngine {
     }
     pub(crate) fn pending_battle_matches(&self, inner: &[u8]) -> bool {
         self.pending_battle
-            .is_some_and(|(battle, instance)| matches_battle_request(inner, battle, instance))
+            .is_some_and(|(battle, instance, _)| matches_battle_request(inner, battle, instance))
     }
 
     fn next_battle_instance(&self) -> i32 {
@@ -1111,7 +1112,7 @@ impl EncounterEngine {
     }
 
     pub(crate) fn cancel_battle_card(&mut self) {
-        if let Some((_, instance)) = self.pending_battle.take() {
+        if let Some((_, instance, _)) = self.pending_battle.take() {
             self.retire_battle_instance(instance);
             self.fight_state.dismissed_battle = None;
         }
