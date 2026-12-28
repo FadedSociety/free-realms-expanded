@@ -8150,6 +8150,15 @@
     }
    ]
   },
+  "warrior/warrior_s_chop+spinning_attack": {
+   "job": 32,
+   "basic": "warrior_s_chop",
+   "super": "spinning_attack",
+   "from_power": 2,
+   "min_level": 6,
+   "items": {"2": [910231]},
+   "source": [{"kind": "reconstructed", "evidence": "(R) Feathered Axe of Ragnarok, client text 442921. Sibling Feathered Hammer and Bow tooltips give level 6 Power 2. Warrior Riptide axe shows Chop and Spinning Attack; no exact Warrior Ragnarok tooltip recovered. Not the Awakened weapon."}]
+  },
   "warrior/warrior_s_chop+whirlwind_strike": {
    "job": 32,
    "basic": "warrior_s_chop",
