@@ -19147,6 +19147,116 @@
       "source_tag": "video:aqvZX0lVUhY 118s: Ninja Materials crates and use prompt beside the thorn wall during the ambush. No Rare subtitle or item roll visible. (R) One common site using the active job, once per instance."
     },
     {
+      "key": "den-of-secrets-materials",
+      "zone_definition_id": 1205,
+      "game_id": 13016,
+      "node_type": "common-materials",
+      "max_active_nodes": 1,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "video:1e4IR2W2Pfc 28s: Brawler Materials near the inner cultists, below the two chest routes. (R) Common where no rare subtitle or roll is legible."
+    },
+    {
+      "key": "forgotten-caves-materials",
+      "zone_definition_id": 1213,
+      "game_id": 13019,
+      "node_type": "common-materials",
+      "max_active_nodes": 1,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "video:2cKVOrWqWQU 462s: Ninja Materials in the Forgotten Caves segment, on the approach to the first pack. (R) Common where no rare subtitle or roll is legible."
+    },
+    {
+      "key": "trail-of-betrayal-materials",
+      "zone_definition_id": 1224,
+      "game_id": 13050,
+      "node_type": "common-materials",
+      "max_active_nodes": 1,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "video:Z4I-azmLhZs 36s: Brawler Materials beside the webs and palisade, not at the bonfire chest. (R) Common where no rare subtitle or roll is legible."
+    },
+    {
+      "key": "briarheart-caverns-materials",
+      "zone_definition_id": 1215,
+      "game_id": 14003,
+      "node_type": "common-materials",
+      "max_active_nodes": 3,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "video:YJF00ORul9I 28s: Archer Materials at the first bend. _n1ZmxV-KNQ 214s: Warrior Materials by the pit. _n1ZmxV-KNQ 400–418s: Warrior Materials during the fight on the wolf platform. Repeated prompts treated as one site. (R) Common where no rare subtitle or roll is legible."
+    },
+    {
+      "key": "briarheart-caverns-rare-materials",
+      "zone_definition_id": 1215,
+      "game_id": 14003,
+      "node_type": "rare-materials",
+      "max_active_nodes": 1,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "video:_n1ZmxV-KNQ 468–470s: Warrior Materials on the floor below the boss; Axe Essence of Water."
+    },
+    {
+      "key": "robgoblin-treasure-trove-materials",
+      "zone_definition_id": 1208,
+      "game_id": 14041,
+      "node_type": "common-materials",
+      "max_active_nodes": 2,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "video:WuTrZmFvTmI 78–82s: Warrior Materials beside the stacked boxes; Warrior Story pg. 3. WuTrZmFvTmI 86–88s; WAuFAJdCCo4 458–460s: Second Warrior Materials prompt by the fire; Ninja Materials here yielded a Pommel."
+    },
+    {
+      "key": "snarling-hedges-materials",
+      "zone_definition_id": 1217,
+      "game_id": 14042,
+      "node_type": "common-materials",
+      "max_active_nodes": 2,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "video:8COnkBTNgfw 254–256s: Ninja Materials on the upper path before the descent; Sword Sharpener. 8COnkBTNgfw 310–312s: Ninja Materials among the bears on the maze floor; Sword Comfort Grip."
+    },
+    {
+      "key": "bat-cave-materials",
+      "zone_definition_id": 1207,
+      "game_id": 14044,
+      "node_type": "common-materials",
+      "max_active_nodes": 1,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "video:R-92eVzRIGM 50s: Brawler Materials beside the green crystals at the ledge. (R) Common where no rare subtitle or roll is legible."
+    },
+    {
+      "key": "haunted-mines-materials",
+      "zone_definition_id": 1214,
+      "game_id": 14072,
+      "node_type": "common-materials",
+      "max_active_nodes": 2,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "video:6uz1SKXbUtQ 74s: Ninja Materials at the bend beside the spider eggs. 6uz1SKXbUtQ 422–448s: Ninja Materials during the Foreman fight, repeated within one interaction radius. (R) Common where no rare subtitle or roll is legible."
+    },
+    {
+      "key": "haunted-mines-rare-materials",
+      "zone_definition_id": 1214,
+      "game_id": 14072,
+      "node_type": "rare-materials",
+      "max_active_nodes": 1,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "video:6uz1SKXbUtQ 352–360s: Ninja Materials with a second line consistent with Rare Collection beside the green vats, on the road floor. (R) Rare variant; no roll shown."
+    },
+    {
+      "key": "darvons-descent-materials",
+      "zone_definition_id": 1234,
+      "game_id": 14079,
+      "node_type": "common-materials",
+      "max_active_nodes": 1,
+      "respawn_seconds": 0,
+      "drop_table": [],
+      "source_tag": "video:7CQfL2pduVk 178s: Ninja Materials beneath the third gallery, not the Treasure Chest at 164–166s above. (R) Common where no rare subtitle or roll is legible."
+    },
+    {
       "key": "arachnias-lair-materials",
       "zone_definition_id": 1216,
       "game_id": 14057,
@@ -33820,6 +33930,150 @@
         "position": "(R) Radar at 118s puts the player near X171/Z266 facing the vine wall. Place the crates between the player and bw_vine_giant_03, on the bw_briar_patch mesh.",
         "heading": "(R) Default facing."
       }
+    },
+    {
+      "id": 1301601,
+      "pool_key": "den-of-secrets-materials",
+      "zone_definition_id": 1205,
+      "position": [292, 10.969, 226],
+      "heading": 0,
+      "source_tag": "video:1e4IR2W2Pfc 28s",
+      "source_tags": {"position": "(R) Player radar fitted to mv_den_of_secrets and mesh floor. Brawler Materials near the inner cultists, below the two chest routes.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1301901,
+      "pool_key": "forgotten-caves-materials",
+      "zone_definition_id": 1213,
+      "position": [441, 20.066, 372],
+      "heading": 0,
+      "source_tag": "video:2cKVOrWqWQU 462s",
+      "source_tags": {"position": "(R) Player radar fitted to sg_changeling_caverns and mesh floor. Ninja Materials in the Forgotten Caves segment, on the approach to the first pack.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1305001,
+      "pool_key": "trail-of-betrayal-materials",
+      "zone_definition_id": 1224,
+      "position": [205, 44.611, 196],
+      "heading": 0,
+      "source_tag": "video:Z4I-azmLhZs 36s",
+      "source_tags": {"position": "(R) Player radar fitted to bw_trail_of_betrayal and mesh floor. Brawler Materials beside the webs and palisade, not at the bonfire chest.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1400301,
+      "pool_key": "briarheart-caverns-materials",
+      "zone_definition_id": 1215,
+      "position": [3, 22.557, -144],
+      "heading": 0,
+      "source_tag": "video:YJF00ORul9I 28s",
+      "source_tags": {"position": "(R) Player radar fitted to bw_briarheart_caverns and mesh floor. Archer Materials at the first bend.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1400302,
+      "pool_key": "briarheart-caverns-materials",
+      "zone_definition_id": 1215,
+      "position": [-154, 19.148, -255],
+      "heading": 0,
+      "source_tag": "video:_n1ZmxV-KNQ 214s",
+      "source_tags": {"position": "(R) Player radar fitted to bw_briarheart_caverns and mesh floor. Warrior Materials by the pit.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1400303,
+      "pool_key": "briarheart-caverns-materials",
+      "zone_definition_id": 1215,
+      "position": [-227, 18.104, -155],
+      "heading": 0,
+      "source_tag": "video:_n1ZmxV-KNQ 400–418s",
+      "source_tags": {"position": "(R) Player radar fitted to bw_briarheart_caverns and mesh floor. Warrior Materials during the fight on the wolf platform. Repeated prompts treated as one site.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1400304,
+      "pool_key": "briarheart-caverns-rare-materials",
+      "zone_definition_id": 1215,
+      "position": [-193, 10.357, -154],
+      "heading": 0,
+      "source_tag": "video:_n1ZmxV-KNQ 468–470s",
+      "source_tags": {"position": "(R) Player radar fitted to bw_briarheart_caverns and mesh floor. Warrior Materials on the floor below the boss; Axe Essence of Water.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1404101,
+      "pool_key": "robgoblin-treasure-trove-materials",
+      "zone_definition_id": 1208,
+      "position": [178, 20.008, 204],
+      "heading": 0,
+      "source_tag": "video:WuTrZmFvTmI 78–82s",
+      "source_tags": {"position": "(R) Player radar fitted to sg_robgoblin_trove and mesh floor. Warrior Materials beside the stacked boxes; Warrior Story pg. 3.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1404102,
+      "pool_key": "robgoblin-treasure-trove-materials",
+      "zone_definition_id": 1208,
+      "position": [161.5, 20.107, 202.5],
+      "heading": 0,
+      "source_tag": "video:WuTrZmFvTmI 86–88s; WAuFAJdCCo4 458–460s",
+      "source_tags": {"position": "(R) Player radar fitted to sg_robgoblin_trove and mesh floor. Second Warrior Materials prompt by the fire; Ninja Materials here yielded a Pommel.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1404201,
+      "pool_key": "snarling-hedges-materials",
+      "zone_definition_id": 1217,
+      "position": [629, -0.076, 419],
+      "heading": 0,
+      "source_tag": "video:8COnkBTNgfw 254–256s",
+      "source_tags": {"position": "(R) Player radar fitted to bw_snarling_hedges and mesh floor. Ninja Materials on the upper path before the descent; Sword Sharpener.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1404202,
+      "pool_key": "snarling-hedges-materials",
+      "zone_definition_id": 1217,
+      "position": [638, -30.0, 249],
+      "heading": 0,
+      "source_tag": "video:8COnkBTNgfw 310–312s",
+      "source_tags": {"position": "(R) Player radar fitted to bw_snarling_hedges and mesh floor. Ninja Materials among the bears on the maze floor; Sword Comfort Grip.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1404401,
+      "pool_key": "bat-cave-materials",
+      "zone_definition_id": 1207,
+      "position": [404, 79.73, 289],
+      "heading": 0,
+      "source_tag": "video:R-92eVzRIGM 50s",
+      "source_tags": {"position": "(R) Player radar fitted to sh_bat_cave and mesh floor. Brawler Materials beside the green crystals at the ledge.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1407201,
+      "pool_key": "haunted-mines-materials",
+      "zone_definition_id": 1214,
+      "position": [47, 15.619, 32],
+      "heading": 0,
+      "source_tag": "video:6uz1SKXbUtQ 74s",
+      "source_tags": {"position": "(R) Player radar fitted to sg_haunted_mines_150 and mesh floor. Ninja Materials at the bend beside the spider eggs.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1407202,
+      "pool_key": "haunted-mines-rare-materials",
+      "zone_definition_id": 1214,
+      "position": [165, 20.0, 139],
+      "heading": 0,
+      "source_tag": "video:6uz1SKXbUtQ 352–360s",
+      "source_tags": {"position": "(R) Player radar fitted to sg_haunted_mines_150 and mesh floor. Ninja Materials with a second line consistent with Rare Collection beside the green vats, on the road floor.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1407203,
+      "pool_key": "haunted-mines-materials",
+      "zone_definition_id": 1214,
+      "position": [227, 20.596, 135],
+      "heading": 0,
+      "source_tag": "video:6uz1SKXbUtQ 422–448s",
+      "source_tags": {"position": "(R) Player radar fitted to sg_haunted_mines_150 and mesh floor. Ninja Materials during the Foreman fight, repeated within one interaction radius.", "heading": "(R) Default facing."}
+    },
+    {
+      "id": 1407901,
+      "pool_key": "darvons-descent-materials",
+      "zone_definition_id": 1234,
+      "position": [402, 14.008, 324],
+      "heading": 0,
+      "source_tag": "video:7CQfL2pduVk 178s",
+      "source_tags": {"position": "(R) Player radar fitted to sg_changeling_caverns_return and mesh floor. Ninja Materials beneath the third gallery, not the Treasure Chest at 164–166s above.", "heading": "(R) Default facing."}
     },
     {
       "id": 1405701,

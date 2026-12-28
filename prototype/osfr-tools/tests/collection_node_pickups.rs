@@ -302,6 +302,22 @@ fn dungeon_materials_follow_the_active_job_and_cannot_be_replayed() {
         (14039, 1403901, 35, 696, 76715, 23745, 1620, 4), // kzQwygvZGos 152–156
         (14075, 1407501, 2, 710, 76703, 23574, 1449, 3), // aqvZX0lVUhY 118s; no roll shown
         (14075, 1407501, 35, 696, 76715, 23736, 1611, 1),
+        (13016, 1301601, 43, 704, 76721, 23806, 1681, 8),
+        (13019, 1301901, 2, 710, 76703, 23574, 1449, 3),
+        (13050, 1305001, 43, 704, 76721, 23806, 1681, 8),
+        (14003, 1400301, 35, 696, 76715, 23734, 1609, 3),
+        (14003, 1400302, 32, 716, 76711, 23708, 1583, 0),
+        (14003, 1400303, 32, 716, 76711, 23708, 1583, 0),
+        (14003, 1400304, 32, 717, 76711, 23725, 1600, 0), // Axe Essence of Water
+        (14041, 1404101, 32, 716, 76711, 23709, 1584, 7), // Warrior Story pg. 3
+        (14041, 1404102, 2, 710, 76703, 23584, 1459, 7), // Pommel
+        (14042, 1404201, 2, 710, 76703, 23586, 1461, 34), // Sword Sharpener
+        (14042, 1404202, 2, 710, 76703, 23580, 1455, 5), // Sword Comfort Grip
+        (14044, 1404401, 43, 704, 76721, 23806, 1681, 8),
+        (14072, 1407201, 2, 710, 76703, 23574, 1449, 3),
+        (14072, 1407202, 2, 711, 76703, 23590, 1465, 1),
+        (14072, 1407203, 2, 710, 76703, 23574, 1449, 3),
+        (14079, 1407901, 2, 710, 76703, 23574, 1449, 3),
         (14034, 1403401, 2, 711, 76703, 23590, 1465, 1),
         (14034, 1403402, 11, 707, 76705, 23614, 1489, 1),
         (14034, 1403403, 35, 697, 76715, 23749, 1624, 1),
@@ -333,15 +349,42 @@ fn dungeon_materials_follow_the_active_job_and_cannot_be_replayed() {
         let packets = game.update_npc_visibility(&who).unwrap();
         let spawn = parsed(&packets, node.guid);
         assert_eq!((spawn.model_id, spawn.name_string_id), (model, name));
-        let (subtitle, sparkle) = if matches!(fight, 14012 | 14016 | 14037 | 14039 | 14075) { (-1, 5742) } else { (RARE_SUBTITLE, 5740) };
+        let (subtitle, sparkle) = if matches!(fight, 14034 | 14057) || matches!(site, 1400304 | 1407202) {
+            (RARE_SUBTITLE, 5740)
+        } else {
+            (-1, 5742)
+        };
         assert_eq!((spawn.hide_nameplate, spawn.sub_text_name_string_id), (0, subtitle));
         assert!(spawn.is_interactable != 0);
         assert_eq!(spawn.composite_effect_id, sparkle);
-        if fight == 14075 {
-            // Interact from the recorded approach, not from inside the crates.
-            who.position = [171.1, -7.85, 265.8];
+        // The gallery chest and the lower materials pile are not a shared pickup.
+        if site == 1407901 {
+            who.position = [396.5, 24.37, 330.9];
             view(&mut game, &who);
+            assert!(!click(&mut game, node.guid, &who, 510).changed);
         }
+        // Interact from the recorded approaches, not from inside the crates.
+        who.position = match site {
+            1301601 => [291.8, 10.281, 229.7],
+            1301901 => [443.0, 20.207, 372.0],
+            1305001 => [209.0, 45.229, 194.0],
+            1400301 => [2.0, 22.857, -146.6],
+            1400302 => [-150.0, 19.531, -253.0],
+            1400303 => [-224.0, 18.105, -154.0],
+            1400304 => [-191.0, 10.641, -154.0],
+            1404101 => [177.0, 19.965, 201.0],
+            1404102 => [164.0, 20.008, 205.0],
+            1404201 => [631.0, -0.018, 417.0],
+            1404202 => [637.0, -30.0, 251.0],
+            1404401 => [401.0, 79.848, 291.0],
+            1407201 => [47.0, 15.572, 33.0],
+            1407202 => [162.0, 20.0, 135.0],
+            1407203 => [227.0, 20.588, 131.0],
+            1407901 => [400.0, 13.924, 322.0],
+            1407501 => [171.1, -7.85, 265.8],
+            _ => who.position,
+        };
+        view(&mut game, &who);
         if fight == 14037 {
             // The boardwalk directly above the crate and the actual chest approach.
             assert!(spawn.unknown_float_51 > 0.0 && spawn.unknown_float_51 < 5.34);
