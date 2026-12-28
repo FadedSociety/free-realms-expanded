@@ -625,6 +625,102 @@ fn completing_284_records_309s_entry_2170_after_its_own() {
     assert!(extras.collections.is_collected(2170));
 }
 
+// The catalogue includes non-coin sources. Prove their ledger and settlement
+// independently of how a player finds each entry in the world.
+#[test]
+fn every_album_pays_only_on_its_last_entry_and_stays_paid_after_reload() {
+    let content = CollectionCatalogueContent::load(&bundled()).unwrap().unwrap();
+    let release = bundled().with_file_name("release");
+    let inventory = Inventory::load(&release, None).unwrap();
+    let mut profiles: ProfileState =
+        serde_json::from_value(json(&release.join("profiles.json"))["default_state"].take()).unwrap();
+    for set in content.collections() {
+        profiles.unlocked.extend(set.reward.xp.iter().map(|xp| xp.profile_id));
+    }
+    let capacity = inventory.state().bag_capacity();
+    let initial = RewardState::new(inventory, profiles, capacity).with_gender(1);
+    let count = |state: &RewardState, id| -> u32 {
+        state.inventory.state().items.iter().filter(|i| i.definition_id == id).map(|i| i.count).sum()
+    };
+    for set in content.collections() {
+        let mut progress = CollectionProgression::new(content.catalogue().clone(), CollectionLedger::new());
+        let mut state = initial.clone();
+        let grant = content.completion_grant(set.id, 1, 1, &state.profiles.unlocked, |id| {
+            state.inventory.has_definition(id)
+        });
+        let event = |entry_id| CollectionEvent { entry_id, wire_update: None };
+        let (last, rest) = set.entries.split_last().expect("empty collection");
+        for entry in rest {
+            let step = progress.collect(event(entry.id), &grant, &state).unwrap();
+            assert!(step.outcome.newly_collected && step.outcome.completion.is_none());
+            assert!(step.reward_packets.is_empty(), "early award for {}", set.id);
+            state = step.reward_state;
+        }
+        let done = progress.collect(event(last.id), &grant, &state).unwrap();
+        assert_eq!(done.outcome.completion.unwrap().collection_id, set.id);
+        let mut paid = done.reward_state;
+        assert_eq!(paid.inventory.state().coins, initial.inventory.state().coins + set.reward.coins);
+        for item in &set.reward.items {
+            let id = item.item_definition_id.or(item.captured_item_definition_id).unwrap();
+            assert_eq!(count(&paid, id), count(&initial, id) + item.count, "set {} item {id}", set.id);
+        }
+        for xp in &set.reward.xp {
+            assert_eq!(paid.profiles.experience.get(&xp.profile_id), Some(&xp.amount), "set {}", set.id);
+        }
+        let bytes = progress.ledger_bytes().unwrap();
+        let mut relog = CollectionProgression::from_ledger_bytes(content.catalogue().clone(), &bytes).unwrap();
+        paid.applied_grant_keys.clear(); // No transient idempotency key survives login.
+        let again = relog.collect(event(last.id), &grant, &paid).unwrap();
+        assert!(!again.outcome.newly_collected && again.outcome.completion.is_none());
+        assert!(again.reward_packets.is_empty());
+        assert_eq!(again.reward_state.inventory.state(), paid.inventory.state());
+        assert_eq!(again.reward_state.profiles.experience, paid.profiles.experience);
+        assert_eq!(relog.ledger_bytes().unwrap(), bytes);
+        println!("album {}: {} entries, {} coins, {} items, {} XP rows", set.id,
+            set.entries.len(), set.reward.coins, grant.items.len(), set.reward.xp.len());
+    }
+}
+
+#[test]
+fn every_exploration_coin_records_its_own_entry_and_stays_hidden_on_relog() {
+    let release = bundled().with_file_name("release");
+    let mut game = Gameplay::load(&release, None).unwrap();
+    let bindings = json(&bundled().join("collection_coins.json"));
+    let spawns = json(&bundled().join("npc_spawns_extra.json"));
+    let mut sets = std::collections::BTreeSet::new();
+    let mut clicks = Vec::new();
+    for row in bindings["records"].as_array().unwrap() {
+        let guid = row["spawn_guid"].as_u64().unwrap();
+        let entry = row["entry_id"].as_i64().unwrap() as i32;
+        let set = row["collection_id"].as_i64().unwrap() as i32;
+        let spawn = spawns["records"].as_array().unwrap().iter()
+            .find(|s| s["spawn_guid"] == guid).unwrap();
+        let pos = serde_json::from_value(spawn["position"].clone()).unwrap();
+        let out = click(&mut game, guid, pos);
+        assert!(out.changed && out.replies.iter().any(|p| {
+            p.starts_with(&[38, 0, 10, 0]) && p.get(4..8) == Some(entry.to_le_bytes().as_slice())
+        }), "coin {guid} -> set {set}, entry {entry}");
+        assert!(removed(&game.update_npc_visibility(&at(pos)).unwrap(), guid));
+        sets.insert(set);
+        clicks.push((guid, pos));
+    }
+    let state = game.state();
+    let ledger = &state.progression_extras.as_ref().unwrap().collections;
+    for set in &sets {
+        assert!(ledger.is_completed(*set), "incomplete exploration set {set}");
+    }
+    assert!(ledger.is_collected(2205) && ledger.is_collected(2206), "expansion tokens");
+    assert_eq!(held(&state, ELITE_BACKPACK), 1);
+    let mut relog = Gameplay::load(&release, Some(state.clone())).unwrap();
+    for &(guid, pos) in &clicks {
+        let out = click(&mut relog, guid, pos);
+        assert!(!out.changed && out.replies.is_empty(), "replayed coin {guid}");
+    }
+    assert_eq!(relog.inventory_state(), &state.inventory);
+    assert_eq!(relog.state().progression_extras.unwrap().collections, *ledger);
+    println!("{} exploration coins, {} sets", clicks.len(), sets.len());
+}
+
 /// T522: finishing all eight Elite sets pays the 309 backpack once, and a relog replay pays nothing.
 #[test]
 fn completing_all_elite_sets_pays_the_backpack_once() {

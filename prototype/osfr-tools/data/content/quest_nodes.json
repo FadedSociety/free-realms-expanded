@@ -1587,7 +1587,7 @@
     },
     {
       "key": "quest-missing-books",
-      "name": "Missing Books",
+      "name": "Missing Academy Book",
       "model_id": 797,
       "scale": 1.0,
       "composite_effect_id": 5386,
@@ -1598,16 +1598,17 @@
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "name": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "name": "Global.Text 116558: singular pickup, not quest title 91524.",
         "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "scale": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "composite_effect_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
+        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "name_id": "Global.Text 116558: Missing Academy Book."
       },
-      "name_id": 91524
+      "name_id": 116558
     },
     {
       "key": "quest-nearby-daisies",
@@ -1752,30 +1753,6 @@
         "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       },
       "name_id": 19820
-    },
-    {
-      "key": "quest-merchant-caravan",
-      "name": "Merchant Caravan",
-      "model_id": 1050,
-      "scale": 1.0,
-      "composite_effect_id": 5386,
-      "interact_range": 12,
-      "cursor_id": 17,
-      "placement_y_offset": 0.0,
-      "drop_table": [],
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "name": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "scale": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "composite_effect_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      },
-      "name_id": 90814
     },
     {
       "key": "quest-butterflies-2",
@@ -2147,10 +2124,10 @@
     {
       "key": "quest-animal",
       "name": "Animal",
-      "model_id": 402,
+      "model_id": 403,
       "scale": 1.0,
       "composite_effect_id": 5192,
-      "interact_range": 12,
+      "interact_range": 4,
       "cursor_id": 17,
       "placement_y_offset": 0.0,
       "drop_table": [],
@@ -2158,10 +2135,10 @@
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "name": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "model_id": "Are You Sirius? 3ddb70db: one rabbit on the grass west-southwest of Tom, across from Zanna. 102157 describes hopping. Models.txt 403 rabbit.adr.",
         "scale": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "composite_effect_id": "(R) PC small interact loop 5192, particle 5284: gold star_four_pointed.dds in a 0.7 m sphere. Exact effect ID unconfirmed.",
-        "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "interact_range": "(R) Require approaching the animal rather than clicking from Tom’s bench.",
         "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
@@ -2432,7 +2409,7 @@
       "model_id": 198,
       "scale": 1.0,
       "composite_effect_id": 5192,
-      "interact_range": 12,
+      "interact_range": 4,
       "cursor_id": 17,
       "placement_y_offset": 0.0,
       "drop_table": [],
@@ -2440,10 +2417,10 @@
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "name": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "model_id": "Did That Just Happen? ffcc1c86: a single bluish-purple bird on sacks across the path west of Tom. 102141 calls it a raven. Models.txt 198 birds_raven.adr.",
         "scale": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "composite_effect_id": "(R) PC small interact loop 5192, particle 5284: gold star_four_pointed.dds in a 0.7 m sphere. Exact effect ID unconfirmed.",
-        "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "interact_range": "(R) Require approaching the animal rather than clicking from Tom’s bench.",
         "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
@@ -2693,9 +2670,13 @@
         "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
+        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "texture_alias": "(R) Fanbyte FR_Quest:Finicky_Felines describes white cats. Client item 24008 white shorthair, cat_shorthair.adr plain skin and tint 127 plain_white.",
+        "tint_alias": "(R) Fanbyte FR_Quest:Finicky_Felines describes white cats. Client item 24008 white shorthair, cat_shorthair.adr plain skin and tint 127 plain_white."
       },
-      "name_id": 2244
+      "name_id": 2244,
+      "texture_alias": "plain",
+      "tint_alias": "plain_white"
     },
     {
       "key": "quest-crash",
@@ -3965,7 +3946,7 @@
     },
     {
       "key": "quest-chicken",
-      "name": "Chicken",
+      "name": "Scared Chicken",
       "model_id": 535,
       "scale": 1.0,
       "composite_effect_id": 5386,
@@ -3976,16 +3957,42 @@
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "name": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "name": "Global.Text 432219.",
         "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "scale": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "composite_effect_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
+        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "name_id": "Global.Text 432219."
       },
-      "name_id": 4743
+      "name_id": 432219
+    },
+    {
+      "key": "quest-drake-chicken",
+      "name": "Scared Chicken",
+      "model_id": 535,
+      "scale": 1.0,
+      "composite_effect_id": 5386,
+      "interact_range": 12,
+      "cursor_id": 17,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Team Vampire chicken only; retain one of the two original sites south of Zelda.",
+        "name": "Global.Text 432219.",
+        "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "scale": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "composite_effect_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "name_id": "Global.Text 432219."
+      },
+      "name_id": 432219
     },
     {
       "key": "quest-cinnamon",
@@ -6244,7 +6251,7 @@
       "key": "quest-morgan-q3950218",
       "name": "Morgan",
       "name_id": 2291,
-      "model_id": 468,
+      "model_id": 12,
       "scale": 1.0,
       "hide_nameplate": false,
       "composite_effect_id": 0,
@@ -6257,7 +6264,7 @@
         "key": "(R) Hide 'n Seek: personal scene actor for the Find Morgan step.",
         "name": "Global.Text 2291: Morgan.",
         "name_id": "Global.Text 2291 and 5477: Morgan, Find Morgan.",
-        "model_id": "(R) Reuse Briarwood NPC 9500000182's male pixie model 468 fairy_druid_m.adr; fr_mob_Morgan_d9e4a106 gives the race and gender, not the costume.",
+        "model_id": "(R) Match Briarwood NPC 9500000182: fr_mob_Morgan_d9e4a106 shows a child with pointed purple hair, red vest and yellow sash. Model 12 fairychild_m_pointyhair.adr, not a captured model ID.",
         "scale": "(R) Native model scale.",
         "hide_nameplate": "(R) Show the missing child's name, not a prop label.",
         "composite_effect_id": "(R) No treasure or combat effect.",
@@ -6891,30 +6898,6 @@
       }
     },
     {
-      "key": "quest-nettletrout-q3070026",
-      "name": "Nettletrout",
-      "model_id": 1670,
-      "scale": 1.0,
-      "composite_effect_id": 5386,
-      "interact_range": 12,
-      "cursor_id": 17,
-      "placement_y_offset": 0.0,
-      "drop_table": [],
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "name": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "scale": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "composite_effect_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      },
-      "name_id": 409188
-    },
-    {
       "key": "quest-ore-deposits-q3958053",
       "name": "Ore Deposits",
       "model_id": 587,
@@ -7035,12 +7018,43 @@
       "name_id": 2149
     },
     {
+      "key": "quest-chicory-q3958194",
+      "name": "Chicory",
+      "name_id": 5458,
+      "model_id": 377,
+      "scale": 1,
+      "hide_nameplate": false,
+      "show_pickup_effect": false,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 5,
+      "placement_y_offset": 0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "Fanbyte What a Slacker cf2608: Chicory just inside Mushroom Cavern, spotted mushrooms throughout the cave.",
+        "name": "Global.Text 5458.",
+        "name_id": "Global.Text 5458.",
+        "model_id": "(R) Fanbyte Chicory ab1089da: female pixie. Existing model 377 fairy_farmer_f.adr, not a captured costume.",
+        "scale": "(R) Native scale.",
+        "hide_nameplate": "(R) Named apprentice, not loot.",
+        "show_pickup_effect": "(R) Conversation, no harvesting effect.",
+        "composite_effect_id": "(R) No treasure effect.",
+        "interact_range": "(R) Nearby conversation.",
+        "cursor_id": "Cursors.txt 5: Talk. Global.Text 5484 asks for help.",
+        "placement_y_offset": "(R) Upright at cave floor.",
+        "drop_table": "(R) Objective only, no item reward.",
+        "notifications": "(R) No map icon confirmed before the conversation."
+      },
+      "notifications": []
+    },
+    {
       "key": "quest-spotted-mushrooms-q3958194",
       "name": "Spotted Mushrooms",
       "model_id": 249,
       "scale": 0.45,
       "composite_effect_id": 5386,
-      "interact_range": 12,
+      "interact_range": 4,
       "cursor_id": 17,
       "placement_y_offset": 0.0,
       "drop_table": [],
@@ -7051,12 +7065,21 @@
         "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "scale": "(R) Pickup-sized footprint based on the client collision mesh; the full scenery model obstructs nearby actors.",
         "composite_effect_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "interact_range": "(R) Near the sample on its own cave ledge.",
         "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
+        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "name_id": "Global.Text 5461: Spotted Mushroom.",
+        "notifications": "(R) Fanbyte cf2608: green minimap dots. Use map-only quest marker; exact icon unconfirmed."
       },
-      "name_id": 38897
+      "name_id": 5461,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 5461,
+          "hide_overhead": true
+        }
+      ]
     },
     {
       "key": "quest-stolen-game-table-2-q3958202",
@@ -7214,9 +7237,9 @@
       "drop_table": [],
       "source_tag": "reconstructed",
       "source_tags": {
-        "key": "(R) 409336 pour point by sg_fishing_node_01 (-531.58,-75.88,2023.72) and the two bobbers in world-objects-20261015. Model 521 sh_bucket_01; placement and prop inferred.",
+        "key": "(R) 409336, 409345, 409352: pour ink into the Bayou. Personal bucket on the bank by bw_fishing_stream terrain object 1254874389. Model 521, effect and exact point inferred.",
         "name": "(R) Same interaction rules as the other gated Fisherman targets.",
-        "model_id": "(R) 409336 pour point by sg_fishing_node_01 (-531.58,-75.88,2023.72) and the two bobbers in world-objects-20261015. Model 521 sh_bucket_01; placement and prop inferred.",
+        "model_id": "(R) 409336, 409345, 409352: pour ink into the Bayou. Personal bucket on the bank by bw_fishing_stream terrain object 1254874389. Model 521, effect and exact point inferred.",
         "scale": "(R) Same interaction rules as the other gated Fisherman targets.",
         "composite_effect_id": "(R) Same interaction rules as the other gated Fisherman targets.",
         "interact_range": "(R) Same interaction rules as the other gated Fisherman targets.",
@@ -7238,9 +7261,9 @@
       "drop_table": [],
       "source_tag": "reconstructed",
       "source_tags": {
-        "key": "(R) 410532/410542, model 68 sh_icecube_01. Positions inferred on zone_0.hgt around sh_icehole_01 at (374.18,98.41,119.84) next to sh_dynamite_crate_01, POI 130.",
+        "key": "(R) Global.Text 410516-20, 410532, 410542: six blasts around Wintery Basin. Private sh_fishing_medpond 564, not the Snowhill entrance.",
         "name": "(R) Same interaction rules as the other gated Fisherman targets.",
-        "model_id": "(R) 410532/410542, model 68 sh_icecube_01. Positions inferred on zone_0.hgt around sh_icehole_01 at (374.18,98.41,119.84) next to sh_dynamite_crate_01, POI 130.",
+        "model_id": "(R) Model 68 sh_icecube_01 for thick ice; no confirmed retail model.",
         "scale": "(R) Same interaction rules as the other gated Fisherman targets.",
         "composite_effect_id": "(R) Same interaction rules as the other gated Fisherman targets.",
         "interact_range": "(R) Same interaction rules as the other gated Fisherman targets.",
@@ -7875,6 +7898,33 @@
         "hide_nameplate": "PkDgb0sfUD8 at 26 and 62 seconds shows injured labels.",
         "placement_y_offset": "(R) Prone on the collision floor.",
         "drop_table": "(R) Personal quest credit only."
+      }
+    },
+    {
+      "key": "quest-kart-part-q3060013",
+      "name": "Kart Part",
+      "name_id": 395482,
+      "model_id": 1083,
+      "scale": 1.0,
+      "composite_effect_id": 0,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "hide_nameplate": false,
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Only Tucker’s Troubles 3060013; separate from race supplies and ambient collections.",
+        "name": "Global.Text 395482 Kart Part.",
+        "name_id": "Global.Text 395482.",
+        "model_id": "(R) Models.txt 1083 sg_carparts_01.adr; stock car parts, exact appearance unconfirmed.",
+        "scale": "(R) Authored size.",
+        "composite_effect_id": "(R) No effect identified.",
+        "interact_range": "(R) Four metres like other road pickups.",
+        "cursor_id": "(R) Quest pickup.",
+        "hide_nameplate": "(R) Use the stock part label.",
+        "placement_y_offset": "(R) Terrain surface.",
+        "drop_table": "(R) Journal credit, not a bag item."
       }
     }
   ],
@@ -8765,21 +8815,6 @@
       }
     },
     {
-      "key": "quest-merchant-caravan",
-      "zone_definition_id": 1,
-      "node_type": "quest-merchant-caravan",
-      "max_active_nodes": 3,
-      "respawn_seconds": 30,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
       "key": "quest-butterflies-2",
       "zone_definition_id": 1,
       "node_type": "quest-butterflies-2",
@@ -9008,14 +9043,14 @@
       "key": "quest-animal",
       "zone_definition_id": 1,
       "node_type": "quest-animal",
-      "max_active_nodes": 3,
+      "max_active_nodes": 1,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "max_active_nodes": "Are You Sirius? 3ddb70db: one rabbit on the grass west-southwest of Tom, across from Zanna. 102157 describes hopping.",
         "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -9173,14 +9208,14 @@
       "key": "quest-somewhere",
       "zone_definition_id": 1,
       "node_type": "quest-somewhere",
-      "max_active_nodes": 2,
+      "max_active_nodes": 1,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "max_active_nodes": "Did That Just Happen? ffcc1c86: a single bluish-purple bird on sacks across the path west of Tom. 102141 calls it a raven.",
         "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -9246,14 +9281,14 @@
     },
     {
       "key": "quest-bear-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "node_type": "quest-bear-2",
       "max_active_nodes": 8,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "zone_definition_id": "Global.Text 410126, 410132: the bears are in the Wintery Basin. 4Ee3hpEStUM 01:52-02:04: bears on the snowy bank.",
         "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
@@ -9321,16 +9356,16 @@
     },
     {
       "key": "quest-cat-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 563,
       "node_type": "quest-cat-2",
-      "max_active_nodes": 5,
+      "max_active_nodes": 6,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "zone_definition_id": "Global.Text 410019: feed the cats around Rainbow Lake, fishing game 598 scene 563.",
         "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "max_active_nodes": "(R) Six separate cats available for the six feeds; simultaneous count unconfirmed.",
         "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -10118,14 +10153,29 @@
       "key": "quest-chicken",
       "zone_definition_id": 1,
       "node_type": "quest-chicken",
-      "max_active_nodes": 2,
+      "max_active_nodes": 1,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "max_active_nodes": "Global.Text 432211, 432262: a single stray chicken, separate quest credit by team.",
+        "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
+      }
+    },
+    {
+      "key": "quest-drake-chicken",
+      "zone_definition_id": 1,
+      "node_type": "quest-drake-chicken",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Team Vampire chicken only; retain one of the two original sites south of Zelda.",
+        "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "node_type": "(R) Separate credit for Drake.",
+        "max_active_nodes": "Global.Text 432211, 432262: a single stray chicken, separate quest credit by team.",
         "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -11893,21 +11943,6 @@
       "source_tag": "video:kKwh4J_HLZU 68, 178, 344. One personal use per site per Haven run; third remains after Umari."
     },
     {
-      "key": "quest-nettletrout-q3070026",
-      "zone_definition_id": 1,
-      "node_type": "quest-nettletrout-q3070026",
-      "max_active_nodes": 3,
-      "respawn_seconds": 30,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
       "key": "quest-ore-deposits-q3958053",
       "zone_definition_id": 1,
       "node_type": "quest-ore-deposits-q3958053",
@@ -11983,17 +12018,32 @@
       }
     },
     {
+      "key": "quest-chicory-q3958194",
+      "zone_definition_id": 1210,
+      "node_type": "quest-chicory-q3958194",
+      "max_active_nodes": 1,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "Fanbyte What a Slacker cf2608: Chicory just inside Mushroom Cavern, spotted mushrooms throughout the cave.",
+        "zone_definition_id": "Mushroom Cavern, battle 13032, scene 1210.",
+        "node_type": "Global.Text 5458: Chicory.",
+        "max_active_nodes": "Global.Text 22606–07: one apprentice.",
+        "respawn_seconds": "(R) Standard personal quest node interval."
+      }
+    },
+    {
       "key": "quest-spotted-mushrooms-q3958194",
-      "zone_definition_id": 1,
+      "zone_definition_id": 1210,
       "node_type": "quest-spotted-mushrooms-q3958194",
       "max_active_nodes": 5,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "zone_definition_id": "Mushroom Cavern, battle 13032, scene 1210.",
         "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "max_active_nodes": "(R) Five available sites for the four required by 100910. Not a captured site count.",
         "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -12089,14 +12139,14 @@
     },
     {
       "key": "quest-pour-ink-q3070021",
-      "zone_definition_id": 1,
+      "zone_definition_id": 561,
       "node_type": "quest-pour-ink-q3070021",
       "max_active_nodes": 1,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
-        "key": "(R) 409336 pour point by sg_fishing_node_01 (-531.58,-75.88,2023.72) and the two bobbers in world-objects-20261015. Model 521 sh_bucket_01; placement and prop inferred.",
-        "zone_definition_id": "(R) Same interaction rules as the other gated Fisherman targets.",
+        "key": "(R) 409336, 409345, 409352: pour ink into the Bayou. Personal bucket on the bank by bw_fishing_stream terrain object 1254874389. Model 521, effect and exact point inferred.",
+        "zone_definition_id": "(R) 409336, 409345, 409352: pour ink into the Bayou. Personal bucket on the bank by bw_fishing_stream terrain object 1254874389. Model 521, effect and exact point inferred.",
         "node_type": "(R) Same interaction rules as the other gated Fisherman targets.",
         "max_active_nodes": "(R) Same interaction rules as the other gated Fisherman targets.",
         "respawn_seconds": "(R) Same interaction rules as the other gated Fisherman targets."
@@ -12104,14 +12154,14 @@
     },
     {
       "key": "quest-ice-hole-q3070038",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "node_type": "quest-ice-hole-q3070038",
       "max_active_nodes": 6,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
-        "key": "(R) 410532/410542, model 68 sh_icecube_01. Positions inferred on zone_0.hgt around sh_icehole_01 at (374.18,98.41,119.84) next to sh_dynamite_crate_01, POI 130.",
-        "zone_definition_id": "(R) Same interaction rules as the other gated Fisherman targets.",
+        "key": "(R) Global.Text 410516-20, 410532, 410542: six blasts around Wintery Basin. Private sh_fishing_medpond 564, not the Snowhill entrance.",
+        "zone_definition_id": "(R) Global.Text 410516-20, 410532, 410542: six blasts around Wintery Basin. Private sh_fishing_medpond 564, not the Snowhill entrance.",
         "node_type": "(R) Same interaction rules as the other gated Fisherman targets.",
         "max_active_nodes": "(R) Same interaction rules as the other gated Fisherman targets.",
         "respawn_seconds": "(R) Same interaction rules as the other gated Fisherman targets."
@@ -12458,6 +12508,20 @@
         "zone_definition_id": "sg_bixie_hive, fight 13003, entry credit 12370.",
         "max_active_nodes": "(R) fr_quest_Medic_Operation_Revival_a4a326bb.html:11-19 says 0/10. Site count and mix are not shown in a single recording.",
         "respawn_seconds": "(R) Active journal retains each rescue across visits."
+      }
+    },
+    {
+      "key": "quest-kart-part-q3060013",
+      "zone_definition_id": 1,
+      "node_type": "quest-kart-part-q3060013",
+      "max_active_nodes": 6,
+      "respawn_seconds": 30,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Road behind Tucker at Thunder Falls.",
+        "zone_definition_id": "FabledRealms, same as Tucker Thunderjolt.",
+        "max_active_nodes": "(R) 0IaICGnTWWQ 00:24 shows 0/6. One site per part inferred.",
+        "respawn_seconds": "(R) Standard public quest pickup interval."
       }
     }
   ],
@@ -16543,54 +16607,6 @@
       }
     },
     {
-      "id": 250,
-      "pool_key": "quest-merchant-caravan",
-      "zone_definition_id": 1,
-      "position": [
-        -1408.9,
-        -27.631,
-        357.17
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 251,
-      "pool_key": "quest-merchant-caravan",
-      "zone_definition_id": 1,
-      "position": [
-        -1412.6,
-        -29.2,
-        362.71
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 252,
-      "pool_key": "quest-merchant-caravan",
-      "zone_definition_id": 1,
-      "position": [
-        -1419.14,
-        -29.99,
-        361.41
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
       "id": 253,
       "pool_key": "quest-butterflies-2",
       "zone_definition_id": 1,
@@ -18087,46 +18103,14 @@
       "pool_key": "quest-animal",
       "zone_definition_id": 1,
       "position": [
-        -555.8,
-        -1.596,
-        649.15
+        -589,
+        -0.7,
+        506
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 350,
-      "pool_key": "quest-animal",
-      "zone_definition_id": 1,
-      "position": [
-        -562.34,
-        -1.7775,
-        650.45
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 351,
-      "pool_key": "quest-animal",
-      "zone_definition_id": 1,
-      "position": [
-        -565.05,
-        -2.005,
-        644.91
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) moved 1.0 m from [-566.05, -2.58, 644.91]: the old spot was in water; the editor probes find open ground here: terrain y -2.01, 0.12 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 43 walkable cells joined to it (2026-11-09)",
+        "position": "(R) Grass by the bear topiaries, across from Zanna’s cart at -579.6,514.6 (t7P1Ifo6RSg 05:22). Terrain sampled from zone_0.hgt. Exact rabbit location not filmed.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -18918,29 +18902,13 @@
       "zone_definition_id": 1,
       "position": [
         -562.34,
-        -1.81,
+        -2.083,
         639.37
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 404,
-      "pool_key": "quest-somewhere",
-      "zone_definition_id": 1,
-      "position": [
-        -555.03,
-        -1.769,
-        642.52
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) Nearby level footing clear of water, steep edges and overhead obstacles in the quest area.",
+        "position": "(R) West side of the path near the pond rail, west of the bench at -559.41,646.37. Ground from zone_0.hgt. The sacks and exact height are not identified.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -19155,128 +19123,128 @@
     {
       "id": 418,
       "pool_key": "quest-bear-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "position": [
-        379.41,
-        97.84,
-        121.41
+        300,
+        0.3208,
+        333
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) moved 2.0 m from [378.0, 98.82, 120.0]: the old spot was on or inside something solid: its top is 1.1 m above the ground; the editor probes find open ground here: terrain y 97.84, 0.14 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 41 walkable cells joined to it (2026-11-09)",
+        "position": "(R) sh_fishing_medpond snowy bank near shore. 4Ee3hpEStUM 01:52-02:04 establishes bears here, not exact feeding points, number or timing.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 419,
       "pool_key": "quest-bear-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "position": [
-        384.0,
-        98.2,
-        114.0
+        290,
+        0.278,
+        343
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) sh_fishing_medpond snowy bank near shore. 4Ee3hpEStUM 01:52-02:04 establishes bears here, not exact feeding points, number or timing.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 420,
       "pool_key": "quest-bear-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "position": [
-        390.0,
-        98.2,
-        114.0
+        273,
+        0.2248,
+        347
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) sh_fishing_medpond snowy bank near shore. 4Ee3hpEStUM 01:52-02:04 establishes bears here, not exact feeding points, number or timing.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 421,
       "pool_key": "quest-bear-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "position": [
-        394.0,
-        98.3,
-        120.0
+        253,
+        0.6306,
+        326
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) sh_fishing_medpond snowy bank near shore. 4Ee3hpEStUM 01:52-02:04 establishes bears here, not exact feeding points, number or timing.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 422,
       "pool_key": "quest-bear-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "position": [
-        394.0,
-        98.1,
-        126.0
+        237,
+        1.1268,
+        322
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) sh_fishing_medpond snowy bank near shore. 4Ee3hpEStUM 01:52-02:04 establishes bears here, not exact feeding points, number or timing.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 423,
       "pool_key": "quest-bear-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "position": [
-        390.0,
-        98.1,
-        130.0
+        230,
+        3.2231,
+        311
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) sh_fishing_medpond snowy bank near shore. 4Ee3hpEStUM 01:52-02:04 establishes bears here, not exact feeding points, number or timing.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 424,
       "pool_key": "quest-bear-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "position": [
-        384.0,
-        98.1,
-        132.0
+        230,
+        2.5794,
+        289
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) sh_fishing_medpond snowy bank near shore. 4Ee3hpEStUM 01:52-02:04 establishes bears here, not exact feeding points, number or timing.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 425,
       "pool_key": "quest-bear-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "position": [
-        374.0,
-        97.7,
-        118.0
+        224,
+        2.58,
+        282
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) moved 2.0 m from [374.0, 98.57, 116.0]: the old spot was on or inside something solid: its top is 0.7 m above the ground; the editor probes find open ground here: terrain y 97.7, 0.15 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 41 walkable cells joined to it (2026-11-09)",
+        "position": "(R) sh_fishing_medpond snowy bank near shore. 4Ee3hpEStUM 01:52-02:04 establishes bears here, not exact feeding points, number or timing.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -19607,80 +19575,96 @@
     {
       "id": 445,
       "pool_key": "quest-cat-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 563,
       "position": [
-        -719.69,
-        -4.6,
-        821.85
+        543.0,
+        -64.0124,
+        379.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) moved 30.1 m from [-721.69, -11.1, 791.85]: the old spot was in water; the editor probes find open ground here: terrain y -4.6, 0.21 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 41 walkable cells joined to it (2026-11-09)",
+        "position": "(R) Global.Text 410019 and Fanbyte FR_Quest:Finicky_Felines: water, grass and trees around Rainbow Lake. Estimated feeding point on sg_fishing_medpond GCNK terrain, not a captured cat or path.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 446,
       "pool_key": "quest-cat-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 563,
       "position": [
-        -714.61,
-        -4.7,
-        823.77
+        548.0,
+        -63.6361,
+        383.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) moved 34.5 m from [-724.61, -11.16, 790.77]: the old spot was in water; the editor probes find open ground here: terrain y -4.7, 0.32 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 42 walkable cells joined to it (2026-11-09)",
+        "position": "(R) Global.Text 410019 and Fanbyte FR_Quest:Finicky_Felines: water, grass and trees around Rainbow Lake. Estimated feeding point on sg_fishing_medpond GCNK terrain, not a captured cat or path.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 447,
       "pool_key": "quest-cat-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 563,
       "position": [
-        -720.08,
-        -4.52,
-        827.38
+        527.0,
+        -59.923,
+        353.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) moved 45.0 m from [-722.08, -11.0, 782.38]: the old spot was in water; the editor probes find open ground here: terrain y -4.52, 0.41 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 41 walkable cells joined to it (2026-11-09)",
+        "position": "(R) Global.Text 410019 and Fanbyte FR_Quest:Finicky_Felines: water, grass and trees around Rainbow Lake. Estimated feeding point on sg_fishing_medpond GCNK terrain, not a captured cat or path.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 448,
       "pool_key": "quest-cat-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 563,
       "position": [
-        -725.54,
-        -5.91,
-        828.08
+        565.0,
+        -58.0738,
+        359.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) moved 47.7 m from [-717.54, -10.94, 781.08]: the old spot was in water; the editor probes find open ground here: terrain y -5.91, 0.6 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 41 walkable cells joined to it (2026-11-09)",
+        "position": "(R) Global.Text 410019 and Fanbyte FR_Quest:Finicky_Felines: water, grass and trees around Rainbow Lake. Estimated feeding point on sg_fishing_medpond GCNK terrain, not a captured cat or path.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 449,
       "pool_key": "quest-cat-2",
-      "zone_definition_id": 1,
+      "zone_definition_id": 563,
       "position": [
-        -714.38,
-        -4.662,
-        831.05
+        590.0,
+        -57.5529,
+        369.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Local ground and clearance from paths, scenery and other actors; reconstructed within the objective area.",
+        "position": "(R) Global.Text 410019 and Fanbyte FR_Quest:Finicky_Felines: water, grass and trees around Rainbow Lake. Estimated feeding point on sg_fishing_medpond GCNK terrain, not a captured cat or path.",
+        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
+      }
+    },
+    {
+      "id": 100874,
+      "pool_key": "quest-cat-2",
+      "zone_definition_id": 563,
+      "position": [
+        610.0,
+        -59.0123,
+        385.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Global.Text 410019 and Fanbyte FR_Quest:Finicky_Felines: water, grass and trees around Rainbow Lake. Estimated feeding point on sg_fishing_medpond GCNK terrain, not a captured cat or path.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -23221,7 +23205,7 @@
     {
       "id": 697,
       "live_event": "halloween",
-      "pool_key": "quest-chicken",
+      "pool_key": "quest-drake-chicken",
       "zone_definition_id": 1,
       "position": [
         -2450.2,
@@ -23233,7 +23217,7 @@
       "source_tags": {
         "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "live_event": "EV live_event halloween: picked up only for halloween quests (3955756)"
+        "live_event": "EV live_event halloween: picked up only for halloween quests (3955757)"
       }
     },
     {
@@ -24612,14 +24596,14 @@
       "pool_key": "quest-drake-bogwart",
       "zone_definition_id": 1,
       "position": [
-        -2445.21,
-        -31.52,
-        1182.54
+        -2240,
+        -32.1,
+        1104
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte First Bite, Tips: swamp between cemetery and warpstone; estimated on the banks by the cattails.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "live_event": "EV live_event halloween: picked up only for halloween quests (3957089)"
       }
@@ -24630,14 +24614,14 @@
       "pool_key": "quest-drake-bogwart",
       "zone_definition_id": 1,
       "position": [
-        -2430.13,
-        -32.38,
-        1184.56
+        -2232,
+        -31.9,
+        1099
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte First Bite, Tips: swamp between cemetery and warpstone; estimated on the banks by the cattails.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "live_event": "EV live_event halloween: picked up only for halloween quests (3957089)"
       }
@@ -24648,14 +24632,14 @@
       "pool_key": "quest-drake-bogwart",
       "zone_definition_id": 1,
       "position": [
-        -2437.06,
-        -31.35,
-        1193.93
+        -2225,
+        -31.4,
+        1095
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte First Bite, Tips: swamp between cemetery and warpstone; estimated on the banks by the cattails.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "live_event": "EV live_event halloween: picked up only for halloween quests (3957089)"
       }
@@ -24666,14 +24650,14 @@
       "pool_key": "quest-drake-bogwart",
       "zone_definition_id": 1,
       "position": [
-        -2444.59,
-        -30.99,
-        1177.19
+        -2220,
+        -32.2,
+        1105
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte First Bite, Tips: swamp between cemetery and warpstone; estimated on the banks by the cattails.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "live_event": "EV live_event halloween: picked up only for halloween quests (3957089)"
       }
@@ -24684,14 +24668,14 @@
       "pool_key": "quest-drake-bogwart",
       "zone_definition_id": 1,
       "position": [
-        -2448.99,
-        -31.58,
-        1186.42
+        -2215,
+        -32.7,
+        1114
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte First Bite, Tips: swamp between cemetery and warpstone; estimated on the banks by the cattails.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "live_event": "EV live_event halloween: picked up only for halloween quests (3957089)"
       }
@@ -24702,14 +24686,14 @@
       "pool_key": "quest-drake-bogwart",
       "zone_definition_id": 1,
       "position": [
-        -2427.6,
-        -32.43,
-        1176.63
+        -2221,
+        -31.425,
+        1119
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte First Bite, Tips: swamp between cemetery and warpstone; estimated on the banks by the cattails.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "live_event": "EV live_event halloween: picked up only for halloween quests (3957089)"
       }
@@ -24720,14 +24704,14 @@
       "pool_key": "quest-drake-bogwart",
       "zone_definition_id": 1,
       "position": [
-        -2424.92,
-        -32.38,
-        1181.02
+        -2242,
+        -32.5,
+        1116
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte First Bite, Tips: swamp between cemetery and warpstone; estimated on the banks by the cattails.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "live_event": "EV live_event halloween: picked up only for halloween quests (3957089)"
       }
@@ -24738,14 +24722,14 @@
       "pool_key": "quest-drake-pink-azalea",
       "zone_definition_id": 1,
       "position": [
-        -2433.97,
-        -32.36,
-        1205.59
+        -1897,
+        -31.15,
+        856
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte First Bite, Tips: northern Blackspore near the tunnel; estimated on the swamp side of the entrance.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "live_event": "EV live_event halloween: picked up only for halloween quests (3957089)"
       }
@@ -24756,14 +24740,14 @@
       "pool_key": "quest-drake-pink-azalea",
       "zone_definition_id": 1,
       "position": [
-        -2438.97,
-        -31.7,
-        1205.98
+        -1887,
+        -30.05,
+        854
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte First Bite, Tips: northern Blackspore near the tunnel; estimated on the swamp side of the entrance.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "live_event": "EV live_event halloween: picked up only for halloween quests (3957089)"
       }
@@ -24774,14 +24758,14 @@
       "pool_key": "quest-drake-pink-azalea",
       "zone_definition_id": 1,
       "position": [
-        -2443.91,
-        -31.59,
-        1205.11
+        -1877,
+        -29.75,
+        851
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte First Bite, Tips: northern Blackspore near the tunnel; estimated on the swamp side of the entrance.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "live_event": "EV live_event halloween: picked up only for halloween quests (3957089)"
       }
@@ -24792,14 +24776,14 @@
       "pool_key": "quest-drake-pink-azalea",
       "zone_definition_id": 1,
       "position": [
-        -2455.39,
-        -31.69,
-        1195.88
+        -1870,
+        -30.2,
+        854
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte First Bite, Tips: northern Blackspore near the tunnel; estimated on the swamp side of the entrance.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "live_event": "EV live_event halloween: picked up only for halloween quests (3957089)"
       }
@@ -24810,14 +24794,14 @@
       "pool_key": "quest-drake-pink-azalea",
       "zone_definition_id": 1,
       "position": [
-        -2458.0,
-        -30.51,
-        1186.28
+        -1857,
+        -29.775,
+        851
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte First Bite, Tips: northern Blackspore near the tunnel; estimated on the swamp side of the entrance.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "live_event": "EV live_event halloween: picked up only for halloween quests (3957089)"
       }
@@ -24828,14 +24812,14 @@
       "pool_key": "quest-drake-pink-azalea",
       "zone_definition_id": 1,
       "position": [
-        -2421.99,
-        -32.3,
-        1174.02
+        -1847,
+        -30.525,
+        853
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte First Bite, Tips: northern Blackspore near the tunnel; estimated on the swamp side of the entrance.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "live_event": "EV live_event halloween: picked up only for halloween quests (3957089)"
       }
@@ -24846,14 +24830,14 @@
       "pool_key": "quest-drake-pink-azalea",
       "zone_definition_id": 1,
       "position": [
-        -2419.51,
-        -32.68,
-        1178.37
+        -1841,
+        -31.025,
+        861
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte First Bite, Tips: northern Blackspore near the tunnel; estimated on the swamp side of the entrance.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "live_event": "EV live_event halloween: picked up only for halloween quests (3957089)"
       }
@@ -26039,14 +26023,14 @@
       "pool_key": "quest-barrel-2-3",
       "zone_definition_id": 1,
       "position": [
-        -2258.33,
-        -16.13,
-        564.43
+        -253.0,
+        0.85,
+        -44.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Self Promotion, Global.Text 394823 and 394831: dry ground near Amber at Frost Ridge, zone_0.hgt and zone_0.obs clear within 2.5 m. No captured barrel position.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -26055,14 +26039,14 @@
       "pool_key": "quest-barrel-2-3",
       "zone_definition_id": 1,
       "position": [
-        -2246.33,
-        -17.45,
-        574.43
+        -248.0,
+        1.1,
+        -32.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Self Promotion, Global.Text 394823 and 394831: dry ground near Amber at Frost Ridge, zone_0.hgt and zone_0.obs clear within 2.5 m. No captured barrel position.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -26071,14 +26055,14 @@
       "pool_key": "quest-barrel-2-3",
       "zone_definition_id": 1,
       "position": [
-        -2250.33,
-        -17.41,
-        578.43
+        -242.0,
+        1.1,
+        -32.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Self Promotion, Global.Text 394823 and 394831: dry ground near Amber at Frost Ridge, zone_0.hgt and zone_0.obs clear within 2.5 m. No captured barrel position.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -26263,14 +26247,14 @@
       "pool_key": "quest-key-2-q3080038",
       "zone_definition_id": 1,
       "position": [
-        -2246.33,
-        -15.84,
-        564.43
+        -266.0,
+        -58.8,
+        1949.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Global.Text 395443–395450: lost keys near Mirana at Tangletrack, dry ground from zone_0.hgt, no zone_0.obs obstacle within 2.5 m. No captured key position.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -26279,14 +26263,14 @@
       "pool_key": "quest-key-2-q3080038",
       "zone_definition_id": 1,
       "position": [
-        -2250.09,
-        -17.683,
-        582.44
+        -273.0,
+        -58.85,
+        1944.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Local ground and clearance from paths, scenery and other actors; reconstructed within the objective area.",
+        "position": "(R) Global.Text 395443–395450: lost keys near Mirana at Tangletrack, dry ground from zone_0.hgt, no zone_0.obs obstacle within 2.5 m. No captured key position.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -26295,14 +26279,14 @@
       "pool_key": "quest-key-2-q3080038",
       "zone_definition_id": 1,
       "position": [
-        -2262.33,
-        -16.5,
-        576.43
+        -278.0,
+        -59.0,
+        1954.0
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Global.Text 395443–395450: lost keys near Mirana at Tangletrack, dry ground from zone_0.hgt, no zone_0.obs obstacle within 2.5 m. No captured key position.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -28153,54 +28137,6 @@
       }
     },
     {
-      "id": 100092,
-      "pool_key": "quest-nettletrout-q3070026",
-      "zone_definition_id": 1,
-      "position": [
-        -704.6,
-        -68.9495,
-        2401.3
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 100093,
-      "pool_key": "quest-nettletrout-q3070026",
-      "zone_definition_id": 1,
-      "position": [
-        -716.14,
-        -71.136,
-        2403.6
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 100094,
-      "pool_key": "quest-nettletrout-q3070026",
-      "zone_definition_id": 1,
-      "position": [
-        -704.24,
-        -68.38,
-        2407.66
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
       "id": 100095,
       "pool_key": "quest-ore-deposits-q3958053",
       "zone_definition_id": 1,
@@ -28585,82 +28521,98 @@
       }
     },
     {
+      "id": 100875,
+      "pool_key": "quest-chicory-q3958194",
+      "zone_definition_id": 1210,
+      "position": [
+        157,
+        19.182,
+        154
+      ],
+      "heading": 2.704,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Fanbyte What a Slacker cf2608: just inside the entrance. Supported zone_1210.obs floor on the side of the approach beside arrival (158.425,19.482,150.956).",
+        "heading": "(R) Face the incoming player."
+      }
+    },
+    {
       "id": 100119,
       "pool_key": "quest-spotted-mushrooms-q3958194",
-      "zone_definition_id": 1,
+      "zone_definition_id": 1210,
       "position": [
-        -561.62,
-        -54.259,
-        2555.2
+        135,
+        19.81,
+        198
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Local ground and clearance from paths, scenery and other actors; reconstructed within the objective area.",
+        "position": "(R) Fanbyte cf2608: throughout Mushroom Cavern. Reconstructed on connected zone_1210.obs floor at the lower fungus approach; exact point not filmed.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 100120,
       "pool_key": "quest-spotted-mushrooms-q3958194",
-      "zone_definition_id": 1,
+      "zone_definition_id": 1210,
       "position": [
-        -565.94,
-        -53.762,
-        2561.18
+        61,
+        30.53,
+        149
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Local ground and clearance from paths, scenery and other actors; reconstructed within the objective area.",
+        "position": "(R) Fanbyte cf2608: throughout Mushroom Cavern. Reconstructed on connected zone_1210.obs floor at the western wolves; exact point not filmed.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 100121,
       "pool_key": "quest-spotted-mushrooms-q3958194",
-      "zone_definition_id": 1,
+      "zone_definition_id": 1210,
       "position": [
-        -571.87,
-        -53.8,
-        2559.44
+        111,
+        30.0,
+        176
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Local ground and clearance from paths, scenery and other actors; reconstructed within the objective area.",
+        "position": "(R) Fanbyte cf2608: throughout Mushroom Cavern. Reconstructed on connected zone_1210.obs floor at the upper passage; exact point not filmed.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 100122,
       "pool_key": "quest-spotted-mushrooms-q3958194",
-      "zone_definition_id": 1,
+      "zone_definition_id": 1210,
       "position": [
-        -573.17,
-        -54.049,
-        2552.9
+        222,
+        34.807,
+        197
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Local ground and clearance from paths, scenery and other actors; reconstructed within the objective area.",
+        "position": "(R) Fanbyte cf2608: throughout Mushroom Cavern. Reconstructed on connected zone_1210.obs floor at the second hole approach; exact point not filmed.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 100123,
       "pool_key": "quest-spotted-mushrooms-q3958194",
-      "zone_definition_id": 1,
+      "zone_definition_id": 1210,
       "position": [
-        -564.18,
-        -54.253,
-        2546.88
+        260,
+        31.242,
+        219
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Local ground and clearance from paths, scenery and other actors; reconstructed within the objective area.",
+        "position": "(R) Fanbyte cf2608: throughout Mushroom Cavern. Reconstructed on connected zone_1210.obs floor at the eastern bats; exact point not filmed.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -28798,13 +28750,13 @@
       "zone_definition_id": 1,
       "position": [
         -545.08,
-        -75.55,
+        -71.929,
         2025.39
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Global.Text 409381: public approach to the Bayou. Baked uphill floor toward Darrel; precise bag sites not recorded.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -28814,13 +28766,13 @@
       "zone_definition_id": 1,
       "position": [
         -543.08,
-        -75.55,
+        -74.2234,
         2019.39
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Global.Text 409381: public approach to the Bayou. Baked uphill floor toward Darrel; precise bag sites not recorded.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -28829,14 +28781,14 @@
       "pool_key": "quest-bag-of-spices-2-q3070019",
       "zone_definition_id": 1,
       "position": [
-        -537.08,
-        -75.55,
-        2017.39
+        -551,
+        -70.0,
+        2026
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Global.Text 409381: public approach to the Bayou. Baked uphill floor toward Darrel; precise bag sites not recorded.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -28879,14 +28831,14 @@
       "pool_key": "quest-worm-q3958499",
       "zone_definition_id": 1,
       "position": [
-        55.62,
-        25.22,
-        352.5
+        211,
+        22.85,
+        374
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Wayward Worms (Fanbyte, 2009-12-27): mostly N/NE from Big J toward town hall. Global.Text 92599/92612: exposed ground. Green patch on the Snowhill minimap, terrain height sampled. Individual pickups not sighted.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -28895,14 +28847,14 @@
       "pool_key": "quest-worm-q3958499",
       "zone_definition_id": 1,
       "position": [
-        59.62,
-        28.56,
-        358.5
+        205,
+        27.15,
+        417
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Wayward Worms (Fanbyte, 2009-12-27): mostly N/NE from Big J toward town hall. Global.Text 92599/92612: exposed ground. Green patch on the Snowhill minimap, terrain height sampled. Individual pickups not sighted.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -28911,14 +28863,14 @@
       "pool_key": "quest-worm-q3958499",
       "zone_definition_id": 1,
       "position": [
-        59.62,
-        30.3,
-        364.5
+        212,
+        25.95,
+        417
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Wayward Worms (Fanbyte, 2009-12-27): mostly N/NE from Big J toward town hall. Global.Text 92599/92612: exposed ground. Green patch on the Snowhill minimap, terrain height sampled. Individual pickups not sighted.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -28927,14 +28879,14 @@
       "pool_key": "quest-worm-q3958499",
       "zone_definition_id": 1,
       "position": [
-        55.62,
-        31.6,
-        368.5
+        241,
+        26.225,
+        413
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Wayward Worms (Fanbyte, 2009-12-27): mostly N/NE from Big J toward town hall. Global.Text 92599/92612: exposed ground. Green patch on the Snowhill minimap, terrain height sampled. Individual pickups not sighted.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -28943,14 +28895,14 @@
       "pool_key": "quest-worm-q3958499",
       "zone_definition_id": 1,
       "position": [
-        45.62,
-        31.52,
-        372.5
+        236,
+        25.5,
+        450
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Wayward Worms (Fanbyte, 2009-12-27): mostly N/NE from Big J toward town hall. Global.Text 92599/92612: exposed ground. Green patch on the Snowhill minimap, terrain height sampled. Individual pickups not sighted.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -28959,14 +28911,14 @@
       "pool_key": "quest-worm-q3958499",
       "zone_definition_id": 1,
       "position": [
-        65.62,
-        26.97,
-        356.5
+        245,
+        26.275,
+        441
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Wayward Worms (Fanbyte, 2009-12-27): mostly N/NE from Big J toward town hall. Global.Text 92599/92612: exposed ground. Green patch on the Snowhill minimap, terrain height sampled. Individual pickups not sighted.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -28975,14 +28927,14 @@
       "pool_key": "quest-worm-q3958499",
       "zone_definition_id": 1,
       "position": [
-        65.62,
-        28.06,
-        362.5
+        267,
+        28.15,
+        410
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Wayward Worms (Fanbyte, 2009-12-27): mostly N/NE from Big J toward town hall. Global.Text 92599/92612: exposed ground. Green patch on the Snowhill minimap, terrain height sampled. Individual pickups not sighted.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -28991,126 +28943,126 @@
       "pool_key": "quest-worm-q3958499",
       "zone_definition_id": 1,
       "position": [
-        63.62,
-        29.4,
-        368.5
+        269,
+        26.0,
+        469
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Wayward Worms (Fanbyte, 2009-12-27): mostly N/NE from Big J toward town hall. Global.Text 92599/92612: exposed ground. Green patch on the Snowhill minimap, terrain height sampled. Individual pickups not sighted.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
     {
       "id": 100147,
       "pool_key": "quest-pour-ink-q3070021",
-      "zone_definition_id": 1,
+      "zone_definition_id": 561,
       "position": [
-        -531.58,
-        -75.55,
-        2024.15
+        227,
+        -1.0452,
+        232
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) 409336 pour point by sg_fishing_node_01 (-531.58,-75.88,2023.72) and the two bobbers in world-objects-20261015. Model 521 sh_bucket_01; placement and prop inferred.",
+        "position": "(R) 409336, 409345, 409352: pour ink into the Bayou. Personal bucket on the bank by bw_fishing_stream terrain object 1254874389. Model 521, effect and exact point inferred.",
         "heading": "(R) Same interaction rules as the other gated Fisherman targets."
       }
     },
     {
       "id": 100148,
       "pool_key": "quest-ice-hole-q3070038",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "position": [
-        368,
-        98.1,
-        116
+        352,
+        0.1839,
+        196
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) 410532/410542, model 68 sh_icecube_01. Positions inferred on zone_0.hgt around sh_icehole_01 at (374.18,98.41,119.84) next to sh_dynamite_crate_01, POI 130.",
+        "position": "(R) Near sh_fishing_medpond terrain object 1254872307, dry shore at the ice shelf. Exact site unknown.",
         "heading": "(R) Same interaction rules as the other gated Fisherman targets."
       }
     },
     {
       "id": 100149,
       "pool_key": "quest-ice-hole-q3070038",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "position": [
-        373,
-        98.1,
-        113
+        363,
+        0.2736,
+        207
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) 410532/410542, model 68 sh_icecube_01. Positions inferred on zone_0.hgt around sh_icehole_01 at (374.18,98.41,119.84) next to sh_dynamite_crate_01, POI 130.",
+        "position": "(R) Near sh_fishing_medpond terrain object 1254872308, dry shore at the ice shelf. Exact site unknown.",
         "heading": "(R) Same interaction rules as the other gated Fisherman targets."
       }
     },
     {
       "id": 100150,
       "pool_key": "quest-ice-hole-q3070038",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "position": [
-        378,
-        97.9,
-        115
+        362,
+        0.3409,
+        236
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) 410532/410542, model 68 sh_icecube_01. Positions inferred on zone_0.hgt around sh_icehole_01 at (374.18,98.41,119.84) next to sh_dynamite_crate_01, POI 130.",
+        "position": "(R) Near sh_fishing_medpond terrain object 1254872309, dry shore at the ice shelf. Exact site unknown.",
         "heading": "(R) Same interaction rules as the other gated Fisherman targets."
       }
     },
     {
       "id": 100151,
       "pool_key": "quest-ice-hole-q3070038",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "position": [
-        380,
-        97.9,
-        122
+        352,
+        0.3196,
+        270
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) 410532/410542, model 68 sh_icecube_01. Positions inferred on zone_0.hgt around sh_icehole_01 at (374.18,98.41,119.84) next to sh_dynamite_crate_01, POI 130.",
+        "position": "(R) Near sh_fishing_medpond terrain object 1254872254, dry shore at the ice shelf. Exact site unknown.",
         "heading": "(R) Same interaction rules as the other gated Fisherman targets."
       }
     },
     {
       "id": 100152,
       "pool_key": "quest-ice-hole-q3070038",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "position": [
-        375,
-        98.0,
-        126
+        351,
+        0.2125,
+        282
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) 410532/410542, model 68 sh_icecube_01. Positions inferred on zone_0.hgt around sh_icehole_01 at (374.18,98.41,119.84) next to sh_dynamite_crate_01, POI 130.",
+        "position": "(R) Near sh_fishing_medpond terrain object 1254872255, dry shore at the ice shelf. Exact site unknown.",
         "heading": "(R) Same interaction rules as the other gated Fisherman targets."
       }
     },
     {
       "id": 100153,
       "pool_key": "quest-ice-hole-q3070038",
-      "zone_definition_id": 1,
+      "zone_definition_id": 564,
       "position": [
-        369,
-        98.1,
-        124
+        356,
+        0.6439,
+        294
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) 410532/410542, model 68 sh_icecube_01. Positions inferred on zone_0.hgt around sh_icehole_01 at (374.18,98.41,119.84) next to sh_dynamite_crate_01, POI 130.",
+        "position": "(R) Near sh_fishing_medpond terrain object 1254872256, dry shore at the ice shelf. Exact site unknown.",
         "heading": "(R) Same interaction rules as the other gated Fisherman targets."
       }
     },
@@ -30732,6 +30684,102 @@
         "name": "Injured Elite",
         "name_id": 17053,
         "model_id": 218
+      }
+    },
+    {
+      "id": 100876,
+      "pool_key": "quest-kart-part-q3060013",
+      "zone_definition_id": 1,
+      "position": [
+        -946.7,
+        -43.473,
+        1187.6
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Site 1 on the road south of Tucker, road_graph 534–546, zone_0.hgt. Fanbyte 25a3bb35 gives the road, not precise sites.",
+        "heading": "(R) Neutral heading."
+      }
+    },
+    {
+      "id": 100877,
+      "pool_key": "quest-kart-part-q3060013",
+      "zone_definition_id": 1,
+      "position": [
+        -958,
+        -47.27,
+        1192.7
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Site 2 on the road south of Tucker, road_graph 534–546, zone_0.hgt. Fanbyte 25a3bb35 gives the road, not precise sites.",
+        "heading": "(R) Neutral heading."
+      }
+    },
+    {
+      "id": 100878,
+      "pool_key": "quest-kart-part-q3060013",
+      "zone_definition_id": 1,
+      "position": [
+        -970,
+        -50.965,
+        1197.3
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Site 3 on the road south of Tucker, road_graph 534–546, zone_0.hgt. Fanbyte 25a3bb35 gives the road, not precise sites.",
+        "heading": "(R) Neutral heading."
+      }
+    },
+    {
+      "id": 100879,
+      "pool_key": "quest-kart-part-q3060013",
+      "zone_definition_id": 1,
+      "position": [
+        -982,
+        -54.765,
+        1199.3
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Site 4 on the road south of Tucker, road_graph 534–546, zone_0.hgt. Fanbyte 25a3bb35 gives the road, not precise sites.",
+        "heading": "(R) Neutral heading."
+      }
+    },
+    {
+      "id": 100880,
+      "pool_key": "quest-kart-part-q3060013",
+      "zone_definition_id": 1,
+      "position": [
+        -994,
+        -57.9,
+        1201.3
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Site 5 on the road south of Tucker, road_graph 534–546, zone_0.hgt. Fanbyte 25a3bb35 gives the road, not precise sites.",
+        "heading": "(R) Neutral heading."
+      }
+    },
+    {
+      "id": 100881,
+      "pool_key": "quest-kart-part-q3060013",
+      "zone_definition_id": 1,
+      "position": [
+        -1006,
+        -60.07,
+        1201.8
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Site 6 on the road south of Tucker, road_graph 534–546, zone_0.hgt. Fanbyte 25a3bb35 gives the road, not precise sites.",
+        "heading": "(R) Neutral heading."
       }
     }
   ]

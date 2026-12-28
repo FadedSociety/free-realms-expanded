@@ -179,7 +179,7 @@
         {
           "kind": "finish_minigame",
           "id": 1,
-          "minigame_id": 28,
+          "minigame_id": 277,
           "count": 1,
           "text_string_id": 139383,
           "source": [
@@ -193,7 +193,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) Bind completion to MiniGameData row 28 (Wildwood Kart Racing), the row the current paid kart entry credits (L930; it was the speedway POI id 31, which is not a MiniGameData row). That is the normal Wildwood race in the play package, not the retail tutorial row: the client's own Racing Tutorial row is 277 (its description is this goal's text 139383), but its track is unrecovered, so the normal race is the explicit stand-in."
+              "evidence": "(R) MiniGameData 277 is Racing Tutorial and its description matches goal 139383. Credit the lesson, not a normal three-lap Wildwood race."
             },
             {
               "kind": "client",
@@ -280,7 +280,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) W110: Racing Tutorial is offered by Mustang Alli at Frost Ridge. The current paid kart entry reports MiniGameData row 28 (the normal Wildwood race); the retail tutorial row 277 has no recovered track, so that normal race is the explicit stand-in. Complete the race, then return to Mustang Alli."
+          "evidence": "(R) Mustang Alli teaches at Frost Ridge; the lesson itself uses the Wildwood minimap and one lap (yJ2KHN9I7EI/00140). Complete the lesson and return to her."
         },
         {
           "kind": "legacy-data",
@@ -308,37 +308,13 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Verve McNichols (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_challenge_verve_mcnichols_3b73ea)."
+            },
+            {
+              "kind": "video",
+              "evidence": "CRhgVPzBnCg 57:56-58:20: talking to Verve opens the Challenge Verve McNichols reward with 101161, followed by Target Acquired at the same actor. No return to Johnny."
             }
           ],
           "npc_id": 9500000956
-        },
-        {
-          "kind": "talk_to_npc",
-          "id": 2,
-          "text_string_id": 117336,
-          "source": [
-            {
-              "kind": "wiki",
-              "evidence": "Return to your quest giver (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_challenge_verve_mcnichols_3b73ea)."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "wiki fr_quest_kart_driver_challenge_verve_mcnichols_3b73ea 'Starting the Quest: Johnny Thunder at Wildwood Speedway; Mustang Alli at Frost Ridge Speedway'; givers-4.json binds the giver to Johnny Thunder 9500000911 (record 3080003's giver 9000000538 is dangling), so the return goes to him"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "client 412379 'Learn how to be a kart driver by speaking to Johnny Thunder at Wildwood Speedway.' and 406825 (offer): Johnny Thunder is the client's named Kart Driver trainer; Johnny Thunder 9500000911 stands at (-2255.6, -16.6, 579.9) in npcs/wilds.json, model 360, 2 m from Verve McNichols' track"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) the quest's own block (394236-394242) has no return line; 117336 'Return to Johnny Thunder' is the Racing Tutorial's return line reused, the only client line that names the return to him. Same npc, different quest: mark it if the journal must stay exact"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "this row only frees the quest together with givers-4.json's giver bind; behind it Target Acquired 3080004, Even the Odds 3080005 and Ready to Redline 3080006 are ready (their races 628/629 are served)"
-            }
-          ],
-          "npc_id": 9500000911
         }
       ],
       "rewards": [
@@ -366,40 +342,8 @@
           "evidence": "(R) quest id 3080003 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
           "kind": "wiki",
           "evidence": "Johnny Thunder 9500000911 gives this quest: client 412379 'Learn how to be a kart driver by speaking to Johnny Thunder at Wildwood Speedway.' and the wiki page's 'Starting the Quest: Johnny Thunder at Wildwood Speedway' (fr_quest_kart_driver_challenge_verve_mcnichols_3b73ea). The earlier giver id 9000000538 named no NPC record. (R) The wiki also lets Mustang Alli offer it; ContentDb v1 has one giver, so the client's named trainer keeps it."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
         },
         {
           "kind": "client",
@@ -407,13 +351,17 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+        },
+        {
+          "kind": "video",
+          "evidence": "CRhgVPzBnCg 57:56-58:20: talking to Verve opens the Challenge Verve McNichols reward with 101161, followed by Target Acquired at the same actor. No return to Johnny."
         }
       ],
       "description_string_id": 394242,
       "enabled": true,
       "job": 48,
-      "end_text_string_id": 416261
+      "end_text_string_id": 101161
     },
     {
       "id": 3080004,
@@ -1738,14 +1686,24 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Linx Redline (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_stopping_the_sabotage_68591c)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 394648 places the pixie at Frost Ridge. Linx warns of the damaged kart in 394733 and names the saboteurs in 394735."
             }
           ],
-          "npc_id": 9500000164
+          "npc_id": 9600000500,
+          "dialogue_string_id": 394733,
+          "lines": [
+            { "text_id": 394733 },
+            { "text_id": 394735 }
+          ]
         },
         {
           "kind": "talk_to_npc",
           "id": 2,
           "text_string_id": 394756,
+          "dialogue_string_id": 394744,
           "source": [
             {
               "kind": "wiki",
@@ -1798,7 +1756,7 @@
               "evidence": "Return to Linx Redline (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_stopping_the_sabotage_68591c)."
             }
           ],
-          "npc_id": 9500000164
+          "npc_id": 9600000500
         }
       ],
       "rewards": [
@@ -1874,7 +1832,7 @@
     {
       "id": 3080016,
       "title_string_id": 3521,
-      "giver_npc_id": 9500000164,
+      "giver_npc_id": 9600000500,
       "prerequisite_quest_ids": [
         3080015
       ],
@@ -1909,7 +1867,7 @@
               "evidence": "Return to Linx Redline (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_redline_returns_c0de0b)."
             }
           ],
-          "npc_id": 9500000164
+          "npc_id": 9600000500
         }
       ],
       "rewards": [
@@ -1948,20 +1906,8 @@
           "evidence": "(R) quest id 3080016 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
+          "kind": "client",
+          "evidence": "Global.Text 394811 names Linx at Frost Ridge. The challenge 394650 follows his failed sabotage; 394652 distinguishes this rematch from Wildwood, and 394653 sends the winner to Amber."
         },
         {
           "kind": "reconstructed",
@@ -1977,19 +1923,19 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "evidence": "(R) Use the same local contact for the rematch and Amber referral as for the sabotage hand-in."
         }
       ],
       "enabled": true,
       "job": 48,
-      "description_string_id": 394650,
+      "description_string_id": 394652,
       "intro_text_string_id": 394650,
-      "end_text_string_id": 416261
+      "end_text_string_id": 394653
     },
     {
       "id": 3080017,
       "title_string_id": 394655,
-      "giver_npc_id": 9500000164,
+      "giver_npc_id": 9600000500,
       "prerequisite_quest_ids": [
         3080016
       ],
@@ -1998,6 +1944,7 @@
           "kind": "talk_to_npc",
           "id": 1,
           "text_string_id": 394832,
+          "dialogue_string_id": 394823,
           "source": [
             {
               "kind": "wiki",
@@ -2016,8 +1963,8 @@
               "evidence": "Click on the barrel (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_self_promotion_132feb)."
             },
             {
-              "kind": "wiki",
-              "evidence": "client: model sh_barrel_01.adr is what the world draws for this kind of thing; the nearest placed one is 338 m from the quest's giver, so the quest's own instance needs placing"
+              "kind": "reconstructed",
+              "evidence": "(R) Place the sh_barrel_01.adr pickup by Amber at Frost Ridge (Global.Text 394831, 394823), not by the Wildwood incarnation of the giver."
             },
             {
               "kind": "wiki",
@@ -2093,20 +2040,8 @@
           "evidence": "(R) quest id 3080017 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
+          "kind": "client",
+          "evidence": "Global.Text 394654 and 394817 send the player from Linx to nearby Amber. She requests promotion in 394823, then acknowledges it in 394657."
         },
         {
           "kind": "reconstructed",
@@ -2134,7 +2069,7 @@
     {
       "id": 3080018,
       "title_string_id": 3522,
-      "intro_text_string_id": 6200006,
+      "intro_text_string_id": 394658,
       "giver_npc_id": 9500000868,
       "prerequisite_quest_ids": [
         3080017
@@ -2210,52 +2145,30 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) 49/1 offer line: the client strings hold none for this quest, so the wiki's offer text (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_icy_perfection_a75713) is Global.Text 6200006, a row the launcher adds from data/release/locale-additions.json (ShowQuestStartScreen 0x00a94be0 shows it as QuestNpcIntroTextMessage)."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 394658, 394660–61: Amber agrees to race, then reacts to losing before offering the Seaside referral."
         }
       ],
       "enabled": true,
       "job": 48,
-      "description_string_id": 394831,
-      "end_text_string_id": 416261
+      "description_string_id": 394660,
+      "end_text_string_id": 394661
     },
     {
       "id": 3080019,
       "job": 48,
       "title_string_id": 394663,
       "giver_npc_id": 9500000868,
-      "prerequisite_quest_ids": [],
+      "prerequisite_quest_ids": [
+        3080018
+      ],
       "objectives": [
         {
           "kind": "talk_to_npc",
@@ -2304,10 +2217,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) T726: one talk_to_npc objective at Petal Oceanmist. F745: the tracker goal is the client's action line 394910; the narrative hint 394664 stays the quest description. ContentDb v1 has no other free-text objective field"
         },
         {
@@ -2316,27 +2225,19 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) T726: the guide reward cell is unknown; the sibling-rung reward is reconstructed"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "client",
-          "evidence": "T726: dialogs.json q3080019 binds 394665 (quest_dialog tagged to this title; Petal's sponsor pitch ending 'You think you're the right racer for us to sponsor?') as the offer and 394666 (quest_dialog tagged to this title; Petal's reply about the fast lap at Frost Ridge) as the progress line. notes/Build Guides/Content/Jobs/Kart Driver.md line 77 (row 17) names Petal Oceanmist as the giver and quotes the offer hash 1191567603 (Global.Text.394665). 394662, the old intro, is tagged to Self Promotion (Amber Violet's post-race line), not to this quest."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T726/F745: intro is the offer line 394665; end text is 394666, the line Petal speaks when the player returns to her, since the quest ends on the Talk at her and the client has no completion line for it. No prerequisite is authored (intentional orphan): the predecessor (Icy Perfection, 3080018, or Self Promotion) is disabled and its giver row is unresolved, so requiring it would make this quest unreachable; the job gate 48 is the only gate. Enabling the predecessor and gating this quest on it is a later content task that needs the lead's acceptance of the current orphan order."
         },
         {
           "kind": "client",
           "evidence": "Giver 9500000868 (Amber Violet), hand-in 9500000613 (Petal Oceanmist): the description 394664 sends the player to Petal Oceanmist; the lines run offer 394662 (Amber's 'I've heard that Petal Oceanmist is looking to sponsor a racer'), title 394663, description 394664, then Petal's pitch 394665, so the pitch is the closing (R) and Petal keeps the hand-in; 394666 is 3080020's offer; the wiki starts it at Amber Violet (https://fr.fanbyte.com/wiki/FR_Quest%3AKart_Driver%3A_Seaside_Board_of_Tourism_Sponsorship) (scripts/quest_fidelity.py GIVER_MOVES)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Seaside Board of Tourism Sponsorship 1439b4af: previous quest Icy Perfection; next Frost Ridge Sprint Challenge."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 394662: Amber opens this offer by acknowledging the loss, not while arranging the race."
         }
       ],
       "description_string_id": 394664,
@@ -2934,15 +2835,15 @@
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 394685 is Ace's challenge (also FR_Quest_Kart_Driver_Age_Before_Beauty_48ac8d3d.html:11); 394687 describes the Thunder Falls race against Ace. In 394688 he praises the driver's performance and mentions the sponsors again, before the referral to Linx in 394691."
         }
       ],
       "enabled": true,
       "job": 48,
-      "description_string_id": 394685,
+      "description_string_id": 394687,
       "intro_text_string_id": 394685,
-      "end_text_string_id": 416261
+      "end_text_string_id": 394688
     },
     {
       "id": 3080025,
@@ -2955,14 +2856,27 @@
         {
           "kind": "talk_to_npc",
           "id": 1,
-          "text_string_id": 394393,
+          "text_string_id": 395179,
+          "dialogue_string_id": 395171,
+          "lines": [
+            {
+              "text_id": 395171
+            },
+            {
+              "text_id": 395174
+            }
+          ],
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Talk to Linx Redline (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_a_helping_hand_461d8b)."
+              "evidence": "fr_quest_Kart_Driver_A_Helping_Hand_9bfeab9a.html:11-15: Ace sends the player to Linx Redline at Thunder Falls Speedway before clicking Chase Wheeler's kart."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 395179 explicitly names Thunder Falls. In 395171 Linx apologizes and accuses Chase of taking his parts; 395174 asks the player to find Chase's kart and get them back."
             }
           ],
-          "npc_id": 9500000164
+          "npc_id": 9500000916
         },
         {
           "kind": "collect_node",
@@ -3014,9 +2928,13 @@
             {
               "kind": "wiki",
               "evidence": "Return to Linx Redline (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_a_helping_hand_461d8b)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 395186 returns to the Thunder Falls Linx named in 395179. He takes the parts and gives Slick Tires in 394694."
             }
           ],
-          "npc_id": 9500000164
+          "npc_id": 9500000916
         }
       ],
       "rewards": [
@@ -3092,8 +3010,9 @@
     {
       "id": 3080026,
       "title_string_id": 3528,
-      "intro_text_string_id": 6200007,
-      "giver_npc_id": 9500000164,
+      "intro_text_string_id": 394697,
+      "description_string_id": 394699,
+      "giver_npc_id": 9500000916,
       "prerequisite_quest_ids": [
         3080025
       ],
@@ -3122,13 +3041,18 @@
           "kind": "talk_to_npc",
           "id": 2,
           "text_string_id": 394393,
+          "dialogue_string_id": 395216,
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Talk to Linx Redline (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_settling_the_score_eb0250)."
+              "evidence": "fr_quest_Kart_Driver_Settling_the_Score_0d6e399b.html:11-15: race the Thunder Falls giver, talk to Linx again, then talk to Chase Wheeler."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 395225 places the race against Linx at Thunder Falls. After losing, Linx reneges on his promise to give back Chase's parts in 395216; 395228 sends the player to Chase."
             }
           ],
-          "npc_id": 9500000164
+          "npc_id": 9500000916
         },
         {
           "kind": "talk_to_npc",
@@ -3208,16 +3132,16 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) 49/1 offer line: the client strings hold none for this quest, so the wiki's offer text (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_settling_the_score_eb0250) is Global.Text 6200007, a row the launcher adds from data/release/locale-additions.json (ShowQuestStartScreen 0x00a94be0 shows it as QuestNpcIntroTextMessage)."
+          "evidence": "(R) Despite the neighbouring Making Amends tag, Global.Text 394697 matches Linx's confession and race offer in FR_Quest_Kart_Driver_Settling_the_Score_28df0483.html:11. 394699 describes winning the parts back on the track."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 394700 is Chase's answer to the confession: he blames Linx, not the player, and still needs his parts. His next offer, 394701, asks the player to steal them back."
         }
       ],
       "enabled": true,
       "job": 48,
-      "end_text_string_id": 416261
+      "end_text_string_id": 394700
     },
     {
       "id": 3080027,
@@ -3363,7 +3287,7 @@
     {
       "id": 3080028,
       "title_string_id": 3532,
-      "intro_text_string_id": 6200008,
+      "intro_text_string_id": 394705,
       "giver_npc_id": 9000000273,
       "prerequisite_quest_ids": [
         3080027
@@ -3467,19 +3391,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) 49/1 offer line: the client strings hold none for this quest, so the wiki's offer text (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_high_speed_chase_899393) is Global.Text 6200008, a row the launcher adds from data/release/locale-additions.json (ShowQuestStartScreen 0x00a94be0 shows it as QuestNpcIntroTextMessage)."
+          "kind": "client",
+          "evidence": "Global.Text 394705 is Chase's challenge now that his kart works again (FR_Quest_Kart_Driver_High_Speed_Chase_1a8f1bf1.html:11); 394707 names Chase as the Thunder Falls opponent. In 394708 he recaps the recovered parts and his loss, before the sponsorship offer in 394709."
         }
       ],
-      "description_string_id": 3533,
-      "end_text_string_id": 3534,
+      "description_string_id": 394707,
+      "end_text_string_id": 394708,
       "enabled": true,
       "job": 48
     },
@@ -4207,6 +4127,7 @@
           "kind": "talk_to_npc",
           "id": 1,
           "text_string_id": 395392,
+          "dialogue_string_id": 395406,
           "source": [
             {
               "kind": "wiki",
@@ -4261,6 +4182,7 @@
           "kind": "talk_to_npc",
           "id": 4,
           "text_string_id": 395398,
+          "dialogue_string_id": 395410,
           "source": [
             {
               "kind": "wiki",
@@ -4273,7 +4195,16 @@
           "kind": "talk_to_npc",
           "id": 5,
           "text_string_id": 395400,
+          "dialogue_string_id": 395414,
+          "lines": [
+            { "text_id": 395414 },
+            { "text_id": 395413 }
+          ],
           "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 395406 and 395410 are Crankle's fire and repair reports. Antonio reacts to the fire in 395414, then remembers Linx's challenge in 395413."
+            },
             {
               "kind": "wiki",
               "evidence": "Return to Antonio (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_burnt_rubber_768faa)."
@@ -4289,9 +4220,13 @@
             {
               "kind": "wiki",
               "evidence": "Talk to Linx Redline (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_burnt_rubber_768faa)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 395416 points to nearby Linx; he asks for one last race in 395295."
             }
           ],
-          "npc_id": 9500000164
+          "npc_id": 9600000501
         }
       ],
       "rewards": [
@@ -4367,7 +4302,7 @@
     {
       "id": 3080037,
       "title_string_id": 3582,
-      "giver_npc_id": 9500000164,
+      "giver_npc_id": 9600000501,
       "prerequisite_quest_ids": [
         3080036
       ],
@@ -4402,7 +4337,7 @@
               "evidence": "Talk to Linx (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_the_showdown_535129)."
             }
           ],
-          "npc_id": 9500000164
+          "npc_id": 9600000501
         }
       ],
       "rewards": [
@@ -4466,17 +4401,23 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "evidence": "(R) Use the same Tangletrack contact for the challenge, the return from race 650 and the referral to Mirana."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 395296 is the final challenge, 395298 names Linx and Tangletrack, and 395299 concedes the race before the 395300 referral."
         }
       ],
       "enabled": true,
       "job": 48,
-      "end_text_string_id": 416261
+      "description_string_id": 395298,
+      "intro_text_string_id": 395296,
+      "end_text_string_id": 395299
     },
     {
       "id": 3080038,
       "title_string_id": 395301,
-      "giver_npc_id": 9500000164,
+      "giver_npc_id": 9600000501,
       "prerequisite_quest_ids": [
         3080037
       ],
@@ -4485,7 +4426,16 @@
           "kind": "talk_to_npc",
           "id": 1,
           "text_string_id": 395451,
+          "dialogue_string_id": 395443,
+          "lines": [
+            { "text_id": 395443 },
+            { "text_id": 395445 }
+          ],
           "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 395441 directs the driver to Mirana here at Tangletrack. She explains the broken key-ring in 395443 and asks for the keys in 395445. Return to Mirana (395457) for 395303 after the timed game."
+            },
             {
               "kind": "wiki",
               "evidence": "Talk to Mirana Vega (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_kart_driver_the_keys_to_victory_24837c)."
@@ -4693,23 +4643,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "client",
@@ -4720,14 +4654,14 @@
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 395304, 395306–07: Mirana accepts the challenge, then acknowledges the racer and explains Kade."
         }
       ],
       "enabled": true,
       "job": 48,
-      "description_string_id": 395474,
-      "end_text_string_id": 416261
+      "description_string_id": 395306,
+      "end_text_string_id": 395307
     },
     {
       "id": 3080040,

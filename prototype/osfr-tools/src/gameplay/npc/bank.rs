@@ -64,20 +64,6 @@ impl Gameplay {
         }
     }
 
-    /// A retiring vendor must withdraw its Buy rows without hiding bank upgrades.
-    pub(in crate::gameplay) fn expire_visiting_stock(&mut self, out: Option<&mut Outcome>) {
-        if self.npc_coin_shop.as_mut().is_some_and(|shop| shop.expire_visit())
-            && let Some(out) = out
-            && let Some(shop) = &self.npc_coin_shop
-        {
-            let packet = match self.bank_rules() {
-                Some(bank) => self.coin_store_list(&bank),
-                None => shop.dynamic_list_update(&[]),
-            };
-            out.replies.push(packet);
-        }
-    }
-
     fn bank_rules(&self) -> Option<Bank> {
         Bank::load(&self.content_dir).unwrap_or_else(|error| {
             npc_event(

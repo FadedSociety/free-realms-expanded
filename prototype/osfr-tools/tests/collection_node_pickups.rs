@@ -278,7 +278,7 @@ fn dungeon_materials_follow_the_active_job_and_cannot_be_replayed() {
     for file in [
         osfr_tools::mining::CONTENT_FILE, osfr_tools::harvesting::CONTENT_FILE, "activity_catalogue.json",
         "opening-abilities.json", "job_abilities.json", "enemies.json", "instance_pacing.json",
-        "behaviours.json", "attacks.json", "entrances.json", "power_ups.json",
+        "behaviours.json", "attacks.json", "entrances.json", "power_ups.json", "status_effects.json",
     ] {
         fixture.copy_content(file);
     }
@@ -920,11 +920,11 @@ fn an_explicit_drop_cannot_redirect_a_valid_item_to_a_different_entry() {
     let path = fixture.dir().join("collection_nodes.json");
     let mut content = json::read(&path);
     let other = catalogue().entry_for_item(23_427).unwrap();
-    for pool in content["pools"].as_array_mut().unwrap() {
-        pool["drop_table"] = json!([{
-            "item_definition_id": WATER_ITEM, "collection_entry_id": other, "weight": 1
-        }]);
-    }
+    let pool = content["pools"].as_array_mut().unwrap().iter_mut()
+        .find(|row| row["key"] == "stillwater-sparkling-water").unwrap();
+    pool["drop_table"] = json!([{
+        "item_definition_id": WATER_ITEM, "collection_entry_id": other, "weight": 1
+    }]);
     fs::write(&path, serde_json::to_vec(&content).unwrap()).unwrap();
     let mut game = fixture.load(Some(fixture.jobless()));
     let node = node(WATER_NODE);
@@ -978,33 +978,57 @@ fn jobless_ring_and_blackspore_fossil_clicks_are_personal_and_not_harvest_games(
     item_catalogue::write(fixture.dir(), &rows);
     let mut fresh = fixture.load(Some(fixture.jobless()));
     let mut seen = BTreeSet::new();
+    let mut fossils = 0;
     for node in nodes.actors().filter(|node| respawn.contains_key(&node.guid)) {
         let mut game = fresh.clone();
-        let who = at(node.position);
-        let visible = game.update_npc_visibility(&who).unwrap();
+        let [x, y, z] = node.position;
+        let approach = at([x + 40.0, y, z]);
+        let visible = game.update_npc_visibility(&approach).unwrap();
         let spawn = parsed(&visible, node.guid);
         assert!(spawn.composite_effect_id > 0);
         assert!(node.presentation.notifications.is_empty(), "not a Chef activity");
-        let clicked = raw_click(&mut game, node.guid, &who, 1_000);
+        let distant = raw_click(&mut game, node.guid, &approach, 500);
+        assert!(!distant.changed && said(&distant.replies, "Move closer to use that."));
+        let who = at([x + 3.0, y, z]);
+        game.seed_collection_rolls(ROLL_SEED);
+        let clicked = click(&mut game, node.guid, &who, 1_000);
         assert!(removed(&clicked.replies, node.guid), "{}", node.name);
-        assert!(entry_packet(&clicked).is_some(), "{}", node.name);
-        assert!(fresh.npc_model(node.guid).is_some(), "independent viewer");
+        let entry = entry_packet(&clicked).expect("the pickup credited a collection");
         assert!(!raw_click(&mut game, node.guid, &who, 1_001).changed);
+
+        // A model lookup cannot prove another player can still take the same pile.
+        let mut other = fresh.clone();
+        other.seed_collection_rolls(ROLL_SEED);
+        let second = click(&mut other, node.guid, &CharacterState { guid: 2, ..who.clone() }, 1_001);
+        assert_eq!(entry_packet(&second), Some(entry), "shared depletion at {}", node.guid);
+        if node.name.ends_with("Fossils") {
+            fossils += 1;
+            let mut relog = fixture.load(Some(game.state()));
+            assert!(collected(&relog, i32::from_le_bytes(entry[4..8].try_into().unwrap())));
+            assert!(added(&relog.update_npc_visibility(&who).unwrap(), node.guid));
+        }
         let due = 1_000 + respawn[&node.guid];
         assert!(!added(&game.tick(&who, due - 1).unwrap().replies, node.guid));
         assert!(added(&game.tick(&who, due).unwrap().replies, node.guid));
         seen.insert(node.name.as_str());
     }
+    assert_eq!(fossils, 7, "five ordinary and two rare Blackspore piles");
     for name in ["Mushroom Ring", "Rare Mushroom Ring", "Pile of Fossils", "Rare Pile of Fossils"] {
         assert!(seen.contains(name), "no live {name}");
     }
-    for chef in nodes.actors().filter(|node| matches!(node.name.as_str(), "Mushrooms" | "Rare Mushrooms")) {
+    // Jarvie’s quest prop also says “Mushrooms” but does not start a Chef game.
+    let mut chefs = BTreeSet::new();
+    for chef in nodes.actors().filter(|node| {
+        nodes.pickup_kind(node.guid).is_none() && matches!(node.name.as_str(), "Mushrooms" | "Rare Mushrooms")
+    }) {
+        chefs.insert(chef.name.as_str());
         assert!(chef.presentation.notifications.iter().any(|marker| marker.image_id == 160));
         assert!(!nodes.actors().any(|node| nodes.is_collect(node.guid) && node.position == chef.position));
         let refused = click(&mut fresh, chef.guid, &at(chef.position), 1_000);
         assert!(said(&refused.replies, "Chef"));
         assert!(!removed(&refused.replies, chef.guid));
     }
+    assert_eq!(chefs, BTreeSet::from(["Mushrooms", "Rare Mushrooms"]));
 }
 
 #[test]

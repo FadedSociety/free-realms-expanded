@@ -865,13 +865,6 @@
       "source": "jobs.json trainer_npc_ids lists this NPC for the job; label locale 412471; (R) several NPCs may teach one job (T893); dormant until placed (not drawn today)"
     },
     {
-      "npc": 9000000295,
-      "profile": 49,
-      "job": "Demo Derby Driver",
-      "label_string_id": 412342,
-      "source": "jobs.json trainer_npc_ids lists this NPC for the job; label locale 412342; (R) several NPCs may teach one job (T893)"
-    },
-    {
       "npc": 9000000317,
       "profile": 4,
       "job": "Postman",
@@ -963,7 +956,7 @@
       "profile": 49,
       "job": "Demo Derby Driver",
       "label_string_id": 412342,
-      "source": "(R) guide services text names this job (client guide row, no jobs.json entry); label locale 412342; (R) several NPCs may teach one job (T893)"
+      "source": "4ocwGEsFWnc at 292 s and Fanbyte fr_mob_Crash_Davis_4d8730af identify Crash Davis as the Demolition Derby Driver Trainer at Thunder Falls; label locale 412342."
     },
     {
       "npc": 9000000206,

@@ -8318,7 +8318,7 @@
       "name": "Fast Blast Bow",
       "candidate_recipe_id": null,
       "minigame_type_id": 8,
-      "minigame_id": 138,
+      "minigame_id": 143,
       "source": [
         {
           "kind": "client",
@@ -8330,7 +8330,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Games window row 425 in data/content/activity_catalogue.json: fast_blast_bow_detail.dds and fast_blast_bow_thumb.dds, title 386085, content 143."
         }
       ],
       "field_sources": {
@@ -8348,7 +8352,7 @@
         },
         "minigame_type_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "candidate_recipe_item_definition_id": {
           "kind": "legacy",
@@ -8359,68 +8363,68 @@
           "evidence": "lab/references/FreeRealms-Legacy/src/Resources/ClientItemDefinitions.json; revision 9e082025391177d5a33ee18c714ddd06b457a695; SHA-256 40a3cc79cfd8adfd50dc689e58de18dc14e21bedd73993b6eab0a43d3d95f025: MinProfileRank 1."
         },
         "minigame_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "Games window row 425 in data/content/activity_catalogue.json: fast_blast_bow_detail.dds and fast_blast_bow_thumb.dds, title 386085, content 143."
         },
         "recipe_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "recipe_item_definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "job_profile_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "required_job_rank": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "experience_points": {
           "kind": "reconstructed",
-          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "ingredients[0].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "ingredients[0].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "ingredients[1].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "ingredients[1].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "ingredients[2].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "ingredients[2].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "ingredients[3].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "ingredients[3].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "output.definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "output.count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30310 (MinProfileRank 4); ingredients and original XP estimate follow Quick Shot Bow (rank 1, same family, at or below this rank)."
         }
       },
       "recipe_id": 176,
@@ -8457,7 +8461,7 @@
       "name": "Field Support Scalpel",
       "candidate_recipe_id": null,
       "minigame_type_id": 8,
-      "minigame_id": 169,
+      "minigame_id": 145,
       "source": [
         {
           "kind": "client",
@@ -8465,7 +8469,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); original XP estimate follows Trauma Support Shockrod (rank 1, same family, at or below this rank)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Games window row 427 in data/content/activity_catalogue.json: field_support_scalpel_detail.dds and field_support_scalpel_thumb.dds, title 386087, content 145."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Field Support Scalpel, Ingredients (FR_Minigame_Field_Support_Scalpel_40781d1d.html)."
         }
       ],
       "field_sources": {
@@ -8483,71 +8495,71 @@
         },
         "minigame_type_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); original XP estimate follows Trauma Support Shockrod (rank 1, same family, at or below this rank)."
         },
         "minigame_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "Games window row 427 in data/content/activity_catalogue.json: field_support_scalpel_detail.dds and field_support_scalpel_thumb.dds, title 386087, content 145."
         },
         "recipe_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); original XP estimate follows Trauma Support Shockrod (rank 1, same family, at or below this rank)."
         },
         "recipe_item_definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); original XP estimate follows Trauma Support Shockrod (rank 1, same family, at or below this rank)."
         },
         "job_profile_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); original XP estimate follows Trauma Support Shockrod (rank 1, same family, at or below this rank)."
         },
         "required_job_rank": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); original XP estimate follows Trauma Support Shockrod (rank 1, same family, at or below this rank)."
         },
         "experience_points": {
           "kind": "reconstructed",
-          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[0].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[0].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[1].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[1].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[2].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[2].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[3].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[3].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
+          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); original XP estimate follows Trauma Support Shockrod (rank 1, same family, at or below this rank)."
         },
         "output.definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); original XP estimate follows Trauma Support Shockrod (rank 1, same family, at or below this rank)."
         },
         "output.count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); ingredients, minigame and XP follow Trauma Support Shockrod (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30330 (MinProfileRank 4); original XP estimate follows Trauma Support Shockrod (rank 1, same family, at or below this rank)."
+        },
+        "ingredients[0].definition_id": {
+          "kind": "client",
+          "evidence": "Tin Bar, item 21786, name 105 in the PC item table."
+        },
+        "ingredients[0].count": {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Field Support Scalpel, Ingredients (FR_Minigame_Field_Support_Scalpel_40781d1d.html): Tin Bar x10."
+        },
+        "ingredients[1].definition_id": {
+          "kind": "client",
+          "evidence": "Topaz, item 2750, name 21948 in the PC item table."
+        },
+        "ingredients[1].count": {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Field Support Scalpel, Ingredients (FR_Minigame_Field_Support_Scalpel_40781d1d.html): Topaz x5."
+        },
+        "ingredients[2].definition_id": {
+          "kind": "client",
+          "evidence": "Thorny Fasteners, item 56, name 932 in the PC item table."
+        },
+        "ingredients[2].count": {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Field Support Scalpel, Ingredients (FR_Minigame_Field_Support_Scalpel_40781d1d.html): Thorny Fasteners x5."
+        },
+        "ingredients[3].definition_id": {
+          "kind": "client",
+          "evidence": "Chugawug Belt Strap, item 54, name 928 in the PC item table."
+        },
+        "ingredients[3].count": {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Field Support Scalpel, Ingredients (FR_Minigame_Field_Support_Scalpel_40781d1d.html): Chugawug Belt Strap x2."
         }
       },
       "recipe_id": 177,
@@ -8556,20 +8568,20 @@
       "required_job_rank": 4,
       "ingredients": [
         {
-          "definition_id": 2747,
-          "count": 5
-        },
-        {
-          "definition_id": 21789,
+          "definition_id": 21786,
           "count": 10
         },
         {
+          "definition_id": 2750,
+          "count": 5
+        },
+        {
           "definition_id": 56,
-          "count": 4
+          "count": 5
         },
         {
           "definition_id": 54,
-          "count": 4
+          "count": 2
         }
       ],
       "output": {
@@ -8584,7 +8596,7 @@
       "name": "First Aid Hammer",
       "candidate_recipe_id": null,
       "minigame_type_id": 8,
-      "minigame_id": 167,
+      "minigame_id": 140,
       "source": [
         {
           "kind": "client",
@@ -8592,7 +8604,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Games window row 422 in data/content/activity_catalogue.json: first_aid_hammer_detail.dds and first_aid_hammer_thumb.dds, title 386082, content 140."
         }
       ],
       "field_sources": {
@@ -8610,79 +8626,79 @@
         },
         "minigame_type_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "minigame_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "Games window row 422 in data/content/activity_catalogue.json: first_aid_hammer_detail.dds and first_aid_hammer_thumb.dds, title 386082, content 140."
         },
         "recipe_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "recipe_item_definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "job_profile_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "required_job_rank": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "experience_points": {
           "kind": "reconstructed",
-          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "ingredients[0].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "ingredients[0].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "ingredients[1].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "ingredients[1].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "ingredients[2].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "ingredients[2].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "ingredients[3].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "ingredients[3].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "ingredients[4].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "ingredients[4].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "output.definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "output.count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30270 (MinProfileRank 1); ingredients and original XP estimate follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         }
       },
       "recipe_id": 178,
@@ -8723,7 +8739,7 @@
       "name": "Focus Fire Bow",
       "candidate_recipe_id": null,
       "minigame_type_id": 8,
-      "minigame_id": 138,
+      "minigame_id": 364,
       "source": [
         {
           "kind": "client",
@@ -8731,7 +8747,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); original XP estimate follows Quick Shot Bow (rank 1, same family, at or below this rank)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Games window row 444 in data/content/activity_catalogue.json: focus_fire_bow_detail.dds and focus_fire_bow_thumb.dds, title 386112, content 364."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Focus Fire Bow, Ingredients (FR_Minigame_Focus_Fire_Bow_da11ca2c.html)."
         }
       ],
       "field_sources": {
@@ -8749,71 +8773,71 @@
         },
         "minigame_type_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); original XP estimate follows Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "minigame_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "Games window row 444 in data/content/activity_catalogue.json: focus_fire_bow_detail.dds and focus_fire_bow_thumb.dds, title 386112, content 364."
         },
         "recipe_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); original XP estimate follows Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "recipe_item_definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); original XP estimate follows Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "job_profile_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); original XP estimate follows Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "required_job_rank": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); original XP estimate follows Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "experience_points": {
           "kind": "reconstructed",
-          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[0].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[0].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[1].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[1].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[2].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[2].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[3].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[3].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); original XP estimate follows Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "output.definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); original XP estimate follows Quick Shot Bow (rank 1, same family, at or below this rank)."
         },
         "output.count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); ingredients, minigame and XP follow Quick Shot Bow (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30370 (MinProfileRank 8); original XP estimate follows Quick Shot Bow (rank 1, same family, at or below this rank)."
+        },
+        "ingredients[0].definition_id": {
+          "kind": "client",
+          "evidence": "Iron Bar, item 21787, name 106 in the PC item table."
+        },
+        "ingredients[0].count": {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Focus Fire Bow, Ingredients (FR_Minigame_Focus_Fire_Bow_da11ca2c.html): Iron Bar x10."
+        },
+        "ingredients[1].definition_id": {
+          "kind": "client",
+          "evidence": "Tourmaline, item 2751, name 21950 in the PC item table."
+        },
+        "ingredients[1].count": {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Focus Fire Bow, Ingredients (FR_Minigame_Focus_Fire_Bow_da11ca2c.html): Tourmaline x5."
+        },
+        "ingredients[2].definition_id": {
+          "kind": "client",
+          "evidence": "Wooden Plank, item 55, name 931 in the PC item table."
+        },
+        "ingredients[2].count": {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Focus Fire Bow, Ingredients (FR_Minigame_Focus_Fire_Bow_da11ca2c.html): Wooden Plank x7."
+        },
+        "ingredients[3].definition_id": {
+          "kind": "client",
+          "evidence": "Ball of Pixie Shoelace, item 53, name 929 in the PC item table."
+        },
+        "ingredients[3].count": {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Focus Fire Bow, Ingredients (FR_Minigame_Focus_Fire_Bow_da11ca2c.html): Ball of Pixie Shoelace x6."
         }
       },
       "recipe_id": 179,
@@ -8822,20 +8846,20 @@
       "required_job_rank": 8,
       "ingredients": [
         {
-          "definition_id": 21785,
+          "definition_id": 21787,
           "count": 10
         },
         {
-          "definition_id": 2752,
+          "definition_id": 2751,
           "count": 5
         },
         {
           "definition_id": 55,
-          "count": 2
+          "count": 7
         },
         {
           "definition_id": 53,
-          "count": 4
+          "count": 6
         }
       ],
       "output": {
@@ -8850,7 +8874,7 @@
       "name": "Frenzy Fighter Hammer",
       "candidate_recipe_id": null,
       "minigame_type_id": 8,
-      "minigame_id": 164,
+      "minigame_id": 168,
       "source": [
         {
           "kind": "client",
@@ -8862,7 +8886,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Games window row 438 in data/content/activity_catalogue.json: frenzy_fighter_hammer_detail.dds and frenzy_fighter_hammer_thumb.dds, title 386102, content 168."
         }
       ],
       "field_sources": {
@@ -8880,15 +8908,15 @@
         },
         "minigame_type_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
         "candidate_required_job_rank": {
           "kind": "legacy",
           "evidence": "lab/references/FreeRealms-Legacy/src/Resources/ClientItemDefinitions.json; revision 9e082025391177d5a33ee18c714ddd06b457a695; SHA-256 40a3cc79cfd8adfd50dc689e58de18dc14e21bedd73993b6eab0a43d3d95f025: MinProfileRank 20."
         },
         "minigame_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "Games window row 438 in data/content/activity_catalogue.json: frenzy_fighter_hammer_detail.dds and frenzy_fighter_hammer_thumb.dds, title 386102, content 168."
         },
         "recipe_id": {
           "kind": "client",
@@ -8900,55 +8928,55 @@
         },
         "job_profile_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
         "required_job_rank": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
         "experience_points": {
           "kind": "reconstructed",
-          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
         "ingredients[0].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
         "ingredients[0].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
         "ingredients[1].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
         "ingredients[1].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
         "ingredients[2].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
         "ingredients[2].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
         "ingredients[3].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
         "ingredients[3].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
         "output.definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         },
         "output.count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients, minigame and XP follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30520 (MinProfileRank 16); ingredients and original XP estimate follow Strong Scrapper Hammer (rank 15, same family, at or below this rank)."
         }
       },
       "recipe_id": 28,
@@ -10918,7 +10946,7 @@
       "name": "Spirited Protector Axe",
       "candidate_recipe_id": null,
       "minigame_type_id": 8,
-      "minigame_id": 171,
+      "minigame_id": 363,
       "source": [
         {
           "kind": "client",
@@ -10926,7 +10954,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Games window row 443 in data/content/activity_catalogue.json: spirited_protector_axe_detail.dds and spirited_protector_axe_thumb.dds, title 386109, content 363."
         }
       ],
       "field_sources": {
@@ -10944,71 +10976,71 @@
         },
         "minigame_type_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "minigame_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "Games window row 443 in data/content/activity_catalogue.json: spirited_protector_axe_detail.dds and spirited_protector_axe_thumb.dds, title 386109, content 363."
         },
         "recipe_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "recipe_item_definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "job_profile_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "required_job_rank": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "experience_points": {
           "kind": "reconstructed",
-          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "ingredients[0].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "ingredients[0].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "ingredients[1].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "ingredients[1].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "ingredients[2].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "ingredients[2].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "ingredients[3].definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "ingredients[3].count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "output.definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         },
         "output.count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients, minigame and XP follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30320 (MinProfileRank 4); ingredients and original XP estimate follow Intrepid Protector Axe (rank 1, same family, at or below this rank)."
         }
       },
       "recipe_id": 196,
@@ -11434,7 +11466,11 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); original XP estimate follows Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Tempest Woven Wand, Ingredients (FR_Minigame_Tempest_Woven_Wand_94364d52.html)."
         }
       ],
       "field_sources": {
@@ -11452,7 +11488,7 @@
         },
         "minigame_type_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); original XP estimate follows Eclipse Infused Wand (rank 10, same family, at or below this rank)."
         },
         "minigame_id": {
           "kind": "client",
@@ -11460,63 +11496,63 @@
         },
         "recipe_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); original XP estimate follows Eclipse Infused Wand (rank 10, same family, at or below this rank)."
         },
         "recipe_item_definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); original XP estimate follows Eclipse Infused Wand (rank 10, same family, at or below this rank)."
         },
         "job_profile_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); original XP estimate follows Eclipse Infused Wand (rank 10, same family, at or below this rank)."
         },
         "required_job_rank": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); original XP estimate follows Eclipse Infused Wand (rank 10, same family, at or below this rank)."
         },
         "experience_points": {
           "kind": "reconstructed",
-          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); original XP estimate follows Eclipse Infused Wand (rank 10, same family, at or below this rank)."
         },
         "ingredients[0].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "Silver Bar, item 21788, name 107 in the PC item table."
         },
         "ingredients[0].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Tempest Woven Wand, Ingredients (FR_Minigame_Tempest_Woven_Wand_94364d52.html): Silver Bar x10."
         },
         "ingredients[1].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "Onyx, item 2748, name 21952 in the PC item table."
         },
         "ingredients[1].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Tempest Woven Wand, Ingredients (FR_Minigame_Tempest_Woven_Wand_94364d52.html): Onyx x5."
         },
         "ingredients[2].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "Wooden Plank, item 55, name 931 in the PC item table."
         },
         "ingredients[2].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Tempest Woven Wand, Ingredients (FR_Minigame_Tempest_Woven_Wand_94364d52.html): Wooden Plank x4."
         },
         "ingredients[3].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "Enchanted Gemsetting, item 57, name 933 in the PC item table."
         },
         "ingredients[3].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Tempest Woven Wand, Ingredients (FR_Minigame_Tempest_Woven_Wand_94364d52.html): Enchanted Gemsetting x3."
         },
         "output.definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); original XP estimate follows Eclipse Infused Wand (rank 10, same family, at or below this rank)."
         },
         "output.count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); ingredients, minigame and XP follow Eclipse Infused Wand (rank 10, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30480 (MinProfileRank 12); original XP estimate follows Eclipse Infused Wand (rank 10, same family, at or below this rank)."
         }
       },
       "recipe_id": 200,
@@ -11525,11 +11561,11 @@
       "required_job_rank": 12,
       "ingredients": [
         {
-          "definition_id": 21787,
+          "definition_id": 21788,
           "count": 10
         },
         {
-          "definition_id": 2751,
+          "definition_id": 2748,
           "count": 5
         },
         {
@@ -11553,7 +11589,7 @@
       "name": "Valiant Guardian Cudgel",
       "candidate_recipe_id": null,
       "minigame_type_id": 8,
-      "minigame_id": 167,
+      "minigame_id": 362,
       "source": [
         {
           "kind": "client",
@@ -11561,7 +11597,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); original XP estimate follows Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Games window row 442 in data/content/activity_catalogue.json: valiant_guardian_cudgel_detail.dds and valiant_guardian_cudgel_thumb.dds, title 386106, content 362."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Valiant Guardian Cudgel, Ingredients (FR_Minigame_Valiant_Guardian_Cudgel_3361073c.html)."
         }
       ],
       "field_sources": {
@@ -11579,79 +11623,71 @@
         },
         "minigame_type_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); original XP estimate follows Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "minigame_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "kind": "client",
+          "evidence": "Games window row 442 in data/content/activity_catalogue.json: valiant_guardian_cudgel_detail.dds and valiant_guardian_cudgel_thumb.dds, title 386106, content 362."
         },
         "recipe_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); original XP estimate follows Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "recipe_item_definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); original XP estimate follows Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "job_profile_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); original XP estimate follows Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "required_job_rank": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); original XP estimate follows Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "experience_points": {
           "kind": "reconstructed",
-          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[0].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[0].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[1].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[1].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[2].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[2].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[3].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[3].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[4].definition_id": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
-        },
-        "ingredients[4].count": {
-          "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) C9 2026-11-12: 230 stars, Quick Shot Bow's primary goal (fanbyte harvest); this recipe's page records none. Tunable. Earlier: (R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); original XP estimate follows Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "output.definition_id": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); original XP estimate follows Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
         },
         "output.count": {
           "kind": "reconstructed",
-          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); ingredients, minigame and XP follow Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+          "evidence": "(R) Reconstructed 2026-11-07 (the recipe rows were server side): output and rank are the client's item 30260 (MinProfileRank 1); original XP estimate follows Stalwart Protector Hammer (rank 1, same family, at or below this rank)."
+        },
+        "ingredients[0].definition_id": {
+          "kind": "client",
+          "evidence": "Copper Bar, item 21785, name 104 in the PC item table."
+        },
+        "ingredients[0].count": {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Valiant Guardian Cudgel, Ingredients (FR_Minigame_Valiant_Guardian_Cudgel_3361073c.html): Copper Bar x10."
+        },
+        "ingredients[1].definition_id": {
+          "kind": "client",
+          "evidence": "Turquoise, item 2752, name 21945 in the PC item table."
+        },
+        "ingredients[1].count": {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Valiant Guardian Cudgel, Ingredients (FR_Minigame_Valiant_Guardian_Cudgel_3361073c.html): Turquoise x5."
+        },
+        "ingredients[2].definition_id": {
+          "kind": "client",
+          "evidence": "Wooden Plank, item 55, name 931 in the PC item table."
+        },
+        "ingredients[2].count": {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Valiant Guardian Cudgel, Ingredients (FR_Minigame_Valiant_Guardian_Cudgel_3361073c.html): Wooden Plank x2."
+        },
+        "ingredients[3].definition_id": {
+          "kind": "client",
+          "evidence": "Chugawug Belt Strap, item 54, name 928 in the PC item table."
+        },
+        "ingredients[3].count": {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Minigame:Valiant Guardian Cudgel, Ingredients (FR_Minigame_Valiant_Guardian_Cudgel_3361073c.html): Chugawug Belt Strap x2."
         }
       },
       "recipe_id": 201,
@@ -11660,23 +11696,19 @@
       "required_job_rank": 1,
       "ingredients": [
         {
-          "definition_id": 21788,
+          "definition_id": 21785,
           "count": 10
         },
         {
-          "definition_id": 2748,
+          "definition_id": 2752,
           "count": 5
         },
         {
-          "definition_id": 54,
+          "definition_id": 55,
           "count": 2
         },
         {
-          "definition_id": 56,
-          "count": 3
-        },
-        {
-          "definition_id": 55,
+          "definition_id": 54,
           "count": 2
         }
       ],

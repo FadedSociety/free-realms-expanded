@@ -1337,16 +1337,29 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "finish_minigame",
           "id": 1,
-          "text_string_id": 415019,
+          "text_string_id": 415086,
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 415019 'Click the barrel', the goal line after this quest's title in the client's string table."
+              "evidence": "MiniGameData 334, G415019 Click the barrel, G415086 Play the Missing Soccer Balls minigame, G415123 Find the missing soccer balls."
             }
           ],
-          "npc_id": 9500003335
+          "minigame_id": 334,
+          "count": 1
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 402698,
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) G414961 thanks the player for gathering the balls. G402698 returns to Coach Eddie."
+            }
+          ],
+          "npc_id": 9000000053
         }
       ],
       "rewards": [
@@ -1373,23 +1386,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
@@ -1397,7 +1394,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
         }
       ],
       "description_string_id": 414960,

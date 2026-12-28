@@ -31,8 +31,7 @@ const BURT_CREWE: u64 = 9_500_000_731;
 const SAMANTHA: u64 = 9_000_000_189;
 const RICKY_DANGER: u64 = 9_500_000_254;
 const SHAKEY: u64 = 9_500_000_941;
-// L930: the Racing Tutorial credits the MiniGameData row 28 (Wildwood Kart Racing), not speedway 31.
-const KART_TUTORIAL_ROW: u32 = 28;
+const KART_TUTORIAL_ROW: u32 = 277;
 const MUSTANG_POSITION: [f32; 3] = [-237.1163, 1.1, -46.70612];
 const TALK_MENU_STRING_ID: u32 = 3300;
 const RACE_MENU_STRING_ID: u32 = 3052;
@@ -273,6 +272,7 @@ impl RouteContent {
                 fs::copy(&path, root.join(path.file_name().unwrap())).unwrap();
             }
         }
+        fs::copy(content_root().join("kart_rows.json"), root.join("kart_rows.json")).unwrap();
         fs::copy(
             content_root().join("kart_gates.json"),
             root.join("kart_gates.json"),
@@ -695,17 +695,9 @@ fn mustang_racing_tutorial_offer_and_race_entry_use_npc_packets() {
 
     let started = send(&mut gateway, &npc_select(MUSTANG_ALLI, race));
     assert!(started.gameplay_changed);
-    assert!(
-        gateway
-            .snapshot()
-            .gameplay
-            .unwrap()
-            .kart_entry
-            .unwrap()
-            .active
-            .is_some(),
-        "selecting the race option must enter the configured kart race"
-    );
+    let active = gateway.snapshot().gameplay.unwrap().kart_entry.unwrap().active.unwrap();
+    assert_eq!(active.row, Some(KART_TUTORIAL_ROW));
+    assert_eq!(active.context.scene.scene, "sg_kt_track");
 }
 
 #[test]

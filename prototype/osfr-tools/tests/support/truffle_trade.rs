@@ -127,6 +127,7 @@ fn fenwink_rechecks_the_actual_box_after_trades_relog_abandon_and_daily_reset() 
         q::send(&mut game, &at, &q::quest_end_reply(QUEST), t + 110);
         assert_eq!(stock(&game, 7892), run as u32);
         assert_eq!(game.state().npc_quests.unwrap().completions(QUEST), run as u32);
+        println!("saved quest {QUEST} run {run}: {} objectives, balance {}, truffle trade", q::counts(&game, QUEST).len(), q::coins(&game));
         assert!(game.npc_offer_blocks(FENWINK).as_array().unwrap().iter()
             .any(|r| r["quest_id"] == QUEST && r["reason"] == "resting"));
         game.set_event_clock(Some(NOW + DAY * run));

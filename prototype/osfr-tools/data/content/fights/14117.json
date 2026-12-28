@@ -17,6 +17,7 @@
       -27.66,
       131
     ],
+    "exit_requires_use": true,
     "exit_door": [
       386,
       -28.89,
@@ -479,7 +480,11 @@
     },
     {
       "kind": "wiki",
-      "evidence": "Fanbyte fr_place_Cobblestone_Showdown, Tier 1: four named items per job, Battle Item Mystery Pack (10482) and 26 coins. JrQj6bJmXhE 386-436 s and tL5gtHPAa5g 390-548 s: crate camp, tunnel, Mac at the cages at the second fire, 38431, single goal, wheel, return."
+      "evidence": "Fanbyte fr_place_Cobblestone_Showdown, Tier 1: four named items per job, Battle Item Mystery Pack (10482) and 26 coins."
+    },
+    {
+      "kind": "video",
+      "evidence": "JrQj6bJmXhE 386–436s and tL5gtHPAa5g 390–548s: crate camp, tunnel, Mac at the cages at the second fire, 38431, single goal, wheel, return. Exit (X or click) at 428s and 516s respectively, before the results."
     },
     {
       "kind": "reconstructed",

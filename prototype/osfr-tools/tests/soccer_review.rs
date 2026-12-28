@@ -123,21 +123,13 @@ fn synthetic_vectors_round_trip_and_keep_the_flag_byte() {
 }
 
 #[test]
-fn reconstructed_goal_candidate_needs_a_consistent_single_step_scoreboard() {
-    // Synthetic GoalMade bytes exercise a candidate relay only. W37 marks goal output and score
-    // policy reconstructed; older traces do not establish client facts. See notes/Research/
-    // Soccer Service.md (Reconstructed service rules).
+fn goal_requires_the_match_ball_a_valid_end_and_a_scoring_team() {
     let mut game = running_match();
-    assert!(
-        game.handle(Direction::ServerToClient, &goal([0, 1, 3]))
-            .is_err(),
-        "total must equal A + B"
-    );
-    assert!(
-        game.handle(Direction::ServerToClient, &goal([2, 0, 2]))
-            .is_err(),
-        "score must advance by one"
-    );
+    for fields in [[1, 0, 0], [0, 2, 0], [0, 1, 2]] {
+        assert!(game.handle(Direction::ServerToClient, &goal(fields)).is_err());
+        assert_eq!(game.score(), [0, 0]);
+        assert!(game.goals().is_empty());
+    }
     game.handle(Direction::ServerToClient, &goal([0, 1, 1]))
         .unwrap();
     assert_eq!(game.score(), [0, 1]);
@@ -204,7 +196,7 @@ fn restart_and_end_handling_are_gated_on_the_captured_phases() {
     assert_eq!(game.phase(), Phase::Finished);
     assert!(game.restart().is_empty(), "no restart after the half ended");
     assert!(
-        game.handle(Direction::ServerToClient, &goal([0, 2, 2]))
+        game.handle(Direction::ServerToClient, &goal([0, 1, 1]))
             .is_err(),
         "no goals after full time"
     );
@@ -345,14 +337,14 @@ fn client_direction_never_scores_or_moves_authoritative_state() {
         before
     );
     assert!(
-        game.handle(Direction::ClientToServer, &goal([1, 0, 1]))
+        game.handle(Direction::ClientToServer, &goal([0, 0, 0]))
             .is_err(),
         "client goal refused: score={:?}",
         game.score()
     );
     assert_eq!(game.score(), [0, 0]);
     // The same message is accepted when the server is the source.
-    game.handle(Direction::ServerToClient, &goal([1, 0, 1]))
+    game.handle(Direction::ServerToClient, &goal([0, 0, 0]))
         .unwrap();
     assert_eq!(game.score(), [1, 0]);
 }
@@ -371,7 +363,7 @@ fn goal_during_restart_hold_is_rejected() {
     .unwrap();
     assert_eq!(game.phase(), Phase::Restart);
     assert!(
-        game.handle(Direction::ServerToClient, &goal([0, 2, 2]))
+        game.handle(Direction::ServerToClient, &goal([0, 1, 1]))
             .is_err(),
         "goal counted during the frozen hold: score={:?}",
         game.score()
@@ -379,7 +371,7 @@ fn goal_during_restart_hold_is_rejected() {
     assert_eq!(game.score(), [0, 1]);
     // After the reconstructed kickoff resumes, the next goal does count.
     assert_eq!(game.restart().len(), 1);
-    game.handle(Direction::ServerToClient, &goal([0, 2, 2]))
+    game.handle(Direction::ServerToClient, &goal([0, 1, 1]))
         .unwrap();
     assert_eq!(game.score(), [0, 2]);
 }

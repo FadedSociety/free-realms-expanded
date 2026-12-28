@@ -629,7 +629,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "The camp perimeter: \"Find the patrols near the Greenwood Camp and get their situation reports.\" (2412649219)."
+        "The camp perimeter: \"Find the patrols near the Greenwood Camp and get their situation reports.\" (2412649219).",
+        "Archer on Patrol beside the blue flowers on the approach from the marching archers (vuhd_FeDKEs 30–48 s)."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -645,30 +646,35 @@
       ],
       "services_reason": null,
       "position": [
-        -1584.935079,
-        -45.37643,
-        -551.288678
+        -1929.629,
+        -37.86325,
+        -531.8728
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.1082126844707508,
+        -0.19918726821194974,
         0.0,
-        0.9941277658931138
+        0.979961444232507
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 6,
-          "poi_name": "Greenwood Forest",
-          "match_score": 0
-        }
-      ],
+      "heading": -0.401057,
+      "model_id": 214,
+      "model_file_name": "chugawug_m_greenwood_archer_01.adr",
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 6. This is not a recovered NPC transform.",
+      "position_reason": "(R) Legacy 3457 is the patrol between the marching archers and camp. The blue flowers and tree beside the road in vuhd_FeDKEs 40–44 s distinguish this approach from the clearing beyond Burps. XYZ and heading are from FabledRealms.lua:2200, not measured from the frame.",
       "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2200 and src/Resources/Npcs.json Id=3457, NameId=78684, ModelId=214."
+        },
+        {
+          "kind": "video",
+          "evidence": "vuhd_FeDKEs 30–48 s: green-uniformed Archer on Patrol by the roadside flowers before the tents."
+        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part B. The Greenwood Camp (chugawug archer camp) and the merchants around it, row 65; source cell: [client]"
@@ -811,6 +817,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part B. The Greenwood Camp (chugawug archer camp) and the merchants around it, row 65; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "vuhd_FeDKEs 40–44 s: Archer on Patrol beside the blue flowers, with Greenwood Camp ahead."
           }
         ],
         "quests_given": [
@@ -869,64 +879,78 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 6 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2200, spawn 3457."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "kind": "video",
+            "evidence": "vuhd_FeDKEs 40–48 s: the roadside patrol before the camp tents."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Legacy 3457 lies between archers 3454–3456 and Burps, beside sg_fairy_flora_01_cluster03.adr at (-1927.08, -527.25) in prop_placements_2014.tsv."
           }
         ],
         "position_w": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "kind": "legacy-data",
+            "evidence": "FabledRealms.lua:2200 supplies XYZ only."
           }
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 6 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Y-axis yaw quaternion from the heading of Legacy 3457."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2200, spawn 3457."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Resources/Npcs.json Id=3457 binds NameId=78684 to ModelId=214."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Resources/Models.txt 214: chugawug_m_greenwood_archer_01.adr."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2200, spawn 3457."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Resources/Npcs.json Id=3457 and FabledRealms.lua:2200."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The route and nameplate support this Legacy spawn, not a captured transform."
           }
         ],
         "placement_candidates": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "kind": "legacy-data",
+            "evidence": "Legacy 3457 has its own transform; 3484 is a separate patrol, not a POI alternative."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "evidence": "(R) No matched startup AddNpc capture for this patrol."
           }
         ]
       }
@@ -5681,9 +5705,9 @@
         }
       ],
       "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "zone": "Greenwood Forest",
+      "zone_id": 6,
+      "zone_reason": null,
       "region_pages": [
         "Greenwood Forest"
       ],
@@ -5696,7 +5720,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Summer Camp; the speaker of 432894525 sends the player to her. Which camp she belongs to is not stated."
+        "Summer Camp; the speaker of 432894525 sends the player to her. In Jojo A-go-go she hovers at the orange flowers between the fallen log and the boulder beside the lake; Jojo is on the other side of the boulder (r3jxLZdlBWI@492, @502, @512)."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -5717,10 +5741,13 @@
       "position_w": null,
       "rotation": [
         0.0,
-        -0.1082126844707508,
+        -0.9320390859672263,
         0.0,
-        0.9941277658931138
+        0.3623577544766736
       ],
+      "heading": -2.4,
+      "model_id": 3017,
+      "model_file_name": "fairy_f_freestyle_Kaela.agr",
       "placement": "video_index",
       "placement_source": "video_archive_index",
       "placement_confidence": "medium",
@@ -5731,6 +5758,10 @@
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part A. The Summer Camp: Camp Chatty and Camp Robbie, row 49; source cell: [client]"
+        },
+        {
+          "kind": "video",
+          "evidence": "r3jxLZdlBWI@492, @494, @496, @502 and @512: Counselor Amira on the lake bank before, during and after her Jojo A-go-go interaction (Global.Text 4420163)."
         },
         {
           "kind": "reconstructed",
@@ -5800,12 +5831,8 @@
         ],
         "zone": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part A. The Summer Camp: Camp Chatty and Camp Robbie, row 49; source cell: [client]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "video",
+            "evidence": "r3jxLZdlBWI@512: on the bank between camps beside Jojo, with the orange tents across the water."
           }
         ],
         "zone_id": [
@@ -5816,12 +5843,8 @@
         ],
         "zone_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part A. The Summer Camp: Camp Chatty and Camp Robbie, row 49; source cell: [client]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "video",
+            "evidence": "r3jxLZdlBWI@492–502 establishes the Summer Camp encounter; it does not establish visibility outside this quest."
           }
         ],
         "region_pages": [
@@ -5870,6 +5893,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part A. The Summer Camp: Camp Chatty and Camp Robbie, row 49; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "r3jxLZdlBWI@492, @502, @512: hovering by flowers at the log end of the blue boulder."
           }
         ],
         "quests_given": [
@@ -5944,14 +5971,36 @@
             "evidence": "(R) Null because no captured NPC float4 W component was joined."
           }
         ],
-        "rotation": [
+        "heading": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 6 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "kind": "video",
+            "evidence": "r3jxLZdlBWI@492, @502, @512: in profile away from Jojo and the boulder, toward the fallen log and bank approach."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Estimated angle along the bank from terrain objects 1274830353 (boulder), 1274830299 (flowers) and 1274830344 (log), not a measured yaw."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Y-axis quaternion from estimated heading."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "video",
+            "evidence": "r3jxLZdlBWI@494 and @496: female pixie with pink and purple wings, blue crest, animal cap and dark camp-logo shirt. Compare Counselor Kaela at 127wZ85BxWs@114 and @116."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the matching winged camp counselor body 3017. Amira's specific model ID, headgear and costume colors are not recovered."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Resources/Npcs.json Id=4624 pairs model 3017 with fairy_f_freestyle_Kaela.agr."
           }
         ],
         "placement": [
@@ -5981,7 +6030,7 @@
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "evidence": "(R) No matching startup AddNpc capture."
           }
         ]
       }
@@ -10103,9 +10152,9 @@
         }
       ],
       "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "zone": "Greenwood Forest",
+      "zone_id": 6,
+      "zone_reason": null,
       "region_pages": [
         "Greenwood Forest"
       ],
@@ -10119,12 +10168,12 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"In the Greenwood Forest\" (no stand given)."
+        "Greenwood Forest, grassy hollow near an Iron Vein."
       ],
       "quests_given": [],
       "quest_ids_given": [],
       "quests_given_text": [
-        "Probably a fourth advice stop in Ninja: Silence is Golden... and Deadly beside Brendan (Seaside), Kosha (Shrouded Glade) and Tanda T. Toes (Snowhill), all of which use the same wording; the Ninja page lists only the three, so the tie is by wording (a different job quest may own the line)."
+        "Ninja: Silence is Golden... and Deadly (mentor, not giver)."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -10164,6 +10213,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "HTgrcqZB9I8 0:00–0:54 Ty offers the lesson; tracker 0:54–2:20 lists concurrent visits. Kosha 1:52, Tanda 3:06, Brendan 5:00, Cyndreela 6:04; Chloe receives the report at 6:54 and offers the next chapter at 7:08."
         }
       ],
       "field_sources": {
@@ -10229,28 +10282,20 @@
         ],
         "zone": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part C. The forest, the dig site and the wildlife camp, row 90; source cell: [client]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "video",
+            "evidence": "HTgrcqZB9I8 6:04–6:08 Cyndreela: More... then silence and Ah, I get it."
           }
         ],
         "zone_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) zone_id is a stable content-package key assigned from page order, not a recovered server zone id"
+            "kind": "video",
+            "evidence": "HTgrcqZB9I8 6:04–6:08 Cyndreela: More... then silence and Ah, I get it."
           }
         ],
         "zone_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part C. The forest, the dig site and the wildlife camp, row 90; source cell: [client]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) zone association follows the regional guide where its row places the NPC; no native zone id was recovered here"
+            "kind": "video",
+            "evidence": "HTgrcqZB9I8 6:04–6:08 Cyndreela: More... then silence and Ah, I get it."
           }
         ],
         "region_pages": [
@@ -10297,8 +10342,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part C. The forest, the dig site and the wildlife camp, row 90; source cell: [client]"
+            "kind": "video",
+            "evidence": "HTgrcqZB9I8 6:04–6:08 Cyndreela: More... then silence and Ah, I get it."
           }
         ],
         "quests_given": [
@@ -10315,8 +10360,8 @@
         ],
         "quests_given_text": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part C. The forest, the dig site and the wildlife camp, row 90; source cell: [client]"
+            "kind": "video",
+            "evidence": "HTgrcqZB9I8 6:04–6:08 Cyndreela: More... then silence and Ah, I get it."
           }
         ],
         "quests_accepted": [
@@ -10428,10 +10473,17 @@
             "kind": "reconstructed",
             "evidence": "(R) stand-in body: the most common model of drawn pixie female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob:Cyndreela"
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "video",
+            "evidence": "HTgrcqZB9I8 6:04–6:08 Cyndreela: More... then silence and Ah, I get it."
+          }
         ]
       },
       "model_id": 456,
-      "model_file_name": "fairy_druid_f.adr"
+      "model_file_name": "fairy_druid_f.adr",
+      "greeting_reason": "The silent lesson belongs to quest 3110004; no independent greeting was observed."
     },
     {
       "npc_id": 9500000305,
@@ -10890,7 +10942,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Southvale Quarry: \"Gerald Gemcutter in Southvale Quarry needs help finding Turquoise. Mine some from Copper Veins and return to Gerald.\" (809310732)."
+        "Southvale Quarry: \"Gerald Gemcutter in Southvale Quarry needs help finding Turquoise. Mine some from Copper Veins and return to Gerald.\" (809310732).",
+        "trBk4k5d2WA@144, @236 and @248: Gerald stands at the empty cart of the pair by the sacks on the entrance level, across the pit from the dynamite crate."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -10904,33 +10957,34 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1577.266122,
-        -45.37643,
-        -544.744517
+        -2155.5,
+        -59.56,
+        -331.5
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.1082126844707508,
+        -0.8134155047893737,
         0.0,
-        0.9941277658931138
+        0.5816830894638836
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 6,
-          "poi_name": "Greenwood Forest",
-          "match_score": 0
-        }
-      ],
+      "heading": -1.9,
+      "model_id": 15,
+      "model_file_name": "chugawug_m_miner_01.adr",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 6. This is not a recovered NPC transform.",
+      "position_reason": "(R) trBk4k5d2WA@144, @236 and @248 show the named miner beside the two carts and sacks inside Southvale Quarry. Stand clear of the empty cart at its outer end, looking into the chamber. Estimated floor from the cart base (-59.56) and adjacent shovel (-59.46); zone_0.hgt covers the hill above, not this cave.",
       "source": [
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part E. Southvale Quarry and Outpost, row 115; source cell: [client]"
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong trBk4k5d2WA@144, @236, @248: Gerald Gemcutter nameplate and miner behind the carts by the mine entrance."
         },
         {
           "kind": "reconstructed",
@@ -11070,6 +11124,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part E. Southvale Quarry and Outpost, row 115; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "trBk4k5d2WA@144 and @248: the nameplate is on the helmeted Chugawug, not the human in blue closer to the pit."
           }
         ],
         "quests_given": [
@@ -11129,63 +11187,85 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 6 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "FabledRealms terrain object 1254765320 sh_cart_mine_01.adr (-2155.04, -59.56, -333.60); 1254765321–24 are the second cart, sacks and shovel (Map placements.csv)."
+          },
+          {
+            "kind": "video",
+            "evidence": "trBk4k5d2WA@144, @236, @248: beside the empty cart, with sacks in the nearer cart and on the ground."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Estimated offset on the cave floor at the empty cart's base elevation. Zone 0 obstacle columns are clear at this point; no baked floor here."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) The footage identifies the cart pair, not an exact transform."
           }
         ],
         "position_w": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "evidence": "(R) No captured NPC float4 W."
           }
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 6 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "kind": "reconstructed",
+            "evidence": "(R) Y-axis quaternion from the estimated heading."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Face the open chamber past the carts as in trBk4k5d2WA@144 and @248; angle estimated."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "video",
+            "evidence": "trBk4k5d2WA@144: helmet with headlamp, orange shirt and Chugawug build."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Match to the Chugawug miner body, model 15 used by Legacy NPC 2734. No captured Gerald model ID."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Resources/Npcs.json Id=2734 pairs model 15 with chugawug_m_miner_01.adr."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Placement relative to the mine cart terrain object, not a captured actor."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "FabledRealms terrain objects 1254765320–24 identify this cart and sack group."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Medium: the cart group is distinctive but the carts obscure Gerald's feet in close view."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Terrain object match replaces the regional POI guess."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "evidence": "(R) No matching startup AddNpc capture."
           }
         ]
       }
@@ -17562,18 +17642,6 @@
       ],
       "quests_given": [
         {
-          "quest_id": null,
-          "title": "Zek's Pie",
-          "title_string_id": null,
-          "relation": "page_lists",
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part C. The forest, the dig site and the wildlife camp, row 84; source cell: [client]"
-            }
-          ]
-        },
-        {
           "quest_id": 3950395,
           "title": "Sweet Incentive",
           "title_string_id": 41403,
@@ -17603,7 +17671,7 @@
         3950399
       ],
       "quests_given_text": [
-        "Zek's Pie (client title 208675392, ugdt 3337847922): \"That rascal Zek ran away again! Zek loves pie. If you get a pie from Wugachug, maybe he'll come out from hiding.\" (151308257); \"Grab a pie from Wugachug and use it to lure Zek out of hiding near Murgla's camp.\" (383205145); thanks \"So you found Zek. He is in for an earful when he gets back! Take this for helping.\" (3218604499). Another NPC's text sends the player to her (631385009, 1088337639). The Wilds page's \"Zek goes missing\" row refers to the same quest."
+        "Sweet Incentive (41403): Murgla asks for a pie from Wugachug to lure Zek out of hiding (41402, 41404) and thanks the player on return (41406). Zek's Pie (41296) is the item, not a separate quest. Another NPC's text sends the player to her (631385009, 1088337639). The Wilds page's \"Zek goes missing\" row refers to the same quest."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -17781,19 +17849,19 @@
         "quests_given": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part C. The forest, the dig site and the wildlife camp, row 84; source cell: [client]"
+            "evidence": "Global.Text 41403 and 429545 name the quests; 41296 (Zek's Pie) is an item in lab/references/quest-lines/index.sqlite."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+            "evidence": "(R) quests/wiki_quests.json links Matron Murgla to Sweet Incentive (3950395) and That Robgoblin's Story (3950399)."
           }
         ],
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part C. The forest, the dig site and the wildlife camp, row 84; source cell: [client]"
+            "evidence": "Global.Text 41402–41406: Murgla's request, Sweet Incentive title, description and thanks. lab/reports/locale-id-map.json maps guide hash 208675392 to item 41296."
           }
         ],
         "quests_accepted": [
@@ -19080,9 +19148,9 @@
         0.0,
         0.9941277658931138
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "high",
       "placement_candidates": [
         {
           "poi_id": 6,
@@ -19091,8 +19159,16 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 6. This is not a recovered NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-1590.522274, -45.37643, -548.515634]: it stood 2.9 m from Greenwood Forest Warpstone; the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) Muggenstomp is the boss inside Bandit Hideout. The open-world bandit sister is Stompenmugg. The old Greenwood Forest offset is retained for the directory only; fight 13002 places the boss.",
       "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 6995, 6997 and 441705 distinguish the hideout leader from her sister outside."
+        },
+        {
+          "kind": "video",
+          "evidence": "9gfkEIFMV4s 226–230 s: Muggenstomp confronts the player inside the cave by the targets."
+        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part D. The bandit roads, the Bandit Hideout and Fleetfoot Ninja, row 102; source cell: [client][video][wiki]"
@@ -19475,8 +19551,8 @@
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "kind": "client",
+            "evidence": "Global.Text 441705 contrasts Muggenstomp inside Bandit Hideout with Stompenmugg working out in the open."
           }
         ],
         "position_w": [
@@ -19497,20 +19573,20 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "video",
+            "evidence": "9gfkEIFMV4s 226–230 s: Muggenstomp's cave encounter and boss bar."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "wiki",
+            "evidence": "FR Mob:Muggenstomp and FR Place:Bandit Hideout! identify the boss inside the dungeon, entered through its entrance."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) High for the instance assignment from footage, wiki and Global.Text 6995; not for the stored world offset."
           }
         ],
         "placement_candidates": [
@@ -19574,7 +19650,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Greenwood Forest (wiki). Clicking a Fleetfoot Ninja starts the battle."
+        "Fleetfoot Ninja! battle: the outdoor Fleetfoot Ninja starts it; Niobe challenges the player by the tent inside (F_b-gUl6Pgs 0–14 s)."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -19601,9 +19677,9 @@
         0.0,
         0.9941277658931138
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "high",
       "placement_candidates": [
         {
           "poi_id": 6,
@@ -19612,8 +19688,12 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 6 by longest normalized whole-name score 16; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Niobe is the boss in the Fleetfoot Ninja battle, not the outdoor starter. The old Greenwood Forest offset is retained for the directory only; fight 14083 places Niobe.",
       "source": [
+        {
+          "kind": "video",
+          "evidence": "F_b-gUl6Pgs 0–2 s: Fleetfoot Ninja outside; 14 and 58 s: Niobe challenges and fights the player inside."
+        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part D. The bandit roads, the Bandit Hideout and Fleetfoot Ninja, row 104; source cell: [client][wiki]"
@@ -19810,6 +19890,10 @@
         ],
         "location_evidence": [
           {
+            "kind": "video",
+            "evidence": "F_b-gUl6Pgs 0–14 s: Fleetfoot Ninja outside, then Niobe at the tent after entering the battle."
+          },
+          {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part D. The bandit roads, the Bandit Hideout and Fleetfoot Ninja, row 104; source cell: [client][wiki]"
           },
@@ -19904,8 +19988,8 @@
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "kind": "client",
+            "evidence": "Global.Text 76347 identifies Niobe as the Fleetfoot Ninja leader to defeat."
           }
         ],
         "position_w": [
@@ -19926,20 +20010,20 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "video",
+            "evidence": "F_b-gUl6Pgs 14 and 58 s: Niobe is in the battle clearing."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "wiki",
+            "evidence": "Fleetfoot Ninja! (FR Battle) and FR Mob:Niobe distinguish the Fleetfoot Ninja starter from Niobe, the boss."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) High for the instance assignment from footage, wiki and Global.Text 76347; not for the stored world offset."
           }
         ],
         "placement_candidates": [
@@ -20591,9 +20675,9 @@
       "position_w": null,
       "rotation": [
         0.0,
-        -0.8481519619708274,
+        0.534881084195208,
         0.0,
-        0.5297530079244819
+        0.8449273494035797
       ],
       "placement": "legacy_data",
       "placement_source": "legacy_data_spawn",
@@ -20621,6 +20705,14 @@
         {
           "kind": "legacy-data",
           "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3257; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4623 (ModelId=1027, ModelFileName=robgoblin_m_bobgoblin.adr, NameId=429024). (R) The spawn's client NameId resolves to 'Robbie', the row's name (talk_spawns.py)."
+        },
+        {
+          "kind": "video",
+          "evidence": "127wZ85BxWs 0:30-0:42: back toward the green tents, face toward the broken gold and blue arch. No patrol established."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Bearing from the camp position toward ruin 1274379403. Not a captured rotation."
         }
       ],
       "field_sources": {
@@ -20988,12 +21080,12 @@
         ],
         "rotation": [
           {
-            "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3257; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4623 (ModelId=1027, ModelFileName=robgoblin_m_bobgoblin.adr, NameId=429024)."
+            "kind": "video",
+            "evidence": "127wZ85BxWs 0:30-0:42: back toward the green tents, face toward the broken gold and blue arch. No patrol established."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) Y-axis yaw quaternion from the spawn heading; the raw heading is retained separately."
+            "evidence": "(R) Bearing from the camp position toward ruin 1274379403. Not a captured rotation."
           }
         ],
         "placement": [
@@ -21028,8 +21120,12 @@
         ],
         "heading": [
           {
-            "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3257; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4623 (ModelId=1027, ModelFileName=robgoblin_m_bobgoblin.adr, NameId=429024)."
+            "kind": "video",
+            "evidence": "127wZ85BxWs 0:30-0:42: back toward the green tents, face toward the broken gold and blue arch. No patrol established."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bearing from the camp position toward ruin 1274379403. Not a captured rotation."
           }
         ],
         "model_id": [
@@ -21051,7 +21147,7 @@
           }
         ]
       },
-      "heading": -2.024974,
+      "heading": 1.128734,
       "model_id": 1027,
       "model_file_name": "robgoblin_m_bobgoblin.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
@@ -22518,14 +22614,14 @@
       "reference_ids": [],
       "name": "Stompenmugg",
       "name_reason": null,
-      "name_string_id": 441706,
+      "name_string_id": 440719,
       "name_string_ids": [
         {
           "table": "client_locale",
-          "id": 441706
+          "id": 440719
         }
       ],
-      "name_string_id_reason": "The guide lists multiple locale-table name IDs; see name_string_ids.",
+      "name_string_id_reason": "440719 names the NPC. Legacy 3528 uses the identically spelled quest title 441706.",
       "zone": "Greenwood Forest",
       "zone_id": 6,
       "zone_reason": null,
@@ -22546,7 +22642,7 @@
       "quests_given": [],
       "quest_ids_given": [],
       "quests_given_text": [
-        "None. Target of the dev-chapter quest Stompenmugg (title 2437647368) and of Glugmort's order \"defeat the twin sister\" (4115960159)."
+        "None. Glugmort's target in Stompenmugg (441705–441707); the dev chapter (441825–441827) names the same saboteur."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -22633,20 +22729,20 @@
         ],
         "name_string_id": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2271; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3528 (ModelId=200, ModelFileName=chugawug_f_bandit_01.adr, NameId=441706). NameId resolves in client locale table to 'Stompenmugg'."
+            "kind": "client",
+            "evidence": "Global.Text 440719 (hash 829769944) is Stompenmugg in the Thugawug name block 440717–440720; lab/references/quest-lines/enemies.json estompenmugg selects 440719."
           }
         ],
         "name_string_ids": [
           {
-            "kind": "legacy-data",
-            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2271; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3528 (ModelId=200, ModelFileName=chugawug_f_bandit_01.adr, NameId=441706). NameId resolves in client locale table to 'Stompenmugg'."
+            "kind": "client",
+            "evidence": "lab/references/quest-lines/index.sqlite strings: 440719 npc_name, 441706 quest_title. 440943 separately names Stompenmugg Clone."
           }
         ],
         "name_string_id_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part D. The bandit roads, the Bandit Hideout and Fleetfoot Ninja, row 103; source cell: [client]"
+            "evidence": "Global.Text 441705 and 441707 surround title 441706 with Glugmort's directions to defeat the twin outside the Hideout. Legacy Npcs.json 3528 supplies the model, not the NPC locale key."
           }
         ],
         "zone": [
@@ -22742,7 +22838,7 @@
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part D. The bandit roads, the Bandit Hideout and Fleetfoot Ninja, row 103; source cell: [client]"
+            "evidence": "Global.Text 441705–441707 and 441825–441827: defeat Stompenmugg, Muggenstomp's twin sister and a Thugawug bandit saboteur."
           }
         ],
         "quests_accepted": [
@@ -24390,7 +24486,7 @@
       "quests_given": [],
       "quest_ids_given": [],
       "quests_given_text": [
-        "None. Target of Zek's Pie (\"Find Zek\", 1856184163)."
+        "None. Sweet Incentive (3950395): after the pie pickup, Zek answers Find Zek (41412) with 41416. Return to Matron Murgla (41414) follows."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -24580,7 +24676,11 @@
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md#Part C. The forest, the dig site and the wildlife camp, row 85; source cell: [client]"
+            "evidence": "Global.Text 41403, 41410, 41412, 41414 and 41416: Sweet Incentive, pie pickup, find Zek, return to Murgla, and Zek's pie response."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_Sweet_Incentive_bcc3a351 lists the three goals in that order; fr_mob_Zek_881356ee places him north of Matron Murgla."
           }
         ],
         "quests_accepted": [
@@ -24697,15 +24797,15 @@
         ],
         "greeting_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
+            "kind": "client",
+            "evidence": "Global.Text 41416 acknowledges being caught with a pie; 41418 explicitly requires the Wugachug pie first."
           }
         ]
       },
       "heading": 0.757832,
       "model_id": 4,
       "model_file_name": "robgoblin_m_basic.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "No standalone greeting identified. The pie response belongs to Sweet Incentive objective 2."
     },
     {
       "npc_id": 9500002001,
@@ -25017,6 +25117,316 @@
       "model_id": 310,
       "model_file_name": "sg_archaeologist_tool_node_01.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+    },
+    {
+      "npc_id": 9600000316,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Archer on Patrol",
+      "name_reason": null,
+      "name_string_id": 78684,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 78684
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Greenwood Forest",
+      "zone_id": 6,
+      "zone_reason": null,
+      "region_pages": [
+        "Greenwood Forest"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Greenwood Camp perimeter archer"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Archer on Patrol in the grassy clearing past the campfires, before the fallen logs (vuhd_FeDKEs 168–198 s)."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "Glugmort requests the reports; the patrol is the target, not the quest giver or hand-in.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "The patrol is a guard, not a merchant.",
+      "services": [],
+      "services_reason": "The patrol reports to Glugmort during Greenwood Situation Report.",
+      "position": [
+        -1997.063,
+        -38.14137,
+        -587.9037
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.9132351343249527,
+        0.0,
+        0.4074329263013552
+      ],
+      "heading": -2.30231,
+      "model_id": 214,
+      "model_file_name": "chugawug_m_greenwood_archer_01.adr",
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) Legacy 3484 is the clearing patrol, distinct from 3457 by the roadside flowers. The footage shows the two approaches; FabledRealms.lua:2227 supplies the transform.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2227 and src/Resources/Npcs.json Id=3484, NameId=78684, ModelId=214."
+        },
+        {
+          "kind": "video",
+          "evidence": "vuhd_FeDKEs 168–198 s: the player leaves the fires and meets a second Archer on Patrol in a clearing, nameplate at 184–186 s."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 45925, 45932 and 78684: the Archers on Patrol secure the camp perimeter and report to Glugmort."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Separate regional key for Legacy spawn 3484; not a retail actor ID."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Key allocated for the second camp patrol."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No separate job reference for this patrol."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78684: Archer on Patrol."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78684 supplies the name."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Resources/Npcs.json Id=3484, NameId=78684."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78684: Archer on Patrol."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "client",
+            "evidence": "The name resolves directly in Global.Text 78684."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "client",
+            "evidence": "NPCs - Greenwood Forest.md:65 and Global.Text 45925: Greenwood Camp perimeter."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Greenwood Forest is region 6 in zones.json."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 45925 specifies the Greenwood Camp perimeter."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "client",
+            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Greenwood Forest.md:65."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "video",
+            "evidence": "vuhd_FeDKEs 184–186 s: the archer stands in the clearing during ordinary travel."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 45925: Archers on Patrol secure the camp perimeter."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Ambient guard per NPCs - Greenwood Forest.md:65 and vuhd_FeDKEs 184–186 s."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 45925: friendly patrol reporting to Glugmort."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "video",
+            "evidence": "vuhd_FeDKEs 168–198 s: clearing between camp and fallen logs, distinct from the roadside patrol at 42–44 s."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "FR Quest:Greenwood Situation Report starts with Glugmort."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "wiki",
+            "evidence": "FR Quest:Greenwood Situation Report names Glugmort as giver."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 45925 assigns the patrol a report, not a quest offer."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 78705: the archer returns to Glugmort."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 45925 and 78705 describe reporting to Glugmort."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) NPCs - Greenwood Forest.md:65 lists a patrol duty, not stock."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 45925: perimeter guard."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No independent service listed for this guard in NPCs - Greenwood Forest.md:65."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "client",
+            "evidence": "MiniGameData.txt 212 and Global.Text 45932 describe the patrol reports."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2227, spawn 3484."
+          },
+          {
+            "kind": "video",
+            "evidence": "vuhd_FeDKEs 184–198 s: Archer on Patrol in the clearing before the logs."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FabledRealms.lua:2227 supplies XYZ only."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Y-axis yaw quaternion from the heading of Legacy 3484."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2227, spawn 3484."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Resources/Npcs.json Id=3484 binds NameId=78684 to ModelId=214."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Resources/Models.txt 214: chugawug_m_greenwood_archer_01.adr."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2227, spawn 3484."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy/src/Resources/Npcs.json Id=3484 and FabledRealms.lua:2227."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The footage confirms a second patrol on this approach, not its exact transform."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Legacy 3484 has its own transform, not a POI alternative."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) No matched startup AddNpc capture for this patrol."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The open ground at Legacy 3484 leads toward the two fallen trees at (-2021.6, -604.76) and (-2039.46, -604.32) in prop_placements_2014.tsv."
+          }
+        ]
+      }
     }
   ]
 }

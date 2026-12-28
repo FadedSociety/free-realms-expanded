@@ -1274,7 +1274,7 @@
       "actor_kind_id": 930043,
       "definition_id": 930043,
       "model_id": 200,
-      "name_string_id": 441706,
+      "name_string_id": 440719,
       "texture_alias": "",
       "level": null,
       "max_health": 540,
@@ -1292,7 +1292,7 @@
         "items": [],
         "source": "(R) No original per-enemy loot table or reward was verified; grant no per-kill reward."
       },
-      "source": "(R) Model association and all combat policy are reconstructed. (R) Stats, AI, level, and rewards are prototype defaults."
+      "source": "Global.Text 440719 names Stompenmugg; 441706 is the quest title. (R) Model 200 follows Legacy 3528 by display name. Combat policy, stats, AI, level, and rewards are prototype defaults."
     },
     {
       "id": "w58b_tormented_spirit",

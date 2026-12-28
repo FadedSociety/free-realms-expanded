@@ -1,8 +1,8 @@
 //! T385: every shipped fishing spot has a drawable guide whose ordinary menu starts its trip.
 //!
 //! `fishing_spots.json` lists six trips. Reed Stillwater and Lila Darklure are
-//! `legacy_data` NPC rows; T385 adds `npc_spawns_extra.json` actors for the other four
-//! guides (Selvi Slowreel, Gunther, Big J, Chip Numbwing), keyed by their NPC id. The tests
+//! `legacy_data` NPC rows; the other four use `npc_spawns_extra.json` actors
+//! (Selvi Slowreel, the Bayou boat, Cap'n Sigmundr, Chip Numbwing). The tests
 //! load the production `NpcVisibility` and `FishingSpots` from shipped content and drive the
 //! real `Gameplay::handle_in_world` 26/8 -> 26/9 -> 26/10 route into the fishing service.
 //!
@@ -51,11 +51,15 @@ use std::{
 const REED: u64 = 9_000_000_181;
 const LILA: u64 = 9_000_000_377;
 const SELVI: u64 = 9_000_000_194;
-const GUNTHER: u64 = 9_000_000_339;
-const BIG_J: u64 = 9_000_000_024;
+const BAYOU_BOAT: u64 = 9_600_000_321;
+const SIGMUNDR: u64 = 9_500_005_569;
 const CHIP: u64 = 9_500_000_736;
-/// The guides T385 makes drawable; Reed and Lila were already `legacy_data` actors.
-const NEW_GUIDES: [u64; 4] = [SELVI, GUNTHER, BIG_J, CHIP];
+/// Click the 35/2 actor, not the quest key. The captain retains his original spawn GUID.
+fn actor(npc: u64) -> u64 {
+    if npc == SIGMUNDR { 100_000_003_697 } else { npc }
+}
+
+const EXTRA_GUIDES: [u64; 4] = [SELVI, BAYOU_BOAT, SIGMUNDR, CHIP];
 const ACTOR: Handle = Handle {
     id: 0x1122_3344,
     seq: 0x5566_7788,
@@ -69,6 +73,7 @@ struct Spot {
     npc: u64,
     area: String,
     game_id: i32,
+    zone: u32,
     name_id: u64,
 }
 
@@ -81,6 +86,7 @@ fn spots() -> Vec<Spot> {
             npc: spot["npc"].as_u64().unwrap(),
             area: spot["area"].as_str().unwrap().to_string(),
             game_id: spot["game_id"].as_i64().unwrap() as i32,
+            zone: spot["scene"]["zone_id"].as_u64().unwrap() as u32,
             name_id: spot["name_id"].as_u64().unwrap(),
         })
         .collect()
@@ -193,13 +199,13 @@ impl Player {
     /// The real menu: 26/8 lists the trip, 26/10 takes it. Returns the fish option, the
     /// 39/16 instance and the offered MiniGameData id.
     fn take_trip(&mut self, npc: u64) -> (i32, i32, i32) {
-        let menu = self.send(&interact(npc));
+        let menu = self.send(&interact(actor(npc)));
         assert!(
             find(&menu.replies, &[26, 0, 9, 0]).is_some(),
             "guide {npc} has no menu"
         );
         let option = menu_option(&menu, menu_label());
-        let choice = self.send(&select(npc, option as u32));
+        let choice = self.send(&select(actor(npc), option as u32));
         let (instance, game_id) = self.offer(choice);
         (option, instance, game_id)
     }
@@ -221,6 +227,11 @@ impl Player {
         let offer = find(&replies, &[39, 0, 16]).expect("the fish option offers the round");
         let instance = i32::from_le_bytes(offer[3..7].try_into().unwrap());
         let game_id = i32::from_le_bytes(offer[11..15].try_into().unwrap());
+        match game_id {
+            600 => assert_eq!(offer[23..27], 410_546_i32.to_le_bytes()),
+            601 => assert_eq!(offer[23..27], 410_545_i32.to_le_bytes()),
+            _ => {}
+        }
         (instance, game_id)
     }
 
@@ -272,7 +283,7 @@ impl Player {
 
     /// Free in the world: the guide's menu opens instead of the busy refusal.
     fn is_free(&mut self, npc: u64) -> bool {
-        find(&self.send(&interact(npc)).replies, &[26, 0, 9, 0]).is_some()
+        find(&self.send(&interact(actor(npc))).replies, &[26, 0, 9, 0]).is_some()
     }
 
     fn fish_held(&self) -> u32 {
@@ -336,13 +347,13 @@ fn all_six_fishing_spots_have_a_drawable_guide() {
         let name = npc_rows()[&npc]["name"].as_str().unwrap();
         let position = guide_position(npc);
         assert_eq!(
-            visibility.content_key(npc),
+            visibility.content_key(actor(npc)),
             Some(npc),
             "{} guide {name} has no runtime actor",
             spot.area
         );
         assert!(
-            same_place(actors[&npc], position),
+            same_place(actors[&actor(npc)], position),
             "{name} is not at its row"
         );
         // The 35/2 the production view sends a player standing at the guide.
@@ -353,7 +364,7 @@ fn all_six_fishing_spots_have_a_drawable_guide() {
             .iter()
             .filter(|packet| packet.starts_with(&[35, 0, 2, 0]))
             .map(|packet| parse_add_npc(packet).unwrap())
-            .filter(|actor| actor.actor_id == npc)
+            .filter(|spawn| spawn.actor_id == actor(npc))
             .collect();
         assert_eq!(added.len(), 1, "one 35/2 actor for {name}");
         let actor = &added[0];
@@ -388,22 +399,51 @@ fn each_guide_opens_its_spot_and_starts_the_matching_trip() {
     for spot in spots() {
         let npc = spot.npc;
         player.at(npc);
+        let origin = player.character.clone();
         let (option, instance, game_id) = player.take_trip(npc);
         assert_eq!(game_id, spot.game_id, "{} offers its own game", spot.area);
+        assert_eq!(player.character.zone_id, spot.zone);
+        assert_eq!(player.game.scene_return(), Some(origin.clone()));
 
         // An open trip is the busy activity: no other menu or second trip starts.
-        player.refused(&interact(npc), "a menu while busy");
-        player.refused(&select(npc, option as u32), "a second trip while busy");
+        player.refused(&interact(actor(npc)), "a menu while busy");
+        player.refused(&select(actor(npc), option as u32), "a second trip while busy");
 
         let go = player.send(&lifecycle(5, instance));
         assert!(find(&go.replies, &[41, 0, 2]).is_some());
+        let registered = player.send(&register(ACTOR));
+        let register = find(&registered.replies, &[138, 0, 3, 0]).expect("registered");
+        let rows = fishing_packets::register_fish_rows(register);
+        assert!(rows.iter().any(|row| row.catchable), "{}: novice fish", spot.area);
+        for row in rows {
+            let name = &locale()[&u64::from(row.name_id)];
+            let hint = &locale()[&u64::from(row.lure_hint_id)];
+            assert!(hint.starts_with(&format!("The {name} ")), "{name}: {hint}");
+        }
+        let before = player.fish_held();
+        let cast = player.send(&cast_at(ACTOR, player.character.position, 10.0));
+        assert!(find(&cast.replies, &[138, 0, 18, 0]).is_some());
+        let at = player.now;
+        for delay in [bite_ms(), hook_ms()] {
+            player.game.tick(&player.character, at + delay).unwrap();
+        }
+        player.now = at + hook_ms();
+        player.send(&reel(ACTOR));
+        assert_eq!(player.fish_held(), before + 1, "{}: one paid catch", spot.area);
+        player.now += landed_ms();
+        let landed = player.game.tick(&player.character, player.now).unwrap();
+        let results = landed.replies.iter().filter(|p| p.starts_with(&[138, 0, 14, 0]));
+        assert_eq!(results.count(), 2, "{}: pull-up and catch card", spot.area);
         player.quit(instance);
+        assert_eq!(player.character.zone_id, origin.zone_id);
+        assert_eq!(player.character.position, origin.position);
+        assert!(player.game.scene_return().is_none());
         assert!(player.is_free(npc), "{}: quit frees the player", spot.area);
 
         // Out of range: the click is refused and nothing starts.
         player.character.position[0] += 100.0;
-        player.refused(&interact(npc), "a far click");
-        player.refused(&select(npc, option as u32), "a far choice");
+        player.refused(&interact(actor(npc)), "a far click");
+        player.refused(&select(actor(npc), option as u32), "a far choice");
         player.at(npc);
     }
 }
@@ -424,7 +464,7 @@ fn the_four_new_spawns_use_recovered_or_documented_models() {
             "{npc} is already drawn from its legacy_data row"
         );
     }
-    for npc in NEW_GUIDES {
+    for npc in EXTRA_GUIDES {
         let matches: Vec<_> = extras
             .iter()
             .filter(|row| row["content_key"] == npc)
@@ -432,7 +472,7 @@ fn the_four_new_spawns_use_recovered_or_documented_models() {
         assert_eq!(matches.len(), 1, "one spawn for guide {npc}");
         let row = matches[0];
         let name = npc_rows()[&npc]["name"].as_str().unwrap();
-        assert_eq!(row["spawn_guid"], npc);
+        assert_eq!(row["spawn_guid"], actor(npc));
         assert_eq!(row["name"], name);
         assert_eq!(xyz(row), guide_position(npc), "{name} position is verbatim");
         assert_eq!(
@@ -441,7 +481,7 @@ fn the_four_new_spawns_use_recovered_or_documented_models() {
                 .map(String::as_str),
             Some(name)
         );
-        for field in ["legacy_npc_id", "capture_match", "position_w"] {
+        for field in ["capture_match", "position_w"] {
             assert!(row[field].is_null(), "{name} {field}");
         }
         let model_id = row["model_id"].as_i64().unwrap();
@@ -452,6 +492,19 @@ fn the_four_new_spawns_use_recovered_or_documented_models() {
                 .is_some_and(|files| files.contains(file)),
             "Models.txt does not map {model_id} to {file}"
         );
+        if npc == BAYOU_BOAT {
+            assert_eq!((model_id, file), (1684, "sg_fishing_node_01.adr"));
+            assert_eq!(row["terrain_object_id"], 1_254_796_376);
+            assert!(!sources(row, "video").is_empty());
+            continue;
+        }
+        if npc == SIGMUNDR {
+            assert_eq!(row["legacy_npc_id"], 3697);
+            assert_eq!((model_id, file), (1589, "human_m_capn_sigmundr.agr"));
+            assert!(!sources(row, "legacy-data").is_empty());
+            continue;
+        }
+        assert!(row["legacy_npc_id"].is_null());
         assert!(!sources(row, "legacy-data").is_empty() && !sources(row, "client").is_empty());
         let reconstructed = sources(row, "reconstructed");
         assert!(
@@ -461,11 +514,7 @@ fn the_four_new_spawns_use_recovered_or_documented_models() {
         match npc {
             SELVI => assert_eq!((model_id, file), (1593, "fairy_m_selvi_slowreel.agr")),
             CHIP => assert_eq!((model_id, file), (1585, "fairy_m_chip_numbwing.agr")),
-            // No client asset names these two: the body is a documented (R) choice.
-            _ => assert!(
-                reconstructed.contains(&format!("(R) Model {model_id} is a generic")),
-                "{name}'s substitute body must be marked (R)"
-            ),
+            _ => unreachable!("unexpected guide {npc}"),
         }
     }
 }
@@ -497,7 +546,7 @@ fn two_players_see_the_same_guides() {
     let mut first = Player::new(CHARACTER);
     let mut second = Player::new(CHARACTER + 1);
     let mut seen = [BTreeMap::new(), BTreeMap::new()];
-    for npc in NEW_GUIDES {
+    for npc in EXTRA_GUIDES {
         for (player, seen) in [&mut first, &mut second].into_iter().zip(&mut seen) {
             player.at(npc);
             for packet in player
@@ -510,10 +559,10 @@ fn two_players_see_the_same_guides() {
                 }
             }
         }
-        assert!(seen[0].contains_key(&npc), "guide {npc} was never sent");
+        assert!(seen[0].contains_key(&actor(npc)), "guide {npc} was never sent");
         assert_eq!(
-            seen[0].get(&npc),
-            seen[1].get(&npc),
+            seen[0].get(&actor(npc)),
+            seen[1].get(&actor(npc)),
             "different 35/2 for {npc}"
         );
     }
@@ -537,8 +586,8 @@ fn two_players_see_the_same_guides() {
 #[test]
 fn a_trip_can_be_quit_and_a_reconnect_releases_the_round() {
     let mut player = Player::new(CHARACTER);
-    player.at(GUNTHER);
-    let round = player.start(GUNTHER);
+    player.at(BAYOU_BOAT);
+    let round = player.start(BAYOU_BOAT);
     let registered = player.send(&register(ACTOR));
     assert!(find(&registered.replies, &[138, 0, 3, 0]).is_some());
     player.cast_and_hook();
@@ -558,27 +607,27 @@ fn a_trip_can_be_quit_and_a_reconnect_releases_the_round() {
     let xp = profile_xp(&player.game, FISHERMAN_PROFILE);
     player.quit(round);
     assert!(
-        player.is_free(GUNTHER),
+        player.is_free(BAYOU_BOAT),
         "the ordinary quit frees the player"
     );
 
     // Start again and drop the connection mid-attempt; reconnect through the saved state.
-    player.start(GUNTHER);
+    player.start(BAYOU_BOAT);
     player.send(&register(ACTOR));
     player.cast_and_hook();
     // The save taken in the hole stores the world pose; the reconnect resumes there.
     player.character = player
         .game
         .scene_return()
-        .expect("Gunther's hole is a scene");
+        .expect("the Bayou is a scene");
     player.game.reset_session();
     player.game = player.fixture.reload_serialized(&player.game);
     let late = player.try_send(&reel(ACTOR));
     assert!(!late.is_ok_and(|out| find(&out.replies, &[138, 0, 14, 0]).is_some()));
     assert_eq!(player.fish_held(), 1, "the dropped cast pays nothing");
     assert_eq!(profile_xp(&player.game, FISHERMAN_PROFILE), xp);
-    assert!(player.is_free(GUNTHER), "no stuck trip after the reconnect");
-    let (_, _, game_id) = player.take_trip(GUNTHER);
+    assert!(player.is_free(BAYOU_BOAT), "no stuck trip after the reconnect");
+    let (_, _, game_id) = player.take_trip(BAYOU_BOAT);
     assert_eq!(game_id, 597, "a fresh Brambleback's Bayou trip");
 }
 
@@ -588,11 +637,11 @@ fn fishing_entry_uses_no_dev_commands() {
     let denied = player.send(&chat("realm goto Selvi Slowreel"));
     assert!(denied.dev_command_denied && denied.relocation.is_none());
     assert!(same_place(player.character.position, guide_position(REED)));
-    for npc in NEW_GUIDES {
+    for npc in EXTRA_GUIDES {
         player.at(npc);
-        let menu = player.send(&interact(npc));
+        let menu = player.send(&interact(actor(npc)));
         let option = menu_option(&menu, menu_label());
-        let choice = player.send(&select(npc, option as u32));
+        let choice = player.send(&select(actor(npc), option as u32));
         for out in [&menu, &choice] {
             assert!(!out.dev_command_denied && out.relocation.is_none() && out.zoning.is_none());
         }

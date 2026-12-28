@@ -94,7 +94,10 @@ pub(super) fn games(
         .filter_map(|game| Some(game_row(u32::try_from(game).ok()?, Kind::Spot)));
     let maps = (tower_defense.into_iter().flat_map(TowerDefense::game_ids))
         .filter_map(|game| Some(game_row(u32::try_from(game).ok()?, Kind::TowerDefense)));
-    (kart.into_iter().map(|id| game_row(id, Kind::Kart)))
+    // Activity 1079 opens the Garage. MiniGameData 1079 is a quest race, not
+    // a Games card. Reserve the actual card's key before deduplicating rows.
+    garage.into_iter()
+        .chain(kart.into_iter().map(|id| game_row(id, Kind::Kart)))
         .chain(derby.map(|id| game_row(id, Kind::Derby)))
         .chain(crafts)
         .chain(gathers)
@@ -105,7 +108,6 @@ pub(super) fn games(
         .chain(sword.and_then(|game| Some(game_row(u32::try_from(game.game_id()).ok()?, Kind::Sword))))
         .chain(maps)
         .chain(pirates.then(|| game_row(crate::ship_combat::GAME_ID, Kind::Pirates)))
-        .chain(garage)
         .collect()
 }
 

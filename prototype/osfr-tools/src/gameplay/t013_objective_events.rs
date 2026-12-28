@@ -353,7 +353,7 @@ fn play_cooking(game: &mut Gameplay, character: &CharacterState, base_ms: u64) {
         &crate::cooking::payload_packet(instance, "FRServer_ReadyForGameData").unwrap(),
         base_ms + 1,
     );
-    for stage in [1, 2, 3, 6, 17, 7] {
+    for stage in [2, 3, 1, 8, 6, 17, 7] {
         for kind in 0..4 {
             let text = format!("FRServer_StatUpdate\t{stage}\t{kind}\t1)");
             send(
@@ -365,7 +365,7 @@ fn play_cooking(game: &mut Gameplay, character: &CharacterState, base_ms: u64) {
         }
     }
     for kind in 4..8 {
-        let text = format!("FRServer_StatUpdate\t-1\t{kind}\t6)");
+        let text = format!("FRServer_StatUpdate\t-1\t{kind}\t7)");
         send(
             game,
             character,
@@ -1468,11 +1468,13 @@ fn fishing_pays_both_objectives_twice_and_replay_changes_nothing() {
             game.npc_quests.as_ref().unwrap().state().clone(),
         )
     };
+    let (bite, hook) = crate::fishing_service::FishingService::bite_and_hook_ms();
+    let timing = &content["timing"];
+    let landing = timing["fight_ms"].as_u64().unwrap() + timing["reel_up_ms"].as_u64().unwrap();
+    let mut at = FISHING_T0 + 10_000;
     for caught in 1..=3u32 {
-        let at = FISHING_T0 + u64::from(caught) * 10_000;
-        // L951: the bite and hook follow the shipped tuning.
-        let (bite, hook) = crate::fishing_service::FishingService::bite_and_hook_ms();
-        send(&mut game, &character, &fishing_cast(), at + 10);
+        let cast = send(&mut game, &character, &fishing_cast(), at + 10);
+        assert!(cast.replies.iter().any(|p| p.starts_with(&[138, 0, 8, 0])), "cast {caught}");
         game.tick(&character, at + 10 + bite).unwrap();
         game.tick(&character, at + 10 + hook).unwrap();
         let outcome = send(&mut game, &character, &fishing_reel(), at + 20 + hook);
@@ -1502,6 +1504,12 @@ fn fishing_pays_both_objectives_twice_and_replay_changes_nothing() {
                 "the refusal leaves both live objectives unchanged"
             );
         }
+        // The client sees the pull-up and catch card before casting again.
+        // A cast sent while those are pending is a retry, not another throw.
+        at += 20 + hook + landing;
+        let landed = game.tick(&character, at).unwrap();
+        let results = landed.replies.iter().filter(|p| p.starts_with(&[138, 0, 14, 0]));
+        assert_eq!(results.count(), 2, "one pull-up and one catch card");
     }
     assert_eq!(
         game.npc_quests
@@ -2548,17 +2556,25 @@ fn games_window_ore_rows_credit_their_own_game_and_ore() {
     game.begin_portal_game(93, row, &character, 2_000).unwrap();
     let instance = run_of(&game);
     finish_type8(&mut game, &character, instance, 1, 3_000);
+    // Numbered ore rows keep running at quota. An early advance pays nothing.
+    assert_eq!(item_count(&game, 2740), 0);
+    assert_eq!(counts(&game), vec![0, 0, 0]);
+    let run = game.mining.as_ref().unwrap().state().active.as_ref().unwrap();
+    assert_eq!(run.collected, [1]);
+    let end = 3_500 + u64::from(run.remaining_ms);
+    game.tick(&character, end).unwrap();
+    send(&mut game, &character, &type8_payload(instance, "OnNextLevelMsg"), end + 1);
     assert_eq!(item_count(&game, 2740), 1);
     assert_eq!(item_count(&game, 2739), 0, "no copper ore");
     assert_eq!(counts(&game), vec![1, 1, 0]);
-    send(&mut game, &character, &[26, 0, 42, 0], 4_000);
+    send(&mut game, &character, &[26, 0, 42, 0], end + 2);
 
     // Practice: no outputs, no XP, but the finished game credits.
     let xp = game.job_level(crate::mining::MINER_PROFILE_ID);
-    game.begin_portal_game(375, row, &character, 5_000).unwrap();
+    game.begin_portal_game(375, row, &character, end + 1_000).unwrap();
     let instance = run_of(&game);
     let items = game.inventory.state().clone();
-    finish_type8(&mut game, &character, instance, 1, 6_000);
+    finish_type8(&mut game, &character, instance, 1, end + 2_000);
     assert_eq!(game.inventory.state(), &items, "practice paid an item");
     assert_eq!(game.job_level(crate::mining::MINER_PROFILE_ID), xp);
     assert_eq!(counts(&game), vec![1, 1, 1]);

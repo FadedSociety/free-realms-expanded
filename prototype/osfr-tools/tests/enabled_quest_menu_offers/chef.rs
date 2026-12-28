@@ -21,6 +21,28 @@ pub(super) fn gumbo_choices() -> [[u32; 5]; 3] {
 }
 
 #[test]
+fn either_queensfields_referral_unlocks_honey_after_the_correct_hand_in() {
+    let fixture = gathering::fixture().with_bulk_quests();
+    let book = shipped();
+    let (farm, honey) = book.giver(CHARACTER, 9_000_000_107).unwrap();
+    for (id, reply) in [(3_050_009, 100545), (3_050_018, 116503)] {
+        let q = &book.records[&id];
+        let (state, _) = book.eligible(&fixture.game(None).state(), &[id]);
+        let (at, giver) = book.giver(CHARACTER, q.giver_npc_id).unwrap();
+        let mut client = Client::new(fixture.game(Some(state)), farm.clone());
+        assert!(matches!(client.step(honey).unwrap(), Step::Nothing));
+        client.approach(at);
+        assert_eq!(q.end_text_string_id, reply);
+        play_route(&mut client, q, giver, &std::cell::OnceCell::new(), 1);
+        client.approach(farm.clone());
+        let Step::Offer((_, card)) = client.step(honey).unwrap() else {
+            panic!("Honey did not offer Crazy Craving after {id}");
+        };
+        assert_eq!(card.quest_id, 3_050_010);
+    }
+}
+
+#[test]
 fn snack_harvest_exchanges_three_crops_then_feeds_aedon() {
     check_records(gathering::fixture(), "Cella harvest", |q| q.id == 3953324);
 }
@@ -265,6 +287,7 @@ impl Client {
             // must not pass Lucca's goal. One perfect fruit hit suffices on #2.
             let miss = id == 45 && serving != 2;
             let mut rounds = 0u32;
+            let mut missed = 0;
             for packet in &data.replies {
                 let row = osfr_tools::minigame::movie_text(packet).unwrap();
                 if !row.starts_with("OnPhaseDataMsg\t") {
@@ -272,13 +295,15 @@ impl Client {
                 }
                 let stage: i32 = row.split('^').nth(7).unwrap().parse().unwrap();
                 rounds += 1;
+                // Fried Starnut Stick prepares both Starnut and Snowberry.
+                missed += u32::from(miss && stage == 3);
                 for kind in 0..4 {
                     let n = u32::from(!(miss && stage == 3 && kind == 2));
                     self.send(text(&format!("FRServer_StatUpdate\t{stage}\t{kind}\t{n})"))).unwrap();
                 }
             }
             for kind in 4..8 {
-                let n = rounds - u32::from(miss && kind == 7);
+                let n = if kind == 7 { rounds - missed } else { rounds };
                 self.send(text(&format!("FRServer_StatUpdate\t-1\t{kind}\t{n})"))).unwrap();
             }
             if id == 45 {

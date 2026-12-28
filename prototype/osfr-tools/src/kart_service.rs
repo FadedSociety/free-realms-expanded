@@ -713,7 +713,7 @@ impl fmt::Display for ServiceError {
             ),
             ServiceError::GateRule => write!(
                 f,
-                "the coverage gate rule needs finish_gate and min_gates in 1..=gates"
+                "the coverage gate rule needs a finish gate and a reachable count of other gates"
             ),
             ServiceError::NonFiniteStart => write!(f, "start position is not finite"),
             ServiceError::ScheduleCount { steps, max } => {
@@ -1405,7 +1405,7 @@ fn validate_content(
             finish_gate,
             min_gates,
         }) => {
-            if !(1..=gates).contains(&finish_gate) || !(1..=gates).contains(&min_gates) {
+            if !(1..=gates).contains(&finish_gate) || !(1..gates).contains(&min_gates) {
                 return Err(ServiceError::GateRule);
             }
             vec![finish_gate]
@@ -1540,6 +1540,10 @@ impl KartService {
         self.phase
     }
 
+    pub(crate) fn lap_limit(&self) -> i32 {
+        self.content.progress_template.lap_limit
+    }
+
     pub fn session(&self) -> Option<&RaceSession> {
         self.session.as_ref()
     }
@@ -1661,7 +1665,8 @@ impl KartService {
                 )
             })
             .unwrap_or(0);
-        self.schedule_cursor = first;
+        // Keep the first unsent step. With an early Go, tick rebases pending
+        // setup (including the NPC count) to now, ahead of state 7.
         self.countdown_started_ms = now_ms;
         self.countdown_offset_ms = self
             .content
@@ -1744,7 +1749,9 @@ impl KartService {
             }
         }
         let mut replies = Vec::new();
-        while self.schedule_cursor < self.content.schedule.len() {
+        while !matches!(self.phase, RacePhase::Aborted | RacePhase::Finished)
+            && self.schedule_cursor < self.content.schedule.len()
+        {
             let step = self.content.schedule[self.schedule_cursor];
             if self.phase == RacePhase::Preparing
                 && matches!(
@@ -1806,6 +1813,10 @@ impl KartService {
         }
         if self.close_at_ms.is_some_and(|at| now_ms >= at) {
             self.close_at_ms = None;
+            // 00ba74d0 ignores further 33/14 updates once state 11 enables Close.
+            if let (Some(ai), Some(context)) = (&self.ai, self.context) {
+                replies.extend(ai.remaining_results(context.player_guid));
+            }
             replies.push(kart_entry::encode_inner(GAME_STATE_SUBTYPE, &11_i32.to_le_bytes()));
         }
         // C6: the AI racers' poses and the board, while the race runs and through the results hold.
@@ -1816,9 +1827,7 @@ impl KartService {
                     ai.hold_grid(now_ms, &mut replies);
                 }
             } else if racing || (self.phase == RacePhase::Finished && self.close_at_ms.is_some()) {
-                let position = self
-                    .weapon_pose
-                    .map_or(self.last_position, |observed| observed.pose.position);
+                let position = self.latest_position().0;
                 let laps = self.session.as_ref().map_or(0, RaceSession::laps_completed);
                 let best = self.session.as_ref().and_then(RaceSession::best_lap_ms);
                 let mut board_due = false;
@@ -2101,10 +2110,7 @@ impl KartService {
                     {
                         return Ok(ServiceOutcome::Refused(ServiceRefusal::WeaponUnavailable));
                     }
-                    let (previous, stamp) = self
-                        .weapon_pose
-                        .map(|p| (p.pose.position, p.at_ms))
-                        .unwrap_or((self.last_position, self.last_claim_ms));
+                    let (previous, stamp) = self.latest_position();
                     if now_ms < stamp {
                         return Ok(ServiceOutcome::Refused(ServiceRefusal::WeaponUnavailable));
                     }
@@ -2465,15 +2471,17 @@ impl KartService {
         if !coherent {
             return Err(ServiceError::CorruptSnapshot { field: "phase" });
         }
-        let gates = content.gates.len() as u32;
-        if snapshot.covered.len() > content.gates.len()
-            || (content.gate_rule.is_none() && !snapshot.covered.is_empty())
-            || snapshot
-                .covered
-                .iter()
-                .any(|gate| !(1..=gates).contains(gate))
-        {
-            return Err(ServiceError::CorruptSnapshot { field: "covered" });
+        // Only distinct non-finish gates earn coverage. In particular, a saved finish
+        // cannot stand in for the last missing checkpoint after a restore.
+        let mut covered = BTreeSet::new();
+        for &gate in &snapshot.covered {
+            if !matches!(content.gate_rule, Some(GateRule::Coverage { finish_gate, .. }) if gate != finish_gate)
+                || !matches!(snapshot.phase, RacePhase::Racing | RacePhase::Aborted)
+                || !(1..=content.gates.len() as u32).contains(&gate)
+                || !covered.insert(gate)
+            {
+                return Err(ServiceError::CorruptSnapshot { field: "covered" });
+            }
         }
         Ok(Self {
             content: std::sync::Arc::new(content),
@@ -2504,7 +2512,7 @@ impl KartService {
             reward_taken: snapshot.reward_taken,
             close_at_ms: None,
             ai: None,
-            covered: snapshot.covered.iter().copied().collect(),
+            covered,
         })
     }
 
@@ -2524,6 +2532,15 @@ impl KartService {
             });
         }
         Ok(elapsed)
+    }
+
+    // Native 33/6 can go quiet across several gates. A newer accepted gate or
+    // pickup supersedes that position, but a pose never earns claim credit.
+    fn latest_position(&self) -> ([f32; 3], u64) {
+        match self.weapon_pose {
+            Some(p) if p.at_ms >= self.last_claim_ms => (p.pose.position, p.at_ms),
+            _ => (self.last_position, self.last_claim_ms),
+        }
     }
 
     /// Movement authority shared by gate hits and pickup claims: finite position, a monotonic
@@ -2794,8 +2811,8 @@ impl KartService {
             // A finished race keeps its last progress frame; no effect expires after it.
             self.shield_expiry = None;
         }
-        // C6: the field reads the claimed position, and a finish fixes the place before the local
-        // racer's final `33/14` is written; every AI's final row goes out first.
+        // Fix the local place before writing its final 33/14. Drivers still racing
+        // retain their completed-lap times while the results board is waiting.
         let mut replies = Vec::new();
         if let Some(ai) = &mut self.ai {
             ai.observe_local(position, laps_completed, now_ms);
@@ -2893,13 +2910,20 @@ impl KartService {
         let mut payload = self.content.progress_template;
         payload.racer_guid = player_guid;
         payload.laps_completed = laps_completed as i32;
-        payload.lap_limit = self.content.laps as i32;
-        payload.local_racer = 1;
+        // 00ba74d0 selects the local racer by GUID. Setting byte 0x18 instead
+        // suppresses RaceTimer:StartStopWatch and the lap cues in 00ba1c70.
+        payload.local_racer = 0;
         payload.best_lap_bits = (best_lap_ms.unwrap_or(0) as f32 / 1_000.0).to_bits();
-        let elapsed = now_ms.saturating_sub(self.race_started_ms) as f32 / 1_000.0;
-        payload.total_time_bits = elapsed.to_bits();
+        // Capture 23067 -> 23075: total stays at the previous crossing while
+        // the running clock restarts. This also applies to races without an AI field.
+        let completed = self.session.as_ref().map_or(0, RaceSession::completed_elapsed_ms);
+        payload.total_time_bits = (completed as f32 / 1_000.0).to_bits();
         if let Some(ai) = &self.ai {
             ai.apply_local(&mut payload, now_ms);
+        } else {
+            let lap = now_ms.saturating_sub(self.race_started_ms).saturating_sub(completed);
+            payload.unknown_1d_bits = (lap as f32 / 1_000.0).to_bits();
+            payload.tail_0x29 = player_guid;
         }
         kart_entry::encode_inner(
             PROGRESS_SUBTYPE,

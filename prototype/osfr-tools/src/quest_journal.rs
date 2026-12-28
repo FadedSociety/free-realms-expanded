@@ -280,8 +280,8 @@ impl Pin {
 
 /// Where the server knows things are. Each lookup answers "unknown" with `None`.
 pub struct Places<'a> {
-    /// NPC id -> position (zone 0, the one continent; regional labels are not zones).
-    pub npc: &'a dyn Fn(u64) -> Option<[f32; 3]>,
+    /// NPC id -> (visible destination, scene, position). An instance may route via its guide.
+    pub npc: &'a dyn Fn(u64) -> Option<(u64, u32, [f32; 3])>,
     /// Actor kind and optional required starter -> (guid, home position) of a field enemy.
     pub enemy: &'a dyn Fn(u32, Option<u64>) -> Option<(u64, [f32; 3])>,
     /// Reach-POI id -> (zone, position).
@@ -305,7 +305,7 @@ pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Opt
         ObjectiveKind::TalkToNpc { npc_id }
         | ObjectiveKind::InteractNpc { npc_id }
         | ObjectiveKind::DeliverItem { npc_id, .. } => {
-            (*npc_id, OPEN_WORLD_ZONE, (places.npc)(*npc_id)?)
+            (places.npc)(*npc_id)?
         }
         ObjectiveKind::KillActorKind { actor_kind_id } => {
             // A field enemy of the kind wins; a kind that only fights inside a battle
@@ -324,6 +324,11 @@ pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Opt
             };
             (guid, OPEN_WORLD_ZONE, position)
         }
+        // Both the apprentice and the specimens are inside Mushroom Cavern.
+        ObjectiveKind::CollectNode { .. } if quest_id == 3_958_194 => {
+            let (guid, position) = (places.battle)(13032)?;
+            (guid, OPEN_WORLD_ZONE, position)
+        }
         ObjectiveKind::EnterFight { fight_id: encounter_id }
         | ObjectiveKind::CompleteDungeon { encounter_id } => {
             let (guid, position) = (places.battle)(*encounter_id)?;
@@ -340,7 +345,7 @@ pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Opt
         // pin nothing.
         ObjectiveKind::AnyOf { .. } => {
             let npc_id = objective.kind.talk_targets().next()?;
-            (npc_id, OPEN_WORLD_ZONE, (places.npc)(npc_id)?)
+            (places.npc)(npc_id)?
         }
         _ => return None,
     };

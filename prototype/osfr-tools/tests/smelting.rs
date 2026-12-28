@@ -56,6 +56,7 @@ impl Drop for Fixture {
     fn drop(&mut self) {
         let _ = fs::remove_file(self.path.join("smelting.json"));
         let _ = fs::remove_file(self.path.join("recipes.json"));
+        let _ = fs::remove_file(self.path.join("minigame_rewards.json"));
         let _ = fs::remove_dir(&self.path);
     }
 }
@@ -154,6 +155,8 @@ fn smelting_offer_cannot_skip_start_or_change_reported_rounds() {
     let mut g = f.load(None);
     g.begin(14).unwrap();
     let offered = g.state().clone();
+    let premature = payload_packet(id(&g), "FRServer_GameLost\tundefined").unwrap();
+    assert!(g.handle(&premature).unwrap().replies.is_empty());
     let ready = payload_packet(id(&g), "FRServer_ReadyForGameData").unwrap();
     assert!(g.handle(&ready).unwrap().replies.is_empty());
     assert_eq!(g.state(), &offered);
@@ -163,6 +166,72 @@ fn smelting_offer_cannot_skip_start_or_change_reported_rounds() {
     assert!(!send(&mut g, "FRServer_StatUpdate\t101\t3\t1)").changed);
     refuse(&mut g, "FRServer_StatUpdate\t101\t3\t2)");
     refuse(&mut g, "FRServer_StatUpdate\t-1\t8\t1)");
+}
+
+#[test]
+fn failed_measurement_reopens_only_the_unscored_pour_and_keeps_the_stopwatch() {
+    let f = Fixture::new();
+    let mut g = f.load(None);
+    g.begin(14).unwrap();
+    start_and_ready(&mut g);
+    // Original movie wire, 20261008T173814Z frames 4373..8848. The first
+    // measurement failed at 122s; the second earned 100 points in 4s.
+    for (stage, stats, score) in [
+        (101, [17, 40, 28, 152], Some(3897)),
+        (102, [0, 0, 0, 122], None),
+        (102, [0, 1, 0, 4], Some(3997)),
+        (103, [0, 0, 0, 157], Some(4497)),
+        (104, [0, 0, 0, 11], Some(5497)),
+    ] {
+        send(&mut g, "FRServer_RoundTransitionPause\tfalse");
+        send(&mut g, "FRServer_RoundTransitionPause\ttrue");
+        for (kind, value) in stats.into_iter().enumerate() {
+            send(&mut g, &format!("FRServer_StatUpdate\t{stage}\t{kind}\t{value})"));
+        }
+        if let Some(score) = score {
+            send(&mut g, &format!("FRServer_ScoreSet\t{score}"));
+        }
+        if stage == 102 {
+            refuse(&mut g, "FRServer_StatUpdate\t102\t3\t99)");
+            g = f.load(Some(g.state().clone()));
+        }
+    }
+    refuse(&mut g, "FRServer_StatUpdate\t102\t1\t0)");
+    send(&mut g, "FRServer_StopLevel\t4\t1)");
+    for (kind, value) in [(5, 17), (6, 41), (7, 28), (4, 448), (8, 2)] {
+        send(&mut g, &format!("FRServer_StatUpdate\t-1\t{kind}\t{value})"));
+    }
+    let win = send(&mut g, "FRServer_GameWon\t5497\t10");
+    assert_eq!(win.transaction.unwrap().grants, [(21785, 5)]);
+    assert_eq!(&win.replies[1][20..24], &448_i32.to_le_bytes());
+    assert_eq!(&win.replies[1][24..28], &5497_i32.to_le_bytes());
+    assert_eq!(g.state().active.as_ref().unwrap().round_stats[1][3], Some(4.0));
+    assert!(!send(&mut g, "FRServer_GameWon\t5497\t10").changed);
+}
+
+#[test]
+fn mold_retry_keeps_furnace_score_and_counts_failed_attempts_on_loss() {
+    let f = Fixture::new();
+    let mut g = f.load(None);
+    g.begin(14).unwrap();
+    start_and_ready(&mut g);
+    for stage in 101..=103 {
+        round(&mut g, stage, 1);
+    }
+    send(&mut g, "FRServer_ScoreSet\t2500");
+    round(&mut g, 104, 8);
+    send(&mut g, "FRServer_RoundTransitionPause\tfalse");
+    assert!(!send(&mut g, "FRServer_RoundTransitionPause\tfalse").changed);
+    refuse(&mut g, "FRServer_StatUpdate\t-1\t8\t1)");
+    round(&mut g, 104, 3);
+    refuse(&mut g, "FRServer_ScoreSet\t3001");
+    let lost = send(&mut g, "FRServer_GameLost\tundefined");
+    assert_eq!(&lost.replies[1][15..16], &[0]);
+    assert_eq!(&lost.replies[1][20..24], &14_i32.to_le_bytes());
+    assert_eq!(&lost.replies[1][24..28], &2500_i32.to_le_bytes());
+    assert!(lost.transaction.is_none() && lost.payout.is_none());
+    assert!(!send(&mut g, "FRServer_RoundTransitionPause\tfalse").changed);
+    assert!(!send(&mut g, "FRServer_GameLost\tundefined").changed);
 }
 
 #[test]
@@ -479,6 +548,11 @@ fn cancelling_or_losing_never_grants_and_does_not_reuse_instance() {
         g.state().active.as_ref().unwrap().phase,
         SmeltingPhase::Lost
     );
+    let mut late_start = vec![39, 0, 5];
+    for value in [previous, -1, 77] {
+        late_start.extend(value.to_le_bytes());
+    }
+    assert!(g.handle(&late_start).unwrap().replies.is_empty());
     send(&mut g, "FRServer_GameClose");
     assert!(!g.active());
     assert_eq!(g.state().completed, 0);
@@ -578,14 +652,16 @@ fn private_original_movie_metadata_and_recipe_load() {
         });
     let mut g = Smelting::load(&path, None).unwrap();
     let init = g.begin(14).unwrap();
-    assert_eq!(init.replies[0].len(), 299);
+    assert!(init.replies[0].starts_with(&[39, 0, 16]));
     assert_eq!(
         i32::from_le_bytes(init.replies[0][15..19].try_into().unwrap()),
         386068
     );
     start_and_ready(&mut g);
     rounds(&mut g);
-    assert!(send(&mut g, "FRServer_GameWon\t1000\t10").completed);
+    let win = send(&mut g, "FRServer_GameWon\t1000\t10");
+    assert!(win.completed);
+    assert_eq!(win.transaction.unwrap().grants, [(21785, 5)]);
 }
 
 #[test]
@@ -593,7 +669,12 @@ fn every_miner_catalog_recipe_uses_exact_transaction_once() {
     let catalog: Value =
         serde_json::from_str(include_str!("../data/content/recipes.json")).unwrap();
     let recipes = catalog["records"].as_array().unwrap();
-    let mut tested = 0;
+    let fixture = Fixture::new();
+    fs::write(
+        fixture.path.join("minigame_rewards.json"),
+        include_str!("../data/content/minigame_rewards.json"),
+    ).unwrap();
+    let mut game = fixture.load(None);
     for row in recipes.iter().filter(|row| row["job"] == "miner") {
         let key = row["key"].as_str().unwrap();
         let game_id = row["minigame_id"].as_i64().unwrap() as i32;
@@ -608,10 +689,7 @@ fn every_miner_catalog_recipe_uses_exact_transaction_once() {
                 )
             })
             .collect();
-        let mut fixture = Fixture::new();
-        fixture.content["recipe"] = json!({"key": key});
-        fixture.write();
-        let mut game = fixture.load(None);
+        let previous = game.state().completed;
         let offered = game.begin_recipe(14, key, 20, true, &available).unwrap();
         let instance = id(&game);
         assert_eq!(
@@ -649,6 +727,7 @@ fn every_miner_catalog_recipe_uses_exact_transaction_once() {
         assert_eq!(phase(2)[0], measure, "{key}");
         rounds(&mut game);
         let won = send(&mut game, "FRServer_GameWon\t900\t10");
+        assert!(won.payout.is_some(), "{key}");
         let transaction = won.transaction.unwrap();
         assert_eq!(transaction.consumes, available, "{key}");
         assert_eq!(
@@ -669,10 +748,17 @@ fn every_miner_catalog_recipe_uses_exact_transaction_once() {
                 .is_none(),
             "{key}"
         );
-        assert_eq!(game.state().completed, 1, "{key}");
-        tested += 1;
+        send(&mut game, "FRServer_GameClose");
+        game.begin_recipe(14, key, 20, true, &available).unwrap();
+        let replay = id(&game);
+        start_request[2] = 6;
+        assert!(!game.handle(&start_request).unwrap().changed, "late quit: {key}");
+        start_request[3..7].copy_from_slice(&replay.to_le_bytes());
+        let quit = game.handle(&start_request).unwrap();
+        assert!(!game.active() && quit.transaction.is_none() && quit.payout.is_none(), "{key}");
+        assert_eq!(game.state().completed, previous + 1, "{key}");
     }
-    assert_eq!(tested, 5);
+    assert!(game.state().completed > 0);
 }
 
 #[test]

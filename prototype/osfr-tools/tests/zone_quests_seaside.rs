@@ -338,6 +338,15 @@ fn rainchaser_unlocks_each_bucket_and_only_pays_for_matching_returns() {
         let mut props: Vec<_> = started.replies.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]))
             .map(|p| parse_add_npc(p).unwrap()).filter(|a| matches!(a.model_id, 859 | 860)).collect();
         assert_eq!(props.len(), trips);
+        for prop in &props {
+            assert_eq!(prop.is_interactable, 1);
+            assert!(prop.unknown_float_51 > 0.);
+            // The native Use cursor must belong to this live actor, not the bucket or a stale run.
+            let mut cursor = vec![35, 0, 12, 0, 1, 0, 0, 0];
+            cursor.extend(prop.actor_id.to_le_bytes());
+            cursor.extend([1, 17, 0]);
+            assert!(started.replies.contains(&cursor), "no Use cursor for {}", prop.actor_id);
+        }
         let stars = props.iter().filter(|p| p.model_id == 859).count();
         assert_eq!(stars, match trips { 4 => 4, 6 => 0, _ => 6 });
         if trips == 12 {
@@ -349,6 +358,10 @@ fn rainchaser_unlocks_each_bucket_and_only_pays_for_matching_returns() {
             let (right, wrong) = if object.model_id == 859 { (STARS, SHELLS) } else { (SHELLS, STARS) };
             let right_pos = here(&game, right);
             let wrong_pos = here(&game, wrong);
+            assert_eq!(object.composite_effect_id, 15381, "bubbles mark the pickup, not its bucket");
+            let distance = (object.position[0] - right_pos.position[0])
+                .hypot(object.position[2] - right_pos.position[2]);
+            assert!((6.0..=18.0).contains(&distance), "unreachable timed trip: {distance}");
             let grabbed = use_prop(&mut game, &pos, object.actor_id, 1, now);
             assert!(grabbed.replies.iter().any(|p| p.starts_with(&[35, 0, 3, 0])));
             assert_eq!(counts(&game, quest), expected);
@@ -673,11 +686,11 @@ fn early_turn_in_is_refused() {
     assert_eq!(counts(&game, WELCOME.id), [1, 0, 0]);
     assert_eq!(pending_turnin(&game), None);
 
-    // Cole's menu lists the 3000320 turn-in (`quests_accepted`); choosing it is refused.
+    // No premature hand-in in the menu, even with an explicit recipient.
     let before = saved(&game);
     let menu = interact(&mut game, &cole, COLE, now);
-    let choice = menu_option(&menu, WELCOME.card[0]);
-    if let Ok(chosen) = game.handle_in_world(&npc_select(COLE, choice), &cole, now + 1) {
+    assert_eq!(npc_quest_chain::find_menu_option(&menu, WELCOME.card[0]), None);
+    if let Ok(chosen) = game.handle_in_world(&npc_select(COLE, 2), &cole, now + 1) {
         assert!(!chosen.changed, "the menu turn-in changed gameplay");
         assert!(
             !chosen

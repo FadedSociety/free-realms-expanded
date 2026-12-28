@@ -9,6 +9,7 @@ use std::{
 };
 static NEXT: AtomicU64 = AtomicU64::new(0);
 const STAGES: [i32; 6] = [1, 2, 3, 6, 17, 7];
+const STEW: [i32; 7] = [2, 3, 1, 8, 6, 17, 7];
 
 struct Fixture {
     path: PathBuf,
@@ -60,6 +61,7 @@ impl Drop for Fixture {
     fn drop(&mut self) {
         let _ = fs::remove_file(self.path.join("cooking.json"));
         let _ = fs::remove_file(self.path.join("recipes.json"));
+        let _ = fs::remove_file(self.path.join("minigame_rewards.json"));
         let _ = fs::remove_dir(&self.path);
     }
 }
@@ -130,7 +132,7 @@ fn captured_native_go_sentinel_starts_only_the_matching_offered_instance() {
     malformed.pop();
     assert!(game.handle(&malformed).is_err());
     assert_eq!(game.state(), &playing);
-    assert_eq!(game.handle(&sentinel_payload).unwrap().replies.len(), 8);
+    assert_eq!(game.handle(&sentinel_payload).unwrap().replies.len(), STEW.len() + 2);
     let supplied = game.state().clone();
     assert!(game.handle(&sentinel_payload).unwrap().replies.is_empty());
     assert_eq!(game.state(), &supplied);
@@ -147,6 +149,14 @@ fn ready(g: &mut Cooking) {
     send(g, "FRServer_ReadyForGameData");
 }
 
+// Recreate the old serialized shape, not just a new run with its version changed.
+fn legacy_run(f: &Fixture, g: &Cooking, version: u32) -> Cooking {
+    let mut saved = serde_json::to_value(g.state()).unwrap();
+    saved["version"] = json!(version);
+    saved["active"]["round_stats"] = serde_json::to_value([[None::<u32>; 4]; 6]).unwrap();
+    f.load(Some(serde_json::from_value(saved).unwrap()))
+}
+
 #[test]
 fn actual_native_stat_suffix_is_numeric_only_and_preserves_order_and_economy() {
     let f = Fixture::new();
@@ -154,7 +164,10 @@ fn actual_native_stat_suffix_is_numeric_only_and_preserves_order_and_economy() {
     // Native162238 restored/canceled instance46000001 before this offer.
     g.begin(45).unwrap();
     g.cancel();
-    ready(&mut g);
+    g.begin(45).unwrap();
+    let mut g = legacy_run(&f, &g, 2);
+    start(&mut g);
+    send(&mut g, "FRServer_ReadyForGameData");
     assert_eq!(id(&g), 46_000_002);
     let captured = [
         "27000e82e7bd02ffffffffffffffff1c00000046525365727665725f53746174557064617465093109300933332900",
@@ -222,15 +235,17 @@ fn actual_native_stat_suffix_is_numeric_only_and_preserves_order_and_economy() {
     assert_eq!(g.state(), &before);
 }
 fn rounds(g: &mut Cooking) {
-    for stage in STAGES {
+    let stages: &[i32] = if g.state().version < 3 { &STAGES } else { &STEW };
+    for stage in stages {
         for kind in 0..4 {
             send(g, &format!("FRServer_StatUpdate\t{stage}\t{kind}\t1"));
         }
     }
 }
 fn totals(g: &mut Cooking) {
+    let count = if g.state().version < 3 { STAGES.len() } else { STEW.len() };
     for kind in 4..8 {
-        send(g, &format!("FRServer_StatUpdate\t-1\t{kind}\t6"));
+        send(g, &format!("FRServer_StatUpdate\t-1\t{kind}\t{count}"));
     }
 }
 fn vector(name: &str) -> Vec<u8> {
@@ -265,6 +280,7 @@ fn native_protocol_matches_compiled_community_vectors() {
     let mut info = vector("info");
     info[31..35].copy_from_slice(&10_i32.to_le_bytes());
     assert_eq!(g.begin(45).unwrap().replies[0], info);
+    let mut g = legacy_run(&f, &g, 2);
     let launched = start(&mut g);
     assert_eq!(launched.replies[0], vector("start"));
     assert_eq!(launched.replies[1], vector("launch"));
@@ -308,7 +324,10 @@ fn six_ordered_rounds_create_fixed_recipe_intent_once_and_restore() {
     let f = Fixture::new();
     let mut g = f.load(None);
     assert!(g.begin(43).is_err());
-    ready(&mut g);
+    g.begin(45).unwrap();
+    let mut g = legacy_run(&f, &g, 2);
+    start(&mut g);
+    send(&mut g, "FRServer_ReadyForGameData");
     assert!(g.begin(45).is_err());
     assert_eq!(
         g.requirements(),
@@ -334,6 +353,12 @@ fn six_ordered_rounds_create_fixed_recipe_intent_once_and_restore() {
     restored.cancel();
     restored.begin(45).unwrap();
     assert_ne!(id(&restored), old);
+    start(&mut restored);
+    assert_eq!(send(&mut restored, "FRServer_ReadyForGameData").replies.len(), STEW.len() + 2);
+    rounds(&mut restored);
+    totals(&mut restored);
+    assert!(send(&mut restored, "FRServer_GameWon\t900\t0").completed);
+    assert_eq!(restored.state().completed, 2);
 }
 
 #[test]
@@ -342,10 +367,10 @@ fn malformed_unordered_early_or_forged_reports_do_not_commit() {
     let mut g = f.load(None);
     ready(&mut g);
     for text in [
-        "FRServer_StatUpdate\t2\t0\t1",
-        "FRServer_StatUpdate\t1\t0\tNaN",
-        "FRServer_StatUpdate\t1\t1\t1.2",
-        "FRServer_StatUpdate\t1\t3\t3601",
+        "FRServer_StatUpdate\t1\t0\t1",
+        "FRServer_StatUpdate\t2\t0\tNaN",
+        "FRServer_StatUpdate\t2\t1\t1.2",
+        "FRServer_StatUpdate\t2\t3\t3601",
         "FRServer_StatUpdate\t-1\t4\t1",
         "FRServer_GameWon\t900\t0",
         "FRServer_GameWon\t900\t999",
@@ -380,7 +405,10 @@ fn malformed_unordered_early_or_forged_reports_do_not_commit() {
 fn final_totals_and_all_six_rounds_are_required_for_reward() {
     let f = Fixture::new();
     let mut g = f.load(None);
-    ready(&mut g);
+    g.begin(45).unwrap();
+    let mut g = legacy_run(&f, &g, 2);
+    start(&mut g);
+    send(&mut g, "FRServer_ReadyForGameData");
     rounds(&mut g);
     assert!(
         g.handle(&payload_packet(id(&g), "FRServer_GameWon\t900\t0").unwrap())
@@ -409,9 +437,45 @@ fn a_slow_real_win_is_still_a_win() {
     rounds(&mut g);
     send(&mut g, "FRServer_StatUpdate	-1	4	36");
     for kind in 5..8 {
-        send(&mut g, &format!("FRServer_StatUpdate	-1	{kind}	6"));
+        send(&mut g, &format!("FRServer_StatUpdate	-1	{kind}	7"));
     }
     assert!(send(&mut g, "FRServer_GameWon	900	0").changed);
+}
+
+#[test]
+fn stew_needs_the_final_stir_and_a_retry_starts_from_chopping() {
+    let f = Fixture::new();
+    let mut g = f.load(None);
+    g.begin(45).unwrap();
+    let old = id(&g);
+    let lost = payload_packet(old, "FRServer_GameLost\tundefined").unwrap();
+    assert!(g.handle(&lost).unwrap().replies.is_empty());
+    start(&mut g);
+    assert!(g.handle(&lost).unwrap().replies.is_empty());
+    send(&mut g, "FRServer_ReadyForGameData");
+    for stage in &STEW[..6] {
+        for kind in 0..4 {
+            send(&mut g, &format!("FRServer_StatUpdate\t{stage}\t{kind}\t1)"));
+        }
+    }
+    let before = g.state().clone();
+    let mut truncated = before.clone();
+    truncated.active.as_mut().unwrap().round_stats = Box::new([[Some(1.0); 4]; 6]);
+    assert!(Cooking::load(&f.path, Some(truncated)).is_err());
+    for message in ["FRServer_StatUpdate\t-1\t5\t6)", "FRServer_GameWon\t900\t0"] {
+        assert!(g.handle(&payload_packet(old, message).unwrap()).is_err());
+        assert_eq!(g.state(), &before);
+    }
+    let quit = g.cancel();
+    assert!(quit.transaction.is_none() && quit.payout.is_none());
+    ready(&mut g);
+    assert_ne!(id(&g), old);
+    assert!(!g.handle(&lost).unwrap().changed);
+    assert!(g.handle(&payload_packet(id(&g), "FRServer_StatUpdate\t7\t0\t1)").unwrap()).is_err());
+    rounds(&mut g);
+    totals(&mut g);
+    assert!(send(&mut g, "FRServer_GameWon\t900\t0").completed);
+    assert_eq!(g.state().completed, 1);
 }
 
 #[test]
@@ -421,6 +485,8 @@ fn loss_close_and_stale_attempt_never_grant() {
     ready(&mut g);
     let old = id(&g);
     let lost = send(&mut g, "FRServer_GameLost\tundefined");
+    assert!(start(&mut g).replies.is_empty());
+    assert!(send(&mut g, "FRServer_GameLost\tundefined").replies.is_empty());
     assert!(lost.transaction.is_none());
     assert_eq!(g.state().active.as_ref().unwrap().phase, CookingPhase::Lost);
     assert!(
@@ -456,6 +522,7 @@ fn native_results_wait_for_actual_close_ack_and_replays_preserve_recipe() {
         [14, 18, 47, 19]
     );
     let terminal = g.state().clone();
+    assert!(start(&mut g).replies.is_empty());
     for (offset, value) in [(3, active), (3, active - 1), (7, 0), (11, 46), (11, 77)] {
         let mut altered = ack.clone();
         altered[offset..offset + 4].copy_from_slice(&value.to_le_bytes());
@@ -536,7 +603,12 @@ fn every_cooking_catalog_recipe_uses_exact_transaction_once() {
     let catalog: Value =
         serde_json::from_str(include_str!("../data/content/recipes.json")).unwrap();
     let recipes = catalog["records"].as_array().unwrap();
-    let mut tested = 0;
+    let fixture = Fixture::new();
+    fs::write(
+        fixture.path.join("minigame_rewards.json"),
+        include_str!("../data/content/minigame_rewards.json"),
+    ).unwrap();
+    let mut game = fixture.load(None);
     for row in recipes.iter().filter(|row| row["job"] == "chef") {
         let key = row["key"].as_str().unwrap();
         let available: Vec<_> = row["ingredients"]
@@ -550,10 +622,7 @@ fn every_cooking_catalog_recipe_uses_exact_transaction_once() {
                 )
             })
             .collect();
-        let mut fixture = Fixture::new();
-        fixture.content["recipe"] = json!({"key": key});
-        fixture.write();
-        let mut game = fixture.load(None);
+        let previous = game.state().completed;
         let offered = game.begin_recipe(45, key, 20, true, &available).unwrap();
         let instance = id(&game);
         let expected_game = row["minigame_id"].as_i64().unwrap_or(46) as i32;
@@ -568,10 +637,34 @@ fn every_cooking_catalog_recipe_uses_exact_transaction_once() {
         }
         game.handle(&start_request).unwrap();
         let data = send(&mut game, "FRServer_ReadyForGameData");
-        let stages: &[i32] = match expected_game {
-            174 => &[2, 3, 6, 17, 7],
-            182 => &[3, 2, 6, 17, 7],
-            _ => &STAGES,
+        let (stages, ingredients): (&[i32], &[i32]) = match key {
+            "chef.strong_arm_stew.sample" => (&STEW, &[24, 40, 10, 10, 50, 46, 46]),
+            "chef.spiralmint_steak" => (&[2, 3, 1, 8, 17, 11], &[26, 39, 10, 10, 42, 42]),
+            "chef.savory_spiralmint_soup" => (&[2, 3, 3, 6, 17, 7], &[26, 39, 40, 49, 46, 46]),
+            "chef.mystery_pot_roast" => (&[1, 8, 3, 3, 17, 11], &[8, 8, 41, 40, 42, 42]),
+            "chef.glerga_s_gourmet_goulash" => (&[3, 2, 2, 6, 17, 7], &[41, 24, 26, 49, 46, 46]),
+            "chef.gummyfruit_topped_sundae" => (&[3, 3, 13, 17], &[40, 34, 21, 44]),
+            "chef.briarmelon_surprise" => (&[3, 10, 13, 17], &[37, 13, 22, 44]),
+            "chef.burnetta_s_curious_creation" => (&[3, 10, 1, 8, 17, 11], &[36, 12, 8, 8, 42, 42]),
+            "chef.candied_briarmelon" => (&[3, 3, 2, 17, 11], &[37, 40, 24, 42, 42]),
+            "chef.crispy_choychoy_delight" => (&[10, 9, 2, 17, 11], &[14, 31, 24, 42, 42]),
+            "chef.de_flor_family_fried_dumplings" => (&[2, 3, 3, 4, 17], &[24, 35, 41, 23, 45]),
+            "chef.fried_starnut_stick" => (&[3, 3, 2, 17, 11], &[34, 38, 26, 42, 42]),
+            "chef.gummyfruit_gumbo" => (&[10, 9, 3, 6, 17, 7], &[12, 33, 40, 49, 46, 46]),
+            "chef.honey_roasted_moonbean" => (&[10, 3, 3, 17, 11], &[13, 37, 40, 42, 42]),
+            "chef.merri_s_marinated_mystery_meat" => (&[1, 8, 3, 2, 17, 11], &[8, 8, 35, 26, 42, 42]),
+            "chef.moonbean_mousse" => (&[10, 3, 13, 17], &[13, 41, 22, 44]),
+            "chef.moonbean_sundae_sweettreat" => (&[10, 3, 13, 17], &[13, 41, 21, 44]),
+            "chef.oddly_colored_omelette" => (&[2, 1, 4, 17, 11], &[25, 11, 23, 45, 42]),
+            "chef.rainleaf_wrapped_dumplings" => (&[2, 2, 1, 4, 17, 11], &[24, 26, 11, 23, 45, 42]),
+            "chef.royal_stew_du_jour" => (&[1, 8, 1, 8, 3, 6, 17, 7], &[10, 10, 9, 9, 40, 49, 46, 46]),
+            "chef.seared_stainberry" => (&[3, 2, 2, 17, 11], &[41, 24, 25, 42, 42]),
+            "chef.sizzling_snowberry_saute" => (&[3, 2, 1, 8, 17, 11], &[38, 24, 9, 9, 42, 42]),
+            "chef.slugmud_surprise" => (&[9, 10, 6, 17, 7], &[31, 14, 49, 46, 46]),
+            "chef.spicy_vegetable_stirfry" => (&[3, 2, 2, 17, 11], &[35, 25, 24, 42, 42]),
+            "chef.stainberry_chocolate_gumdrop" => (&[3, 3, 9, 13, 17], &[40, 41, 32, 22, 44]),
+            "chef.starnut_sundae" => (&[3, 3, 13, 17], &[34, 41, 22, 44]),
+            _ => (&STAGES, &[10, 24, 40, 49, 46, 46]),
         };
         assert_eq!(data.replies.len(), stages.len() + 2, "{key}");
         for (i, stage) in stages.iter().enumerate() {
@@ -580,22 +673,40 @@ fn every_cooking_catalog_recipe_uses_exact_transaction_once() {
             assert_eq!(columns[1], expected_game.to_string());
             assert_eq!(columns[2], (i + 1).to_string());
             assert_eq!(columns[7], stage.to_string(), "{key}");
-            match (expected_game, i) {
-                (174, 0) => assert_eq!(columns[8], "26"),
-                (174, 1) => assert_eq!(columns[8], "39"),
-                (182, 0) => assert_eq!(columns[8], "41"),
-                (182, 1) => assert_eq!(columns[8], "24"),
+            assert_eq!(columns[8], ingredients[i].to_string(), "{key}");
+            match (expected_game, *stage, ingredients[i]) {
+                (46 | 173, 1, 10) if stages != STAGES => {
+                    assert_eq!((columns[9], columns[14]), ("8", "250"));
+                }
+                (178 | 180, 1, 8) => assert_eq!((columns[9], columns[14]), ("12", "250")),
+                (194, 4, 23) => assert_eq!(columns[10], "5"), // IT3hnZ3ZtOE 38 s
+                (_, 8, 10) => assert_eq!((columns[9], columns[11]), ("4", "500")),
+                (_, 8, 8) => assert_eq!((columns[9], columns[11]), ("6", "500")),
+                (180 | 182, 3, 41) | (183, 3, 40) => assert_eq!(columns[10], "5"),
+                (46 | 173 | 180 | 183, 3, _) if stages != STAGES => assert_eq!(columns[10], "6"),
+                (46, 7, _) if stages == STEW => assert_eq!(columns[9], "6"),
+                (174, 7, _) => assert_eq!(columns[9], "8"),
+                (182, 7, _) => assert_eq!(columns[9], "10"),
                 _ => {}
             }
+            if i > 0 && stages[i - 1] == *stage {
+                game = fixture.load(Some(game.state().clone()));
+                assert!(!send(&mut game, &format!("FRServer_StatUpdate\t{stage}\t3\t{i}")).changed);
+                let mut skip = payload_packet(instance, &format!("FRServer_StatUpdate\t{}\t0\t1", stages[i + 1])).unwrap();
+                skip[11..15].copy_from_slice(&(-1i32).to_le_bytes());
+                assert!(game.handle(&skip).is_err(), "{key}");
+            }
             for kind in 0..4 {
-                send(&mut game, &format!("FRServer_StatUpdate\t{stage}\t{kind}\t1"));
+                send(&mut game, &format!("FRServer_StatUpdate\t{stage}\t{kind}\t{}", i + 1));
             }
         }
+        let total = stages.len() * (stages.len() + 1) / 2;
         for kind in 4..8 {
-            send(&mut game, &format!("FRServer_StatUpdate\t-1\t{kind}\t{}", stages.len()));
+            send(&mut game, &format!("FRServer_StatUpdate\t-1\t{kind}\t{total}"));
         }
         game = fixture.load(Some(game.state().clone()));
         let won = send(&mut game, "FRServer_GameWon\t900\t0");
+        assert!(won.payout.is_some(), "{key}");
         let transaction = won.transaction.unwrap();
         assert_eq!(transaction.consumes, available, "{key}");
         assert_eq!(
@@ -617,10 +728,54 @@ fn every_cooking_catalog_recipe_uses_exact_transaction_once() {
                 .is_none(),
             "{key}"
         );
-        assert_eq!(game.state().completed, 1, "{key}");
-        tested += 1;
+        send(&mut game, "FRServer_GameClose");
+        game.begin_recipe(45, key, 20, true, &available).unwrap();
+        let replay = id(&game);
+        start_request[2] = 6;
+        start_request[11..15].copy_from_slice(&(-1_i32).to_le_bytes());
+        assert!(!game.handle(&start_request).unwrap().changed, "late quit: {key}");
+        start_request[3..7].copy_from_slice(&replay.to_le_bytes());
+        let quit = game.handle(&start_request).unwrap();
+        assert!(!game.active() && quit.transaction.is_none() && quit.payout.is_none(), "{key}");
+        assert_eq!(game.state().completed, previous + 1, "{key}");
     }
-    assert_eq!(tested, 29);
+    assert!(game.state().completed > 0);
+}
+
+#[test]
+fn previously_offered_dumplings_finish_the_old_movie_before_replaying_with_eggs() {
+    let mut f = Fixture::new();
+    f.content["recipe"]["key"] = json!("chef.de_flor_family_fried_dumplings");
+    f.write();
+    let mut g = f.load(None);
+    g.begin(45).unwrap();
+    let mut old = legacy_run(&f, &g, 3);
+    let start_movie = |g: &mut Cooking| {
+        let mut go = vec![39, 0, 5];
+        for n in [id(g), -1, -1] {
+            go.extend(n.to_le_bytes());
+        }
+        g.handle(&go).unwrap();
+        send(g, "FRServer_ReadyForGameData")
+    };
+    start_movie(&mut old);
+    for stage in STAGES {
+        for kind in 0..4 {
+            send(&mut old, &format!("FRServer_StatUpdate\t{stage}\t{kind}\t1)"));
+        }
+    }
+    for kind in 4..8 {
+        send(&mut old, &format!("FRServer_StatUpdate\t-1\t{kind}\t6)"));
+    }
+    assert!(send(&mut old, "FRServer_GameWon\t900\t0").completed);
+    send(&mut old, "FRServer_GameClose");
+    old.begin(45).unwrap();
+    let movie = start_movie(&mut old);
+    let eggs = osfr_tools::minigame::movie_text(&movie.replies[4]).unwrap();
+    assert_eq!(eggs.split('^').nth(7), Some("4"));
+    assert!(send(&mut old, "FRServer_GameClose").transaction.is_none());
+    assert!(!old.active());
+    assert_eq!(old.state().completed, 1);
 }
 
 #[test]
@@ -635,14 +790,13 @@ fn soup_rejects_unoffered_and_out_of_order_rounds_but_preserves_old_runs() {
         go.extend(n.to_le_bytes());
     }
     g.handle(&go).unwrap();
-    let mut legacy = g.state().clone();
-    legacy.version = 1;
-    let mut old = f.load(Some(legacy));
+    let mut old = legacy_run(&f, &g, 1);
     assert_eq!(send(&mut old, "FRServer_ReadyForGameData").replies.len(), 8);
     rounds(&mut old);
     totals(&mut old);
     assert!(send(&mut old, "FRServer_GameWon\t900\t0").completed);
 
+    let mut g = legacy_run(&f, &g, 2);
     assert_eq!(send(&mut g, "FRServer_ReadyForGameData").replies.len(), 7);
     let before = g.state().clone();
     for message in [

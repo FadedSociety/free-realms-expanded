@@ -281,6 +281,7 @@
     "wheel_coins": 214
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14008 needs one native load of sg_troll_fort with this roster. Server replay does not verify client rendering."},
     {"kind": "client", "evidence": "Global.Text 5708/16380/16381/130802: card, main and bonus. sg_troll_fort.gzne and scene GCNK placements include the banner gate, campfires, static huts, palisades and upper lean-to. Models.txt: 77 forest, 182 scout, 183 archer, 168 shaman, 408 Queen, 432 cauldron, 1917 animated spawner (sg_spawner_troll_01.adr/com_spawn). Composite effects 16297/16337: troll despawn/spawn."},
     {"kind": "video", "evidence": "eko5OxPGNsM 58–64s: wooden entrance, five difficulty marks, level 13 and Go. FiWCkh0St38 0–56s: start between banners, five knockouts, Verda and 0/4 scouts, lower road under the bridge. 60–170s: turn through camps to Videez. 174–236s: ridge, rope bridge, fire and climb. 240–266s: paired skull huts, attackers and dust; 280–366s: upper camp, three casters by the side hut."},
     {"kind": "video", "evidence": "-bXM3-p0eCk 106s Videez; 158–164s rope bridge; 188–198s Blutin; 228–242s huts; 350–364s Pogush and heal line; 376s Queen's challenge, 380–394s Queen's Guards. 400–406s two purple links, health bar after hit, 890 vs 3560 damage. 410–414s red call for help, 432s Roughguards; 472–484s links, kill, exit and empty boss bar. Dlkzx7Jbd30 416s shows Exit/Press X with incomplete bonus. FiWCkh0St38 468s main checked at 0/4."},

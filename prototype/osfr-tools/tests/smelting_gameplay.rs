@@ -1,6 +1,8 @@
 //! Private native-packet integration; no client process or game assets in Git.
 #[path = "common/smelting_movie.rs"]
 mod smelting_movie;
+#[path = "common/field_battle_fixture.rs"]
+mod battle;
 use osfr_tools::{
     game_store,
     gameplay::{Gameplay, GameplayState},
@@ -44,15 +46,6 @@ fn login(g: &mut Gateway) {
 fn select(g: &mut Gateway, profile: i32) {
     let mut b = vec![26, 0, 13, 0];
     b.extend(profile.to_le_bytes());
-    send(g, &b);
-}
-fn position(g: &mut Gateway, p: [f32; 3]) {
-    let mut b = 125u16.to_le_bytes().to_vec();
-    b.extend(1u64.to_le_bytes());
-    for n in p.into_iter().chain([0.0, 0.0, 1.0]) {
-        b.extend(n.to_le_bytes());
-    }
-    b.extend([0, 0]);
     send(g, &b);
 }
 fn interact(g: &mut Gateway, guid: u64) -> osfr_tools::gateway::GatewayOutcome {
@@ -182,12 +175,15 @@ fn private_mining_smelting_reward_atomic_once_restore_and_cancel() {
     interact(&mut gated, forge.guid);
     assert_eq!(gated.snapshot(), before); // Accepted goal still requires material inputs.
 
-    position(&mut g, [0.0; 3]);
+    let [x, y, z] = ore.position;
+    let mut now = 1000;
+    battle::walk(&mut g, 1, [x + 25.0, y, z], &mut now);
     let before = g.snapshot();
     interact(&mut g, ore.guid);
     assert_eq!(g.snapshot(), before); // Remote spoof cannot farm.
-    position(&mut g, ore.position);
-    select(&mut g, 1);
+    battle::walk(&mut g, 1, ore.position, &mut now);
+    select(&mut g, 43);
+    assert_eq!(g.snapshot().gameplay.unwrap().profiles.unwrap().active, 43);
     let before = g.snapshot();
     interact(&mut g, ore.guid);
     assert_eq!(g.snapshot(), before); // Wrong class cannot farm.
@@ -202,7 +198,7 @@ fn private_mining_smelting_reward_atomic_once_restore_and_cancel() {
     }
     assert_eq!(g.snapshot(), mined); // Exhausted goal cannot farm.
 
-    position(&mut g, forge.position);
+    battle::walk(&mut g, 1, forge.position, &mut now);
     interact(&mut g, forge.guid);
     assert!(
         g.snapshot()
@@ -228,7 +224,7 @@ fn private_mining_smelting_reward_atomic_once_restore_and_cancel() {
         vec![1, 1, 5, 0]
     );
     let before = g.snapshot();
-    select(&mut g, 1);
+    select(&mut g, 43);
     assert_eq!(g.snapshot(), before); // Movie keeps Miner job.
     // ReadyForGameData publishes OnGameDataMsg, one message per content phase
     // and OnDataComplete: six replies for this content.
@@ -317,10 +313,14 @@ fn private_mining_smelting_reward_atomic_once_restore_and_cancel() {
     }
     assert!(send(&mut g, &ack).replies.is_empty());
     assert_eq!(g.snapshot(), won);
-    for bad in [vec![26, 0, 42], vec![26, 0, 42, 0, 0]] {
-        assert!(g.handle_at(&wrap(&bad), 1000).is_err());
-        assert_eq!(g.snapshot(), won);
+    g.set_trace_enabled(true);
+    if let Ok(short) = g.handle_at(&wrap(&[26, 0, 42]), now) {
+        assert!(!short.state_changed && short.replies.is_empty());
     }
+    assert_eq!(g.snapshot(), won);
+    let long = send(&mut g, &[26, 0, 42, 0, 0]);
+    assert_eq!(long.trace[0].outcome, "rejected");
+    assert_eq!(g.snapshot(), won);
     let closed = send(&mut g, &[26, 0, 42, 0]);
     assert!(closed.state_changed && closed.replies.is_empty());
     assert_eq!(g.state().zone_id, won.character.zone_id); // Close does not dungeon-zone.
@@ -339,7 +339,7 @@ fn private_mining_smelting_reward_atomic_once_restore_and_cancel() {
     let mut retry =
         Gateway::load_gameplay(&reference, mined.character, &content, mined.gameplay).unwrap();
     login(&mut retry);
-    position(&mut retry, forge.position);
+    battle::walk(&mut retry, 1, forge.position, &mut now);
     interact(&mut retry, forge.guid);
     assert_eq!(smelting_movie::start(&mut retry, 1_000).replies.len(), 6);
     let active = retry.snapshot();

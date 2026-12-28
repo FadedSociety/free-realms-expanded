@@ -486,6 +486,64 @@ fn fools_mate_emits_checkmate_and_settles_one_reward_once() {
         .unwrap();
     assert_eq!(lost.state, Some(RunState::Lost));
     assert!(lost.reward_packets.is_empty());
+    for replies in [&won.replies, &lost.replies] {
+        assert!(!replies.iter().any(|p| p.starts_with(&[39, 0, 14])));
+        assert_eq!(replies.iter().filter(|p| p.starts_with(&[39, 0, 18])).count(), 1);
+    }
+}
+
+#[test]
+fn only_a_legal_en_passant_capture_distinguishes_repetitions() {
+    let cycle = [
+        mv(sq(6, 0), sq(5, 2)),
+        mv(sq(6, 7), sq(5, 5)),
+        mv(sq(5, 2), sq(6, 0)),
+        mv(sq(5, 5), sq(6, 7)),
+    ];
+    for (fen, expected) in [
+        ("6nk/8/8/3p4/8/8/8/4K1N1 w - d6 0 1", Status::Draw),
+        // The e5 pawn is pinned to e1 by the rook on e8.
+        ("4r1nk/8/8/3pP3/8/8/8/4K1N1 w - d6 0 1", Status::Draw),
+        ("6nk/8/8/3pP3/8/8/8/4K1N1 w - d6 0 1", Status::InProgress),
+    ] {
+        let mut position = chess::Position::from_fen(fen).unwrap();
+        for _ in 0..2 {
+            for movement in cycle {
+                position.apply(&movement).unwrap();
+            }
+        }
+        assert_eq!(position.status(), expected, "{fen}");
+    }
+}
+
+#[test]
+fn en_passant_requires_the_movies_capture_message_and_relays_the_removed_pawn() {
+    let (mut tables, _) = start_two_player(42);
+    for (player, instance, message) in [
+        (101, 1001, "OnMoveMsg\t52\t36"), // e4
+        (202, 1002, "OnMoveMsg\t8\t16"),  // a6
+        (101, 1001, "OnMoveMsg\t36\t28"), // e5
+        (202, 1002, "OnMoveMsg\t11\t27"), // d5
+    ] {
+        assert!(send(&mut tables, 42, player, instance, message).accepted);
+    }
+    for invalid in ["OnMoveMsg\t28\t19", "OnEnPassantMsg\t28\t19\t28"] {
+        let refused = send(&mut tables, 42, 101, 1001, invalid);
+        assert!(!refused.accepted);
+        assert!(text(&refused.messages, 202).is_empty());
+    }
+    let capture = send(&mut tables, 42, 101, 1001, "OnEnPassantMsg\t28\t19\t27");
+    assert!(capture.accepted);
+    assert!(text(&capture.messages, 202).contains(&"OnChessEventMsg\t13\t28\t19\t27".into()));
+    assert_eq!(tables.table(42).unwrap().position().piece_at(27), None);
+}
+
+#[test]
+fn promoted_bishops_on_one_colour_cannot_mate() {
+    let same = chess::Position::from_fen("7k/8/8/6b1/8/4B3/8/2B4K w - - 0 1").unwrap();
+    let both = chess::Position::from_fen("7k/8/8/5b2/8/4B3/8/2B4K w - - 0 1").unwrap();
+    assert_eq!(same.status(), Status::Draw);
+    assert_eq!(both.status(), Status::InProgress);
 }
 
 #[test]
@@ -1175,6 +1233,9 @@ fn hosted_content() -> ChessContent {
 fn a_hosted_game_shares_one_table_between_two_services() {
     const ROOM: u64 = 7;
     let content = hosted_content();
+    let [pawns, queen, elite] = [93580, 93588, 47811].map(|name| {
+        content.goals.iter().find(|goal| goal.name_id == name).unwrap().id
+    });
     let mut white = ChessService::with_seed(content.clone(), 1).unwrap();
     let mut black = ChessService::with_seed(content, 2).unwrap();
     let (started, white_run) = white.begin_hosted(101, ROOM, 0).unwrap();
@@ -1228,6 +1289,26 @@ fn a_hosted_game_shares_one_table_between_two_services() {
     assert!(!relay.is_empty(), "black hears it");
     let (refused, _) = say(&mut white, 101, text(white_run, "OnMoveMsg\t51\t35"));
     assert!(!refused.accepted, "it is black's turn");
+
+    // Scandinavian: 1.e4 d5 2.exd5 Qxd5 3.Nc3 Qe4+ 4.Nxe4. A capture
+    // advances only the mover; losing a queen fails only its owner's elite goal.
+    say(&mut black, 202, text(black_run, "OnMoveMsg\t11\t27"));
+    let (taken, relay) = say(&mut white, 101, text(white_run, "OnMoveMsg\t36\t27"));
+    for packet in minigame::goal_progress_packets(pawns, 1) {
+        assert!(taken.replies.contains(&packet));
+        assert!(!relay.iter().any(|m| m.packet == packet));
+    }
+    say(&mut black, 202, text(black_run, "OnMoveMsg\t3\t27"));
+    say(&mut white, 101, text(white_run, "OnMoveMsg\t57\t42"));
+    say(&mut black, 202, text(black_run, "OnMoveMsg\t27\t36"));
+    let (taken, relay) = say(&mut white, 101, text(white_run, "OnMoveMsg\t42\t36"));
+    for packet in minigame::goal_done_packets(queen) {
+        assert!(taken.replies.contains(&packet));
+    }
+    for packet in minigame::goal_failed_packets(elite) {
+        assert!(!taken.replies.contains(&packet));
+        assert!(relay.iter().any(|m| m.player_id == 202 && m.packet == packet));
+    }
 }
 
 fn movie_packet(instance: i32, message: &str) -> Vec<u8> {

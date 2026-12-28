@@ -96,7 +96,7 @@ impl Gameplay {
                 if self.blocks(|g| g.pets) || !self.game_rules.policy.pet_trials_enabled {
                     return Err("Pet trials are unavailable here.");
                 }
-                let spawn = self.pets.start_trial(guid, at, item_id, now_ms.saturating_add(duration_ms))?;
+                let spawn = self.pets.start_trial(guid, at, item_id, now_ms.saturating_add(duration_ms), None)?;
                 Ok(Outcome {
                     nearby: vec![spawn.clone()],
                     replies: vec![spawn],
@@ -138,8 +138,7 @@ impl Gameplay {
         }
     }
 
-    /// C3: a lure that ended (on time or cancelled) comes off the line. There is no session to
-    /// clear outside fishing, so the error is the no-op it looks like.
+    /// C3: expiry or cancellation removes the lure even between fishing trips.
     fn sync_lure(&mut self, guid: u64) {
         if !self.consumable_effects.has_lure() {
             let _ = self.fishing.set_lure(guid, None);

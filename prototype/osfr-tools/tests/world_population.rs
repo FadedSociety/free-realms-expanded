@@ -503,16 +503,20 @@ fn t549_names_are_client_locale_text() {
 }
 
 /// Every actor the server draws by proximity: extras rows that pass `ExtraNpc::drawn` and the
-/// `legacy_data` regional placements. The knocker row is filtered at load because the client
-/// has no base model for it; a row with content key 0 is filtered too.
+/// `legacy_data` regional placements. Rows with a missing base mesh or a zero
+/// content key are filtered at load.
 fn drawn_actors(rows: &[Value]) -> Vec<(u64, String, [f32; 3])> {
+    let regional = regional_rows();
+    let retired: HashSet<_> = regional.iter().filter(|r| r["presence"] == "retired")
+        .map(|r| r["npc_id"].as_u64().unwrap()).collect();
     let mut drawn: Vec<(u64, String, [f32; 3])> = rows
         .iter()
         .filter(|row| row["capture_match"].is_null() && row["content_key"] != 0)
+        .filter(|row| !row["content_key"].as_u64().is_some_and(|id| retired.contains(&id)))
         .filter(|row| {
             !row["model_file_name"]
                 .as_str()
-                .is_some_and(|model| model.eq_ignore_ascii_case("knocker_m_boss.adr"))
+                .is_some_and(osfr_tools::world::missing_npc_base)
         })
         .map(|row| {
             (
@@ -525,8 +529,8 @@ fn drawn_actors(rows: &[Value]) -> Vec<(u64, String, [f32; 3])> {
             )
         })
         .collect();
-    for row in regional_rows() {
-        if row["placement"] == "legacy_data" {
+    for row in regional {
+        if row["placement"] == "legacy_data" && row["presence"] != "retired" {
             drawn.push((
                 row["npc_id"].as_u64().unwrap(),
                 row["model_file_name"]
@@ -645,39 +649,59 @@ fn smoggos_camp_uses_the_existing_practice_dummy_between_the_archery_targets() {
 fn content_key_actors_keep_their_near_neighbours_in_the_capped_view() {
     let visibility = NpcVisibility::load(&content_dir()).unwrap();
     let mut anchors = Vec::new();
-    for row in extras_rows() {
-        let key = row["content_key"].as_u64();
-        if row["capture_match"].is_null()
-            && key.is_some_and(|key| key != 0)
-            && !row["model_file_name"]
-                .as_str()
-                .is_some_and(|model| model.eq_ignore_ascii_case("knocker_m_boss.adr"))
-        {
-            anchors.push((row["spawn_guid"].as_u64().unwrap(), position(&row)));
+    let mut scenes = HashMap::new();
+    for row in regional_rows() {
+        let key = row["npc_id"].as_u64().unwrap();
+        let scene = row["house_zone_id"].as_u64().or_else(|| row["fishing_zone_id"].as_u64())
+            .unwrap_or(0) as u32;
+        if row["presence"] == "retired" {
+            // Historical stock does not put Ned or Tolliver back beside their successors.
+            assert!(visibility.authored_spawn(key).is_none(), "retired actor {key}");
+            scenes.insert(key, None);
+            continue;
+        } else if row["placement"] == "legacy_data" {
+            anchors.push((scene, key, position(&row)));
+        }
+        if scene != 0 {
+            scenes.insert(key, Some(scene));
         }
     }
-    for row in regional_rows() {
-        if row["placement"] == "legacy_data" {
-            anchors.push((row["npc_id"].as_u64().unwrap(), position(&row)));
+    for row in extras_rows() {
+        let Some(key) = row["content_key"].as_u64().filter(|&k| k != 0) else { continue };
+        let guid = row["spawn_guid"].as_u64().unwrap();
+        let Some(scene) = scenes.get(&key).copied().unwrap_or(Some(0)) else {
+            assert!(visibility.authored_spawn(guid).is_none(), "retired body {guid}");
+            continue;
+        };
+        if row["capture_match"].is_null()
+            && !row["model_file_name"]
+                .as_str()
+                .is_some_and(osfr_tools::world::missing_npc_base)
+        {
+            anchors.push((scene, guid, position(&row)));
         }
     }
     assert!(anchors.len() > 500, "anchor set is only {}", anchors.len());
 
     let mut near_pairs = 0;
     let mut capped = 0;
-    for (guid, at) in &anchors {
-        let seen = npc_visibility::shared_seen_from(&visibility, *at);
-        assert!(seen.len() <= 64);
-        if seen.len() == 64 {
+    for (scene, guid, at) in &anchors {
+        let (_, packets) = visibility.shared_view(*scene, *at, &[], &BTreeSet::new()).unwrap();
+        let mut ids = BTreeSet::new();
+        for packet in packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0])) {
+            let actor = osfr_tools::startup_world::parse_add_npc(packet).unwrap().actor_id;
+            assert!(ids.insert(actor), "duplicate AddNpc {actor}");
+        }
+        assert!(ids.len() <= 64);
+        if ids.len() == 64 {
             capped += 1;
         }
-        let ids: BTreeSet<u64> = seen.iter().map(|npc| npc.actor_id).collect();
         assert!(
             ids.contains(guid),
             "content actor {guid} is not drawn from its own position"
         );
-        for (other, other_at) in &anchors {
-            if other == guid {
+        for (other_scene, other, other_at) in &anchors {
+            if other_scene != scene || other == guid {
                 continue;
             }
             if distance(*at, *other_at) <= 30.0 {

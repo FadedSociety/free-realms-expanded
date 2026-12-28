@@ -10,6 +10,11 @@ LOG = "Logs/QuestOfferLuaProbe.log"
 HEADER = bytes.fromhex("1b4c75615100010404040800")
 SENTINEL = b"probe.scriptsbase.loaded"
 BRIDGE_SOURCE = Path(__file__).with_name("lua_bridge.lua")
+# The private client built by lobby_ui.py, paired only with its exact source.
+LOBBY_PAIR = (
+    "D301F2C4206DB9C2A5714D79B703914763383EDD5918DD2087FCB6E1C661956D",
+    "40FA3A2E23922C7F976544D81CD2A97EBF688DEA14DCA8DA36EB97C530C91F64",
+)
 
 
 def digest(path):
@@ -63,7 +68,12 @@ def validate_lua_probe(package, original_client, lab):
         raise ValueError("Lua probe toolchain manifest hash mismatch")
 
     base = (original_client / BASE).resolve()
-    if not base.is_relative_to(original_client) or digest(base) != manifest.get("original_scriptsbase_sha256"):
+    if not base.is_relative_to(original_client):
+        raise ValueError("Lua probe original ScriptsBase.bin path mismatch")
+    base_hash = digest(base)
+    original = manifest.get("original_scriptsbase_sha256")
+    lobby_fix = (original, base_hash) == LOBBY_PAIR
+    if base_hash != original and not lobby_fix:
         raise ValueError("Lua probe original ScriptsBase.bin hash mismatch")
     if base.read_bytes()[:len(HEADER)] != HEADER:
         raise ValueError("Lua probe original Lua bytecode header mismatch")
@@ -130,6 +140,47 @@ def validate_lua_probe(package, original_client, lab):
     end
   end""", 1)
 
+    # The probe replaces the entire UI, so mirror the paired client's two
+    # subscription changes. The source already has the conditional lookup
+    # in LobbyGameListUpdated and the queued-message repair above.
+    if lobby_fix:
+        for anchor in (
+            b"self:EnableScriptEvents(self.gameDS)\n      Ui.CreateNewLobbyGame()",
+            b"self.waitingForMyGameInDS = false\n          self:DisableScriptEvents(self.gameDS)",
+        ):
+            if source_bytes.count(anchor) != 1:
+                raise ValueError("Lua probe Quickplay listener anchor changed")
+            source_bytes = source_bytes.replace(anchor, anchor.replace(b"self.gameDS", b"self.lobbyDS"), 1)
+        # Match flash_sound_commands in lobby_ui.py. The legacy movie calls
+        # PlaySound(soundDefId, volume, pitch) or PlaySound(HUD button name).
+        for command in (b"PlaySound", b"StopSound", b"PauseSound", b"ResumeSound"):
+            prefix = b"      function MiniGameFlash.commands." + command + b"("
+            if source_bytes.count(prefix) != 1:
+                raise ValueError("Lua probe sound callback changed")
+            start = source_bytes.index(prefix)
+            end = source_bytes.index(b"\n      end", start)
+            if command == b"PlaySound":
+                body = b"""path, volume, pitch)
+        local id = tonumber(path)
+        if id then
+          MiniGameFlash.sounds[path] = UiSoundHandler:PlayMiniGameSound(id, tonumber(volume))
+        else
+          HUD:PlaySound(path)
+        end"""
+            else:
+                body = b"path)\n        UiSoundHandler:" + command + b"(tonumber(path))"
+            source_bytes = source_bytes[:start] + prefix + body + source_bytes[end:]
+        # Match the arena-only branch in lobby_ui.defer_arena_map.
+        close = b"          Housing:OnUpdateHousingInstanceInfo()\n        else\n          HUD:showMain()"
+        if source_bytes.count(close) != 1:
+            raise ValueError("Lua probe score exit anchor changed")
+        source_bytes = source_bytes.replace(close, b"""          Housing:OnUpdateHousingInstanceInfo()
+        elseif self.lastGameType == 10 or self.lastGameType == 11
+            or self.lastGameType == 12 or self.lastGameType == 13 then
+          HUD.mainShown = false
+        else
+          HUD:showMain()""", 1)
+
     # Parse the exact bytes the disposable client will receive.
     bridge = BRIDGE_SOURCE.resolve()
     if not bridge.is_file():
@@ -162,7 +213,7 @@ def validate_lua_probe(package, original_client, lab):
         "source": source,
         "target": BASE,
         "log_relative_path": LOG,
-        "original_sha256": manifest["original_scriptsbase_sha256"],
+        "original_sha256": base_hash,
         "source_sha256": source_hash,
         "probe_source_sha256": manifest["probe_source_sha256"],
         "run_source": composed,
@@ -172,7 +223,8 @@ def validate_lua_probe(package, original_client, lab):
         "proof": {
             "package": str(package),
             "manifest_sha256": digest(manifest_path),
-            "original_scriptsbase_sha256": manifest["original_scriptsbase_sha256"],
+            "original_scriptsbase_sha256": base_hash,
+            "quickplay_lobby_subscription": lobby_fix,
             "scriptsbase_source_sha256": source_hash,
             "probe_source_sha256": manifest["probe_source_sha256"],
             "toolchain_sha256": manifest["toolchain_sha256"],

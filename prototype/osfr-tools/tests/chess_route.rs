@@ -80,7 +80,11 @@ fn cooking_game() -> (Gameplay, CharacterState, u64) {
             activate_enabled: true,
         });
     }
-    let opening = OpeningEngine::load(&directory, state.opening.clone()).unwrap();
+    let mut opening = OpeningEngine::load(&directory, state.opening.clone()).unwrap();
+    // Gameplay binds a colocated tutorial stove to the world table's GUID.
+    if let Some(world) = base.npc_table() {
+        osfr_tools::opening_world::share_world_npcs(&mut opening, world);
+    }
     let (stage_id, objective_index) = opening
         .stages()
         .iter()
@@ -132,8 +136,7 @@ fn cooking_game() -> (Gameplay, CharacterState, u64) {
                 Some(OpeningTrigger::Craft { recipe_id: 2001 })
             )
         })
-        .unwrap()
-        .clone();
+        .unwrap();
     let mut who = character();
     who.zone_id = station.zone_id;
     who.position = station.position;
@@ -465,6 +468,15 @@ fn entry_request_uses_a_server_reply_and_ignores_client_opponent_moves() {
 
     let instance = running_game(&mut game);
 
+    // SoeClient.OnClientResume sends Pause(false) after the tutorial. Neither
+    // resume nor a duplicate may restart the board or consume White's turn.
+    for now in [1_310, 1_320] {
+        let resumed = game
+            .handle_in_world(&movie(instance, "FRServer_Pause\tfalse"), &who, now)
+            .unwrap();
+        assert!(!resumed.changed && resumed.replies.is_empty());
+    }
+
     // White e4. The server, not the client's local engine, answers for Black.
     let before = coins(&game);
     let e4 = human_move(&mut game, instance, 52, 36, 2_000);
@@ -524,6 +536,10 @@ fn entry_request_uses_a_server_reply_and_ignores_client_opponent_moves() {
         .handle_in_world(&lifecycle(6, instance), &who, 2_700)
         .unwrap();
     assert!(close.changed, "quit retires the run");
+    assert_eq!(packets(&close, &[39, 0, 19]).len(), 1);
+    assert!(packets(&close, &[39, 0, 18]).is_empty(), "X is not a result");
+    let ack = game.handle_in_world(&lifecycle(7, instance), &who, 2_710).unwrap();
+    assert!(!ack.changed && ack.replies.is_empty());
     assert!(
         game.state().sc_wallet.is_none(),
         "quitting before the settlement pays no Station Cash"
@@ -583,6 +599,7 @@ fn a_single_player_win_pays_once_after_acknowledgement_and_closes_cleanly() {
         .handle_in_world(&movie(instance, "FRServer_GameOver"), &who, 9_000)
         .unwrap();
     assert!(paid_won(&ack), "the acknowledged win pays");
+    assert!(texts(&ack).is_empty(), "the movie already acknowledged its verdict");
     assert_eq!(packets(&ack, &[39, 0, 47]).len(), 1, "the score row");
     assert_eq!(packets(&ack, &[39, 0, 19]).len(), 1, "state removal");
     let results: Vec<u8> = ack
@@ -686,31 +703,41 @@ fn interact(guid: u64) -> Vec<u8> {
 
 #[test]
 fn active_chess_refuses_a_real_crafting_interaction_and_remains_playable() {
-    // The idle request must start the cooking movie, or the refusal below
-    // would not prove that chess prevented a real conflicting activity.
+    // A pending tutorial craft offers an Interact menu, not the ordinary recipe window.
     let (mut idle, idle_who, station) = cooking_game();
     idle.initialize_world(&idle_who, 500).unwrap();
-    let started = idle
-        .handle_in_world(&interact(station), &idle_who, 1_000)
-        .unwrap();
+    let click = [&[26, 0, 8, 0][..], &station.to_le_bytes(), &[0]].concat();
+    let choice = interact(station);
+    let menu = idle.handle_in_world(&click, &idle_who, 900).unwrap();
+    let menus = packets(&menu, &[26, 0, 9, 0]);
+    assert_eq!(menus.len(), 1);
+    assert_eq!(menus[0][4..12], station.to_le_bytes());
+    assert!(packets(&menu, &[26, 0, 25, 0]).is_empty());
+    assert!(!cooking_active(&idle));
+    let started = idle.handle_in_world(&choice, &idle_who, 1_000).unwrap();
     assert!(
         started.changed,
         "the idle station interaction starts cooking"
     );
     assert!(cooking_active(&idle));
+    assert_eq!(packets(&started, &[39, 0, 16]).len(), 1);
 
-    let (mut game, who, station) = cooking_game();
+    let (mut game, who, busy_station) = cooking_game();
+    assert_eq!(busy_station, station);
     let instance = running_game_at(&mut game, &who);
     let before = game.state();
-    let refused = game
-        .handle_in_world(&interact(station), &who, 2_000)
+    for request in [&click, &choice] {
+        let refused = game.handle_in_world(request, &who, 2_000).unwrap();
+        assert!(!refused.changed);
+        assert!(!cooking_active(&game));
+        assert_eq!(game.state(), before);
+        assert_eq!(refused.replies.len(), 1, "only the chess refusal");
+        assert!(chat_text(&refused).contains("Finish the chess game before interacting"));
+        assert!(packets(&refused, &[39, 0, 16]).is_empty());
+    }
+    let live = game
+        .handle_in_world(&movie(instance, "OnMoveMsg\t52\t36"), &who, 2_100)
         .unwrap();
-    assert!(!refused.changed);
-    assert!(!cooking_active(&game));
-    assert_eq!(game.state(), before);
-    assert!(chat_text(&refused).contains("Finish the chess game before interacting"));
-    assert!(packets(&refused, &[39, 0, 16]).is_empty());
-    let live = human_move(&mut game, instance, 52, 36, 2_100);
     assert!(has_event(&live, "OnChessEventMsg\t31"), "MOVE_DATA");
 }
 

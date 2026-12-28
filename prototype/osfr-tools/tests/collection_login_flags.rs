@@ -276,8 +276,8 @@ fn unknown_entry_in_ledger_flags_nothing() {
     );
 }
 
-/// Against the real capture: a fresh login equals the template except that exactly
-/// the 841 captured collected bytes are now 0.
+/// A bare login removes the captured player's journal and changes only the
+/// 841 collected flags in the rest of the packet.
 #[test]
 #[ignore = "requires lab/references/rust-gateway-reference (OSFR_GATEWAY_REFERENCE)"]
 fn reference_login_clears_exactly_the_captured_collected_bytes() {
@@ -297,12 +297,19 @@ fn reference_login_clears_exactly_the_captured_collected_bytes() {
     let version = manifest["client_version"].as_str().unwrap();
     let sent = self_packet(&mut gateway, version);
     let rows = flags(&captured);
-    assert_eq!(selfdata::parse_self(&captured).collections.len(), 253);
+    let mut baseline = selfdata::parse_self(&captured);
+    assert_eq!(baseline.collections.len(), 253);
     assert_eq!(rows.len(), 1_815);
     assert_eq!(rows.iter().filter(|row| row.1 == 1).count(), 841);
     assert!(rows.contains(&(41, 1)), "the captured player's entry 41");
-    let changed = diff(&captured, &sent);
+    // Journal rows are variable length. Keep the two limits, but expect zero
+    // completed, no quest selected and auto-switch off on a fresh character.
+    baseline.quest_records.first.clear();
+    baseline.quest_bindings.clear();
+    baseline.quest_records.first_tail[..9].copy_from_slice(&[0, 0, 0, 0, 255, 255, 255, 255, 0]);
+    let fresh = selfdata::build_self(&baseline);
+    let changed = diff(&fresh, &sent);
     assert_eq!(changed.len(), 841);
-    assert!(changed.iter().all(|&at| (captured[at], sent[at]) == (1, 0)));
+    assert!(changed.iter().all(|&at| (fresh[at], sent[at]) == (1, 0)));
     assert!(flags(&sent).iter().all(|row| row.1 == 0));
 }

@@ -188,17 +188,20 @@ fn moving_merchant_updates_the_pin_and_announces_the_same_town_once() {
     let mut game = game();
     let sites = points();
     let here = at(START);
-    // Seed the previous stop so the first Seaside arrival is a real change.
-    game.set_event_clock(Some(5 * 3_600_000));
+    // Start in the gap. The first circuit visits every town; later circuits vary.
+    game.set_event_clock(Some(7_200_000));
     game.tick(&here, 2_000).unwrap();
     for (index, stone) in [13, 3, 4, 16, 14, 152].into_iter().enumerate() {
-        let now = 6_000 + index as u64 * 4_000;
-        game.set_event_clock(Some((index as u64 + 6) * 3_600_000));
+        // Leave a full event poll interval between departure and the next arrival.
+        let now = 6_000 + index as u64 * 5_000;
+        game.set_event_clock(Some(index as u64 * 10_800_000));
         let arrival = game.tick(&here, now).unwrap();
         let town = sites.iter().find(|p| p["id"] == stone).unwrap();
         let name = town["name"].as_str().unwrap();
         let notice = format!("The Mysterious Merchant has appeared in {name}!");
         assert_eq!(text(&arrival).matches(&notice).count(), 1);
+        assert!(arrival.replies.iter().any(|p| p.starts_with(&[77, 0, 2, 0])
+            && p.windows(notice.len()).any(|s| s == notice.as_bytes())));
         let rows = atlas(&arrival);
         let pin = rows.iter().find(|r| r.id == 155).unwrap();
         // Snowhill is the captured arrival by the stall, not its town stone.
@@ -211,6 +214,11 @@ fn moving_merchant_updates_the_pin_and_announces_the_same_town_once() {
         assert_eq!(pin.atlas_name, site["atlas"].as_str().unwrap());
         let quiet = game.tick(&here, now + 2_000).unwrap();
         assert!(!text(&quiet).contains(&notice));
+        game.set_event_clock(Some(index as u64 * 10_800_000 + 7_200_000));
+        let away = game.tick(&here, now + 3_100).unwrap();
+        assert!(!atlas(&away).iter().any(|r| r.id == 155));
+        let denied = game.handle_in_world(&op90(155), &here, now + 3_200).unwrap();
+        assert!(denied.relocation.is_none());
     }
 }
 
@@ -220,6 +228,7 @@ fn moving_merchant_updates_the_pin_and_announces_the_same_town_once() {
 fn every_point_is_a_teleport_that_lands_on_walkable_ground() {
     let terrain = Arc::new(terrain_support::load());
     let grid = terrain.grid(0).expect("zone 0 heights");
+    let tables = extra_rows(309); // sg_gametable_01.adr
     let mut game = game();
     game.set_terrain(Some(Arc::clone(&terrain)));
     // 2026-12-20 13:00 UTC: Snow Days is active and the merchant is at his captured Snowhill stop.
@@ -268,6 +277,37 @@ fn every_point_is_a_teleport_that_lands_on_walkable_ground() {
             .map(vec3)
             .unwrap_or_else(|| at(START).rotation);
         assert_eq!(to.rotation, facing, "{id} {name}: arrival facing");
+        if matches!(name, "Spot the Difference" | "Checkers & Chess") {
+            let [x, _, z] = to.position;
+            let [tx, _, tz] = if name == "Checkers & Chess" {
+                // The Atlas marker can be over a metre from the clickable actor.
+                let [px, _, pz] = vec3(&point["position"]);
+                let table = tables.iter().find(|row| {
+                    let [tx, _, tz] = vec3(&row["position"]);
+                    (tx - px).hypot(tz - pz) < 2.0
+                }).unwrap_or_else(|| panic!("{id}: no board table at marker"));
+                // Atlas-linked tables stand on the ground, unlike the two
+                // unmapped boards on platforms. Marker Y is not the floor.
+                let [tx, ty, tz] = vec3(&table["position"]);
+                let gap = ty - grid.height_at(tx, tz).unwrap();
+                assert!(gap.abs() < 0.1, "{id}: board base {gap:.3} m from ground");
+                let actor = table["spawn_guid"].as_u64().unwrap();
+                let menu = game.handle_in_world(&click(actor), &at(to.position), now + 1).unwrap();
+                assert!(menu.replies.iter().any(|p| p.starts_with(&[26, 0, 9, 0])
+                    && p[4..12] == actor.to_le_bytes()), "{id}: table unreachable on arrival");
+                [tx, ty, tz]
+            } else {
+                vec3(&point["position"])
+            };
+            // A ground-level arrival can still slide off a steep rock.
+            let slope = terrain_support::slope_degrees(grid, x, z);
+            assert!(slope <= 25.0, "{id}: {name} arrival on a {slope} degree slope");
+            let [fx, _, fz] = to.rotation;
+            assert!(
+                (tx - x) * fx + (tz - z) * fz > 0.99 * (tx - x).hypot(tz - z),
+                "{id}: arrival looks away from {name}"
+            );
+        }
         match grid.height_at(spawn[0], spawn[2]) {
             // Deeper than 3 m under the highest surface: a cave mouth, kept at its own floor.
             Some(ground) if ground - spawn[1] > 3.0 => {

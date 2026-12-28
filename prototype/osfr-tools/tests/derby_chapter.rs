@@ -1,7 +1,7 @@
 //! T369: the Demo Derby Driver first chapter, and a finished derby as a server-observed
 //! `finish_minigame` event.
 //!
-//! Records 3060004 ("Demo Derby: Rules of the Road", giver Dalton Narrowbrow) and 3060005
+//! Records 3060004 ("Demo Derby: Rules of the Road", giver Tucker Thunderjolt) and 3060005
 //! ("Demo Derby: License to Drive", giver Crash Davis) are the job's first playable chapter.
 //! The finish credit comes only from the server's derby Results phase:
 //! `Gameplay::pay_derby_completion` emits `QuestEvent::FinishMinigame { minigame_id: 39 }` (the
@@ -61,14 +61,14 @@ use std::{
     path::{Path, PathBuf},
 };
 
-/// The shipped arena drivers: the trainer gate and the chapter's two quest givers.
+/// The trainer gates and the Thunder Falls commissioner.
 const MAD_JACK: u64 = 9_000_000_391;
 const CRASH: u64 = 9_000_000_289;
 const DALTON: u64 = 9_000_000_295;
 /// L1196: License to Drive's first three goals talk to the pros (client 394058, 394065, 395513).
 const WILLOW: u64 = 9_500_000_961;
 const JET: u64 = 9_500_004_866;
-/// `job_trainers.json` row 49 (Mad Jack teaches Demo Derby Driver).
+/// Mad Jack and Crash Davis teach Demo Derby Driver.
 const TRAINER_LABEL: u32 = 412_342;
 /// `derby_gates.json` menu label.
 const DERBY_LABEL: u32 = 3_053;
@@ -239,9 +239,26 @@ fn learn_and_activate(fixture: &Fixture, game: &mut Gameplay, now: &mut u64) {
     assert_eq!(active_job(game), DEMO_DERBY_DRIVER_PROFILE);
 }
 
-/// Quest 3060004: offer, accept, the one Talk, its held 49/13 end screen and the 49/14 turn-in.
-/// QF: Tucker Thunderjolt offers it (the wiki's giver; his offer line sends the player to the
-/// commissioner), and Dalton Narrowbrow, the commissioner, takes the Talk and the hand-in.
+#[test]
+fn crash_teaches_derby_but_the_commissioner_does_not() {
+    let fixture = Fixture::new(CHARACTER);
+    let mut game = fixture.game();
+    let dalton = fixture.character(DALTON);
+    let menu = npc_quest_chain::interact(&mut game, &dalton, DALTON, NOW);
+    assert!(npc_quest_chain::find_menu_option(&menu, TRAINER_LABEL).is_none());
+    assert!(!unlocked(&game, DEMO_DERBY_DRIVER_PROFILE));
+
+    let crash = fixture.character(CRASH);
+    let menu = npc_quest_chain::interact(&mut game, &crash, CRASH, NOW + 10);
+    let learn = menu_option(&menu, TRAINER_LABEL);
+    send(&mut game, &crash, &npc_select(CRASH, learn), NOW + 20);
+    assert!(unlocked(&game, DEMO_DERBY_DRIVER_PROFILE));
+    let menu = npc_quest_chain::interact(&mut game, &crash, CRASH, NOW + 30);
+    assert!(npc_quest_chain::find_menu_option(&menu, TRAINER_LABEL).is_none());
+}
+
+/// Tucker sends the driver to Dalton, then Crash takes the hand-in. His driving
+/// test is a separate offer after the 49/14, not a third goal of this quest.
 fn rules_of_the_road(fixture: &Fixture, game: &mut Gameplay, now: &mut u64) {
     let tucker = fixture.character(TUCKER);
     *now += 10;
@@ -250,8 +267,14 @@ fn rules_of_the_road(fixture: &Fixture, game: &mut Gameplay, now: &mut u64) {
     accept(game, &tucker, RULES_OF_THE_ROAD, *now);
     let dalton = fixture.character(DALTON);
     *now += 10;
-    let talked = talk(game, &dalton, DALTON, *now);
-    assert_eq!(counts(game, RULES_OF_THE_ROAD), vec![1]);
+    let checked_in = talk(game, &dalton, DALTON, *now);
+    assert_eq!(counts(game, RULES_OF_THE_ROAD), [1, 0]);
+    assert!(objective_activated(&checked_in, RULES_OF_THE_ROAD, 2));
+    assert_eq!(pending_turnin(game), None);
+    let crash = fixture.character(CRASH);
+    *now += 10;
+    let talked = talk(game, &crash, CRASH, *now);
+    assert_eq!(counts(game, RULES_OF_THE_ROAD), [1, 1]);
     assert_eq!(pending_turnin(game), Some(RULES_OF_THE_ROAD));
     assert!(
         !talked
@@ -262,17 +285,91 @@ fn rules_of_the_road(fixture: &Fixture, game: &mut Gameplay, now: &mut u64) {
     );
     *now += 10;
     // A23 (L1190): this quest now says the stock turn-in line 416261 (R).
-    release_end_screen(game, &dalton, RULES_OF_THE_ROAD, DALTON, 416_261, *now);
+    release_end_screen(game, &crash, RULES_OF_THE_ROAD, CRASH, 416_261, *now);
     *now += 10;
     finish_quest(
         game,
-        &dalton,
+        &crash,
         RULES_OF_THE_ROAD,
         DEMO_DERBY_DRIVER_PROFILE,
         RULES_COINS,
         RULES_XP,
         *now,
     );
+}
+
+#[test]
+fn one_step_rules_saves_preserve_the_visit_and_move_only_unpaid_cards_to_crash() {
+    let fixture = Fixture::new(CHARACTER);
+    let mut game = fixture.game();
+    let mut now = NOW;
+    learn_and_activate(&fixture, &mut game, &mut now);
+    let dalton = fixture.character(DALTON);
+    let crash = fixture.character(CRASH);
+    let rewards = |game: &Gameplay| {
+        let state = game.state();
+        (state.inventory, state.profiles.unwrap().experience)
+    };
+    let before = rewards(&game);
+
+    // The old unvisited journal has not earned either Talk.
+    let mut old = game.state();
+    seed_quest(&mut old, RULES_OF_THE_ROAD, QuestStatus::Active, &[0]);
+    let mut game = fixture.game_from(old);
+    talk(&mut game, &crash, CRASH, now + 10);
+    assert_eq!(counts(&game, RULES_OF_THE_ROAD), [0, 0]);
+    assert_eq!(pending_turnin(&game), None);
+    talk(&mut game, &dalton, DALTON, now + 20);
+    assert_eq!(counts(&game, RULES_OF_THE_ROAD), [1, 0]);
+    assert_packet_changes_nothing(
+        &mut game,
+        &dalton,
+        &quest_end_reply(RULES_OF_THE_ROAD),
+        now + 30,
+        "the commissioner cannot pay a new check-in",
+    );
+
+    // Before the extra Talk, a visit to Dalton already earned a reward card.
+    let mut old = game.state();
+    seed_quest(&mut old, RULES_OF_THE_ROAD, QuestStatus::Active, &[1]);
+    let journal = old.npc_quests.as_mut().unwrap();
+    journal.pending_turnin = Some(RULES_OF_THE_ROAD);
+    journal.pending_turnin_actor = Some(DALTON);
+    let mut game = fixture.game_from(old);
+    assert_eq!(rewards(&game), before);
+    assert_eq!(pending_turnin(&game), Some(RULES_OF_THE_ROAD));
+    assert_eq!(
+        game.state().npc_quests.unwrap().pending_turnin_actor,
+        Some(CRASH)
+    );
+    talk(&mut game, &crash, CRASH, now + 40);
+    release_end_screen(&mut game, &crash, RULES_OF_THE_ROAD, CRASH, 416_261, now + 50);
+    finish_quest(
+        &mut game,
+        &crash,
+        RULES_OF_THE_ROAD,
+        DEMO_DERBY_DRIVER_PROFILE,
+        RULES_COINS,
+        RULES_XP,
+        now + 60,
+    );
+
+    // Paid one-step history must unlock the license, not another pants/XP grant.
+    let paid = rewards(&game);
+    let mut old = game.state();
+    seed_quest(&mut old, RULES_OF_THE_ROAD, QuestStatus::Completed, &[1]);
+    let mut game = fixture.game_from(old);
+    assert_eq!(rewards(&game), paid);
+    assert_eq!(quest_status(&game, RULES_OF_THE_ROAD), QuestStatus::Completed);
+    assert_eq!(pending_turnin(&game), None);
+    assert_packet_changes_nothing(
+        &mut game,
+        &crash,
+        &quest_end_reply(RULES_OF_THE_ROAD),
+        now + 70,
+        "a paid one-step reward cannot be claimed again",
+    );
+    offer(&mut game, &crash, CRASH, LICENSE_TO_DRIVE, now + 80);
 }
 
 /// Accept 3060005 through the real offer/accept packets.
@@ -461,8 +558,7 @@ fn ram(game: &mut Gameplay, character: &CharacterState, key: ParticipantKey, npc
     }, |out| &out.replies)
 }
 
-/// Knock out all seven NPC drivers, wait out their respawn, then knock out four more for the
-/// shipped first-to-22 target. The last contact record is the results one; its outcome returns.
+/// Drive through the sponsor threshold or, for a clocked row, a second wave of rivals.
 fn finish_match(
     fixture: &Fixture,
     game: &mut Gameplay,
@@ -487,11 +583,12 @@ fn finish_match(
             "the server resolves contact {index}: {}",
             replies_text(&out)
         );
-        assert_eq!(
-            game.derby_phase(),
-            Some(DerbyPhase::Running),
-            "the first seven knockouts stay below the 22-point target"
-        );
+        if game.derby_phase() == Some(DerbyPhase::Results) {
+            assert_eq!(counts(game, SEEKING_A_SPONSOR), [1, 1, 0]);
+            *now = clock;
+            return out;
+        }
+        assert_eq!(game.derby_phase(), Some(DerbyPhase::Running));
     }
     let respawn_at = clock + 6_000;
     send(
@@ -516,8 +613,7 @@ fn finish_match(
         let at = clock;
         if index + 1 == KNOCKOUTS_TO_WIN {
             if game.derby_phase() == Some(DerbyPhase::Running) {
-                // L1196: a `derby_rows.json` row (a quest's own row, 605 or 611) has no score
-                // target; its 240 s clock ends the match, with this driver well ahead.
+                // License to Drive has no score target; its clock ends the match.
                 let end = at + 241_000;
                 let out = game.tick(&character, end).unwrap();
                 assert_eq!(
@@ -1563,18 +1659,41 @@ fn a_cancelled_match_does_not_credit_stunt_double() {
     assert_no_offer(&mut game, &jace, JACE, &mut now, "Jace after a cancel");
 }
 
-// ---- T674: "Demo Derby: Seeking a Sponsor" (3060016), Tucker Thunderjolt's Series 2 finale ----
-//
-// A finished derby (game 39, as above), then a Talk to Kanan in Stillwater Crossing, whose row
-// carries the `quests_accepted` binding that makes her the formal turn-in. It follows Tucker's
-// Troubles (3060013). Card ids and the reward are read from the shipped record.
+// After Arena Revenge, Tucker introduces Kanan. Her challenge unlocks derby 611.
+// Return to Kanan at Stillwater Crossing for the sponsorship.
 
 /// Tucker Thunderjolt (giver, a Wilds `legacy_data` row) and Kanan (Stillwater Crossing).
 const TUCKER: u64 = 9_000_000_495;
 const KANAN: u64 = 9_000_000_124;
-const TUCKERS_TROUBLES: u32 = 3_060_013;
+const ARENA_REVENGE: u32 = 3_060_015;
 const SEEKING_A_SPONSOR: u32 = 3_060_016;
 
+#[test]
+fn old_derby_journals_preserve_wins_and_unpaid_cards_without_paying_on_load() {
+    let fixture = Fixture::new(CHARACTER);
+    let mut now = NOW;
+    let mut game = fixture.game();
+    learn_and_activate(&fixture, &mut game, &mut now);
+    for (id, prior, after, held_by, due_at) in [
+        (3_060_013, &[0][..], [0; 3], None, None),
+        (3_060_013, &[1], [1, 6, 1], Some(TUCKER), Some(TUCKER)),
+        (ARENA_REVENGE, &[1; 3], [1; 3], Some(CRASH), Some(TUCKER)),
+        (SEEKING_A_SPONSOR, &[0, 0], [0; 3], None, None),
+        (SEEKING_A_SPONSOR, &[1, 0], [1, 1, 0], None, None),
+        (SEEKING_A_SPONSOR, &[1, 1], [1; 3], Some(KANAN), Some(KANAN)),
+    ] {
+        let mut old = game.state();
+        seed_quest(&mut old, id, QuestStatus::Active, prior);
+        let journal = old.npc_quests.as_mut().unwrap();
+        journal.pending_turnin = held_by.map(|_| id);
+        journal.pending_turnin_actor = held_by;
+        let loaded = fixture.game_from(old);
+        assert_eq!(counts(&loaded, id), after);
+        assert_eq!(pending_turnin(&loaded), due_at.map(|_| id));
+        assert_eq!(loaded.state().npc_quests.unwrap().pending_turnin_actor, due_at);
+        assert_eq!(loaded.state().inventory, game.state().inventory);
+    }
+}
 fn sponsor() -> ZoneQuest {
     ZoneQuest::from_record(
         shipped_quest(SEEKING_A_SPONSOR),
@@ -1584,17 +1703,17 @@ fn sponsor() -> ZoneQuest {
     )
 }
 
-/// An active derby driver (learned through Mad Jack) who has finished Tucker's Troubles.
+/// An active derby driver who has reported Samuel’s betrayal to Tucker.
 fn sponsor_candidate(fixture: &Fixture, now: &mut u64) -> Gameplay {
     let mut game = fixture.game();
     learn_and_activate(fixture, &mut game, now);
     let mut state = game.state();
-    seed_quest(&mut state, TUCKERS_TROUBLES, QuestStatus::Completed, &[1]);
+    seed_quest(&mut state, ARENA_REVENGE, QuestStatus::Completed, &[1, 1, 1]);
     fixture.game_from(state)
 }
 
 #[test]
-fn seeking_a_sponsor_is_a_finished_derby_then_kanan_and_pays_from_data() {
+fn seeking_a_sponsor_requires_kanans_challenge_a_derby_and_a_report() {
     let fixture = Fixture::new(CHARACTER);
     let mut now = NOW;
     let mut game = sponsor_candidate(&fixture, &mut now);
@@ -1604,16 +1723,13 @@ fn seeking_a_sponsor_is_a_finished_derby_then_kanan_and_pays_from_data() {
         "the record pays something"
     );
     MAP.accept(&mut game, CHARACTER, &quest, &mut now);
-    assert_eq!(counts(&game, SEEKING_A_SPONSOR), vec![0, 0]);
-
-    // Kanan first, an early 49/14 and a repeat 49/2 credit nothing: the derby comes first.
+    assert_eq!(counts(&game, SEEKING_A_SPONSOR), [0, 0, 0]);
     let kanan = MAP.at(CHARACTER, KANAN);
-    let before = saved(&game);
-    MAP.talk(&mut game, CHARACTER, KANAN, now);
+    let challenge = MAP.talk(&mut game, CHARACTER, KANAN, now);
+    assert_eq!(npc_quest_chain::dialogue_body(&challenge), 395_718);
     now += 10;
-    assert_eq!(counts(&game, SEEKING_A_SPONSOR), vec![0, 0]);
+    assert_eq!(counts(&game, SEEKING_A_SPONSOR), [1, 0, 0]);
     assert_eq!(pending_turnin(&game), None);
-    assert_eq!(saved(&game), before, "Kanan's Talk before the derby");
     assert_packet_changes_nothing(
         &mut game,
         &kanan,
@@ -1630,19 +1746,21 @@ fn seeking_a_sponsor_is_a_finished_derby_then_kanan_and_pays_from_data() {
         "a repeat 49/2",
     );
 
-    // One finished match credits the derby goal once; it opens no end screen by itself.
+    // Kanan's challenge ends on the scoring hit, before the normal match clock.
+    let before = now;
     let finished = play_to_results(&fixture, &mut game, MAD_JACK, &mut now);
-    assert_eq!(counts(&game, SEEKING_A_SPONSOR), vec![1, 0]);
-    assert!(objective_update(&finished.results, SEEKING_A_SPONSOR, 1, 1));
-    assert!(objective_complete(&finished.results, SEEKING_A_SPONSOR, 1));
-    assert!(objective_activated(&finished.results, SEEKING_A_SPONSOR, 2));
+    assert!(now - before < 240_000);
+    assert_eq!(counts(&game, SEEKING_A_SPONSOR), [1, 1, 0]);
+    assert!(objective_update(&finished.results, SEEKING_A_SPONSOR, 2, 1));
+    assert!(objective_complete(&finished.results, SEEKING_A_SPONSOR, 2));
+    assert!(objective_activated(&finished.results, SEEKING_A_SPONSOR, 3));
     assert_eq!(pending_turnin(&game), None);
     close_match(&fixture, &mut game, now);
 
     // The derby goal survives a save and reload; Kanan's Talk holds the end screen and the
     // hand-in pays exactly the record.
     let mut game = save_and_reload(&fixture, &game);
-    assert_eq!(counts(&game, SEEKING_A_SPONSOR), vec![1, 0]);
+    assert_eq!(counts(&game, SEEKING_A_SPONSOR), [1, 1, 0]);
     let (coins_before, xp_before) = (coins(&game), profile_xp(&game, DEMO_DERBY_DRIVER_PROFILE));
     now += 100;
     MAP.turn_in(
@@ -1682,14 +1800,14 @@ fn seeking_a_sponsor_is_a_finished_derby_then_kanan_and_pays_from_data() {
 }
 
 #[test]
-fn seeking_a_sponsor_is_offered_only_after_tuckers_troubles_to_a_derby_driver() {
+fn seeking_a_sponsor_requires_arena_revenge_and_the_derby_job() {
     let fixture = Fixture::new(CHARACTER);
     let mut now = NOW;
     let tucker = MAP.at(CHARACTER, TUCKER);
 
-    // Not a derby driver, even with Tucker's Troubles done.
+    // Not a derby driver, even after Arena Revenge.
     let mut state = fixture.game().state();
-    seed_quest(&mut state, TUCKERS_TROUBLES, QuestStatus::Completed, &[1]);
+    seed_quest(&mut state, ARENA_REVENGE, QuestStatus::Completed, &[1; 3]);
     let mut game = fixture.game_from(state);
     assert_no_offer(&mut game, &tucker, TUCKER, &mut now, "Tucker, no derby job");
     now += 10;
@@ -1701,19 +1819,21 @@ fn seeking_a_sponsor_is_offered_only_after_tuckers_troubles_to_a_derby_driver() 
         "a forged 49/2 without the derby job",
     );
 
-    // The derby job without Tucker's Troubles: Tucker offers the job's first quest (QF: Rules
-    // of the Road is his), not Seeking a Sponsor.
+    // Finishing the parts errand unlocks Break 'er In, not a sponsorship.
     let mut game = fixture.game();
     learn_and_activate(&fixture, &mut game, &mut now);
+    let mut state = game.state();
+    seed_quest(&mut state, 3_060_013, QuestStatus::Completed, &[1, 6, 1]);
+    let mut game = fixture.game_from(state);
     now += 10;
-    offer(&mut game, &tucker, TUCKER, RULES_OF_THE_ROAD, now);
+    offer(&mut game, &tucker, TUCKER, 3_060_008, now);
     now += 10;
     assert_packet_changes_nothing(
         &mut game,
         &tucker,
         &quest_reply(SEEKING_A_SPONSOR, true),
         now,
-        "a forged 49/2 before Tucker's Troubles",
+        "a forged 49/2 before Arena Revenge",
     );
 
     // Positive control: with both, Tucker offers it.
@@ -1728,6 +1848,8 @@ fn a_cancelled_match_does_not_credit_seeking_a_sponsor_and_kanan_is_the_turn_in(
     let mut now = NOW;
     let mut game = sponsor_candidate(&fixture, &mut now);
     MAP.accept(&mut game, CHARACTER, &sponsor(), &mut now);
+    MAP.talk(&mut game, CHARACTER, KANAN, now);
+    now += 10;
     let instance = start_match(&fixture, &mut game, MAD_JACK, &mut now);
     run_to_running(&fixture, &mut game, instance, &mut now);
 
@@ -1739,7 +1861,7 @@ fn a_cancelled_match_does_not_credit_seeking_a_sponsor_and_kanan_is_the_turn_in(
         now,
     );
     assert!(quit.changed);
-    assert_eq!(counts(&game, SEEKING_A_SPONSOR), vec![0, 0]);
+    assert_eq!(counts(&game, SEEKING_A_SPONSOR), [1, 0, 0]);
     assert_eq!(pending_turnin(&game), None);
 
     // The loader binds Tucker as giver and Kanan's `quests_accepted` row as the turn-in.

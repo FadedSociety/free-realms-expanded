@@ -68,7 +68,7 @@ fn interrupts(game: &Gameplay, arena: &CharacterState, now: u64) {
 
 #[test]
 fn steele_to_fastvi_one_weapon_four_moves_and_a_lethal_shout() {
-    let (_fixture, mut game) = player();
+    let (fixture, mut game) = player();
     let quest = ZoneQuest::from_record(quest_records::shipped_quest(QUEST), 9_000_000_208, 9_000_000_085, WARRIOR);
     let mut now = 1_000;
     game.initialize_world(&MAP.at(CHARACTER, quest.giver), now).unwrap();
@@ -153,7 +153,8 @@ fn steele_to_fastvi_one_weapon_four_moves_and_a_lethal_shout() {
     quest_battle::leave(&mut game, &arena, &mut now);
     MAP.turn_in(&mut game, CHARACTER, &quest, WARRIOR, &mut now);
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Completed);
-    let inventory = game.state().inventory;
+    let player = MAP.at(CHARACTER, quest.turnin);
+    let inventory = fixture.paid_save(&game, &player, QUEST, 1, "Steele").inventory;
     for item in [46869, 46064] {
         assert!(inventory.items.iter().any(|i| i.definition_id == item && i.count > 0));
     }

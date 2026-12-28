@@ -24,35 +24,142 @@ const FIRST_INSTANCE: i32 = 46_000_001;
 const STAGES: [i32; 6] = [1, 2, 3, 6, 17, 7];
 const INGREDIENTS: [i32; 6] = [10, 24, 40, 49, 46, 46];
 
-// Indices in the validated cooking.json phase templates, in movie order.
-// The soup and goulash use the same five operations but prepare the leaf
-// and fruit in opposite orders. Keep the existing six-round reconstruction
-// for recipes whose full sequence or stage tuning is not supported here.
-struct PhasePlan {
-    templates: &'static [usize],
-    leaf: i32,
-    fruit: i32,
+// StageType and CookingIngredient are separate movie enums. Keep the validated
+// cooking.json templates for unknown tuning and for already-offered old runs.
+#[derive(Clone, Copy)]
+enum Step {
+    Template(usize),
+    Chop(i32),
+    Slice(i32),
+    Grate(i32),
+    Crack,
+    Smash(i32, Option<i32>),
+    Tenderize(i32, i32),
+    Carve(i32, i32),
+    Measure(i32),
+    Add(i32),
+    Stir(i32),
+    Cook,
+    IceCream(i32),
+}
+
+impl Step {
+    fn template(self) -> usize {
+        match self {
+            Self::Template(index) => index,
+            Self::Tenderize(..) | Self::Carve(..) => 0,
+            Self::Chop(_) | Self::Slice(_) | Self::Grate(_) => 1,
+            Self::Smash(..) | Self::Crack => 2,
+            Self::Measure(_) | Self::IceCream(_) => 3,
+            Self::Add(_) => 4,
+            Self::Stir(_) | Self::Cook => 5,
+        }
+    }
+
+    fn stage(self) -> i32 {
+        match self {
+            Self::Crack => 4,
+            Self::Carve(..) => 8,
+            Self::Grate(_) => 9,
+            Self::Slice(_) => 10,
+            Self::Cook => 11,
+            Self::IceCream(_) => 13,
+            _ => STAGES[self.template()],
+        }
+    }
 }
 
 impl CookingState {
-    fn plan(&self) -> PhasePlan {
-        // Version 1 runs were always offered all six rows, even for these recipes.
+    fn plan(&self) -> &'static [Step] {
+        use Step::*;
         match (self.version, self.active_recipe_key.as_deref()) {
-            (2, Some("chef.savory_spiralmint_soup")) => PhasePlan {
-                templates: &[1, 2, 3, 4, 5],
-                leaf: 26,  // Spiralmint
-                fruit: 39, // Bumbleberry
-            },
-            (2, Some("chef.glerga_s_gourmet_goulash")) => PhasePlan {
-                templates: &[2, 1, 3, 4, 5],
-                leaf: 24,  // Rainleaf
-                fruit: 41, // Stainberry
-            },
-            _ => PhasePlan {
-                templates: &[0, 1, 2, 3, 4, 5],
-                leaf: INGREDIENTS[1],
-                fruit: INGREDIENTS[2],
-            },
+            (2, Some("chef.savory_spiralmint_soup")) => {
+                &[Chop(26), Smash(39, None), Template(3), Template(4), Template(5)]
+            }
+            (2, Some("chef.glerga_s_gourmet_goulash")) => {
+                &[Smash(41, None), Chop(24), Template(3), Template(4), Template(5)]
+            }
+            // ukTXIyG6EKI 40–116; 3caQP-As968 666–724. Carving doesn't
+            // append another ingredient: only tenderizing adds the Bat Meat.
+            (3.., Some("chef.strong_arm_stew.sample")) => &[
+                Chop(24), Smash(40, Some(6)), Tenderize(10, 8), Carve(10, 4),
+                Measure(50), Add(46), Stir(6),
+            ],
+            // JAy754W9bOA 22–84; Tq071So28ao 712–782.
+            (3.., Some("chef.spiralmint_steak")) => &[
+                Chop(26), Smash(39, Some(6)), Tenderize(10, 8), Carve(10, 4), Add(42), Cook,
+            ],
+            // yVVku2rRq5A 16, 56, 72: both fruits precede the pitcher.
+            (3.., Some("chef.savory_spiralmint_soup")) => &[
+                Chop(26), Smash(39, None), Smash(40, None), Measure(49), Add(46), Stir(8),
+            ],
+            // w-9vtebjou4 4–88; pdwp9OvH8Lc 40: six Mystery Meat slices.
+            (3.., Some("chef.mystery_pot_roast")) => &[
+                Tenderize(8, 12), Carve(8, 6), Smash(41, Some(5)), Smash(40, Some(6)), Add(42), Cook,
+            ],
+            // 3xJCVp5gGF4 6–48: Stainberry, Rainleaf, then Spiralmint.
+            (3.., Some("chef.glerga_s_gourmet_goulash")) => &[
+                Smash(41, Some(5)), Chop(24), Chop(26), Measure(49), Add(46), Stir(10),
+            ],
+            // ukTXIyG6EKI 386–456; JtQ8pYVYxIo 52–128.
+            (3.., Some("chef.gummyfruit_topped_sundae")) => {
+                &[Smash(40, Some(5)), Smash(34, Some(6)), IceCream(21), Add(44)]
+            }
+            // Fanbyte FR Minigame pages: Steps + Ingredients. Repeated actions
+            // prepare each listed fruit/leaf separately (as in Soup/Goulash).
+            // (R) Tuning and order within an unfilmed group follow those peers.
+            // Older movies must finish with the rounds they were actually sent.
+            (4, Some("chef.briarmelon_surprise")) => &[Smash(37, None), Slice(13), IceCream(22), Add(44)],
+            // 00cWPwYZX-o 44–116: Stickfruit, Tumtumnip, 12 hits, carve, pan.
+            (4, Some("chef.burnetta_s_curious_creation")) => &[
+                Smash(36, Some(6)), Slice(12), Tenderize(8, 12), Carve(8, 6), Add(42), Cook,
+            ],
+            (4, Some("chef.candied_briarmelon")) => &[
+                Smash(37, None), Smash(40, None), Chop(24), Add(42), Cook,
+            ],
+            (4, Some("chef.crispy_choychoy_delight")) => &[Slice(14), Grate(31), Chop(24), Add(42), Cook],
+            // IT3hnZ3ZtOE 4–64: Rainleaf, Punkin, Stainberry, five eggs, add to yolks.
+            (4, Some("chef.de_flor_family_fried_dumplings")) => &[
+                Chop(24), Smash(35, Some(6)), Smash(41, Some(5)), Crack, Add(45),
+            ],
+            (4, Some("chef.fried_starnut_stick")) => &[
+                Smash(34, None), Smash(38, None), Chop(26), Add(42), Cook,
+            ],
+            (4, Some("chef.gummyfruit_gumbo")) => &[
+                Slice(12), Grate(33), Smash(40, None), Measure(49), Add(46), Stir(8),
+            ],
+            (4, Some("chef.honey_roasted_moonbean")) => &[
+                Slice(13), Smash(37, None), Smash(40, None), Add(42), Cook,
+            ],
+            (4, Some("chef.merri_s_marinated_mystery_meat")) => &[
+                Tenderize(8, 12), Carve(8, 6), Smash(35, None), Chop(26), Add(42), Cook,
+            ],
+            (4, Some("chef.moonbean_mousse")) => &[Slice(13), Smash(41, None), IceCream(22), Add(44)],
+            (4, Some("chef.moonbean_sundae_sweettreat")) => &[Slice(13), Smash(41, None), IceCream(21), Add(44)],
+            (4, Some("chef.oddly_colored_omelette")) => &[
+                Chop(25), Tenderize(11, 8), Crack, Add(45), Cook,
+            ],
+            (4, Some("chef.rainleaf_wrapped_dumplings")) => &[
+                Chop(24), Chop(26), Tenderize(11, 8), Crack, Add(45), Cook,
+            ],
+            (4, Some("chef.royal_stew_du_jour")) => &[
+                Tenderize(10, 8), Carve(10, 4), Tenderize(9, 8), Carve(9, 4),
+                Smash(40, None), Measure(49), Add(46), Stir(10),
+            ],
+            (4, Some("chef.seared_stainberry")) => &[Smash(41, None), Chop(24), Chop(25), Add(42), Cook],
+            // (R) Snowberry's Steps describe ice cream, unlike both its actual
+            // ingredients and tenderize/chop goals. Use the steak pan sequence.
+            (4, Some("chef.sizzling_snowberry_saute")) => &[
+                Smash(38, None), Chop(24), Tenderize(9, 8), Carve(9, 4), Add(42), Cook,
+            ],
+            // JtQ8pYVYxIo 182–272: grate, slice, measure, add, ten turns.
+            (4, Some("chef.slugmud_surprise")) => &[Grate(31), Slice(14), Measure(49), Add(46), Stir(10)],
+            (4, Some("chef.spicy_vegetable_stirfry")) => &[Smash(35, None), Chop(25), Chop(24), Add(42), Cook],
+            (4, Some("chef.stainberry_chocolate_gumdrop")) => &[
+                Smash(40, None), Smash(41, None), Grate(32), IceCream(22), Add(44),
+            ],
+            (4, Some("chef.starnut_sundae")) => &[Smash(34, None), Smash(41, None), IceCream(22), Add(44)],
+            _ => &[Template(0), Template(1), Template(2), Template(3), Template(4), Template(5)],
         }
     }
 }
@@ -84,7 +191,41 @@ struct Phase {
     data: [i32; 11],
 }
 impl Phase {
-    fn row(&self, game_id: i32, sequence: i32, plan: &PhasePlan) -> String {
+    fn row(&self, game_id: i32, sequence: i32, step: Step) -> String {
+        let mut data = self.data;
+        match step {
+            Step::Template(_) => {}
+            Step::Chop(item) | Step::Measure(item) => data[0] = item,
+            // (R) RoundSlice: steps, accuracy bands, scores and perfect slices.
+            // RoundGrate: swipes, bowl travel time/distance, score and feedback.
+            Step::Slice(item) => data = [item, 6, 50, 25, 10, 100, 200, 400, 2, 0, 0],
+            Step::Grate(item) => data = [item, 8, 3, 240, 500, 0, 0, 0, 0, 0, 0],
+            // RoundCrack shifts Smash's hammer radius and meter speeds by one.
+            Step::Crack => data = [23, 1, 5, 500, data[3], data[4], data[5], 0, 0, 0, 0],
+            Step::Smash(fruit, targets) => {
+                data[0] = fruit;
+                // RoundSmash: data[1] is strength per fruit, not the target count.
+                if let Some(count) = targets {
+                    data[2] = count;
+                }
+            }
+            Step::Tenderize(meat, hits) => {
+                data[0] = meat;
+                data[1] = hits;
+                data[6] = 250;
+            }
+            // RoundSaw: pieces, SliceElem's default motion sensitivity, points per slice.
+            Step::Carve(meat, pieces) => data = [meat, pieces, 10, 500, 0, 0, 0, 0, 0, 0, 0],
+            Step::Add(dish) => {
+                data[0] = dish;
+                data[1] = 0; // RoundAddIngredient lists the last prepared item first.
+            }
+            Step::Stir(turns) => data[1] = turns,
+            // CookingGameClient selects RoundCook's own defaults when data[4] is zero.
+            Step::Cook => data = [42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            // The client sets the dispenser's start, goal and heat loss itself.
+            Step::IceCream(item) => data = [item, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+        }
         let mut values = vec![
             self.id,
             game_id,
@@ -93,14 +234,9 @@ impl Phase {
             self.objective_id,
             self.start_id,
             self.end_id,
-            self.stage_type,
+            step.stage(),
         ];
-        values.push(match self.stage_type {
-            2 => plan.leaf,
-            3 => plan.fruit,
-            _ => self.data[0],
-        });
-        values.extend_from_slice(&self.data[1..]);
+        values.extend_from_slice(&data);
         values
             .iter()
             .map(i32::to_string)
@@ -160,7 +296,7 @@ pub struct CookingRun {
     pub instance_id: i32,
     pub phase: CookingPhase,
     pub data_sent: bool,
-    pub round_stats: [[Option<f64>; 4]; 6],
+    pub round_stats: Box<[[Option<f64>; 4]]>,
     pub game_stats: [Option<f64>; 4],
     pub score: u32,
 }
@@ -244,7 +380,7 @@ impl Cooking {
     }
 
     pub fn validate_state(state: &CookingState) -> io::Result<()> {
-        if !matches!(state.version, 1 | 2)
+        if !matches!(state.version, 1..=4)
             || state.next_instance_id < FIRST_INSTANCE
             || state.completed > (state.next_instance_id - FIRST_INSTANCE) as u32
             || state
@@ -255,7 +391,11 @@ impl Cooking {
             return Err(invalid("invalid cooking state"));
         }
         if let Some(a) = &state.active {
-            if a.instance_id < FIRST_INSTANCE
+            let rounds = state.plan().len();
+            // Versions 1 and 2 serialized six slots even for five-round recipes.
+            let slots = if state.version < 3 { 6 } else { rounds };
+            if a.round_stats.len() != slots
+                || a.instance_id < FIRST_INSTANCE
                 || a.instance_id >= state.next_instance_id
                 || a.score > 1_000_000_000
                 || a.round_stats
@@ -269,7 +409,6 @@ impl Cooking {
             {
                 return Err(invalid("invalid saved cooking run"));
             }
-            let rounds = state.plan().templates.len();
             if a.round_stats[rounds..].iter().flatten().any(Option::is_some) {
                 return Err(invalid("saved cooking round outside recipe"));
             }
@@ -355,14 +494,14 @@ impl Cooking {
         let next = id
             .checked_add(1)
             .ok_or_else(|| invalid("cooking instance IDs exhausted"))?;
-        self.state.version = 2;
+        self.state.version = 4;
         self.state.next_instance_id = next;
         self.state.active_recipe_key = Some(recipe_key.to_owned());
         self.state.active = Some(CookingRun {
             instance_id: id,
             phase: CookingPhase::Offered,
             data_sent: false,
-            round_stats: [[None; 4]; 6],
+            round_stats: vec![[None; 4]; self.state.plan().len()].into_boxed_slice(),
             game_stats: [None; 4],
             score: 0,
         });
@@ -389,8 +528,8 @@ impl Cooking {
         const PERFECT: usize = 2;
         self.state.active.as_ref().is_some_and(|run| {
             run.phase == CookingPhase::Won
-                && self.state.plan().templates.iter().zip(&run.round_stats).any(|(&i, stats)| {
-                    STAGES[i] == 3 && stats[PERFECT].is_some_and(|n| n >= 1.0)
+                && self.state.plan().iter().zip(run.round_stats.iter()).any(|(step, stats)| {
+                    step.stage() == 3 && stats[PERFECT].is_some_and(|n| n >= 1.0)
                 })
         })
     }
@@ -480,6 +619,9 @@ impl Cooking {
             return Ok(CookingOutcome::default());
         }
         if sub == 5 {
+            if matches!(a.phase, CookingPhase::Won | CookingPhase::Lost) {
+                return Ok(CookingOutcome::default());
+            }
             let launch = a.phase == CookingPhase::Offered;
             let mut replies = vec![header_with_game(17, id, game_id)];
             if launch {
@@ -503,7 +645,7 @@ impl Cooking {
         };
         let mut out = CookingOutcome::default();
         let plan = self.state.plan();
-        let rounds = plan.templates.len();
+        let rounds = plan.len();
         let fields: Vec<_> = message.split('\t').collect();
         match fields.as_slice() {
             ["OnConnectMsg"] | ["FRServer_Connect"] => {}
@@ -517,8 +659,9 @@ impl Cooking {
                     return Ok(out);
                 }
                 let mut messages = vec![format!("OnGameDataMsg\t{game_id}")];
-                messages.extend(plan.templates.iter().enumerate().map(|(index, &template)| {
-                    let row = self.content.phases[template].row(game_id, index as i32 + 1, &plan);
+                messages.extend(plan.iter().enumerate().map(|(index, &step)| {
+                    let phase = &self.content.phases[step.template()];
+                    let row = phase.row(game_id, index as i32 + 1, step);
                     format!("OnPhaseDataMsg\t{row}")
                 }));
                 messages.push("OnDataComplete".into());
@@ -542,14 +685,25 @@ impl Cooking {
                 if !value.is_finite() || !(0.0..=1_000_000_000.0).contains(&value) {
                     return Err(invalid("invalid cooking statistic"));
                 }
-                if let Some(round) = plan.templates.iter()
-                    .position(|&i| STAGES[i] == stage)
-                    .filter(|_| kind < 4)
-                {
-                    if a.round_stats[..round]
+                if kind < 4 {
+                    // The movie reports a stage type, not its sequence number.
+                    // Only the current round and immutable earlier reports are eligible.
+                    let current = a.round_stats[..rounds]
                         .iter()
-                        .any(|r| r.iter().any(Option::is_none))
-                        || (kind != 3 && value.fract() != 0.0)
+                        .take_while(|row| row.iter().all(Option::is_some))
+                        .count();
+                    let mut round = plan[..(current + 1).min(rounds)]
+                        .iter()
+                        .rposition(|step| step.stage() == stage)
+                        .ok_or_else(|| invalid("unordered or invalid cooking round"))?;
+                    // CookingGameClient starts each quartet with BAD (0). A replay
+                    // of the preceding TIME must not open a second smash or chop.
+                    if kind != 0 && round > 0 && plan[round - 1].stage() == stage
+                        && a.round_stats[round][0].is_none()
+                    {
+                        round -= 1;
+                    }
+                    if (kind != 3 && value.fract() != 0.0)
                         // The supplied CookingTimer uses a stopwatch. This is a
                         // local defensive bound, not the nominal row duration.
                         || (kind == 3 && value > 3600.0)
@@ -620,7 +774,7 @@ impl Cooking {
                 if *score != "undefined" {
                     parse_score(score)?;
                 }
-                if matches!(a.phase, CookingPhase::Won | CookingPhase::Lost) {
+                if a.phase != CookingPhase::Playing || !a.data_sent {
                     return Ok(out);
                 }
                 a.phase = CookingPhase::Lost;
@@ -1064,7 +1218,7 @@ mod ordinary_quit {
                 instance_id: FIRST_INSTANCE,
                 phase: CookingPhase::Won,
                 data_sent: true,
-                round_stats: [[Some(0.0), Some(0.0), Some(0.0), Some(1.0)]; 6],
+                round_stats: Box::new([[Some(0.0), Some(0.0), Some(0.0), Some(1.0)]; 6]),
                 game_stats: [Some(6.0), Some(0.0), Some(0.0), Some(0.0)],
                 score: 5199,
             }),
@@ -1080,14 +1234,14 @@ mod ordinary_quit {
                 instance_id: FIRST_INSTANCE,
                 phase: CookingPhase::Lost,
                 data_sent: true,
-                round_stats: [
+                round_stats: Box::new([
                     [Some(0.0), None, None, Some(2.0)],
                     [None; 4],
                     [None; 4],
                     [None; 4],
                     [None; 4],
                     [None; 4],
-                ],
+                ]),
                 game_stats: [None; 4],
                 score: 0,
             }),

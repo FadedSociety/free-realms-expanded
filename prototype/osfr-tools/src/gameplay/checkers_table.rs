@@ -113,25 +113,27 @@ impl Gameplay {
         if !self.checkers.is_active() {
             return Ok(None);
         }
-        // The player's gender, so the wheel lands only on what they wear.
-        let rewards = self.reward_snapshot().with_gender(self.gender);
-        let Some(table) = self
-            .checkers
-            .route_with(inner, now_ms, Some((player_id, &rewards)))?
-        else {
+        let rewards = self.checkers.needs_payer(inner)
+            .then(|| self.reward_snapshot().with_gender(self.gender));
+        let Some(table) = self.checkers.route_with(
+            inner,
+            now_ms,
+            rewards.as_ref().map(|state| (player_id, state)),
+        )? else {
             return Ok(None);
         };
         let mut out = Outcome {
             changed: table.changed,
-            replies: table.replies.clone(),
+            replies: table.replies,
             ..Outcome::default()
         };
+        let result = out.replies.iter().find(|p| p.starts_with(&[39, 0, 18])).cloned();
         if let Some(next) = table.reward_state {
             self.adopt_reward_state(next, &mut out)?;
         }
         out.replies.extend(table.reward_packets);
-        if table.replies.iter().any(|p| p.starts_with(&[39, 0, 18])) {
-            self.npc_minigame_win(&table.replies, &mut out)?;
+        if let Some(result) = result {
+            self.npc_minigame_win(&[result], &mut out)?;
         }
         Ok(Some(out))
     }

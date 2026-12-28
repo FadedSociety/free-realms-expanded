@@ -18,7 +18,8 @@ pub(super) fn course(step: &Value) -> Option<&'static Challenge> {
 
 #[test]
 fn timed_courses_reach_their_own_end_screen_and_pay_once() {
-    let fixture = Fixture::minimal(CHARACTER);
+    // Karl's course starts with a visit to Darklit Lagoon. Its exit needs the world.
+    let fixture = Fixture::new();
     fixture.copy_content("quest_nodes.json");
     fixture.copy_content("world_challenges.json");
     check_routes(fixture, "timed challenge", |steps| {
@@ -65,6 +66,11 @@ impl Client {
         let card = offer.replies.iter().find(|p| p.starts_with(&[39, 0, 16]))
             .unwrap_or_else(|| panic!("quest {quest}: {} refused", row.title));
         let instance = &card[3..7];
+        if row.id == 674 {
+            assert_eq!(self.at.zone_id, 0);
+            assert_eq!(&card[27..31], &0i32.to_le_bytes(), "unrated course");
+            self.check_bait_failures(actor, instance);
+        }
         let before = coins(&self.game);
         let mut step = self.send(lifecycle(5, instance)).unwrap();
         assert!(step.replies.iter().any(|p| p.starts_with(&[39, 0, 17])), "Go: {quest}");
@@ -132,6 +138,9 @@ impl Client {
                         }
                         if let Some(bucket) = stage.bucket {
                             let (at, target) = shipped().giver(CHARACTER, bucket.key).unwrap();
+                            if row.id == 674 {
+                                assert_eq!(counts(&self.game, quest)[index], 0, "catch is not deposit");
+                            }
                             self.at = at;
                             step = self.send(npc_interact(target)).unwrap();
                         } else if kind == Kind::Carry {
@@ -149,5 +158,41 @@ impl Client {
         self.send(lifecycle(7, instance)).unwrap();
         assert_eq!(coins(&self.game), before + pay, "quest {quest}: game reward");
         assert_eq!(counts(&self.game, quest)[index], 1, "quest {quest}: no win credit");
+        if row.id == 674 {
+            assert_eq!(counts(&self.game, quest), [1, 1, 0], "return to Dooba");
+            let menu = self.send(npc_interact(actor)).unwrap();
+            assert!(!menu.replies.iter().any(|p| p.starts_with(&[26, 0, 9, 0])
+                || p.starts_with(&[39, 0, 16])), "no menu or replay after victory");
+        }
+    }
+
+    fn check_bait_failures(&self, bucket: u64, instance: &[u8]) {
+        const QUEST: u32 = 3_070_026;
+        let mut trial = Client::new(self.game.clone(), self.at.clone());
+        trial.now = self.now;
+        let before = coins(&trial.game);
+        let go = trial.send(lifecycle(5, instance)).unwrap();
+        let fish: Vec<_> = go.replies.iter().filter_map(|p| parse_add_npc(p).ok())
+            .filter(|a| a.name_string_id == 409188).collect();
+        assert_eq!(fish.len(), 5);
+        for (i, target) in fish.iter().take(2).enumerate() {
+            trial.at.position = target.position[..3].try_into().unwrap();
+            let take = trial.send(npc_interact(target.actor_id)).unwrap();
+            assert_eq!(take.replies.iter().any(|p| p.starts_with(&[35, 0, 3, 0])), i == 0,
+                "cannot carry a second fish");
+        }
+        trial.at = self.at.clone();
+        let mut abandoned = Client::new(trial.game.clone(), trial.at.clone());
+        abandoned.now = trial.now;
+        assert!(abandoned.send(npc_quest_chain::quest_abandon(QUEST)).unwrap().changed);
+        let stale = abandoned.send(npc_interact(bucket)).unwrap();
+        assert!(!stale.replies.iter().any(|p| p.starts_with(&[39, 0, 68])));
+        assert!(stale.replies.iter().any(|p| p.starts_with(&[35, 0, 3, 0])), "stale run cleared");
+        assert_eq!(coins(&abandoned.game), before);
+        trial.now += 150_000;
+        let loss = trial.send(npc_interact(bucket)).unwrap();
+        assert!(loss.replies.iter().any(|p| p.starts_with(&[39, 0, 18]) && p[15] == 0));
+        assert_eq!(coins(&trial.game), before);
+        assert_eq!(counts(&trial.game, QUEST), [1, 0, 0]);
     }
 }

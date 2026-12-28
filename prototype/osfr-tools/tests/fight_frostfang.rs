@@ -1,3 +1,5 @@
+//! Frostfang Caverns and the separate Frostfang Growlers battle.
+//!
 //! The Frostfang Growlers wave battle rebuilt from the March 2014 capture (p12.pcap
 //! t=546232..546321) as `data/content/fights/12365.json`: one Howler on arrival, waves of 6, 9,
 //! 10 and 11 that come when one wolf of the wave before is left or 16 s after it, the Alpha's
@@ -19,6 +21,61 @@ const FROSTFANG: u32 = 12365;
 
 fn shipped() -> Value {
     serde_json::from_slice(&std::fs::read(content().join("fights/12365.json")).unwrap()).unwrap()
+}
+
+#[test]
+fn caverns_mammoth_marks_only_players_caught_in_the_icicle_drop() {
+    use osfr_tools::encounter::{EncounterEngine, animation, wire};
+
+    let mut run = EncounterEngine::load(&content(), None).unwrap();
+    run.load_field_battles(&content().join("field_battles.json")).unwrap();
+    run.set_player_guid(77);
+    run.set_player_job(BRAWLER, 20);
+    let mut player = home();
+    player.guid = 77;
+    run.begin(14027, player, BRAWLER).unwrap();
+    run.on_zone_ready(BRAWLER, 1000).unwrap();
+    let fight = run.fight_run().unwrap().definition();
+    let slot = fight.roster.iter().position(|s| s.key == "mammoth_1").unwrap();
+    let mammoth = fight.guid(Some(slot));
+    let [x, y, z] = fight.roster[slot].spot;
+    let approach = [x, y, z - 8.];
+    let cast = animation(mammoth, 1131, false);
+    run.toggle_god(); // Ignore the surrounding pack until the cast starts.
+    let start = (4000..=9000).step_by(100).find(|&now| {
+        let tick = run.tick(approach, BRAWLER, now).unwrap();
+        if !tick.replies.contains(&cast) {
+            return false;
+        }
+        assert!(tick.replies.iter().any(|p| p.starts_with(&[35, 0, 16, 0])
+            && p[4..12] == mammoth.to_le_bytes() && p[20..24] == 5194_i32.to_le_bytes()));
+        true
+    }).expect("icicle rain from the first Mammoth, before the boss");
+    run.toggle_god();
+    for (spot, caught) in [(approach, true), ([x, y, z - 16.], false)] {
+        let mut attempt = run.clone();
+        let mut marked = false;
+        for now in (start + 100..=start + 2000).step_by(100) {
+            let tick = attempt.tick(spot, BRAWLER, now).unwrap();
+            if !attempt.has_status(77, "icicle_drop", now) {
+                continue;
+            }
+            assert!(tick.replies.iter().any(|p| p.starts_with(&[32, 0, 7, 0])
+                && p[4..12] == mammoth.to_le_bytes() && p[20..28] == 77_u64.to_le_bytes()
+                && p[28..32] != [0; 4]));
+            let tag = tick.replies.iter().find(|p| p.starts_with(&[38, 0, 16, 0])).unwrap();
+            let id = i32::from_le_bytes(tag[4..8].try_into().unwrap());
+            assert_eq!(tag, &wire::tag_add(&wire::Tag {
+                id, duration_ms: 5000, icon_id: 283, name_id: 22876,
+            }));
+            assert!(!attempt.has_status(77, "slow", now));
+            assert!(!attempt.has_status(77, "freeze", now));
+            assert!(!attempt.has_status(77, "icicle_drop", now + 6000));
+            marked = true;
+            break;
+        }
+        assert_eq!(marked, caught, "moving clear before impact avoids the mark");
+    }
 }
 
 #[test]

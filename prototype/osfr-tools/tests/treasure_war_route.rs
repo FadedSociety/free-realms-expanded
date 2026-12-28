@@ -112,6 +112,11 @@ fn phase(texts: &[String]) -> Option<&str> {
 fn next_move(heard: &[String]) -> Option<String> {
     match phase(heard)? {
         "choose" => Some("TW_Play\t0".to_owned()),
+        "swap" | "replace" | "discard" | "steal" => {
+            let prompt = heard.iter().rev().find(|text| text.starts_with("TW_Phase\t"))?;
+            let slot = prompt.split('\t').nth(5)?.find('y')?;
+            Some(format!("TW_Pick\t{slot}"))
+        }
         "attack" => {
             let board = heard
                 .iter()

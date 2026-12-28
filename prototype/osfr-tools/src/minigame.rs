@@ -5,7 +5,7 @@
 //! The run counter and reward snapshot must be saved together before packets
 //! are sent by the eventual gateway integration.
 
-use crate::rewards::{ItemGrant, RewardBundleRow, RewardGrant, RewardState, apply_grant};
+use crate::rewards::{GrantFailure, ItemGrant, RewardBundleRow, RewardGrant, RewardState, apply_grant};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fs, io, path::Path};
 
@@ -446,8 +446,9 @@ pub struct Goal {
     /// Global.Text ids; the client puts the category prefix in front of the name itself.
     pub name_id: u32,
     pub description_id: u32,
-    /// `ObjectiveCategoryPrefix*`: 1 Primary, 2 Secondary, 3 Job, 4 Bonus, 5 Elite.
+    /// `ObjectiveCategoryPrefix*`: 0 unprefixed, 1 Primary, 2 Secondary, 3 Job, 4 Bonus, 5 Elite.
     pub category: u32,
+    /// The live Goals panel's bonus flag, distinct from the results screen's grouping.
     #[serde(default)]
     pub bonus: bool,
     /// The Reward Stars column reads the goal's bundle.
@@ -470,7 +471,11 @@ impl Goal {
         for value in [self.id, self.name_id, self.description_id] {
             out.extend(value.to_le_bytes());
         }
-        out.push(u8::from(self.bonus));
+        // Score totals count offer flags (009ad620/009ad6a0), but completions sum
+        // categories 0–1 vs 2–5 (00c42330/00c42340). A non-bonus failure condition
+        // is excluded from both counts (009b6700); don't turn it into a goal.
+        let score_bonus = self.category >= 2 && (!self.failure_condition || self.bonus);
+        out.push(u8::from(score_bonus));
         // The 69-byte `008e7930` bundle, the quest writer's layout with no display rows.
         out.push(1);
         for value in [self.coins, self.stars, 0, 0, 0, 0] {
@@ -493,6 +498,10 @@ impl Goal {
 /// Postman record has type 0, so its offer stays 0.
 pub const fn offer_job_type(job: i32) -> i32 {
     match job {
+        2 | 11 | 12 | 32 | 35 | 43 => 2,
+        48 => 5,
+        49 => 7,
+        52 => 8,
         14 => 9,
         45 => 10,
         16 => 12,
@@ -552,19 +561,23 @@ impl RunSpec {
     fn validate(&self) -> io::Result<()> {
         if self.game_id <= 0
             || self.type_id < 0
+            // In-world courses can be unrated (MiniGameData 674).
             || !(1..=5).contains(&self.difficulty)
+                && !(self.difficulty == 0 && matches!(self.mode, RunMode::InWorld))
             || self.profile_type < 0
             || self.reward_bundles.len() > 1024 * 1024
             || self.reward_bundles.len() < EMPTY_REWARD_BUNDLES_BYTES
             || self.objectives.len() > MAX_GOALS
-            || self.objectives.iter().any(|goal| !(1..=5).contains(&goal.category))
+            || self.objectives.iter().any(|goal| {
+                goal.category > 5 || (goal.category == 0 && !matches!(self.mode, RunMode::InWorld))
+            })
             || self.flags.iter().any(|flag| *flag > 1)
             // Flag `+616` asks for the end-of-game dialog on 39/19 (`009bf190`). Flash and card
             // runs keep it: without the flag the handler runs Lua `:QuitGameWithNoEndGameScreen`,
-            // which re-entered the leave and overflowed the client on a card exit (T856). L960: an
-            // encounter with no end screen of its own (fishing) clears it, so that Lua restores
-            // the HUD; with the flag set, 39/19 left fishing's HUD half hidden (native 2026-11-04).
-            || (self.flags[4] != 1 && !matches!(self.mode, RunMode::Encounter { .. }))
+            // which re-entered the leave and overflowed the client on a card exit (T856).
+            // Fishing (L960) and in-world challenges use that path to restore the HUD directly.
+            || (self.flags[4] != 1
+                && !matches!(self.mode, RunMode::Encounter { .. } | RunMode::InWorld))
             || self.preload_file.len() > 1024
             || self
                 .preload_file
@@ -600,6 +613,12 @@ pub struct ActivityFinish {
 pub trait Activity {
     fn score(&self) -> u32;
     fn finish(&self) -> Option<ActivityFinish>;
+
+    /// Board movies acknowledge a verdict sent on the last move. Sending it
+    /// again during settlement makes the client send a second GameOver.
+    fn movie_verdict_sent(&self) -> bool {
+        false
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1186,9 +1205,8 @@ impl MinigameRuns {
         }
         let score = activity.score();
         let score_i32 = i32::try_from(score).map_err(invalid)?;
-        // L937: an in-world run has no movie to tell, so its sequence starts at the 39/18.
         let mut replies = Vec::new();
-        if run.spec.mode != RunMode::InWorld {
+        if run.spec.mode != RunMode::InWorld && !activity.movie_verdict_sent() {
             replies.push(payload_packet(
                 instance_id,
                 run.spec.game_id,
@@ -1209,32 +1227,42 @@ impl MinigameRuns {
         )?);
         // The wheel lands on a slot the winner can wear, ahead of 39/19 so the score screen holds
         // its index before the spin; the slot pays inside the win's own grant.
-        let prize = (wheel.filter(|_| result.won))
+        let mut prize = (wheel.filter(|_| result.won))
             .map(|wheel| match settlement {
                 Some((state, _)) => wheel.for_player(&state.inventory, state.gender),
                 None => wheel.clone(),
             })
             .filter(Wheel::shows)
             .and_then(|wheel| wheel.prize(instance_id));
-        if let Some(prize) = &prize {
-            let at = replies.len().saturating_sub(1);
-            replies.insert(at, wheel_land_packet(instance_id, run.spec.game_id, prize));
-        }
-        let mut prized = settlement.map(|(_, grant)| grant.clone());
-        if let (Some(grant), Some(prize)) = (prized.as_mut(), &prize) {
-            grant.coins = grant.coins.saturating_add(prize.coins());
-            if let Some((definition_id, count)) = prize.item() {
-                grant.items.push(ItemGrant { definition_id, count });
-            }
-        }
-
-        let (reward_state, reward_packets) = if let (Some((state, _)), Some(grant)) = (settlement, &prized) {
+        let (reward_state, reward_packets) = if let Some((state, base)) = settlement {
             let key = format!("minigame-run:{instance_id}");
-            let (next, packets) = apply_grant(state, grant, &key)?;
+            let pay = |landing: Option<&Prize>| {
+                let Some(slot) = landing else { return apply_grant(state, base, &key) };
+                let mut grant = base.clone();
+                grant.coins = grant.coins.checked_add(slot.coins()).ok_or(GrantFailure::WireRange)?;
+                if let Some((definition_id, count)) = slot.item() {
+                    grant.items.push(ItemGrant { definition_id, count });
+                }
+                apply_grant(state, &grant, &key)
+            };
+            let mut paid = pay(prize.as_ref());
+            // An item can stop fitting between the preview and GameOver. Only substitute
+            // the advertised coin slot, never discard a mandatory part of the base grant.
+            if matches!(paid, Err(GrantFailure::BagFull | GrantFailure::BadItem))
+                && matches!(prize, Some(Prize::Item(_)))
+            {
+                prize = wheel.filter(|w| w.coins > 0).map(|w| Prize::Coins(w.coins));
+                paid = pay(prize.as_ref());
+            }
+            let (next, packets) = paid?;
             (Some(next), packets)
         } else {
             (None, Vec::new())
         };
+        if let Some(prize) = &prize {
+            let at = replies.len().saturating_sub(1);
+            replies.insert(at, wheel_land_packet(instance_id, run.spec.game_id, prize));
+        }
 
         let terminal = if result.won {
             RunState::Won

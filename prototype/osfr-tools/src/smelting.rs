@@ -184,7 +184,11 @@ pub struct SmeltingRun {
     pub round_stats: [[Option<f64>; 4]; 4],
     pub game_stats: [Option<f64>; 5],
     pub score: u32,
-    /// Optional cumulative ScoreSet checkpoints on either side of the mold stage.
+    /// A successful pour reports ScoreSet before the next round starts; a retry doesn't.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub measure_score: Option<u32>,
+    #[serde(default)]
+    pub retry_seconds: f64,
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub furnace_score: Option<u32>,
     #[serde(default, skip_serializing_if = "Option::is_none")]
@@ -290,6 +294,10 @@ impl Smelting {
             if a.instance_id < FIRST_INSTANCE
                 || a.instance_id >= state.next_instance_id
                 || a.score > 1_000_000_000
+                || !(0.0..=14_400.0).contains(&a.retry_seconds)
+                || a.measure_score.is_some_and(|score| {
+                    score > 1_000_000_000 || a.round_stats[1].iter().any(Option::is_none)
+                })
                 || a.furnace_score.is_some_and(|score| {
                     score > 1_000_000_000 || a.round_stats[2].iter().any(Option::is_none)
                 })
@@ -394,6 +402,8 @@ impl Smelting {
             round_stats: [[None; 4]; 4],
             game_stats: [None; 5],
             score: 0,
+            measure_score: None,
+            retry_seconds: 0.0,
             furnace_score: None,
             mold_score: None,
         });
@@ -496,6 +506,9 @@ impl Smelting {
             return Ok(SmeltingOutcome::default());
         }
         if sub == 5 {
+            if matches!(a.phase, SmeltingPhase::Won | SmeltingPhase::Lost) {
+                return Ok(SmeltingOutcome::default());
+            }
             let launch = a.phase == SmeltingPhase::Offered;
             let mut replies = vec![header_with_game(17, id, game_id)];
             if launch {
@@ -606,6 +619,10 @@ impl Smelting {
                     && a.round_stats[3].iter().all(Option::is_none)
                 {
                     Some(&mut a.furnace_score)
+                } else if a.round_stats[1].iter().all(Option::is_some)
+                    && a.round_stats[2].iter().all(Option::is_none)
+                {
+                    Some(&mut a.measure_score)
                 } else {
                     None
                 };
@@ -666,7 +683,7 @@ impl Smelting {
                 if *score != "undefined" {
                     parse_score(score)?;
                 }
-                if matches!(a.phase, SmeltingPhase::Won | SmeltingPhase::Lost) {
+                if a.phase != SmeltingPhase::Playing || !a.data_sent {
                     return Ok(out);
                 }
                 a.phase = SmeltingPhase::Lost;
@@ -678,6 +695,26 @@ impl Smelting {
                 return Ok(self.cancel());
             }
             ["FRServer_GameOver"] | ["OnStartGameMsg"] | ["FRServer_CompleteLevel"] => {}
+            ["FRServer_RoundTransitionPause", "false"] => {
+                // Bucket.checkEndRound reports even a failed pour. initRound then
+                // resumes it without the ScoreSet from onRoundPopClosed (native
+                // 20261008T173814Z frames 5911, 5951, 6001). Only reopen that
+                // unscored attempt, never an earlier round or a final report.
+                if a.phase == SmeltingPhase::Playing && a.game_stats.iter().all(Option::is_none) {
+                    for (round, score) in [(1, a.measure_score), (3, a.mold_score)] {
+                        if score.is_none()
+                            && a.round_stats[round].iter().all(Option::is_some)
+                            && a.round_stats[round + 1..].iter().flatten().all(Option::is_none)
+                        {
+                            a.retry_seconds += a.round_stats[round][3].unwrap_or_default();
+                            if a.retry_seconds > 14_400.0 {
+                                return Err(invalid("smelting retry time exceeded"));
+                            }
+                            a.round_stats[round] = [None; 4];
+                        }
+                    }
+                }
+            }
             ["FRServer_Pause", value] | ["FRServer_RoundTransitionPause", value] => {
                 if !matches!(*value, "true" | "false") {
                     return Err(invalid("invalid smelting pause"));
@@ -902,7 +939,7 @@ fn game_over(id: i32, won: bool, elapsed: u32, score: u32, game_id: i32) -> Vec<
 }
 fn results(a: &SmeltingRun, won: bool, game_id: i32) -> Vec<Vec<u8>> {
     let elapsed = a.game_stats[0]
-        .unwrap_or_else(|| a.round_stats.iter().filter_map(|r| r[3]).sum())
+        .unwrap_or_else(|| a.retry_seconds + a.round_stats.iter().filter_map(|r| r[3]).sum::<f64>())
         .floor() as u32;
     let mut scores = header_with_game(47, a.instance_id, game_id);
     scores.extend(1_i32.to_le_bytes());
@@ -1095,6 +1132,8 @@ mod ordinary_quit {
                 round_stats: [[Some(0.0), Some(0.0), Some(0.0), Some(1.0)]; 4],
                 game_stats: [Some(4.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0)],
                 score: 900,
+                measure_score: None,
+                retry_seconds: 0.0,
                 furnace_score: None,
                 mold_score: None,
             }),
@@ -1118,6 +1157,8 @@ mod ordinary_quit {
                 ],
                 game_stats: [None; 5],
                 score: 0,
+                measure_score: None,
+                retry_seconds: 0.0,
                 furnace_score: None,
                 mold_score: None,
             }),

@@ -30,7 +30,7 @@ fn objective(id: u32, kind: ObjectiveKind) -> QuestObjective {
 /// unknown. The field kind also fights in that battle (930050 is in 12350's roster), and
 /// one other kind fights only in battle 96.
 fn with_places<R>(f: impl FnOnce(&Places) -> R) -> R {
-    let npc = |id: u64| (id == NPC).then_some([-1909.5, -44.4, 462.8]);
+    let npc = |id: u64| (id == NPC).then_some((NPC, 0, [-1909.5, -44.4, 462.8]));
     let enemy = |kind: u32, starter: Option<u64>| (kind == ENEMY_KIND && starter.is_none()).then_some((ENEMY_GUID, [-1971.4, -34.5, 539.8]));
     let poi = |id: u32| (id == POI).then_some((5, [10.0, 2.0, -30.0]));
     let battle = |id: u32| (id == BATTLE).then_some((MARKER_GUID, MARKER));

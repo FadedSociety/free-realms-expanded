@@ -41,7 +41,7 @@ fn sunstone_world_hunts_count_only_ordered_kills_and_pay_once_across_relogin() {
             let mut client = Client::new(base.clone(), at);
             play_route(&mut client, quest, giver, &nodes, 1);
             let wallet = client.game.inventory_state().coins;
-            client.game = fixture.reload_serialized(&client.game);
+            client.reload_paid(&fixture, id);
             client.now += 100;
             client.game.initialize_world(&client.at, client.now).unwrap();
             assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);

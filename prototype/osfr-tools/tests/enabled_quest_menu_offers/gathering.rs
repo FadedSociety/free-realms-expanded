@@ -322,37 +322,62 @@ impl Client {
         for msg in ["OnConnectMsg", "OnStartGameMsg", "OnStartLevelMsg"] {
             self.send(movie(msg)).unwrap();
         }
+        let started = self.now;
         let mut run = self.run(b.job);
         let farm = b.job == harvesting::CHEF_PROFILE_ID;
         let mut at_quota = None;
         let mut elapsed = None;
         for _ in 0..500 {
             if !farm && run.phase == Type8Phase::LevelComplete {
-                break;
+                if b.job != mail_sorting::POSTMAN_PROFILE_ID {
+                    break;
+                }
+                // GameClient.OnLevelSuccess -> OnNextLevelMsg -> BeginLevel.
+                self.send(movie("OnNextLevelMsg")).unwrap();
+                run = self.run(b.job);
+                if run.phase == Type8Phase::Won {
+                    break;
+                }
+                assert_eq!(run.phase, Type8Phase::LevelOffered);
+                self.send(movie("OnStartLevelMsg\t0")).unwrap();
+                run = self.run(b.job);
             }
             assert_eq!(run.phase, Type8Phase::Playing);
-            if farm
+            if (farm || mining::is_ore_row(id))
                 && b.spec
                     .goals
                     .iter()
                     .zip(&run.collected)
                     .all(|(g, &n)| n >= g.quota)
             {
+                if !farm && run.score >= score {
+                    self.now += u64::from(run.remaining_ms);
+                    self.game.tick(&self.at, self.now).unwrap();
+                    run = self.run(b.job);
+                    break;
+                }
                 // The original keeps accepting chains after the goals light up.
                 let first = *at_quota.get_or_insert(run.score);
                 if run.score > first && run.score >= score {
-                    let duration = run.remaining_ms;
-                    assert!(duration > b.spec.duration_seconds * 1000);
-                    elapsed = Some(duration / 1000);
+                    assert!(run.remaining_ms > b.spec.duration_seconds * 1000);
+                    // Both sends advance the client clock. The pause takes effect on receipt.
+                    let before = self.now;
                     self.send(movie("OnNextLevelMsg")).unwrap();
                     self.send(movie("FRServer_Pause\ttrue")).unwrap();
+                    let remaining = run.remaining_ms - (self.now - before) as u32;
+                    let paused = self.run(b.job);
+                    assert!(paused.paused);
+                    assert_eq!(paused.remaining_ms, remaining);
+                    elapsed = Some(((self.now - started + u64::from(remaining)) / 1000) as u32);
                     self.now += 1_000;
                     self.game.tick(&self.at, self.now).unwrap();
-                    assert_eq!(self.run(b.job).remaining_ms, duration);
+                    assert_eq!(self.run(b.job).remaining_ms, remaining);
                     self.send(movie("FRServer_Pause\tfalse")).unwrap();
-                    self.now += u64::from(duration) - 260;
+                    self.now += u64::from(remaining) - 250;
                     self.game.tick(&self.at, self.now).unwrap();
-                    assert_eq!(self.run(b.job).phase, Type8Phase::Playing);
+                    let near_end = self.run(b.job);
+                    assert_eq!(near_end.phase, Type8Phase::Playing);
+                    assert_eq!(near_end.remaining_ms, 250);
                     self.now += 250;
                     let stop = self.game.tick(&self.at, self.now).unwrap();
                     let won = b"OnStopLevel\t1\ttrue";
@@ -376,7 +401,11 @@ impl Client {
         }
         assert_eq!(
             run.phase,
-            Type8Phase::LevelComplete,
+            if b.job == mail_sorting::POSTMAN_PROFILE_ID {
+                Type8Phase::Won
+            } else {
+                Type8Phase::LevelComplete
+            },
             "game {id}: {:?}",
             run.collected
         );
@@ -390,7 +419,9 @@ impl Client {
             .iter()
             .map(|o| before(self, o.definition_id))
             .collect();
-        self.send(movie("OnNextLevelMsg")).unwrap();
+        if run.phase == Type8Phase::LevelComplete {
+            self.send(movie("OnNextLevelMsg")).unwrap();
+        }
         let results = self.send(movie("FRServer_GameOver")).unwrap();
         let over = results
             .replies
@@ -489,19 +520,27 @@ impl Client {
             let text = |s: &str| smelting_movie::payload_packet(instance, s).unwrap();
             self.send(type8_frame(5, instance)).unwrap();
             self.send(text("FRServer_ReadyForGameData")).unwrap();
-            for stage in 101..=104 {
-                for kind in 0..4 {
-                    self.send(text(&format!("FRServer_StatUpdate\t{stage}\t{kind}\t1)"))).unwrap();
-                }
-            }
-            // Neither a low nor a high client claim controls the bar count.
-            let report = if round == 1 { 1 } else { 10 };
-            let score = if graded { 19_998 + round } else { 900 };
             if graded {
                 self.send(text("FRServer_ScoreSet\t999999")).unwrap();
                 assert_eq!(counts(&self.game, quest.id)[index], 0);
             }
-            self.send(text(&format!("FRServer_GameWon\t{score}\t{report}"))).unwrap();
+            // The movie reports mold performance in stat 8, not the fixed GameWon field.
+            // Both a single mold and a full pour must pay the same five-bar recipe.
+            let molds = if round == 1 { 1 } else { 5 };
+            let score = if graded { 19_998 + round } else { 900 + 500 * molds };
+            for stage in 101..=104 {
+                for kind in 0..4 {
+                    self.send(text(&format!("FRServer_StatUpdate\t{stage}\t{kind}\t1)"))).unwrap();
+                }
+                if stage == 103 {
+                    let furnace = score - 500 * molds;
+                    self.send(text(&format!("FRServer_ScoreSet\t{furnace}"))).unwrap();
+                }
+            }
+            self.send(text(&format!("FRServer_ScoreSet\t{score}"))).unwrap();
+            self.send(text(&format!("FRServer_StatUpdate\t-1\t8\t{molds})"))).unwrap();
+            assert_eq!(counts(&self.game, quest.id)[index], if graded { 0 } else { (round - 1) * 5 });
+            self.send(text(&format!("FRServer_GameWon\t{score}\t10"))).unwrap();
             self.send(vec![26, 0, 42, 0]).unwrap();
             assert_eq!(bag(self, ore), stock[0] - 5);
             assert_eq!(bag(self, flux), stock[1] - 3);

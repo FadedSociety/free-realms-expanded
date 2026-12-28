@@ -142,6 +142,8 @@ fn running() -> (InventoryFixture, FishingService) {
 fn registration_cast_bite_reel_catch_has_exact_messages_and_one_item() {
     let (_fixture, mut service) = running();
     let registered = service.handle(&register_request(), PLAYER, T0).unwrap();
+    // The Shallows' novice first roll is a Rusty Can; exercise a swimming fish here.
+    service.update_fisherman_level(PLAYER, 20).unwrap();
     // L933: one 138/11 per school of the area's data (was a pinned two).
     let mut expected = vec![(138, 3), (138, 1), (138, 4)];
     expected.extend(vec![(138, 11); schools()]);
@@ -161,20 +163,20 @@ fn registration_cast_bite_reel_catch_has_exact_messages_and_one_item() {
     assert_eq!(service.phase(PLAYER), Some(Phase::Reeling));
 
     let caught = service.handle(&reel_request(), PLAYER, T0 + 20 + hook_ms()).unwrap();
-    // L950: paid at the reel-in, shown as the client plays it (Lxzxrus fork): the fish fights
-    // 1.9 s, is pulled up to the rod (result 4), and 1.8 s later is held up with its banner
-    // (result 5) while the rewards grant inventory and display.
+    // A stale cast cannot force either stage of the catch presentation.
     assert!(caught.replies.is_empty() && caught.paid);
+    let repeated = service.handle(&cast_request(), PLAYER, T0 + 21 + hook_ms()).unwrap();
+    assert!(!repeated.changed && repeated.replies.is_empty());
     let fighting = service.tick(PLAYER, T0 + 20 + hook_ms() + fight_ms() - 1).unwrap();
     assert_eq!(packet_ids(&fighting), with_motion(vec![]));
     let pulled = service.tick(PLAYER, T0 + 20 + hook_ms() + fight_ms()).unwrap();
-    assert_eq!(packet_ids(&pulled), vec![(138, 14)]);
-    let held = service.tick(PLAYER, T0 + 20 + hook_ms() + landed_ms()).unwrap();
     assert_eq!(
-        packet_ids(&held),
-        with_motion(vec![(138, 14), (38, 2), (50, 1)]),
-        "sub 14 drives the client catch card; rewards then grant inventory and display"
+        packet_ids(&pulled),
+        vec![(138, 14), (38, 2), (50, 1)],
+        "the bag update accompanies the pull, before the catch card"
     );
+    let held = service.tick(PLAYER, T0 + 20 + hook_ms() + landed_ms()).unwrap();
+    assert_eq!(packet_ids(&held), with_motion(vec![(138, 14)]));
     let result = |change: &osfr_tools::fishing_service::Change| {
         match ServerPacket::decode_known(Sub::Result, &change.replies[0][4..]).unwrap() {
             ServerPacket::Result { body } => body,
@@ -240,49 +242,64 @@ fn a_repeated_cast_is_the_same_cast() {
         let again = route(&mut service, &fixture, &cast_request(), T0 + 10 + frame).unwrap();
         assert!(packet_ids(&again).is_empty(), "frame {frame}");
     }
+    service.tick(PLAYER, T0 + 10 + bite_ms()).unwrap();
+    service.tick(PLAYER, T0 + 10 + hook_ms()).unwrap();
+    let timeout = T0 + 10 + hook_ms() + fishing_packets::window_ms();
+    let late = route(&mut service, &fixture, &cast_request(), timeout).unwrap();
+    assert_eq!(packet_ids(&late), vec![(138, 10), (138, 14)]);
+    assert!(!late.paid && late.quest_events.is_empty());
+    assert_eq!(service.phase(PLAYER), Some(Phase::Idle));
+    let next = route(&mut service, &fixture, &cast_request(), timeout + 1).unwrap();
+    assert_eq!(packet_ids(&next), vec![(138, 8), (138, 18)]);
 }
 
 #[test]
 fn a_cast_spawns_the_bobber_model_and_the_fish_the_bite_names() {
     let (fixture, mut service) = running();
     route(&mut service, &fixture, &register_request(), T0).unwrap();
+    service.update_fisherman_level(PLAYER, 20).unwrap();
     let cast = route(&mut service, &fixture, &cast_request(), T0 + 10).unwrap();
     assert_eq!(packet_ids(&cast), vec![(138, 8), (138, 18)]);
     match ServerPacket::decode_known(Sub::SpawnBobber, &cast.replies[0][4..]).unwrap() {
-        ServerPacket::SpawnBobber { code, .. } => assert_eq!(
-            code, 1063,
-            "the bobber model (client 0x0107b6d0 +0x54); 0x00ccfdb0 looks it up unchecked"
-        ),
+        ServerPacket::SpawnBobber { code, velocity, .. } => {
+            assert_eq!(code, 1063, "the compiled bobber model");
+            assert!(velocity.x != 0.0 || velocity.y != 0.0 || velocity.z != 0.0);
+        }
         packet => panic!("expected a bobber, got {packet:?}"),
     }
     let run = fish_run(&cast);
-    assert_eq!(run.fish.len(), 1, "one fish per attempt");
-    let fish = &run.fish[0];
-    assert!(
-        fish.on_hook,
-        "the record starts on the hook, so state 4 sends 138/7 past the +0xd9 gate (0x00b6cbd5)"
-    );
-    assert!((1..=4).contains(&fish.size_grade));
-    assert!(
-        run.model > 0 && fish.model > 0,
-        "the client looks both up unchecked"
-    );
+    assert_eq!(run.model, 1673, "the visible lure");
+    let mut keys = BTreeSet::new();
+    for fish in &run.fish {
+        assert!(fish.id != 0 && keys.insert(fish.id));
+        assert!(!fish.on_hook, "a fish swims, it is not a pre-hooked item");
+        assert!((1..=4).contains(&fish.size_grade));
+        assert!((1670..=1672).contains(&fish.model));
+    }
+    assert!(keys.len() > 2, "wanderers around the biter");
+    let fish = &run.fish[1];
 
     let bite = service
         .supervise(PLAYER, 0, [0.0; 3], T0 + 10 + bite_ms())
         .unwrap()
         .unwrap();
-    match ServerPacket::decode_known(Sub::UpdateBobber, &bite.replies[0][4..]).unwrap() {
-        ServerPacket::UpdateBobber { code, .. } => assert_eq!(code, fish.id),
-        packet => panic!("expected a bite, got {packet:?}"),
+    let hook = service.tick(PLAYER, T0 + 10 + hook_ms()).unwrap();
+    let timeout = T0 + 10 + hook_ms() + fishing_packets::window_ms();
+    let escaped = route(&mut service, &fixture, &reel_request(), timeout).unwrap();
+    assert_eq!(packet_ids(&escaped), vec![(138, 10), (138, 14)]);
+    for update in [bite, hook, escaped] {
+        match ServerPacket::decode_known(Sub::UpdateBobber, &update.replies[0][4..]).unwrap() {
+            ServerPacket::UpdateBobber { code, .. } => assert_eq!(code, fish.id),
+            packet => panic!("expected an update for the non-head biter, got {packet:?}"),
+        }
     }
 
     // After an escape the next cast gets a fresh run for its own fish.
-    let escaped = route(&mut service, &fixture, &reel_request(), T0 + 1_520).unwrap();
-    assert_eq!(packet_ids(&escaped), vec![(138, 10), (138, 14)]);
-    let again = route(&mut service, &fixture, &cast_request(), T0 + 2_000).unwrap();
+    let again = route(&mut service, &fixture, &cast_request(), timeout + 1).unwrap();
     assert_eq!(packet_ids(&again), vec![(138, 8), (138, 18)]);
-    assert_ne!(fish_run(&again).fish[0].id, fish.id);
+    let next = fish_run(&again);
+    let biter = if next.fish[0].on_hook { 0 } else { 1 };
+    assert_ne!(next.fish[biter].id, fish.id);
 }
 
 #[test]
@@ -374,6 +391,12 @@ fn registration_followed_by_the_fish_finder_lists_the_areas_fish() {
             "{key}: a numeric Global.Text id, not a raw locale hash"
         );
         assert!(row.icon_id > 0, "{key}: has a Fish Finder icon");
+        // Global.Text.29765 recommends Frostflies. The trout explicitly dislikes all lures.
+        match key {
+            "flutterfish" => assert_eq!(row.lure_hint_id, 29_765),
+            "tickled_trout" => assert_eq!(row.lure_hint_id, 29_784),
+            _ => assert!((29_748..=29_787).contains(&row.lure_hint_id)),
+        }
         assert!(types.insert(row.type_id), "{key}: unique type");
     }
     assert!(

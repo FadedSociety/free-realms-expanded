@@ -19,6 +19,11 @@ committed here.
 
 ## Status
 
-Compiled and decompiled back; not yet run in a client. Until it has been, and until it ships in a
-fill pack, `data/content/treasure_war.json` keeps `"open": false` and the Games window row stays
-greyed.
+The rebuilt movie runs in the client from Games → Treasure War and from Jackson Strongarm.
+A private playtest must pair the new fill pack with its updated `Assets_manifest.txt` row and
+an open `treasure_war.json` in the local server copy. Build the debug launcher with
+`OSFR_PLAYTEST_PACK_SHA256` set to that pack’s SHA-256 and put the digest and numbered pack
+filename on separate lines in the client's `osfr-fill.txt`. Use an isolated `Play.cmd` profile
+for both AppData paths, with the launcher, client and server in its `FreeRealmsExpanded` folder.
+The public pack still contains an older movie. Keep the release content closed until the
+compatible pack and its manifest row are distributed together.

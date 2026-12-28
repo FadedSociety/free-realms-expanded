@@ -256,13 +256,16 @@ pub(crate) enum AnyOfFamily {
     FinishMinigame,
 }
 
-/// One leaf of a [`ContentGoal::AnyOf`]. The leaf names only the id the event carries;
-/// the goal's single `count` is the shared total. No per-leaf provenance: the goal's
-/// `source` carries it.
+/// One leaf of a [`ContentGoal::AnyOf`]. The goal's `count` and provenance are
+/// shared. A speaker may have its own conversation before granting credit.
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum AnyOfTarget {
-    TalkToNpc { npc_id: u64 },
+    TalkToNpc {
+        npc_id: u64,
+        #[serde(default, skip_serializing_if = "Vec::is_empty")]
+        lines: Vec<crate::quest_dialogue::DialogueLine>,
+    },
     CollectItem { item_id: i32 },
     GatherResource { resource_id: u32 },
     /// One enemy definition; the leaf has no place or condition of its own.
@@ -292,7 +295,7 @@ impl AnyOfTarget {
             Self::CompleteDungeon { encounter_id } => {
                 (*encounter_id != 0).then_some(u64::from(*encounter_id))
             }
-            Self::TalkToNpc { npc_id } => (*npc_id != 0).then_some(*npc_id),
+            Self::TalkToNpc { npc_id, .. } => (*npc_id != 0).then_some(*npc_id),
             Self::CollectItem { item_id } => u64::try_from(*item_id).ok().filter(|id| *id > 0),
             Self::GatherResource { resource_id } => {
                 (*resource_id != 0).then_some(u64::from(*resource_id))
@@ -328,6 +331,9 @@ pub(crate) fn validate_any_of(
     // At most eight ids, so a linear scan beats a set allocation.
     let mut seen = Vec::new();
     for alternative in alternatives {
+        if let AnyOfTarget::TalkToNpc { lines, .. } = alternative {
+            crate::quest_dialogue::validate(lines)?;
+        }
         let id = alternative
             .target_id()
             .ok_or("any_of goal alternative target must be positive")?;
@@ -472,6 +478,14 @@ pub enum ArtifactCount {
     Bowls,
 }
 
+/// A contact can require a completed errand without blocking the original offer.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
+#[serde(deny_unknown_fields)]
+pub struct TalkRequirement {
+    pub quest_id: u32,
+    pub refusal_text_id: u32,
+}
+
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ContentGoal {
@@ -526,6 +540,8 @@ pub enum ContentGoal {
         /// finished conversation does (`QuestEvent::DialogueFinished`).
         #[serde(default, skip_serializing_if = "std::ops::Not::not")]
         complete_after_dialogue: bool,
+        #[serde(default, skip_serializing_if = "Option::is_none")]
+        requires_completion: Option<TalkRequirement>,
         source: Vec<SourceTag>,
     },
     /// (R) T786: the Talk step hands `quantity` of `item_id` to one NPC. The server takes
@@ -1347,6 +1363,14 @@ impl ContentDb {
                 )?;
             }
             for goal in &row.objectives {
+                if let ContentGoal::TalkToNpc { requires_completion: Some(gate), .. } = goal {
+                    reference(
+                        &owner,
+                        "goal.requires_completion.quest_id",
+                        gate.quest_id,
+                        gate.quest_id != row.id && quests.contains(&gate.quest_id.to_string()),
+                    )?;
+                }
                 validate_goal(&owner, goal, &zones, &npcs, &pois, &items, &job_profiles)?;
             }
             if let Some(grant) = &row.acceptance {
@@ -1527,8 +1551,15 @@ fn validate_goal(
             npc_id,
             lines,
             complete_after_dialogue,
+            requires_completion,
             ..
         } => {
+            if requires_completion.is_some_and(|gate| !complete_after_dialogue || gate.refusal_text_id == 0) {
+                return Err(ContentError::InvalidRecord {
+                    record: owner.to_owned(),
+                    detail: "a conditional Talk requires a refusal and a final answer".to_owned(),
+                });
+            }
             crate::quest_dialogue::validate(lines).map_err(|detail| {
                 ContentError::InvalidRecord {
                     record: owner.to_owned(),
@@ -1700,7 +1731,7 @@ fn validate_goal(
             })?;
             for alternative in alternatives {
                 match alternative {
-                    AnyOfTarget::TalkToNpc { npc_id } => reference(
+                    AnyOfTarget::TalkToNpc { npc_id, .. } => reference(
                         owner,
                         "goal.npc_id",
                         npc_id,

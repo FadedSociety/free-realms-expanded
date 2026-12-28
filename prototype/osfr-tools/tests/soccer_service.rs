@@ -900,7 +900,7 @@ fn server_tick_alone_scores_and_the_restart_seam_resumes_play() {
     assert!(
         goal_events
             .iter()
-            .any(|event| *event == ServiceEvent::Goal { score: [1, 0] }),
+            .any(|event| event.packet() == SoccerPacket::GoalMade { fields: [0, 0, 0] }),
         "only the server tick scores: {goal_events:?}"
     );
     assert_eq!(service.score(), [1, 0]);
@@ -1132,6 +1132,100 @@ fn a_tied_match_rejects_late_goals_and_pays_each_remaining_player_once() {
     }
 }
 
+fn lobby_with_ai_carrier() -> SoccerService {
+    let mut settings = config();
+    settings.bot_ai = true;
+    let mut game = SoccerService::new(settings, policy()).unwrap();
+    game.set_setup(Setup {
+        match_config: Vec::new(),
+        teams: Vec::new(),
+        roles: BTreeMap::new(),
+    });
+    let seats = [KICKER, OPPONENT, TEAMMATE, 40, 50, 60];
+    game.join_lobby(&seats).unwrap();
+    for id in seats {
+        offer_and_start(&mut game, id);
+    }
+    game.tick(0.1).unwrap();
+    game.disconnect(KICKER).unwrap();
+    assert_eq!(game.possession(), Some(KICKER));
+    game
+}
+
+#[test]
+fn a_call_for_the_ball_guides_an_ai_pass_and_preserves_the_passer_until_receipt() {
+    let mut game = lobby_with_ai_carrier();
+    let call = client_controls(TEAMMATE, [0.0; 2], 2);
+    assert!(game.handle_client(OPPONENT, 0.1, &call, 1, None).is_err());
+    game.handle_client(OPPONENT, 0.1, &client_controls(OPPONENT, [0.0; 2], 2), 1, None)
+        .unwrap();
+    game.tick(0.05).unwrap();
+    assert_eq!(game.possession(), Some(KICKER), "no pass for an opposing call");
+
+    let release = game.ball_position();
+    assert!(game.handle_client(TEAMMATE, 0.15, &call, 1, None).unwrap().is_empty());
+    assert_eq!(game.possession(), Some(KICKER), "only the AI can execute the pass");
+    let mut flight = game.tick(0.05).unwrap();
+    assert_eq!(game.authority().live_pass(), Some(TEAMMATE));
+    assert!(flight.iter().any(|event| matches!(event,
+        ServiceEvent::FreeBall { previous: KICKER, position, .. } if *position == release
+    )));
+    for _ in 0..25 {
+        if game.possession().is_some() {
+            break;
+        }
+        flight.extend(game.tick(0.05).unwrap());
+    }
+    assert_eq!(game.possession(), Some(TEAMMATE));
+    assert_eq!(flight.iter().filter(|e| matches!(e, ServiceEvent::FreeBall { .. })).count(), 1);
+    assert!(flight.iter().any(|event| matches!(event,
+        ServiceEvent::Possession { holder: TEAMMATE, previous: KICKER }
+    )));
+}
+
+#[test]
+fn a_dodged_bot_slide_leaves_the_carrier_dribbling_and_credits_only_the_dodge() {
+    let mut game = lobby_with_ai_carrier();
+    // No passing outlet. The opponent is close enough to slide on the next step.
+    let mut pitch = game.snapshot();
+    pitch.place_server_player(OPPONENT, [1.0, 0.0, 1.1]).unwrap();
+    pitch.place_server_player(TEAMMATE, [55.0, 0.0, 0.0]).unwrap();
+    pitch.place_server_player(50, [65.0, 0.0, 0.0]).unwrap();
+    game.restore(&pitch).unwrap();
+    game.disconnect(OPPONENT).unwrap();
+    let challenge = game.tick(0.05).unwrap();
+    assert!(challenge.iter().any(|e| matches!(e,
+        ServiceEvent::BotState { player: OPPONENT, state: 36, .. }
+    )));
+    assert!(challenge.iter().any(|e| matches!(e.packet(),
+        SoccerPacket::UpdatePlayerControls { player: KICKER, controls: 8, .. }
+    )));
+    assert!(challenge.iter().any(|e| matches!(e,
+        ServiceEvent::BotState { player: KICKER, state: 6, .. }
+    )));
+    assert!(!challenge.iter().any(|e| matches!(e,
+        ServiceEvent::FreeBall { .. } | ServiceEvent::Possession { .. }
+    )));
+    assert!(challenge.iter().any(|e| matches!(e.packet(),
+        SoccerPacket::UpdatePlayerStats { player: KICKER, words } if words[..4] == [0, 0, 1, 0]
+    )));
+    assert!(!challenge.iter().any(|e| matches!(e.packet(),
+        SoccerPacket::UpdatePlayerStats { player: OPPONENT, .. }
+    )));
+    let follow = game.tick(0.05).unwrap();
+    assert!(follow.iter().any(|e| matches!(e.packet(),
+        SoccerPacket::UpdatePlayerControls { player: KICKER, controls: 0, .. }
+    )));
+    let mut resumed = false;
+    for _ in 0..18 {
+        resumed |= game.tick(0.05).unwrap().iter().any(|event| matches!(event,
+            ServiceEvent::BotState { player: KICKER, state: 11, .. }
+        ));
+    }
+    assert!(resumed, "the carrier resumes RunWithBall");
+    assert_eq!(game.possession(), Some(KICKER));
+}
+
 #[test]
 fn lobby_balances_six_field_players_and_a_carrier_disconnect_hands_control_to_ai() {
     let mut settings = config();
@@ -1296,11 +1390,15 @@ fn bot_ai_poses_carry_the_live_tail_and_half_time_lines_the_bots_up_again() {
     let kickoff = poses(&offer_and_start(&mut service, KICKER));
     assert_eq!(kickoff.len(), 7, "every bot is lined up at kickoff");
     assert!(kickoff.iter().all(|pose| pose.2 == 0.0));
+    service.handle_client(KICKER, 0.0, &client_position(KICKER, [9.0, 0.0, 0.0]), 1, None)
+        .unwrap();
 
     let mut running = Vec::new();
     for _ in 0..4 {
         running.extend(poses(&service.tick(0.25).expect("tick")));
     }
+    service.handle_client(KICKER, 1.0, &client_position(KICKER, [18.0, 0.0, 0.0]), 2, None)
+        .unwrap();
     let (_, _, speed, tail) = running
         .iter()
         .find(|pose| pose.2 > 0.0)
@@ -1322,8 +1420,16 @@ fn bot_ai_poses_carry_the_live_tail_and_half_time_lines_the_bots_up_again() {
         }
     }
     assert_eq!(service.phase(), MatchPhase::HalfTime);
-    let second = poses(&service.second_half().expect("second half"));
-    assert_eq!(second.len(), 7, "every bot is lined up again");
+    let restart = service.second_half().expect("second half");
+    let second = poses(&restart);
+    assert_eq!(second.iter().filter(|p| p.0 != KICKER).count(), 7, "every bot lines up");
+    let spot = restart.iter().find_map(|event| match event {
+        ServiceEvent::PlayerPos { player: KICKER, position, snap: true, .. } => Some(*position),
+        _ => None,
+    }).expect("the solo human changes sides too");
+    assert!(spot[0] < 0.0);
+    service.handle_client(KICKER, service.elapsed(), &client_position(KICKER, spot), 3, None)
+        .expect("the movement budget starts from the new kickoff, not the old position");
     let keepers: Vec<_> = kickoff.iter().filter(|pose| pose.1.abs() > 25.0).collect();
     assert_eq!(keepers.len(), 2);
     for keeper in keepers {
@@ -1372,12 +1478,179 @@ fn setup_records_follow_the_encounter_start_in_the_live_order() {
     // L948: the kickoff drops the ball (76/4), as live with step 11.
     expected.extend(["5(6,8)", "5(7,8)", "5(11,8)", "5(12,8)", "4", "23"]);
     assert_eq!(subs, expected);
+    let ready: Vec<_> = events.iter().filter_map(|event| match event.packet() {
+        SoccerPacket::UpdateGameState { words } if matches!(words[12], 7 | 11 | 12) =>
+            Some((words[12], words[16])),
+        _ => None,
+    }).collect();
+    assert_eq!(ready, [(7, 0), (11, 1), (12, 1)]);
     // The human gets the human row; a keeper bot its side's keeper row.
     let human_stats = events.iter().find_map(|event| match event.packet() {
         SoccerPacket::SetSoccerPlayerOneTimeStats { player: KICKER, stats } => Some(stats[0]),
         _ => None,
     });
     assert_eq!(human_stats, Some(0.0));
+}
+
+#[test]
+fn the_live_dodge_and_clean_steal_count_once_each_in_the_correct_columns() {
+    let mut game = running_service();
+    game.set_setup(Setup {
+        match_config: Vec::new(),
+        teams: Vec::new(),
+        roles: BTreeMap::new(),
+    });
+    game.handle_client(OPPONENT, 0.05, &client_position(OPPONENT, [1.0, 0.0, 0.0]), 1, None)
+        .unwrap();
+    let dodge = game.player_juke(OPPONENT);
+    assert!(dodge.iter().any(|e| matches!(e.packet(),
+        SoccerPacket::UpdateGameState { words } if words[9] == 1
+    )));
+    assert!(game.player_juke(OPPONENT).is_empty(), "cooldown");
+    let steal = game.player_tackle(OPPONENT).unwrap();
+    // Retail frames 6917 and 8031: the slide wins the ball, not a second knockdown credit.
+    assert!(steal.iter().any(|e| matches!(e.packet(),
+        SoccerPacket::UpdatePlayerStats { player: OPPONENT, words } if words == [0, 1, 1, 0, 55_025]
+    )));
+    assert!(steal.iter().any(|e| matches!(e.packet(),
+        SoccerPacket::UpdateGameState { words } if words[6..12] == [0, 0, 0, 1, 0, 1]
+    )));
+}
+
+#[test]
+fn a_slide_can_trip_an_off_ball_opponent_without_stealing_or_beating_a_dodge() {
+    for dodge in [false, true] {
+        let mut game = running_service();
+        game.set_setup(Setup {
+            match_config: Vec::new(),
+            teams: Vec::new(),
+            roles: BTreeMap::new(),
+        });
+        game.handle_client(OPPONENT, 0.05, &client_position(OPPONENT, [4.0, 0.0, 0.0]), 1, None)
+            .unwrap();
+        if dodge {
+            game.player_juke(TEAMMATE);
+        }
+        let slide = game.player_tackle(OPPONENT).unwrap();
+        assert_eq!(game.possession(), Some(KICKER));
+        if dodge {
+            assert!(slide.is_empty());
+        } else {
+            assert!(slide.iter().any(|e| matches!(e.packet(),
+                SoccerPacket::UpdatePlayerStats { player: OPPONENT, words } if words == [1, 0, 0, 0, 20_125]
+            )));
+            assert!(slide.iter().any(|e| matches!(e.packet(),
+                SoccerPacket::UpdateGameState { words } if words[6..12] == [0, 1, 0, 0, 0, 0]
+            )));
+            assert!(game.player_juke(TEAMMATE).is_empty(), "cannot dodge while down");
+        }
+    }
+}
+
+#[test]
+fn an_own_goal_does_not_pad_the_defenders_results() {
+    let mut settings = goal_config();
+    settings.bounds.half_x = 0.5;
+    settings.half_seconds = 0.5;
+    let mut game = SoccerService::new(settings, policy()).unwrap();
+    game.set_setup(Setup {
+        match_config: Vec::new(),
+        teams: Vec::new(),
+        roles: BTreeMap::new(),
+    });
+    game.join(KICKER, 0, 0).unwrap();
+    offer_and_start(&mut game, KICKER);
+    game.handle_client(KICKER, 0.0, &client_position(KICKER, [0.0; 3]), 1, None).unwrap();
+    game.tick(0.125).unwrap();
+    let kick = client_state(KICKER, 17, 255, [1.0, 0.0, 0.0, 1.0]);
+    let shot = game.handle_client(KICKER, game.elapsed(), &kick, 2, None).unwrap();
+    assert!(shot.iter().any(|e| matches!(e.packet(),
+        SoccerPacket::UpdateGameState { words } if words[12] == 12 && words[4..6] == [1, 0]
+    )));
+    let goal = game.tick(0.25).unwrap();
+    assert!(goal.iter().any(|e| e.packet() == SoccerPacket::GoalMade { fields: [0, 1, 1] }));
+    assert_eq!(game.score(), [0, 1]);
+    game.start().unwrap();
+    game.tick(0.125).unwrap();
+    game.second_half().unwrap();
+    game.tick(0.25).unwrap();
+    let results = game.tick(0.25).unwrap();
+    assert!(results.iter().any(|e| matches!(e.packet(),
+        SoccerPacket::UpdatePlayerStats { player: KICKER, words } if words == [0; 5]
+    )));
+}
+
+#[test]
+fn after_switching_ends_the_same_team_scores_into_the_other_net() {
+    let mut settings = goal_config();
+    settings.bounds.half_x = 0.5;
+    settings.half_seconds = 0.5;
+    let mut game = SoccerService::new(settings, policy()).unwrap();
+    game.join(KICKER, 0, 0).unwrap();
+    offer_and_start(&mut game, KICKER);
+    for (end, x) in [(0, -1.0), (1, 1.0)] {
+        if end == 1 {
+            game.second_half().unwrap();
+        }
+        game.handle_client(KICKER, game.elapsed(), &client_position(KICKER, [0.0; 3]), 1 + end * 2, None).unwrap();
+        game.tick(0.125).unwrap();
+        let kick = client_state(KICKER, 17, 255, [x, 0.0, 0.0, 1.0]);
+        game.handle_client(KICKER, game.elapsed(), &kick, 2 + end * 2, None).unwrap();
+        let goal = game.tick(0.25).unwrap();
+        assert!(goal.iter().any(|e| e.packet() == SoccerPacket::GoalMade { fields: [0, end as u32, 0] }));
+        game.start().unwrap();
+        game.tick(0.125).unwrap();
+    }
+    assert_eq!(game.score(), [2, 0]);
+}
+
+#[test]
+fn the_final_lead_updates_all_field_rows_before_the_results_open() {
+    let mut settings = goal_config();
+    settings.bounds.half_x = 0.5;
+    settings.half_seconds = 1.0;
+    let mut game = SoccerService::new(settings, policy()).unwrap();
+    game.set_setup(Setup {
+        match_config: Vec::new(),
+        teams: Vec::new(),
+        roles: BTreeMap::new(),
+    });
+    game.join(KICKER, 0, 0).unwrap();
+    game.join(TEAMMATE, 0, 1).unwrap();
+    game.join(OPPONENT, 1, 0).unwrap();
+    for id in [KICKER, TEAMMATE, OPPONENT] {
+        offer_and_start(&mut game, id);
+    }
+    for (id, z) in [(KICKER, 0.0), (TEAMMATE, 5.0), (OPPONENT, -5.0)] {
+        game.handle_client(id, 0.0, &client_position(id, [0.0, 0.0, z]), 1, None).unwrap();
+    }
+    game.player_juke(TEAMMATE);
+    for sequence in 2..=3 {
+        game.tick(0.125).unwrap();
+        let kick = client_state(KICKER, 17, 255, [-1.0, 0.0, 0.0, 1.0]);
+        game.handle_client(KICKER, game.elapsed(), &kick, sequence, None).unwrap();
+        game.tick(0.25).unwrap();
+        game.start().unwrap();
+    }
+    game.tick(0.25).unwrap();
+    game.second_half().unwrap();
+    for _ in 0..3 {
+        game.tick(0.25).unwrap();
+    }
+    let results = game.tick(0.25).unwrap();
+    assert_eq!(game.score(), [2, 0]);
+    let board = results.iter().position(|e| matches!(e.packet(),
+        SoccerPacket::UpdateGameState { words } if words[12] == 10
+    )).expect("results stage");
+    let rows: BTreeMap<_, _> = results[..board].iter()
+        .filter_map(|e| match e.packet() {
+            SoccerPacket::UpdatePlayerStats { player, words } => Some((player, words)),
+            _ => None,
+        })
+        .collect();
+    assert_eq!(rows[&KICKER], [0, 0, 0, 2, 280_500]);
+    assert_eq!(rows[&TEAMMATE], [0, 0, 1, 0, 180_025]);
+    assert_eq!(rows[&OPPONENT], [0; 5]);
 }
 
 /// L945: the player's own tackle (client 76/14 StealTackle 35 / SlideTackleStart 36) runs the
@@ -1588,7 +1861,11 @@ fn a_bots_steal_slides_frees_then_acquires() {
     service.fill_bots_for_solo(KICKER).expect("bots");
     offer_and_start(&mut service, KICKER);
     let (mut steals, mut middles) = (0, 0);
-    for _ in 0..2_000 {
+    let mut kicks = BTreeMap::new();
+    for tick in 0..2_000 {
+        if service.phase() != MatchPhase::Running {
+            kicks.clear();
+        }
         let events = match service.phase() {
             MatchPhase::Restart => service.start().expect("restart"),
             MatchPhase::HalfTime => service.second_half().expect("second half"),
@@ -1596,9 +1873,29 @@ fn a_bots_steal_slides_frees_then_acquires() {
             _ => break,
         };
         for (at, event) in events.iter().enumerate() {
+            // A point-blank block can reach the opponent immediately, but not rebound to
+            // the kicker during the 0.4 s follow-through. Six 60 ms steps are still inside it.
+            if let ServiceEvent::BotState { player, state: 17 | 22, .. } = event {
+                kicks.insert(*player, tick);
+            }
+            if let ServiceEvent::Possession { holder, .. } = event
+                && let Some(last) = kicks.get(holder)
+            {
+                assert!(tick - last > 6, "bot {holder} recovered its kick at tick {tick} from {last}");
+            }
             if let ServiceEvent::BotState { player, state: 36, .. } = event {
-                steals += 1;
                 let rest = &events[at..];
+                if let Some(carrier) = rest.iter().find_map(|event| match event {
+                    ServiceEvent::BotState { player, state: 6, .. } => Some(*player),
+                    _ => None,
+                }) {
+                    assert_eq!(service.possession(), Some(carrier));
+                    assert!(!rest.iter().any(|event| matches!(event,
+                        ServiceEvent::FreeBall { .. } | ServiceEvent::Possession { .. }
+                    )));
+                    continue;
+                }
+                steals += 1;
                 let freed = rest
                     .iter()
                     .position(|e| matches!(e, ServiceEvent::FreeBall { .. }));
@@ -1764,7 +2061,7 @@ fn bots_move_along_their_control_stick() {
         let steered: BTreeSet<u64> = events
             .iter()
             .filter_map(|event| match event {
-                ServiceEvent::Controls { player, stick } => {
+                ServiceEvent::Controls { player, stick, .. } => {
                     if !stick.iter().all(|v| [-1.0, 0.0, 1.0].contains(v)) {
                         problems.push(format!("{player:x}: stick {stick:?}"));
                     }
@@ -1777,13 +2074,13 @@ fn bots_move_along_their_control_stick() {
         let acting: BTreeSet<u64> = events
             .iter()
             .filter_map(|event| match event {
-                ServiceEvent::BotState { player, state, .. } if *state > 2 => Some(*player),
+                ServiceEvent::BotState { player, state, .. } if *state > 2 && *state != 11 => Some(*player),
                 _ => None,
             })
             .collect();
         for event in &events {
             match event {
-                ServiceEvent::Controls { player, stick: now } => {
+                ServiceEvent::Controls { player, stick: now, .. } => {
                     changes += 1;
                     let before = stick.get(player).copied().unwrap_or([0.0; 2]);
                     let kind = match (before == [0.0; 2], *now == [0.0; 2]) {
@@ -1796,7 +2093,7 @@ fn bots_move_along_their_control_stick() {
                     last_pose.remove(player);
                 }
                 ServiceEvent::BotState { player, state, .. }
-                    if *state <= 2 && !steered.contains(player) && !acting.contains(player) =>
+                    if (*state <= 2 || *state == 11) && !steered.contains(player) && !acting.contains(player) =>
                 {
                     // After a kick hold the state goes out again; it must agree with the stick.
                     let standing = stick.get(player).is_none_or(|s| *s == [0.0, 0.0]);

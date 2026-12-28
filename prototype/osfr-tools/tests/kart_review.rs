@@ -499,7 +499,11 @@ fn finish_is_only_valid_on_a_finished_race_and_repeats_are_reads() {
     let second = session.finish(200).unwrap();
     assert_eq!(first.reward, RewardProposal::Granted { coins: 10, xp: 25 });
     assert_eq!(second.reward, RewardProposal::Granted { coins: 10, xp: 25 });
-    assert!(second.total_ms > first.total_ms);
+    assert_eq!(first.total_ms, 20);
+    assert_eq!(second, first);
+    let restored = RaceSession::restore(session.snapshot()).unwrap();
+    assert_eq!(restored.finish(300).unwrap(), first);
+    assert_eq!(restored.finish(19), Err(KartRacingError::ClockRegression));
     assert_eq!(
         session.claim_reward(),
         Ok(RewardProposal::Granted { coins: 10, xp: 25 })

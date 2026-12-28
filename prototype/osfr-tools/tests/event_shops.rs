@@ -502,12 +502,16 @@ fn packs_never_charge_for_missing_prizes_or_a_partial_grant() {
     assert_eq!(short.inventory().state(), &bag);
     assert_eq!(short.sc_wallet(), &wallet);
 
-    shop.open_sc_merchant(vec![911091]);
-    let paid = shop.buy_open_bundle(911091, 1, 4, false, &mut |_, _| None).unwrap();
+    shop.open_sc_merchant([2, 0, 15], vec![911091]);
+    let order = osfr_tools::npc_interaction::MerchantBuyRequestV2 {
+        initial_dwords: [911091, 1], context_dwords: [2, 0, 15],
+        context_bytes: Vec::new(), trailing_dwords: [0, 0, 4],
+    };
+    let paid = shop.buy_open_bundle(&order, false, &mut |_, _| None).unwrap();
     assert!(paid.changed);
     assert_eq!(paid.replies.iter().filter(|p| p.starts_with(&[38, 0, 2, 0])).count(), 2);
     assert!(paid.replies.iter().any(|p| p.starts_with(&[66, 0, 44, 0])));
-    assert!(!paid.replies.iter().any(|p| p.starts_with(&[66, 0, 4, 0])));
+    assert!(paid.replies.iter().any(|p| p.starts_with(&[66, 0, 4, 0, 4, 0, 0, 0, 1, 0, 0, 0])));
     assert!(!shop.handle(&buy).unwrap().changed);
     assert_eq!(shop.sc_wallet().balance, 925);
 }

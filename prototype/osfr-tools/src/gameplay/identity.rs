@@ -2,6 +2,11 @@
 use super::*;
 
 impl Gameplay {
+    /// Solo sessions without a created identity still have the avatar sent in self-data.
+    pub(crate) fn set_avatar_gender(&mut self, gender: i32) {
+        self.gender = gender;
+    }
+
     pub fn apply_identity(&mut self, identity: &CharacterIdentity) -> io::Result<bool> {
         self.remember_identity_look(identity);
         self.set_character_name(identity.display_name());

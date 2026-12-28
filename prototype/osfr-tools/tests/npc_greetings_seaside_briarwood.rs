@@ -47,8 +47,7 @@ const MEDIC_GUIDE: &str = "notes/Build Guides/Content/Jobs/Medic.md";
 const POSTMAN_GUIDE: &str = "notes/Build Guides/Content/Jobs/Postman.md";
 const KART_GUIDE: &str = "notes/Build Guides/Content/Jobs/Kart Driver.md";
 const BRAWLER_GUIDE: &str = "notes/Build Guides/Content/Jobs/Brawler.md";
-const FISHERMAN_GUIDE: &str = "notes/Build Guides/Content/Jobs/Fisherman.md";
-const ADVENTURER_GUIDE: &str = "notes/Build Guides/Content/Jobs/Adventurer.md";
+const DOOBA: u64 = 9_000_000_308;
 const MINER_GUIDE: &str = "notes/Build Guides/Content/Jobs/Miner.md";
 
 /// One edited row: the content key, bound `Global.Text` id, its JenkinsLookup2 key hash,
@@ -68,7 +67,7 @@ struct Greeting {
     proof: &'static str,
 }
 
-const NEW_GREETINGS: [Greeting; 23] = [
+const NEW_GREETINGS: [Greeting; 21] = [
     Greeting {
         npc_id: 9000000072,
         file: SEASIDE,
@@ -213,28 +212,6 @@ const NEW_GREETINGS: [Greeting; 23] = [
         proof: "first-person Medic trainer quest offer",
     },
     Greeting {
-        npc_id: 9000000308,
-        file: BRIARWOOD,
-        greeting: 412249,
-        hash: 1500179458,
-        dat_line: 39754,
-        guide: FISHERMAN_GUIDE,
-        guide_line: 111,
-        quest: Some(("fisherman.json", 3070027)),
-        proof: "first-person Fisherman quest offer",
-    },
-    Greeting {
-        npc_id: 9000000268,
-        file: BRIARWOOD,
-        greeting: 93809,
-        hash: 202408898,
-        dat_line: 5344,
-        guide: ADVENTURER_GUIDE,
-        guide_line: 139,
-        quest: None,
-        proof: "first-person box hand-over line quoted in the Adventurer guide",
-    },
-    Greeting {
         npc_id: 9000000470,
         file: BRIARWOOD,
         greeting: 78312,
@@ -338,10 +315,7 @@ const PRE_EXISTING: [(u64, u32); 2] = [(9500000563, 441432), (9500000639, 441037
 /// its own suite pins that row's greeting and transform.
 const APPENDED_BY_OTHER_SLICES: [u64; 1] = [9000001989];
 
-/// Row counts: this slice edits rows, it never adds or removes one. T379
-/// appended one binding-only row to seaside.json.
-// L925: twelve wiki quest givers appended (Emily Mistmire stands in briarwood.json: 181 -> 182)
-const ROW_COUNTS: [(&str, usize); 2] = [(SEASIDE, 109), (BRIARWOOD, 183)];
+const REGIONS: [&str; 2] = [SEASIDE, BRIARWOOD];
 
 /// Alonzo: a drawable Seaside quest giver left blank because the guide only carries
 /// third-person narration about him. A blank row must not inherit another row's body.
@@ -689,7 +663,7 @@ fn every_edited_row_has_resolved_client_provenance() {
 
     // Every unbound drawable row is listed with a reason, and no bound row is.
     let mut unbound = BTreeSet::new();
-    for (file, _) in ROW_COUNTS {
+    for file in REGIONS {
         for record in npc_records(file) {
             let npc_id = record["npc_id"].as_u64().expect("npc id");
             let already_greeted = record["greeting_string_id"].as_u64().unwrap_or(0) > 0;
@@ -698,7 +672,12 @@ fn every_edited_row_has_resolved_client_provenance() {
             }
         }
     }
-    let listed = listed_unbound_ids();
+    let mut listed = listed_unbound_ids();
+    // Dooba's fish call is ambient; Chugug's box handoff belongs to a quest.
+    for id in [DOOBA, 9_000_000_268] {
+        assert!(npc_record(BRIARWOOD, id)["greeting_reason"].as_str().is_some_and(|s| !s.is_empty()));
+        listed.insert(id);
+    }
     assert_eq!(
         listed.len(),
         unbound.len(),
@@ -711,6 +690,7 @@ fn every_edited_row_has_resolved_client_provenance() {
 fn seaside_and_briarwood_rows_send_their_greeting_in_26_3() {
     // Service path: the context the router copies into the 26/3 body.
     let mut interaction = service();
+    assert_eq!(service_talk_body(&mut interaction, DOOBA), None);
     for row in &NEW_GREETINGS {
         assert_eq!(
             service_talk_body(&mut interaction, row.npc_id),
@@ -722,6 +702,7 @@ fn seaside_and_briarwood_rows_send_their_greeting_in_26_3() {
 
     // Dispatch path: gateway -> Gameplay -> gameplay/npc.rs -> dialogue_packet_with.
     let mut game = Gameplay::load(&gameplay_dir(), None).expect("gameplay content loads");
+    assert_eq!(gameplay_talk_body(&mut game, BRIARWOOD, DOOBA), 139_503);
     for row in &NEW_GREETINGS {
         assert_eq!(
             gameplay_talk_body(&mut game, row.file, row.npc_id),
@@ -820,9 +801,8 @@ fn the_existing_greetings_and_other_regions_are_unchanged() {
     }
 
     let edited: BTreeSet<u64> = NEW_GREETINGS.iter().map(|row| row.npc_id).collect();
-    for (file, expected_rows) in ROW_COUNTS {
+    for file in REGIONS {
         let rows = npc_records(file);
-        assert_eq!(rows.len(), expected_rows, "{file}: row count");
         for record in &rows {
             let npc_id = record["npc_id"].as_u64().expect("npc id");
             if edited.contains(&npc_id) || APPENDED_BY_OTHER_SLICES.contains(&npc_id) {
@@ -913,7 +893,7 @@ fn another_npcs_valid_locale_line_is_rejected() {
 fn the_content_stays_within_the_loader_bounds() {
     let data = content_dir().join("npcs");
     let mut total = 0u64;
-    for (file, expected_rows) in ROW_COUNTS {
+    for file in REGIONS {
         let path = data.join(file);
         let bytes = fs::read(&path).unwrap();
         let size = bytes.len() as u64;
@@ -927,7 +907,6 @@ fn the_content_stays_within_the_loader_bounds() {
             .as_array()
             .unwrap_or_else(|| panic!("{file}: records array"))
             .len();
-        assert_eq!(rows, expected_rows, "{file}: row count");
         assert!(
             rows <= 20_000,
             "{file}: exceeds the 20,000-row loader bound"

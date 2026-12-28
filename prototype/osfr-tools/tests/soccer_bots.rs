@@ -22,7 +22,11 @@ fn config() -> MatchConfig {
 
 /// The human on team 0 slot 0, bots in every other slot (the solo 4v4 fill).
 fn match_with_bots() -> (Authority, BTreeSet<u64>) {
-    let mut game = Authority::new(config()).unwrap();
+    match_at_tier(1)
+}
+
+fn match_at_tier(difficulty: u32) -> (Authority, BTreeSet<u64>) {
+    let mut game = Authority::new(MatchConfig { difficulty, ..config() }).unwrap();
     game.register(HUMAN, 0, 0).unwrap();
     let mut bots = BTreeSet::new();
     for team in 0..2u32 {
@@ -171,6 +175,50 @@ fn a_turn_into_a_defender_can_be_tackled_before_the_next_ball_update() {
         event, BotEvent::Tackled { tackler, victim: HUMAN } if *tackler == defender
     )));
     assert_eq!(game.possession(), Some(defender));
+}
+
+/// The forward draws the first defender on a breakaway. A covering runner
+/// should narrow the shot instead of following a teammate back toward midfield.
+#[test]
+fn stronger_sides_cover_the_shot_while_one_defender_pressures() {
+    for (difficulty, covers) in [(1, false), (2, false), (4, true), (5, true)] {
+        let (mut game, bots) = match_at_tier(difficulty);
+        soccer_bots::line_up(&mut game, &bots).unwrap();
+        place_human(&mut game, CENTRE, 1);
+        game.advance(0.25).unwrap();
+        let at = |x: f32, z: f32| [CENTRE[0] + x, 0.0, CENTRE[2] + z];
+        place_human(&mut game, at(-10.0, 0.0), 2);
+        let (presser, cover, wide) = (0x104, 0x105, 0x106);
+        game.place_server_player(presser, at(-7.0, 0.0)).unwrap();
+        let start = at(-10.0, 4.0);
+        game.place_server_player(cover, start).unwrap();
+        game.place_server_player(wide, at(-2.0, -12.0)).unwrap();
+        let mut memory = BTreeMap::new();
+        soccer_bots::step(&mut game, &bots, &mut memory, 0.1).unwrap();
+        assert!(memory[&presser].chasing && !memory[&cover].chasing);
+        assert_eq!(game.possession(), Some(HUMAN));
+        let moved = game.player(cover).unwrap().position.unwrap();
+        assert_eq!(moved[0] < start[0] && moved[2] < start[2], covers, "tier {difficulty}: {moved:?}");
+        assert!((moved[0] - start[0]).hypot(moved[2] - start[2]) <= soccer_bots::SPRINT_SPEED * 0.1 + 0.001);
+        assert!(memory[&wide].mark.is_some(), "a third defender still marks an outlet");
+    }
+}
+
+#[test]
+fn a_sliding_defender_cannot_hold_the_chase_until_recovery() {
+    let (mut game, bots) = match_with_bots();
+    soccer_bots::line_up(&mut game, &bots).unwrap();
+    place_human(&mut game, CENTRE, 1);
+    game.advance(0.25).unwrap();
+    let mut memory = BTreeMap::from([(0x104, soccer_bots::BotMemory {
+        sliding_until: 1.0, chasing: true, ..Default::default()
+    })]);
+    let pos = |game: &Authority| game.player(0x104).unwrap().position.unwrap();
+    let before = pos(&game);
+    soccer_bots::step(&mut game, &bots, &mut memory, 0.1).unwrap();
+    assert_eq!(pos(&game), before);
+    assert!(!memory[&0x104].chasing);
+    assert_ne!(memory[&0x105].chasing, memory[&0x106].chasing);
 }
 
 #[test]

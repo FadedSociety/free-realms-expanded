@@ -270,7 +270,7 @@ pub struct HarvestNodeSpawn {
 
 /// Which Type8 engine a node starts. (R) Mushroom nodes start Harvesting111 (Chef), ore nodes
 /// Mining18; a pool's `game_id` picks another Harvesting game on the same engine (T553). L103:
-/// Mail Sorting (Postman) runs on a third engine and has no node; only the Games window starts it.
+/// Mail Sorting (Postman) starts from Games or a mailbox, not a consumable node.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
 pub enum Gather {
     Mining,
@@ -854,6 +854,12 @@ impl GatheringNodes {
         self.current = Some(guid);
     }
 
+    /// A Games-window run can start before the next idle tick. Its payout must not
+    /// consume the abandoned run's node. Already paid nodes still need to hide.
+    pub(crate) fn cancel(&mut self) {
+        self.current = None;
+    }
+
     /// The run was paid: its node hides when the run closes and returns after the pool's respawn
     /// time. A payout with no node behind it (the developer commands) does nothing.
     pub fn paid(&mut self) {
@@ -875,7 +881,7 @@ impl GatheringNodes {
         rescued: &[(u32, u64)],
     ) -> Vec<NodeChange> {
         if !busy {
-            self.current = None; // quit, lost or dropped run: the node stays
+            self.cancel();
             for guid in self.paid.drain(..) {
                 if let Some(site) = self.sites.get(&guid) {
                     self.regrow.insert(guid, now_ms.saturating_add(site.respawn_ms));

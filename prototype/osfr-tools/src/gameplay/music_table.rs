@@ -85,26 +85,37 @@ impl Gameplay {
         if !(self.music.as_ref()).is_some_and(MusicGame::is_active) {
             return Ok(None);
         }
-        // The player's gender, so the wheel lands only on what they wear.
-        let rewards = self.reward_snapshot().with_gender(self.gender);
+        let rewards = self.table_win_rewards(inner);
         let Some(music) = self.music.as_mut() else {
             return Ok(None);
         };
-        let Some(run) = music.route_with(inner, now_ms, Some((player_id, &rewards)))? else {
+        let payer = rewards.as_ref().map(|state| (player_id, state));
+        let run = music.route_with(inner, now_ms, payer)?;
+        self.table_movie_outcome(run)
+    }
+
+    /// Music, Sword and Spot share one result type. As in Tower Defense, credit
+    /// only a settled win, keeping the movie replies ahead of the grant and quests.
+    pub(super) fn table_movie_outcome(
+        &mut self,
+        run: Option<crate::music_game::MusicOutcome>,
+    ) -> io::Result<Option<Outcome>> {
+        let Some(mut run) = run else {
             return Ok(None);
         };
         let mut out = Outcome {
             changed: run.changed,
-            replies: run.replies.clone(),
             ..Outcome::default()
         };
         if let Some(next) = run.reward_state {
             self.adopt_reward_state(next, &mut out)?;
+            out.replies.extend(run.reward_packets);
+            if let Some(result) = run.replies.iter().find(|p| p.starts_with(&[39, 0, 18])) {
+                self.npc_movie_win(std::slice::from_ref(result), &mut out)?;
+            }
         }
-        out.replies.extend(run.reward_packets);
-        if run.replies.iter().any(|p| p.starts_with(&[39, 0, 18])) {
-            self.npc_movie_win(&run.replies, &mut out)?;
-        }
+        run.replies.append(&mut out.replies);
+        out.replies = run.replies;
         Ok(Some(out))
     }
 }

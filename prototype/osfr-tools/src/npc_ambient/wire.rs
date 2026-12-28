@@ -19,6 +19,8 @@ pub enum AmbientUpdate {
     },
     /// A localized line addressed to the viewer, with a 35/17 look-at.
     Say { guid: u64, text_id: i32 },
+    /// Speech without turning toward the viewer or replacing the current pose.
+    Bubble { guid: u64, text_id: i32 },
     /// A paired NPC speaks to its partner, not to each passing viewer.
     Exchange { guid: u64, animation_id: i32, text_id: i32 },
 }
@@ -36,6 +38,7 @@ impl AmbientUpdate {
                 crate::encounter::animation(*guid, *animation_id, true),
             ],
             Self::LookAt { guid, .. } => vec![look_at(*guid, target)],
+            Self::Bubble { guid, text_id } => vec![crate::chat::string_say(*guid, *text_id)],
             Self::Exchange { guid, animation_id, text_id } => vec![
                 crate::encounter::animation(*guid, *animation_id, false),
                 crate::chat::string_say(*guid, *text_id),

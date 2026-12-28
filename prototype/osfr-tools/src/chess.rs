@@ -9,7 +9,7 @@
 //! computer side's moves; a client `OnMoveComputerMsg` is never trusted.
 
 use crate::{
-    minigame::{Activity, ActivityFinish, MinigameRuns, RunOutcome},
+    minigame::{self, Activity, ActivityFinish, MinigameRuns, RunOutcome},
     power_ups::Rng,
     rewards::{RewardGrant, RewardState},
 };
@@ -366,7 +366,7 @@ impl Position {
             .map(|s| s.parse().map_err(|_| ChessError::InvalidFen))
             .transpose()?
             .unwrap_or(1);
-        let mut p = Position {
+        Ok(Position {
             squares,
             turn,
             castling,
@@ -374,9 +374,7 @@ impl Position {
             halfmove,
             fullmove,
             history: Vec::new(),
-        };
-        p.history.push(p.key());
-        Ok(p)
+        })
     }
 
     pub fn to_fen(&self) -> String {
@@ -459,7 +457,15 @@ impl Position {
             })
             .map(|i| i as u8)
     }
-    fn key(&self) -> [u8; 67] {
+
+    fn is_en_passant(&self, mv: &ChessMove) -> bool {
+        self.ep == Some(mv.to)
+            && mv.from % 8 != mv.to % 8
+            && self.piece_at(mv.to).is_none()
+            && self.piece_at(mv.from).is_some_and(|piece| piece.kind == Kind::Pawn)
+    }
+
+    fn key(&self, legal: &[ChessMove]) -> [u8; 67] {
         let mut key = [0; 67];
         for (i, p) in self.squares.iter().enumerate() {
             key[i] = p.map_or(0, |x| {
@@ -468,7 +474,13 @@ impl Position {
         }
         key[64] = self.turn.code();
         key[65] = self.castling;
-        key[66] = self.ep.map_or(0, |s| s + 1);
+        // FIDE 9.2.3: a double push distinguishes positions only if a legal
+        // en passant capture exists. An adjacent pawn pinned to its king cannot take.
+        if let Some(target) = self.ep
+            && legal.iter().any(|mv| self.is_en_passant(mv))
+        {
+            key[66] = target + 1;
+        }
         key
     }
     fn attacked_by(&self, s: u8, by: Side) -> bool {
@@ -567,9 +579,7 @@ impl Position {
                 if self.piece_at(m.to).is_some_and(|p| p.kind == Kind::King) {
                     return false;
                 }
-                let mut n = self.clone();
-                n.apply_unchecked(m);
-                !n.in_check(self.turn)
+                !self.after_unchecked(m).in_check(self.turn)
             })
             .collect()
     }
@@ -590,9 +600,9 @@ impl Position {
                 Status::Draw
             };
         }
-        let key = self.key();
+        let key = self.key(&legal);
         if self.halfmove >= 100
-            || self.history.iter().filter(|k| **k == key).count() >= 3
+            || self.history.iter().filter(|k| **k == key).nth(1).is_some()
             || self.insufficient_material()
         {
             Status::Draw
@@ -601,9 +611,9 @@ impl Position {
         }
     }
 
-    /// Half-moves played since the start position (`history` holds the start key plus one per move).
+    /// One prior position per half-move played since the start position.
     pub fn plies(&self) -> u32 {
-        u32::try_from(self.history.len().saturating_sub(1)).unwrap_or(u32::MAX)
+        u32::try_from(self.history.len()).unwrap_or(u32::MAX)
     }
 
     pub fn is_stalemate(&self) -> bool {
@@ -611,9 +621,11 @@ impl Position {
     }
 
     pub fn apply(&mut self, mv: &ChessMove) -> Result<MoveOutcome, ChessError> {
-        if !self.is_legal(mv) {
+        let legal = self.legal_moves();
+        if !legal.contains(mv) {
             return Err(ChessError::IllegalMove);
         }
+        self.history.push(self.key(&legal));
         let captured = self.apply_unchecked(mv);
         Ok(MoveOutcome {
             captured,
@@ -628,12 +640,15 @@ impl Position {
         }
         self.legal_moves()
             .into_iter()
-            .map(|m| {
-                let mut n = self.clone();
-                n.apply_unchecked(&m);
-                n.perft(depth - 1)
-            })
+            .map(|m| self.after_unchecked(&m).perft(depth - 1))
             .sum()
+    }
+
+    /// Legality and perft probes only need the board, not the played game's history.
+    fn after_unchecked(&self, mv: &ChessMove) -> Self {
+        let mut next = Self { history: Vec::new(), ..*self };
+        next.apply_unchecked(mv);
+        next
     }
 
     fn pseudo_moves(&self) -> Vec<ChessMove> {
@@ -887,26 +902,20 @@ impl Position {
             self.fullmove += 1
         }
         self.turn = self.turn.opponent();
-        self.history.push(self.key());
         captured
     }
 
     fn insufficient_material(&self) -> bool {
-        let mut minors = Vec::new();
-        for (i, p) in self.squares.iter().enumerate() {
-            if let Some(p) = p {
-                match p.kind {
-                    Kind::King => {}
-                    Kind::Bishop | Kind::Knight => minors.push((p.kind, i as u8)),
-                    _ => return false,
-                }
-            }
-        }
-        match minors.as_slice() {
-            [] => true,
-            [(_, _)] => true,
-            [(Kind::Bishop, a), (Kind::Bishop, b)] => {
-                ((a % 8 + a / 8) % 2) == ((b % 8 + b / 8) % 2)
+        let mut pieces = self.squares.iter().enumerate().filter_map(|(square, piece)| {
+            piece.filter(|p| p.kind != Kind::King).map(|p| (square, p.kind))
+        });
+        match pieces.next() {
+            None => true,
+            Some((_, Kind::Knight)) => pieces.next().is_none(),
+            // Promotions can leave more than two bishops on the same colour.
+            Some((first, Kind::Bishop)) => {
+                let colour = |square: usize| (square / 8 + square % 8) % 2;
+                pieces.all(|(square, kind)| kind == Kind::Bishop && colour(square) == colour(first))
             }
             _ => false,
         }
@@ -1027,6 +1036,32 @@ pub struct ChessMessage {
     pub packet: Vec<u8>,
 }
 
+/// The board movies only animate moves. The Goals panel and the offer's
+/// objective record both need updates, and a finished count must not tick twice.
+pub(crate) fn count_goal(
+    id: u32,
+    total: u32,
+    before: u8,
+    after: u8,
+    mut emit: impl FnMut([Vec<u8>; 2]),
+) {
+    let target = total.max(1);
+    if before == after || u32::from(before) >= target {
+        return;
+    }
+    let count = u32::from(after).min(target);
+    if total > 1 {
+        emit(minigame::goal_progress_packets(id, count));
+    }
+    if count == target {
+        emit(minigame::goal_done_packets(id));
+    }
+}
+
+pub(crate) fn board_message(player_id: u64, packet: Vec<u8>) -> ChessMessage {
+    ChessMessage { player_id, packet, text: String::new() }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ChessOutcome {
     pub accepted: bool,
@@ -1062,6 +1097,9 @@ pub struct ChessTable {
     white: ChessParticipant,
     black: Option<ChessParticipant>,
     position: Position,
+    // Captured by each side, indexed by Kind::code. Counting the move rather
+    // than missing pieces distinguishes promotions and en passant.
+    captures: [[u8; 7]; 2],
     phase: TablePhase,
     connected: HashSet<u64>,
     ready: HashSet<u64>,
@@ -1126,6 +1164,7 @@ impl ChessTable {
             white,
             black,
             position: Position::start(),
+            captures: [[0; 7]; 2],
             phase: TablePhase::Waiting,
             connected: HashSet::new(),
             ready: HashSet::new(),
@@ -1162,6 +1201,7 @@ impl ChessTable {
             white,
             black: Some(black),
             position: Position::start(),
+            captures: [[0; 7]; 2],
             phase: TablePhase::Waiting,
             connected: HashSet::new(),
             ready: HashSet::new(),
@@ -1540,6 +1580,48 @@ impl ChessTable {
         None
     }
 
+    pub(crate) fn lost_queen(&self, player: u64) -> bool {
+        self.side_for_player(player).is_some_and(|side| {
+            self.captures[side.opponent().code() as usize][Kind::Queen.code() as usize] != 0
+        })
+    }
+
+    /// Match the actual offered Global.Text rows, not their positions in chess.json.
+    fn capture_goals(
+        &self,
+        before: [[u8; 7]; 2],
+        goals: &[minigame::Goal],
+        messages: &mut Vec<ChessMessage>,
+    ) {
+        if self.captures == before {
+            return;
+        }
+        for side in [Side::White, Side::Black] {
+            let Some(seat) = self.participant_for_side(side) else { continue };
+            let mut emit = |pair: [Vec<u8>; 2]| {
+                messages.extend(pair.map(|p| board_message(seat.player_id, p)));
+            };
+            for goal in goals {
+                let kind = match goal.name_id {
+                    93580 => Kind::Pawn,
+                    93586 => Kind::Bishop,
+                    93588 => Kind::Queen,
+                    47811 => {
+                        let other = side.opponent().code() as usize;
+                        if before[other][Kind::Queen.code() as usize] == 0 && self.lost_queen(seat.player_id) {
+                            emit(minigame::goal_failed_packets(goal.id));
+                        }
+                        continue;
+                    }
+                    _ => continue,
+                };
+                let s = side.code() as usize;
+                let k = kind.code() as usize;
+                count_goal(goal.id, goal.total, before[s][k], self.captures[s][k], &mut emit);
+            }
+        }
+    }
+
     fn invalid_move(&self, player_id: u64) -> io::Result<ChessOutcome> {
         let mut out = ChessOutcome {
             accepted: false,
@@ -1567,6 +1649,10 @@ impl ChessTable {
             .position
             .apply(&mv)
             .map_err(|_| invalid("move became illegal before application"))?;
+        if let Some(kind) = outcome.captured {
+            let mover = self.position.side_to_move().opponent();
+            self.captures[mover.code() as usize][kind.code() as usize] += 1;
+        }
         let mut out = ChessOutcome {
             accepted: true,
             changed: true,
@@ -1863,6 +1949,10 @@ impl Activity for ChessFinishActivity {
     fn finish(&self) -> Option<ActivityFinish> {
         Some(self.result)
     }
+    fn movie_verdict_sent(&self) -> bool {
+        // Draws also have a terminal message: OnGameStoppedMsg.
+        true
+    }
 }
 
 #[derive(Clone)]
@@ -2018,6 +2108,16 @@ impl ChessTables {
         player_id: u64,
         packet: &[u8],
     ) -> io::Result<ChessOutcome> {
+        self.handle_payload_with_goals(table_id, player_id, packet, &[])
+    }
+
+    pub(crate) fn handle_payload_with_goals(
+        &mut self,
+        table_id: u64,
+        player_id: u64,
+        packet: &[u8],
+        goals: &[minigame::Goal],
+    ) -> io::Result<ChessOutcome> {
         let table = self
             .tables
             .get_mut(&table_id)
@@ -2026,7 +2126,10 @@ impl ChessTables {
             .participant(player_id)
             .ok_or_else(|| invalid("player is not seated at chess table"))?;
         let message = parse_payload_packet(participant.instance_id, packet)?;
-        table.handle_text(player_id, &message)
+        let before = table.captures;
+        let mut out = table.handle_text(player_id, &message)?;
+        table.capture_goals(before, goals, &mut out.messages);
+        Ok(out)
     }
 
     /// Lend a table the World owns to this set for one message.
@@ -2173,12 +2276,7 @@ fn parse_human_move(position: &Position, fields: &[&str]) -> Option<ChessMove> {
             }
         }
         "OnEnPassantMsg" => {
-            let captured = number(3)?;
-            if piece.kind != Kind::Pawn
-                || from % 8 == to % 8
-                || position.piece_at(to).is_some()
-                || captured != (from / 8) * 8 + to % 8
-            {
+            if number(3)? != (from / 8) * 8 + to % 8 {
                 return None;
             }
             ChessMove {
@@ -2201,6 +2299,11 @@ fn parse_human_move(position: &Position, fields: &[&str]) -> Option<ChessMove> {
             }
         }
     };
+    // ChessEnPassant.UpdateMachine sends a distinct message: a plain move
+    // would leave the captured pawn on the mover's local board.
+    if position.is_en_passant(&mv) != (name == "OnEnPassantMsg") {
+        return None;
+    }
     position.is_legal(&mv).then_some(mv)
 }
 

@@ -1047,6 +1047,7 @@ pub struct WarpRegistry {
     /// the `57` table nor travelled to.
     events: BTreeMap<i32, String>,
     running: BTreeSet<String>,
+    merchant_away: bool,
 }
 
 /// (R) How the whole-table `57` shows a warpstone the character has not found.
@@ -1111,6 +1112,11 @@ impl WarpRegistry {
     /// The merchant marker uses the local stone's safe arrival (R), except
     /// Snowhill where we have a captured arrival for the stall itself.
     pub(crate) fn merchant_visit(&mut self, stone: i32) -> bool {
+        if stone == 0 {
+            self.merchant_away = true;
+            return self.destination(155).is_some();
+        }
+        self.merchant_away = false;
         if self.destination(155).is_none() || !self.destination(stone).is_some_and(|d| d.is_warpstone) {
             return false;
         }
@@ -1137,7 +1143,8 @@ impl WarpRegistry {
 
     /// EV: an untagged marker is always listed; a tagged one while its event runs.
     fn listed(&self, id: i32) -> bool {
-        self.events.get(&id).is_none_or(|key| self.running.contains(key))
+        !(id == 155 && self.merchant_away)
+            && self.events.get(&id).is_none_or(|key| self.running.contains(key))
     }
 
     pub fn set_rules(&mut self, rules: WarpRules) -> Result<(), &'static str> {

@@ -578,14 +578,19 @@ fn a_dig_sites_row_shows_at_the_game_step_and_starts_its_board() {
     card_duelist::talk_step(&mut game, &ambrose, AMBROSE, 2_100, "Speak to Ambrose");
     let far = send(&mut game, &esther, &npc_interact(SITE), 2_150);
     assert!(!far.replies.iter().any(|p| p.starts_with(&[39, 0, 16]) || p.starts_with(&[26, 0, 9, 0])));
-    card_duelist::talk_step(&mut game, &site, SITE, 2_200, "Click on the dig site");
-    let menu = send(&mut game, &site, &npc_interact(SITE), 2_300);
-    assert!(menu_labels(&menu).contains(&DIG_NAME), "the row shows at the game step");
+    let menu = send(&mut game, &site, &npc_interact(SITE), 2_200);
+    assert_eq!(menu_labels(&menu), [DIG_NAME], "first click offers the board without Talk");
+    assert_eq!(counts(&game, CONFRONTING_AMBROSE), [1, 0, 0, 0]);
 
     let choice = card_duelist::menu_option(&menu, DIG_NAME);
     let picked = send(&mut game, &site, &card_duelist::npc_select(SITE, choice), 2_310);
     assert!(game.state().artifact_hunt.and_then(|hunt| hunt.active).is_some(), "the run survived the menu");
     assert!(offers(&picked, DIG), "the offer names the site's own game");
+    assert_eq!(counts(&game, CONFRONTING_AMBROSE), [1, 1, 0, 0]);
+    send(&mut game, &site, &[26, 0, 42, 0], 2_320);
+    let retry = send(&mut game, &site, &npc_interact(SITE), 2_330);
+    assert_eq!(menu_labels(&retry), [DIG_NAME]);
+    assert_eq!(counts(&game, CONFRONTING_AMBROSE), [1, 1, 0, 0]);
 }
 
 #[test]

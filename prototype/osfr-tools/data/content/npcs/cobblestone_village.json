@@ -802,7 +802,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Just down the road somewhere behind the cafe\" (800284964); \"down the road\" (3432279268). Not seen in video."
+        "\"Just down the road somewhere behind the cafe\" (800284964); \"down the road\" (3432279268). Bartle stands beside Sheila in front of the covered wagon."
       ],
       "quests_given": [
         {
@@ -1070,6 +1070,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part C. Other quest givers and residents, row 56; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 376 s and 410 s: Bartle beside Sheila at the covered wagon, warning of bandits (Global.Text 20943)."
           }
         ],
         "quests_given": [
@@ -1939,7 +1943,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Wiki Archer page: \"just south of Cobblestone Village\". The client gives no place. Not seen in video. One weak source."
+        "Wiki Archer page: \"just south of Cobblestone Village\". The client gives no place. Eddie stands at the picnic table between a lamp and a red banner."
       ],
       "quests_given": [
         {
@@ -2230,6 +2234,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part C. Other quest givers and residents, row 62; source cell: [client name] [wiki Archer]"
+          },
+          {
+            "kind": "video",
+            "evidence": "NxCRMj7CYrM 444 s and 468 s: Eddie Eagle Eyes interaction prompt by the picnic table; 470 s: Contract: All Around Win offer."
           },
           {
             "kind": "wiki",
@@ -2854,7 +2862,7 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Pet vendor at the Pet Adoption Center: \"our pet vendors, Jennifer and Gloria\" (13993651)."
+        "Pet Supplies merchant at the Pet Adoption Center: \"our pet vendors, Jennifer and Gloria\" (13993651)."
       ],
       "roles": [
         "quest_giver",
@@ -2862,7 +2870,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Cobblestone Village Pet Adoption Center (13993651). Not in the wiki."
+        "To the right of the Cobblestone Village Pet Adoption Center entrance, beside Gloria (13993651; 6I_I0vxJn7I 168s)."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -2871,10 +2879,10 @@
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": "Pet outfits and accessories (13993651); no stock list.",
+      "vendor_stock": "Pet Supplies: food, vitamins, bowls, conditioner, shampoo and a brush.",
       "vendor_stock_reason": null,
       "services": [
-        "Pet outfits and accessories (13993651); no stock list."
+        "Pet Supplies"
       ],
       "services_reason": null,
       "position": [
@@ -2907,6 +2915,18 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:814; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2058 (ModelId=545, ModelFileName=human_f_freestyle_03.agr, NameId=45970)."
+        },
+        {
+          "kind": "video",
+          "evidence": "6I_I0vxJn7I 168s: Jennifer <Pet Supplies> on the right of the adoption center entrance, beside Gloria."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Mob:Jennifer: Pet Supplies merchant on the right of the Crossroads Adoption Center. Related Items lists food, vitamins, bowls, conditioner, shampoo and a brush."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 45970 Jennifer and 46437 Pet Supplies. The supplied item definitions and prices are listed in vendors.json."
         }
       ],
       "field_sources": {
@@ -3016,6 +3036,18 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part D. Merchants and pet vendors, row 68; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 168s: Jennifer <Pet Supplies> on the right of the adoption center entrance, beside Gloria."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Jennifer: Pet Supplies merchant on the right of the Crossroads Adoption Center. Related Items lists food, vitamins, bowls, conditioner, shampoo and a brush."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 45970 Jennifer and 46437 Pet Supplies. The supplied item definitions and prices are listed in vendors.json."
           }
         ],
         "roles": [
@@ -3042,6 +3074,14 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part D. Merchants and pet vendors, row 68; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 168s: Jennifer <Pet Supplies> on the right of the adoption center entrance, beside Gloria."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Jennifer: Pet Supplies merchant on the right of the Crossroads Adoption Center. Related Items lists food, vitamins, bowls, conditioner, shampoo and a brush."
           }
         ],
         "quests_given": [
@@ -3078,6 +3118,14 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part D. Merchants and pet vendors, row 68; source cell: [client]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Jennifer: Pet Supplies merchant on the right of the Crossroads Adoption Center. Related Items lists food, vitamins, bowls, conditioner, shampoo and a brush."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 45970 Jennifer and 46437 Pet Supplies. The supplied item definitions and prices are listed in vendors.json."
           }
         ],
         "vendor_stock_reason": [
@@ -3090,6 +3138,18 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part D. Merchants and pet vendors, row 68; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 168s: Jennifer <Pet Supplies> on the right of the adoption center entrance, beside Gloria."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Jennifer: Pet Supplies merchant on the right of the Crossroads Adoption Center. Related Items lists food, vitamins, bowls, conditioner, shampoo and a brush."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 45970 Jennifer and 46437 Pet Supplies. The supplied item definitions and prices are listed in vendors.json."
           }
         ],
         "services_reason": [
@@ -3843,7 +3903,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"His makeshift camp, along the road leading east from Cobblestone Village toward Blackspore\" (18137765, 105616344, 3748962211); the Hooligan Delinquents are \"south of Jones\" (1138712921). Also listed on NPCs - Blackspore Swamp. Not seen in video."
+        "\"His makeshift camp, along the road leading east from Cobblestone Village toward Blackspore\" (18137765, 105616344, 3748962211); the Hooligan Delinquents are \"south of Jones\" (1138712921). Also listed on NPCs - Blackspore Swamp. Jones stands between the wagon and the campfire by the low red tent."
       ],
       "quests_given": [
         {
@@ -4181,6 +4241,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part C. Other quest givers and residents, row 55; source cell: [client] [wiki Brawler]"
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 114 s: Jones facing the road at the red tent, saying \"I hope he's all right...\" (Global.Text 70410)."
           },
           {
             "kind": "wiki",
@@ -5641,6 +5705,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Mob:Majorie character portrait https://zam.zamimg.com/images/3/7/377078c46cf41bd30b6ed993720a7aa7.th96.png"
+        },
+        {
+          "kind": "video",
+          "evidence": "6I_I0vxJn7I 3:46: the unnamed child near the dogs is not evidence of the historical trainer’s body. This later footage does not verify Majorie’s active dates."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 880 human_f_pet_trainer_01.agr: light brown ponytail (HairTint 23), white rolled-sleeve collar, skyblue pet-logo apron. Matches the historical trainer portrait and client role 1732228029. No change to tutorial availability."
         }
       ],
       "field_sources": {
@@ -5972,14 +6048,30 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AMajorie"
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Majorie character portrait https://zam.zamimg.com/images/3/7/377078c46cf41bd30b6ed993720a7aa7.th96.png"
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 3:46: the unnamed child near the dogs is not evidence of the historical trainer’s body. This later footage does not verify Majorie’s active dates."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 880 human_f_pet_trainer_01.agr: light brown ponytail (HairTint 23), white rolled-sleeve collar, skyblue pet-logo apron. Matches the historical trainer portrait and client role 1732228029. No change to tutorial availability."
           }
         ],
         "model_file_name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AMajorie"
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Majorie character portrait https://zam.zamimg.com/images/3/7/377078c46cf41bd30b6ed993720a7aa7.th96.png"
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 3:46: the unnamed child near the dogs is not evidence of the historical trainer’s body. This later footage does not verify Majorie’s active dates."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 880 human_f_pet_trainer_01.agr: light brown ponytail (HairTint 23), white rolled-sleeve collar, skyblue pet-logo apron. Matches the historical trainer portrait and client role 1732228029. No change to tutorial availability."
           }
         ],
         "greeting_reason": [
@@ -5989,8 +6081,8 @@
           }
         ]
       },
-      "model_id": 7,
-      "model_file_name": "humanchild_f_skirtandtunic.adr",
+      "model_id": 880,
+      "model_file_name": "human_f_pet_trainer_01.agr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -7199,7 +7291,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Standing in front of his crashed race car, next to the Brawling Ring\" (2437808087); the lamppost he hit stands by the ring (3754646142). Not seen in video."
+        "\"Standing in front of his crashed race car, next to the Brawling Ring\" (2437808087); the lamppost he hit stands by the ring (3754646142). The Crossroads view shows Ricky at the fallen lamp between the smoking kart and the cow fence; it does not establish an active ring there."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -7431,6 +7523,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part A. Greeters and the new-player flow, row 40; source cell: [client] [wiki Quest:Introduce Yourself]"
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 46 s: Ricky Danger and quest icon at the lamp by the crashed kart. CRhgVPzBnCg 2312 s and 2314 s: prompt and Introduce Yourself hand-in about the lamp (Global.Text 94388)."
           },
           {
             "kind": "wiki",
@@ -8051,14 +8147,14 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Town greeter for Cobblestone Village: \"Hello, traveler. Welcome to Cobblestone Village. I'm Samantha and I try to greet all newcomers to the area.\" (1591220599; also 2831550575). Receives new players from the Sacred Glade tutorial. The asset tag reads human and female; the wiki file calls her a pixie (see Conflicts 1)."
+        "Town greeter for Cobblestone Village: \"Hello, traveler. Welcome to Cobblestone Village. I'm Samantha and I try to greet all newcomers to the area.\" (1591220599; also 2831550575). Receives new players from the Sacred Glade tutorial. The town greeter is a pixie."
       ],
       "roles": [
         "quest_giver"
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Find Samantha in Cobblestone Village.\" (1634697199, 2164713337); Simone's table is \"north of Samantha\" (3602865719). No exact stand; no video frame places her in the village (a green distance marker named \"Samantha\" appears in a Maple Sugarleaf quest recording, zone not visible: _QEYeqqMW4Q/00066, /00160, /00240)."
+        "\"Find Samantha in Cobblestone Village.\" (1634697199, 2164713337); Simone's table is \"north of Samantha\" (3602865719). Between the two balloon bunches on the warpstone approach, before the central signpost."
       ],
       "quests_given": [
         {
@@ -8164,11 +8260,19 @@
         },
         {
           "kind": "video",
-          "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part A. Greeters and the new-player flow, row 39; source cell: [client] [video, weak] [wiki Samantha, Quest:Introduce Yourself]"
+          "evidence": "6I_I0vxJn7I 18-20s: the Samantha nameplate is over a blue-haired, winged pixie in a green shirt, tan trousers and white shoes between the balloon bunches before the signpost."
         },
         {
           "kind": "wiki",
-          "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part A. Greeters and the new-player flow, row 39; source cell: [client] [video, weak] [wiki Samantha, Quest:Introduce Yourself]"
+          "evidence": "Fanbyte FR_Mob:Samantha: female Pixie down the path from the warpstone."
+        },
+        {
+          "kind": "client",
+          "evidence": "GCNK balloon clusters mv_balloons_02 and mv_balloons_03 (objects 1254768595 and 1254768596) flank the approach at the Legacy spawn."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 958 fairy_f_merigold.agr: fairy body, leafwinter wings, HairTint 52, jungle shirt, latte trousers and snow shoes. Tints.xml 52 is blue-green. Model 431 has a human body, no wings and hair tint 76."
         },
         {
           "kind": "reconstructed",
@@ -8369,11 +8473,11 @@
           },
           {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part A. Greeters and the new-player flow, row 39; source cell: [client] [video, weak] [wiki Samantha, Quest:Introduce Yourself]"
+            "evidence": "6I_I0vxJn7I 18-20s: the Samantha nameplate is over a blue-haired, winged pixie in a green shirt, tan trousers and white shoes between the balloon bunches before the signpost."
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part A. Greeters and the new-player flow, row 39; source cell: [client] [video, weak] [wiki Samantha, Quest:Introduce Yourself]"
+            "evidence": "Fanbyte FR_Mob:Samantha: female Pixie down the path from the warpstone."
           }
         ],
         "roles": [
@@ -8411,11 +8515,15 @@
           },
           {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part A. Greeters and the new-player flow, row 39; source cell: [client] [video, weak] [wiki Samantha, Quest:Introduce Yourself]"
+            "evidence": "6I_I0vxJn7I 18-20s: the Samantha nameplate is over a blue-haired, winged pixie in a green shirt, tan trousers and white shoes between the balloon bunches before the signpost."
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part A. Greeters and the new-player flow, row 39; source cell: [client] [video, weak] [wiki Samantha, Quest:Introduce Yourself]"
+            "evidence": "Fanbyte FR_Mob:Samantha: female Pixie down the path from the warpstone."
+          },
+          {
+            "kind": "client",
+            "evidence": "GCNK balloon clusters mv_balloons_02 and mv_balloons_03 (objects 1254768595 and 1254768596) flank the approach at the Legacy spawn."
           }
         ],
         "quests_given": [
@@ -8646,14 +8754,30 @@
         ],
         "model_id": [
           {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:801; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2045 (ModelId=958, ModelFileName=fairy_f_merigold.agr, NameId=19685)."
+          },
+          {
             "kind": "client",
-            "evidence": "(R) The client model named after this NPC (human_f_samantha.agr); the row drew fairy_f_merigold.agr, a generic or another NPC's model. Checked in lab/tools/model-view and against the NPC's wiki picture."
+            "evidence": "Models.txt 958 fairy_f_merigold.agr: fairy body, leafwinter wings, HairTint 52, jungle shirt, latte trousers and snow shoes. Tints.xml 52 is blue-green. Model 431 has a human body, no wings and hair tint 76."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 18-20s: the Samantha nameplate is over a blue-haired, winged pixie in a green shirt, tan trousers and white shoes between the balloon bunches before the signpost."
           }
         ],
         "model_file_name": [
           {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:801; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2045 (ModelId=958, ModelFileName=fairy_f_merigold.agr, NameId=19685)."
+          },
+          {
             "kind": "client",
-            "evidence": "(R) The client model named after this NPC (human_f_samantha.agr); the row drew fairy_f_merigold.agr, a generic or another NPC's model. Checked in lab/tools/model-view and against the NPC's wiki picture."
+            "evidence": "Models.txt 958 fairy_f_merigold.agr: fairy body, leafwinter wings, HairTint 52, jungle shirt, latte trousers and snow shoes. Tints.xml 52 is blue-green. Model 431 has a human body, no wings and hair tint 76."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 18-20s: the Samantha nameplate is over a blue-haired, winged pixie in a green shirt, tan trousers and white shoes between the balloon bunches before the signpost."
           }
         ],
         "greeting_string_id": [
@@ -8674,8 +8798,8 @@
         ]
       },
       "heading": -2.257661,
-      "model_id": 431,
-      "model_file_name": "human_f_samantha.agr",
+      "model_id": 958,
+      "model_file_name": "fairy_f_merigold.agr",
       "greeting_string_id": 24940,
       "explainer_topics": [
         {
@@ -9125,6 +9249,319 @@
       },
       "model_id": 1044,
       "model_file_name": "dog_large_spot.agr"
+    },
+    {
+      "npc_id": 9000002059,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Walker",
+      "name_string_id": 116867,
+      "name_string_ids": [
+        {
+          "table": "Global.Text",
+          "id": 116867
+        }
+      ],
+      "zone": "Cobblestone Village",
+      "zone_id": 3,
+      "region_pages": [
+        "Cobblestone Village"
+      ],
+      "title_or_role": [
+        "Pet Clothing"
+      ],
+      "roles": [
+        "vendor"
+      ],
+      "location_evidence": [
+        "Outside the left gatepost facing the Cobblestone Village Pet Adoption Center, opposite Gloria and Jennifer."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_accepted": [],
+      "vendor_stock": "Pet Clothing: Kitty and Doggy Leather Collars in red, pink, blue and black.",
+      "services": [
+        "Pet Clothing"
+      ],
+      "position": [
+        -1845.556,
+        -41.45047,
+        469.7752
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.8514020129333577,
+        0.0,
+        0.5245136913113199
+      ],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867).",
+      "heading": -2.037305,
+      "model_id": 571,
+      "model_file_name": "fairy_f_freestyle_09.agr",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+        },
+        {
+          "kind": "video",
+          "evidence": "6I_I0vxJn7I 170-172s and 214s: Walker, winged Pet Clothing merchant with a coin marker on the left when entering the adoption center."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Mob:Walker: Pixie merchant at the Crossroads Adoption Center. Merchant Inventory lists red, pink, blue and black Kitty and Doggy Leather Collars."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 116867 Walker, 46438 Pet Clothing; Resources/Models.txt 571 fairy_f_freestyle_09.agr."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Regional content key for Legacy 2059, replacing the unbound extra 100000002059. Not a captured server actor ID."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key for Legacy 2059, replacing the unbound extra 100000002059. Not a captured server actor ID."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key for Legacy 2059, replacing the unbound extra 100000002059. Not a captured server actor ID."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Regional content key for Legacy 2059, replacing the unbound extra 100000002059. Not a captured server actor ID."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 116867 Walker, 46438 Pet Clothing; Resources/Models.txt 571 fairy_f_freestyle_09.agr."
+          },
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 116867 Walker, 46438 Pet Clothing; Resources/Models.txt 571 fairy_f_freestyle_09.agr."
+          },
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 116867 Walker, 46438 Pet Clothing; Resources/Models.txt 571 fairy_f_freestyle_09.agr."
+          },
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Walker: Pixie merchant at the Crossroads Adoption Center. Merchant Inventory lists red, pink, blue and black Kitty and Doggy Leather Collars."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 170-172s and 214s: Walker, winged Pet Clothing merchant with a coin marker on the left when entering the adoption center."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Walker: Pixie merchant at the Crossroads Adoption Center. Merchant Inventory lists red, pink, blue and black Kitty and Doggy Leather Collars."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 170-172s and 214s: Walker, winged Pet Clothing merchant with a coin marker on the left when entering the adoption center."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Walker: Pixie merchant at the Crossroads Adoption Center. Merchant Inventory lists red, pink, blue and black Kitty and Doggy Leather Collars."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 170-172s and 214s: Walker, winged Pet Clothing merchant with a coin marker on the left when entering the adoption center."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 116867 Walker, 46438 Pet Clothing; Resources/Models.txt 571 fairy_f_freestyle_09.agr."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 170-172s and 214s: Walker, winged Pet Clothing merchant with a coin marker on the left when entering the adoption center."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Walker: Pixie merchant at the Crossroads Adoption Center. Merchant Inventory lists red, pink, blue and black Kitty and Doggy Leather Collars."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 170-172s and 214s: Walker, winged Pet Clothing merchant with a coin marker on the left when entering the adoption center."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Walker: Pixie merchant at the Crossroads Adoption Center. Merchant Inventory lists red, pink, blue and black Kitty and Doggy Leather Collars."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 170-172s and 214s: Walker, winged Pet Clothing merchant with a coin marker on the left when entering the adoption center."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Walker: Pixie merchant at the Crossroads Adoption Center. Merchant Inventory lists red, pink, blue and black Kitty and Doggy Leather Collars."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 170-172s and 214s: Walker, winged Pet Clothing merchant with a coin marker on the left when entering the adoption center."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Walker: Pixie merchant at the Crossroads Adoption Center. Merchant Inventory lists red, pink, blue and black Kitty and Doggy Leather Collars."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 170-172s and 214s: Walker, winged Pet Clothing merchant with a coin marker on the left when entering the adoption center."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Walker: Pixie merchant at the Crossroads Adoption Center. Merchant Inventory lists red, pink, blue and black Kitty and Doggy Leather Collars."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 170-172s and 214s: Walker, winged Pet Clothing merchant with a coin marker on the left when entering the adoption center."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Walker: Pixie merchant at the Crossroads Adoption Center. Merchant Inventory lists red, pink, blue and black Kitty and Doggy Leather Collars."
+          }
+        ],
+        "services": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Walker: Pixie merchant at the Crossroads Adoption Center. Merchant Inventory lists red, pink, blue and black Kitty and Doggy Leather Collars."
+          },
+          {
+            "kind": "video",
+            "evidence": "6I_I0vxJn7I 170-172s and 214s: Walker, winged Pet Clothing merchant with a coin marker on the left when entering the adoption center."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 116867 Walker, 46438 Pet Clothing; Resources/Models.txt 571 fairy_f_freestyle_09.agr."
+          },
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 116867 Walker, 46438 Pet Clothing; Resources/Models.txt 571 fairy_f_freestyle_09.agr."
+          },
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:815; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2059 (ModelId=571, ModelFileName=fairy_f_freestyle_09.agr, NameId=116867)."
+          }
+        ]
+      }
     },
     {
       "npc_id": 9000002048,

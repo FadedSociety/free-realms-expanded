@@ -116,6 +116,38 @@ fn turn_in(game: &mut Gameplay, player: u64, now: u64) {
 }
 
 #[test]
+fn wayward_worms_supports_either_approach_and_a_single_report_to_big_j() {
+    const WORMS: u32 = 3_958_499;
+    const BIG_J: u64 = 9_000_000_024;
+    let fixture = Fixture::new().with_bulk_quests();
+    let mut sites = pickups("quest-worm-q3958499");
+    let bait_shop = character_at_for(CHARACTER, 0, content_position("snowhill.json", BIG_J));
+    let hall = content_position("snowhill.json", 9_000_000_143);
+    let north = sites.iter().filter(|n| n.position[0] > bait_shop.position[0] && n.position[0] < hall[0]);
+    assert!(north.count() >= 6, "the search should be completable between Big J and town hall");
+    for _ in 0..2 {
+        let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+        seed_quest(&mut state, 3_958_496, QuestStatus::Completed, &[1]);
+        let mut game = fixture.game(Some(state));
+        offer(&mut game, &bait_shop, BIG_J, WORMS, 1_000);
+        accept(&mut game, &bait_shop, WORMS, 1_100);
+        let mut now = 1_200;
+        for (i, node) in sites.iter().take(6).enumerate() {
+            let picked = pick(&mut game, CHARACTER, node, &mut now);
+            assert!(removed(&picked, node.guid));
+            assert!(objective_update(&picked, WORMS, 1, i as u32 + 1));
+            pick(&mut game, CHARACTER, node, &mut now);
+            assert_eq!(counts(&game, WORMS), [i as u32 + 1, 0]);
+        }
+        game.update_npc_visibility(&bait_shop).unwrap();
+        talk(&mut game, &bait_shop, BIG_J, now);
+        release_end_screen(&mut game, &bait_shop, WORMS, BIG_J, 92602, now + 2);
+        finish_quest(&mut game, &bait_shop, WORMS, ADVENTURER, 9, 0, now + 4);
+        sites.reverse();
+    }
+}
+
+#[test]
 fn a_booming_problem_end_to_end() {
     let fixture = fixture();
     let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
@@ -501,38 +533,25 @@ fn poe_reopens_only_the_current_search_step_after_partial_relog() {
 }
 
 #[test]
-fn fisherman_pickup_effects_play_once_at_the_object_before_removal() {
+fn ink_cannot_be_poured_from_the_public_boat_or_an_unloaded_bayou() {
     use npc_quest_chain::npc_interact;
 
     let fixture = fixture().with_bulk_quests();
     let mut state = fixture.game(None).state();
     seed_active_profile(&mut state, 137, &[ADVENTURER]);
     seed_quest(&mut state, 3_070_021, QuestStatus::Active, &[1, 1, 0, 0]);
-    seed_quest(&mut state, 3_070_038, QuestStatus::Active, &[1, 6, 1, 2, 0]);
     let mut game = fixture.game(Some(state));
-    for (kind, effect, quest, step, count) in [
-        ("quest-pour-ink-q3070021", 15497_i32, 3_070_021, 3, 1),
-        ("quest-ice-hole-q3070038", 5244, 3_070_038, 4, 3),
-    ] {
-        let node = pickups(kind).remove(0);
-        let mut here = character_at_for(CHARACTER, 0, node.position);
-        here.position[0] += 2.0;
-        game.update_npc_visibility(&here).unwrap();
-        let click = npc_interact(node.guid);
-        let plays = |p: &Vec<u8>| p.starts_with(&[35, 0, 16, 0]) && p[4..12] == node.guid.to_le_bytes();
-        let picked = send(&mut game, &here, &click, 1_000);
-        let mut effects = picked.replies.iter().enumerate().filter(|(_, p)| plays(p));
-        let (i, packet) = effects.next().expect("personal click effect");
-        assert!(effects.next().is_none());
-        assert_eq!(packet[20..24], effect.to_le_bytes());
-        for (bytes, value) in packet[32..44].chunks_exact(4).zip(node.position) {
-            assert_eq!(bytes, value.to_le_bytes());
-        }
-        assert!(pickup_packets::removed(&picked.replies[i + 1..], node.guid));
-        assert!(objective_update(&picked, quest, step, count));
-        let stale = send(&mut game, &here, &click, 1_001);
-        assert!(!stale.replies.iter().any(plays));
-        assert_eq!(counts(&game, quest)[step as usize - 1], count);
+    let node = pickups("quest-pour-ink-q3070021").remove(0);
+    assert_eq!(node.zone_id, 561);
+    let click = npc_interact(node.guid);
+    for (zone, position) in [(0, [-531.58, -75.55, 2024.15]), (561, node.position)] {
+        let here = character_at_for(CHARACTER, zone, position);
+        let seen = game.update_npc_visibility(&here).unwrap();
+        assert!(!pickup_packets::added(&seen, node.guid));
+        let denied = send(&mut game, &here, &click, 1_000);
+        assert!(!denied.changed);
+        assert!(!denied.replies.iter().any(|p| p.starts_with(&[35, 0, 16, 0])));
+        assert_eq!(counts(&game, 3_070_021), [1, 1, 0, 0]);
     }
 }
 

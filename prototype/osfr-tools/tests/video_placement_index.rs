@@ -1,13 +1,12 @@
 //! T878: positions solved from the original-game video archive (placement index, 2026-10-29).
 //!
 //! Two kinds of row carry them. Twelve regional NPC rows that stood at a reconstructed POI
-//! offset now stand at the solved point (`placement: video_index`); they stay undrawn like
-//! every reconstructed row (`world.rs` spawns only `legacy_data` regional rows and the extras
-//! bodies). Seventeen dungeon files gain `dungeon_data.entrance.position`, the entrance (or the
-//! enemy that starts the battle) in the same world frame. Each pin below is the index value,
+//! offset now stand at the solved point (`placement: video_index`). Only the ones with
+//! identified bodies should be drawn. Seventeen dungeon files gain `dungeon_data.entrance.position`,
+//! the entrance (or the enemy that starts the battle) in the same world frame. Each pin is the index value,
 //! kept apart from the data so a drifted row fails against it.
 //!
-//! T883 adds the drawn side: Felipe, Murphy and Natali (row plus extras body) and Lucky Chance
+//! T883 adds the drawn side: Felipe and Murphy (row plus extras body) and Lucky Chance
 //! McXander (row only), and two single-instance props (Hard Briarwood Defense, Shrouded Glade
 //! Postboxes), all within the index error radius plus 2 m.
 //!
@@ -120,18 +119,18 @@ fn tiger_appears_once_at_each_filmed_stop_in_the_right_outfit() {
     assert!(!old.iter().any(|npc| npc.name_string_id == 420_171));
 }
 
-/// P-vendor-stock (R): the four of the twelve that sell reconstructed stock. A priced vendor must
-/// be clickable (`tests/priced_vendors_drawable.rs`), so each has one extras body under its own
-/// content key, at the row's index position. The other eight stay undrawn and unbound.
-const STOCKED_VENDORS: [u64; 4] = [
+/// Identified bodies, independent of whether their stock was recovered.
+const DRAWN_EXTRAS: [u64; 6] = [
+    9_500_000_026, // Finn at the Sanctuary Race Flag
+    9_500_000_425, // Sous-Chef Elden
+    9_500_000_748, // Foreman Hetfield
     9_500_000_380, // Duana
     9_500_000_609, // Munchi Elwood
     9_500_000_728, // Boomi McBam
-    9_500_000_555, // Bandy Randi
 ];
 
 #[test]
-fn moved_npcs_stay_undrawn_and_unbound() {
+fn only_identified_extras_are_drawn_and_bound_at_their_index_positions() {
     let base = NpcVisibility::load(&npc_visibility::content_dir()).unwrap();
     let rows = regional_rows();
     for (id, name, x, z, ..) in NPCS {
@@ -140,7 +139,7 @@ fn moved_npcs_stay_undrawn_and_unbound() {
             .find(|row| row["npc_id"].as_u64() == Some(id))
             .unwrap();
         let seen = npc_visibility::seen_from(&base, xyz(&row["position"]));
-        if STOCKED_VENDORS.contains(&id) {
+        if DRAWN_EXTRAS.contains(&id) {
             assert_eq!(base.content_key(id), Some(id), "{name}: own key");
             let bodies: Vec<_> = seen.iter().filter(|npc| npc.actor_id == id).collect();
             assert_eq!(bodies.len(), 1, "{name}: one body");
@@ -190,12 +189,11 @@ fn dungeon_entrances_carry_the_index_position() {
 }
 
 /// T883: (name, actor id, index x, index z, error m, sightings, videos, drawn). The ids are
-/// the regional `npc_id` (which is also the extras `spawn_guid` of the three drawn NPCs). The
+/// the regional `npc_id` (which is also the extras `spawn_guid` of the two drawn NPCs). The
 /// index error plus 2 m is the brief's tolerance.
-const MOVED_NPCS: [(&str, u64, f32, f32, f32, u32, u32, bool); 4] = [
+const MOVED_NPCS: [(&str, u64, f32, f32, f32, u32, u32, bool); 3] = [
     ("Felipe", 9_000_000_086, -1270.1, 286.1, 2.5, 15, 6, true),
     ("Murphy", 9_000_000_158, 259.7, 260.0, 4.0, 7, 3, true),
-    ("Natali", 9_500_000_360, -698.1, 986.3, 4.0, 2, 2, true),
     (
         "Lucky Chance McXander",
         9_000_000_134,
@@ -265,6 +263,13 @@ fn t883_moved_npcs_and_props_stand_within_the_index_error() {
             );
         }
     }
+    // 6OaFGcWBbLk 5:20 shows the two markers 33 and 21 m away. The old
+    // two-video solve puts them 125 m apart. Allow two meters for rounding.
+    let position = |id| drawn.iter().find(|npc| npc.actor == id).unwrap().position;
+    let natali = position(9_500_000_360);
+    assert!(planar_distance(natali, position(100_000_033_481)) <= 56.0);
+    let row = rows.iter().find(|row| row["npc_id"] == 9_500_000_360_u64).unwrap();
+    assert!(planar_distance(natali, xyz(&row["position"])) < 0.01);
     for (name, guid, x, z, error, ..) in MOVED_PROPS {
         let prop = drawn
             .iter()
@@ -278,7 +283,7 @@ fn t883_moved_npcs_and_props_stand_within_the_index_error() {
 /// and high solves whose rows stood at a reconstructed offset. Low solves (Ed Sullenfangs,
 /// Orson) and names a drawn row already carries (Burt Crewe, Chad Fastflutter, Derp Axemaker,
 /// Mustang Alli, Captain Sunspark, Tiger the Party Animal) were left alone.
-const T896_NPCS: [(u64, &str, f32, f32, f32, u32, u32, &str); 16] = [
+const T896_NPCS: [(u64, &str, f32, f32, f32, u32, u32, &str); 15] = [
     (
         9_500_000_039,
         "Lord William IV",
@@ -355,16 +360,6 @@ const T896_NPCS: [(u64, &str, f32, f32, f32, u32, u32, &str); 16] = [
         "Jecca Ruchcups",
         -1122.4,
         -435.8,
-        4.0,
-        3,
-        2,
-        "high",
-    ),
-    (
-        9_500_000_456,
-        "Brunhilda",
-        -1273.4,
-        394.1,
         4.0,
         3,
         2,

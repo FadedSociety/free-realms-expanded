@@ -71,14 +71,25 @@ fn play(base: &EncounterEngine, file: &Value) -> (u32, BTreeSet<u32>) {
         .find(|r| r.fight == Some(id));
     let credit = row.and_then(|r| r.counts_as).unwrap_or(id);
     let mut origin = home();
-    engine.set_player_job(BRAWLER, 20);
+    const MEDIC: i32 = 11;
+    let job = if id == 14098 { MEDIC } else { BRAWLER };
+    engine.set_player_job(job, 20);
     if let Some(row) = row {
         origin.position = row.at;
-        engine.handle(&click(row.guid), 1, row.at, BRAWLER, 500).unwrap();
+        engine.handle(&click(row.guid), 1, row.at, job, 500).unwrap();
         assert_eq!(engine.take_pending_battle(row.at), Some(id), "{}", row.id);
     }
-    engine.begin(id, origin.clone(), BRAWLER).unwrap();
-    let ready = engine.on_zone_ready(BRAWLER, 1_000).unwrap();
+    engine.begin(id, origin.clone(), job).unwrap();
+    let mut ready = engine.on_zone_ready(job, 1_000).unwrap();
+    let journal = match id {
+        14003 => Some(engine_at(3958563, &[1; 5], 0)),
+        14050 => Some(engine_at(3958551, &[1; 3], 0)),
+        13076 => Some(engine_at(3958644, &[1; 2], 0)),
+        _ => None,
+    };
+    if let Some(journal) = journal {
+        engine.enter_quest_fight(&journal, 1_000, &mut ready);
+    }
     assert!(ready.facts.contains(&FightFact::Entered { fight: credit }), "fight {id}");
     // Contract: Colder Weather needs two Scouts. Neither entrance may pay that
     // objective from guards or grant both kills from a single clear.
@@ -104,7 +115,70 @@ fn play(base: &EncounterEngine, file: &Value) -> (u32, BTreeSet<u32>) {
     // for a player there (a dungeon's finale) is called in.
     let points: Vec<[f32; 3]> = fight.points.values().flatten().copied().collect();
     let (mut now, mut kinds, mut kills) = (1_000, BTreeSet::new(), 0);
+    if id == 14098 {
+        // Docaloc's lesson rejects ordinary hits. All three volunteers must be
+        // within the same learned Shock Paddles cast.
+        let mut jobs = osfr_tools::opening_abilities::OpeningAbilities::load(&content()).unwrap();
+        jobs.load_job_abilities(&content().join("job_abilities.json")).unwrap();
+        let paddles = jobs.job_bar(MEDIC, 15)[0].unwrap();
+        assert_eq!(paddles.definition_id, 62003);
+        now += 1000;
+        let hit = engine.job_ability(paddles, fight.guid(Some(0)), fight.roster[0].spot, job, now).unwrap();
+        assert_eq!(hit.kills.len(), 3);
+        for kill in hit.kills {
+            assert_eq!(kill.fight, Some(credit));
+            kinds.insert(kill.kind);
+            kills += 1;
+        }
+    }
+    // These clutches hatch on approach. Breaking the first egg instead can
+    // cancel the entire release, leaving its young legitimately dormant.
+    if matches!(id, 14057 | 14072) {
+        for rule in file["script"].as_array().unwrap() {
+            let name = rule["id"].as_str().unwrap();
+            if !name.ends_with("_wiggle") && !name.ends_with("_stir") {
+                continue;
+            }
+            let point = rule["when"]["player_within"]["point"].as_str().unwrap();
+            for _ in 0..12 {
+                now += 250;
+                let step = engine.tick(fight.points[point][0], job, now).unwrap();
+                seen.extend(spawned(&step.replies));
+                assert!(step.kills.is_empty());
+            }
+        }
+    }
+    if id == 13076 {
+        // Garros calls his relics 5 s and 17 s after engaging. A boss rush
+        // cancels the second summon, so let both arrive before attacking.
+        let at = fight.roster.iter().find(|slot| slot.key == "garros").unwrap().spot;
+        for _ in 0..38 {
+            now += 500;
+            let step = engine.tick(at, job, now).unwrap();
+            seen.extend(spawned(&step.replies));
+            assert!(step.kills.is_empty());
+        }
+        assert_eq!(engine.fight_run().unwrap().alive("garros_relic"), 2);
+    }
+    // Hildegarde's presentation transfers the party into the camp. The
+    // following room only opens when the last camp defender dies in phase 1.
+    if id == 14041 {
+        for _ in 0..28 {
+            now += 500;
+            let step = engine.tick(fight.points["intro"][0], job, now).unwrap();
+            seen.extend(spawned(&step.replies));
+        }
+    }
+    // Cubs follow the player home. On a scripted road the direction is reversed:
+    // stay with the moving escort, even if the boss is dead and the exit is open.
+    let mut escorts = BTreeMap::new();
     for goal in &fight.objectives {
+        if goal.route.is_some() {
+            for i in fight.targets(&goal.target) {
+                escorts.insert(fight.guid(Some(i)), fight.roster[i].spot);
+            }
+            continue;
+        }
         let Some(to) = &goal.to else { continue };
         let home = fight.roster.iter().find(|s| &s.key == to).unwrap().spot;
         for i in fight.targets(&goal.target) {
@@ -160,13 +234,52 @@ fn play(base: &EncounterEngine, file: &Value) -> (u32, BTreeSet<u32>) {
             }
         }
     }
+    // Treeleaf's Arboreants send two groups nine seconds apart while engaged.
+    // Keep each one alive through the second call before clearing its brood.
+    if id == 14067 {
+        for tree in fight.roster.iter().filter(|slot| slot.kind == "arboreant") {
+            for _ in 0..44 {
+                now += 250;
+                let tick = engine.tick(tree.spot, BRAWLER, now).unwrap();
+                seen.extend(spawned(&tick.replies));
+                assert!(tick.kills.is_empty());
+            }
+        }
+    }
+    // A regenerating nest has a finite pool of actors. Engage it until each
+    // slot has spawned once, then destroy it before its children can recycle.
+    let mut nests = BTreeMap::new();
+    for (index, slot) in fight.roster.iter().enumerate() {
+        let Some(rules) = fight.actors.get(&slot.key).and_then(|row| row.behaviour.as_ref())
+            .and_then(|brain| brain.get("rules")).and_then(Value::as_array) else { continue };
+        for rule in rules {
+            let Some(tag) = rule["do"][0]["summon"]["kind"].as_str() else { continue };
+            let pool: Vec<_> = fight.roster.iter().enumerate()
+                .filter(|(_, child)| child.tags.iter().any(|t| t == tag)
+                    && child.tags.iter().any(|t| t == "replenishing"))
+                .map(|(i, _)| fight.guid(Some(i))).collect();
+            if !pool.is_empty() {
+                nests.insert(fight.guid(Some(index)), pool);
+            }
+        }
+    }
+    let mut wait_for_rear = id == 14003;
+    let mut wait_for_royal_hatch = id == 14057;
+    let mut camp_cleared = false;
+    let mut smuggler = "boss";
     let mut wait_for_illusions = id == 13016;
     let last = (id == 13072 || wait_for_illusions).then(|| {
         fight.guid(Some(fight.roster.iter().position(|s| s.boss).unwrap()))
     });
     for step in 0..MOST_SWINGS {
         let run = engine.fight_run().unwrap();
-        let captive = run.freeable().into_iter().next();
+        // Optional loot chests can stay locked for the whole fight under attack.
+        // They are not objectives and must not starve a rescue or a combat turn.
+        let captive = run.freeable().into_iter().find(|(guid, _)| {
+            !fight.roster.iter().enumerate().any(|(i, slot)| {
+                fight.guid(Some(i)) == *guid && slot.interact.as_ref().is_some_and(|a| a.chest.is_some())
+            })
+        });
         let enemies = engine.standing_enemies();
         // Timed bonus targets can still appear after the primary objective (Nature's Essence).
         if run.exit_is_open() && enemies.is_empty()
@@ -178,6 +291,17 @@ fn play(base: &EncounterEngine, file: &Value) -> (u32, BTreeSet<u32>) {
         }
         now += 700;
         let mut at_tick = arrive;
+        let camp = id == 14041 && run.alive("camp") > 0;
+        if id == 14041 && !camp && !camp_cleared {
+            camp_cleared = true;
+            for _ in 0..10 {
+                now += 500;
+                let transfer = engine.tick(arrive, job, now).unwrap();
+                seen.extend(spawned(&transfer.replies));
+            }
+            continue;
+        }
+        let both = id == 14012 && run.alive("smugglers") == 2;
         if let Some((guid, at)) = captive {
             let freed = engine.handle(&click(guid), 1, at, BRAWLER, now).unwrap();
             if let Some(quest) = &burial {
@@ -188,13 +312,53 @@ fn play(base: &EncounterEngine, file: &Value) -> (u32, BTreeSet<u32>) {
             seen.extend(spawned(&freed.replies));
             at_tick = at;
         } else if let Some((guid, at, _)) = enemies.iter().copied().find(|(guid, _, shield)| {
-            !shield && (Some(*guid) != last || enemies.len() == 1)
+            if *shield || (Some(*guid) == last && enemies.len() > 1) {
+                return false;
+            }
+            if camp || both {
+                let index = (0..fight.roster.len()).find(|i| fight.guid(Some(*i)) == *guid).unwrap();
+                let slot = &fight.roster[index];
+                return if camp { slot.tags.iter().any(|tag| tag == "camp") } else { slot.key == smuggler };
+            }
+            true
         }) {
-            let hit = engine.attack(guid, at, BRAWLER, 0, now).unwrap();
+            if both {
+                // Both must be alive when the other drops below half health.
+                smuggler = if smuggler == "boss" { "han" } else { "boss" };
+            }
+            if let Some(pool) = nests.remove(&guid) {
+                let deadline = now + 45_000;
+                while !pool.iter().all(|child| seen.contains(child)) {
+                    let tick = engine.tick(at, BRAWLER, now).unwrap();
+                    seen.extend(spawned(&tick.replies));
+                    assert!(tick.kills.is_empty());
+                    now += 500;
+                    assert!(now <= deadline, "fight {id}: nest {guid} did not release its brood");
+                }
+            }
+            let hit = engine.attack(guid, at, job, 0, now).unwrap();
             seen.extend(spawned(&hit.replies));
             at_tick = at;
+            if (wait_for_rear || wait_for_royal_hatch) && fight.roster.iter().enumerate()
+                .any(|(i, slot)| slot.key == "boss" && fight.guid(Some(i)) == guid)
+            {
+                // Hailstorm summons the rear pack after 22 s. Arachnia must
+                // cross 80% health, lay the egg and survive until it hatches.
+                let (tag, ticks) = if wait_for_rear { ("rear", 92) } else { ("actor:royal_young", 22) };
+                for _ in 0..ticks {
+                    now += 250;
+                    let tick = engine.tick(at, job, now).unwrap();
+                    seen.extend(spawned(&tick.replies));
+                    assert!(tick.kills.is_empty());
+                    if engine.fight_run().unwrap().alive(tag) > 0 {
+                        wait_for_rear = false;
+                        wait_for_royal_hatch = false;
+                        break;
+                    }
+                }
+            }
             // Sy-W_AHbwcw 376–412 s: keep Liana alive after engaging her. A fast
-            // kill skips the guardians; the full roster replay needs both illusions.
+            // kill skips the guardians; the full roster replay needs all three illusions.
             if wait_for_illusions && Some(guid) == last {
                 wait_for_illusions = false;
                 assert!(hit.kills.is_empty());
@@ -232,12 +396,34 @@ fn play(base: &EncounterEngine, file: &Value) -> (u32, BTreeSet<u32>) {
                 }
             }
             kills += hit.kills.len();
+        } else if let Some(at) = fight.objectives.iter()
+            .filter(|g| g.route.is_some() && run.goal(&g.id).unwrap().0 == GoalState::Active)
+            .flat_map(|g| fight.targets(&g.target))
+            .map(|i| fight.guid(Some(i)))
+            .find_map(|guid| (run.life(guid) == Some(Life::Alive)).then(|| escorts[&guid]))
+        {
+            at_tick = at;
         } else if !points.is_empty() {
             at_tick = points[step % points.len()];
         }
-        let tick = engine.tick(at_tick, BRAWLER, now + 100).unwrap();
+        let tick = engine.tick(at_tick, job, now + 100).unwrap();
+        if !escorts.is_empty() {
+            for packet in &tick.replies {
+                if packet.starts_with(&[125, 0]) {
+                    let guid = u64::from_le_bytes(packet[2..10].try_into().unwrap());
+                    if let Some(at) = escorts.get_mut(&guid) {
+                        *at = [10, 14, 18].map(|j| f32::from_le_bytes(packet[j..j + 4].try_into().unwrap()));
+                    }
+                }
+            }
+        }
         seen.extend(spawned(&tick.replies));
-        assert!(tick.kills.is_empty(), "fight {id}: only attacks kill here");
+        // Freed allies can land the last hit between player attacks.
+        for kill in tick.kills {
+            assert_eq!(kill.fight, Some(credit), "fight {id}: an ally kill names its credit");
+            kinds.insert(kill.kind);
+            kills += 1;
+        }
         assert_eq!(
             engine.run_phase(),
             Some(EncounterPhase::Fighting),
@@ -266,15 +452,17 @@ fn play(base: &EncounterEngine, file: &Value) -> (u32, BTreeSet<u32>) {
         }
         let spawn = seen.iter().position(|&g| g == guid)
             .unwrap_or_else(|| panic!("fight {id}: {} never appeared", slot.key));
-        let scripted_leave = fight.script.iter().flat_map(|rule| &rule.steps).any(|step| {
-            matches!(step.action, Action::Brain(Act::Leave(_)))
-                && step.on.as_ref().is_some_and(|tag| slot.tags.contains(tag))
-        });
-        if scripted_leave {
-            assert_eq!(life, Life::Gone, "fight {id}: {}", slot.key);
-        } else {
-            assert_eq!(life, Life::Dead, "fight {id}: {}", slot.key);
+        // A freed sentinel can die before Venoxa dismisses it. Withdrawn
+        // eggs and thorn guards return to Waiting, but must have appeared.
+        if life == Life::Dead {
             enemies += 1;
+        } else {
+            let retired = fight.script.iter().flat_map(|rule| &rule.steps).any(|step| {
+                step.on.as_ref().is_some_and(|tag| slot.tags.contains(tag))
+                    && matches!((&step.action, life),
+                        (Action::Brain(Act::Leave(_)), Life::Gone) | (Action::Withdraw, Life::Waiting))
+            });
+            assert!(retired, "fight {id}: {} left in {life:?}", slot.key);
         }
         if let Some((wave, _)) = slot.wave {
             let (first_spawn, count) = waves.entry(wave).or_insert((spawn, 0));
@@ -338,12 +526,18 @@ fn play(base: &EncounterEngine, file: &Value) -> (u32, BTreeSet<u32>) {
         "fight {id}: {kills} kills reported for {enemies} enemies"
     );
     let exit = fight.exit_spot();
+    if fight.place.exit_requires_use {
+        engine.tick(arrive, job, now + 500).unwrap();
+        let approach = engine.tick(exit, job, now + 1_000).unwrap();
+        assert_eq!(approach.win_completed, None, "fight {id}: Exit needs an interaction");
+        assert!(engine.fight_run().unwrap().exit_is_open());
+    }
     let won = engine
         .handle(
             &click(fight.guid(None)),
             1,
             [exit[0], exit[1], exit[2] - 2.0],
-            BRAWLER,
+            job,
             now + 5_000,
         )
         .unwrap();
@@ -358,7 +552,8 @@ fn play(base: &EncounterEngine, file: &Value) -> (u32, BTreeSet<u32>) {
         assert!(matches!(won.rewards[0].items.last(), Some((75853..=75858, 1))));
     }
     // The file's coins, and the wheel's coin slot when the wheel stops on it (rc-0137).
-    let coins = file["rewards"]["coins"].as_u64().unwrap_or(0);
+    let coins = file["rewards"]["coins"].as_u64().unwrap_or(0)
+        + file["rewards"]["bonus"]["coins"].as_u64().unwrap_or(0);
     let slot = file["rewards"]["wheel_coins"].as_u64().unwrap_or(0);
     let paid = u64::from(won.rewards[0].coins);
     assert!(
@@ -375,11 +570,11 @@ fn play(base: &EncounterEngine, file: &Value) -> (u32, BTreeSet<u32>) {
     let duplicate = engine.exit().unwrap();
     assert!(duplicate.zoning.is_none() && duplicate.rewards.is_empty(), "fight {id}");
     if let Some(row) = row {
-        engine.handle(&click(row.guid), 1, row.at, BRAWLER, now + 6_000).unwrap();
+        engine.handle(&click(row.guid), 1, row.at, job, now + 6_000).unwrap();
         assert_eq!(engine.take_pending_battle(row.at), Some(id), "{}", row.id);
     }
-    engine.begin(id, origin, BRAWLER).unwrap();
-    engine.on_zone_ready(BRAWLER, now + 7_000).unwrap();
+    engine.begin(id, origin, job).unwrap();
+    engine.on_zone_ready(job, now + 7_000).unwrap();
     assert_ne!(engine.state().active.as_ref().unwrap().instance_id, first, "fight {id}");
     let replay = engine.fight_run().unwrap();
     assert_eq!(replay.kills, 0, "fight {id}");

@@ -1,12 +1,6 @@
-//! T726: "Kart Driver: Seaside Board of Tourism Sponsorship" (3080019), the one
-//! Speedways quest of the round-3 list the server can run end to end today.
-//!
-//! The record is content only (`data/content/quests/kart_driver.json`): Petal
-//! Oceanmist (9500000613, a `legacy_data` row T698 drew for the Frost Ridge
-//! Speedway) offers it, one `talk_to_npc` objective names her again, and the final
-//! Talk is the 49/13 turn-in. QF: the offer is Amber Violet's (9500000868, the wiki's
-//! giver: her line 394662 sends the player to Petal), and Petal's own pitch 394665 is
-//! the closing line at her hand-in. No packet, handler or selector is new; the wire
+//! Frost Ridge and Tangletrack race handoffs. After Icy Perfection,
+//! Amber Violet offers the Seaside sponsorship and Petal Oceanmist pays it.
+//! The wire
 //! readers are the ones `tests/support/npc_quest_chain.rs` cites: 49/1
 //! `0x00c7bb60`, 49/2 `0x00a86400`, 49/13 `QuestEndPacket::ReadFields`
 //! `0x00c7b990`, 49/14 `0x00a864c0`, AddNpc `0x00921a10`. The 49/3 goal row's name
@@ -14,11 +8,8 @@
 //! name, case 1 = description), which is why the objective text is the client's
 //! direct Talk line 394910, not the narrative hint 394664.
 //!
-//! The other seven quests of the list stay disabled: their `finish_minigame` ids
-//! (635, 640, 593, 650, 651, 654, and the derby tutorial's row 289) are rows no server
-//! path emits (`tests/support/quest_target_sets.rs`: only kart race 31 credits a kart
-//! finish), so `enabled_quest_reachability.rs` refuses them. Every reward is read from
-//! the shipped data, never pinned here.
+//! The rival handoffs use the full quest catalogue. Resume after each minigame
+//! and exercise the public-track contacts, pickups, offers and payouts in game.
 
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
@@ -97,10 +88,235 @@ fn sponsorship() -> ZoneQuest {
 }
 
 #[test]
-fn a_kart_driver_is_offered_the_sponsorship_by_petal_and_paid_once() {
+fn linx_handoffs_stay_at_frost_ridge_and_tangletrack_through_declines_and_reloads() {
+    use npc_quest_chain::{
+        dialogue_body, end_screen_from, offer, pick, pickups, seed_quest, visible_npcs,
+    };
+    use osfr_tools::gameplay::Gameplay;
+    use quest_records::shipped_quest;
+
+    const WILDWOOD: u64 = 9_500_000_164;
+    const THUNDER: u64 = 9_500_000_916;
+    const FROST: u64 = 9_600_000_500;
+    const TANGLE: u64 = 9_600_000_501;
+    const SPARKS: u64 = 9_500_000_948;
+    const ANTONIO: u64 = 9_500_000_086;
+    const CRANKLE: u64 = 9_500_000_114;
+    const MIRANA: u64 = 9_000_000_409;
+    let track = ZoneQuests {
+        default_file: "briarwood.json",
+        files: &[
+            (FROST, "wilds.json"), (SPARKS, "wilds.json"),
+            (AMBER, "wilds.json"), (THUNDER, "wilds.json"),
+        ],
+        runtime: &[],
+    };
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    fixture.copy_content("quest_nodes.json");
+    let resume = |game: &Gameplay, quest, progress: &[u32]| {
+        let mut state = game.state();
+        seed_quest(&mut state, quest, QuestStatus::Active, progress);
+        let mut game = fixture.game_as(CHARACTER, Some(state));
+        game.open_quests_directly();
+        game
+    };
+    let pay = |game: &mut Gameplay, quest: &ZoneQuest, now: &mut u64| {
+        let at = track.at(CHARACTER, quest.turnin);
+        let end = talk(game, &at, quest.turnin, *now);
+        end_screen_from(end, quest.id, quest.turnin, quest.end_text);
+        let before = (coins(game), profile_xp(game, KART_DRIVER));
+        let paid = send(game, &at, &quest_end_reply(quest.id), *now + 2);
+        assert!(paid.replies.iter().any(|p| has_family(p, 49, 4, Some(quest.id))));
+        assert_eq!(quest_status(game, quest.id), QuestStatus::Completed);
+        assert_eq!(coins(game), before.0 + quest.coins);
+        assert_eq!(profile_xp(game, KART_DRIVER), before.1 + quest.profile_xp);
+        assert_eq!(pending_turnin(game), None);
+        // Direct mode chains the next card on this actor. Decline it before
+        // checking which contacts offer it again after leaving the dialogue.
+        assert_eq!(pending_offer(game), Some(quest.id + 1));
+        send(game, &at, &quest_reply(quest.id + 1, false), *now + 4);
+        assert_eq!(pending_offer(game), None);
+        *now += 10;
+    };
+    let line = |game: &mut Gameplay, npc, text, now: &mut u64| {
+        assert_eq!(dialogue_body(&track.talk(game, CHARACTER, npc, *now)), text);
+        *now += 10;
+    };
+    let base = zone_player(&fixture, CHARACTER, KART_DRIVER);
+    for (id, host, linx, rival) in [
+        (3_080_015, SPARKS, FROST, AMBER),
+        (3_080_036, ANTONIO, TANGLE, MIRANA),
+    ] {
+        let frost = linx == FROST;
+        let mut now = 1_000;
+        let previous = ZoneQuest::from_record(shipped_quest(id - 1), host, host, KART_DRIVER);
+        let errand = ZoneQuest::from_record(shipped_quest(id), host, linx, KART_DRIVER);
+        let race = ZoneQuest::from_record(shipped_quest(id + 1), linx, linx, KART_DRIVER);
+        let referral = ZoneQuest::from_record(shipped_quest(id + 2), linx, rival, KART_DRIVER);
+        let next = ZoneQuest::from_record(shipped_quest(id + 3), rival, rival, KART_DRIVER);
+        let mut game = resume(&base, previous.id, &[1, 0]);
+        assert_eq!(game.npc_model(linx), None);
+        pay(&mut game, &previous, &mut now);
+        assert_eq!(game.npc_model(linx), Some(1300));
+        let mut game = fixture.reload_serialized(&game);
+        game.open_quests_directly();
+        let drawn = visible_npcs(&mut game, &track.at(CHARACTER, host));
+        let mut local = drawn.iter().filter(|npc| npc.name_string_id == 394_366);
+        let contact = local.next().expect("Linx at the track entrance");
+        assert_eq!((contact.actor_id, contact.model_id), (linx, 1300));
+        assert!(local.next().is_none(), "two Linx bodies at the same track");
+        assert_eq!(game.npc_model(if frost { TANGLE } else { FROST }), None);
+
+        track.accept(&mut game, CHARACTER, &errand, &mut now);
+        if frost {
+            line(&mut game, SPARKS, 394_729, &mut now);
+            track.talk(&mut game, CHARACTER, WILDWOOD, now);
+            assert_eq!(counts(&game, id), [0; 5]);
+            now += 10;
+            line(&mut game, linx, 394_733, &mut now);
+            assert_eq!(dialogue_body(&track.answer(&mut game, CHARACTER, linx, 1, now)), 394_735);
+            now += 10;
+            line(&mut game, SPARKS, 394_744, &mut now);
+            pick(&mut game, CHARACTER, &pickups("quest-toolbox-3")[0], &mut now);
+            assert_eq!(counts(&game, id), [1, 1, 1, 0, 0]);
+            game = resume(&game, id, &[1, 1, 1, 1, 0]);
+            assert_eq!(errand.end_text, 394_649);
+            assert_eq!(race.card, [3521, 394_650, 394_652]);
+            assert_eq!(race.end_text, 394_653);
+        } else {
+            line(&mut game, ANTONIO, 395_404, &mut now);
+            line(&mut game, CRANKLE, 395_406, &mut now);
+            pick(&mut game, CHARACTER, &pickups("quest-antonio-taurino-s-kart-q3080036")[0], &mut now);
+            assert_eq!(counts(&game, id), [1, 1, 0, 0, 0, 0]);
+            game = resume(&game, id, &[1, 1, 1, 0, 0, 0]);
+            line(&mut game, CRANKLE, 395_410, &mut now);
+            line(&mut game, ANTONIO, 395_414, &mut now);
+            assert_eq!(dialogue_body(&track.answer(&mut game, CHARACTER, ANTONIO, 1, now)), 395_413);
+            now += 10;
+            line(&mut game, ANTONIO, 395_416, &mut now);
+            assert_eq!(errand.end_text, 395_295);
+            assert_eq!(race.card, [3582, 395_296, 395_298]);
+            assert_eq!(race.end_text, 395_299);
+        }
+        for wrong in [WILDWOOD, THUNDER] {
+            track.talk(&mut game, CHARACTER, wrong, now);
+            assert_eq!(pending_turnin(&game), None);
+            assert_eq!(counts(&game, id).last(), Some(&0));
+            now += 10;
+        }
+        pay(&mut game, &errand, &mut now);
+        track.talk(&mut game, CHARACTER, WILDWOOD, now);
+        assert_eq!(pending_offer(&game), None);
+        now += 10;
+        track.accept(&mut game, CHARACTER, &race, &mut now);
+        line(&mut game, linx, if frost { 394_799 } else { 395_418 }, &mut now);
+        assert_eq!(counts(&game, race.id), [0, 0]);
+        game = resume(&game, race.id, &[1, 0]);
+        track.talk(&mut game, CHARACTER, WILDWOOD, now);
+        assert_eq!(counts(&game, race.id), [1, 0]);
+        now += 10;
+        pay(&mut game, &race, &mut now);
+
+        let at = track.at(CHARACTER, linx);
+        offer(&mut game, &at, linx, referral.id, now);
+        send(&mut game, &at, &quest_reply(referral.id, false), now + 3);
+        assert_eq!(pending_offer(&game), None);
+        now += 10;
+        game = fixture.reload_serialized(&game);
+        game.open_quests_directly();
+        assert_eq!(referral.card[1], if frost { 394_654 } else { 395_300 });
+        track.accept(&mut game, CHARACTER, &referral, &mut now);
+        line(&mut game, linx, if frost { 394_817 } else { 395_441 }, &mut now);
+        line(&mut game, rival, if frost { 394_823 } else { 395_443 }, &mut now);
+        if !frost {
+            assert_eq!(dialogue_body(&track.answer(&mut game, CHARACTER, rival, 1, now)), 395_445);
+            now += 10;
+        }
+        let props = pickups(if frost { "quest-barrel-2-3" } else { "quest-key-2-q3080038" });
+        let [x, _, z] = track.at(CHARACTER, rival).position;
+        for prop in &props {
+            assert!((prop.position[0] - x).hypot(prop.position[2] - z) < 12.0);
+        }
+        pick(&mut game, CHARACTER, &props[0], &mut now);
+        assert_eq!(&counts(&game, referral.id)[..3], &[1, 1, 0]);
+        game = resume(&game, referral.id, if frost { &[1, 1, 1, 0] } else { &[1, 1, 1] });
+        track.talk(&mut game, CHARACTER, linx, now);
+        assert_eq!(pending_turnin(&game), None, "the next racer owns the reward");
+        now += 10;
+        assert_eq!(referral.end_text, if frost { 394_657 } else { 395_303 });
+        pay(&mut game, &referral, &mut now);
+        assert_eq!(next.card[1..], if frost { [394_658, 394_660] } else { [395_304, 395_306] });
+        assert_eq!(next.end_text, if frost { 394_661 } else { 395_307 });
+        track.accept(&mut game, CHARACTER, &next, &mut now);
+        assert_eq!(game.npc_model(linx), None);
+        track.talk(&mut game, CHARACTER, rival, now);
+        assert_eq!(pending_offer(&game), None, "no referral before beating the rival");
+        assert_eq!(counts(&game, next.id), [0, 0]);
+        now += 10;
+        game = resume(&game, next.id, &[1, 0]);
+        pay(&mut game, &next, &mut now);
+    }
+}
+
+#[test]
+fn thunder_falls_linx_takes_the_parts_and_sends_the_driver_to_chase() {
+    use npc_quest_chain::{dialogue_body, seed_quest, zone_player_with_quests};
+    use quest_records::shipped_quest;
+
+    const ACE: u64 = 9_500_000_867;
+    const LINX: u64 = 9_500_000_916;
+    const BRIARWOOD_LINX: u64 = 9_500_000_164;
+    const CHASE: u64 = 9_000_000_273;
+    let track = ZoneQuests {
+        default_file: "wilds.json",
+        files: &[(BRIARWOOD_LINX, "briarwood.json")],
+        runtime: &[],
+    };
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let mut game = zone_player_with_quests(
+        &fixture, CHARACTER, KART_DRIVER, &[], &[(3_080_024, &[1, 1])],
+    );
+    let mut now = 1_000;
+    let help = ZoneQuest::from_record(shipped_quest(3_080_025), ACE, LINX, KART_DRIVER);
+    track.accept(&mut game, CHARACTER, &help, &mut now);
+    track.talk(&mut game, CHARACTER, BRIARWOOD_LINX, now);
+    assert_eq!(counts(&game, help.id), [0; 4]);
+    let apology = track.talk(&mut game, CHARACTER, LINX, now + 10);
+    assert_eq!(dialogue_body(&apology), 395_171);
+    let request = track.answer(&mut game, CHARACTER, LINX, 1, now + 12);
+    assert_eq!(dialogue_body(&request), 395_174);
+    assert_eq!(counts(&game, help.id), [1, 0, 0, 0]);
+
+    // Resume after the kart interaction and Helping Hand, then after the race.
+    let mut state = game.state();
+    seed_quest(&mut state, help.id, QuestStatus::Active, &[1, 1, 1, 0]);
+    let mut game = fixture.game_as(CHARACTER, Some(state));
+    now += 20;
+    track.turn_in(&mut game, CHARACTER, &help, KART_DRIVER, &mut now);
+    let race = ZoneQuest::from_record(shipped_quest(3_080_026), LINX, CHASE, KART_DRIVER);
+    assert_eq!(race.card, [3528, 394_697, 394_699]);
+    track.accept(&mut game, CHARACTER, &race, &mut now);
+    let mut state = game.state();
+    seed_quest(&mut state, race.id, QuestStatus::Active, &[1, 0, 0]);
+    let mut game = fixture.game_as(CHARACTER, Some(state));
+    let refusal = track.talk(&mut game, CHARACTER, LINX, now);
+    assert_eq!(dialogue_body(&refusal), 395_216);
+    assert_eq!(counts(&game, race.id), [1, 1, 0]);
+    assert_eq!(pending_turnin(&game), None);
+    assert_eq!(race.end_text, 394_700);
+    now += 10;
+    track.turn_in(&mut game, CHARACTER, &race, KART_DRIVER, &mut now);
+}
+
+fn after_icy_perfection(fixture: &Fixture, job: i32) -> osfr_tools::gameplay::Gameplay {
+    npc_quest_chain::zone_player_with_quests(fixture, CHARACTER, job, &[], &[(3_080_018, &[1, 1])])
+}
+
+#[test]
+fn amber_offers_the_sponsorship_after_icy_perfection_and_petal_pays_once() {
     let quest = sponsorship();
-    let fixture = Fixture::new();
-    let mut game = zone_player(&fixture, CHARACTER, KART_DRIVER);
+    let fixture = Fixture::new().with_bulk_quests();
+    let mut game = after_icy_perfection(&fixture, KART_DRIVER);
     let petal = MAP.at(CHARACTER, PETAL);
     let mut now = 1_000;
     let (coins_before, xp_before) = (coins(&game), profile_xp(&game, KART_DRIVER));
@@ -111,8 +327,11 @@ fn a_kart_driver_is_offered_the_sponsorship_by_petal_and_paid_once() {
     assert_eq!(coins(&game), coins_before + quest.coins);
     assert_eq!(profile_xp(&game, KART_DRIVER), xp_before + quest.profile_xp);
 
-    // Done once: no second offer, and a replayed 49/14 or 49/2 changes nothing.
-    assert_no_offer(&mut game, &petal, PETAL, &mut now, "Petal after the quest");
+    // Petal offers the Sprint Challenge, never a second sponsorship.
+    npc_quest_chain::offer(&mut game, &petal, PETAL, 3_080_020, now);
+    send(&mut game, &petal, &quest_reply(3_080_020, false), now + 3);
+    assert_eq!(pending_offer(&game), None);
+    now += 10;
     assert_packet_changes_nothing(
         &mut game,
         &petal,
@@ -132,8 +351,8 @@ fn a_kart_driver_is_offered_the_sponsorship_by_petal_and_paid_once() {
 
 #[test]
 fn a_player_without_the_kart_job_is_not_offered_the_sponsorship() {
-    let fixture = Fixture::new();
-    let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
+    let fixture = Fixture::new().with_bulk_quests();
+    let mut game = after_icy_perfection(&fixture, ADVENTURER);
     let petal = MAP.at(CHARACTER, PETAL);
     let mut now = 1_000;
     assert_no_offer(
@@ -219,8 +438,8 @@ fn petal_row_binds_the_sponsorship_as_given_and_accepted() {
 fn a_kart_driver_accept_without_an_offer_changes_nothing() {
     // The accept gate is the engine's pending offer, not the job: a Kart Driver
     // who never talked to Petal cannot jump the 49/1 offer with a bare 49/2.
-    let fixture = Fixture::new();
-    let mut game = zone_player(&fixture, CHARACTER, KART_DRIVER);
+    let fixture = Fixture::new().with_bulk_quests();
+    let mut game = after_icy_perfection(&fixture, KART_DRIVER);
     let petal = MAP.at(CHARACTER, PETAL);
     assert_packet_changes_nothing(
         &mut game,
@@ -234,35 +453,23 @@ fn a_kart_driver_accept_without_an_offer_changes_nothing() {
 }
 
 #[test]
-fn a_turn_in_menu_option_cannot_skip_the_talk_objective() {
-    // The row's `quests_accepted` binding (the explicit hand-in) puts a 26/9
-    // TurnInQuest option, labelled with the quest title, on Petal's menu while the
-    // quest is active. Selecting it before the Talk objective is complete must be
-    // refused, leave the save untouched, and keep the open menu usable.
+fn petal_only_offers_talk_before_the_hand_in_is_earned() {
     let quest = sponsorship();
-    let fixture = Fixture::new();
-    let mut game = zone_player(&fixture, CHARACTER, KART_DRIVER);
+    let fixture = Fixture::new().with_bulk_quests();
+    let mut game = after_icy_perfection(&fixture, KART_DRIVER);
     let petal = MAP.at(CHARACTER, PETAL);
     let mut now = 1_000;
     MAP.accept(&mut game, CHARACTER, &quest, &mut now);
     let menu = interact(&mut game, &petal, PETAL, now);
-    let turn_in = menu_option(&menu, CARD[0]);
+    assert_eq!(npc_quest_chain::find_menu_option(&menu, CARD[0]), None);
     let talk = menu_option(&menu, TALK_LABEL);
+    // A stale hand-in selection must not complete the Talk objective.
     let before = saved(&game);
-    let refused = send(&mut game, &petal, &npc_select(PETAL, turn_in), now + 1);
-    assert!(!refused.changed, "an incomplete turn-in changed gameplay");
-    assert!(
-        !refused
-            .replies
-            .iter()
-            .any(|reply| has_family(reply, 49, 13, None)),
-        "an incomplete turn-in opened the 49/13 end screen"
-    );
-    assert_eq!(
-        saved(&game),
-        before,
-        "the incomplete turn-in changed the serialized state"
-    );
+    if let Ok(refused) = game.handle_in_world(&npc_select(PETAL, 2), &petal, now + 1) {
+        assert!(!refused.changed);
+        assert!(!refused.replies.iter().any(|p| has_family(p, 49, 13, None)));
+    }
+    assert_eq!(saved(&game), before);
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
     assert_eq!(pending_turnin(&game), None);
     // The rejected selection did not consume the menu: its Talk option still runs.
@@ -277,8 +484,8 @@ fn a_turn_in_menu_option_cannot_skip_the_talk_objective() {
 #[test]
 fn an_early_turn_in_changes_nothing_until_petal_is_talked_to() {
     let quest = sponsorship();
-    let fixture = Fixture::new();
-    let mut game = zone_player(&fixture, CHARACTER, KART_DRIVER);
+    let fixture = Fixture::new().with_bulk_quests();
+    let mut game = after_icy_perfection(&fixture, KART_DRIVER);
     let petal = MAP.at(CHARACTER, PETAL);
     let mut now = 1_000;
     MAP.accept(&mut game, CHARACTER, &quest, &mut now);
@@ -322,8 +529,8 @@ fn an_early_turn_in_changes_nothing_until_petal_is_talked_to() {
 #[test]
 fn the_sponsorship_survives_a_reconnect() {
     let quest = sponsorship();
-    let fixture = Fixture::new();
-    let mut game = zone_player(&fixture, CHARACTER, KART_DRIVER);
+    let fixture = Fixture::new().with_bulk_quests();
+    let mut game = after_icy_perfection(&fixture, KART_DRIVER);
     let petal = MAP.at(CHARACTER, PETAL);
     let mut now = 1_000;
     MAP.accept(&mut game, CHARACTER, &quest, &mut now);

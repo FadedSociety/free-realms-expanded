@@ -31,16 +31,78 @@ pub(super) struct HousingSession {
     teleporters: Teleporters,
 }
 
+// Older saves advanced the item counter past bag rows only. A job kit could then
+// reuse the ID of a standing block. Keep bag and equipment references stable:
+// only move the backing ID of a proven different fixture, never its actor GUID.
+fn reserve_placed(
+    housing: &mut HousingServiceState,
+    bag: &mut InventoryState,
+    config: Option<&FixtureConfig>,
+) -> io::Result<()> {
+    use crate::housing_service::creative::SELECTOR_BASE;
+
+    let mut placed = BTreeMap::new();
+    for fixture in housing.lots.iter_mut().flat_map(|lot| &mut lot.fixtures) {
+        let id = fixture.item_instance_id;
+        if id >= SELECTOR_BASE {
+            continue;
+        }
+        if placed.len() == crate::housing_service::MAX_STATE_FIXTURES {
+            return Err(invalid("saved housing: too many fixtures"));
+        }
+        if placed.insert(id, fixture).is_some() {
+            return Err(invalid("saved housing: duplicate placed instance"));
+        }
+    }
+    let Some((&last, _)) = placed.last_key_value() else {
+        return Ok(());
+    };
+    // Don't repair an invalid bag counter by accidentally flooring it here.
+    Inventory::validate_state(bag)?;
+    let mut next = bag.next_instance_id.unwrap_or_else(|| {
+        bag.items
+            .iter()
+            .map(|item| i64::from(item.id))
+            .max()
+            .unwrap_or(0)
+            + 1
+    });
+    next = next.max(i64::from(last) + 1);
+    if let Some(config) = config {
+        for item in &bag.items {
+            let Some(fixture) = placed.get_mut(&(item.id as u32)) else {
+                continue;
+            };
+            let row = config
+                .rows
+                .iter()
+                .find(|r| r.fixture_definition_id == fixture.fixture_definition_id);
+            if row.is_none_or(|r| r.item_definition_id == item.definition_id) {
+                continue; // Unknown mapping or true double ownership: normal restore rejects it.
+            }
+            if next >= i64::from(SELECTOR_BASE) {
+                return Err(invalid("saved housing: no free fixture instance"));
+            }
+            fixture.item_instance_id = next as u32;
+            next += 1;
+        }
+    }
+    bag.next_instance_id = Some(next);
+    Ok(())
+}
+
 impl HousingSession {
     /// Restore the saved lots against this character's inventory (the furniture conservation
     /// check lives in the service). `Ok(None)` when the content has no housing table.
     pub(super) fn load(
         directory: &Path,
-        saved: Option<&HousingServiceState>,
-        inventory: &crate::inventory::InventoryState,
+        saved: Option<(&mut HousingServiceState, &mut InventoryState)>,
     ) -> io::Result<Option<Self>> {
         let path = directory.join("houses.json");
         if !path.is_file() {
+            if let Some((state, bag)) = saved {
+                reserve_placed(state, bag, None)?;
+            }
             return Ok(None);
         }
         let content = HousingContent::load(&path).map_err(|e| invalid(format!("{e:?}")))?;
@@ -55,7 +117,8 @@ impl HousingSession {
         let creative = crate::housing_service::creative::catalog_setting(directory)
             .map_err(|e| invalid(format!("{e:?}")))?;
         let service = match saved {
-            Some(state) => {
+            Some((state, inventory)) => {
+                reserve_placed(state, inventory, Some(&config))?;
                 HousingService::from_state_with_content(config, content, state, inventory)
                     .map_err(|e| invalid(format!("saved housing: {e:?}")))?
             }

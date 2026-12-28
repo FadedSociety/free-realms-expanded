@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "L962 (R): Sanctuary's authored tower defense tables (BubbaJoeX fork, AGPL-3.0, src/Resources/Minigames/TowerDefense), resolved per game by lab/tools/td_content.py; names, descriptions, icons and difficulty from the client's MiniGameData.txt (TYPE 14). The live tables never shipped. Money, lives, stages and goals follow the wiki game pages and video frames; goal text ids are the client locale's.",
+  "source": "L962 (R): Sanctuary's authored tower defense tables (BubbaJoeX fork, AGPL-3.0, src/Resources/Minigames/TowerDefense), resolved per game by lab/tools/td_content.py; names, descriptions, icons and difficulty from the client's MiniGameData.txt (TYPE 14). The live tables never shipped. Money, lives, stages and goals follow the wiki game pages and video frames; goal text ids are the client locale's. Honey, I'm Home! Hard stage time: mKMUDEZp7y0 at 4s before Start. Weeding the Weeds! Easy starting coin: Fanbyte fr minigame:Weeding the Weeds!, Easy goals. Penguin basic table 450 waves and goals: Fanbyte fr minigame:A Fishy Situation, first goal block, distinct from Easy 351.",
   "win_coins": 10,
   "min_stage_ms": 1000,
   "games": [
@@ -899,7 +899,7 @@
       "description_id": 46025,
       "icon_id": 918,
       "difficulty": 5,
-      "map": "160^160^1^4^2^3^30^15^50^35^1^10^0.05^50^0.75^1^1^5000^5000^4^300^0.015^1^50^0.88^",
+      "map": "160^160^1^4^2^3^30^15^50^30^1^10^0.05^50^0.75^1^1^5000^5000^4^300^0.015^1^50^0.88^",
       "towers": [
         3,
         9,
@@ -2518,7 +2518,7 @@
       "description_id": 46019,
       "icon_id": 921,
       "difficulty": 1,
-      "map": "355^355^1^2^3^1^40^15^10^45^1^10^0.05^50^0.75^1^1^5000^5000^4^300^0.015^1^50^0.6^",
+      "map": "355^355^1^2^3^1^30^15^10^45^1^10^0.05^50^0.75^1^1^5000^5000^4^300^0.015^1^50^0.6^",
       "towers": [
         5,
         4,
@@ -3043,7 +3043,7 @@
       "description_id": 46016,
       "icon_id": 920,
       "difficulty": 1,
-      "map": "450^450^1^1^2^1^40^15^10^45^1^10^0.05^50^0.75^1^1^5000^5000^4^300^0.015^1^50^0.55^",
+      "map": "450^450^1^1^2^1^40^15^25^45^1^10^0.05^50^0.75^1^1^5000^5000^4^300^0.015^1^50^0.55^",
       "towers": [
         8,
         0,
@@ -3073,11 +3073,11 @@
         },
         {
           "id": 3,
-          "name_id": 94817,
+          "name_id": 94829,
           "description_id": 78613,
           "category": 4,
           "bonus": true,
-          "total": 1
+          "total": 3
         }
       ],
       "progress": [
@@ -3095,8 +3095,8 @@
         {
           "goal": 3,
           "counts": "upgrade",
-          "tower": 8,
-          "target": 1
+          "tower": 17,
+          "target": 3
         }
       ]
     },

@@ -4,6 +4,604 @@
   "region_zone_id": 10,
   "records": [
     {
+      "npc_id": 9600000015,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Ari Dresswell",
+      "name_reason": null,
+      "name_string_id": 432588,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 432588
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Dress Up! proprietor"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "GJkDDLuU-XM 4:08–4:14: costumed pixie between hydrant and Dress Up! entrance, separate X target. vijdqjgQVvQ 3:16: second sales call."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "No hand-in shown.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No direct shop transaction shown.",
+      "services": [],
+      "services_reason": "No separate service shown.",
+      "position": [
+        -1272.6023,
+        -14.421405,
+        321.2432
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.604092036,
+        0.0,
+        0.796914558
+      ],
+      "heading": -1.29725205,
+      "placement": "reference_data",
+      "placement_source": "reference_spawn",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock.",
+      "greeting_string_id": 432593,
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "GJkDDLuU-XM 4:08–4:14: costumed pixie between hydrant and Dress Up! entrance, separate X target. vijdqjgQVvQ 3:16: second sales call."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 432588 = Ari Dresswell; Models.txt 3383 = fairy_f_ari_dresswell.agr; conversation 432593."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 432588 = Ari Dresswell; Models.txt 3383 = fairy_f_ari_dresswell.agr; conversation 432593."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 432588 = Ari Dresswell; Models.txt 3383 = fairy_f_ari_dresswell.agr; conversation 432593."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 432588 = Ari Dresswell; Models.txt 3383 = fairy_f_ari_dresswell.agr; conversation 432593."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "video",
+            "evidence": "GJkDDLuU-XM 4:08–4:14: costumed pixie between hydrant and Dress Up! entrance, separate X target. vijdqjgQVvQ 3:16: second sales call."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "video",
+            "evidence": "GJkDDLuU-XM 4:08–4:14: costumed pixie between hydrant and Dress Up! entrance, separate X target. vijdqjgQVvQ 3:16: second sales call."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "video",
+            "evidence": "GJkDDLuU-XM 4:08–4:14: costumed pixie between hydrant and Dress Up! entrance, separate X target. vijdqjgQVvQ 3:16: second sales call."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "video",
+            "evidence": "GJkDDLuU-XM 4:08–4:14: costumed pixie between hydrant and Dress Up! entrance, separate X target. vijdqjgQVvQ 3:16: second sales call."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "GJkDDLuU-XM 4:08–4:14: costumed pixie between hydrant and Dress Up! entrance, separate X target. vijdqjgQVvQ 3:16: second sales call."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "video",
+            "evidence": "GJkDDLuU-XM 4:08–4:14: costumed pixie between hydrant and Dress Up! entrance, separate X target. vijdqjgQVvQ 3:16: second sales call."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3620 and src/Resources/Npcs.json Id=33396: model, stand and heading."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3620 and src/Resources/Npcs.json Id=33396: model, stand and heading."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3620 and src/Resources/Npcs.json Id=33396: model, stand and heading."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3620 and src/Resources/Npcs.json Id=33396: model, stand and heading."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 432588 = Ari Dresswell; Models.txt 3383 = fairy_f_ari_dresswell.agr; conversation 432593."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 9600000016,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Manager Shin",
+      "name_reason": null,
+      "name_string_id": 429986,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 429986
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Checkpoint race manager"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "AwQOGvColW4 0:02–0:22: orange shirt and cap beside Queensfields starting arch; circular checkpoint 33309 is a separate actor."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "No hand-in shown.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No direct shop transaction shown.",
+      "services": [],
+      "services_reason": "No separate service shown.",
+      "position": [
+        -1389.9698,
+        -28.182734,
+        296.358
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.080717595,
+        0.0,
+        0.996737011
+      ],
+      "heading": -0.161611006,
+      "placement": "reference_data",
+      "placement_source": "reference_spawn",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock.",
+      "greeting_string_id": 429987,
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "AwQOGvColW4 0:02–0:22: orange shirt and cap beside Queensfields starting arch; circular checkpoint 33309 is a separate actor."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 429986 = Manager Shin; Models.txt 744 = human_blackspore_miner_m.adr; conversation 429987."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 429986 = Manager Shin; Models.txt 744 = human_blackspore_miner_m.adr; conversation 429987."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 429986 = Manager Shin; Models.txt 744 = human_blackspore_miner_m.adr; conversation 429987."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 429986 = Manager Shin; Models.txt 744 = human_blackspore_miner_m.adr; conversation 429987."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "video",
+            "evidence": "AwQOGvColW4 0:02–0:22: orange shirt and cap beside Queensfields starting arch; circular checkpoint 33309 is a separate actor."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "video",
+            "evidence": "AwQOGvColW4 0:02–0:22: orange shirt and cap beside Queensfields starting arch; circular checkpoint 33309 is a separate actor."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "video",
+            "evidence": "AwQOGvColW4 0:02–0:22: orange shirt and cap beside Queensfields starting arch; circular checkpoint 33309 is a separate actor."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "video",
+            "evidence": "AwQOGvColW4 0:02–0:22: orange shirt and cap beside Queensfields starting arch; circular checkpoint 33309 is a separate actor."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "AwQOGvColW4 0:02–0:22: orange shirt and cap beside Queensfields starting arch; circular checkpoint 33309 is a separate actor."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "video",
+            "evidence": "AwQOGvColW4 0:02–0:22: orange shirt and cap beside Queensfields starting arch; circular checkpoint 33309 is a separate actor."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3542 and src/Resources/Npcs.json Id=33310: model, stand and heading."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3542 and src/Resources/Npcs.json Id=33310: model, stand and heading."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3542 and src/Resources/Npcs.json Id=33310: model, stand and heading."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3542 and src/Resources/Npcs.json Id=33310: model, stand and heading."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) World coordinates and yaw from the reference stand, not a live capture. No inferred quest offers or stock."
+          }
+        ],
+        "greeting_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 429986 = Manager Shin; Models.txt 744 = human_blackspore_miner_m.adr; conversation 429987."
+          }
+        ]
+      }
+    },
+    {
       "npc_id": 9500000435,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
@@ -7243,19 +7841,17 @@
         "Queen of the Bixie Hive"
       ],
       "roles": [
-        "quest_giver"
+        "ambient"
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Bixie Hive, Queensfields"
+        "Bixie Hive, inside the final chamber by the curved twig fence."
       ],
       "quests_given": [],
       "quest_ids_given": [],
-      "quests_given_text": [
-        "Rescue goal; reward line \"Heroic Champion Breeches\" and \"15 coins\" (video) (Bixie Hive)"
-      ],
+      "quests_given_text": [],
       "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted_reason": "Rescue objective and speaker, not a hand-in.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -7272,9 +7868,9 @@
         0.0,
         0.9928086358538663
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "high",
       "placement_candidates": [
         {
           "poi_id": 24,
@@ -7288,7 +7884,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 24 by longest normalized whole-name score 12; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-1488.439604, -35.049, 411.554558]: it stood 2.0 m from Jeni Shortfuse; the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) The guessed Queensfields outdoor body had no assigned quest and was among Honeytwig plants 363 m from the door. Keep its POI coordinates only for provenance; the fight owns the scene transform.",
       "source": [
         {
           "kind": "client",
@@ -7305,6 +7901,22 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "U64bIZ85IKI 02:12–16, 03:12, 03:40, 05:12–20: the door leads to the named Queen; Sergeant Larkspur handles Into the Hive. NxCRMj7CYrM 13:28 and 18:38–48: fallen guards outside; crowned Queen inside."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 16234, Models.txt 217 bixie_f_queen.adr. Model 211 is a mage. The Hive uses the allied Queen, separate from Bugawug Queen 4472."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Bixies Gone Bad: rescue the Queen inside the Bixie Hive."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The guessed Queensfields outdoor body had no assigned quest and was among Honeytwig plants 363 m from the door. Keep its POI coordinates only for provenance; the fight owns the scene transform."
         }
       ],
       "field_sources": {
@@ -7522,24 +8134,12 @@
         ],
         "roles": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part C. Memorial Caverns, Queensfields dungeons and bosses, row 119; source cell: [client] [video `G_ae2dL1V2c/00114`, `5_U-uAzDuR4/00160`] [wiki]"
-          },
-          {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part C. Memorial Caverns, Queensfields dungeons and bosses, row 119; source cell: [client] [video `G_ae2dL1V2c/00114`, `5_U-uAzDuR4/00160`] [wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part C. Memorial Caverns, Queensfields dungeons and bosses, row 119; source cell: [client] [video `G_ae2dL1V2c/00114`, `5_U-uAzDuR4/00160`] [wiki]"
+            "evidence": "U64bIZ85IKI 02:12–16, 03:12, 03:40, 05:12–20: the door leads to the named Queen; Sergeant Larkspur handles Into the Hive. NxCRMj7CYrM 13:28 and 18:38–48: fallen guards outside; crowned Queen inside."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "evidence": "(R) The guessed Queensfields outdoor body had no assigned quest and was among Honeytwig plants 363 m from the door. Keep its POI coordinates only for provenance; the fight owns the scene transform."
           }
         ],
         "enemy_kind": [
@@ -7550,16 +8150,12 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part C. Memorial Caverns, Queensfields dungeons and bosses, row 119; source cell: [client] [video `G_ae2dL1V2c/00114`, `5_U-uAzDuR4/00160`] [wiki]"
-          },
-          {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part C. Memorial Caverns, Queensfields dungeons and bosses, row 119; source cell: [client] [video `G_ae2dL1V2c/00114`, `5_U-uAzDuR4/00160`] [wiki]"
+            "evidence": "U64bIZ85IKI 02:12–16, 03:12, 03:40, 05:12–20: the door leads to the named Queen; Sergeant Larkspur handles Into the Hive. NxCRMj7CYrM 13:28 and 18:38–48: fallen guards outside; crowned Queen inside."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part C. Memorial Caverns, Queensfields dungeons and bosses, row 119; source cell: [client] [video `G_ae2dL1V2c/00114`, `5_U-uAzDuR4/00160`] [wiki]"
+            "kind": "reconstructed",
+            "evidence": "(R) The guessed Queensfields outdoor body had no assigned quest and was among Honeytwig plants 363 m from the door. Keep its POI coordinates only for provenance; the fight owns the scene transform."
           }
         ],
         "quests_given": [
@@ -7584,16 +8180,12 @@
         ],
         "quests_given_text": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part C. Memorial Caverns, Queensfields dungeons and bosses, row 119; source cell: [client] [video `G_ae2dL1V2c/00114`, `5_U-uAzDuR4/00160`] [wiki]"
-          },
-          {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part C. Memorial Caverns, Queensfields dungeons and bosses, row 119; source cell: [client] [video `G_ae2dL1V2c/00114`, `5_U-uAzDuR4/00160`] [wiki]"
+            "evidence": "U64bIZ85IKI 02:12–16, 03:12, 03:40, 05:12–20: the door leads to the named Queen; Sergeant Larkspur handles Into the Hive. NxCRMj7CYrM 13:28 and 18:38–48: fallen guards outside; crowned Queen inside."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part C. Memorial Caverns, Queensfields dungeons and bosses, row 119; source cell: [client] [video `G_ae2dL1V2c/00114`, `5_U-uAzDuR4/00160`] [wiki]"
+            "kind": "reconstructed",
+            "evidence": "(R) The guessed Queensfields outdoor body had no assigned quest and was among Honeytwig plants 363 m from the door. Keep its POI coordinates only for provenance; the fight owns the scene transform."
           }
         ],
         "quests_accepted": [
@@ -7604,8 +8196,12 @@
         ],
         "quests_accepted_reason": [
           {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI 02:12–16, 03:12, 03:40, 05:12–20: the door leads to the named Queen; Sergeant Larkspur handles Into the Hive. NxCRMj7CYrM 13:28 and 18:38–48: fallen guards outside; crowned Queen inside."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "evidence": "(R) The guessed Queensfields outdoor body had no assigned quest and was among Honeytwig plants 363 m from the door. Keep its POI coordinates only for provenance; the fight owns the scene transform."
           }
         ],
         "vendor_stock": [
@@ -7660,8 +8256,12 @@
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI 02:12–16, 03:12, 03:40, 05:12–20: the door leads to the named Queen; Sergeant Larkspur handles Into the Hive. NxCRMj7CYrM 13:28 and 18:38–48: fallen guards outside; crowned Queen inside."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) The guessed Queensfields outdoor body had no assigned quest and was among Honeytwig plants 363 m from the door. Keep its POI coordinates only for provenance; the fight owns the scene transform."
           }
         ],
         "position_w": [
@@ -7682,20 +8282,32 @@
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI 02:12–16, 03:12, 03:40, 05:12–20: the door leads to the named Queen; Sergeant Larkspur handles Into the Hive. NxCRMj7CYrM 13:28 and 18:38–48: fallen guards outside; crowned Queen inside."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) The guessed Queensfields outdoor body had no assigned quest and was among Honeytwig plants 363 m from the door. Keep its POI coordinates only for provenance; the fight owns the scene transform."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI 02:12–16, 03:12, 03:40, 05:12–20: the door leads to the named Queen; Sergeant Larkspur handles Into the Hive. NxCRMj7CYrM 13:28 and 18:38–48: fallen guards outside; crowned Queen inside."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) The guessed Queensfields outdoor body had no assigned quest and was among Honeytwig plants 363 m from the door. Keep its POI coordinates only for provenance; the fight owns the scene transform."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI 02:12–16, 03:12, 03:40, 05:12–20: the door leads to the named Queen; Sergeant Larkspur handles Into the Hive. NxCRMj7CYrM 13:28 and 18:38–48: fallen guards outside; crowned Queen inside."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The guessed Queensfields outdoor body had no assigned quest and was among Honeytwig plants 363 m from the door. Keep its POI coordinates only for provenance; the fight owns the scene transform."
           }
         ],
         "placement_candidates": [
@@ -7712,19 +8324,27 @@
         ],
         "model_id": [
           {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI 02:12–16, 03:12, 03:40, 05:12–20: the door leads to the named Queen; Sergeant Larkspur handles Into the Hive. NxCRMj7CYrM 13:28 and 18:38–48: fallen guards outside; crowned Queen inside."
+          },
+          {
             "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "evidence": "Global.Text 16234, Models.txt 217 bixie_f_queen.adr. Model 211 is a mage. The Hive uses the allied Queen, separate from Bugawug Queen 4472."
           }
         ],
         "model_file_name": [
           {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI 02:12–16, 03:12, 03:40, 05:12–20: the door leads to the named Queen; Sergeant Larkspur handles Into the Hive. NxCRMj7CYrM 13:28 and 18:38–48: fallen guards outside; crowned Queen inside."
+          },
+          {
             "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "evidence": "Global.Text 16234, Models.txt 217 bixie_f_queen.adr. Model 211 is a mage. The Hive uses the allied Queen, separate from Bugawug Queen 4472."
           }
         ]
       },
-      "model_id": 211,
-      "model_file_name": "bixie_f_mage.adr"
+      "model_id": 217,
+      "model_file_name": "bixie_f_queen.adr"
     },
     {
       "npc_id": 9500000453,
@@ -9855,23 +10475,24 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1273.4,
-        -15.0,
-        394.1
+        -1249.55,
+        -14.34194,
+        388.8
       ],
       "position_w": null,
+      "heading": -1.08,
       "rotation": [
         0.0,
-        0.9016198145155808,
+        -0.5141359916531131,
         0.0,
-        0.43252943260879895
+        0.8577086813638242
       ],
-      "placement": "video_index",
-      "placement_source": "video_archive_index",
-      "placement_confidence": "high",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "Video archive placement index (2026-10-29): Brunhilda solved at x=-1273.4 z=394.1, error 4.0 m, 3 sightings in 2 videos (dot+rings), confidence high; height sampled from the zone-0 terrain grid. Replaces the reconstructed offset position [-1414.600632, -27.631, 344.317086].",
+      "position_reason": "(R) PgAnSFoUk9U 2:42-2:50 shows Brunhilda on the pavement between Yia and Ribbons in front of the sacks and pumpkin, not across the street by Violet. Agau4t-9A58 0:12-0:14 confirms the side. Offset and outward heading estimated.",
       "source": [
         {
           "kind": "client",
@@ -10152,56 +10773,32 @@
           }
         ],
         "position": [
-          {
-            "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Brunhilda solved at x=-1273.4 z=394.1, error 4.0 m, 3 sightings in 2 videos (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
-          }
+          {"kind": "client", "evidence": "lab/reports/world-objects-20261015.json: terrain object 1254770900 sg_chugawug_sacks_02.adr and pumpkin 1284690030 at the same shopfront."},
+          {"kind": "video", "evidence": "PgAnSFoUk9U 2:44-2:50: witch on the paved walk in front of the yellow sacks, between the two hovering sellers."}
         ],
         "position_reason": [
-          {
-            "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Brunhilda solved at x=-1273.4 z=394.1, error 4.0 m, 3 sightings in 2 videos (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
-          }
+          {"kind": "video", "evidence": "PgAnSFoUk9U 2:42-2:50 and Agau4t-9A58 0:12-0:14 distinguish this pavement from Violet's."}
         ],
         "position_w": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
-          }
+          {"kind": "reconstructed", "evidence": "(R) No captured float4 W."}
+        ],
+        "heading": [
+          {"kind": "reconstructed", "evidence": "(R) Faces the street, between Yia's and Ribbons' outward headings."}
         ],
         "rotation": [
-          {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 5 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
-          }
+          {"kind": "reconstructed", "evidence": "(R) Y-axis quaternion from the estimated outward heading."}
         ],
         "placement": [
-          {
-            "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Brunhilda solved at x=-1273.4 z=394.1, error 4.0 m, 3 sightings in 2 videos (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
-          }
+          {"kind": "reconstructed", "evidence": "(R) Offset from the filmed sacks and pumpkin, not a captured transform."}
         ],
         "placement_source": [
-          {
-            "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Brunhilda solved at x=-1273.4 z=394.1, error 4.0 m, 3 sightings in 2 videos (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
-          }
+          {"kind": "client", "evidence": "Pavement by terrain object 1254770900, lab/reports/world-objects-20261015.json."}
         ],
         "placement_confidence": [
-          {
-            "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Brunhilda solved at x=-1273.4 z=394.1, error 4.0 m, 3 sightings in 2 videos (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
-          }
+          {"kind": "reconstructed", "evidence": "(R) The shop and props are identified but the exact offset is not measured."}
         ],
         "placement_candidates": [
-          {
-            "kind": "video",
-            "evidence": "Video archive placement index (2026-10-29): Brunhilda solved at x=-1273.4 z=394.1, error 4.0 m, 3 sightings in 2 videos (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
-          }
+          {"kind": "reconstructed", "evidence": "(R) No competing storefront fits both views."}
         ],
         "capture_match": [
           {
@@ -10284,29 +10881,23 @@
       ],
       "services_reason": null,
       "position": [
-        -1259.368616,
-        -14.2663,
-        275.473257
+        -1230.4,
+        -14.26554,
+        172.4
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9016198145155808,
+        -0.8807767310852193,
         0.0,
-        0.43252943260879895
+        0.4735317834938172
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 5,
-          "poi_name": "Sanctuary",
-          "match_score": 0
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 5. This is not a recovered NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-1409.709226, -27.7364, 356.99805]: it stood at the reconstructed Sanctuary zone centre, 0.8 m from the placed wreck of the quest-merchant-caravan; the client says Buzz keeps his honey cart on Sunset St. (369540315), so he now stands on Sunset Street by the reference sign 1 Sunset St. (-1262.7, -14.2, 274.4); the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) FR_Mob:Buzz (d1abad) places his cart on the north sidewalk. Place him near the handles on the bench side, facing into the street. Terrain supports the feet; body offset and yaw are approximate.",
       "source": [
         {
           "kind": "client",
@@ -10315,6 +10906,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "client",
+          "evidence": "FabledRealms pack_11/001742.gcnk [2,-20]: terrain object 1254770439 sh_cart_spell_vendor_01.adr at [-1227.972,-14.339,169.719], bench 1254770437 and barrels 1254770441 on Sunset Street."
+        },
+        {
+          "kind": "video",
+          "evidence": "ktfse7phijk 01:18–20 and 02:48: Buzz’s Cart. DAD14suFxKM 01:40–48, vijdqjgQVvQ 05:16–18 align bench and boy. Agau4t-9A58 00:48 shows a coin marker, not a legible vendor name."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) FR_Mob:Buzz (d1abad) places his cart on the north sidewalk. Place him near the handles on the bench side, facing into the street. Terrain supports the feet; body offset and yaw are approximate."
         }
       ],
       "field_sources": {
@@ -10509,17 +11112,29 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 5 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "FabledRealms pack_11/001742.gcnk [2,-20]: terrain object 1254770439 sh_cart_spell_vendor_01.adr at [-1227.972,-14.339,169.719], bench 1254770437 and barrels 1254770441 on Sunset Street."
+          },
+          {
+            "kind": "video",
+            "evidence": "ktfse7phijk 01:18–20 and 02:48: Buzz’s Cart. DAD14suFxKM 01:40–48, vijdqjgQVvQ 05:16–18 align bench and boy. Agau4t-9A58 00:48 shows a coin marker, not a legible vendor name."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) FR_Mob:Buzz (d1abad) places his cart on the north sidewalk. Place him near the handles on the bench side, facing into the street. Terrain supports the feet; body offset and yaw are approximate."
           }
         ],
         "position_reason": [
           {
+            "kind": "client",
+            "evidence": "FabledRealms pack_11/001742.gcnk [2,-20]: terrain object 1254770439 sh_cart_spell_vendor_01.adr at [-1227.972,-14.339,169.719], bench 1254770437 and barrels 1254770441 on Sunset Street."
+          },
+          {
+            "kind": "video",
+            "evidence": "ktfse7phijk 01:18–20 and 02:48: Buzz’s Cart. DAD14suFxKM 01:40–48, vijdqjgQVvQ 05:16–18 align bench and boy. Agau4t-9A58 00:48 shows a coin marker, not a legible vendor name."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) FR_Mob:Buzz (d1abad) places his cart on the north sidewalk. Place him near the handles on the bench side, facing into the street. Terrain supports the feet; body offset and yaw are approximate."
           }
         ],
         "position_w": [
@@ -10531,35 +11146,71 @@
         "rotation": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 5 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "FabledRealms pack_11/001742.gcnk [2,-20]: terrain object 1254770439 sh_cart_spell_vendor_01.adr at [-1227.972,-14.339,169.719], bench 1254770437 and barrels 1254770441 on Sunset Street."
+          },
+          {
+            "kind": "video",
+            "evidence": "ktfse7phijk 01:18–20 and 02:48: Buzz’s Cart. DAD14suFxKM 01:40–48, vijdqjgQVvQ 05:16–18 align bench and boy. Agau4t-9A58 00:48 shows a coin marker, not a legible vendor name."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) FR_Mob:Buzz (d1abad) places his cart on the north sidewalk. Place him near the handles on the bench side, facing into the street. Terrain supports the feet; body offset and yaw are approximate."
           }
         ],
         "placement": [
           {
+            "kind": "client",
+            "evidence": "FabledRealms pack_11/001742.gcnk [2,-20]: terrain object 1254770439 sh_cart_spell_vendor_01.adr at [-1227.972,-14.339,169.719], bench 1254770437 and barrels 1254770441 on Sunset Street."
+          },
+          {
+            "kind": "video",
+            "evidence": "ktfse7phijk 01:18–20 and 02:48: Buzz’s Cart. DAD14suFxKM 01:40–48, vijdqjgQVvQ 05:16–18 align bench and boy. Agau4t-9A58 00:48 shows a coin marker, not a legible vendor name."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) FR_Mob:Buzz (d1abad) places his cart on the north sidewalk. Place him near the handles on the bench side, facing into the street. Terrain supports the feet; body offset and yaw are approximate."
           }
         ],
         "placement_source": [
           {
+            "kind": "client",
+            "evidence": "FabledRealms pack_11/001742.gcnk [2,-20]: terrain object 1254770439 sh_cart_spell_vendor_01.adr at [-1227.972,-14.339,169.719], bench 1254770437 and barrels 1254770441 on Sunset Street."
+          },
+          {
+            "kind": "video",
+            "evidence": "ktfse7phijk 01:18–20 and 02:48: Buzz’s Cart. DAD14suFxKM 01:40–48, vijdqjgQVvQ 05:16–18 align bench and boy. Agau4t-9A58 00:48 shows a coin marker, not a legible vendor name."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) FR_Mob:Buzz (d1abad) places his cart on the north sidewalk. Place him near the handles on the bench side, facing into the street. Terrain supports the feet; body offset and yaw are approximate."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "client",
+            "evidence": "FabledRealms pack_11/001742.gcnk [2,-20]: terrain object 1254770439 sh_cart_spell_vendor_01.adr at [-1227.972,-14.339,169.719], bench 1254770437 and barrels 1254770441 on Sunset Street."
+          },
+          {
+            "kind": "video",
+            "evidence": "ktfse7phijk 01:18–20 and 02:48: Buzz’s Cart. DAD14suFxKM 01:40–48, vijdqjgQVvQ 05:16–18 align bench and boy. Agau4t-9A58 00:48 shows a coin marker, not a legible vendor name."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) FR_Mob:Buzz (d1abad) places his cart on the north sidewalk. Place him near the handles on the bench side, facing into the street. Terrain supports the feet; body offset and yaw are approximate."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "client",
+            "evidence": "FabledRealms pack_11/001742.gcnk [2,-20]: terrain object 1254770439 sh_cart_spell_vendor_01.adr at [-1227.972,-14.339,169.719], bench 1254770437 and barrels 1254770441 on Sunset Street."
+          },
+          {
+            "kind": "video",
+            "evidence": "ktfse7phijk 01:18–20 and 02:48: Buzz’s Cart. DAD14suFxKM 01:40–48, vijdqjgQVvQ 05:16–18 align bench and boy. Agau4t-9A58 00:48 shows a coin marker, not a legible vendor name."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) FR_Mob:Buzz (d1abad) places his cart on the north sidewalk. Place him near the handles on the bench side, facing into the street. Terrain supports the feet; body offset and yaw are approximate."
           }
         ],
         "capture_match": [
@@ -10593,11 +11244,26 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "client",
+            "evidence": "FabledRealms pack_11/001742.gcnk [2,-20]: terrain object 1254770439 sh_cart_spell_vendor_01.adr at [-1227.972,-14.339,169.719], bench 1254770437 and barrels 1254770441 on Sunset Street."
+          },
+          {
+            "kind": "video",
+            "evidence": "ktfse7phijk 01:18–20 and 02:48: Buzz’s Cart. DAD14suFxKM 01:40–48, vijdqjgQVvQ 05:16–18 align bench and boy. Agau4t-9A58 00:48 shows a coin marker, not a legible vendor name."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) FR_Mob:Buzz (d1abad) places his cart on the north sidewalk. Place him near the handles on the bench side, facing into the street. Terrain supports the feet; body offset and yaw are approximate."
+          }
         ]
       },
       "model_id": 242,
       "model_file_name": "fairychild_m_mohawkshorts.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -2.155
     },
     {
       "npc_id": 9500000458,
@@ -26535,6 +27201,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390517: Find the caravan and provide whatever assistance you can. They left for Briarwood not long ago, hopefully you can catch them before they encounter any trouble."
         }
       ],
       "field_sources": {
@@ -27289,9 +27959,67 @@
             "kind": "reconstructed",
             "evidence": "(R) T378: use this recovered speaker line as the fixed default Talk greeting. The original server greeting/phase binding is not recovered; no text is invented and a later quest phase does not change the body."
           }
+        ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390503 asks for the Briarwood report; 390507 names Arestol while seeking Darkthorne’s history."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Exit response 4826 while these errands are outstanding; original button not visible."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390513: Geoffrey while awaiting confirmation of the story about Ayani’s twin."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 390517: Find the caravan and provide whatever assistance you can. They left for Briarwood not long ago, hopefully you can catch them before they encounter any trouble."
+          }
         ]
       },
-      "greeting_string_id": 90621
+      "greeting_string_id": 90621,
+      "quest_replies": [
+        {
+          "quest_id": 3000033,
+          "objective_ids": [
+            1,
+            2,
+            3,
+            4,
+            5,
+            6
+          ],
+          "text_id": 390503,
+          "response_text_id": 4826
+        },
+        {
+          "quest_id": 3000034,
+          "objective_ids": [
+            1
+          ],
+          "text_id": 390507,
+          "response_text_id": 4826
+        },
+        {
+          "quest_id": 3000035,
+          "objective_ids": [
+            1,
+            2
+          ],
+          "text_id": 390513,
+          "response_text_id": 4826
+        },
+        {
+          "quest_id": 3000036,
+          "objective_ids": [
+            1
+          ],
+          "text_id": 390517,
+          "response_text_id": 4826
+        }
+      ]
     },
     {
       "npc_id": 9500000485,
@@ -29960,9 +30688,9 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1492.883524,
-        -35.1,
-        405.135551
+        -1504.0,
+        -32.35,
+        281.0
       ],
       "position_w": null,
       "rotation": [
@@ -29987,7 +30715,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 24 by longest normalized whole-name score 12; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-1488.383874, -35.1886, 405.191649]: it stood 2.4 m from Bruce; the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) West Queensfields, between the two fields, outside the west corral near the sacks and barrels. Patrol waypoints and heading not recovered.",
       "source": [
         {
           "kind": "client",
@@ -30265,18 +30993,30 @@
         ],
         "position": [
           {
+            "kind": "wiki",
+            "evidence": "Guard Verbi 50734634: patrols southwest of Sanctuary between the Queensfields. Chapter 1: Good Help is Hard to Find aa631456 puts Glibbin east of the main road."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=24 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=24 NameId=7262 matches native name_string_id."
+            "evidence": "Corral corners near (-1505,272) and (-1505,232); eastern farm near (-1503,401)."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) West Queensfields, between the two fields, outside the west corral near the sacks and barrels. Patrol waypoints and heading not recovered."
           }
         ],
         "position_reason": [
           {
+            "kind": "wiki",
+            "evidence": "Guard Verbi 50734634: patrols southwest of Sanctuary between the Queensfields. Chapter 1: Good Help is Hard to Find aa631456 puts Glibbin east of the main road."
+          },
+          {
+            "kind": "client",
+            "evidence": "Corral corners near (-1505,272) and (-1505,232); eastern farm near (-1503,401)."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) West Queensfields, between the two fields, outside the west corral near the sacks and barrels. Patrol waypoints and heading not recovered."
           }
         ],
         "position_w": [
@@ -30303,8 +31043,16 @@
         ],
         "placement_source": [
           {
+            "kind": "wiki",
+            "evidence": "Guard Verbi 50734634: patrols southwest of Sanctuary between the Queensfields. Chapter 1: Good Help is Hard to Find aa631456 puts Glibbin east of the main road."
+          },
+          {
+            "kind": "client",
+            "evidence": "Corral corners near (-1505,272) and (-1505,232); eastern farm near (-1503,401)."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) West Queensfields, between the two fields, outside the west corral near the sacks and barrels. Patrol waypoints and heading not recovered."
           }
         ],
         "placement_confidence": [
@@ -30327,19 +31075,23 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AGuard_Verbi"
+            "kind": "wiki",
+            "evidence": "FR_Mob:Guard_Verbi portrait 23a6820d9486b48a381f3aa995974043: male pixie in the blue Royal Guard helmet with red trim and gold side pieces."
+          },
+          {
+            "kind": "client",
+            "evidence": "Resources/Models.txt 345, fairy_royalguard_m.adr: the packed _01 texture and mesh match Verbi's helmet, pale face and blue uniform."
           }
         ],
         "model_file_name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AGuard_Verbi"
+            "kind": "client",
+            "evidence": "Resources/Models.txt 345 maps to fairy_royalguard_m.adr."
           }
         ]
       },
-      "model_id": 468,
-      "model_file_name": "fairy_druid_m.adr"
+      "model_id": 345,
+      "model_file_name": "fairy_royalguard_m.adr"
     },
     {
       "npc_id": 9500000492,
@@ -35087,7 +35839,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Northwest of the Sanctuary warpstone; \"last seen exploring just outside Sanctuary\" (297683805)"
+        "Sanctuary, inside the waterfall cave to the left of the Royal Vault chest."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -35103,23 +35855,29 @@
       ],
       "services_reason": null,
       "position": [
-        -1360.5583,
-        -30.573048,
-        267.5858
+        -1308.5,
+        -36.1,
+        305.5
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.4454631385646652,
         0.0,
-        0.8953002804535012
+        0.0,
+        1.0
       ],
-      "placement": "reference_data",
-      "placement_source": "reference_spawn",
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
       "placement_confidence": "medium",
-      "placement_candidates": [],
+      "placement_candidates": [
+        {
+          "poi_id": 5,
+          "poi_name": "Sanctuary",
+          "match_score": 9
+        }
+      ],
       "capture_match": null,
-      "position_reason": "(R) Sanctuary-main@10f129e placement FabledRealms.lua:3545; replaces reconstructed guess [-1424.371, -27.631, 351.472]",
+      "position_reason": "(R) Infer XYZ and facing across the chamber from the chest, Gulsh and the cave floor. No captured transform.",
       "source": [
         {
           "kind": "client",
@@ -35132,6 +35890,14 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "DheErd-aDpQ 106–126s and WPaeZ9G2ox8 150–162s: inside the Royal Vault by the boarded opening and torch, left of the raised Treasure Chest. vijdqjgQVvQ 386–398s shows the chamber without Kara."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Infer XYZ and facing across the chamber from the chest, Gulsh and the cave floor. No captured transform."
         }
       ],
       "field_sources": {
@@ -35321,12 +36087,12 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part D. Seasonal event NPCs that stood in Sanctuary, row 146; source cell: [client] [wiki]"
+            "kind": "video",
+            "evidence": "DheErd-aDpQ 106–126s and WPaeZ9G2ox8 150–162s: inside the Royal Vault by the boarded opening and torch, left of the raised Treasure Chest. vijdqjgQVvQ 386–398s shows the chamber without Kara."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part D. Seasonal event NPCs that stood in Sanctuary, row 146; source cell: [client] [wiki]"
+            "kind": "reconstructed",
+            "evidence": "(R) Infer XYZ and facing across the chamber from the chest, Gulsh and the cave floor. No captured transform."
           }
         ],
         "quests_given": [
@@ -35405,14 +36171,22 @@
         ],
         "position": [
           {
-            "kind": "reference",
-            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3545 spawnNpcWithGuid(33313); src/Resources/Npcs.json Id=33313"
+            "kind": "video",
+            "evidence": "DheErd-aDpQ 106–126s and WPaeZ9G2ox8 150–162s: inside the Royal Vault by the boarded opening and torch, left of the raised Treasure Chest. vijdqjgQVvQ 386–398s shows the chamber without Kara."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Infer XYZ and facing across the chamber from the chest, Gulsh and the cave floor. No captured transform."
           }
         ],
         "position_reason": [
           {
-            "kind": "reference",
-            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3545 spawnNpcWithGuid(33313); src/Resources/Npcs.json Id=33313"
+            "kind": "video",
+            "evidence": "DheErd-aDpQ 106–126s and WPaeZ9G2ox8 150–162s: inside the Royal Vault by the boarded opening and torch, left of the raised Treasure Chest. vijdqjgQVvQ 386–398s shows the chamber without Kara."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Infer XYZ and facing across the chamber from the chest, Gulsh and the cave floor. No captured transform."
           }
         ],
         "position_w": [
@@ -35423,32 +36197,52 @@
         ],
         "rotation": [
           {
-            "kind": "reference",
-            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3545 spawnNpcWithGuid(33313); src/Resources/Npcs.json Id=33313"
+            "kind": "video",
+            "evidence": "DheErd-aDpQ 106–126s and WPaeZ9G2ox8 150–162s: inside the Royal Vault by the boarded opening and torch, left of the raised Treasure Chest. vijdqjgQVvQ 386–398s shows the chamber without Kara."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Infer XYZ and facing across the chamber from the chest, Gulsh and the cave floor. No captured transform."
           }
         ],
         "placement": [
           {
-            "kind": "reference",
-            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3545 spawnNpcWithGuid(33313); src/Resources/Npcs.json Id=33313"
+            "kind": "video",
+            "evidence": "DheErd-aDpQ 106–126s and WPaeZ9G2ox8 150–162s: inside the Royal Vault by the boarded opening and torch, left of the raised Treasure Chest. vijdqjgQVvQ 386–398s shows the chamber without Kara."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Infer XYZ and facing across the chamber from the chest, Gulsh and the cave floor. No captured transform."
           }
         ],
         "placement_source": [
           {
-            "kind": "reference",
-            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3545 spawnNpcWithGuid(33313); src/Resources/Npcs.json Id=33313"
+            "kind": "video",
+            "evidence": "DheErd-aDpQ 106–126s and WPaeZ9G2ox8 150–162s: inside the Royal Vault by the boarded opening and torch, left of the raised Treasure Chest. vijdqjgQVvQ 386–398s shows the chamber without Kara."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Infer XYZ and facing across the chamber from the chest, Gulsh and the cave floor. No captured transform."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reference",
-            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3545 spawnNpcWithGuid(33313); src/Resources/Npcs.json Id=33313"
+            "kind": "video",
+            "evidence": "DheErd-aDpQ 106–126s and WPaeZ9G2ox8 150–162s: inside the Royal Vault by the boarded opening and torch, left of the raised Treasure Chest. vijdqjgQVvQ 386–398s shows the chamber without Kara."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Infer XYZ and facing across the chamber from the chest, Gulsh and the cave floor. No captured transform."
           }
         ],
         "placement_candidates": [
           {
-            "kind": "reference",
-            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3545 spawnNpcWithGuid(33313); src/Resources/Npcs.json Id=33313"
+            "kind": "video",
+            "evidence": "DheErd-aDpQ 106–126s and WPaeZ9G2ox8 150–162s: inside the Royal Vault by the boarded opening and torch, left of the raised Treasure Chest. vijdqjgQVvQ 386–398s shows the chamber without Kara."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Infer XYZ and facing across the chamber from the chest, Gulsh and the cave floor. No captured transform."
           }
         ],
         "capture_match": [
@@ -35459,12 +36253,23 @@
         ],
         "heading": [
           {
-            "kind": "reference",
-            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3545 spawnNpcWithGuid(33313); src/Resources/Npcs.json Id=33313"
+            "kind": "video",
+            "evidence": "DheErd-aDpQ 106–126s and WPaeZ9G2ox8 150–162s: inside the Royal Vault by the boarded opening and torch, left of the raised Treasure Chest. vijdqjgQVvQ 386–398s shows the chamber without Kara."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Infer XYZ and facing across the chamber from the chest, Gulsh and the cave floor. No captured transform."
+          }
+        ],
+        "live_event": [
+          {
+            "kind": "wiki",
+            "evidence": "Lost Treasures Month (wiki 11509-48698-9c82c14e67ad): November 1 through December 10, 2013. Sunstone Jones and Kara Loft are its two quest contacts."
           }
         ]
       },
-      "heading": 0.923382988
+      "heading": 0.0,
+      "live_event": "lost_treasures"
     },
     {
       "npc_id": 9000000126,
@@ -36017,25 +36822,17 @@
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1143; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2400 (ModelId=642, ModelFileName=fairy_f_tcg_maple_sugarleaf.agr, NameId=22279)."
           }
         ],
-        "greeting_string_id": [
+        "greeting_reason": [
           {
             "kind": "client",
-            "evidence": "T246: en_us_data.dat Global.Text.76438, JenkinsLookup2 hash 3336946750, line 88234, The guide row lists Karin Spellweaver's Wizard: Rescue Mission; that quest's 49/1 offer intro is this first-person rescue request and its content giver is NPC 9000000126. Guide: notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md line 62. See notes/Research/NPC Greetings Starting Road.md for the locale line, hash and anchors."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) T246: use this verified speaker's locale speech as the fixed default Talk greeting; the original server greeting/phase binding is not recovered and no text is invented."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) F271: this speaker link is inferred through reconstructed quest text, not recovered from a client greeting binding. In data/content/quests/wizard.json, quest 3160033 binds giver_npc_id 9000000126 from the guide row and intro_text_string_id 76438 from the 49/1 intro; that record marks the intro id reconstructed: \"(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2)\"."
+            "evidence": "Global.Text 76438 and 76439: Rescue Mission offer and title, not a general greeting."
           }
         ]
       },
       "heading": -2.432466,
       "model_id": 642,
       "model_file_name": "fairy_f_tcg_maple_sugarleaf.agr",
-      "greeting_string_id": 76438
+      "greeting_reason": "76438 opens Wizard: Rescue Mission (3160033); no independent greeting is confirmed."
     },
     {
       "npc_id": 9500000502,
@@ -36587,7 +37384,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "His house, North Sanctuary (2414761967, 2680417247)"
+        "North Sanctuary, near the chess table south of Town Hall."
       ],
       "quests_given": [
         {
@@ -36695,9 +37492,9 @@
       ],
       "services_reason": null,
       "position": [
-        -1410.805047,
-        -27.8631,
-        352.966058
+        -1091.0,
+        5.525,
+        413.0
       ],
       "position_w": null,
       "rotation": [
@@ -36708,16 +37505,16 @@
       ],
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
+      "placement_confidence": "low",
       "placement_candidates": [
         {
-          "poi_id": 5,
-          "poi_name": "Sanctuary",
-          "match_score": 9
+          "poi_id": 50,
+          "poi_name": "Checkers & Chess",
+          "match_score": 13
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 5 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Stand beside POI 50, not on the board, well or Scotty’s porch. Based on the historical human appearance; visibility after Pet Trainer retirement and exact facing remain unresolved.",
       "source": [
         {
           "kind": "client",
@@ -36915,12 +37712,16 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part A. Palace, guards, trainers and quest givers, row 56; source cell: [client] [wiki]"
+            "kind": "wiki",
+            "evidence": "Kirill Moonrunner 452eb3bd: at Checkers and Chess south of Town Hall; human since October 16, 2009."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part A. Palace, guards, trainers and quest givers, row 56; source cell: [client] [wiki]"
+            "kind": "client",
+            "evidence": "91350: North Sanctuary. POI 50 and chess table 100000002349 locate the board."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Stand beside POI 50, not on the board, well or Scotty’s porch. Based on the historical human appearance; visibility after Pet Trainer retirement and exact facing remain unresolved."
           }
         ],
         "quests_given": [
@@ -37083,18 +37884,30 @@
         ],
         "position": [
           {
+            "kind": "wiki",
+            "evidence": "Kirill Moonrunner 452eb3bd: at Checkers and Chess south of Town Hall; human since October 16, 2009."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=5 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=5 NameId=3499 matches native name_string_id."
+            "evidence": "91350: North Sanctuary. POI 50 and chess table 100000002349 locate the board."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Stand beside POI 50, not on the board, well or Scotty’s porch. Based on the historical human appearance; visibility after Pet Trainer retirement and exact facing remain unresolved."
           }
         ],
         "position_reason": [
           {
+            "kind": "wiki",
+            "evidence": "Kirill Moonrunner 452eb3bd: at Checkers and Chess south of Town Hall; human since October 16, 2009."
+          },
+          {
+            "kind": "client",
+            "evidence": "91350: North Sanctuary. POI 50 and chess table 100000002349 locate the board."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Stand beside POI 50, not on the board, well or Scotty’s porch. Based on the historical human appearance; visibility after Pet Trainer retirement and exact facing remain unresolved."
           }
         ],
         "position_w": [
@@ -37121,20 +37934,44 @@
         ],
         "placement_source": [
           {
+            "kind": "wiki",
+            "evidence": "Kirill Moonrunner 452eb3bd: at Checkers and Chess south of Town Hall; human since October 16, 2009."
+          },
+          {
+            "kind": "client",
+            "evidence": "91350: North Sanctuary. POI 50 and chess table 100000002349 locate the board."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Stand beside POI 50, not on the board, well or Scotty’s porch. Based on the historical human appearance; visibility after Pet Trainer retirement and exact facing remain unresolved."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "wiki",
+            "evidence": "Kirill Moonrunner 452eb3bd: at Checkers and Chess south of Town Hall; human since October 16, 2009."
+          },
+          {
+            "kind": "client",
+            "evidence": "91350: North Sanctuary. POI 50 and chess table 100000002349 locate the board."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Stand beside POI 50, not on the board, well or Scotty’s porch. Based on the historical human appearance; visibility after Pet Trainer retirement and exact facing remain unresolved."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "wiki",
+            "evidence": "Kirill Moonrunner 452eb3bd: at Checkers and Chess south of Town Hall; human since October 16, 2009."
+          },
+          {
+            "kind": "client",
+            "evidence": "91350: North Sanctuary. POI 50 and chess table 100000002349 locate the board."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Stand beside POI 50, not on the board, well or Scotty’s porch. Based on the historical human appearance; visibility after Pet Trainer retirement and exact facing remain unresolved."
           }
         ],
         "capture_match": [
@@ -37145,19 +37982,23 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AKirill_Moonrunner"
+            "kind": "client",
+            "evidence": "Resources/Models.txt 1680 is Kirill Moonrunner's named human model. Its ADR binds the animaltrainer material to human_m_kirillmoonrunner.dds."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Mob:Kirill_Moonrunner records his 16 October 2009 change to human. Portrait 145479 shows the model's swept blond hair, pointed goatee and high grey collar."
           }
         ],
         "model_file_name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human male NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AKirill_Moonrunner"
+            "kind": "client",
+            "evidence": "Resources/Models.txt 1680 maps to human_m_kirillmoonrunner.adr."
           }
         ]
       },
-      "model_id": 312,
-      "model_file_name": "human_m_freestyle_03.agr"
+      "model_id": 1680,
+      "model_file_name": "human_m_kirillmoonrunner.adr"
     },
     {
       "npc_id": 9500000503,
@@ -37207,11 +38048,12 @@
         302.959385
       ],
       "position_w": null,
+      "heading": -1.496669,
       "rotation": [
         0.0,
-        0.9016198145155808,
+        -0.680419187380278,
         0.0,
-        0.43252943260879895
+        0.7328231228917126
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_zone_center",
@@ -37522,14 +38364,20 @@
             "evidence": "(R) Null because no captured NPC float4 W component was joined."
           }
         ],
-        "rotation": [
+        "heading": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 5 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "kind": "video",
+            "evidence": "9-lHJR14l5c@136-146 and lSgs-oIsKHs@56: seen from the palace stairs, Ladyslipper hovers to the right of Valerian facing out toward the audience, not back toward the throne wall."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Use neighboring Queen Valerian's legacy heading -1.496669 as the outward direction. The footage does not measure a yaw or fix the interior coordinates."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Y-axis quaternion for the estimated outward heading beside Valerian (9-lHJR14l5c@136)."
           }
         ],
         "placement": [
@@ -46164,17 +47012,15 @@
         "Palace petitioner holding an appointment slip"
       ],
       "roles": [
-        "quest_giver"
+        "ambient"
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Sanctuary's inner circle\" (980464000)"
+        "Sanctuary Inner Circle, next in line for Quills."
       ],
       "quests_given": [],
       "quest_ids_given": [],
-      "quests_given_text": [
-        "Take a Number (647179845) (Adventurer)"
-      ],
+      "quests_given_text": [],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
@@ -46182,20 +47028,20 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -1406.47731,
-        -29.8352,
-        341.54802
+        -977.2,
+        5.54,
+        411.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.9016198145155808,
+        0.2147273634502302,
         0.0,
-        0.43252943260879895
+        0.9766740292368343
       ],
       "placement": "poi_anchor",
       "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
+      "placement_confidence": "low",
       "placement_candidates": [
         {
           "poi_id": 5,
@@ -46204,7 +47050,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 5 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-1408.499852, -29.629, 343.017483]: it stood 2.4 m from Sampson Idlefist; the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) Place the next petitioner on the approach to Quills, facing her in the Inner Circle, not at the lower warpstone. Exact spot and yaw not visible.",
       "source": [
         {
           "kind": "client",
@@ -46213,6 +47059,14 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "client",
+          "evidence": "140647: Quills says Pux is next in line. 140659 places him in Sanctuary’s inner circle. 140669 and 140685 are the two conversations."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Place the next petitioner on the approach to Quills, facing her in the Inner Circle, not at the lower warpstone. Exact spot and yaw not visible."
         }
       ],
       "field_sources": {
@@ -46327,15 +47181,11 @@
         "roles": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part A. Palace, guards, trainers and quest givers, row 27; source cell: [client]"
+            "evidence": "140647: Quills says Pux is next in line. 140659 places him in Sanctuary’s inner circle. 140669 and 140685 are the two conversations."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "evidence": "(R) Place the next petitioner on the approach to Quills, facing her in the Inner Circle, not at the lower warpstone. Exact spot and yaw not visible."
           }
         ],
         "enemy_kind": [
@@ -46347,7 +47197,11 @@
         "location_evidence": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part A. Palace, guards, trainers and quest givers, row 27; source cell: [client]"
+            "evidence": "140647: Quills says Pux is next in line. 140659 places him in Sanctuary’s inner circle. 140669 and 140685 are the two conversations."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Place the next petitioner on the approach to Quills, facing her in the Inner Circle, not at the lower warpstone. Exact spot and yaw not visible."
           }
         ],
         "quests_given": [
@@ -46365,7 +47219,11 @@
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sanctuary.md#Part A. Palace, guards, trainers and quest givers, row 27; source cell: [client]"
+            "evidence": "140647: Quills says Pux is next in line. 140659 places him in Sanctuary’s inner circle. 140669 and 140685 are the two conversations."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Place the next petitioner on the approach to Quills, facing her in the Inner Circle, not at the lower warpstone. Exact spot and yaw not visible."
           }
         ],
         "quests_accepted": [
@@ -46407,17 +47265,21 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=5 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=5 NameId=3499 matches native name_string_id."
+            "evidence": "140647: Quills says Pux is next in line. 140659 places him in Sanctuary’s inner circle. 140669 and 140685 are the two conversations."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Place the next petitioner on the approach to Quills, facing her in the Inner Circle, not at the lower warpstone. Exact spot and yaw not visible."
           }
         ],
         "position_reason": [
           {
+            "kind": "client",
+            "evidence": "140647: Quills says Pux is next in line. 140659 places him in Sanctuary’s inner circle. 140669 and 140685 are the two conversations."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Place the next petitioner on the approach to Quills, facing her in the Inner Circle, not at the lower warpstone. Exact spot and yaw not visible."
           }
         ],
         "position_w": [
@@ -46429,11 +47291,11 @@
         "rotation": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=5 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=5 NameId=3499 matches native name_string_id."
+            "evidence": "140647: Quills says Pux is next in line. 140659 places him in Sanctuary’s inner circle. 140669 and 140685 are the two conversations."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Place the next petitioner on the approach to Quills, facing her in the Inner Circle, not at the lower warpstone. Exact spot and yaw not visible."
           }
         ],
         "placement": [
@@ -46444,14 +47306,22 @@
         ],
         "placement_source": [
           {
+            "kind": "client",
+            "evidence": "140647: Quills says Pux is next in line. 140659 places him in Sanctuary’s inner circle. 140669 and 140685 are the two conversations."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Place the next petitioner on the approach to Quills, facing her in the Inner Circle, not at the lower warpstone. Exact spot and yaw not visible."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "client",
+            "evidence": "140647: Quills says Pux is next in line. 140659 places him in Sanctuary’s inner circle. 140669 and 140685 are the two conversations."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Place the next petitioner on the approach to Quills, facing her in the Inner Circle, not at the lower warpstone. Exact spot and yaw not visible."
           }
         ],
         "placement_candidates": [
@@ -46483,11 +47353,27 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for Pux Frillwillow; Take a Number's own lines carry the talk (140667, his chugawug tip). L1195."
           }
+        ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "395252: Pux asks if the player confronted the Chugawug yet, before objective 2 is complete."
+          }
         ]
       },
       "model_id": 468,
       "model_file_name": "fairy_druid_m.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "quest_replies": [
+        {
+          "quest_id": 3000028,
+          "objective_ids": [
+            2
+          ],
+          "text_id": 395252,
+          "response_text_id": 4826
+        }
+      ]
     },
     {
       "npc_id": 9500000518,
@@ -50766,6 +51652,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Mob:Roxana, character image 142631: https://zam.zamimg.com/images/1/5/15b2776105708f3dade7ddb1d4a76832.th96.png — blonde swept-back hair, sunglasses on head and orange hoop earrings."
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong 9-lHJR14l5c 3:46–4:02: named adult beside Dust Bucket in the Royal Palace; pale sleeveless dress, wristband and strapped shoes."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 785 human_seaside_f.adr, human_f.dsk. Texture alias 03 selects human_seaside_f_03.dds; its opacity mask hides the broad hat and sleeves. The other two variants do not match the portrait."
         }
       ],
       "field_sources": {
@@ -51093,14 +51991,30 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3ARoxana"
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Roxana, character image 142631: https://zam.zamimg.com/images/1/5/15b2776105708f3dade7ddb1d4a76832.th96.png — blonde swept-back hair, sunglasses on head and orange hoop earrings."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong 9-lHJR14l5c 3:46–4:02: named adult beside Dust Bucket in the Royal Palace; pale sleeveless dress, wristband and strapped shoes."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 785 human_seaside_f.adr, human_f.dsk. Texture alias 03 selects human_seaside_f_03.dds; its opacity mask hides the broad hat and sleeves. The other two variants do not match the portrait."
           }
         ],
         "model_file_name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn human female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3ARoxana"
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Roxana, character image 142631: https://zam.zamimg.com/images/1/5/15b2776105708f3dade7ddb1d4a76832.th96.png — blonde swept-back hair, sunglasses on head and orange hoop earrings."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong 9-lHJR14l5c 3:46–4:02: named adult beside Dust Bucket in the Royal Palace; pale sleeveless dress, wristband and strapped shoes."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 785 human_seaside_f.adr, human_f.dsk. Texture alias 03 selects human_seaside_f_03.dds; its opacity mask hides the broad hat and sleeves. The other two variants do not match the portrait."
           }
         ],
         "greeting_reason": [
@@ -51108,11 +52022,46 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Roxana, character image 142631: https://zam.zamimg.com/images/1/5/15b2776105708f3dade7ddb1d4a76832.th96.png — blonde swept-back hair, sunglasses on head and orange hoop earrings."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong 9-lHJR14l5c 3:46–4:02: named adult beside Dust Bucket in the Royal Palace; pale sleeveless dress, wristband and strapped shoes."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 785 human_seaside_f.adr, human_f.dsk. Texture alias 03 selects human_seaside_f_03.dds; its opacity mask hides the broad hat and sleeves. The other two variants do not match the portrait."
+          }
+        ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 391274: Roxana still needs the book from Tilda in Shrouded Glade. Only while Find Tilda is open."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Exit-only reminder like Verve; response label not visible in the surviving tracker clip."
+          }
         ]
       },
-      "model_id": 7,
-      "model_file_name": "humanchild_f_skirtandtunic.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "model_id": 785,
+      "model_file_name": "human_seaside_f.adr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "texture_alias": "03",
+      "quest_replies": [
+        {
+          "quest_id": 3000053,
+          "text_id": 391274,
+          "response_text_id": 4826,
+          "objective_ids": [
+            1
+          ]
+        }
+      ]
     },
     {
       "npc_id": 9500000527,
@@ -59025,9 +59974,16 @@
             "kind": "reference",
             "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3669 spawnNpcWithGuid(33445); src/Resources/Npcs.json Id=33445"
           }
+        ],
+        "live_event": [
+          {
+            "kind": "wiki",
+            "evidence": "Lost Treasures Month (wiki 11509-48698-9c82c14e67ad): November 1 through December 10, 2013. Sunstone Jones and Kara Loft are its two quest contacts."
+          }
         ]
       },
-      "heading": 2.40545105
+      "heading": 2.40545105,
+      "live_event": "lost_treasures"
     },
     {
       "npc_id": 9500000538,
@@ -59855,10 +60811,17 @@
             "kind": "client",
             "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
           }
+        ],
+        "live_event": [
+          {
+            "kind": "wiki",
+            "evidence": "HeroRealms Month (wiki 12080-44828-7de306b76670) and The Scrutinizer (12142-50180-3c018835f631): month-long event beginning January 14, 2014. (R) Run one calendar month; exact closing day unconfirmed."
+          }
         ]
       },
       "model_id": 4750,
-      "model_file_name": "fairy_m_the_scrutinizer.agr"
+      "model_file_name": "fairy_m_the_scrutinizer.agr",
+      "live_event": "hero_realms"
     },
     {
       "npc_id": 9500000540,
@@ -63293,22 +64256,20 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Quest prop: the hidden treasure chest Ernest describes (Fisherman: Buried Treasure)"
+        "Treasure Chest"
       ],
       "roles": [
         "ambient"
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "T739: the Sanctuary chest the quest text 'Find the treasure chest' (locale 412295) sends the player to."
+        "Sanctuary reference spawn 33333. No evidence tying it to Ernest’s treasure."
       ],
       "quests_given": [],
       "quest_ids_given": [],
-      "quests_given_text": [
-        "None. The row is the clickable prop for q3070046-o0 and q3070046-o1."
-      ],
+      "quests_given_text": [],
       "quests_accepted": [],
-      "quests_accepted_reason": "(R) This row is a clickable quest prop, not a quest giver or hand-in.",
+      "quests_accepted_reason": "No evidenced quest contact.",
       "vendor_stock": null,
       "vendor_stock_reason": "(R) No vendor stock is recorded for this prop.",
       "services": [],
@@ -63330,7 +64291,7 @@
       "placement_confidence": "medium",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "Legacy built-content spawn coordinates copied from lab/references/Sanctuary-main-20261019/src/Scripts/Zone/FabledRealms.lua:3563; lab/references/Sanctuary-main-20261019/src/Resources/Npcs.json Id=33333 (ModelId=151, ModelFileName=sg_treasure_chest_01.adr, NameId=5091). Position matched by spawnobj-infer (R). Quest objectives q3070046-o0 and q3070046-o1 (visit_position) wait on this chest position.",
+      "position_reason": "Legacy built-content spawn coordinates copied from lab/references/Sanctuary-main-20261019/src/Scripts/Zone/FabledRealms.lua:3563; lab/references/Sanctuary-main-20261019/src/Resources/Npcs.json Id=33333 (ModelId=151, ModelFileName=sg_treasure_chest_01.adr, NameId=5091). Position matched by spawnobj-infer (R). The inferred Buried Treasure link conflicts with the map clues.",
       "source": [
         {
           "kind": "legacy-data",
@@ -63422,8 +64383,12 @@
         ],
         "title_or_role": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 412289, 412302 and 412306 place Ernest’s treasure south of Rainbow Lake, near Matron Murgla, not in Sanctuary."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) T739: the role names the quest prop; no native behaviour is claimed."
+            "evidence": "(R) The spawnobj-infer match in spawn-objects.json used only the general chest name. No confirmed quest binding."
           }
         ],
         "roles": [
@@ -63442,6 +64407,14 @@
           {
             "kind": "legacy-data",
             "evidence": "lab/references/Sanctuary-main-20261019/src/Scripts/Zone/FabledRealms.lua:3563; lab/references/Sanctuary-main-20261019/src/Resources/Npcs.json Id=33333 (ModelId=151, ModelFileName=sg_treasure_chest_01.adr, NameId=5091)."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412289, 412302 and 412306 place Ernest’s treasure south of Rainbow Lake, near Matron Murgla, not in Sanctuary."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) The spawnobj-infer match in spawn-objects.json used only the general chest name. No confirmed quest binding."
           }
         ],
         "quests_given": [
@@ -63458,8 +64431,12 @@
         ],
         "quests_given_text": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 412289, 412302 and 412306 place Ernest’s treasure south of Rainbow Lake, near Matron Murgla, not in Sanctuary."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This row is a clickable quest prop, not a quest giver or hand-in."
+            "evidence": "(R) The spawnobj-infer match in spawn-objects.json used only the general chest name. No confirmed quest binding."
           }
         ],
         "quests_accepted": [
@@ -63470,8 +64447,12 @@
         ],
         "quests_accepted_reason": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 412289, 412302 and 412306 place Ernest’s treasure south of Rainbow Lake, near Matron Murgla, not in Sanctuary."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This row is a clickable quest prop, not a quest giver or hand-in."
+            "evidence": "(R) The spawnobj-infer match in spawn-objects.json used only the general chest name. No confirmed quest binding."
           }
         ],
         "vendor_stock": [
@@ -63582,8 +64563,12 @@
         ],
         "objective_ids": [
           {
+            "kind": "client",
+            "evidence": "Global.Text 412289, 412302 and 412306 place Ernest’s treasure south of Rainbow Lake, near Matron Murgla, not in Sanctuary."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) T739: lab/references/quest-lines/wiring/spawn-objects.json matched q3070046-o0 and q3070046-o1 to this reference spawn (spawnobj-infer); Scripts/Zone/FabledRealms.lua:3563 and Resources/Npcs.json Id=33333 carry no objective id, so the binding is inferred and revisionable, not recovered."
+            "evidence": "(R) The spawnobj-infer match in spawn-objects.json used only the general chest name. No confirmed quest binding."
           }
         ]
       },
@@ -63591,10 +64576,7 @@
       "model_id": 151,
       "texture_alias": "Default3",
       "model_file_name": "sg_treasure_chest_01.adr",
-      "objective_ids": [
-        "q3070046-o0",
-        "q3070046-o1"
-      ]
+      "objective_ids": []
     },
     {
       "npc_id": 9500001013,
@@ -64325,23 +65307,17 @@
       "position_w": 1.0,
       "rotation": [
         0.0,
+        0.7685421341136363,
         0.0,
-        0.0,
-        1.0
+        0.6397991779394981
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 5,
-          "poi_name": "Sanctuary",
-          "match_score": 9
-        }
-      ],
+      "placement": "video_index",
+      "placement_source": "video_archive_index",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) PL-A npc-placement-a, 2026-11-12: moved from [-1121.146, 4.408, 312.432]: it stood 132 m away on a guessed point (POI spiral); the placement research (opus/pieces/npc-placement, 2026-11-11) puts it at the video placement index: ../lab/reports/placement/solved-checked.json key vereni; the new spot is on walkable ground clear of props and other bodies.",
-      "heading": 0.0,
+      "position_reason": "(R) Vereni stands on the hill above Sunrise St., 1 m from the video solve, on zone 0 ground at the existing X/Z. FR_Mob:Vereni says he faces the medical clinic.",
+      "heading": 1.7531187844031217,
       "model_id": 468,
       "model_file_name": "fairy_druid_m.adr",
       "source": [
@@ -64352,6 +65328,10 @@
         {
           "kind": "client",
           "evidence": "client npc_name Global.Text 74542"
+        },
+        {
+          "kind": "video",
+          "evidence": "00cWPwYZX-o 02:32 shows the Vereni marker 25 m from the Sunrise St. cooking station. fcrEm6xnz9k 01:00 shows Doctor Gordon and Nurse Naia flanking the clinic entrance."
         }
       ],
       "field_sources": {
@@ -64517,70 +65497,66 @@
         ],
         "position": [
           {
-            "kind": "legacy-data",
-            "evidence": "centroid of legacy spawns at the same wiki place: Anura, Arnie, Barin Battlerock, Belladonna, Bordon Cloo, Clover, Commander Kiggle, Doctor Gordon"
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29): Vereni at X -1233.5, Z 384.2, error 9.1 m, 4 sightings in 3 videos (ring), medium confidence."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) the giver stands among the NPCs the wiki puts at the same place"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) y lifted from -9.551 to the terrain height 4.408 at this x/z (editor probe, 2026-11-09): the legacy centroid's y put Vereni 14 m underground."
+            "evidence": "(R) Retain the nearby walkable point at X -1232.501, Z 384.151. Zone 0 terrain and collision give Y 7.7463."
           }
         ],
         "position_w": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for position_w"
+            "evidence": "(R) Standard point coordinate; not a captured transform."
           }
         ],
         "rotation": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) identity yaw: the wiki gives no facing (heading 0.0)"
+            "evidence": "(R) Y-axis quaternion from Vereni's clinic-facing heading."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for placement"
+            "kind": "video",
+            "evidence": "Vereni, lab/reports/placement/solved-checked.json key vereni; 00cWPwYZX-o 02:32 and 02:50 show distance markers."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for placement_source"
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29), Vereni."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) low: the position is a neighbour centroid, not a POI position"
+            "kind": "video",
+            "evidence": "The Vereni ring solve is medium confidence: 4 sightings in 3 videos, 9.1 m error."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) (R) whole-name POI matches in the wiki location text and places, sorted by normalized label length descending then POI id ascending; the row stands at a neighbour centroid, not at the POI"
+            "evidence": "(R) The video solve replaces the Sanctuary POI fallback."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for capture_match"
+            "evidence": "(R) Video distance markers are not a captured spawn."
           }
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for position_reason"
+            "kind": "wiki",
+            "evidence": "FR_Mob:Vereni places him on the northern side of the hill above Sunrise St., facing the medical clinic."
           }
         ],
         "heading": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for heading"
+            "evidence": "(R) Face the clinic as specified by FR_Mob:Vereni. Use atan2(delta X, delta Z) to the midpoint between Doctor Gordon and Nurse Naia, on either side of the door in fcrEm6xnz9k 01:00."
           }
         ],
         "model_id": [
@@ -64671,23 +65647,12 @@
         0.0,
         0.3906745570543893
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 24,
-          "poi_name": "Queensfields",
-          "match_score": 12
-        },
-        {
-          "poi_id": 5,
-          "poi_name": "Sanctuary",
-          "match_score": 9
-        }
-      ],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) PL-A npc-placement-a, 2026-11-12: moved from [-1358.0, -29.31, 159.8]: it stood 5 m away on a guessed point (POI spiral); the placement research (opus/pieces/npc-placement, 2026-11-11) puts it at a Sanctuary-main Lua spawn: ../lab/references/Sanctuary-main-20261019/src/Scripts/Zone/FabledRealms.lua:3633 spawnNpcWithGuid(33409, 100000033409); Sanctuary-main-20261019 src/Resources/Npcs.json Id=33409; the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) Auralie's regional body uses Sanctuary-main spawn 33409 behind the western houses, with rounded X/Z and zone 0 ground height. The party table is visible in AwQOGvColW4 01:30–01:50.",
       "heading": -2.33886411,
       "model_id": 384,
       "model_file_name": "fairy_sanctuary_f.adr",
@@ -64699,6 +65664,14 @@
         {
           "kind": "client",
           "evidence": "client npc_name Global.Text 10207"
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3633 and src/Resources/Npcs.json Id=33409 (Auralie, NameId=10207, ModelId=384)."
+        },
+        {
+          "kind": "video",
+          "evidence": "AwQOGvColW4 01:30–01:50: Auralie's quest marker beside the cake and balloons behind the western houses."
         }
       ],
       "field_sources": {
@@ -64864,60 +65837,60 @@
         ],
         "position": [
           {
-            "kind": "video",
-            "evidence": "lab/reports/placement/index.tsv: Auralie at x=-1358.0 z=159.8 (FabledRealms), error 3.5 m, 5 sightings in 3 videos."
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3633 spawnNpcWithGuid(33409, 100000033409, -1355.1943, -29.149103, 164.08968, -2.33886411)."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) The video placement, set down on the floor there."
+            "evidence": "(R) X/Z rounded to millimetres; zone 0 terrain and collision give Y -29.1842 at this point."
           }
         ],
         "position_w": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for position_w"
+            "evidence": "(R) Standard point coordinate; the Lua spawn supplies only X, Y, Z and heading."
           }
         ],
         "rotation": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Appearance and facing from Sanctuary-main-20261019@10f129e src/Resources/Npcs.json Id=33409 (Auralie, NameId=10207); src/Scripts/Zone/FabledRealms.lua:3633. Same name and horizontal position; ground height retained."
+            "evidence": "(R) Y-axis quaternion from Auralie's heading in Sanctuary-main spawn 33409."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for placement"
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e FabledRealms.lua:3633 places Auralie directly; the regional row supplies her body."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for placement_source"
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3633, spawn 33409."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) low: the position is a neighbour centroid, not a POI position"
+            "kind": "legacy-data",
+            "evidence": "Sanctuary-main Npcs.json 33409 matches Auralie's client NameId 10207 and model. FabledRealms.lua places her at the western party site shown in AwQOGvColW4 01:30–01:50."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) (R) whole-name POI matches in the wiki location text and places, sorted by normalized label length descending then POI id ascending; the row stands at a neighbour centroid, not at the POI"
+            "evidence": "(R) The named Lua spawn replaces the Queensfields and Sanctuary POI candidates."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for capture_match"
+            "evidence": "(R) The Lua spawn is not a captured AddNpc."
           }
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) new wiki giver row; no data for position_reason"
+            "kind": "video",
+            "evidence": "AwQOGvColW4 01:30–01:50 shows Auralie's marker at the outdoor party. FR_Mob:Auralie identifies the houses west of Sanctuary."
           }
         ],
         "heading": [
@@ -64960,6 +65933,303 @@
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
       "texture_alias": "sanctuary_02",
       "tint_alias": "sanctuary_02_Purple"
+    },
+    {
+      "npc_id": 9600000243,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Honey's Honey Keg",
+      "name_reason": null,
+      "name_string_id": 23141,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 23141
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Sanctuary",
+      "zone_id": 10,
+      "zone_reason": null,
+      "region_pages": [
+        "Sanctuary"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Bixie Bud Blitz starter"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "No separate hand-in recorded.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock established.",
+      "services": [
+        "Bixie Bud Blitz"
+      ],
+      "services_reason": null,
+      "position_w": null,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Bind the Queensfields challenge to the one existing sh_barrel_01.adr prop. Position and yaw from FabledRealms.lua:3423; not a second Honey."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind the Queensfields challenge to the one existing sh_barrel_01.adr prop. Position and yaw from FabledRealms.lua:3423; not a second Honey."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind the Queensfields challenge to the one existing sh_barrel_01.adr prop. Position and yaw from FabledRealms.lua:3423; not a second Honey."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "name": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3423 spawnNpcWithGuid(33132); src/Resources/Npcs.json Id=33132 (ModelId 83, ModelFileName sh_barrel_01.adr, NameId 23141)"
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3423 spawnNpcWithGuid(33132); src/Resources/Npcs.json Id=33132 (ModelId 83, ModelFileName sh_barrel_01.adr, NameId 23141)"
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3423 spawnNpcWithGuid(33132); src/Resources/Npcs.json Id=33132 (ModelId 83, ModelFileName sh_barrel_01.adr, NameId 23141)"
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "services": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "position": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3423 spawnNpcWithGuid(33132); src/Resources/Npcs.json Id=33132 (ModelId 83, ModelFileName sh_barrel_01.adr, NameId 23141)"
+          }
+        ],
+        "heading": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3423 spawnNpcWithGuid(33132); src/Resources/Npcs.json Id=33132 (ModelId 83, ModelFileName sh_barrel_01.adr, NameId 23141)"
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "reference",
+            "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3423 spawnNpcWithGuid(33132); src/Resources/Npcs.json Id=33132 (ModelId 83, ModelFileName sh_barrel_01.adr, NameId 23141)"
+          }
+        ],
+        "placement": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind the Queensfields challenge to the one existing sh_barrel_01.adr prop. Position and yaw from FabledRealms.lua:3423; not a second Honey."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind the Queensfields challenge to the one existing sh_barrel_01.adr prop. Position and yaw from FabledRealms.lua:3423; not a second Honey."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "video",
+            "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
+          }
+        ]
+      },
+      "position": [
+        -1506.2134,
+        -34.32304,
+        376.29404
+      ],
+      "heading": 0.0533900006,
+      "rotation": [
+        0.0,
+        0.026691829834253833,
+        0.0,
+        0.9996437096386388
+      ],
+      "placement": "reference_data",
+      "placement_source": "reference_spawn",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
+      "position_reason": "(R) Bind the Queensfields challenge to the one existing sh_barrel_01.adr prop. Position and yaw from FabledRealms.lua:3423; not a second Honey.",
+      "greeting_reason": "Interact with the keg to start; Honey speaks for herself."
     }
   ]
 }

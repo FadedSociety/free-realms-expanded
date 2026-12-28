@@ -1120,35 +1120,6 @@
       ]
     },
     {
-      "ref_id": 9000000162,
-      "name": "Offside Oscar",
-      "name_reason": null,
-      "candidate_names": [],
-      "kind": "npc",
-      "zone": "Snowhill",
-      "zone_reason": null,
-      "place": "Snowhill Soccer Field area (a blue marker about 50 to 60 m from the gate in the same frames as Fred Futbol)",
-      "name_string_id": null,
-      "name_string_id_reason": "(R) no actor-to-locale name mapping is present in this content batch",
-      "contexts": [
-        "soccer_star:trainer:Offside Oscar:Snowhill Soccer Field area (a blue marker about 50 to 60 m from the gate in the same frames as Fred Futbol)"
-      ],
-      "source": [
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Soccer Star.md: Trainers table, soccer_star:trainer:Offside Oscar:Snowhill Soccer Field area (a blue marker about 50 to 60 m from the gate in the same frames as Fred Futbol); source tags [client] [video WjpJl2U5OK0/00034, WjpJl2U5OK0/00044 (marker only)] (weak)"
-        },
-        {
-          "kind": "video",
-          "evidence": "notes/Build Guides/Content/Jobs/Soccer Star.md: Trainers table, soccer_star:trainer:Offside Oscar:Snowhill Soccer Field area (a blue marker about 50 to 60 m from the gate in the same frames as Fred Futbol); source tags [client] [video WjpJl2U5OK0/00034, WjpJl2U5OK0/00044 (marker only)] (weak)"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ref_id is a deterministic batch content key; no matching keyed NPC spawn record exists in this first batch"
-        }
-      ]
-    },
-    {
       "ref_id": 9000000166,
       "name": "Pappy Farnum offers",
       "name_reason": null,

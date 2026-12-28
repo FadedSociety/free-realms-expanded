@@ -44,7 +44,8 @@ const HIVE_BATTLE: u32 = 12370;
 const MAIN_TEXT: i32 = 16791;
 const BONUS_TEXT: i32 = 430337;
 const WORKER_THANKS: i32 = 130474;
-const QUEEN_LINES: [i32; 6] = [38625, 421146, 14787, 38626, 38627, 38629];
+const QUEEN_LINES: [i32; 5] = [38625, 421146, 38626, 38627, 38629];
+const QUEEN_CALL: i32 = 14787;
 /// Drone Fauzz in the hive: his own kind, the one Royal Honey's drop follows.
 const FAUZZ: u32 = 1_300_319;
 
@@ -717,7 +718,7 @@ fn haunted_mines_distinguishes_the_upper_web_from_the_route_below_it() {
     engine.set_player_job(WARRIOR, 20);
     let gate = [-2590.25, -15.13, 1031.75];
     let card = engine.handle(&click(100_003_000_065), 77, gate, WARRIOR, 1000).unwrap();
-    assert_eq!(goal_rows(&card.replies[0]), [(76349, 0), (139310, 4)]);
+    assert_eq!(goal_rows(&card.replies[0]), [(18717, 0), (139310, 4)]);
     assert_eq!(engine.take_pending_battle(gate), Some(14072));
     let zone = engine.begin(14072, at(gate), WARRIOR).unwrap().zoning.unwrap();
     assert_eq!(zone.name, "sg_haunted_mines_150");
@@ -730,21 +731,29 @@ fn haunted_mines_distinguishes_the_upper_web_from_the_route_below_it() {
     let under = engine.tick([web[0], 19.5, web[2]], WARRIOR, 3000).unwrap();
     assert!(!said(&under.replies, queen, 70792));
     assert!(!engine.standing_enemies().iter().any(|e| e.0 == queen || e.0 == foreman));
+    // The upper web is empty even on a direct visit until the Foreman falls.
+    assert!(!said(&engine.tick(web, WARRIOR, 4000).unwrap().replies, queen, 70792));
+    assert!(!engine.standing_enemies().iter().any(|e| e.0 == queen));
     for detour in [false, true] {
         let mut run = engine.clone();
-        let mut now = 4000;
-        if detour {
-            assert!(said(&run.tick(web, WARRIOR, now).unwrap().replies, queen, 70792));
-            assert_eq!(run.fight_run().unwrap().goal("bonus").unwrap().1, 0);
-            warrior_kill(&mut run, queen, &mut now);
-            assert!(!run.fight_run().unwrap().exit_is_open());
-        }
-        now += 1000;
+        let mut now = 5000;
         run.tick(pit, WARRIOR, now).unwrap();
         now += 1600;
         assert!(said(&run.tick(pit, WARRIOR, now).unwrap().replies, foreman, 70922));
         let win = warrior_kill_packets(&mut run, foreman, &mut now);
-        assert_eq!(said(&win, queen, 70792), !detour);
+        assert!(said(&win, queen, 70792));
+        assert!(run.standing_enemies().iter().any(|e| e.0 == queen));
+        assert_eq!(run.fight_run().unwrap().goal("bonus").unwrap().1, 0);
+        assert!(run.fight_run().unwrap().exit_is_open());
+        if detour {
+            now += 1000;
+            assert!(!said(&run.tick(web, WARRIOR, now).unwrap().replies, queen, 70792));
+            let hit = finishing_blow(&mut run, queen, WARRIOR, &mut now);
+            let gear: Vec<_> = hit.rewards.iter().flat_map(|r| r.items.iter().copied()).collect();
+            assert_eq!(gear.len(), 1);
+            assert!(fight.rewards.bonus_by_job[&WARRIOR].contains(&gear[0].0));
+            assert_eq!(gear[0].1, 1);
+        }
         assert_eq!(run.fight_run().unwrap().goal("bonus").unwrap().1, u32::from(detour));
         assert!(!run.standing_enemies().is_empty(), "no mandatory full clear");
         assert!(run.fight_run().unwrap().exit_is_open());
@@ -753,6 +762,7 @@ fn haunted_mines_distinguishes_the_upper_web_from_the_route_below_it() {
         assert!(run.tick(door, WARRIOR, now + 500).unwrap().win_completed.is_none());
         let exit = run.handle(&click(fight.guid(None)), 77, door, WARRIOR, now + 1000).unwrap();
         assert_eq!(exit.win_completed, Some(14072));
+        assert!(exit.rewards.iter().all(|r| r.items.len() <= 1), "no second gear roll");
     }
 }
 
@@ -847,6 +857,7 @@ fn frostfang_chest_and_giant_bat_are_separate_from_the_teek_reveal() {
         assert!(run.fight_run().unwrap().exit_is_open());
         let coins = run.tick(here, WARRIOR, t + 1000).unwrap();
         assert_eq!(coins.rewards.iter().map(|r| r.coins).sum::<u32>(), 440);
+        walk_to_prompt(&mut run, &fight, WARRIOR, t + 1000);
         let exit = run.handle(&click(fight.guid(None)), 77, fight.exit_spot(), WARRIOR, t + 1500).unwrap();
         assert_eq!(exit.win_completed, Some(14027));
     }
@@ -1338,6 +1349,14 @@ fn enter_dungeon(id: u32) -> (EncounterEngine, Fight, u64) {
     (engine, fight, 2000)
 }
 
+fn walk_to_prompt(engine: &mut EncounterEngine, fight: &Fight, job: i32, now: u64) {
+    assert!(engine.fight_run().unwrap().exit_is_open());
+    engine.tick(fight.place.arrive, job, now + 100).unwrap();
+    let approach = engine.tick(fight.exit_spot(), job, now + 300).unwrap();
+    assert_eq!(approach.win_completed, None, "fight {}: walking to Exit must not claim the win", fight.id);
+    assert!(engine.fight_run().unwrap().exit_is_open());
+}
+
 fn take_dungeon_exit(engine: &mut EncounterEngine, fight: &Fight, now: u64) {
     assert!(engine.fight_run().unwrap().exit_is_open());
     let won = engine.handle(&click(fight.guid(None)), 77, fight.exit_spot(), WARRIOR, now + 500).unwrap();
@@ -1612,6 +1631,85 @@ fn grexan_camp_kill_leaves_the_travelers_rescuable() {
     take_dungeon_exit(&mut engine, &fight, now);
 }
 
+fn camp_battle(id: u32) -> (EncounterEngine, Fight, u64) {
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(WARRIOR, 20);
+    engine.begin(id, at([0.; 3]), WARRIOR).unwrap();
+    engine.on_zone_ready(WARRIOR, 2_000).unwrap();
+    engine.toggle_god();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    (engine, fight, 2_000)
+}
+
+#[test]
+fn camp_lair_only_tyras_guards_release_her_and_the_reveal_finishes_before_the_exit() {
+    let (mut game, fight, mut now) = camp_battle(14116);
+    let (edmond, start) = actor(&fight, "edmond");
+    let (tyra, at_tyra) = actor(&fight, "tyra");
+    let robbie = actor(&fight, "robbie").0;
+    let (boss, at_boss) = actor(&fight, "bigfoot");
+    let mut opening = game.tick(start, WARRIOR, now + 100).unwrap().replies;
+    now += 9_000;
+    opening.extend(game.tick(start, WARRIOR, now).unwrap().replies);
+    for line in [428938, 428939, 429144, 428940, 428941] {
+        assert!(said(&opening, edmond, line), "missing Edmond line {line}");
+    }
+    for key in ["bear_2", "bear_5"] {
+        let hit = warrior_kill_packets(&mut game, actor(&fight, key).0, &mut now);
+        assert!(!said(&hit, tyra, 429142));
+    }
+    now += 500;
+    assert!(said(&game.tick(at_tyra, WARRIOR, now).unwrap().replies, tyra, 428975));
+    let first = warrior_kill_packets(&mut game, actor(&fight, "bear_6").0, &mut now);
+    assert!(!said(&first, tyra, 429142));
+    let last = warrior_kill_packets(&mut game, actor(&fight, "bear_3").0, &mut now);
+    assert!(said(&last, tyra, 429142));
+    now += 2_100;
+    assert!(said(&game.tick(at_tyra, WARRIOR, now).unwrap().replies, tyra, 429143));
+    let mut reveal = warrior_kill_packets(&mut game, boss, &mut now);
+    assert!(said(&reveal, robbie, 429240));
+    assert!(!said(&reveal, edmond, 429246));
+    for ms in [2_100, 10_100, 19_100, 29_900] {
+        reveal.extend(game.tick(at_boss, WARRIOR, now + ms).unwrap().replies);
+        assert!(!game.fight_run().unwrap().exit_is_open());
+    }
+    let sequence: Vec<_> = reveal.iter().filter_map(|p| {
+        let p = unframe(p);
+        if !p.starts_with(&[15, 0, 4, 0]) { return None; }
+        let who = u64::from_le_bytes(p[4..12].try_into().unwrap());
+        if who != robbie && who != edmond { return None; }
+        assert_eq!(&p[18..23], &[1, 0, 0, 0, 0], "white actor announcement");
+        Some((who, i32::from_le_bytes(p[12..16].try_into().unwrap())))
+    }).collect();
+    assert_eq!(sequence, [
+        (robbie, 429240), (edmond, 429246), (robbie, 429241), (edmond, 46993),
+        (robbie, 429242), (robbie, 429243), (edmond, 429248), (robbie, 429244),
+        (robbie, 429245), (edmond, 429249), (edmond, 429250),
+    ]);
+    game.tick(at_boss, WARRIOR, now + 30_100).unwrap();
+    take_dungeon_exit(&mut game, &fight, now + 30_100);
+}
+
+#[test]
+fn camp_defender_celebrates_the_last_counselor_not_a_robbie_reveal() {
+    let (mut game, fight, mut now) = camp_battle(14115);
+    let (bigfoot, here) = actor(&fight, "bigfoot");
+    for (who, line) in [(bigfoot, 429392), (actor(&fight, "edmond").0, 429387), (bigfoot, 429393)] {
+        now += 2_100;
+        assert!(said(&game.tick(here, WARRIOR, now).unwrap().replies, who, line), "{line}");
+    }
+    for key in ["tyra", "edmond", "jake", "kaela"] {
+        let hit = warrior_kill_packets(&mut game, actor(&fight, key).0, &mut now);
+        assert_eq!(said(&hit, bigfoot, 429412), key == "kaela");
+    }
+    assert!(game.fight_run().unwrap().exit_is_open());
+    assert!(said(&game.tick(here, WARRIOR, now + 2_100).unwrap().replies, bigfoot, 429413));
+    let exit = game.handle(&click(fight.guid(None)), 77, fight.exit_spot(), WARRIOR, now + 6_000).unwrap();
+    assert!(said(&exit.replies, bigfoot, 429414));
+    assert_eq!(exit.win_completed, Some(14115));
+}
+
 #[test]
 fn mugwort_retreats_twice_and_the_last_farewell_precedes_the_exit() {
     let (mut engine, fight, mut now) = enter_dungeon(14023);
@@ -1758,6 +1856,14 @@ fn vale_of_the_ancients_greater_hounds_interrupt_the_boss_twice() {
 }
 
 #[test]
+fn cobblestone_showdown_defeating_mac_opens_the_door_before_the_win() {
+    let (mut engine, fight, mut now) = enter_dungeon(14117);
+    warrior_kill(&mut engine, actor(&fight, "mac").0, &mut now);
+    walk_to_prompt(&mut engine, &fight, WARRIOR, now);
+    take_dungeon_exit(&mut engine, &fight, now);
+}
+
+#[test]
 fn misty_mountain_tablets_and_hermit_are_independent_of_the_shrine() {
     let (mut engine, fight, mut now) = enter_dungeon(14047);
     for (i, key) in ["fork_tablet", "tree_tablet", "cave_tablet", "overlook_tablet"].iter().enumerate() {
@@ -1773,6 +1879,7 @@ fn misty_mountain_tablets_and_hermit_are_independent_of_the_shrine() {
     engine.tick(shrine, WARRIOR, now).unwrap();
     assert_eq!(engine.fight_run().unwrap().alive("shrine_guard"), 5);
     warrior_kill(&mut engine, actor(&fight, "boss").0, &mut now);
+    walk_to_prompt(&mut engine, &fight, WARRIOR, now);
     take_dungeon_exit(&mut engine, &fight, now);
 }
 
@@ -1789,6 +1896,7 @@ fn sweetwater_climb_permits_a_boss_rush_without_a_bear_kill() {
         let run = engine.fight_run().unwrap();
         assert_eq!(run.goal("bonus").unwrap().1, u32::from(hunt));
         assert_eq!(run.alive("actor:hungry"), u32::from(!hunt));
+        walk_to_prompt(&mut engine, &fight, WARRIOR, now);
         take_dungeon_exit(&mut engine, &fight, now);
     }
 }
@@ -1916,7 +2024,7 @@ fn jarvie_geomancer_heals_only_while_his_healers_live() {
 }
 
 #[test]
-fn den_of_secrets_liana_returns_wounded_only_after_both_illusions_fall() {
+fn den_of_secrets_liana_returns_wounded_only_after_all_three_illusions_fall() {
     let (mut engine, fight, mut now) = enter_dungeon(13016);
     for i in 1..=10 {
         warrior_kill(&mut engine, actor(&fight, &format!("pillar_{i}")).0, &mut now);
@@ -1932,16 +2040,18 @@ fn den_of_secrets_liana_returns_wounded_only_after_both_illusions_fall() {
     for _ in 0..230 {
         now += 100;
         engine.tick(pos, WARRIOR, now).unwrap();
-        if engine.fight_run().unwrap().alive("illusions") == 2 { break; }
+        if engine.fight_run().unwrap().alive("illusions") == 3 { break; }
     }
-    assert_eq!(engine.fight_run().unwrap().alive("illusions"), 2);
+    assert_eq!(engine.fight_run().unwrap().alive("illusions"), 3);
     let reload = engine.clone().on_zone_ready(WARRIOR, now + 1).unwrap();
     assert!(!spawned(&reload.replies).contains(&boss));
-    warrior_kill(&mut engine, actor(&fight, "illusion_1").0, &mut now);
-    now += 700;
-    engine.attack(boss, pos, WARRIOR, 0, now).unwrap();
-    assert!(!engine.standing_enemies().iter().any(|e| e.0 == boss));
-    let back = warrior_kill_packets(&mut engine, actor(&fight, "illusion_2").0, &mut now);
+    for key in ["illusion_1", "illusion_2"] {
+        warrior_kill(&mut engine, actor(&fight, key).0, &mut now);
+        now += 700;
+        engine.attack(boss, pos, WARRIOR, 0, now).unwrap();
+        assert!(!engine.standing_enemies().iter().any(|e| e.0 == boss));
+    }
+    let back = warrior_kill_packets(&mut engine, actor(&fight, "illusion_3").0, &mut now);
     assert!(spawned(&back).contains(&boss));
     assert!(back.contains(&osfr_tools::encounter::wire::enemy_hp(boss, wounded, full)));
     assert_eq!(remaining_health(&engine, boss), wounded);
@@ -2179,7 +2289,8 @@ fn briarheart_only_the_last_hailstorm_defeat_opens_the_bridge_exit() {
 fn mushroom_cavern_keeps_the_lower_fungus_and_budlings_available_after_marasmius() {
     let (mut engine, fight, mut now) = enter_dungeon(13032);
     warrior_kill(&mut engine, actor(&fight, "boss").0, &mut now);
-    assert!(engine.fight_run().unwrap().exit_is_open());
+    walk_to_prompt(&mut engine, &fight, WARRIOR, now);
+    now += 300;
     assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 0);
     let (fungus, spot) = actor(&fight, "fungus_1");
     warrior_kill(&mut engine, fungus, &mut now);
@@ -3966,6 +4077,7 @@ fn rumbledome_two_then_three_gladiators_only_gold_opens_the_exit() {
         assert!(seen.iter().any(|p| dome_effect(p, id)), "arena effect {id}");
     }
     assert!(said(&seen, speaker, 438824));
+    walk_to_prompt(&mut engine, &fight, BRAWLER, now);
     let won = engine.handle(&click(fight.guid(None)), 77, fight.exit_spot(), BRAWLER, now + 1000).unwrap();
     assert_eq!(won.win_completed, Some(DOME));
     assert!(said(&won.replies, speaker, 438828));
@@ -4142,6 +4254,8 @@ fn each_bone_pile_stays_until_its_own_explorer_dies() {
         && p[8..16] == bones.to_le_bytes() && p[16..] != [0, 0]));
     let hit = engine.attack(spirit, spot, BRAWLER, 0, 3600).unwrap();
     assert_eq!(hit.kills.iter().filter(|k| k.kind == 1400702).count(), 1);
+    assert!(hit.replies.iter().any(|p| p.starts_with(&[35, 0, 3, 0]) && p[6..14] == bones.to_le_bytes()),
+        "the live scene must remove the pile, not just omit it on reload");
     assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 1);
     let run = engine.fight_run().unwrap();
     assert_eq!(run.life(spirit), Some(director::Life::Dead));
@@ -4155,6 +4269,41 @@ fn each_bone_pile_stays_until_its_own_explorer_dies() {
         let pile = actor(&fight, &format!("bones_{n}")).0;
         assert_eq!(visible.contains(&pile), pile != bones, "pile {n} after reload");
     }
+}
+
+#[test]
+fn six_lost_explorers_killed_out_of_order_clear_only_their_own_piles() {
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(BRAWLER, 20);
+    engine.begin(14007, at([0.; 3]), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 1000).unwrap();
+    engine.toggle_god();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    let piles = [1, 2, 3, 4, 5, 6].map(|n| actor(&fight, &format!("bones_{n}")));
+    let spirits = [1, 2, 3, 4, 5, 6].map(|n| actor(&fight, &format!("spirit_{n}")).0);
+    let mut now = 1000;
+    for ((pile, spot), spirit) in piles.into_iter().zip(spirits) {
+        now += 100;
+        engine.handle(&click(pile), 77, spot, BRAWLER, now).unwrap();
+        now += 2300;
+        let wake = engine.tick(spot, BRAWLER, now).unwrap();
+        assert_eq!(combat_plate(&wake.replies, spirit).name_string_id, 139363, "Lost Explorer");
+        assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 0);
+    }
+    for (done, i) in [5, 2, 0, 4, 1, 3].into_iter().enumerate() {
+        let spirit = spirits[i];
+        let (_, spot, _) = engine.standing_enemies().into_iter().find(|e| e.0 == spirit).unwrap();
+        now += 1000;
+        let hit = engine.attack(spirit, spot, BRAWLER, 0, now).unwrap();
+        let removed: Vec<_> = hit.replies.iter().filter(|p| p.starts_with(&[35, 0, 3, 0]))
+            .map(|p| u64::from_le_bytes(p[6..14].try_into().unwrap()))
+            .filter(|id| piles.iter().any(|p| p.0 == *id)).collect();
+        assert_eq!(removed, [piles[i].0], "spirit {}", i + 1);
+        assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, done as u32 + 1);
+    }
+    let visible = spawned(&engine.on_zone_ready(BRAWLER, now + 100).unwrap().replies);
+    assert!(piles.iter().all(|(pile, _)| !visible.contains(pile)));
 }
 
 #[test]
@@ -4508,6 +4657,39 @@ fn sheep_watch_pack_leaps_the_rail_only_when_crossing_into_the_pen() {
             }
         }
     }
+}
+
+#[test]
+fn sheep_watch_scene_refresh_keeps_a_wolf_above_the_rail_without_relaunching_it() {
+    let (mut engine, _, pen) = sheep_watch();
+    let mut leader = None;
+    let mut refreshed = false;
+    for now in (1100..=24500).step_by(100) {
+        for packet in engine.tick(pen, WARRIOR, now).unwrap().replies {
+            if packet.starts_with(&[164, 0]) {
+                leader.get_or_insert(u64::from_le_bytes(packet[2..10].try_into().unwrap()));
+            }
+            let Some(id) = leader else { continue };
+            if refreshed && packet.starts_with(&[35, 0, 8, 0]) && packet[4..12] == id.to_le_bytes()
+                && packet[12..16] == 105_i32.to_le_bytes()
+            {
+                return;
+            }
+            if !refreshed && packet.starts_with(&[125, 0]) && packet[2..10] == id.to_le_bytes()
+                && clears_sheep_rail(&packet)
+            {
+                let y = f32::from_le_bytes(packet[14..18].try_into().unwrap());
+                let reload = engine.on_zone_ready(WARRIOR, now).unwrap();
+                let wolf = reload.replies.iter()
+                    .filter_map(|p| osfr_tools::startup_world::parse_add_npc(p).ok())
+                    .find(|npc| npc.actor_id == id).unwrap();
+                assert_eq!(wolf.position[1], y, "reload placed the wolf inside the rail");
+                assert!(!reload.replies.iter().any(|p| p.starts_with(&[164, 0]) && p[2..10] == id.to_le_bytes()));
+                refreshed = true;
+            }
+        }
+    }
+    panic!("no wolf completed the crossing through a scene refresh");
 }
 
 #[test]
@@ -5575,13 +5757,18 @@ fn check_hive_party_wheels(mut leader: EncounterEngine, fight: &Fight, now: u64)
     let party = [leader.arena_participant(77, exit).unwrap(), member.arena_participant(78, exit).unwrap()];
     leader.tick_shared_run(&party, now + 500);
     leader.leave_arena(&mut arena);
-    assert!(arena.won());
+    assert!(!arena.won(), "the door requires use even with both players beside it");
 
     // Five prizes plus coins; land on a job-specific slot, not a shared one.
     let spin = (now + 1_000).next_multiple_of(6);
     for (engine, guid, job) in [(&mut leader, 77, BRAWLER), (&mut member, 78, WARRIOR)] {
         assert!(engine.enter_arena(&arena, guid));
-        let win = engine.finish_shared_win(spin);
+        let win = if guid == 77 {
+            engine.handle(&click(fight.guid(None)), guid, exit, job, spin).unwrap()
+        } else {
+            assert!(arena.won());
+            engine.finish_shared_win(spin)
+        };
         assert_eq!(win.win_completed, Some(HIVE_BATTLE));
         let [reward] = win.rewards.as_slice() else { panic!("one payout per member") };
         let prize = fight.rewards.wheel.iter().find(|p| p["job"] == job).unwrap();
@@ -5609,6 +5796,7 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     assert_eq!((hive.fight, hive.counts_as), (Some(HIVE_FIGHT), Some(HIVE_BATTLE)));
     let mut engine = shipped_engine();
     assert_eq!(engine.entrance(hive.guid), Some((HIVE_FIGHT, true)));
+    engine.set_player_job(BRAWLER, 1);
 
     // The card: the main goal with no prefix, the bonus in the Bonus category.
     let card = engine
@@ -5629,6 +5817,9 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     let starts = fight.roster.iter().filter(|slot| slot.start).count();
     assert_eq!(standing.len(), starts, "{standing:?}");
     assert!(standing.contains(&queen) && !standing.contains(&fauzz));
+    let speaker = ready.replies.iter().filter_map(|r| osfr_tools::startup_world::parse_add_npc(r).ok())
+        .find(|body| body.actor_id == queen).unwrap();
+    assert_eq!(speaker.model_id, 217, "crowned Queen, not a mage");
     let tunnels = (0..fight.roster.len()).filter(|&i| fight.roster[i].kind == "bixie_tunnel");
     assert!(tunnels.map(|i| fight.guid(Some(i))).all(|t| standing.contains(&t)), "the tunnels stand");
     // Goals (2): the main one with no counter (a total of 1), the bonus 0/4.
@@ -5657,6 +5848,12 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
         assert!(!said(&out.replies, worker, WORKER_THANKS));
         let freed = |fact: &&FightFact| matches!(fact, FightFact::Freed { guid, .. } if *guid == worker);
         assert_eq!(out.facts.iter().filter(freed).count(), 1);
+        let gear: Vec<_> = out.rewards.iter().flat_map(|r| r.items.iter().copied()).collect();
+        assert_eq!(gear.len(), usize::from(n == 4), "gear only on the fourth rescue");
+        if n == 4 {
+            assert!(fight.rewards.bonus_by_job[&BRAWLER].contains(&gear[0].0));
+            assert_eq!(gear[0].1, 1);
+        }
         // The worker still exists on screen during the get-up animation.
         let retry = engine.handle(&click(worker), 77, spot, BRAWLER, now + 1).unwrap();
         assert_eq!(retry.facts.iter().filter(freed).count(), 0);
@@ -5665,10 +5862,14 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
         assert!(retry.rewards.is_empty());
         let thanks = engine.tick(spot, BRAWLER, now + 1_100).unwrap();
         assert!(said(&thanks.replies, worker, WORKER_THANKS), "worker {n} thanks");
+        assert!(!said(&thanks.replies, queen, 38625), "approach is not the defense trigger");
         assert!(objective(&out.replies, 2).contains(&(BONUS_TEXT, n as i32)), "{n}/4");
         let complete = objective(&out.replies, 3).iter().any(|(key, _)| *key == BONUS_TEXT);
         assert_eq!(complete, n == 4, "the bonus's Goal Complete! with the fourth");
         let gone = engine.tick(spot, BRAWLER, now + 3_100).unwrap();
+        let heard = [&out, &retry, &thanks, &gone].iter()
+            .filter(|event| said(&event.replies, queen, QUEEN_CALL)).count();
+        assert_eq!(heard, usize::from(n == 4), "only the last approach hears her plea");
         assert!(
             gone.replies
                 .iter()
@@ -5699,7 +5900,9 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     assert_eq!(queen_lines(&met.replies), [QUEEN_LINES[0]]);
     let mut all = met.replies;
     let early = engine.tick(queen_at, BRAWLER, now + 3_999).unwrap();
-    assert!(queen_lines(&early.replies).is_empty());
+    // The independent cry is due on this walk; the power-up promise isn't.
+    assert_eq!(queen_lines(&early.replies), [QUEEN_CALL]);
+    all.extend(early.replies);
     assert_eq!(engine.pickup_count(), 0);
     now += 4_000;
     let promise = engine.tick(queen_at, BRAWLER, now).unwrap();
@@ -5773,7 +5976,9 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     assert_eq!(waves, [0, 0, 0, 1, 1, 2, 2, 2]);
     assert_eq!(wave_kills, waves.len());
     assert!(!kills.contains(&FAUZZ), "Drone Fauzz is not in a wave");
-    assert_eq!(queen_lines(&all), &QUEEN_LINES[..5]);
+    let lines = queen_lines(&all);
+    assert!(lines.contains(&QUEEN_CALL), "she calls again while the waves are active");
+    assert!(lines.iter().copied().filter(|&line| line != QUEEN_CALL).eq(QUEEN_LINES[..4].iter().copied()));
     let party = [fauzz, actor(&fight, "fauzz_guard").0, actor(&fight, "fauzz_mage").0];
     for guid in party {
         let spawn = all.iter().find(|p| p.starts_with(&[35, 0, 2, 0])
@@ -5791,11 +5996,17 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
 
     // A party that stays beside the Queen instead (YiiSNx4cjZw 202-216 s)
     // must not be left hunting an idle boss 77 m away.
-    for _ in 0..72 {
+    let mut cries = Vec::new();
+    for _ in 0..140 {
         now += 250;
         let out = engine.tick(queen_at, BRAWLER, now).unwrap();
-        assert!(queen_lines(&out.replies).is_empty(), "no repeated call");
+        for line in queen_lines(&out.replies) {
+            assert_eq!(line, QUEEN_CALL, "no repeated wave dialogue or betrayal");
+            cries.push(now);
+        }
     }
+    assert!(cries.len() >= 2);
+    assert!(cries.windows(2).all(|w| (16_000..=17_000).contains(&(w[1] - w[0]))));
     let standing = engine.standing_enemies();
     for guid in party {
         let (_, spot, _) = standing.iter().find(|e| e.0 == guid).unwrap();
@@ -5820,7 +6031,11 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     assert_eq!(kills.iter().filter(|&&kind| kind == FAUZZ).count(), 1);
     assert!(end.iter().filter(boss_bar).map(|p| p[12]).eq([0]), "dismissed on death, before exit");
     assert!(objective(&end, 3).iter().any(|(key, _)| *key == MAIN_TEXT), "Goal Complete!");
-    assert_eq!(queen_lines(&end), [QUEEN_LINES[5]], "the Queen's thanks");
+    let last_lines = queen_lines(&end);
+    assert_eq!(last_lines.last(), Some(&QUEEN_LINES[4]), "the Queen's thanks");
+    assert!(last_lines[..last_lines.len() - 1].iter().all(|&line| line == QUEEN_CALL));
+    let quiet = engine.clone().tick(queen_at, BRAWLER, now + 18_000).unwrap();
+    assert!(queen_lines(&quiet.replies).is_empty(), "no cries after the rescue");
     let door = fight.guid(None);
     assert!(spawned(&end).contains(&door), "the exit door");
     assert_eq!(facts.iter().filter(|f| **f == FightFact::Cleared { fight: fight.id }).count(), 1);
@@ -5831,7 +6046,8 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
 
     // The exit: the results card, the win counted as the hive's battle, once.
     now += 1_000;
-    let out = engine.tick(fight.exit_spot(), BRAWLER, now).unwrap();
+    assert!(engine.tick(fight.exit_spot(), BRAWLER, now).unwrap().win_completed.is_none());
+    let out = engine.handle(&click(door), 77, fight.exit_spot(), BRAWLER, now + 500).unwrap();
     assert_eq!(out.facts.iter().filter(|f| **f == FightFact::Won { fight: HIVE_BATTLE }).count(), 1);
     assert_eq!(out.win_completed, Some(HIVE_BATTLE));
     assert!(!out.facts.iter().any(|f| matches!(f, FightFact::Cleared { .. })));

@@ -6,7 +6,7 @@
 //! the 47/14 pin is `quest_journal::Pin`, and the 39/21 handler is `009b8880` (id, new star count,
 //! flag). No capture shows any of these in a retail type-1 run, so every body below is (R).
 
-use crate::{minigame::family39_header, startup_world, world};
+use crate::{minigame::family39_header, npc_presentation::{Cursor, encode_cursors}, startup_world, world};
 
 const FAMILY_OBJECTIVE: u16 = 45;
 const FAMILY_UI: u16 = 47;
@@ -84,7 +84,8 @@ pub(crate) fn bundle(success: bool, coins: u32, stars: u32) -> Vec<u8> {
     bytes
 }
 
-/// The AddNpc (35/2) of one challenge thing: a clickable, nameless prop for its player alone.
+/// A private challenge prop needs both AddNpc and its native Use cursor. Without
+/// 35/12 a nameplate can render but the client never sends the 26/8 pickup.
 pub(super) fn spawn(
     guid: u64,
     model_id: i32,
@@ -92,7 +93,8 @@ pub(super) fn spawn(
     position: [f32; 3],
     yaw: f32,
     range: f32,
-) -> Option<Vec<u8>> {
+    composite_effect_id: i32,
+) -> impl Iterator<Item = Vec<u8>> {
     let npc = startup_world::NpcSpawn {
         actor_id: guid,
         model_id,
@@ -100,33 +102,47 @@ pub(super) fn spawn(
         rotation: [yaw.sin(), 0.0, yaw.cos(), 0.0],
         name_string_id: label_id,
         hide_nameplate: u8::from(label_id == 0),
-        is_interactable: 1,
+        composite_effect_id,
+        is_interactable: u8::from(range > 0.0),
         interact_range: range.round() as i32,
         unknown_float_51: range,
         ..world::content_spawn_template()
     };
-    world::unframe_tunnel(&startup_world::build_add_npc(&npc)).ok()
+    world::unframe_tunnel(&startup_world::build_add_npc(&npc))
+        .into_iter()
+        .flat_map(move |add| {
+            let cursor = (range > 0.0).then(|| encode_cursors(&[(guid, Cursor { id: 17, flag: false })]));
+            std::iter::once(add).chain(cursor)
+        })
 }
 
 /// Offsets in the 35/3 RemovePlayerGracefully body: bool animate, i32 delay, i32 effect delay,
 /// i32 composite effect, i32 duration (the Sanctuary fork's `PlayerUpdatePacketRemovePlayerGracefully`).
 const REMOVE_DELAY_AT: usize = 15;
-const REMOVE_EFFECT_AT: usize = 23;
+const REMOVE_FADE_AT: usize = 27;
+/// Reconstructed short fade, independent of a target's pre-removal effect delay.
+const FADE_MS: i32 = 200;
 /// `PFX_sparkles-swirl_gold_treasure-reward`: the fork's pickup effect.
 const SPARKLE_EFFECT: i32 = 5386;
 
+/// 35/3: the client rejects a nonpositive fade even when the actor has no
+/// despawn animation (008d6a60 +28h → 00930834 → 0096b520, fourth argument).
+pub(super) fn remove_with_effect(guid: u64, effect_id: i32) -> Vec<u8> {
+    let mut packet = crate::abilities::effect_packets::encode_remove_gracefully(guid, effect_id);
+    packet[REMOVE_FADE_AT..REMOVE_FADE_AT + 4].copy_from_slice(&FADE_MS.to_le_bytes());
+    packet
+}
+
 /// 35/3: take a thing away after `delay_ms`.
 pub(super) fn remove_after(guid: u64, delay_ms: i32) -> Vec<u8> {
-    let mut packet = crate::pets::pet_removal_packet(guid);
+    let mut packet = remove_with_effect(guid, 0);
     packet[REMOVE_DELAY_AT..REMOVE_DELAY_AT + 4].copy_from_slice(&delay_ms.to_le_bytes());
     packet
 }
 
 /// 35/3: a thing picked up goes with a sparkle.
 pub(super) fn remove_with_sparkle(guid: u64) -> Vec<u8> {
-    let mut packet = crate::pets::pet_removal_packet(guid);
-    packet[REMOVE_EFFECT_AT..REMOVE_EFFECT_AT + 4].copy_from_slice(&SPARKLE_EFFECT.to_le_bytes());
-    packet
+    remove_with_effect(guid, SPARKLE_EFFECT)
 }
 
 /// A composite effect on a thing (a crate of fireworks going off).

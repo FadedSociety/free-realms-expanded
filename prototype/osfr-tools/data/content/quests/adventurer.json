@@ -1753,12 +1753,12 @@
           "evidence": "(R) T465 exclusion 3000020<->3000022, transitive: neither source pairs Highroad with Stillwater."
         },
         {
-          "kind": "wiki",
-          "evidence": "end_text_string_id 116463: the page's closing line, a client locale id (lab/references/quest-table-20261102/quests.json wiki:fr_quest_introduce_yourself_422b12)."
+          "kind": "video",
+          "evidence": "fktAs_GRrjM at 56s: Raina Rush's Introduce Yourself turn-in shows Global.Text 104100 about her fans and autographs. At 58s she offers The Burden of Fame separately."
         }
       ],
       "enabled": true,
-      "end_text_string_id": 116463
+      "end_text_string_id": 104100
     },
     {
       "id": 3000021,
@@ -1858,11 +1858,11 @@
           "evidence": "T465 exclusion 3000021<->3000022: lab/references/freerealms-wiki/wikitext/8990-23969-57192e22bb75.wiki line 1, 'When you complete one, the other quest becomes unavailable for that player'; the page names the Cobblestone version (Samantha to Ricky Danger) and the Stillwater version (Valerie to Francis Panic)."
         },
         {
-          "kind": "wiki",
-          "evidence": "end_text_string_id 116463: the page's closing line, a client locale id (lab/references/quest-table-20261102/quests.json wiki:fr_quest_introduce_yourself_422b12)."
+          "kind": "video",
+          "evidence": "CRhgVPzBnCg at 2314-2316s: Ricky Danger's Introduce Yourself turn-in shows Global.Text 94388 about the lamp post and fixing his kart. At 2342s he offers Call the Crew! separately."
         }
       ],
-      "end_text_string_id": 116463
+      "end_text_string_id": 94388
     },
     {
       "id": 3000022,
@@ -2598,7 +2598,7 @@
           "npc_id": 9500004865,
           "lines": [
             {
-              "text_id": 140666
+              "text_id": 393178
             }
           ],
           "source": [
@@ -2607,8 +2607,8 @@
               "evidence": "140672 'Confront the Chugawug by Jacque's cafe'; 140671 'Papers'."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) A88 14.3 (lead, 2026-12-08): Bertaboo's line is 140666 '*grrrr...*', the growl in this quest's own string block (140647-140685, just before Pux's line 140667). 140671 'Papers' sits between two step texts and reads as a label, not speech."
+              "kind": "client",
+              "evidence": "393178: the waitress answers the accusation about the old Chugawug guards, referencing Pux. This leads directly to his 393180 reply."
             },
             {
               "kind": "wiki",
@@ -2632,11 +2632,16 @@
           "source": [
             {
               "kind": "client",
-              "evidence": "140685 'Return to Pux'."
+              "evidence": "140685 Return to Pux. 393180: Pux recognizes the waitress and hands over his number; Quills acknowledges the appointment slip in 140675."
             },
             {
               "kind": "wiki",
               "evidence": "fr_quest:Take_a_Number: 'Return to Pux'."
+            }
+          ],
+          "lines": [
+            {
+              "text_id": 393180
             }
           ]
         },
@@ -3235,48 +3240,154 @@
           "id": 1,
           "zone_id": 0,
           "position": [
-            -487.5454,
-            -75.8251,
-            2242.396
+            -863.0691,
+            -50.1183,
+            1693.511
           ],
-          "radius": 8.0,
-          "text_string_id": 90727,
+          "radius": 3.0,
+          "text_string_id": 90740,
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Adventurer.md: Quest line > Part E. Chapter 1 (22 quests), row E5 'Scout out Briarwood and return to Geoffrey with what you learn.' (client description 90727); title id cell ucdt 124479101 / ugdt 3805276719."
+              "evidence": "Global.Text 90740: Scout the entrance of the Hedge Maze."
             },
             {
-              "kind": "legacy-data",
-              "evidence": "data/content/npcs/briarwood.json record npc_id 9500000209 (Sergeant Cargug): placement 'legacy_data', zone 'Briarwood' (zone_id 2), position [-487.5454, -75.8251, 2242.396], roles ['quest_giver'], model 'chugawug_m_sergeantcargug.adr'. world::NpcVisibility draws every positioned legacy_data row in the open-world zone 0 at this authored position."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T377: the scout target is the shipped Sergeant Cargug quest-hub row's own standing point copied verbatim; 8.0 m is the existing T279 authored visit radius. This is a standable NPC hub, not a poi_anchor/unanchored row and not a new coordinate."
+              "kind": "video",
+              "evidence": "ry1nzdYrPKM 00:04–10: Freidi on the right near the flaming bowls."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T403 goal text Global.Text 90727 'Scout out Briarwood and return to Geoffrey with what you learn.': the quest description cited by this objective (the guide row E5 text); the 90726 block has no separate scout goal line."
+              "evidence": "(R) Walkable midpoint of braziers 1254795801/5802, FabledRealms_24_-16.gcnk. Trigger extent estimated; the video shows the route, not credit."
             }
           ]
         },
         {
           "kind": "talk_to_npc",
           "id": 2,
+          "npc_id": 9500000133,
+          "text_string_id": 90742,
+          "lines": [
+            {
+              "text_id": 91225
+            }
+          ],
+          "complete_after_dialogue": true,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90742: Speak to Freidi near the Hedge Maze entrance. Darkthorne dialogue 91225."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Freidi names the creator of the maze; 91224 variant Friedi before 91225, plate 73516. Speaker attribution and Continue based on clue order; not a filmed click."
+            }
+          ]
+        },
+        {
+          "kind": "visit_position",
+          "id": 3,
+          "zone_id": 0,
+          "position": [
+            -817.5608,
+            -52.5067,
+            1912.6678
+          ],
+          "radius": 3.0,
+          "text_string_id": 90748,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90748: Scout the east exit of the Hedge Maze."
+            },
+            {
+              "kind": "video",
+              "evidence": "ry1nzdYrPKM 01:26–32: Driple and Spano flank the opening."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Two metres downhill of the pair on the path. Trigger extent estimated; the video shows the route, not credit."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "npc_id": 9500000199,
+          "text_string_id": 90750,
+          "lines": [
+            {
+              "text_id": 91229
+            }
+          ],
+          "complete_after_dialogue": true,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90750: Speak to Private Spano near the east exit. Darkthorne dialogue 91229."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Spano warns about the army, not his ambient reply to Driple. Speaker attribution and Continue based on clue order; not a filmed click."
+            }
+          ]
+        },
+        {
+          "kind": "visit_position",
+          "id": 5,
+          "zone_id": 0,
+          "position": [
+            -671.2023,
+            -51.3755,
+            1829.59
+          ],
+          "radius": 5.0,
+          "text_string_id": 90752,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90752: Scout the northeast exit of the Hedge Maze."
+            },
+            {
+              "kind": "video",
+              "evidence": "_8sxufKGlTE 01:14–16, 0mJBW1a0EIc 01:34–38: Grimple and Yorble flank the path."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Guard midpoint by FabledRealms.map edge 590–589; FabledRealms_28_-12.gcnk ground. Trigger extent estimated; the video shows the route, not credit."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "npc_id": 9600000323,
+          "text_string_id": 90763,
+          "lines": [
+            {
+              "text_id": 91233
+            }
+          ],
+          "complete_after_dialogue": true,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90763: Speak to Private Grimple near the northeast exit. Darkthorne dialogue 91233."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Grimple speaks of marching, distinct from the exchange with Yorble. Speaker attribution and Continue based on clue order; not a filmed click."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 7,
           "npc_id": 9000000330,
           "text_string_id": 90636,
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Adventurer.md row E5 ends with the return to Geoffrey; the end text 90728 is his reply after the scout, and the giver is NPC 9000000330."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T377: the final step is an ordinary talk_to_npc to the giver, the same shape as T279/T330's hand-in."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T403 goal text Global.Text 90636 'Return to Geoffrey in the Royal Palace': Geoffrey's Royal Palace return line, cited by 3000032 (client 1212212727) in the same chapter."
+              "evidence": "Global.Text 90636: report to Geoffrey in the Royal Palace."
             }
           ]
         }
@@ -3322,28 +3433,16 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T377: E5's goals are the shipped Sergeant Cargug row standing point (npcs/briarwood.json:9500000209) and the return Talk to Geoffrey; no coordinate, spawn or objective kind is invented. E2 (3000030) and E3 (3000031) remain disabled/hollow because their backfilled text describes gathering Ammi Lilies, and no Ammi Lily item or resource exists in the shipped content; this record chains from the playable E4 (3000032) instead and is a later slice."
+          "kind": "wiki",
+          "evidence": "Fanbyte Chapter 1: Rumors of Briarwood, 2018e3: pass each opening, speak to Freidi, Spano and Grimple in order, then report to Geoffrey. Compass labels differ; use the client goals."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 90725–28 offer and return, 90740 through 90763 scout and guard goals."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E4; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T377: the guide's E5 reward cell is unknown; the row uses the W110/T202 small-referral fallback: 8 coins and 20 Adventurer (profile 1) job XP, no item."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T377: ENABLED as the fourth playtest story beat after 3000032. All ids, text, targets and the reward are existing content or shipped rows; this record adds no NPC, spawn, item, battle, selector or save field."
+          "evidence": "(R) T377: trigger positions reconstructed on zone 0 terrain; radius not supplied by the original client."
         }
       ],
       "description_string_id": 90727,
@@ -3362,24 +3461,25 @@
         {
           "kind": "talk_to_npc",
           "id": 1,
-          "npc_id": 9500000650,
-          "text_string_id": 438284,
+          "npc_id": 9500000651,
+          "text_string_id": 90778,
+          "lines": [
+            {
+              "text_id": 91245
+            },
+            {
+              "text_id": 91247
+            }
+          ],
+          "complete_after_dialogue": true,
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Adventurer.md: Quest line > Part E. Chapter 1 (22 quests), row E6: intro 90770 'the instructors in Shrouded Glade will have records of training her' and description 90772 'The druids of Shrouded Glade keep detailed records on those whom they train'; the guide marks E6's text match inferred (dagger)."
-            },
-            {
-              "kind": "legacy-data",
-              "evidence": "data/content/npcs/shrouded_glade.json record npc_id 9500000650 (Arch Druid Camellia): placement 'legacy_data', zone 'Shrouded Glade' (zone_id 12), position [103.6414, 69.12641, 1235.769], roles ['quest_giver'], model 'fairy_archdruid_f.adr'. world::NpcVisibility draws it in the open-world zone 0 at this authored position."
+              "evidence": "Global.Text 90778 names Arestol. 91245 and 91247 describe Darkthorne’s study and her twin Ayani; 90773 reacts to that revelation."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T377: the guide marks E6's client text inferred (dagger), so the objective link to Arch Druid Camellia is reconstructed from the druid-records lead-in. The shipped druid row is the talk target; no new NPC or spawn."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T403 goal text Global.Text 438284 'Speak to Arch Druid Camellia': the client goal line naming the bound target Arch Druid Camellia; this quest's block goal 90778 names Arestol, whom the server does not bind."
+              "evidence": "(R) Two linked replies at one stop; exact Continue timing not filmed."
             }
           ]
         },
@@ -3391,15 +3491,7 @@
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Adventurer.md row E6 returns to Geoffrey; the end text 90773 is his debrief, and the giver is NPC 9000000330."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T377: the final step is an ordinary talk_to_npc to the giver."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T403 goal text Global.Text 90636 'Return to Geoffrey in the Royal Palace': Geoffrey's Royal Palace return line, cited by 3000032 (client 1212212727) in the same chapter."
+              "evidence": "Global.Text 90636: report to Geoffrey in the Royal Palace."
             }
           ]
         }
@@ -3445,34 +3537,23 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T377: E6's target links are shipped rows: Arch Druid Camellia (npcs/shrouded_glade.json:9500000650) for the druid records and Geoffrey for the return. The guide marks the client text inferred (dagger), so the objective link is tagged on the objective itself."
+          "kind": "wiki",
+          "evidence": "Fanbyte Chapter 1: Shrouded History 1265c373: Arestol, then Geoffrey. No conversation with Arch Druid Camellia."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 90770–73, 90777–78 and 390507 identify the historian, offer, helper and debrief."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E5; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T377: the guide's E6 reward cell is unknown; the row uses the W110/T202 small-referral fallback: 8 coins and 20 Adventurer (profile 1) job XP, no item."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T377: ENABLED as the fifth playtest story beat after 3000033 (E5). All ids, text and targets are existing content or shipped rows; this record adds no NPC, spawn, item, battle, selector or save field."
+          "evidence": "(R) T377: keep the two existing story stages; the student-records dialogue is assigned to the historian."
         }
       ],
       "description_string_id": 90772,
       "intro_text_string_id": 90770,
       "end_text_string_id": 90773,
-      "enabled": true
+      "enabled": true,
+      "journal_description_string_id": 90777
     },
     {
       "id": 3000035,
@@ -3483,52 +3564,86 @@
       ],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "any_of",
           "id": 1,
+          "count": 1,
+          "alternatives": [
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9500000509,
+              "lines": [
+                {
+                  "text_id": 91249
+                }
+              ]
+            },
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9000000097,
+              "lines": [
+                {
+                  "text_id": 91251
+                }
+              ]
+            },
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9500000520,
+              "lines": [
+                {
+                  "text_id": 91253
+                }
+              ]
+            }
+          ],
           "text_string_id": 90807,
           "source": [
             {
+              "kind": "client",
+              "evidence": "Global.Text 90797–90807, 91249/51/53: Sanctuary student Nomi, General Glowlight and Quills. Not Darkthorne herself."
+            },
+            {
               "kind": "wiki",
-              "evidence": "Ask about Darkthorne (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_forgotten_princess_66a775)."
+              "evidence": "Fanbyte The Forgotten Princess f6db1195 names Nomi, with Quills reported as an alternative."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One unsuccessful interview before the historian. Glowlight is an alternative, not a mandatory detour. Original selection and order not filmed."
             }
-          ],
-          "npc_id": 9000000067
+          ]
         },
         {
           "kind": "talk_to_npc",
           "id": 2,
-          "text_string_id": 90798,
-          "source": [
+          "npc_id": 9000000205,
+          "text_string_id": 90807,
+          "lines": [
             {
-              "kind": "wiki",
-              "evidence": "Ask Nomi -- Quills was needed, instead of Nomi for me (Malarcio) (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_forgotten_princess_66a775)."
+              "text_id": 91255
+            },
+            {
+              "text_id": 91257
             }
           ],
-          "npc_id": 9500000509
+          "complete_after_dialogue": true,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90807 (French and German name Sir Whittington), 91255/57: royal suppression and referral to Geoffrey. 90789 confirms the historian."
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
           "id": 3,
-          "text_string_id": 90807,
-          "source": [
-            {
-              "kind": "wiki",
-              "evidence": "Ask Sir Whittington (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_forgotten_princess_66a775)."
-            }
-          ],
-          "npc_id": 9000000205
-        },
-        {
-          "kind": "talk_to_npc",
-          "id": 4,
+          "npc_id": 9000000330,
           "text_string_id": 90636,
           "source": [
             {
-              "kind": "wiki",
-              "evidence": "Return to Geoffrey in the Royal Palace (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_forgotten_princess_66a775)."
+              "kind": "client",
+              "evidence": "Global.Text 90636: report to Geoffrey in the Royal Palace."
             }
-          ],
-          "npc_id": 9000000330
+          ]
         }
       ],
       "rewards": [
@@ -3568,30 +3683,19 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E6; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "kind": "wiki",
+          "evidence": "Fanbyte The Forgotten Princess f6db1195: Sanctuary enquiry, Sir Whittington, report to Geoffrey, 26 coins and 225 stars."
         },
         {
           "kind": "client",
-          "evidence": "Closing line from the client's own quest block: title 90787 + 2 = 90789, a quest_dialog line that reads as the turn-in reply (lead read, A23)."
+          "evidence": "Global.Text 90786/87/89/94 offer and closing; 90797 helper, 390513 active reminder."
         }
       ],
       "enabled": true,
       "description_string_id": 90794,
       "intro_text_string_id": 90786,
-      "end_text_string_id": 90789
+      "end_text_string_id": 90789,
+      "journal_description_string_id": 90797
     },
     {
       "id": 3000036,
@@ -3602,17 +3706,30 @@
       ],
       "objectives": [
         {
-          "kind": "collect_node",
+          "kind": "visit_position",
           "id": 1,
+          "zone_id": 0,
+          "position": [
+            -908.45,
+            -30.1575,
+            1587.6
+          ],
+          "radius": 6.0,
           "text_string_id": 90824,
           "source": [
             {
+              "kind": "client",
+              "evidence": "Global.Text 90823–24: locate the caravan. 90830 is the separate conversation with Vittorio."
+            },
+            {
               "kind": "wiki",
-              "evidence": "Find the merchant caravan (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_find_the_caravan_56e4b2)."
+              "evidence": "Fanbyte 135364 Caravan Map Location and 135363 Caravan screenshot: down from Briarwood Warpstone, turn right. Randall at the loose wheel, Vittorio at the canopy, Dimitri at the open end."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Search by walking onto the wagon verge. Six-meter reach around Vittorio estimated, not a pickup or a filmed trigger radius."
             }
-          ],
-          "node_type": "quest-merchant-caravan",
-          "quantity": 1
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -3675,34 +3792,20 @@
           "evidence": "(R) quest id 3000036 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte 956260f8, Chapter 1: Find The Caravan!: membership required to begin, Adventurer job. Ordered goals and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E7; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "Global.Text 90823: Locate the merchant caravan that left for Briarwood. Separate from card 90815 and end text 90816."
         }
       ],
       "description_string_id": 90815,
       "intro_text_string_id": 90813,
       "end_text_string_id": 90816,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90823
     },
     {
       "id": 3000037,
@@ -3720,9 +3823,26 @@
             {
               "kind": "wiki",
               "evidence": "Find Sergeant Cargug (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_weapon_shipment_9e92ce)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93662, 93665: Sergeant Cargug during this shipment."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use Continue for each speech; exact menu timing not recorded."
             }
           ],
-          "npc_id": 9500000209
+          "npc_id": 9500000209,
+          "lines": [
+            {
+              "text_id": 93662
+            },
+            {
+              "text_id": 93665
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -3732,9 +3852,23 @@
             {
               "kind": "wiki",
               "evidence": "Bring Cargug's message and gift to Mumpalot in Wugachug (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_weapon_shipment_9e92ce)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 91424: Mumpalot during this shipment."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use Continue for each speech; exact menu timing not recorded."
             }
           ],
-          "npc_id": 9500000988
+          "npc_id": 9500000988,
+          "lines": [
+            {
+              "text_id": 91424
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -3744,9 +3878,23 @@
             {
               "kind": "wiki",
               "evidence": "Return to Sergeant Cargug in Briarwood (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_weapon_shipment_9e92ce)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93668: Sergeant Cargug during this shipment."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use Continue for each speech; exact menu timing not recorded."
             }
           ],
-          "npc_id": 9500000209
+          "npc_id": 9500000209,
+          "lines": [
+            {
+              "text_id": 93668
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -3809,34 +3957,20 @@
           "evidence": "(R) quest id 3000037 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte 8f4a1494, Chapter 1: The Weapon Shipment: membership required to begin, Adventurer job. Ordered goals and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E8; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "Global.Text 90840: Retrieve the weapon shipment from Sergeant Cargug in Briarwood. Separate from card 90836 and end text 90837."
         }
       ],
       "description_string_id": 90836,
       "intro_text_string_id": 90834,
       "end_text_string_id": 90837,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90840
     },
     {
       "id": 3000038,
@@ -3854,9 +3988,23 @@
             {
               "kind": "wiki",
               "evidence": "Find Quartermaster Bargangle (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_armor_shipment_c10f94)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93751: Quartermaster Bargangle during this shipment."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use Continue for each speech; exact menu timing not recorded."
             }
           ],
-          "npc_id": 9500000201
+          "npc_id": 9500000201,
+          "lines": [
+            {
+              "text_id": 93751
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "finish_minigame",
@@ -3866,6 +4014,10 @@
             {
               "kind": "wiki",
               "evidence": "Test the armor (on PS3, Defeat the Practice Dummy with your combat abilities.) (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_armor_shipment_c10f94)."
+            },
+            {
+              "kind": "video",
+              "evidence": "2OACNzhHYME 00:58–01:10: winning Hack ’n’ Slash advances to Speak with Quartermaster Bargangle, even without the bonus."
             }
           ],
           "minigame_id": 79,
@@ -3879,9 +4031,23 @@
             {
               "kind": "wiki",
               "evidence": "Speak with Quartermaster Bargangle (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_armor_shipment_c10f94)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93755: Quartermaster Bargangle during this shipment."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use Continue for each speech; exact menu timing not recorded."
             }
           ],
-          "npc_id": 9500000201
+          "npc_id": 9500000201,
+          "lines": [
+            {
+              "text_id": 93755
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -3944,34 +4110,20 @@
           "evidence": "(R) quest id 3000038 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte 4bb3a959, Chapter 1: The Armor Shipment: membership required to begin, Adventurer job. Ordered goals and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E9; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "Global.Text 90855: Retrieve the armor shipment from Quartermaster Bargangle in Briarwood. Separate from card 90851 and end text 90852."
         }
       ],
       "description_string_id": 90851,
       "intro_text_string_id": 90849,
       "end_text_string_id": 90852,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90855
     },
     {
       "id": 3000039,
@@ -4042,34 +4194,20 @@
           "evidence": "(R) quest id 3000039 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte a6634fec, Chapter 1: The Small Wooden Box: membership required to begin, Adventurer job. Ordered goals and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E10; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "Global.Text 90866: Find the Briarwood fort guard who has possession of the wooden box. Separate from card 90862 and end text 90863."
         }
       ],
       "description_string_id": 90862,
       "intro_text_string_id": 90860,
       "end_text_string_id": 90863,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90866
     },
     {
       "id": 3000040,
@@ -4167,42 +4305,24 @@
           "evidence": "(R) quest id 3000040 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte 87e0c4, Chapter 1: There's Fungus Among Us!: membership required to begin, Adventurer job. Ordered goals and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+          "kind": "client",
+          "evidence": "Global.Text 90877: Defeat Fungus Golems in the Mushroom Cavern. Separate from card 90873 and end text 90874."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E11; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "kind": "wiki",
+          "evidence": "Fanbyte 87e0c4: Lieutenant Snibug asks 91454 (Yes/No) before he proposes the Mushroom Cavern errand in 90871."
         }
       ],
       "description_string_id": 90873,
       "intro_text_string_id": 90871,
       "end_text_string_id": 90874,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90877
     },
     {
       "id": 3000041,
@@ -4224,6 +4344,10 @@
             {
               "kind": "reconstructed",
               "evidence": "(R) lab/tools/quest_wire.py: 'Amaranthus' is the boss of fight 13007; winning the fight is the step"
+            },
+            {
+              "kind": "video",
+              "evidence": "Hcgd19OT6Pk 00:00: Snibug sends the player to defeat Amaranthus in Bristlewood Glade. Four Vileblooms are a separate bonus."
             }
           ],
           "encounter_id": 13007
@@ -4299,42 +4423,20 @@
           "evidence": "(R) quest id 3000041 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte 3e475e, Chapter 1: It's Business Time: members required to begin, Adventurer, named contacts and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E12; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "kind": "client",
+          "evidence": "Global.Text 90896: Defeat the floren inside of Bristlewood Glade."
         }
       ],
       "description_string_id": 90888,
       "intro_text_string_id": 90886,
       "end_text_string_id": 90889,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90896
     },
     {
       "id": 3000042,
@@ -4364,9 +4466,23 @@
             {
               "kind": "wiki",
               "evidence": "the gift comes from the named NPC, a talk rather than a ground object"
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94228 pickup topic, 94225: Here you go! One Pink Paws Bowl, already gift-wrapped!"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Inferred from the four pickup lines and stock: Florina bowl, Jennifer conditioner, Twiggi food; Bowawow brush by elimination. Exact attribution unconfirmed."
             }
           ],
-          "npc_id": 9500000482
+          "npc_id": 9500000482,
+          "lines": [
+            {
+              "text_id": 94225
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -4388,9 +4504,23 @@
             {
               "kind": "wiki",
               "evidence": "the gift comes from the named NPC, a talk rather than a ground object"
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94228 pickup topic, 94229: Here's some Party Conditioner, already packaged for delivery!"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Inferred from the four pickup lines and stock: Florina bowl, Jennifer conditioner, Twiggi food; Bowawow brush by elimination. Exact attribution unconfirmed."
             }
           ],
-          "npc_id": 9500000247
+          "npc_id": 9500000247,
+          "lines": [
+            {
+              "text_id": 94229
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -4412,9 +4542,23 @@
             {
               "kind": "wiki",
               "evidence": "the gift comes from the named NPC, a talk rather than a ground object"
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94228 pickup topic, 94241: Here's the Massage Brush that was ordered. I took the liberty of wrapping it up for you. I hope that's all right!"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Inferred from the four pickup lines and stock: Florina bowl, Jennifer conditioner, Twiggi food; Bowawow brush by elimination. Exact attribution unconfirmed."
             }
           ],
-          "npc_id": 9500000328
+          "npc_id": 9500000328,
+          "lines": [
+            {
+              "text_id": 94241
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -4436,9 +4580,23 @@
             {
               "kind": "wiki",
               "evidence": "the gift comes from the named NPC, a talk rather than a ground object"
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94228 pickup topic, 94231: One bag of Super Pet Food, boxed up and ready to go!"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Inferred from the four pickup lines and stock: Florina bowl, Jennifer conditioner, Twiggi food; Bowawow brush by elimination. Exact attribution unconfirmed."
             }
           ],
-          "npc_id": 9500000720
+          "npc_id": 9500000720,
+          "lines": [
+            {
+              "text_id": 94231
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -4515,42 +4673,24 @@
           "evidence": "(R) quest id 3000042 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte 1f2dc1f3, Chapter 1: Pampered Pets: members required to begin, Adventurer, named contacts and payout."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 91468: Pick up gifts for Darkthorne's pets from vendors around Sacred Grove."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E13; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "evidence": "(R) One shopping list, four different suppliers before returning to Snibug. No purchase or forced route documented. Item/speaker matches below inferred, not filmed."
         }
       ],
       "description_string_id": 91465,
       "intro_text_string_id": 91463,
       "end_text_string_id": 91466,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 91468
     },
     {
       "id": 3000043,
@@ -4606,42 +4746,20 @@
           "evidence": "(R) quest id 3000043 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte bb439b9d, Chapter 1: Report to Captain Chugug: members required to begin, Adventurer, named contacts and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E14; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "kind": "client",
+          "evidence": "Global.Text 90909: Speak with Captain Chugug in Briarheart, beyond Tanglewood Fort."
         }
       ],
       "description_string_id": 90905,
       "intro_text_string_id": 90903,
       "end_text_string_id": 90906,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90909
     },
     {
       "id": 3000044,
@@ -4722,38 +4840,15 @@
           "evidence": "(R) quest id 3000044 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E15; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "kind": "wiki",
+          "evidence": "Fanbyte df8e00c1, Chapter 1: The Empty Box: members required to begin, Adventurer, named contacts and payout."
         }
       ],
       "description_string_id": 93896,
       "intro_text_string_id": 93894,
       "end_text_string_id": 93897,
-      "enabled": true
+      "enabled": true,
+      "members_only": true
     },
     {
       "id": 3000045,
@@ -4773,7 +4868,13 @@
               "evidence": "Return to Geoffrey in the Royal Palace (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_bearer_of_bad_news_e7cbfe)."
             }
           ],
-          "npc_id": 9000000330
+          "npc_id": 9000000330,
+          "lines": [
+            {
+              "text_id": 90915
+            }
+          ],
+          "complete_after_dialogue": true
         }
       ],
       "rewards": [
@@ -4834,38 +4935,24 @@
           "evidence": "(R) quest id 3000045 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte 33def5ec, Chapter 1: Bearer of Bad News: members required to begin, Adventurer, named contacts and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+          "kind": "client",
+          "evidence": "Global.Text 90918: Return to Geoffrey in the Royal Palace and break the news."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E16; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "kind": "client",
+          "evidence": "Global.Text 94243 precedes 90912 at Vittorio. Geoffrey starts with 90915, then rebukes the player in 140467. Both sequences in Fanbyte 33def5ec."
         }
       ],
       "description_string_id": 90914,
       "intro_text_string_id": 90912,
-      "end_text_string_id": 90915,
-      "enabled": true
+      "end_text_string_id": 140467,
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90918
     },
     {
       "id": 3000046,
@@ -5380,9 +5467,23 @@
             {
               "kind": "wiki",
               "evidence": "Find Tilda (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_how_to_clean_98dc41)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391264: Tilda finds the book held for Roxana at Ladyslipper’s request."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Accept the book after Tilda’s one reply; a separate handoff animation or inventory item is not established."
             }
           ],
-          "npc_id": 9500000718
+          "npc_id": 9500000718,
+          "lines": [
+            {
+              "text_id": 391264
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -5443,30 +5544,24 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+          "kind": "wiki",
+          "evidence": "FR_Quest:How_to_Clean (fr_quest_How_to_Clean_3422b5e1): members only after Chapter 1: Rumors of Briarwood. Roxana → Tilda at Druid Academy → Roxana. Baseball Cap and 12 coins."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
+          "kind": "video",
+          "evidence": "kzQwygvZGos 00:00–00:44: How to Clean tracker says “Get the \"How to Clean\" book from Tilda Timidleaf in Shrouded Glade.” with Find Tilda as the goal (391259, 391260)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "Global.Text 391254, 391256: Roxana’s offer and card summary, distinct from the tracker. 391262 is the return goal and 391257 her reply."
         }
       ],
       "description_string_id": 391256,
       "intro_text_string_id": 391254,
       "end_text_string_id": 391257,
-      "enabled": true
+      "enabled": true,
+      "journal_description_string_id": 391259,
+      "members_only": true
     },
     {
       "id": 3000054,
@@ -5788,12 +5883,17 @@
           "kind": "talk_to_npc",
           "id": 1,
           "npc_id": 9500000941,
-          "dialogue_string_id": 94258,
           "text_string_id": 100080,
+          "lines": [
+            {
+              "text_id": 384144,
+              "response_text_id": 4826
+            }
+          ],
           "source": [
             {
-              "kind": "client",
-              "evidence": "'Convince Shakey at the Wildwood Speedway to send the rest of Ricky's pit crew.' (1842066294); Shakey's reply locale 94258 'Tell Ricky I'll come fix his car'"
+              "kind": "video",
+              "evidence": "CRhgVPzBnCg at 2418-2420s: Shakey at Wildwood Speedway says Global.Text 384144 ('Ricky crashed his kart? Again?') with an Exit response (4826). At 2436s the log confirms Call the Crew! credit for talking to Shakey."
             },
             {
               "kind": "client",

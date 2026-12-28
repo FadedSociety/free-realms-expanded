@@ -160,6 +160,7 @@ const RANDOM_MAX_VALUE: u32 = 999;
 const CHAIN_SCORE: u32 = 400;
 const CHAIN_TILE_SCORE: u32 = 200;
 const COLLECTABLE_SCORE: u32 = 500;
+const BONUS_SCORE: u32 = 2_000;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Type8Kind {
@@ -170,6 +171,7 @@ pub struct Type8Kind {
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Type8Goal {
+    /// Movie cart slot. The array order stays stable for saved counts and objectives.
     pub index: i32,
     pub value: u16,
     /// Quota in tiles, as sent by `OnQuotaInitMsg`.
@@ -227,6 +229,9 @@ pub struct Type8Run {
     pub phase: Type8Phase,
     pub board: Vec<u16>,
     pub idle: Vec<bool>,
+    /// Creation serial by cell. Empty until the first replacement (row-major build).
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tile_order: Vec<u32>,
     pub tile_queue: Vec<u16>,
     pub random_queue: Vec<u16>,
     pub rng: u32,
@@ -349,8 +354,15 @@ enum Counts {
     Chain,
     /// Levels cleared.
     Levels,
-    /// ponytail: locked tiles are not in the engine, so this row stays at nothing until they are.
+    /// Locked tiles opened by accepted chains across the run.
     Locked,
+}
+
+impl Counts {
+    // The HUD counts unlocks as well as bundles (W77M5zohdGk 0:06, iud_NyVa_2o 51:31).
+    fn shows_progress(self) -> bool {
+        matches!(self, Self::Bin(_) | Self::Locked)
+    }
 }
 
 /// One row of the Goals panel, under the client's own text.
@@ -422,6 +434,13 @@ impl Content {
         }
     }
 
+    // Copper Mining (8-xEkC9mPl0): goal complete at 12 ore (2:20), still
+    // playing at 41 (6:58). Locale 19325: gather until the blue bar empties.
+    // The legacy node and practice boards are not numbered ore rows.
+    fn runs_until_expiry(&self) -> bool {
+        self.timed_harvest || is_ore_row(self.game_id)
+    }
+
     fn chain_seconds(&self, run: &Type8Run, tiles: u32) -> u32 {
         let base = 2 * tiles;
         if !self.timed_harvest {
@@ -483,6 +502,25 @@ impl Content {
         content.spec.goals.clone_from(&level.goals);
         content.spec.duration_seconds = level.duration_seconds;
         Some(content)
+    }
+
+    /// (R) Mail's "all levels" target sets the length of the run. No later
+    /// town layouts were recovered: deal a fresh board with the town's own
+    /// four bags. Timing out after level one banks the primary, not a new board.
+    fn next_mail_level(&self, run: &Type8Run) -> Option<Self> {
+        if self.profile_id != osfr_tools::mail_sorting::POSTMAN_PROFILE_ID
+            || !self.objectives.iter().any(|row| row.counts == Counts::Levels && row.target > self.level)
+            || !quotas_met(run, &self.spec)
+        {
+            return None;
+        }
+        let mut next = self.clone();
+        next.level += 1;
+        // (R) Sanctuary's MatchThreeLevelData 3761–3812 raises hazard weight
+        // and seconds together. ServerTileGenerator uses locks for hazards.
+        next.locked_percent = (self.locked_percent + 1).min(100);
+        next.spec.duration_seconds = (self.spec.duration_seconds + 5).min(MAX_REMAINING_MS / 1000);
+        Some(next)
     }
 
     /// Every later level is a valid board. Its goal count is the first level's, so a run saved
@@ -826,6 +864,7 @@ impl Type8Engine {
                 || a.instance_id >= s.next_instance_id
                 || a.board.len() > MAX_BOARD_CELLS
                 || a.idle.len() != a.board.len()
+                || (!a.tile_order.is_empty() && a.tile_order.len() != a.board.len())
                 || a.tile_queue.len() > QUEUE_TARGET * 2
                 || a.random_queue.len() > QUEUE_TARGET * 2
                 || a.rng == 0
@@ -858,6 +897,10 @@ impl Type8Engine {
         if id < self.first_instance_id {
             return Err(invalid("mining instance below its namespace"));
         }
+        // Direct replay, like begin_game, starts on the selected game's first board.
+        if self.content.level > 1 {
+            self.content = Arc::clone(&self.games[&self.game_id]);
+        }
         let rng = self.content.spec.seed ^ (id as u32).wrapping_mul(0x9e37_79b9);
         let run = Type8Run {
             instance_id: id,
@@ -876,6 +919,7 @@ impl Type8Engine {
             reshuffles: 0,
             end_sent: false,
             best_chain: 0,
+            tile_order: Vec::new(),
         };
         self.state.next_instance_id = next;
         self.state.active = Some(run);
@@ -939,22 +983,21 @@ impl Type8Engine {
             }
             // (R) Retail's primary goal is the first level (f3ZJ9i5YnaI 2:28). Timing out
             // later keeps that win, but does not count the unfinished level as cleared.
-            let timed = self.content.timed_harvest;
+            let timed = self.content.runs_until_expiry();
             let cleared = self.content.level > 1 || (timed && quotas_met(run, &self.content.spec));
             run.phase = if cleared {
                 Type8Phase::LevelComplete
             } else {
                 Type8Phase::Lost
             };
-            if timed {
-                message(&mut out, run.instance_id, self.game_id, "OnActiveMsg\tfalse")?;
-            } else if cleared {
+            if !timed && cleared {
                 let mut last = (*self.content).clone();
                 last.levels.clear();
                 self.content = Arc::new(last);
             }
-            // Whole-movie pause suppresses the native end-stage timers, so a
-            // paused loss resumes the movie before StopLevel.
+            // StopLevel pauses the grid. Do not send OnActiveMsg(false):
+            // SoeClient.OnActiveMsg also pauses GameClient.GameApplyTick,
+            // stranding both SendNextLevel and the delayed GameOver callback.
             if run.paused {
                 message(&mut out, run.instance_id, self.game_id, "OnPauseMsg\ttrue")?;
                 run.paused = false;
@@ -1092,16 +1135,23 @@ impl Type8Engine {
                             false,
                             self.content.spawns(),
                         )?;
+                        // GameData: DRAG (1), plus STOPATQUOTA (2) only on finite boards.
+                        let flags = if self.content.runs_until_expiry() { 1 } else { 3 };
                         message(
                             &mut out,
                             id,
                             self.game_id,
                             &format!(
-                                "OnLevelInitMsg\t{}\t{}\t3",
+                                "OnLevelInitMsg\t{}\t{}\t{flags}",
                                 self.content.level, self.content.spec.duration_seconds
                             ),
                         )?;
-                        for (index, goal) in self.content.spec.goals.iter().enumerate() {
+                        // GameClient.OnQuotaInitMsg also centers the row using
+                        // the parity of the last slot. Always initialize in slot order.
+                        let goals = &self.content.spec.goals;
+                        for index in 0..goals.len() as i32 {
+                            let goal = goals.iter().find(|g| g.index == index)
+                                .ok_or_else(|| invalid("missing quota slot"))?;
                             message(
                                 &mut out,
                                 id,
@@ -1299,21 +1349,16 @@ impl Type8Engine {
                         )?;
                     }
                 }
-                ["OnNextLevelMsg"] if run.phase == Type8Phase::LevelComplete
-                    && !self.content.levels.is_empty() =>
-                {
-                    let level = self.content.next_level();
-                    let level = level.ok_or_else(|| invalid("no next level"))?;
-                    run.phase = Type8Phase::LevelOffered;
-                    run.collected = vec![0; level.spec.goals.len()];
-                    run.remaining_ms = level.spec.duration_seconds * 1000;
-                    run.paused = true;
-                    let text = format!("OnNextLevelMsg\t{}\t0\t0", level.level);
-                    message(&mut out, id, self.game_id, &text)?;
-                    advanced = Some(Arc::new(level));
-                }
-                ["OnNextLevelMsg"] => {
-                    if run.phase == Type8Phase::LevelComplete {
+                ["OnNextLevelMsg"] if run.phase == Type8Phase::LevelComplete => {
+                    if let Some(level) = self.content.next_level().or_else(|| self.content.next_mail_level(run)) {
+                        run.phase = Type8Phase::LevelOffered;
+                        run.collected.fill(0);
+                        run.remaining_ms = level.spec.duration_seconds * 1000;
+                        run.paused = true;
+                        let text = format!("OnNextLevelMsg\t{}\t0\t0", level.level);
+                        message(&mut out, id, self.game_id, &text)?;
+                        advanced = Some(Arc::new(level));
+                    } else {
                         run.phase = Type8Phase::Won;
                         next.completed = next
                             .completed
@@ -1325,6 +1370,7 @@ impl Type8Engine {
                         out.payout = self.payout(run, unlocked);
                     }
                 }
+                ["OnNextLevelMsg"] => {} // Duplicate advance, or a board still in progress.
                 ["FRServer_GameOver"] => {
                     if terminal && !run.end_sent {
                         let won = run.phase == Type8Phase::Won;
@@ -1390,7 +1436,7 @@ impl Type8Engine {
             bonus: row.category == 4,
             stars: i32::try_from(paid(index).stars).unwrap_or(0),
             coins: i32::try_from(paid(index).coins).unwrap_or(0),
-            total: if matches!(row.counts, Counts::Bin(_)) { row.target } else { 0 },
+            total: if row.counts.shows_progress() { row.target } else { 0 },
             failure_condition: false,
             members_only: false,
         };
@@ -1423,7 +1469,7 @@ impl Type8Engine {
         self.content.objectives.iter().map(fact).collect()
     }
 
-    /// The panel's updates for what one message moved: a bin's new count, and a goal just met.
+    /// Update the panel and offer together, stopping each counter once its goal is met.
     fn report_goals(&self, before: &[u32], out: &mut Type8Outcome) {
         let after = self.panel_facts();
         if before.is_empty() || after.len() != before.len() {
@@ -1431,13 +1477,13 @@ impl Type8Engine {
         }
         for (index, row) in self.content.objectives.iter().enumerate() {
             let (was, now, id) = (before[index], after[index], index as u32 + 1);
-            if now == was {
+            if now == was || was >= row.target {
                 continue;
             }
-            if matches!(row.counts, Counts::Bin(_)) {
+            if row.counts.shows_progress() {
                 out.replies.extend(osfr_tools::minigame::goal_progress_packets(id, now.min(row.target)));
             }
-            if was < row.target && now >= row.target {
+            if now >= row.target {
                 out.replies.extend(osfr_tools::minigame::goal_done_packets(id));
             }
         }
@@ -1692,9 +1738,13 @@ fn validate_spec(spec: &Type8BoardSpec) -> io::Result<()> {
     // baskets are 400-block selectables (`HandleSelectableTile`). The recovered
     // client names them with `LookupString(sGAME + "Value" + value)`, so the
     // emitting content owns choosing a value that resolves.
+    let mut slots = [false; MAX_GOALS];
     if spec.goals.len() > MAX_GOALS
         || spec.goals.iter().any(|g| {
-            !(spec.selectable.contains(&g.value) || spec.collectable.contains(&g.value))
+            let slot = g.index as usize;
+            slot >= spec.goals.len()
+                || std::mem::replace(&mut slots[slot], true)
+                || !(spec.selectable.contains(&g.value) || spec.collectable.contains(&g.value))
                 || g.per_reward == 0
                 || g.quota % g.per_reward != 0
         })
@@ -1833,6 +1883,7 @@ fn initialize_board(
     }
     run.board = vec![TILE_EMPTY; spec.width * spec.height];
     run.idle = vec![true; spec.width * spec.height];
+    run.tile_order.clear();
     run.tile_queue.clear();
     for y in 0..spec.height {
         for x in 0..spec.width {
@@ -2002,6 +2053,19 @@ fn random_tile(
     category_tile(run, spec, 400)
 }
 
+// Grid.aTiles starts in map order. Falling moves the same object; regenTile and
+// doWildTiles append a new object. Reserve enough serials for one board mutation.
+fn next_tile_serial(run: &mut Type8Run) -> io::Result<u32> {
+    if run.tile_order.is_empty() {
+        run.tile_order.extend(0..run.board.len() as u32);
+    }
+    let last = run.tile_order.iter().copied().max().unwrap_or(0);
+    if last >= u32::MAX - MAX_BOARD_CELLS as u32 {
+        return Err(invalid("mining tile order overflow"));
+    }
+    Ok(last + 1)
+}
+
 fn gravity(
     run: &mut Type8Run,
     spec: &Type8BoardSpec,
@@ -2009,6 +2073,7 @@ fn gravity(
     game_id: i32,
     spawns: Spawns<'_>,
 ) -> io::Result<()> {
+    let mut serial = if spawns.powerups.is_empty() { 0 } else { next_tile_serial(run)? };
     // AS2 scans columns right-to-left and holes bottom-to-top; the earliest
     // queued replacement ends lowest among the new top rows of that column.
     // Each column runs from its own first tile, which is where `Grid.checkFalls`
@@ -2021,12 +2086,16 @@ fn gravity(
         for y in (top..=bottom).rev() {
             let i = y * spec.width + x;
             let value = run.board[i];
-            if value == TILE_EMPTY || value == TILE_BLOCKER {
+            if value == TILE_EMPTY {
                 continue;
             }
             target -= 1;
             if target != y {
-                run.board[target * spec.width + x] = value;
+                let dest = target * spec.width + x;
+                run.board[dest] = value;
+                if serial != 0 {
+                    run.tile_order[dest] = run.tile_order[i];
+                }
                 run.board[i] = TILE_EMPTY;
                 run.idle[target * spec.width + x] = false;
             }
@@ -2038,8 +2107,13 @@ fn gravity(
                 .first()
                 .ok_or_else(|| invalid("mining tile queue empty"))?;
             run.tile_queue.remove(0);
-            run.board[target * spec.width + x] = value;
-            run.idle[target * spec.width + x] = false;
+            let dest = target * spec.width + x;
+            run.board[dest] = value;
+            run.idle[dest] = false;
+            if serial != 0 {
+                run.tile_order[dest] = serial;
+                serial += 1;
+            }
             if run.tile_queue.len() < QUEUE_MIN {
                 let mut add = Vec::new();
                 for _ in 0..QUEUE_BATCH {
@@ -2097,10 +2171,17 @@ fn collect_fall(
     run.collected[goal_index] = run.collected[goal_index]
         .checked_add(1)
         .ok_or_else(|| invalid("mining collected overflow"))?;
-    let goal = spec.goals[goal_index].clone();
+    let goal = &spec.goals[goal_index];
+    // GameLevel.HandleBonusTile uses GameData.nBONUS_SCORE and SCORE_BONUS
+    // for gems, not the ordinary ore feedback (SCORE_COLLECTABLE).
+    let (score, kind) = if is_ore_row(game_id) && (700..800).contains(&value) {
+        (BONUS_SCORE, 1)
+    } else {
+        (COLLECTABLE_SCORE, 3)
+    };
     run.score = run
         .score
-        .checked_add(COLLECTABLE_SCORE)
+        .checked_add(score)
         .filter(|s| *s <= 1_000_000_000)
         .ok_or_else(|| invalid("mining score overflow"))?;
     message(
@@ -2108,15 +2189,15 @@ fn collect_fall(
         run.instance_id,
         game_id,
         &format!(
-            "OnQuotaUpdateMsg\t{goal_index}\t{}\t{}\t{}",
-            run.collected[goal_index], goal.quota, goal.per_reward
+            "OnQuotaUpdateMsg\t{}\t{}\t{}\t{}",
+            goal.index, run.collected[goal_index], goal.quota, goal.per_reward
         ),
     )?;
     message(
         out,
         run.instance_id,
         game_id,
-        &format!("OnLevelEventMsg\t21\t{COLLECTABLE_SCORE}\t3"),
+        &format!("OnLevelEventMsg\t21\t{score}\t{kind}"),
     )?;
     gravity(run, spec, out, game_id, content.spawns())?;
     settle_after_collect(run, content, out, game_id)
@@ -2152,8 +2233,8 @@ fn collect_chain_goals(
             run.instance_id,
             game_id,
             &format!(
-                "OnQuotaUpdateMsg\t{goal_index}\t{}\t{}\t{}",
-                run.collected[goal_index], goal.quota, goal.per_reward
+                "OnQuotaUpdateMsg\t{}\t{}\t{}\t{}",
+                goal.index, run.collected[goal_index], goal.quota, goal.per_reward
             ),
         )?;
     }
@@ -2174,7 +2255,7 @@ fn settle_after_collect(
     game_id: i32,
 ) -> io::Result<()> {
     let spec = &content.spec;
-    if !content.timed_harvest && quotas_met(run, spec) {
+    if !content.runs_until_expiry() && quotas_met(run, spec) {
         run.phase = Type8Phase::LevelComplete;
         message(out, run.instance_id, game_id, &format!("OnStopLevel\t{}\ttrue", content.level))?;
     } else if !has_move(run, spec) {
@@ -2325,12 +2406,14 @@ fn wild_tiles(
     out: &mut Type8Outcome,
     game_id: i32,
 ) -> io::Result<()> {
-    let mut tiles = init_random_tiles(run, spec, is_selectable);
+    let mut tiles = init_random_tiles(run, spec, TILE_POWERUP_WILDTILE);
+    let mut serial = next_tile_serial(run)?;
     // The pressed tile turns into a wildcard first (`doWildTiles`, 1035-1046)
     // and is popped out of the array, so it is never redrawn.
-    run.board[board_index(spec, points[0])] = TILE_WILDCARD;
-    run.idle[board_index(spec, points[0])] = false;
-    tiles.retain(|tile| *tile != points[0]);
+    let pressed = board_index(spec, points[0]);
+    run.board[pressed] = TILE_WILDCARD;
+    run.idle[pressed] = false;
+    run.tile_order[pressed] = serial;
     // The original loops the full `_nPower`, stopping early only when the array is
     // exhausted (1011-1031). The client list must name every implied tile, and a
     // pool shorter than `power` shortens the implied count.
@@ -2345,8 +2428,11 @@ fn wild_tiles(
         if picked != (x, y) || !run.idle[board_index(spec, (x, y))] {
             return Err(invalid("mining action tile mismatch"));
         }
-        run.board[board_index(spec, (x, y))] = TILE_WILDCARD;
-        run.idle[board_index(spec, (x, y))] = false;
+        let i = board_index(spec, (x, y));
+        run.board[i] = TILE_WILDCARD;
+        run.idle[i] = false;
+        serial += 1;
+        run.tile_order[i] = serial;
     }
     Ok(())
 }
@@ -2361,9 +2447,7 @@ fn destruction(
     out: &mut Type8Outcome,
     game_id: i32,
 ) -> io::Result<()> {
-    let mut tiles = init_random_tiles(run, spec, |value| {
-        is_selectable(value) || value == TILE_BLOCKER
-    });
+    let mut tiles = init_random_tiles(run, spec, TILE_POWERUP_DESTRUCT);
     // `StartDestruction` 1102-1165 draws the pressed tile first and then loops
     // `_nPower` over the remaining idle selectables/blockers, stopping early only
     // when the pool is exhausted; the implied count must therefore be supplied.
@@ -2371,7 +2455,6 @@ fn destruction(
         return Err(invalid("mining action exceeds its power"));
     }
     run.board[board_index(spec, points[0])] = TILE_EMPTY;
-    tiles.retain(|tile| *tile != points[0]);
     let expected = power.min(tiles.len() + 1);
     if points.len() != expected {
         return Err(invalid("mining action tile count does not match the spawn"));
@@ -2399,16 +2482,17 @@ fn shuffle_tiles(
     out: &mut Type8Outcome,
     game_id: i32,
 ) -> io::Result<()> {
-    let mut candidates = init_random_tiles(run, spec, |value| {
-        value >= TILE_WILDCARD && value != TILE_BLOCKER && value != TILE_DROPZONE
-    });
+    let mut candidates = init_random_tiles(run, spec, TILE_POWERUP_SHUFFLE);
     // Recovered `StartShuffle` 1166-1249: `doWildTiles(PRESSED)` first, then the
     // pressed coordinate is shifted out of the client list and `_nPower` drops by
     // one, so the rotation never includes it and a powerup can never be recycled.
     // `InitRandomTileArray(IDLE)` also excludes the freshly appeared wildcard.
     candidates.retain(|tile| *tile != points[0]);
-    run.board[board_index(spec, points[0])] = TILE_WILDCARD;
-    run.idle[board_index(spec, points[0])] = false;
+    let pressed = board_index(spec, points[0]);
+    let serial = next_tile_serial(run)?;
+    run.board[pressed] = TILE_WILDCARD;
+    run.idle[pressed] = false;
+    run.tile_order[pressed] = serial;
     if power == 0 {
         return Err(invalid("mining action exceeds its power"));
     }
@@ -2419,15 +2503,15 @@ fn shuffle_tiles(
     if points.len() != cap + 1 {
         return Err(invalid("mining action tile count does not match the spawn"));
     }
-    let mut placements: Vec<(usize, usize)> = Vec::new();
-    for &(x, y) in points.iter().skip(1) {
+    let placements = &points[1..];
+    for &(x, y) in placements {
         let Some(picked) = get_random_tile(run, out, game_id, &mut candidates)? else {
             break;
         };
         if picked != (x, y) || !run.idle[board_index(spec, (x, y))] {
             return Err(invalid("mining action tile mismatch"));
         }
-        placements.push((x, y));
+
     }
     let n = placements.len();
     // Snapshot the drawn values before any write; the pressed tile stays a
@@ -2436,12 +2520,16 @@ fn shuffle_tiles(
         .iter()
         .map(|&position| run.board[board_index(spec, position)])
         .collect();
-    let destinations = shuffle_placements(&drawn_values, &placements);
+    let drawn_order: Vec<_> = placements.iter().map(|&p| run.tile_order[board_index(spec, p)]).collect();
+    let destinations = shuffle_placements(&drawn_values, placements);
     for index in 0..n {
         // The mover of index `i` is the tile drawn at `(i + n - 1) % n`, which
         // the recovered list parks for slot `i`.
-        let mover = drawn_values[(index + n - 1) % n];
-        run.board[board_index(spec, destinations[index])] = mover;
+        let mover = (index + n - 1) % n;
+        let dest = board_index(spec, destinations[index]);
+        run.board[dest] = drawn_values[mover];
+        run.tile_order[dest] = drawn_order[mover];
+        run.idle[dest] = false;
     }
     Ok(())
 }
@@ -2721,21 +2809,26 @@ fn action_draw(run: &mut Type8Run, out: &mut Type8Outcome, game_id: i32) -> io::
     Ok(value as u32)
 }
 
-/// Recovered `InitRandomTileArray` (`ServerGrid` 685-712): row-major board order
-/// over the playable rectangle, holding every idle eligible tile.
-fn init_random_tiles(
-    run: &Type8Run,
-    spec: &Type8BoardSpec,
-    eligible: impl Fn(u16) -> bool,
-) -> Vec<(usize, usize)> {
+/// Grid.RandomTileAddTiles iterates surviving objects, not their current grid
+/// addresses. Destruction appends a second pass over the blockers.
+fn init_random_tiles(run: &Type8Run, spec: &Type8BoardSpec, power: u16) -> Vec<(usize, usize)> {
     let mut tiles = Vec::new();
-    for y in 0..spec.height {
-        for x in 0..spec.width {
-            let i = board_index(spec, (x, y));
-            if run.idle[i] && eligible(run.board[i]) {
-                tiles.push((x, y));
-            }
+    for (i, &value) in run.board.iter().enumerate() {
+        let eligible = match power {
+            TILE_POWERUP_SHUFFLE => value >= TILE_WILDCARD,
+            TILE_POWERUP_DESTRUCT if value == TILE_BLOCKER => true,
+            _ => is_selectable(value),
+        };
+        if run.idle[i] && eligible {
+            tiles.push((i % spec.width, i / spec.width));
         }
+    }
+    if !run.tile_order.is_empty() || power == TILE_POWERUP_DESTRUCT {
+        tiles.sort_unstable_by_key(|&p| {
+            let i = board_index(spec, p);
+            (power == TILE_POWERUP_DESTRUCT && run.board[i] == TILE_BLOCKER,
+                run.tile_order.get(i).copied().unwrap_or(i as u32))
+        });
     }
     tiles
 }
@@ -2992,6 +3085,7 @@ mod shape_tests {
             reshuffles: 0,
             end_sent: false,
             best_chain: 0,
+            tile_order: Vec::new(),
         }
     }
 
@@ -3045,7 +3139,7 @@ mod shape_tests {
         assert!(broken(|shape| shape[12 * GRID + 5] = 4), "a dropzone under nothing");
     }
 
-    /// A bin's count and a goal met reach the panel once; a row with no bin only completes.
+    /// Bins and locks count up to their targets; a chain only reports completion.
     #[test]
     fn the_goals_panel_follows_the_run() {
         let directory = std::env::temp_dir().join(format!("type8-goals-{}", std::process::id()));
@@ -3061,32 +3155,40 @@ mod shape_tests {
             Objective { name_id: 3, category: 5, counts: Counts::Locked, target: 4 },
         ];
         engine.begin(engine.profile_id()).unwrap();
-        assert_eq!(engine.panel_goals().iter().map(|goal| goal.total).collect::<Vec<_>>(), [2, 0, 0]);
+        assert_eq!(engine.panel_goals().iter().map(|goal| goal.total).collect::<Vec<_>>(), [2, 0, 4]);
 
         let per_reward = engine.content.spec.goals[0].per_reward;
         let before = engine.panel_facts();
         let run = engine.state.active.as_mut().unwrap();
         run.collected[0] = per_reward;
         run.best_chain = 4;
+        engine.unlocked = 1;
         let mut out = Type8Outcome::default();
         engine.report_goals(&before, &mut out);
-        assert_eq!(out.replies, osfr_tools::minigame::goal_progress_packets(1, 1), "one bundle of two");
+        let mut progress = osfr_tools::minigame::goal_progress_packets(1, 1).to_vec();
+        progress.extend(osfr_tools::minigame::goal_progress_packets(3, 1));
+        assert_eq!(out.replies, progress, "one bundle and one unlock");
 
         let before = engine.panel_facts();
         let run = engine.state.active.as_mut().unwrap();
         run.collected[0] = per_reward * 3;
         run.best_chain = 6;
+        engine.unlocked = 5;
         let mut out = Type8Outcome::default();
         engine.report_goals(&before, &mut out);
         let mut met = osfr_tools::minigame::goal_progress_packets(1, 2).to_vec();
         met.extend(osfr_tools::minigame::goal_done_packets(1));
         met.extend(osfr_tools::minigame::goal_done_packets(2));
-        assert_eq!(out.replies, met, "capped at the target, and both goals met");
+        met.extend(osfr_tools::minigame::goal_progress_packets(3, 4));
+        met.extend(osfr_tools::minigame::goal_done_packets(3));
+        assert_eq!(out.replies, met, "capped counters before completion");
 
         let before = engine.panel_facts();
+        engine.unlocked += 1;
+        engine.state.active.as_mut().unwrap().collected[0] += per_reward;
         let mut out = Type8Outcome::default();
         engine.report_goals(&before, &mut out);
-        assert!(out.replies.is_empty(), "nothing moved");
+        assert!(out.replies.is_empty(), "completed goals stay complete");
 
         engine.state.active = None;
         assert!(engine.handle(&[39, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]).is_ok(), "no run, no panic");

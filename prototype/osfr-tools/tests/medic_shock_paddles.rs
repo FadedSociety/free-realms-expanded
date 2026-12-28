@@ -26,7 +26,7 @@ const DOCALOC: u64 = 9_000_000_071;
 const QUEST: u32 = 3_090_023;
 const MAP: ZoneQuests = ZoneQuests { default_file: "briarwood.json", files: &[], runtime: &[] };
 
-fn lesson(mut game: Gameplay, fight: &director::Fight, paddles_kit: bool) {
+fn lesson(fixture: &Fixture, mut game: Gameplay, fight: &director::Fight, paddles_kit: bool) {
     let quest = ZoneQuest::from_record(quest_records::shipped_quest(QUEST), DOCALOC, DOCALOC, MEDIC);
     let mut now = 1000;
     let at = MAP.at(CHARACTER, DOCALOC);
@@ -105,6 +105,7 @@ fn lesson(mut game: Gameplay, fight: &director::Fight, paddles_kit: bool) {
     quest_battle::leave(&mut game, &arena, &mut now);
     MAP.turn_in(&mut game, CHARACTER, &quest, MEDIC, &mut now);
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Completed);
+    fixture.paid_save(&game, &at, QUEST, 1, "shock paddles");
     assert!(game.state().inventory.items.iter().any(|item| item.definition_id == 18652 && item.count == 1));
 }
 
@@ -115,9 +116,9 @@ fn docaloc_accepts_a_single_three_soldier_hit_from_the_learned_skill_or_equipped
     seed_quest(&mut state, 3_090_020, QuestStatus::Completed, &[6, 1]);
     seed_quest(&mut state, 3_090_021, QuestStatus::Completed, &[1, 1]);
     let fight = director::load_dir(&content_dir()).unwrap().into_iter().find(|f| f.id == 14098).unwrap();
-    lesson(member(&fixture, state.clone()), &fight, false);
+    lesson(&fixture, member(&fixture, state.clone()), &fight, false);
     let weapon = state.inventory.equipment.iter().find(|s| s.profile_id == MEDIC && s.slot == 7).unwrap();
     let item = state.inventory.items.iter_mut().find(|i| i.id == weapon.item_id).unwrap();
     item.definition_id = 75071; // Clear + Shock Paddles, Power 3.
-    lesson(member(&fixture, state), &fight, true);
+    lesson(&fixture, member(&fixture, state), &fight, true);
 }

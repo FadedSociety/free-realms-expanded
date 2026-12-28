@@ -50,6 +50,46 @@ fn card_quests_settle_only_after_their_own_decks() {
 }
 
 #[test]
+fn clancy_challenges_in_order_then_confesses_before_the_return_to_zelda() {
+    use npc_quest_chain::{dialogue_line, pending_turnin, release_end_screen, talk, zone_player_unlocked};
+
+    const HEART: u32 = 3_040_054;
+    const CLANCY: u64 = 9_500_000_106;
+    const ZELDA: u64 = 9_000_000_136;
+    let fixture = gathering::fixture().with_bulk_quests();
+    fixture.copy_content(card_game::CONTENT_FILE);
+    let game = zone_player_unlocked(&fixture, CHARACTER, 120, &[1, 120]);
+    let (camp, zelda) = shipped().giver(CHARACTER, ZELDA).unwrap();
+    let (woods, clancy) = shipped().giver(CHARACTER, CLANCY).unwrap();
+    let mut c = Client::new(game, camp.clone());
+    let offers = c.walk(zelda, Some(HEART)).unwrap();
+    assert_eq!(offers.last().unwrap().1.intro_text_string_id, 7949);
+    assert!(c.send(quest_reply(HEART, true)).unwrap().changed);
+
+    c.at = woods;
+    for (index, expected) in [439429, 439432, 439435, 439438].into_iter().enumerate() {
+        let deck = &DECKS[&(411 + index as u32)];
+        assert_eq!(deck.owner, Some(CLANCY));
+        let page = talk(&mut c.game, &c.at, clancy, c.now);
+        let (body, choices) = dialogue_line(&page.replies);
+        assert_eq!(body, expected);
+        assert_eq!((choices[0][2], choices[1][2]), (439430, 14559));
+        // Leaving and reopening the challenge must not count as a win.
+        c.send(dialogue_choice(choices[1][0] as i32)).unwrap();
+        c.duel(HEART, index + 1, deck);
+    }
+    let confession = talk(&mut c.game, &c.at, clancy, c.now);
+    assert_eq!(npc_quest_chain::dialogue_body(&confession), 439441);
+    assert_eq!(counts(&c.game, HEART), [1, 1, 1, 1, 1, 0, 0]);
+    c.send(dialogue_choice(1)).unwrap();
+    assert_eq!(counts(&c.game, HEART), [1, 1, 1, 1, 1, 1, 0]);
+    assert_eq!(pending_turnin(&c.game), None);
+    c.at = camp;
+    talk(&mut c.game, &c.at, zelda, c.now + 10);
+    release_end_screen(&mut c.game, &c.at, HEART, zelda, 7950, c.now + 12);
+}
+
+#[test]
 fn senari_sends_the_player_to_the_snowhill_baron() {
     let fixture = Fixture::new().with_bulk_quests();
     let catalogue = shipped();
@@ -102,9 +142,20 @@ impl Client {
             let (at, actor) = shipped().giver(CHARACTER, npc).unwrap();
             self.at = at;
             let menu = self.send(npc_interact(actor)).unwrap();
-            let choice = npc_quest_chain::find_menu_option(&menu, deck.label)
-                .unwrap_or_else(|| panic!("quest {quest} missing deck {} at {npc}", deck.game));
-            npc_select(actor, choice)
+            if matches!(quest, 3_040_054 | 3_040_059..=3_040_062) {
+                // A spoken challenge replaces, rather than duplicates, the direct deck row.
+                assert_eq!(npc_quest_chain::find_menu_option(&menu, deck.label), None);
+                let page = self.send(npc_select(actor, menu_option(&menu, TALK_LABEL))).unwrap();
+                let (_, rows) = npc_quest_chain::dialogue_line(&page.replies);
+                let play = rows.iter().find(|row| row[2] == 439430)
+                    .unwrap_or_else(|| panic!("quest {quest} missing Play Cards at {npc}"));
+                assert_eq!(play[0], deck.activity, "quest {quest} wrong deck at {npc}");
+                dialogue_choice(play[0] as i32)
+            } else {
+                let choice = npc_quest_chain::find_menu_option(&menu, deck.label)
+                    .unwrap_or_else(|| panic!("quest {quest} missing deck {} at {npc}", deck.game));
+                npc_select(actor, choice)
+            }
         } else {
             [&[167, 0, 1, 2][..], &deck.activity.to_le_bytes(), &[0; 4]].concat()
         };

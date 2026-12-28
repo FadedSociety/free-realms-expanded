@@ -84,7 +84,7 @@ fn progress(frame: &[u8]) -> Progress {
         remaining: f32_at(p, 16),
         clock: f32_at(p, 29),
         laps: u32_at(p, 20) as i32,
-        local: p[24] == 1,
+        local: u64_at(p, 0) == PLAYER,
         leaders: [u64_at(p, 41), u64_at(p, 49), u64_at(p, 57), u64_at(p, 65)],
     }
 }
@@ -136,9 +136,11 @@ fn drive(row: u32, speed: f32) -> Race {
     let green = race.schedule.iter().find(|s| matches!(s.frame, ScheduledFrame::Countdown(0))).unwrap();
     let countdown = kart.state().race.as_ref().unwrap();
     let start = countdown.countdown_started_ms + green.at_ms - countdown.countdown_offset_ms;
+    let laps = countdown.session.laps;
+    let opponents = u8::try_from(kart.entry_content().unwrap().npc_count).unwrap();
     let countdown_poses = kart.tick(start - 1).unwrap();
     let mut sent = kart.tick(start).unwrap();
-    for slot in 1..=7 {
+    for slot in 1..=opponents {
         let pose = |p: &&Vec<u8>| sub(p) == Some(5) && (p[80] >> 3) & 7 == slot;
         let grid = registered.iter().find(pose).unwrap();
         let mut clock = u32_at(grid, 81);
@@ -186,7 +188,7 @@ fn drive(row: u32, speed: f32) -> Race {
         order.push(finish_gate as usize - 1);
     }
     let mut last = race.start_position;
-    'laps: for _lap in 0..race.laps {
+    'laps: for _lap in 0..laps {
         for index in &order {
             let gate = &race.gates[*index];
             // Tick the clock in 50 ms steps along the leg, as the gateway's tick does.
@@ -221,7 +223,15 @@ fn drive(row: u32, speed: f32) -> Race {
 #[test]
 fn rivals_leave_the_grid_forward_without_teleporting() {
     // Client race_mini_map initMap: Sacred Grove, Snowhill, Briarwood, Wilds, Seaside.
-    for (row, map) in [(28, 1), (37, 2), (38, 3), (567, 4), (578, 5)] {
+    // Independent road collision plus the captured 0.11 m chassis clearance.
+    // The creation height is deliberately higher; do not hold the live karts there.
+    for (row, map, contact) in [
+        (28, 1, [85.30; 7]),
+        (37, 2, [8.57, 10.07, 8.01, 8.01, 8.01, 8.01, 8.01]),
+        (38, 3, [29.25, 28.82, 28.93, 28.26, 27.79, 29.43, 26.86]),
+        (567, 4, [98.01, 98.01, 98.01, 98.01, 96.56, 96.56, 96.56]),
+        (578, 5, [30.15, 29.88, 28.24, 28.13, 24.25, 24.32, 24.27]),
+    ] {
         let race = drive(row, 40.0);
         let config = race.register.iter().find(|p| sub(p) == Some(34)).unwrap();
         assert_eq!(u32_at(config, 8), map, "row {row} projects racers onto the wrong track");
@@ -229,6 +239,11 @@ fn rivals_leave_the_grid_forward_without_teleporting() {
             let pose = |p: &&Vec<u8>| sub(p) == Some(5) && (p[80] >> 3) & 7 == slot;
             let grid = race.register.iter().find(pose).unwrap();
             let go = race.after_green.iter().find(pose).unwrap();
+            let y = f32_at(grid, 44);
+            assert!((y - contact[usize::from(slot) - 1]).abs() < 0.25, "row {row} slot {slot}: {y}");
+            if row == 37 && slot == 2 {
+                assert!(f32_at(grid, 48) > 600.5, "outer slot must be on the bank");
+            }
             let dot = f32_at(grid, 28) * f32_at(go, 28) + f32_at(grid, 36) * f32_at(go, 36);
             assert!(dot > 0.4, "row {row} slot {slot} turned at Go: {dot}");
             for axis in [40, 44, 48] {
@@ -325,6 +340,132 @@ fn rivals_follow_the_road_through_crests_and_under_the_tunnel() {
     }
 }
 
+#[test]
+fn the_leader_takes_the_supported_branches_and_falls_between_the_lips() {
+    // X, Z, chassis Y, in race order. The air cuts lie well above the lower
+    // floor but below the lip; linear ramps to the floor miss these cuts.
+    let courses: &[(&str, &[[f32; 3]])] = &[
+        ("sg_kt_track", &[
+            [649.12, 793.54, 45.11], [469.13, 558.55, 36.18],
+            [492.00, 481.74, 47.08], [704.63, 462.84, 72.90],
+        ]),
+        ("sh_kt_track", &[[444.41, 261.78, 53.63]]),
+        ("sg_kt_track2", &[
+            [310.72, 513.40, 10.73], [188.69, 483.05, 19.53], [197.10, 221.92, 57.05],
+            [310.72, 513.40, 22.30], [347.52, 679.11, 25.78],
+        ]),
+        ("bw_kt_track", &[
+            [545.51, 395.90, 53.09], [277.09, 890.43, 41.96], [457.43, 789.58, 18.92],
+            [742.57, 965.84, 42.47], [825.55, 882.32, 43.94], [830.95, 863.06, 39.60],
+        ]),
+        ("ss_kt_track", &[
+            [707.22, 659.36, 55.55], [623.14, 675.80, 69.95], [463.04, 627.39, 114.29],
+            [239.40, 528.15, 49.47], [235.25, 475.88, 36.24],
+        ]),
+    ];
+    let ai = KartAi::load(&content()).unwrap().unwrap();
+    let tracks = kart_tracks::load(&content()).unwrap();
+    for &(scene, cuts) in courses {
+        let basis = tracks.get(scene).map_or(
+            [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0],
+            |track| track.start_basis(),
+        );
+        let mut field = ai.field(None, scene, &race_of(scene), basis).unwrap();
+        field.start(0);
+        let mut next = 0;
+        for now in (0..90_000).step_by(50) {
+            let (frames, _) = field.tick(now, PLAYER, false);
+            let pose = leader_pose(&frames);
+            let [x, z, y] = cuts[next];
+            if (f32_at(pose, 40) - x).hypot(f32_at(pose, 48) - z) < 1.1 {
+                let actual = f32_at(pose, 44);
+                assert!((actual - y).abs() < 0.55, "{scene} ({x}, {z}): {actual} vs {y}");
+                next += 1;
+                if next == cuts.len() {
+                    break;
+                }
+            }
+        }
+        assert_eq!(next, cuts.len(), "{scene} missed cut {next}");
+    }
+}
+
+#[test]
+fn tangletrack_rivals_cross_both_banked_seams_without_popping() {
+    let scene = "bw_kt_track";
+    let ai = KartAi::load(&content()).unwrap().unwrap();
+    let tracks = kart_tracks::load(&content()).unwrap();
+    let mut field = ai.field(None, scene, &race_of(scene), tracks[scene].start_basis()).unwrap();
+    field.start(0);
+    let mut last = [None; 8];
+    let mut crossed = [[false; 7]; 2];
+    for now in (0..200_000).step_by(50) {
+        let (frames, _) = field.tick(now, PLAYER, false);
+        for p in frames.iter().filter(|p| sub(p) == Some(5)) {
+            let slot = ((p[80] >> 3) & 7) as usize;
+            if slot == 0 || p[80] & 0x40 == 0 {
+                continue;
+            }
+            let (x, y, z, vy) = (f32_at(p, 40), f32_at(p, 44), f32_at(p, 48), f32_at(p, 56));
+            let Some((old_y, old_vy)) = last[slot].replace((y, vy)) else { continue };
+            // Both passing lanes on bw_kt_track2_bbec_413 have a single road deck.
+            // Account for actual vertical travel rather than forbidding steep grades.
+            for (i, (xs, zs)) in [(460.0..488.0, 370.0..390.0), (623.0..647.0, 405.0..430.0)]
+                .into_iter().enumerate()
+            {
+                if xs.contains(&x) && zs.contains(&z) {
+                    let jump = y - old_y - 0.025 * (old_vy + vy);
+                    assert!(jump.abs() < 0.4, "slot {slot} popped {jump} m at ({x}, {z})");
+                    crossed[i][slot - 1] = true;
+                }
+            }
+        }
+    }
+    assert_eq!(crossed, [[true; 7]; 2]);
+}
+
+#[test]
+fn the_two_thunder_falls_decks_do_not_alias_on_the_board() {
+    let ai = KartAi::load(&content()).unwrap().unwrap();
+    let tracks = kart_tracks::load(&content()).unwrap();
+    let track = &tracks["sg_kt_track2"];
+    let mut field = ai.field(None, "sg_kt_track2", &track.race, track.start_basis()).unwrap();
+    field.start(0);
+    field.observe_local([310.72, 10.73, 513.40], 0, 11_000);
+    let under = field.local_board(11_000, PLAYER).remaining_m;
+    // Follow the same lap back to exactly the same XZ, this time on the bridge.
+    for (at, point) in [
+        (16_000, [188.69, 19.53, 483.05]),
+        (27_000, [197.10, 57.05, 221.92]),
+        (36_000, [310.72, 38.54, 365.96]),
+        (41_000, [310.72, 22.30, 513.40]),
+    ] {
+        field.observe_local(point, 0, at);
+    }
+    let over = field.local_board(41_000, PLAYER).remaining_m;
+    assert!((850.0..950.0).contains(&(under - over)), "under {under}, over {over}");
+}
+
+#[test]
+fn passing_on_the_wildwood_bank_follows_the_crossfall() {
+    let ai = KartAi::load(&content()).unwrap().unwrap();
+    let basis = [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0];
+    let mut field = ai.field(None, "sg_kt_track", &race_of("sg_kt_track"), basis).unwrap();
+    field.start(0);
+    // Block the high side half a second ahead, with a full lane change
+    // available before the climb enters the driver's one-second preview.
+    field.observe_local([466.93, 36.07, 562.51], 0, 42_100);
+    let (frames, _) = field.tick(43_100, PLAYER, false);
+    let p = leader_pose(&frames);
+    let (x, z) = (f32_at(p, 40), f32_at(p, 48));
+    let side = (x - 469.75) * 0.923 + (z - 557.06) * 0.385;
+    assert!(side > 2.9, "did not move to the low lane: {x}, {z}");
+    let y = 36.29 - 0.337 * (x - 469.75) - 0.213 * (z - 557.06);
+    assert!((f32_at(p, 44) - y).abs() < 0.15);
+    assert!(f32_at(p, 16) > 0.25 && f32_at(p, 24) > 0.15, "missing bank roll");
+    assert_eq!(p[80] & 4, 0, "cannot recover until clear");
+}
+
 /// The 33/14 frames a finished race sent, in order.
 fn finals(race: &Race) -> Vec<Progress> {
     let end = race
@@ -332,7 +473,7 @@ fn finals(race: &Race) -> Vec<Progress> {
         .iter()
         .rposition(|f| sub(f) == Some(14) && progress(f).local)
         .expect("a final local 33/14");
-    // The seven AI rows of the finish go out just before the local row.
+    // The seven AI rows at the local crossing precede the local row.
     let rows: Vec<Progress> = race.after_green[end - 7..=end]
         .iter()
         .inspect(|f| assert_eq!(sub(f), Some(14)))
@@ -347,6 +488,8 @@ fn seven_racers_join_the_grid_after_the_kart_and_the_client_waits_for_them() {
     let mut kart = shipped();
     kart.choose_row(&[], Some(28));
     kart.begin(&character()).unwrap();
+    kart.refresh_look().unwrap();
+    assert_eq!(kart.entry_content().unwrap().npc_count, 7);
     let mut register = vec![33, 0, 9, 0];
     register.extend(PLAYER.to_le_bytes());
     register.extend([0; 8]);
@@ -493,9 +636,35 @@ fn poses_name_their_slot_and_the_board_orders_the_whole_field() {
 }
 
 #[test]
+fn wildwood_podium_is_contested_by_the_recorded_three_lap_finish() {
+    let ai = KartAi::load(&content()).unwrap().unwrap();
+    let race = race_of("sg_kt_track");
+    let mut previous = f32::INFINITY;
+    for row in [28, 283, 284] {
+        let mut field = ai.field(Some(row), "sg_kt_track", &race, [1., 0., 0., 0., 1., 0., 0., 0., 1.]).unwrap();
+        field.start(0);
+        if row == 28 {
+            // 33/14 reports 53.49 s for the first AI lap, including the launch.
+            let (opening, _) = field.tick(60_000, PLAYER, true);
+            let first = f32_at(leader_board(&opening), 4 + 37);
+            assert!((first - 53.49).abs() < 0.5, "first lap {first}");
+        }
+        let (board, _) = field.tick(174_000, PLAYER, true);
+        let leader = progress(leader_board(&board));
+        assert_eq!(leader.laps, 3);
+        assert!(leader.clock < previous, "faster field expected on {row}");
+        previous = leader.clock;
+        if row == 28 {
+            // The filmed 2:54 finish misses the podium but beats the rest of the field.
+            assert_eq!(field.finish(174_000, PLAYER).1, 4);
+        }
+    }
+}
+
+#[test]
 fn a_fast_driver_wins_and_a_slow_one_comes_last_and_the_board_says_so() {
     for (speed, place) in [(40.0, 0), (20.0, 7)] {
-        let race = drive(28, speed);
+        let mut race = drive(28, speed);
         let rows = finals(&race);
         let local = rows.last().unwrap();
         assert!(local.local);
@@ -506,13 +675,27 @@ fn a_fast_driver_wins_and_a_slow_one_comes_last_and_the_board_says_so() {
         let mut places: Vec<i32> = rows.iter().map(|r| r.place).collect();
         places.sort_unstable();
         assert_eq!(places, (0..8).collect::<Vec<_>>(), "{speed} m/s: every place once");
-        for ai in &rows[..7] {
-            assert_eq!((ai.laps, ai.remaining, ai.local), (3, 0.0, false));
-            // `@0x1d` is the racer's lap clock, not the race clock: a last lap, not 150+ s.
-            assert!((20.0..120.0).contains(&ai.clock), "lap clock {}", ai.clock);
-        }
-        // The leaders list names the first four places in order.
+        let at = race.kart.state().race.as_ref().unwrap().last_claim_ms;
+        let close_at = at + osfr_tools::kart_service::RESULTS_HOLD_MS;
+        let waiting = race.kart.tick(close_at - 1).unwrap();
+        assert!(!waiting.iter().any(|f| sub(f) == Some(1)));
+        let closed = race.kart.tick(close_at).unwrap();
+        assert_eq!(closed.last().unwrap().as_slice(), &[33, 0, 1, 0, 11, 0, 0, 0]);
+        let updates: Vec<_> = closed.iter().filter(|f| sub(f) == Some(14)).map(|f| progress(f)).collect();
         let mut by_place: Vec<&Progress> = rows.iter().collect();
+        for ai in &rows[..7] {
+            let update = updates.iter().find(|u| u.guid == ai.guid);
+            let result = if ai.place > place {
+                assert!(ai.laps < local.laps && ai.remaining > 0.0);
+                update.expect("an unfinished racer gets a time before Close")
+            } else {
+                assert!(update.is_none(), "an earlier finisher keeps its time");
+                ai
+            };
+            assert_eq!((result.laps, result.remaining, result.local), (3, 0.0, false));
+            assert!((20.0..120.0).contains(&result.clock), "lap clock {}", result.clock);
+        }
+        // The leaders list names the first four places at the crossing, not projected places.
         by_place.sort_by_key(|r| r.place);
         let top: Vec<u64> = by_place.iter().take(4).map(|r| r.guid).collect();
         assert_eq!(local.leaders.to_vec(), top);
@@ -594,7 +777,7 @@ fn the_shipped_place_goals_carry_a_placement_requirement() {
         .filter(|r| r.get("rival").is_some())
         .map(|r| r["game_id"].as_u64().unwrap())
         .collect();
-    let wins: BTreeSet<u64> = [633, 640, 647, 654].into();
+    let wins: BTreeSet<u64> = [633, 634, 640, 641, 647, 648, 654, 655].into();
     let mut checked = BTreeSet::new();
     for record in quests["records"].as_array().unwrap() {
         for objective in record["objectives"].as_array().into_iter().flatten() {
@@ -612,8 +795,7 @@ fn the_shipped_place_goals_carry_a_placement_requirement() {
             }
         }
     }
-    // Every goal live today is gated; a later quest on 651 or 654 is covered by the loop above.
-    for row in [628, 629, 630, 633, 635, 636, 637, 640, 642, 643, 644, 647, 649, 650] {
+    for row in wins.into_iter().chain(rivals) {
         assert!(checked.contains(&row), "row {row} has a gated goal");
     }
 }
@@ -641,10 +823,11 @@ fn every_track_with_a_pace_builds_a_field_and_the_rows_agree_with_the_rival_tabl
 
 #[test]
 fn closed_tutorials_and_solo_time_trials_do_not_get_a_wildwood_field() {
+    // The formerly closed lessons have a filmed, reduced Wildwood field. Trials stay solo.
     let kart = shipped();
     for row in 277..=282 {
-        assert!(!kart.minigame_ids().contains(&row));
-        assert!(!kart.reports_placement(row));
+        assert!(kart.minigame_ids().contains(&row));
+        assert!(kart.reports_placement(row));
     }
     for row in [631, 632, 638, 639, 645, 646, 652, 653] {
         assert!(!kart.reports_placement(row));
@@ -781,8 +964,11 @@ fn a_delayed_lap_crossing_survives_the_results_hold_and_a_new_heat_resets_it() {
     let (later, _) = field.tick(101_000, PLAYER, true);
     assert_eq!(&leader_pose(&arrived)[40..64], &leader_pose(&later)[40..64]);
     assert_eq!(&leader_pose(&later)[52..64], &[0; 12]);
-    assert_eq!(f32_at(leader_board(&field.finish(101_000, PLAYER).0), 4 + 37), elapsed);
+    let (rows, place, rival) = field.finish(101_000, PLAYER);
+    assert_eq!(f32_at(leader_board(&rows), 4 + 37), elapsed);
+    assert_eq!(field.finish(101_500, PLAYER), (Vec::new(), place, rival));
     field.start(102_000);
+    assert_eq!(field.placement(), None);
     let (clean, _) = field.tick(202_000, PLAYER, true);
     let free = f32_at(leader_board(&clean), 4 + 37);
     assert!(elapsed > free && free > 0.0, "blocked {elapsed}, free {free}");
@@ -798,6 +984,57 @@ fn banks() -> (Inventory, Profiles) {
         Inventory::load(&dir, None).unwrap(),
         Profiles::load(&dir, Some(state)).unwrap(),
     )
+}
+
+#[test]
+fn every_race_pays_its_own_row_once_with_the_advertised_field_and_laps() {
+    let rows: serde_json::Value = serde_json::from_slice(&fs::read(content().join("kart_rows.json")).unwrap()).unwrap();
+    let (mut inventory, mut profiles) = banks();
+    for spec in rows["rows"].as_array().unwrap() {
+        let row: osfr_tools::kart_rows::KartRow = serde_json::from_value(spec.clone()).unwrap();
+        let id = row.game_id;
+        let Race { mut kart, race, register, .. } = drive(id, 40.0);
+        assert_eq!(kart.scene().unwrap().scene, row.track.as_deref().unwrap(), "row {id}");
+        let opponents = match id {
+            631 | 632 | 638 | 639 | 645 | 646 | 652 | 653 => 0,
+            277..=282 => 5,
+            _ => 7,
+        };
+        assert_eq!(register.iter().filter(|f| sub(f) == Some(11)).count(), opponents + 1, "row {id} vehicles");
+        let mut drivers = BTreeSet::new();
+        for frame in register.iter().filter(|f| f.starts_with(&[35, 0, 2, 0])) {
+            let name = u32_at(frame, 12);
+            let model = u32_at(frame, 16);
+            assert!(drivers.insert(name), "row {id}: duplicate racer {name}");
+            assert!(matches!(model, 864..=874 | 888 | 890..=892 | 1301 | 1318),
+                "row {id}: driver {name} needs a seated model, got {model}");
+            if name == 101924 {
+                assert_eq!(model, 874, "Kade's in-car model");
+            }
+        }
+        let tour = matches!(id, 634 | 641 | 648 | 655);
+        assert_eq!(drivers.contains(&101924), tour, "row {id}: Kade races the SG Tour");
+        if id == 634 {
+            assert_eq!(drivers, [19358, 19359, 19361, 19363, 101920, 101923, 101924].into());
+        } else if id == 655 {
+            assert_eq!(drivers, [19333, 19334, 19335, 19336, 101920, 101923, 101924].into());
+        }
+        let laps = row.laps.unwrap_or(race.laps);
+        let grid = register.iter().find(|f| sub(f) == Some(14) && progress(f).local).unwrap();
+        assert_eq!(u32_at(grid, 4 + 0x19), laps, "row {id} HUD");
+        assert_eq!(kart.state().race.as_ref().unwrap().session.laps_completed, laps, "row {id}");
+        let claim = kart.claim_reward_with_event(&mut inventory, &mut profiles, Default::default()).unwrap();
+        assert!(claim.paid && claim.elapsed_seconds.is_some(), "row {id}: {claim:?}");
+        assert_eq!(claim.minigame_id, Some(id), "row {id} credit");
+        assert_eq!(claim.placement.is_some(), opponents != 0, "row {id} placement");
+        if tour {
+            assert_eq!(claim.beat_rival, None, "SG Tour ranks against the whole field");
+        }
+        assert_eq!(kart.reports_placement(id), claim.placement.is_some(), "row {id} capability");
+        let repeat = kart.claim_reward_with_event(&mut inventory, &mut profiles, Default::default()).unwrap();
+        assert!(!repeat.paid && repeat.minigame_id.is_none() && repeat.replies.is_empty(), "row {id} replay");
+        assert_eq!(kart.exit(), Some(character()), "row {id} return");
+    }
 }
 
 /// Drives `row` and claims the paid finish the way the gameplay tick does.

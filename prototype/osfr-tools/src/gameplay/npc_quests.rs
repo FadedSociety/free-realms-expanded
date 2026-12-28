@@ -418,6 +418,9 @@ impl Gameplay {
         character: &CharacterState,
         out: &mut Outcome,
     ) -> io::Result<()> {
+        if self.outside_fishing_visit(character) {
+            return Ok(());
+        }
         // Only the owner can discover Sven's empty camp or his captive body.
         let search = match character.zone_id {
             0 => Some(3_160_032),

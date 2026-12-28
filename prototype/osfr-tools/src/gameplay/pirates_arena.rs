@@ -1,6 +1,6 @@
 //! L963: Pirate's Plunder's match shell for `Gameplay`. The arena visit follows the fishing hole
-//! (`gameplay/fishing_scene.rs`): keep the world pose, zone into the arena, offer the match on the
-//! load, start this player's part on Go, and zone back once. The match itself is a
+//! (`gameplay/fishing_scene.rs`): keep the world pose and zone back once. A shared match offers
+//! each player a choice before zoning; the solo command offers it on load. The match itself is a
 //! `ship_combat::Fleet`: this player's own in a developer's solo match, the World's in a queued one
 //! (`ship_combat::HostedPirates`), lent around each message and tick as a lobby derby is, so every
 //! player's session plays the one match. The rules are `crate::ship_combat`.
@@ -14,8 +14,6 @@ static NEXT_RUN: AtomicI32 = AtomicI32::new(63_000_001);
 
 /// (R) The line a player reads when the match went on before they pressed Go.
 pub const PIRATES_SEAT_LOST: &str = "The match started without you.";
-/// (R) The line a player reads on joining the line for a match.
-pub const PIRATES_QUEUED: &str = "You are in line for Pirate's Plunder.";
 
 /// What a finished match reports to its run. Any place reports the win (R): the client shows
 /// the wheel only after status 1 (`ScoreScreen:PopulateLootWheel` needs `lastStatus > 0`), and
@@ -61,9 +59,11 @@ pub(super) struct PiratesLink {
 pub(super) struct PirateArena {
     /// The world pose kept at the start.
     pub(super) return_to: CharacterState,
-    /// The offer the arena's load sends, once.
-    offer: Option<Vec<Vec<u8>>>,
-    /// Go has not been pressed: this client hears nothing of the match yet.
+    /// Only an accepted shared offer, or a solo visit, owns a scene and a return trip.
+    pub(super) entered: bool,
+    /// The solo offer or shared start acknowledgements to release once the scene loads.
+    on_load: Option<Vec<Vec<u8>>>,
+    /// Not yet aboard: this client hears nothing of the match until both Go and load.
     waiting_go: bool,
     /// A report was inside the base's cave: its window opens once per visit.
     in_cave: bool,
@@ -112,13 +112,47 @@ impl PirateArena {
             return;
         }
         let me = self.me();
-        let listeners: Vec<u64> = self.fleet.as_ref().map(|f| f.listeners().collect()).unwrap_or_default();
-        for other in listeners.iter().filter(|guid| **guid != me) {
-            self.relay.extend(packets.iter().map(|packet| (*other, packet.clone())));
+        let Some(fleet) = &self.fleet else {
+            return;
+        };
+        let mut own = false;
+        for other in fleet.listeners() {
+            if other == me {
+                own = true;
+            } else {
+                self.relay.extend(packets.iter().map(|packet| (other, packet.clone())));
+            }
         }
-        if listeners.contains(&me) {
+        if own {
             out.replies.extend(packets);
         }
+    }
+
+    fn board(&mut self, now_ms: u64, content: &ship_combat::Content, extras: &offer_extras::Extras) -> Vec<Vec<u8>> {
+        let me = self.me();
+        if !self.fleet.as_mut().is_some_and(|fleet| fleet.aboard(me, now_ms)) {
+            return Vec::new();
+        }
+        self.runs.started(self.run_id);
+        self.waiting_go = false;
+        self.start_packets(content, extras)
+    }
+
+    /// A move, fire or leave can beat the server tick at the finish line.
+    /// Freeze the scores for every listener before acting on that request.
+    fn end_if_due(&mut self, now_ms: u64, out: &mut Outcome) -> bool {
+        let Some(fleet) = self.fleet.as_mut() else {
+            return false;
+        };
+        if fleet.game.state() != ship_combat::PLAYING {
+            return false;
+        }
+        let moved = fleet.advance(now_ms);
+        if moved.is_empty() {
+            return false;
+        }
+        self.tell(moved.into_iter().map(ship_combat::game_state).collect(), out);
+        true
     }
 
     /// The run's end: its result packets, with the wheel's landing (39/45) between the scores and
@@ -206,13 +240,20 @@ fn spread(run_id: i32, guid: u64) -> u64 {
 }
 
 impl Gameplay {
+    /// An outstanding offer owns a berth, but only a scene transfer gives
+    /// movement to the ship processor. At the dock the character can still walk.
+    pub(crate) fn pirates_at_sea(&self) -> bool {
+        self.pirates.as_ref().is_some_and(|arena| arena.entered)
+    }
+
     /// The name the standings show.
     pub fn set_character_name(&mut self, name: String) {
         self.character_name = name;
     }
 
-    /// Play on the Games row or a dock stand: the World's line for a match, when the content has
-    /// one (`ship_combat.json` `queue`); otherwise a solo match on any map. One line answers.
+    /// Games and the dock both open Quick Play / Invite Friends (z4ndzULrtQg +32).
+    /// `Pirates.Play` populates the queue list and enables QuickMatch events. Only the
+    /// player's subsequent 141/3 joins the queue; closing the choice must not start a match.
     pub(super) fn join_pirates(
         &mut self,
         character: &CharacterState,
@@ -224,15 +265,17 @@ impl Gameplay {
         if self.activity_busy() {
             return Ok(crate::harvest_nodes::Denied::Busy.message());
         }
-        let queued = self.pirates_link.line.is_some()
-            && self.ship_combat.as_deref().is_some_and(|content| content.queue.is_some());
-        if !queued {
+        let Some(rules) = self.pirates_queue_rules() else {
             return self.begin_pirates(0, character, out);
-        }
-        self.pirates_link.requests.push_back(PiratesQueueRequest::Join);
+        };
+        let open = if rules.queue_id == 41 {
+            crate::base_ui::execute_script("Pirates.Play", &[])?
+        } else {
+            crate::base_ui::execute_script("Lobby.JoinQueueWithID", &[rules.queue_id.cast_signed()])?
+        };
+        out.replies.push(open);
         out.changed = true;
-        out.replies.push(chat::system(PIRATES_QUEUED));
-        Ok(PIRATES_QUEUED.into())
+        Ok(String::new())
     }
 
     /// A solo match in arena 1-3; 0 picks one of the content's maps (R: the live Play's random
@@ -326,7 +369,8 @@ impl Gameplay {
         let offer = runs.offer(spec)?.replies;
         Ok(PirateArena {
             return_to: character.clone(),
-            offer: Some(offer),
+            entered: hosted.is_none(),
+            on_load: Some(offer),
             waiting_go: true,
             in_cave: false,
             choosing: false,
@@ -368,9 +412,20 @@ impl Gameplay {
         Ok(())
     }
 
-    /// After the arena loads: the offer, once. Go sends the start packets.
-    pub(super) fn pirates_arena_loaded(&mut self) -> Option<Vec<Vec<u8>>> {
-        self.pirates.as_mut()?.offer.take()
+    /// Starting a ship processor before the scene loads loses it to OnPlayerBeginZoning.
+    /// Don't count the player as a listener until this point, either.
+    pub(super) fn pirates_arena_loaded(&mut self, now_ms: u64) -> Option<Vec<Vec<u8>>> {
+        let arena = self.pirates.as_mut()?;
+        let mut packets = arena.on_load.take()?;
+        if arena.hosted.is_some() {
+            let start = arena.board(now_ms, self.ship_combat.as_deref()?, &self.offer_extras);
+            if arena.waiting_go {
+                // The other players' loading deadline elapsed. Supervision closes the offer.
+                return Some(Vec::new());
+            }
+            packets.extend(start);
+        }
+        Some(packets)
     }
 
     /// Go starts this player's part of the match; the X or a cancel leaves it, a quit in play
@@ -379,18 +434,20 @@ impl Gameplay {
         let mut out = Outcome::default();
         let hold_ms = self.end_screen_hold_ms();
         let content = self.ship_combat.clone();
-        // Another player's tick can end the shared round before this client's
-        // next supervision. Pay its result before handling an immediate close.
-        if self.pirates.as_ref().and_then(|arena| arena.fleet.as_ref())
-            .is_some_and(|fleet| fleet.game.state() >= ship_combat::GAME_OVER)
-        {
-            self.pirates_own_step(now_ms, &mut out)?;
+        if let Some(arena) = self.pirates.as_mut() {
+            arena.end_if_due(now_ms, &mut out);
         }
+        // Another player may have ended the match. Settle this seat before an
+        // immediate close, but don't let that close dismiss a newly opened wheel.
+        self.pirates_own_step(now_ms, &mut out)?;
         let Some(arena) = self.pirates.as_mut() else {
             return Ok(out);
         };
         let me = arena.me();
         let exiting = arena.fleet.as_ref().is_none_or(|fleet| fleet.exiting(me).is_some());
+        if arena.on_load.is_some() {
+            return Ok(out);
+        }
         if inner.starts_with(&[39, 0, 5]) {
             if exiting || !arena.waiting_go || arena.fleet.as_ref().is_none_or(|fleet| {
                 fleet.game.state() != ship_combat::WAITING_FOR_CLIENTS
@@ -398,13 +455,14 @@ impl Gameplay {
                 return Ok(out);
             }
             let go = arena.runs.handle_client(inner)?;
-            out.replies = go.replies;
-            if go.accepted && arena.fleet.as_mut().is_some_and(|fleet| fleet.aboard(me, now_ms)) {
-                arena.runs.started(arena.run_id);
-                arena.waiting_go = false;
-                if let Some(content) = content.as_deref() {
-                    out.replies.extend(arena.start_packets(content, &self.offer_extras));
-                }
+            if go.accepted && !arena.entered {
+                arena.entered = true;
+                arena.on_load = Some(go.replies);
+                out.scene_zoning = Some(arena.scene.clone());
+                out.changed = true;
+            } else if go.accepted && let Some(content) = content.as_deref() {
+                out.replies.extend(go.replies);
+                out.replies.extend(arena.board(now_ms, content, &self.offer_extras));
             }
         } else if !exiting {
             // On the results board the match is over and paid; only before that is it a loss.
@@ -433,8 +491,15 @@ impl Gameplay {
                 arena.tell(packets, &mut out);
             }
             arena.told_exit = true;
+            if !arena.entered {
+                self.end_pirate_visit();
+                return Ok(out);
+            }
             out.replies.push(ship_combat::game_state(ship_combat::EXITING));
-        } else if inner == [26, 0, 42, 0] && arena.end_screen_until.is_some() {
+            if inner.starts_with(&[41, 0, 109, 0]) {
+                out.replies.push(crate::encounter::wire::terminate(arena.game_id.cast_unsigned(), arena.run_id));
+            }
+        } else if out.replies.is_empty() && inner == [26, 0, 42, 0] && arena.end_screen_until.is_some() {
             // The end screen's Close: the wheel is done with, so the world comes back.
             arena.end_screen_until = None;
         }
@@ -466,7 +531,10 @@ impl Gameplay {
         let Some(arena) = self.pirates.as_mut() else {
             return Ok(None);
         };
-        if inner == [26, 0, 42, 0] {
+        if inner == [26, 0, 42, 0]
+            || (inner.starts_with(&[41, 0, 109, 0])
+                && crate::encounter::matches_battle_request(inner, arena.game_id.cast_unsigned(), arena.run_id))
+        {
             return self.pirates_run_packet(inner, now_ms).map(Some);
         }
         if matches!(inner, [39, 0, 5..=7, ..]) && arena.runs.names_run(inner) {
@@ -497,6 +565,10 @@ impl Gameplay {
             self.pirates_own_step(now_ms, &mut out)?;
             return Ok(Some(out));
         }
+        if arena.end_if_due(now_ms, &mut out) {
+            self.pirates_own_step(now_ms, &mut out)?;
+            return Ok(Some(out));
+        }
         if let Some((key, decal)) = ship_combat::selected_ship(inner) {
             self.swap_ship(&key, &decal, now_ms, &mut out);
             return Ok(Some(out));
@@ -515,11 +587,21 @@ impl Gameplay {
             return Ok(Some(out));
         }
         // L966: the client's own ship report, while the clock runs.
-        let report = ship_combat::ship_position(inner);
         if let (Some((guid, at)), Some(start), Some(place)) =
-            (report, fleet.game.playing_since(), content.arenas.get(fleet.arena))
+            (ship_combat::ship_position(inner), fleet.game.playing_since(), content.arenas.get(fleet.arena))
             && guid == me
+            && let Some(motion) = ship_combat::ship_motion(inner)
         {
+            // A malformed transform must not collect a chest locally while the
+            // other clients never see the corresponding motion.
+            let physics = if arena.hosted.is_some() {
+                let Some(packet) = ship_combat::relayed_physics(inner, now_ms) else {
+                    return Ok(Some(out));
+                };
+                Some(packet)
+            } else {
+                None
+            };
             let treasure = &content.treasure;
             // The round starts with the ship on its pad when Playing began, and that lets the ship
             // go: until its first UpdatePlayerState it has no health, so the keys do nothing
@@ -532,7 +614,7 @@ impl Gameplay {
             told.extend(fleet.plunder.sail(me, at, now_ms, place, treasure));
             // A ship can stop or change heading without translating.
             let accepted = fleet.plunder.accepts_motion(me, at);
-            if accepted && let Some(motion) = ship_combat::ship_motion(inner) {
+            if accepted {
                 fleet.plunder.steer(me, at, motion, treasure.max_speed);
             }
             // Steering into the base's cave opens Ship Selection, once a visit; play goes on. Only
@@ -543,27 +625,26 @@ impl Gameplay {
             let near = |radius: f32| {
                 dock.zip(spot).is_some_and(|(dock, at)| ship_combat::near(dock.enter, at, radius))
             };
-            let in_cave = near(treasure.enter_radius);
-            let open = near(treasure.enter_radius * 3.0);
-            if in_cave && !arena.in_cave {
-                out.replies.push(ship_combat::open_ship_selection(me));
-                arena.choosing = true;
+            if accepted {
+                let in_cave = near(treasure.enter_radius);
+                if in_cave && !arena.in_cave {
+                    out.replies.push(ship_combat::open_ship_selection(me));
+                    arena.choosing = true;
+                }
+                arena.in_cave = in_cave;
+                arena.choosing &= near(treasure.enter_radius * 3.0);
+            } else if !told.is_empty() {
+                // A whirlpool's reset, unlike a rejected report, left the cave.
+                arena.in_cave = false;
+                arena.choosing = false;
             }
-            arena.in_cave = in_cave;
-            arena.choosing &= open;
-            // The other players see the ship where its own client put it.
-            let relayed = (accepted && arena.hosted.is_some())
-                .then(|| ship_combat::relayed_physics(inner, now_ms)).flatten();
             // Release this client's helm before introducing the captains' states.
             arena.tell(told, &mut out);
             if launch_crew && let Some(fleet) = &arena.fleet {
                 out.replies.extend(fleet.plunder.launch_crew());
             }
-            if let Some(physics) = relayed {
-                let others: Vec<u64> = (arena.fleet.as_ref())
-                    .map(|fleet| fleet.listeners().filter(|guid| *guid != me).collect())
-                    .unwrap_or_default();
-                arena.relay.extend(others.into_iter().map(|other| (other, physics.clone())));
+            if accepted && let (Some(physics), Some(fleet)) = (physics, &arena.fleet) {
+                arena.relay.extend(fleet.listeners().filter(|guid| *guid != me).map(|other| (other, physics.clone())));
             }
         }
         Ok(Some(out))
@@ -600,25 +681,27 @@ impl Gameplay {
         {
             return;
         }
-        let flag = content.decals.iter().find(|d| d.alias == decal);
-        if let Some(flag) = flag {
+        let shown = content.decals.iter().find(|d| d.alias == decal)
+            .or_else(|| content.decals.iter().find(|d| d.alias == helm.ship.flag));
+        if let Some(flag) = shown {
             ship.flag.clone_from(&flag.alias);
         }
-        let shown = flag.or_else(|| content.decals.iter().find(|d| d.alias == ship.flag));
+        arena.in_cave = false;
         let (Some(colour), Some(dock)) = (content.colours.get(slot as usize), place.docks.get(slot as usize))
         else {
             return;
         };
-        let name = fleet.sailor(me).map_or(String::new(), |sailor| sailor.name.clone());
+        let name = fleet.sailor(me).map_or("", |sailor| sailor.name.as_str());
         let home = dock.bank;
-        arena.tell(
-            vec![
-                ship_combat::destroy_ship(me),
-                ship_combat::create_ship(me, slot, home, &ship, colour),
-                ship_combat::player_card(me, &name, &ship, shown, colour),
-            ],
-            out,
-        );
+        // Recreating the ship also recreates its standings row. Restore the
+        // bank and kills for every listener, not just the hull and flag.
+        let packets = vec![
+            ship_combat::destroy_ship(me),
+            ship_combat::create_ship(me, slot, home, &ship, colour),
+            ship_combat::player_card(me, name, &ship, shown, colour),
+            ship_combat::player_gold(me, fleet.plunder.gold(me), fleet.plunder.kills(me), content.treasure.value),
+        ];
+        arena.tell(packets, out);
         out.replies.push(ship_combat::ship_lists(me, &content.fleet, &content.decals));
         arena.tell(vec![ship_combat::refresh_ui()], out);
         if let Some(fleet) = arena.fleet.as_mut() {
@@ -679,6 +762,7 @@ impl Gameplay {
             return Ok(());
         };
         let spun = ship_combat::spin(&arena.wheel, arena.coins, spread(arena.run_id, now_ms));
+        let key = format!("pirates-match-{}-{now_ms}", arena.run_id);
         let coins = arena.coins;
         let Some(content) = self.ship_combat.clone() else {
             return Ok(());
@@ -728,7 +812,6 @@ impl Gameplay {
         };
         // The player's own gender, so the grant pays only what the wheel showed them.
         let rewards = self.reward_snapshot().with_gender(self.gender);
-        let key = format!("pirates-match-{now_ms}");
         let mut landing = spun;
         let mut paid = crate::rewards::apply_grant(&rewards, &pay(&landing), &key);
         if let (Err(error), Some(ship_combat::Landing::Item(_))) = (&paid, &landing) {
@@ -743,11 +826,11 @@ impl Gameplay {
             landing = Some(ship_combat::Landing::Coins(coins));
             paid = crate::rewards::apply_grant(&rewards, &pay(&landing), &key);
         }
-        if let Some(arena) = self.pirates.as_mut() {
-            arena.landing = landing;
-        }
         match paid {
             Ok((next, replies)) => {
+                if let Some(arena) = self.pirates.as_mut() {
+                    arena.landing = landing;
+                }
                 out.replies.extend(replies);
                 self.adopt_reward_state(next, out)
             }
@@ -777,10 +860,12 @@ impl Gameplay {
         let me = arena.me();
         if arena.hosted.is_some() && arena.fleet.is_none() {
             // The World no longer has the match: home, as from a quit.
-            let back = arena.return_to.clone();
-            out.replies.push(crate::kart_gateway::player_status(back.guid, ship_combat::STATUS_NORMAL));
             out.replies.push(crate::minigame::state_remove_packet(arena.run_id, arena.game_id));
-            out.scene_zoning = Some(self.world_zoning(&back)?);
+            if arena.entered {
+                let back = arena.return_to.clone();
+                out.replies.push(crate::kart_gateway::player_status(back.guid, ship_combat::STATUS_NORMAL));
+                self.leave_arena_scene(&back, &mut out)?;
+            }
             out.changed = true;
             self.pirates = None;
             self.pirates_link.table = None;
@@ -809,7 +894,14 @@ impl Gameplay {
         let mut guns = None;
         if !arena.waiting_go && fleet.exiting(me).is_none() {
             if let Some(place) = place.filter(|_| playing) {
-                told.extend(fleet.plunder.refloat(me, now_ms, place, &content));
+                if fleet.plunder.sunk(me) {
+                    // A choice from before the hit must not change the refloated ship.
+                    arena.choosing = false;
+                    arena.in_cave = false;
+                }
+                if let Some(reset) = fleet.plunder.refloat(me, now_ms, place, &content) {
+                    told.extend(reset);
+                }
                 told.extend(fleet.plunder.release(me, now_ms));
             }
             if flying {
@@ -824,13 +916,17 @@ impl Gameplay {
         let Some(arena) = self.pirates.as_ref() else {
             return Ok(out);
         };
+        if !arena.entered && arena.told_exit {
+            self.end_pirate_visit();
+            return Ok(out);
+        }
         let finished = (arena.fleet.as_ref()).is_some_and(|fleet| fleet.finished(me, now_ms));
         if finished && arena.end_screen_until.is_none_or(|until| now_ms >= until) {
             let back = arena.return_to.clone();
             let normal = ship_combat::STATUS_NORMAL;
             out.replies
                 .push(crate::kart_gateway::player_status(back.guid, normal));
-            out.scene_zoning = Some(self.world_zoning(&back)?);
+            self.leave_arena_scene(&back, &mut out)?;
             out.changed = true;
             self.end_pirate_visit();
         }
@@ -849,8 +945,8 @@ impl Gameplay {
         }
     }
 
-    /// The World seated this player in a queued match, and the match is on loan: zone into its
-    /// arena, whose load sends this player's offer.
+    /// IZ4GPcc7vXk +136/+244: the map offer and individual declines are at
+    /// the dock. Only a player who accepts goes to the arena (+282).
     fn begin_hosted_visit(&mut self, character: &CharacterState, out: &mut Outcome) -> io::Result<()> {
         if self.pirates.is_some() || self.pirates_link.table.is_none() {
             return Ok(());
@@ -870,8 +966,9 @@ impl Gameplay {
         let run_id = NEXT_RUN.fetch_add(1, Ordering::Relaxed);
         let seed = spread(run_id, me);
         let hosted = self.pirates_link.table;
-        let visit = self.pirate_visit(&content, fleet, hosted, run_id, seed, character)?;
-        self.enter_visit(visit, out);
+        let mut visit = self.pirate_visit(&content, fleet, hosted, run_id, seed, character)?;
+        out.replies.extend(visit.on_load.take().into_iter().flatten());
+        self.pirates = Some(Box::new(visit));
         Ok(())
     }
 

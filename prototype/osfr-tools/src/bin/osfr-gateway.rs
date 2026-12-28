@@ -421,7 +421,7 @@ struct Session {
     // (R) Directed shared-field view cache (W106): unchanged inputs retain the
     // known set; publish the view only after a successful delivery.
     known_npcs: BTreeSet<u64>,
-    greetings: ambient::Greetings,
+    greetings: osfr_tools::npc_ambient::Greetings,
     passive_draws: PassiveDraws,
     npc_visibility_revision: Option<u64>,
     /// T499: the quest revision this view last sent markers for (`Gameplay::quest_marker_revision`).
@@ -1092,7 +1092,7 @@ impl Session {
             recent: std::collections::VecDeque::new(),
             recent_on: options.dev_tools,
             known_npcs: BTreeSet::new(),
-            greetings: ambient::Greetings::default(),
+            greetings: osfr_tools::npc_ambient::Greetings::default(),
             passive_draws: PassiveDraws::default(),
             npc_visibility_revision: None,
             quest_marker_revision: 0,
@@ -2080,7 +2080,7 @@ impl Session {
         }
         if transfer {
             self.known_npcs.clear();
-            self.greetings = ambient::Greetings::default();
+            self.greetings = osfr_tools::npc_ambient::Greetings::default();
             self.passive_draws = PassiveDraws::default();
             self.npc_visibility_revision = None;
             self.npc_view_position = None;
@@ -3149,6 +3149,10 @@ impl Server {
             // (T507) Ambient before the unchanged-view skip so idle NPCs animate
             // every tick. `hold_deaths` marks the first pass of this instance;
             // later resync passes in the same tick must not repeat the window.
+            let state = session.gateway.state();
+            let (zone_id, at) = (state.zone_id, state.position);
+            let stepped = valid && hold_deaths && session.gateway.gameplay_mut()
+                .is_some_and(|game| game.sample_procession(zone_id, at, now_ms));
             if valid && hold_deaths {
                 ambient::queue_due(session, ambient_world, ambient_from, now_ms);
             }
@@ -3167,12 +3171,13 @@ impl Server {
                 .gateway
                 .gameplay()
                 .map_or(0, |game| game.quest_marker_revision());
-            if valid
+            let table = session.gateway.gameplay().and_then(Gameplay::npc_table);
+            let unchanged = valid
                 && session.npc_visibility_revision == Some(revision)
                 && session.quest_marker_revision == quest_revision
-                && session.npc_view_position == Some(session.gateway.state().position)
-                && session.npc_view_fields == fields
-            {
+                && session.npc_view_position == Some(at)
+                && session.npc_view_fields == fields;
+            if unchanged && !stepped {
                 continue;
             }
             // A session that loses readiness or its loaded world remains in this
@@ -3182,7 +3187,6 @@ impl Server {
             // by that instance.
             let game = session.gateway.gameplay().filter(|_| valid);
             let state = session.gateway.state();
-            let zone_id = state.zone_id;
             let (known, mut outgoing) = match game.and_then(Gameplay::npc_table) {
                 Some(table) if session.npc_visibility_revision != Some(revision) => {
                     session
@@ -3191,19 +3195,27 @@ impl Server {
                 }
                 _ => (std::borrow::Cow::Borrowed(&session.known_npcs), Vec::new()),
             };
-            let wanted = if let Some(game) = game {
+            // An in-place idle change also advances the delivered passive snapshot.
+            let passive_changed = !outgoing.is_empty();
+            let next = if unchanged && !table.is_some_and(|t| t.procession_needs_view(at, &known)) {
+                None
+            } else if let Some(game) = game {
                 let (wanted, packets) = game.shared_npc_view(state, &fields, &known)?;
                 outgoing.extend(packets);
                 if session.quest_marker_revision != quest_revision {
                     let kept = known.intersection(&wanted).copied().collect();
                     outgoing.extend(game.quest_marker_packets(&kept));
                 }
-                wanted
+                Some(wanted)
             } else {
                 let (wanted, packets) = NpcVisibility::hidden_view(&known);
                 outgoing.extend(packets);
-                wanted
+                Some(wanted)
             };
+            let wanted = next.as_ref().unwrap_or(&session.known_npcs);
+            if stepped && let Some(table) = table {
+                outgoing.extend(table.procession_steps(&known, wanted));
+            }
             let added: Vec<_> = wanted.difference(&known).copied().collect();
             for &guid in &added {
                 if !session.known_npcs.contains(&guid) {
@@ -3217,13 +3229,15 @@ impl Server {
                 Self::refuse_field_delivery(session, error);
                 continue;
             }
-            if !added.is_empty() || wanted.len() != session.known_npcs.len() {
-                let table = session.gateway.gameplay().and_then(Gameplay::npc_table);
-                session.passive_draws.commit(table, zone_id, &wanted, &added);
+            if let Some(wanted) = next {
+                if passive_changed || !added.is_empty() || wanted.len() != session.known_npcs.len() {
+                    let table = session.gateway.gameplay().and_then(Gameplay::npc_table);
+                    session.passive_draws.commit(table, zone_id, &wanted, &added);
+                }
+                session.known_npcs = wanted;
             }
             session.npc_visibility_revision = Some(revision);
             session.quest_marker_revision = quest_revision;
-            session.known_npcs = wanted;
             session.npc_view_position = valid.then_some(session.gateway.state().position);
             session.npc_view_fields = fields;
         }

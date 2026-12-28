@@ -695,6 +695,7 @@
     "bonus_item_on_completion": true
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14034 needs one native load of sh_canyon_combat with this roster. Server replay does not verify client rendering."},
     {"kind": "video", "evidence": "Dsk5NVq5YMU 420s: Snowy Canyon sign and red X above the snowy bridge. This tour shows the entrance, not a playable interior."},
     {"kind": "client", "evidence": "Global.Text 4229, 77961, 4443 and 130580–130581. sh_canyon_combat.gzne, its GCNK tiles and minimap; entrances.json snowy_canyon: actor 100003000043, encounter 13043, fight 14034, instance 1231."},
     {"kind": "reference", "evidence": "Door at [421.33, 84.55, 643.13]: BJX fork Battles.lua:10 (Npcs.json Id 46189, sh_gates_01.adr). (R) the fork's own placement, not a captured one. Region Snowhill, place Snowhill."},

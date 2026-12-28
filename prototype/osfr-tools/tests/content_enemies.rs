@@ -49,6 +49,15 @@ fn enemy_definitions_load_and_model_assets_match_client_tables() {
         assert!(definition_ids.insert(def["definition_id"].as_i64().unwrap()));
     }
 
+    // The quest title 441706 has identical English text, so the locale check alone
+    // cannot distinguish it from Stompenmugg's name on either actor path.
+    let greenwood = read_json(&root.join("npcs/greenwood_forest.json"));
+    let npc = greenwood["records"].as_array().unwrap().iter()
+        .find(|row| row["npc_id"] == 9_500_000_321_u64).unwrap();
+    let enemy = defs.iter().find(|row| row["definition_id"] == 930043).unwrap();
+    assert_eq!(npc["name_string_id"], 440719);
+    assert_eq!(enemy["name_string_id"], npc["name_string_id"]);
+
     let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
     let lab = manifest.join("../../../lab");
     let locale: HashMap<u64, String> = read_json(&lab.join("reports/locale-id-to-text.json"))

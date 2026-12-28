@@ -263,7 +263,10 @@ fn grant() -> RewardGrant {
 
 #[test]
 fn job_games_offer_their_jobs_type_not_its_id() {
-    for (job, job_type) in [(14, 9), (45, 10), (16, 12), (137, 21), (4, 0)] {
+    for (job, job_type) in [
+        (1, 0), (2, 2), (4, 0), (11, 2), (12, 2), (14, 9), (16, 12), (32, 2), (35, 2),
+        (43, 2), (45, 10), (48, 5), (49, 7), (52, 8), (137, 21),
+    ] {
         assert_eq!(minigame::offer_job_type(job), job_type, "job {job}");
     }
 }
@@ -435,6 +438,9 @@ fn offer_goals_follow_the_client_goal_reader() {
         MinigameRuns::new(8).unwrap().offer(bad).is_err(),
         "no such category prefix"
     );
+    let mut flash = offer_spec;
+    flash.objectives[0].category = 0;
+    assert!(MinigameRuns::new(8).unwrap().offer(flash).is_err(), "Flash needs a category");
 }
 
 #[test]
@@ -847,5 +853,39 @@ fn a_won_run_lands_its_wheel_and_pays_the_slot_with_the_win() {
         let stop = runs.handle_client(&request(46, instance)).unwrap();
         assert!(stop.accepted && stop.reward_packets.is_empty(), "the stop report pays nothing");
         assert!(!runs.handle_client(&request(46, instance)).unwrap().accepted, "once");
+    }
+}
+
+#[test]
+fn unstoreable_wheel_item_never_blocks_results_or_changes_the_base_grant() {
+    use minigame::{Prize, Wheel, WheelSlice};
+    let fixture = Fixture::new(10);
+    let won = TestActivity {
+        score: 9,
+        finish: Some(ActivityFinish { won: true, stars: 1, elapsed_seconds: 3 }),
+    };
+    for (coins, quantity, capacity) in [(40, 1, 0), (40, 11, 4), (0, 1, 0)] {
+        let mut state = fixture.reward_state();
+        state.bag_capacity = capacity;
+        let wheel = Wheel {
+            coins,
+            slices: vec![WheelSlice { item_id: 100, name_id: 7, icon_id: 8, quantity, gender: 0 }],
+        };
+        let id = (1..100).find(|&i| matches!(wheel.prize(i), Some(Prize::Item(_)))).unwrap();
+        let mut runs = MinigameRuns::new(id).unwrap();
+        let mut offer = spec();
+        offer.reward_bundles = wheel.offer_bundles();
+        runs.offer(offer).unwrap();
+        runs.handle_client(&request(5, id)).unwrap();
+        runs.started(id);
+        let out = runs.finish_with_wheel(id, &won, Some((&state, &grant())), &wheel).unwrap();
+        assert_eq!(out.state, Some(minigame::RunState::Won));
+        assert_eq!(out.replies.last().unwrap()[2], 19);
+        let landed = out.replies.iter().find(|p| p[2] == 45);
+        assert_eq!(landed.cloned(), (coins > 0).then(|| minigame::wheel_land_packet(id, 46, &Prize::Coins(coins))));
+        let paid = out.reward_state.unwrap();
+        assert_eq!(paid.inventory.state().coins, 15 + coins);
+        assert!(paid.inventory.state().items.is_empty());
+        assert!(!runs.finish_with_wheel(id, &won, Some((&paid, &grant())), &wheel).unwrap().accepted);
     }
 }

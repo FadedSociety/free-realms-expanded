@@ -34,7 +34,7 @@ const COIN: (u64, [f32; 3]) = (100_000_001_946, [-507.1435, -27.20111, -1201.367
 const QUEEN_VALERIAN: (u64, [f32; 3]) = (9_500_000_519, [-1054.135, 4.629629, 305.7209]);
 /// A Blackspore quest giver on a model every 2014 row hid (3295).
 const LON_BLACKFOREST: (u64, [f32; 3]) = (9_500_000_038, [-2449.0, -31.7, 1188.0]);
-/// A quest giver whose 2014 name was always hidden (the extra spawn that draws him).
+/// Roscoe's four obsolete training quests must not reveal his hidden plate.
 const ROSCOE: u64 = 9_000_000_184;
 /// Boddington, a placed Blackspore vendor (`npcs/`, `vendors.json`).
 const BODDINGTON: (u64, [f32; 3]) = (9_500_000_007, [-2496.12, -23.96224, 1084.769]);
@@ -161,7 +161,7 @@ fn queen_valerian_quest_givers_a_vendor_and_a_player_keep_their_names() {
         .expect("Roscoe is drawn");
     assert_eq!(
         spawn_of(&seen_from(&table, roscoe.position), ROSCOE).hide_nameplate,
-        0
+        1
     );
     // Without the quest, the same model and name would be hidden.
     assert!(nameplate::hidden(3295, "Lon Blackforest", Kind::Npc, None));
@@ -186,7 +186,7 @@ fn queen_valerian_quest_givers_a_vendor_and_a_player_keep_their_names() {
     ));
 }
 
-/// Every giver, and every talk or delivery NPC of an enabled quest, read straight from
+/// Every giver and talk or delivery NPC of a live quest, read straight from
 /// `quests/*.json` (an `any_of` names its leaves).
 fn quest_npcs() -> BTreeSet<u64> {
     let mut ids = BTreeSet::new();
@@ -197,11 +197,14 @@ fn quest_npcs() -> BTreeSet<u64> {
         }
         let file: Value = serde_json::from_str(&fs::read_to_string(&path).unwrap()).unwrap();
         for quest in file["records"].as_array().unwrap() {
-            ids.insert(quest["giver_npc_id"].as_u64().unwrap());
             if quest["enabled"].as_bool() == Some(false) {
                 continue;
             }
-            for goal in quest["objectives"].as_array().into_iter().flatten() {
+            let Some(goals) = quest["objectives"].as_array().filter(|goals| !goals.is_empty()) else {
+                continue;
+            };
+            ids.insert(quest["giver_npc_id"].as_u64().unwrap());
+            for goal in goals {
                 let leaves = goal["alternatives"]
                     .as_array()
                     .map_or(vec![goal], |alternatives| alternatives.iter().collect());
@@ -263,6 +266,61 @@ fn icons_of(packets: &[Vec<u8>], guid: u64) -> Vec<i32> {
 
 fn view(visibility: &NpcVisibility, at: [f32; 3]) -> Vec<Vec<u8>> {
     visibility.clone().update(0, at).unwrap()
+}
+
+#[test]
+fn junction_shows_the_farmer_and_plant_separately_without_a_second_bear_or_vale_teacher() {
+    let table = NpcVisibility::load(&content_dir()).unwrap();
+    let packets = view(&table, [-480.5, -6.74, 181.8]);
+    for actor in [9_500_000_332, 100_000_095_465] {
+        assert_eq!(icons_of(&packets, actor), [171]);
+    }
+    let actors: std::collections::HashMap<_, _> = table.drawn_spawns()
+        .filter(|(zone, _)| *zone == 0)
+        .map(|(_, actor)| (actor.actor_id, actor)).collect();
+    assert!(!actors.contains_key(&9_500_000_325), "Alena is in the earlier Vale scene");
+    assert!(!actors.contains_key(&9_500_000_334), "Hewey is the encounter boss");
+    assert_eq!(actors[&9_000_000_145].model_id, 878, "Mercy in the pet trainer outfit");
+    let bear = actors[&100_000_003_753];
+    assert_eq!(bear.hide_nameplate, 1);
+    assert_eq!(bear.texture_alias, "hewey");
+    assert!(bear.rotation[0] > 0. && bear.rotation[2] > 0., "face the baskets, not the rope");
+    let robbie = actors[&9_500_000_318];
+    assert!(robbie.rotation[0] > 0. && robbie.rotation[2] > 0., "face the arch, not the tents");
+}
+
+#[test]
+fn adoption_collars_belong_to_the_local_displays_not_companions_or_merchants() {
+    let table = NpcVisibility::load(&content_dir()).unwrap();
+    for (at, pets) in [
+        ([-1404., -29., 279.], [33_163, 33_164, 33_305, 33_308]),
+        ([38., 39., 1014.], [1389, 1392, 1393, 1397]),
+        ([-1838., -41., 478.], [2060, 2061, 2062, 2063]),
+        ([-346., -17., -1165.], [1973, 1974, 1975, 1976]),
+    ] {
+        let packets = view(&table, at);
+        let spawns: Vec<_> = packets.iter()
+            .filter(|packet| packet.starts_with(&[35, 0, 2, 0]))
+            .map(|packet| parse_add_npc(packet).unwrap())
+            .collect();
+        for key in pets {
+            let guid = 100_000_000_000u64 + key;
+            let npc = spawn_of(&spawns, guid);
+            assert_eq!(npc.hide_nameplate, 0, "hidden collar on {guid}");
+            assert_eq!(icons_of(&packets, guid), [189], "display {guid}");
+        }
+        if pets.contains(&1974) {
+            assert_eq!(spawn_of(&spawns, 100_000_001_974).animation_id, 1);
+            assert!(icons_of(&packets, 100_000_095_464).is_empty(), "Maxine");
+            assert_eq!(icons_of(&packets, 100_000_001_774), [12], "Aimee");
+            assert_eq!(icons_of(&packets, 100_000_001_773), [12], "Raith");
+        }
+    }
+    // Snowhill's Iggy shares a name and model with three adoption displays.
+    let snowhill = view(&table, [210., 23., 380.]);
+    assert!(snowhill.iter().any(|packet| packet.starts_with(&[35, 0, 2, 0])
+        && parse_add_npc(packet).unwrap().actor_id == 100_000_033_644));
+    assert!(icons_of(&snowhill, 100_000_033_644).is_empty());
 }
 
 /// rc-0136 F4 (q-mining, the vendor and SC tags): an actor that carries an overhead icon keeps

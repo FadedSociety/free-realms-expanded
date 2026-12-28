@@ -1039,22 +1039,22 @@
     {
       "id": 243,
       "title": "Bixie Bud Blitz",
-      "giver": 9000000107,
+      "giver": 9600000243,
       "name_id": 141106,
       "description_id": 100384,
       "icon_id": 312,
       "difficulty": 1,
-      "profile": 0,
-      "time_limit_seconds": 120,
+      "profile": 4,
+      "time_limit_seconds": 45,
       "win_goal_id": 388162,
       "click_pickups": true,
       "stages": [
         {
           "kind": "collect",
           "count": 10,
-          "radius": 40.0,
+          "radius": 52.0,
           "name_id": 100462,
-          "model_id": 248
+          "model_id": 256
         },
         {
           "kind": "return",
@@ -1065,18 +1065,105 @@
           ]
         }
       ],
-      "bonuses": [],
-      "coins": 23,
-      "xp": 43,
+      "bonuses": [
+        {
+          "name_id": 100471,
+          "coins": 4,
+          "collect": {
+            "count": 5,
+            "radius": 52.0,
+            "model_id": 256
+          }
+        }
+      ],
+      "coins": 10,
+      "xp": 200,
       "source": [
-        "C9 2026-11-12: coins 23 from the fanbyte 'Bixie Bud Blitz' primary goal (fanbyte harvest lab/references/fanbyte-wiki-20261102); a value the page leaves blank stays (R)",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_bixie_bud_blitz",
-        "kind, counts, timer: community fork Challenges.json (R)",
-        "Collect the Bixie Buds: fork model",
-        "giver: fork names honey (R)",
-        "time limit 120 s, coins, xp: wiki or fork, (R)",
-        "Global.Text 100463, 100466: click targets, then click Honey to finish."
+        "Global.Text 100463, 100466: click targets, then click Honey to finish.",
+        "Wh_6VeMIGCA 00:28–48 and 01:00–24: play from the envelope on Honey’s Honey Keg. Click ten Bixie Buds then return to Honey, optional five more (100471/100472). White 40.2 countdown turns red under 30. Postman receives 200 stars and 10 coins plus 4 coins, wallet 522→536.",
+        "(R) 45 s estimated from Go in accelerated footage; recording does not isolate the extra 4 coins from a possible speed bonus. This is the filmed payout, not the 23 later listed by Fanbyte.",
+        "(R) 19 ground-checked sites relative to keg 33132, from FabledRealms.lua Bixie Bud spawns. Exclude 33134 within 4 m of 33133. Draw 15 without replacement. Npcs.json confirms flower03 model 256, not 248."
+      ],
+      "pays_own_xp": true,
+      "collect_sites": [
+        [
+          -14.8855,
+          4.98971
+        ],
+        [
+          2.595,
+          7.35986
+        ],
+        [
+          30.3827,
+          3.66293
+        ],
+        [
+          26.7731,
+          7.58038
+        ],
+        [
+          -14.1301,
+          16.72026
+        ],
+        [
+          -10.7019,
+          12.82351
+        ],
+        [
+          -11.1144,
+          21.505
+        ],
+        [
+          1.6691,
+          23.67776
+        ],
+        [
+          -14.2263,
+          48.70254
+        ],
+        [
+          -6.7696,
+          41.13409
+        ],
+        [
+          -11.0108,
+          45.63003
+        ],
+        [
+          15.5536,
+          9.30563
+        ],
+        [
+          5.2006,
+          29.12762
+        ],
+        [
+          3.8414,
+          38.70962
+        ],
+        [
+          7.6443,
+          34.7817
+        ],
+        [
+          16.8233,
+          24.76101
+        ],
+        [
+          23.286,
+          11.1658
+        ],
+        [
+          21.6425,
+          19.90586
+        ],
+        [
+          26.1347,
+          23.38756
+        ]
       ]
     },
     {
@@ -1312,13 +1399,26 @@
       "time_limit_seconds": 120,
       "win_goal_id": 388162,
       "click_pickups": true,
+      "collect_sites": [
+        [13.7556, -1.215],
+        [8.2556, -3.715],
+        [3.7556, -6.215],
+        [-1.7444, -7.715],
+        [-5.7444, -10.715],
+        [-8.2444, -15.215],
+        [-13.2444, -19.215],
+        [-18.2444, -21.215],
+        [-23.2444, -23.215],
+        [-29.2444, -17.215]
+      ],
       "stages": [
         {
           "kind": "collect",
           "count": 8,
           "radius": 45.0,
           "name_id": 101563,
-          "model_id": 27
+          "model_id": 27,
+          "label_id": 101003
         },
         {
           "kind": "return",
@@ -1340,7 +1440,8 @@
         "Find the Invitations: fork model",
         "giver: Seaside Postboxes (Fanbyte Invitation Investigation start instructions); NPC Enve LeStamp is not the start object.",
         "time limit 120 s, coins, xp: wiki or fork, (R)",
-        "Global.Text 101564, 101566: click targets, then click Enve LeStamp to finish."
+        "Global.Text 101003, 101564, 101566: click Party Invitations, then click Enve LeStamp to finish.",
+        "(R) Eight draws along the Seaside Post Office path toward Enve, measured against zone 0 collision, clear of the sloping beach beyond the fence and the submerged boardwalk floor."
       ]
     },
     {
@@ -1807,6 +1908,47 @@
       ]
     },
     {
+      "id": 334,
+      "title": "Missing Soccer Balls",
+      "giver": 9600000534,
+      "name_id": 415017,
+      "description_id": 415109,
+      "icon_id": 9550,
+      "difficulty": 1,
+      "profile": 52,
+      "time_limit_seconds": 120,
+      "collect_sites": [
+        [6.4941, -3.7933],
+        [11.4941, -4.7933],
+        [11.4941, -11.7933],
+        [5.4941, -13.7933],
+        [0.4941, -14.7933],
+        [-6.5059, -14.7933],
+        [-12.5059, -12.7933],
+        [-12.5059, -6.7933],
+        [-7.5059, -5.7933],
+        [-1.5059, -6.7933]
+      ],
+      "coins": 60,
+      "xp": 39,
+      "win_goal_id": 388162,
+      "stages": [
+        {
+          "kind": "collect",
+          "count": 8,
+          "name_id": 415123,
+          "radius": 45,
+          "model_id": 487
+        }
+      ],
+      "bonuses": [],
+      "source": [
+        "Client MiniGameData 334; Global.Text 415019 starts at the barrel, 415109 running, 415123 Find the missing soccer balls.",
+        "(R) Sanctuary BubbaJoeX Challenges.json 334: count, model, radius, timer, profile and rewards. The six in 22914 belong to Determining a Winner, not this game.",
+        "(R) Field sites relative to Soccer Barrel 4281: between the FabledRealms soccer goal, practice tires and benches, checked against zone 0 ground and collision. The generic scatter also reached the hillside behind the benches."
+      ]
+    },
+    {
       "id": 383,
       "title": "Power Source",
       "giver": 9500003217,
@@ -1979,14 +2121,20 @@
       "profile": 0,
       "time_limit_seconds": 60,
       "win_goal_id": 388162,
+      "collect_sites": [
+        [-1.5, -6.5], [-4.0, 5.5], [3.0, -6.0], [6.0, -2.5],
+        [-8.5, 6.0], [1.0, -10.0], [-13.5, -1.5], [7.0, -7.0],
+        [-13.0, -6.0], [-8.5, -11.5]
+      ],
       "stages": [
         {
           "kind": "carry",
           "count": 6,
-          "radius": 35.0,
+          "radius": 15.0,
           "name_id": 389448,
           "model_id": 860,
           "label_id": 389337,
+          "effect_id": 15381,
           "bucket": { "key": 9500002612, "return_goal": 389424, "return_first": true }
         }
       ],
@@ -1996,7 +2144,7 @@
       "source": [
         "FX0rBLTTvfs 0-4s: return above grab, 58.4 at 2s; 36-40s: last grab then return, 2 coins",
         "Fanbyte fr_minigame_pool_of_seashells: six individual trips from Seashell Bucket; quest 3954201 unlocks replay",
-        "Client MiniGameData, Models 860, locale 389337/389424/389448. Layout and XP reconstructed (R)"
+        "Client MiniGameData, Models 860, locale 389337/389424/389448. Shallow shoreline sites and XP reconstructed (R); ActorCompositeEffectDefinitions 15381 marks bubbling pickups"
       ]
     },
     {
@@ -2010,14 +2158,20 @@
       "profile": 0,
       "time_limit_seconds": 45,
       "win_goal_id": 388162,
+      "collect_sites": [
+        [5.5, -4.0], [-6.5, 1.5], [-5.5, -3.5], [3.0, 8.5],
+        [-1.5, 9.0], [10.0, -3.5], [-1.0, -8.5], [-6.0, 9.5],
+        [-10.0, 4.0], [-5.5, -8.0]
+      ],
       "stages": [
         {
           "kind": "carry",
           "count": 4,
-          "radius": 35.0,
+          "radius": 12.0,
           "name_id": 389807,
           "model_id": 859,
           "label_id": 389338,
+          "effect_id": 15381,
           "bucket": { "key": 9500001969, "return_goal": 389827, "return_first": false }
         }
       ],
@@ -2027,7 +2181,7 @@
       "source": [
         "ySMXazeCmuI 0-4s: grab above return, 43.2 at 2s; 40-44s: last grab then return, 2 coins",
         "Fanbyte fr_minigame_starfish_picking: click four starfish and the bucket separately; quest 3951427",
-        "Client MiniGameData, Models 859, locale 389338/389807/389827. Layout and XP reconstructed (R)"
+        "Client MiniGameData, Models 859, locale 389338/389807/389827. Shallow shoreline sites and XP reconstructed (R); ActorCompositeEffectDefinitions 15381 marks bubbling pickups"
       ]
     },
     {
@@ -2041,23 +2195,32 @@
       "profile": 0,
       "time_limit_seconds": 110,
       "win_goal_id": 388162,
+      "collect_sites": [
+        [-1.5, -6.5], [-4.0, 5.5], [3.0, -6.0], [6.0, -2.5],
+        [-8.5, 6.0], [1.0, -10.0], [-13.5, -1.5], [7.0, -7.0],
+        [-13.0, -6.0], [-8.5, -11.5], [4.5, 9.0], [-13.0, 6.5],
+        [5.0, -11.0], [-3.5, -13.5], [-12.5, -10.5], [-16.5, 1.5],
+        [1.5, 12.5], [2.5, -15.5]
+      ],
       "stages": [
         {
           "kind": "carry",
           "count": 6,
-          "radius": 35.0,
+          "radius": 17.0,
           "name_id": 389807,
           "model_id": 859,
           "label_id": 389338,
+          "effect_id": 15381,
           "bucket": { "key": 9500001969, "return_goal": 389827, "return_first": true }
         },
         {
           "kind": "carry",
           "count": 6,
-          "radius": 35.0,
+          "radius": 17.0,
           "name_id": 389448,
           "model_id": 860,
           "label_id": 389337,
+          "effect_id": 15381,
           "bucket": { "key": 9500002612, "return_goal": 389424, "return_first": false }
         }
       ],
@@ -2067,7 +2230,7 @@
       "source": [
         "3ub_9fgHojU 0-4s: four simultaneous counters and 1:48 at 2s; 64-78s: starfish complete before shells, 3 coins",
         "Fanbyte fr_minigame_combo_challenge: six trips to each matching bucket, started at Seashell Bucket; quest 3954042",
-        "Client MiniGameData, Models 859/860 and locale. Layout and XP reconstructed (R)"
+        "Client MiniGameData, Models 859/860 and locale. Shallow shoreline sites and XP reconstructed (R); ActorCompositeEffectDefinitions 15381 marks bubbling pickups"
       ]
     },
     {
@@ -2532,6 +2695,80 @@
       ]
     },
     {
+      "id": 674,
+      "title": "Live Bait!",
+      "giver": 9600000322,
+      "name_id": 410090,
+      "description_id": 410091,
+      "icon_id": 9550,
+      "difficulty": 0,
+      "profile": 137,
+      "time_limit_seconds": 150,
+      "win_goal_id": 412623,
+      "stages": [
+        {
+          "kind": "carry",
+          "count": 5,
+          "radius": 30.0,
+          "name_id": 412577,
+          "model_id": 858,
+          "label_id": 409188,
+          "bucket": {
+            "key": 9600000322,
+            "return_goal": 412578,
+            "return_first": false
+          }
+        }
+      ],
+      "collect_sites": [
+        [
+          -14.2783,
+          1.8157
+        ],
+        [
+          -10.2783,
+          -1.1843
+        ],
+        [
+          -5.2783,
+          -3.1843
+        ],
+        [
+          -7.2783,
+          3.8157
+        ],
+        [
+          -8.2783,
+          13.8157
+        ],
+        [
+          6.7217,
+          -2.1843
+        ],
+        [
+          11.9717,
+          0.8157
+        ],
+        [
+          17.7217,
+          -2.7843
+        ],
+        [
+          22.7217,
+          -5.4843
+        ]
+      ],
+      "bonuses": [],
+      "coins": 45,
+      "xp": 35,
+      "pays_own_xp": true,
+      "source": [
+        "MiniGameData.txt row 674 (type 1, difficulty 0); 410091 requires one fish per bucket return. 409234, 412577–78, 412623 and 431485: catch by hand before timeout.",
+        "(R) Count, timer, radius, Fisherman payout and fish 858 follow the local reconstructed Challenges.json 674. No retail footage confirms the tuning, effect or HUD order.",
+        "(R) Authored shore offsets follow the shallow rim at Nettleseed, not a scatter onto the hills. Bucket 1254798077, not Dooba or the red-banded barrel."
+      ]
+    },
+    {
       "id": 1026,
       "title": "Rimpadun's Plan",
       "giver": 9500000419,
@@ -2822,13 +3059,25 @@
       "profile": 0,
       "time_limit_seconds": 90,
       "win_goal_id": 388162,
+      "click_pickups": true,
+      "collect_sites": [
+        [11.7556, -2.215],
+        [5.7556, -4.715],
+        [-1.7444, -7.715],
+        [-5.7444, -10.715],
+        [-8.2444, -15.215],
+        [-13.2444, -19.215],
+        [-18.2444, -21.215],
+        [-23.2444, -23.215]
+      ],
       "stages": [
         {
           "kind": "use",
           "count": 6,
           "radius": 45.0,
           "name_id": 102050,
-          "model_id": 76
+          "model_id": 76,
+          "label_id": 4095
         }
       ],
       "bonuses": [],
@@ -2838,7 +3087,8 @@
         "C9 2026-11-12: coins 19 from the fanbyte 'Seaside Mail Delivery' primary goal (fanbyte harvest lab/references/fanbyte-wiki-20261102); a value the page leaves blank stays (R)",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_seaside_mail_delivery",
-        "Deliver the mail: mailbox model, six addresses (R)",
+        "Global.Text 4095, 102051: click each Mailbox before time runs out.",
+        "(R) Six addresses on the Post Office side of the fence, measured against zone 0 collision. Generic scatter also chose the lower beach and the far side of the building.",
         "giver: Seaside Postboxes (Fanbyte Seaside Mail Delivery start instructions); NPC Enve LeStamp is not the start object.",
         "time limit 90 s, coins, xp: wiki or (R) by difficulty"
       ]

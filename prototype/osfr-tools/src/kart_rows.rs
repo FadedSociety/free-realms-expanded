@@ -48,6 +48,9 @@ pub struct KartRow {
     /// Laps to run; unset keeps the package's.
     #[serde(default)]
     pub laps: Option<u32>,
+    /// The client's own driving lesson, shown once the local kart and field are present.
+    #[serde(default)]
+    pub client_script: Option<String>,
     /// Seconds the race window may last; unset keeps the package's. A quest's clock is a goal, not
     /// a window: leave this unset unless a row must really cut a race short.
     #[serde(default)]
@@ -136,6 +139,8 @@ impl KartRows {
             if row.game_id == 0
                 || !seen.insert(row.game_id)
                 || row.laps == Some(0)
+                || row.client_script.as_deref().is_some_and(|s| !matches!(s,
+                    "RacingTutorial.StartRacingBasics" | "RacingTutorial.StartRacingAdvanced"))
                 || row.time_limit_s == Some(0)
                 || row.texts().is_err()
             {
@@ -162,6 +167,10 @@ impl KartRows {
 
     pub fn is_playable(&self, id: u32) -> bool {
         self.playable_ids().any(|playable| playable == id)
+    }
+
+    pub(crate) fn lesson(&self, id: u32) -> Option<&str> {
+        self.playable().find(|row| row.game_id == id)?.client_script.as_deref()
     }
 
     /// The track scene row `id` races on, when the row can run.

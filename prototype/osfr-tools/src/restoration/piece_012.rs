@@ -4,9 +4,9 @@
 //! Arm Stew (tutorial recipe) as Bat Meat x4, Bundle of Gummyfruit x4, Bundle
 //! of Rainleaf x4 and Spice x4; the preserved item definitions resolve those
 //! names to ids 2862/2875/2884/2900 and the output to definition 35.
-//! Reconstructed policy: the fixed one-item output, the six-phase order and
-//! all numeric phase tuning are explicit reconstructions carried by the
-//! content file's own labels, not recovered server recipe rows.
+//! The fixed one-item output and numeric phase tuning are reconstructed.
+//! Strong Arm Stew's order is visible in ukTXIyG6EKI 40–116 and listed
+//! under Steps on the FR Minigame:Strong Arm Stew page.
 //!
 //! The audit drives the unmodified production `osfr_tools::cooking` service
 //! through repeated completions and checks that every settlement is atomic
@@ -20,8 +20,8 @@ use std::{collections::BTreeMap, io, path::Path};
 pub const RECOVERED_MATERIALS: [(i32, u32); 4] = [(2862, 4), (2875, 4), (2884, 4), (2900, 4)];
 /// Reconstructed fixed output: one Strong Arm Stew (definition 35).
 pub const RECOVERED_PRODUCT: (i32, u32) = (35, 1);
-/// Recovered original stage types for the six ordered report groups.
-pub const RECOVERED_STAGE_TYPES: [i32; 6] = [1, 2, 3, 6, 17, 7];
+/// Chop, smash, tenderize, carve, measure, add, stir (Cooking.StageType).
+pub const RECOVERED_STAGE_TYPES: [i32; 7] = [2, 3, 1, 8, 6, 17, 7];
 /// Mirrors the production service's first instance id for audit assertions.
 pub const FIRST_INSTANCE_ID: i32 = 46_000_001;
 
@@ -176,7 +176,7 @@ pub fn audit_repeated_transactions(content_dir: &Path, cycles: u32) -> io::Resul
     })
 }
 
-/// One session: offer, native start, phase data, six ordered round report
+/// One session: offer, native start, phase data, seven ordered round report
 /// groups of four statistics, four final statistics and the win report.
 fn play_completion(game: &mut Cooking) -> io::Result<(i32, CookingOutcome)> {
     game.begin(45)?;
@@ -195,7 +195,7 @@ fn play_completion(game: &mut Cooking) -> io::Result<(i32, CookingOutcome)> {
         }
     }
     for kind in 4..8 {
-        let report = format!("FRServer_StatUpdate\t-1\t{kind}\t6)");
+        let report = format!("FRServer_StatUpdate\t-1\t{kind}\t{})", RECOVERED_STAGE_TYPES.len());
         game.handle(&native_message(instance_id, &report)?)?;
     }
     let won = game.handle(&native_message(instance_id, WIN_MESSAGE)?)?;

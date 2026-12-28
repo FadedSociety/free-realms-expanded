@@ -1,7 +1,7 @@
 //! Mail in the player's own session, answered by the gateway before gameplay sees the packet
 //! (`Gateway::staff_packet`): the chat commands, a town postbox click and the mail dialog's
-//! buttons. The postbox's Mail Sorting and Postman referral go through gameplay
-//! (`gameplay/npc/mailbox.rs`) and the Games and Jobs windows' own gates.
+//! buttons. Gameplay handles Mail Sorting, the Postman referral and the postbox's normal
+//! challenge menu (`gameplay/npc/mailbox.rs`).
 //!
 //! Chat. `realm mail [n]`, `realm mail claim <n>`, `realm mail delete <n>` for every player
 //! (newest first; `n` counts from the newest), and the same words after `/mail` for a client
@@ -67,6 +67,7 @@ pub enum Action {
     Next = 4,
     Sort = 5,
     Postman = 6,
+    Challenges = 7,
 }
 
 /// A dialog row's response id.
@@ -86,22 +87,21 @@ pub fn decode_response(id: i32) -> Option<(Action, u32)> {
         4 => Action::Next,
         5 => Action::Sort,
         6 => Action::Postman,
+        7 => Action::Challenges,
         _ => return None,
     };
     Some((action, (id & VALUE_MASK) as u32))
 }
 
-/// The postbox Mail Sorting game a 26/6 row names, for gameplay.
-pub fn sorting_game(response_id: i32) -> Option<i32> {
-    let (Action::Sort, game) = decode_response(response_id)? else {
+/// Gameplay choices carry the town's sorting game, not a message id. Resolve that
+/// town here so every choice rechecks reach against the same postbox as the click.
+pub(crate) fn postbox_choice(response_id: i32) -> Option<(Action, &'static super::Postbox)> {
+    let (action, town) = decode_response(response_id)?;
+    if !matches!(action, Action::Sort | Action::Postman | Action::Challenges) {
         return None;
-    };
-    let game = i32::try_from(game).ok()?;
-    LIMITS
-        .mailboxes
-        .iter()
-        .any(|postbox| postbox.game == game)
-        .then_some(game)
+    }
+    let postbox = LIMITS.mailboxes.iter().find(|p| p.game as u32 == town)?;
+    Some((action, postbox))
 }
 
 /// Whom a staff chat send is for, before the host resolves names and the live roster.
@@ -265,24 +265,25 @@ pub fn intercept(
     if inner.starts_with(&[26, 0, 6, 0]) {
         let id = dialog::decode_dialogue_response_26_6(inner).ok()?;
         let (action, value) = decode_response(id)?;
-        if matches!(action, Action::Sort | Action::Postman) {
-            return None; // gameplay starts it (`Gameplay::mailbox_choice_26_6`)
-        }
-        let Some(store) = store else {
-            return Some(Reply::line(NO_STORE));
-        };
-        let path = || mailbox_path(store, state.guid);
-        return Some(match action {
-            Action::Read => show(&path(), 1, game.mail_busy()),
-            Action::Next => {
-                let path = path();
+        let mut reply = match (action, store) {
+            // Gameplay starts these even without a realm mail store.
+            (Action::Sort | Action::Postman | Action::Challenges, _) => return None,
+            (_, None) => Reply::line(NO_STORE),
+            (Action::Read, Some(store)) => show(&mailbox_path(store, state.guid), 1, game.mail_busy()),
+            (Action::Next, Some(store)) => {
+                let path = mailbox_path(store, state.guid);
                 let at = load(&path).ok().and_then(|mailbox| mailbox.position(value));
                 show(&path, at.map_or(1, |at| at + 1), game.mail_busy())
             }
-            Action::Claim => claim(store, state.guid, Claim::Id(value), game, now_ms),
-            Action::Delete => delete(&path(), value, game.mail_busy()),
-            Action::Sort | Action::Postman => Reply::default(),
-        });
+            (Action::Claim, Some(store)) => claim(store, state.guid, Claim::Id(value), game, now_ms),
+            (Action::Delete, Some(store)) => delete(&mailbox_path(store, state.guid), value, game.mail_busy()),
+        };
+        // A choice hides the buttons, but only 26/4 releases the conversation camera
+        // and input. A replacement letter already closes the old dialog before 26/3.
+        if !reply.packets.iter().any(|p| p.starts_with(&[26, 0, 4, 0])) {
+            reply.packets.push(dialog::encode_dialogue_close_26_4());
+        }
+        return Some(reply);
     }
     None
 }
@@ -539,11 +540,16 @@ fn postbox_click(game: &Gameplay, inner: &[u8], state: &CharacterState) -> Optio
     if game.mail_busy() {
         return Some(Reply::line("Finish what you are doing first."));
     }
-    let mut rows = Vec::with_capacity(4);
+    let mut rows = Vec::with_capacity(5);
     rows.push(row(Action::Read, 0, READ_MAIL_TEXT_ID));
     rows.push(row(Action::Sort, postbox.game as u32, MAIL_SORTING_TEXT_ID));
     if let Some((_, title)) = game.postman_referral() {
         rows.push(row(Action::Postman, postbox.game as u32, title));
+    }
+    // The client draws at most five dialogue choices. Next hands off to the actor's
+    // own 26/9, which already knows which challenges the player may select.
+    if game.postbox_has_challenges(postbox.guid) {
+        rows.push(row(Action::Challenges, postbox.game as u32, NEXT_TEXT_ID));
     }
     rows.push(dialog::goodbye_dialogue_choice());
     Some(Reply {
@@ -558,7 +564,10 @@ mod tests {
 
     #[test]
     fn response_ids_round_trip_and_stay_clear_of_other_rows() {
-        for action in [Action::Read, Action::Claim, Action::Delete, Action::Next, Action::Sort, Action::Postman] {
+        for action in [
+            Action::Read, Action::Claim, Action::Delete, Action::Next,
+            Action::Sort, Action::Postman, Action::Challenges,
+        ] {
             for value in [0, 1, 376, super::super::MAX_MESSAGE_ID] {
                 assert_eq!(decode_response(response(action, value)), Some((action, value)));
             }
@@ -566,9 +575,10 @@ mod tests {
         for other in [0, 1, 5, 300, 301, 310, 315, -1, i32::MAX, 0x4D00_0000] {
             assert_eq!(decode_response(other), None, "{other}");
         }
-        assert_eq!(sorting_game(response(Action::Sort, 377)), Some(377));
-        assert_eq!(sorting_game(response(Action::Sort, 999)), None);
-        assert_eq!(sorting_game(response(Action::Read, 377)), None);
+        let sorting = response(Action::Sort, 377);
+        assert_eq!(postbox_choice(sorting).map(|(_, p)| p.game), Some(377));
+        assert!(postbox_choice(response(Action::Sort, 999)).is_none());
+        assert!(postbox_choice(response(Action::Read, 377)).is_none());
     }
 
     #[test]

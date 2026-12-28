@@ -18,18 +18,20 @@
       233.94
     ],
     "exit_door": [
-      134.42,
-      79.34,
-      418.06
-    ]
+      118.69,
+      79.75,
+      362.42
+    ],
+    "exit_requires_use": true
   },
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
+    "wire": {"lives": true},
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
     "score": {
-      "per_enemy": 300,
+      "per_enemy": 3000,
       "per_knockout_left": 25000,
       "knockout_penalty": 5000,
       "quick_value": 100000,
@@ -237,6 +239,10 @@
     }
   },
   "actors": {
+    "approach_1": {"definition": "bixie_soldier", "at": [302, 83.2, 261.4], "heading": 2.002, "tags": ["guards"]},
+    "approach_2": {"definition": "bixie_soldier", "at": [303, 82.99, 264], "heading": 2.002, "tags": ["guards"]},
+    "approach_3": {"definition": "bixie_soldier", "at": [297.7, 83.97, 258.5], "heading": 2.002, "tags": ["guards"]},
+    "approach_4": {"definition": "bixie_soldier", "at": [297.7, 84.02, 265.7], "heading": 2.002, "tags": ["guards"]},
     "g1": {
       "definition": "bixie_soldier",
       "at": [
@@ -276,15 +282,17 @@
     "g4": {
       "definition": "bixie_battlemage",
       "at": [
-        277.65,
-        80.31,
-        266.55
+        272.5,
+        80.0,
+        265.8
       ],
       "heading": 2.002,
       "tags": [
         "guards"
       ]
     },
+    "ledge_mage_1": {"definition": "bixie_battlemage", "at": [272, 80, 264], "heading": 2.002, "tags": ["guards"]},
+    "ledge_mage_2": {"definition": "bixie_battlemage", "at": [273, 80.02, 268.5], "heading": 2.002, "tags": ["guards"]},
     "g5": {
       "definition": "bixie_soldier",
       "at": [
@@ -321,6 +329,9 @@
         "guards"
       ]
     },
+    "junction_1": {"definition": "bixie_soldier", "at": [257.1, 79.91, 291.2], "heading": 2.44, "tags": ["guards"]},
+    "junction_2": {"definition": "bixie_soldier", "at": [254.6, 80.04, 286.6], "heading": 2.44, "tags": ["guards"]},
+    "junction_mage": {"definition": "bixie_battlemage", "at": [252.1, 80.14, 294.1], "heading": 2.44, "tags": ["guards"]},
     "g8": {
       "definition": "bixie_soldier",
       "at": [
@@ -381,6 +392,9 @@
         "guards"
       ]
     },
+    "side_guard": {"definition": "bixie_soldier", "at": [282.5, 80.05, 304.7], "heading": -1.955, "tags": ["guards"]},
+    "side_mage_1": {"definition": "bixie_battlemage", "at": [296.1, 82.12, 307.6], "heading": -1.955, "tags": ["guards"]},
+    "side_mage_2": {"definition": "bixie_battlemage", "at": [293.6, 81.65, 312.9], "heading": -1.955, "tags": ["guards"]},
     "g13": {
       "definition": "unruly_elite",
       "at": [
@@ -394,30 +408,14 @@
         "elite"
       ]
     },
-    "g14": {
-      "definition": "bixie_soldier",
-      "at": [
-        239.59,
-        81.18,
-        308.94
-      ],
-      "heading": 1.523,
-      "tags": [
-        "guards"
-      ]
-    },
-    "g15": {
-      "definition": "bixie_soldier",
-      "at": [
-        235.59,
-        81.0,
-        308.74
-      ],
-      "heading": 1.523,
-      "tags": [
-        "guards"
-      ]
-    },
+    "g14": {"definition": "bixie_soldier", "at": [249.9, 80.77, 334], "heading": 2.82, "tags": ["guards"]},
+    "g15": {"definition": "bixie_soldier", "at": [245.7, 80.48, 336.1], "heading": 2.82, "tags": ["guards"]},
+    "tunnel_1_guard_1": {"definition": "bixie_soldier", "at": [257.7, 80.95, 343.5], "heading": 2.82, "tags": ["guards"]},
+    "tunnel_1_guard_2": {"definition": "bixie_soldier", "at": [254.8, 80.88, 337.9], "heading": 2.82, "tags": ["guards"]},
+    "tunnel_1_guard_3": {"definition": "bixie_soldier", "at": [253.8, 80.54, 340.3], "heading": 2.82, "tags": ["guards"]},
+    "tunnel_1_guard_4": {"definition": "bixie_soldier", "at": [252.7, 80.5, 345.3], "heading": 2.82, "tags": ["guards"]},
+    "tunnel_1_guard_5": {"definition": "bixie_soldier", "at": [246.4, 80.34, 341], "heading": 2.82, "tags": ["guards"]},
+    "tunnel_1_guard_6": {"definition": "bixie_soldier", "at": [242.8, 80.2, 340], "heading": 2.82, "tags": ["guards"]},
     "g16": {
       "definition": "bixie_soldier",
       "at": [
@@ -455,7 +453,7 @@
       ]
     },
     "g19": {
-      "definition": "bixie_battlemage",
+      "definition": "bixie_soldier",
       "at": [
         202.06,
         81.04,
@@ -466,6 +464,13 @@
         "guards"
       ]
     },
+    "crossing_guard": {"definition": "bixie_soldier", "at": [196, 81.92, 333], "heading": 0.918, "tags": ["guards"]},
+    "tunnel_2_guard_1": {"definition": "bixie_soldier", "at": [207.8, 81.2, 305.5], "heading": 0.55, "tags": ["guards"]},
+    "tunnel_2_guard_2": {"definition": "bixie_soldier", "at": [205.4, 81.67, 302.3], "heading": 0.55, "tags": ["guards"]},
+    "tunnel_2_guard_3": {"definition": "bixie_soldier", "at": [205.4, 81.13, 306.9], "heading": 0.55, "tags": ["guards"]},
+    "tunnel_2_guard_4": {"definition": "bixie_soldier", "at": [201.1, 80.26, 309.8], "heading": 0.55, "tags": ["guards"]},
+    "tunnel_2_mage_1": {"definition": "bixie_battlemage", "at": [201.8, 81.31, 304.1], "heading": 0.55, "tags": ["guards"]},
+    "tunnel_2_mage_2": {"definition": "bixie_battlemage", "at": [199.5, 81.97, 300.5], "heading": 0.55, "tags": ["guards"]},
     "g20": {
       "definition": "unruly_elite",
       "at": [
@@ -504,7 +509,7 @@
       ]
     },
     "g23": {
-      "definition": "bixie_battlemage",
+      "definition": "bixie_soldier",
       "at": [
         189.01,
         80.7,
@@ -515,6 +520,8 @@
         "guards"
       ]
     },
+    "elite_guard_1": {"definition": "bixie_soldier", "at": [183, 81.22, 361.7], "heading": 2.864, "tags": ["guards"]},
+    "elite_guard_2": {"definition": "bixie_soldier", "at": [184.8, 80.66, 366], "heading": 2.864, "tags": ["guards"]},
     "g24": {
       "definition": "bixie_soldier",
       "at": [
@@ -563,6 +570,9 @@
         "guards"
       ]
     },
+    "bend_guard": {"definition": "bixie_soldier", "at": [171, 80.01, 413.7], "heading": 2.943, "tags": ["guards"]},
+    "bend_mage_1": {"definition": "bixie_battlemage", "at": [170.9, 79.89, 424.7], "heading": 2.943, "tags": ["guards"]},
+    "bend_mage_2": {"definition": "bixie_battlemage", "at": [167.7, 79.81, 421.9], "heading": 2.943, "tags": ["guards"]},
     "g28": {
       "definition": "bixie_soldier",
       "at": [
@@ -600,7 +610,7 @@
       ]
     },
     "g31": {
-      "definition": "bixie_battlemage",
+      "definition": "bixie_soldier",
       "at": [
         145.52,
         80.43,
@@ -611,6 +621,8 @@
         "guards"
       ]
     },
+    "basin_guard_1": {"definition": "bixie_soldier", "at": [148.1, 79.77, 420.5], "heading": 1.749, "tags": ["guards"]},
+    "basin_guard_2": {"definition": "bixie_soldier", "at": [146.7, 80.05, 430.9], "heading": 1.749, "tags": ["guards"]},
     "g32": {
       "definition": "bixie_soldier",
       "at": [
@@ -659,6 +671,10 @@
         "guards"
       ]
     },
+    "pass_guard_1": {"definition": "bixie_soldier", "at": [109.6, 79.78, 401.4], "heading": 0.848, "tags": ["guards"]},
+    "pass_guard_2": {"definition": "bixie_soldier", "at": [106.4, 80.58, 399.2], "heading": 0.848, "tags": ["guards"]},
+    "pass_mage_1": {"definition": "bixie_battlemage", "at": [115.3, 78.7, 394.6], "heading": 0.848, "tags": ["guards"]},
+    "pass_mage_2": {"definition": "bixie_battlemage", "at": [108.5, 80.13, 395.7], "heading": 0.848, "tags": ["guards"]},
     "g36": {
       "definition": "bixie_soldier",
       "at": [
@@ -1056,6 +1072,7 @@
         357.1
       ]
     ],
+    "queen_approach": [[113.1, 81.48, 357.1]],
     "queen_hearts": [
       [116.61, 81.13, 356.62],
       [115.1, 80.51, 361.1]
@@ -1275,7 +1292,7 @@
       ]
     },
     {
-      "id": "line_w2",
+      "id": "return_hearts",
       "when": {
         "wave_left": {
           "wave": "w2",
@@ -1284,13 +1301,6 @@
       },
       "once": true,
       "do": [
-        {
-          "say": {
-            "text_id": 14787,
-            "how": "green"
-          },
-          "on": "speaker"
-        },
         {
           "drop_power_ups": {
             "table": "healing",
@@ -1319,6 +1329,46 @@
       ]
     },
     {
+      "id": "hear_queen",
+      "when": {
+        "player_within": {
+          "point": "queen_approach",
+          "m": 32.0
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "phase": {
+            "n": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "queen_call",
+      "when": {
+        "every": {
+          "ms": 250
+        }
+      },
+      "if": [
+        {
+          "phase": 1
+        }
+      ],
+      "cooldown_ms": 16500,
+      "do": [
+        {
+          "say": {
+            "text_id": 14787,
+            "how": "green"
+          },
+          "on": "speaker"
+        }
+      ]
+    },
+    {
       "id": "saved",
       "when": {
         "objective_done": {
@@ -1327,6 +1377,11 @@
       },
       "once": true,
       "do": [
+        {
+          "phase": {
+            "n": 2
+          }
+        },
         {
           "say": {
             "text_id": 38629,
@@ -1340,6 +1395,15 @@
   "rewards": {
     "coins": 68,
     "job_xp": 50,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "2": [76208, 76209, 76210, 76211, 76212, 76213],
+      "11": [76078, 76079, 76080, 76081, 76082, 76083],
+      "12": [76386, 76389, 76390, 76393],
+      "32": [76318, 76319, 76320, 76321, 76322, 76323],
+      "35": [75732, 75733, 75734, 75735, 75736, 75737],
+      "43": [75853, 75854, 75855, 75856, 75857, 75858]
+    },
     "wheel": [
       {"item_id": 75091, "name_id": 131975, "icon_id": 3229, "job": 2},
       {"item_id": 76211, "name_id": 133219, "icon_id": 2497, "job": 2},
@@ -1377,6 +1441,7 @@
     "wheel_coins": 68
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 13003 needs one native load of sg_bixie_hive with this roster. Server replay does not verify client rendering."},
     {
       "kind": "video",
       "evidence": "5_U-uAzDuR4: stationary red peaks near X/Z 239/349 (40-58 s) and 195/294 (81-100 s). Brawler stands at 240/348.5 and 196/297 at contact (64-66 and 105-108 s). YiiSNx4cjZw 58/86 s, PkDgb0sfUD8 36/50 s and wlFOW5TbYSI 84/112 s show approaches from the same passages. The other peaks near 255/343 and 204/306 are out of melee range at contact."
@@ -1418,6 +1483,14 @@
       "evidence": "5_U-uAzDuR4: green rescue line 160 s, power-up promise 164 s, brutes 170 s, more coming 178 s, betrayal 184 s, thanks 192 s. PkDgb0sfUD8: rescue 80 s, both lines stacked 84 s, hearts 92 s and betrayal 96 s. YiiSNx4cjZw: rescue 164 s, promise 168 s, two hearts near the Queen 170 s. Hearts also on the return route at 174 and 186 s in 5_U-uAzDuR4."
     },
     {
+      "kind": "video",
+      "evidence": "U64bIZ85IKI 03:08, 03:24 and 03:40; YiiSNx4cjZw 02:36, 02:52, 03:10 and 03:26. 14787 first appears before the rescue, repeats independently of wave clears and can overlap the betrayal."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Begin calling at the last approach (32 m, distinct from the 12 m defense trigger). A 16.5 s cadence fits the two-second samples. Silence the call after Fauzz falls."
+    },
+    {
       "kind": "client",
       "evidence": "Global.Text 16234, 38625, 421146, 14787, 38626, 38627, 38629. IDA 00B0F680 and 00B14350: 15/4 speech with the third flag set and colour 3 displays the speaker and localized line in green via 00A94900, alongside normal speech."
     },
@@ -1427,7 +1500,7 @@
     },
     {
       "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 4: scene sg_bixie_hive, 6 groups standing at the start, 1 coming later, the boss Drone Fauzz last; every spot is the fork's."
+      "evidence": "BJX fork Resources/Battles.json Id 4: scene sg_bixie_hive, Drone Fauzz last. The filmed approach, guard groups and exit supersede the fork layout."
     },
     {
       "kind": "client",
@@ -1435,7 +1508,31 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) The fork's scene layout, not a captured one; local kinds take ids 13003*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
+      "evidence": "(R) Local kinds use 13003*100+n. The time and knockout scoring, level gate, base coins and job XP are reconstructed. The badge uses the same lives switch as the other dungeons."
+    },
+    {
+      "kind": "video",
+      "evidence": "5_U-uAzDuR4 2/166 s and NxCRMj7CYrM 828/1060 s show 5 lives, consistent with FR Place:Bixie Hive's five-knockout failure rule, not the 15 in wlFOW5TbYSI. G_ae2dL1V2c at 120 s scores 96,000 for 32 enemies (3,000 each; older results screen)."
+    },
+    {
+      "kind": "video",
+      "evidence": "NxCRMj7CYrM 826-842 s, 5_U-uAzDuR4 8-22 s and PkDgb0sfUD8 10-16 s: four approaching Warriors on red ground before a separate ledge with three Warriors in front of three staves; four Warriors and two Mages at the junction. NxCRMj7CYrM 1086-1088 s shows the first worker's side room with melee in front of four casters."
+    },
+    {
+      "kind": "video",
+      "evidence": "NxCRMj7CYrM 848-858 s shows a single Elite dot. At 868 s a separate spread of Warriors covers the first tunnel approach; at 864 and 912 s the other mouth has its own standing group including two Mages. Compare 5_U-uAzDuR4 50-60, 92, 98-100 s and PkDgb0sfUD8 32, 44, 48 s: the intervening group has five melee fighters, not a caster. These groups are present before the tunnels release drones."
+    },
+    {
+      "kind": "video",
+      "evidence": "NxCRMj7CYrM 932-934, 950-952, 964-966, 982-984 s and 5_U-uAzDuR4 116, 128, 140, 146 s: five melee escorts at the second Elite, four or more melee ahead of three staves at the bend, melee at the basin, five Warriors and three Mages on the pass to the Queen."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Additional guard positions use NxCRMj7CYrM's zoomed map registered to sg_bixie_hive (about 0.36 m/px), dry floor from zone_1203.obs. Counts use visible lower bounds, excluding dots against the outlets where brood could overlap. Exact slots, facing and roles within each formation are approximate; some Warriors are already charging."
+    },
+    {
+      "kind": "video",
+      "evidence": "NxCRMj7CYrM 1110-1128 s: median blue marker X/Z 118.69/362.42 on the zoomed map; player at 118.2/362.57 in the door at 1130 s. Compare 5_U-uAzDuR4 190-196 s, PkDgb0sfUD8 100-110 s and YiiSNx4cjZw 214-216 s: Exit beside the Queen, Press X when close. (R) Dry floor Y 79.75 from zone_1203.obs."
     },
     {
       "kind": "capture",
@@ -1451,15 +1548,19 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Frightened Bixie Worker: Global.Text 130479; body (R) the client model table's 'Bixie Male Gatherer' (bixie_m_gatherer.adr), the hive's worker bixie; no client or reference row names the worker's body"
+      "evidence": "(R) Frightened Bixie Worker: Global.Text 130479. Each interaction frees one worker. The four locations follow the rescue route in 5_U-uAzDuR4."
+    },
+    {
+      "kind": "video",
+      "evidence": "5_U-uAzDuR4 at 164-166 s: 3/4 becomes complete and Saved by the Bell Brawler Gloves are awarded before Fauzz. NxCRMj7CYrM 1060-1096 s: 3/4 at the boss kill, then one Hen Feather Archer Cap as the last worker is rescued. The reward is separate from the exit wheel."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "Fanbyte FR Place:Bixie Hive, Bonus Goal: a random job-set piece for saving four workers. Bixie Hive dungeon guide lists the six sets. (R) Job pools use the matching release item-table and Global.Text names, excluding the Wizard's gender-specific legs and shoes because the job-only selector cannot filter by gender."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Bonus: 4 Frightened Bixie Workers, each mirrored inside one of the fork's guard groups along the way; a talk frees one, it says its line and runs."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Finale: 12 m approach, three incoming packs of 3/2/3 on the return route. Each must fall and have started at least 9/7/6 seconds earlier before the next pack or boss; timing between the faster and slower runs. Two more escort Fauzz from group 8 within the 64-actor budget. Only reinforcements and Fauzz notice and chase out to 110 m at 5 m/s: intercept them on the way back as in the combat update, or let them reach the Queen. No need to find a second trigger."
+      "evidence": "(R) Finale: 12 m approach, three incoming packs of 3/2/3 on the return route. Each must fall and have started at least 9/7/6 seconds earlier before the next pack or boss; timing between the faster and slower runs. Two more escort Fauzz from the basin. Only reinforcements and Fauzz notice and chase out to 110 m at 5 m/s: intercept them on the way back as in the combat update, or let them reach the Queen."
     },
     {
       "kind": "reconstructed",
@@ -1487,7 +1588,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) A74: group centres use native floor measurements (realm goto from 4 m and 16 m above, then realm mark, run client-baseline-20261129T220328Z; the two drops agree within 0.15 m except on tunnel 1's slope); individual guards, wave positions and hearts use the exposed room floor where the shared height missed by over 10 cm. The second tunnel stays embedded; its outlet is 1.05 m higher to match the walkable lip (native drop near 195.92, 295.49, not a measured animation offset); group sizes are the videos' lower counts trimmed to the 64-actor limit; each group stands in a 2 m ring facing the way the player comes; the groups seen at the two tunnels are the tunnels' own Bixie Drones (four each, two at a time while at most one lives), the drone model and size are a guess; the elites are the elite guard model at 1.3x; the workers lie stunned with the stun stars (effect 2) until helped up (the owner, 2026-11-29: 'laying on the ground with stars floating around them and you interact with them to help them up')."
+      "evidence": "(R) A74: group centres use native floor measurements (realm goto from 4 m and 16 m above, then realm mark, run client-baseline-20261129T220328Z; the two drops agree within 0.15 m except on tunnel 1's slope); individual guards, wave positions and hearts use the exposed room floor where the shared height missed by over 10 cm. The second tunnel stays embedded; its outlet is 1.05 m higher to match the walkable lip (native drop near 195.92, 295.49, not a measured animation offset). In addition to the standing guards, each tunnel releases up to four Bixie Drones, two at a time while at most one lives. Drone model and size are a guess; the elites use the elite guard model at 1.3x; workers lie stunned with the stun stars (effect 2) until helped up (the owner, 2026-11-29: 'laying on the ground with stars floating around them and you interact with them to help them up')."
     },
     {
       "kind": "reconstructed",

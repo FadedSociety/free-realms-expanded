@@ -7366,11 +7366,19 @@
     {
       "npc_id": 9500000653,
       "source": "shrouded_glade.json",
-      "vendor_stock": "The retired Smasher weapon.",
+      "vendor_stock": "Historical Smasher sales only. No confirmed final-era inventory.",
       "resolved_item_ids": [],
-      "wiki_stock_page": null,
+      "wiki_stock_page": "fr_mob_Baily_Leafcutter_1fed0798.html",
       "unresolved_items": [],
       "vendor_stock_evidence": [
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte Baily Leafcutter and The Courtyard (2009-09-23): level 15 Smasher, Green, Black, Orange and Blue, 1236 coins each. No item IDs. Smasher (4169-27965-075041e8c79f.wiki, 2013 revision): level 12, retired 2009-12-14, trade only. Neither source names Elite Pink or Elite Black."
+        },
+        {
+          "kind": "video",
+          "evidence": "O2CxtPU7yb0 1:30 and 2:18 show the merchant. AANbmfy98CE 4:04–4:54 shows McMann's Brawler shop, not Baily's."
+        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 88; source cell: [client name] [video, weak] [wiki Smasher]"
@@ -7384,10 +7392,10 @@
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 88; source cell: [client name] [video, weak] [wiki Smasher]"
         }
       ],
-      "reason": "No item-level final-era stock evidence was found in inspected client text and local wiki corpus. Category/service labels, retired items, composite NPCs and random merchant pools do not establish stock; no themed stock invented.",
+      "reason": "The weapon was retired. A later merchant marker does not establish a replacement stock list or a specific Coin Shop redirect.",
       "w118_research": {
         "npc_name": "Baily Leafcutter",
-        "wiki_exact_page": null,
+        "wiki_exact_page": "fr_mob_Baily_Leafcutter_1fed0798.html",
         "wiki_mention_pages": [
           "Merchants",
           "Smasher"

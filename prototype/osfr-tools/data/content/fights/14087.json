@@ -309,6 +309,7 @@
     "wheel_coins": 8
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14087 needs one native load of sg_random_encounter_creek with this roster. Server replay does not verify client rendering."},
     {
       "kind": "client",
       "evidence": "Global.Text 71695 'Robgoblin Creek!' (title), 73036 (card), 73164 'Defeat all the Robgoblins!', 73039 Robgoblin Fisherman, 73605 and 73552 (speech); icon 11209."

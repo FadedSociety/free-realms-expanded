@@ -619,6 +619,7 @@
     ]
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14057 needs one native load of bw_spider_lair with this roster. Server replay does not verify client rendering."},
     {"kind": "client", "evidence": "bw_spider_lair: Models.txt 52 blackwidow_01, 53 blackwidowqueen, 54 spideregg, 59 bw_spider_cocoon_05, 221 chugawug_m_02, 413 bw_spiderweb_gate_01, 743 blackwidow_baby_01. The zone stamps seven nests and the entry and throne webs, not the two removable gates. AnimationTypes.xml and ADR: egg wiggle 1111, hatch 1112, lay loop 2100; composite effects 5237 web break, 16322 spider despawn, 16334 spawn."},
     {"kind": "client", "evidence": "Global.Text 2273 and 70161 card, 2286 lives, 2288 goal, 2289 and 18480 web walls, 130550 and 130551 princesses. 2292, 3597, 3605, 3607, 3616, 70521: egg, poison and web attacks. Keep Queen 2714 for Corrupted Spiders 3957335 and Wizard: One Thing to Bind Them 3160029."},
     {"kind": "video", "evidence": "xvWj10Yav6o 0–116s: gold, purple and red spiders, egg slope and Spiderling Mother, Large Webspinner at the first pass. 120–184s: mixed packs to the second mother. 190–212s: hill, eggs, mother. 220–248s: Warrior Materials under the roots, breakable nest eggs and hearts. 252–264s: second spinner, web disappears, 76 coins. 268–354s: ridge mother, descent and red swarms. 364–382s: Queen against the web. hhmrOdWtqDs 214–262s repeats Monica footage."},

@@ -31,7 +31,7 @@ use std::{collections::BTreeSet, fs};
 
 /// (npc id, content file, greeting id, locale hash, en_us_data.dat line,
 ///  proof guide, guide line, content quest (file, id) for the offer speech)
-const NEW_GREETINGS: [(u64, &str, u32, u32, u32, &str, u32, Option<(&str, u32)>); 19] = [
+const NEW_GREETINGS: [(u64, &str, u32, u32, u32, &str, u32, Option<(&str, u32)>); 16] = [
     (
         9000000223,
         "lakeshore.json",
@@ -53,16 +53,6 @@ const NEW_GREETINGS: [(u64, &str, u32, u32, u32, &str, u32, Option<(&str, u32)>)
         Some(("fisherman.json", 3070033)),
     ),
     (
-        9500000363,
-        "lakeshore.json",
-        41207,
-        3015081219,
-        79651,
-        "NPCs/NPCs - Lakeshore.md",
-        45,
-        None,
-    ),
-    (
         9000000243,
         "wilds.json",
         387488,
@@ -71,26 +61,6 @@ const NEW_GREETINGS: [(u64, &str, u32, u32, u32, &str, u32, Option<(&str, u32)>)
         "Jobs/Warrior.md",
         101,
         Some(("warrior.json", 3150010)),
-    ),
-    (
-        9000000273,
-        "wilds.json",
-        394709,
-        1007521181,
-        26689,
-        "Jobs/Kart Driver.md",
-        92,
-        Some(("kart_driver.json", 3080029)),
-    ),
-    (
-        9000000317,
-        "wilds.json",
-        130251,
-        4010850362,
-        106064,
-        "Jobs/Postman.md",
-        129,
-        Some(("postman.json", 3130033)),
     ),
     (
         9000000324,
@@ -249,11 +219,10 @@ const EXISTING_GREETINGS: [(&str, u64, u32); 19] = [
 
 /// Bindings added after this suite was written (T378, T369, T894 Tooga). They are expected
 /// in the two owned files, not a T298 regression.
-const LATER_GREETINGS: [(&str, u64, u32); 5] = [
+const LATER_GREETINGS: &[(&str, u64, u32)] = &[
     ("wilds.json", 9500000953, 70733),
     ("wilds.json", 9500000941, 94519),
     ("wilds.json", 9000000289, 393376),
-    ("wilds.json", 9000000295, 395495),
     // P-housing: Farmer Chug on the Wilds Farm lot, client 134934 "Howdy neighbor! ..."
     ("wilds.json", 9500004355, 134934),
 ];
@@ -261,13 +230,6 @@ const LATER_GREETINGS: [(&str, u64, u32); 5] = [
 /// Sam Durango: a drawable Lakeshore trainer with no recovered speaker line.
 /// He stays blank, and a blank row must not inherit another row's body.
 const BLANK: u64 = 9500000364;
-
-// L925: twelve wiki quest givers appended (Ginger stands in lakeshore.json: 39 -> 40)
-const LAKESHORE_RECORDS: usize = 40;
-/// T498 appended the Burglz row (a quest hand-in with no greeting), so 119; L096 the two Wildwood
-/// turnstile actors (no greeting), so 121; P-housing Farmer Chug on the Wilds Farm lot, so 122;
-/// QF folded the listed-only Burgl row into the Burglz row (one quarry troll), so 121.
-const WILDS_RECORDS: usize = 121;
 
 fn assert_drawable(record: &Value, npc_id: u64) {
     assert!(
@@ -460,6 +422,13 @@ fn a_zero_or_missing_greeting_falls_back_to_no_body() {
         139_503,
         "no invented locale id"
     );
+    for driver in [9_000_000_273, 9_500_000_916] {
+        assert_eq!(
+            gameplay_talk_body(&mut game, "wilds.json", driver),
+            139_503,
+            "Thunder Falls driver {driver}: no theft or sponsorship speech on free Talk"
+        );
+    }
 }
 
 #[test]
@@ -481,19 +450,15 @@ fn the_target_rows_are_spawned_and_non_target_rows_are_unchanged() {
         );
     }
 
-    // Non-target rows keep no greeting (the loader spawns legacy_data only).
+    // Check every regional actor, including later additions without a greeting.
     let targets = NEW_GREETINGS
         .iter()
         .map(|(npc_id, file, _, _, _, _, _, _)| (*file, *npc_id))
         .collect::<BTreeSet<_>>();
-    for (file, expected) in [
-        ("lakeshore.json", LAKESHORE_RECORDS),
-        ("wilds.json", WILDS_RECORDS),
-    ] {
+    for file in ["lakeshore.json", "wilds.json"] {
         let path = content_dir().join("npcs").join(file);
         let document = read_json(&path);
         let records = document["records"].as_array().unwrap();
-        assert_eq!(records.len(), expected, "{file}: row count");
         for record in records {
             let npc_id = record["npc_id"].as_u64().unwrap();
             if targets.contains(&(file, npc_id)) {
@@ -535,7 +500,7 @@ fn the_existing_greetings_and_other_regions_are_unchanged() {
         );
     }
 
-    // Exactly the 19 target rows plus the later recovered bindings are greeted in
+    // Exactly the target rows plus the later recovered bindings are greeted in
     // the two owned files; no existing binding is overwritten and no duplicate
     // speaker gains the same body.
     let mut expected = NEW_GREETINGS

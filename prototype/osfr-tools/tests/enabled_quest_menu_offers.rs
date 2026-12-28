@@ -57,6 +57,8 @@ mod challenges;
 mod gateway_vendor;
 #[path = "support/fishing_packets.rs"]
 mod fishing_packets;
+#[path = "support/pickup_packets.rs"]
+mod pickup_packets;
 #[path = "enabled_quest_menu_offers/angling.rs"]
 mod angling;
 #[path = "enabled_quest_menu_offers/dummies.rs"]
@@ -144,9 +146,8 @@ struct Shipped {
     engine: QuestEngine,
     records: BTreeMap<u32, RawQuest>,
     npcs: NpcInteraction,
-    /// Content NPC key -> the runtime actor the client clicks, from every zone's
-    /// draw set (regional rows are all drawn in the open world, zone 0).
-    actors: BTreeMap<u64, u64>,
+    /// Content key -> (draw zone, actor). A region label is not a runtime zone.
+    actors: BTreeMap<u64, (u32, u64)>,
 }
 
 fn shipped() -> &'static Shipped {
@@ -156,12 +157,11 @@ fn shipped() -> &'static Shipped {
         let visibility = NpcVisibility::load(&root).expect("the NPC draw set loads");
         let zones: BTreeSet<u32> = visibility.model_actors().map(|(zone, ..)| zone).collect();
         let mut actors = BTreeMap::new();
-        for target in zones
-            .into_iter()
-            .flat_map(|zone| visibility.teleport_targets(zone))
-        {
-            if let Some(key) = visibility.content_key(target.guid) {
-                actors.entry(key).or_insert(target.guid);
+        for zone in zones {
+            for target in visibility.teleport_targets(zone) {
+                if let Some(key) = visibility.content_key(target.guid) {
+                    actors.entry(key).or_insert((zone, target.guid));
+                }
             }
         }
         Shipped {
@@ -212,11 +212,9 @@ impl Shipped {
     /// Where `character_id` stands to click `npc` (its content row), and the
     /// runtime actor it clicks.
     fn giver(&self, character_id: u64, npc: u64) -> Option<(CharacterState, u64)> {
-        let (zone, position) = self.npcs.location(npc)?;
-        Some((
-            character_at_for(character_id, zone, position),
-            *self.actors.get(&npc)?,
-        ))
+        let (_, position) = self.npcs.location(npc)?;
+        let &(zone, actor) = self.actors.get(&npc)?;
+        Some((character_at_for(character_id, zone, position), actor))
     }
 
     /// The authored title id the 26/3 row and the 49/1 card carry.
@@ -308,7 +306,12 @@ impl Shipped {
             return Err(format!("offered quest {quest}, which it does not give"));
         }
         let title = self.title(quest);
-        let choice = matches!(quest, 3953323 | 3953324) && rows.as_slice() == chef::gumbo_choices();
+        let choice = matches!(quest, 3953323 | 3953324) && rows.as_slice() == chef::gumbo_choices()
+            || matches!(quest, 3955756 | 3955757) && rows.as_slice() == team_choices()
+            || quest == 3_000_040 && rows.as_slice() == [
+                quest_dialogue_choice(8073),
+                osfr_tools::npc_interaction::dialogue_choice_row(300, 8072),
+            ];
         if (!choice && rows.first() != Some(&quest_dialogue_choice(title))) || offer.name_string_id != title {
             return Err(format!(
                 "quest {quest}: 26/3 row {:?} and 49/1 title {} are not its title {title}",
@@ -331,6 +334,14 @@ impl Shipped {
         through_payout: bool,
         mut visit: impl FnMut(&Gameplay, &[u32]),
     ) -> BTreeMap<u32, Vec<u32>> {
+        // A giver inside a pond needs a real visit even on offer-only walks.
+        if !fixture.path().join("fishing_spots.json").is_file()
+            && quests.iter().any(|id| angling::starts_in_hole(&self.records[id]))
+        {
+            for file in ["activity_catalogue.json", "fishing_spots.json"] {
+                fixture.copy_content(file);
+            }
+        }
         let base = fixture.game(None).state();
         let live = fixture.open_live_events(self.engine.live_events().keys().copied());
         // A calendar event's quests are offered only while it runs: run every event by hand,
@@ -343,7 +354,8 @@ impl Shipped {
         let mut layers = BTreeMap::<_, Vec<u32>>::new();
         for &quest in quests {
             let record = &self.records[&quest];
-            let exclusive = (!record.excludes_quest_ids.is_empty()).then_some(quest);
+            let exclusive = (!record.excludes_quest_ids.is_empty() || matches!(quest, 3955756 | 3955757))
+                .then_some(quest);
             // A referral can pay XP without gating its offer on that job. Keep
             // trained recipients apart from players still awaiting introductions.
             let mut learned = BTreeSet::<i32>::new();
@@ -427,7 +439,8 @@ impl Shipped {
                 // with enough root quests, reaches the active-quest limit (`quest_engine.rs`
                 // `active_limit`), so the last givers offered nothing (the giver-pinned quest batch).
                 let mut client = Client::new(layer_game.clone(), at);
-                let offers = client.walk_for(actor, None, targets.contains(&3953324));
+                client.approach(client.at.clone());
+                let offers = client.walk_for(actor, None, targets.contains(&3953324) || targets.contains(&3955756));
                 pass.walks.push(Walk {
                     giver,
                     targets,
@@ -479,15 +492,22 @@ struct Client {
     at: CharacterState,
     now: u64,
     sent: Vec<Vec<u8>>,
+    visit: Option<(i32, CharacterState)>,
 }
 
 impl Client {
+    fn reload_paid(&mut self, fixture: &Fixture, id: u32) {
+        let state = fixture.paid_save(&self.game, &self.at, id, 1, "story");
+        self.game = fixture.game(Some(state));
+    }
+
     fn new(game: Gameplay, at: CharacterState) -> Self {
         Self {
             game,
             at,
             now: 1_000,
             sent: Vec::new(),
+            visit: None,
         }
     }
 
@@ -504,7 +524,15 @@ impl Client {
         let menu = self
             .send(npc_interact(actor))
             .map_err(|error| format!("26/8 refused: {error}"))?;
-        let talk = menu_option(&menu, TALK_LABEL);
+        // A giver can become the battle starter immediately on acceptance
+        // (Bullseye). The battle card ends this menu walk, not another Talk.
+        if menu.replies.iter().any(|p| p.starts_with(&[41, 0, 114, 0])) {
+            return Ok((Vec::new(), menu));
+        }
+        let talk = menu.replies.iter()
+            .find(|p| p.starts_with(&[26, 0, 9, 0]))
+            .and_then(|p| npc_quest_chain::menu_option_opt(p, TALK_LABEL))
+            .ok_or_else(|| format!("no Talk option at actor {actor}"))?;
         let shown = self
             .send(npc_select(actor, talk))
             .map_err(|error| format!("Talk refused: {error}"))?;
@@ -515,7 +543,7 @@ impl Client {
             .and_then(|packet| decode_dialogue_26_3(packet).ok())
             .ok_or("Talk opened no 26/3 dialogue")?
             .choices;
-        let row = if row == 302 && rows != chef::gumbo_choices() { QUEST_CHOICE } else { row };
+        let row = if row == 302 && rows != chef::gumbo_choices() && rows != team_choices() { QUEST_CHOICE } else { row };
         let reply = self
             .send(dialogue_choice(row))
             .map_err(|error| format!("26/6 refused: {error}"))?;
@@ -555,13 +583,13 @@ impl Client {
     /// nothing more), accepting every other offer and finishing every turn-in
     /// it opens. Returns the offers in order; with a target, the last is its.
     fn walk(&mut self, actor: u64, target: Option<u32>) -> Result<Vec<Offer>, String> {
-        self.walk_for(actor, target, target == Some(3953324))
+        self.walk_for(actor, target, matches!(target, Some(3953324 | 3955756)))
     }
 
-    fn walk_for(&mut self, actor: u64, target: Option<u32>, harvest: bool) -> Result<Vec<Offer>, String> {
+    fn walk_for(&mut self, actor: u64, target: Option<u32>, second_choice: bool) -> Result<Vec<Offer>, String> {
         let mut offers = Vec::new();
         for _ in 0..MAX_TALKS {
-            match if harvest { self.step_for(actor, 302) } else { self.step(actor) }? {
+            match if second_choice { self.step_for(actor, 302) } else { self.step(actor) }? {
                 Step::Offer(offer) => {
                     let id = offer.1.quest_id;
                     offers.push(offer);
@@ -625,25 +653,31 @@ impl Client {
 
 #[test]
 fn dialogue_quests_reach_their_own_end_screen_and_pay_once() {
-    check_routes(Fixture::new(), "dialogue", |steps| {
+    let fixture = Fixture::new();
+    fixture.copy_content("quest_nodes.json");
+    check_routes(fixture, "dialogue", |steps| {
         steps.iter().all(|o| o["kind"] == "talk_to_npc")
     });
 }
 
 #[test]
 fn travel_and_pickup_quests_reach_their_own_end_screen_and_pay_once() {
-    // The opening tutorial also listens to player movement; it must not pay
-    // unrelated rewards while these independent regional routes are walked.
-    let fixture = Fixture::minimal(CHARACTER);
-    fixture.copy_content("quest_nodes.json");
-    check_records(fixture, "pickup and travel", |quest| {
-        let steps = &quest.objectives;
-        !matches!(quest.id, sunstone::HARLEY | sunstone::MITCH | 3_958_653)
-            && battles::route(quest.id).is_none() && steps.iter().any(|o| o["kind"] != "talk_to_npc")
-            && steps.iter().all(|o| matches!(
-                o["kind"].as_str(), Some("visit_position" | "emote_at" | "trick_or_treat" | "collect_node" | "talk_to_npc")
-            ))
-    });
+    // Only the private trips need the opening world's return scene. Keep its
+    // movement-triggered tutorial rewards out of the regional travel routes.
+    for private in [false, true] {
+        let fixture = if private { Fixture::new() } else { Fixture::minimal(CHARACTER) };
+        fixture.copy_content("quest_nodes.json");
+        check_records(fixture, "pickup and travel", |quest| {
+            let steps = &quest.objectives;
+            !matches!(quest.id, sunstone::HARLEY | sunstone::MITCH | 3_958_653)
+                && battles::route(quest.id).is_none()
+                && steps.iter().any(|o| o["kind"] != "talk_to_npc")
+                && steps.iter().all(|o| matches!(
+                    o["kind"].as_str(), Some("visit_position" | "emote_at" | "trick_or_treat" | "collect_node" | "talk_to_npc")
+                ))
+                && angling::starts_in_hole(quest) == private
+        });
+    }
 }
 
 #[test]
@@ -673,6 +707,67 @@ fn noggle_installations_persist_individually_in_either_order() {
     }
 }
 
+fn team_choices() -> [[u32; 5]; 3] {
+    [
+        quest_dialogue_choice(432207),
+        osfr_tools::npc_interaction::dialogue_choice_row(302, 432208),
+        goodbye_dialogue_choice(),
+    ]
+}
+
+#[test]
+fn halloween_chickens_have_separate_recipients_and_team_rewards() {
+    let fixture = gathering::fixture();
+    fixture.copy_content(osfr_tools::artifact_hunt::CONTENT_FILE);
+    fixture.copy_content("minigame_rewards.json");
+    check_records(fixture, "Halloween teams", |q| matches!(q.id, 3955756 | 3955757 | 3957089 | 3955846));
+}
+
+#[test]
+fn zelda_requires_a_choice_and_reopens_the_other_side_after_the_team_quests() {
+    use npc_quest_chain::{seed_quest, talk};
+    let fixture = gathering::fixture().with_bulk_quests();
+    let s = shipped();
+    let live = fixture.open_live_events(s.engine.live_events().keys().copied());
+    osfr_tools::event_calendar::write_override(
+        &live, "halloween", Some(osfr_tools::event_calendar::Mode::On),
+    ).unwrap();
+    let (at, actor) = s.giver(CHARACTER, 9_000_000_136).unwrap();
+    let (mut state, _) = s.eligible(&fixture.game(None).state(), &[3955756]);
+    seed_quest(&mut state, 3952082, QuestStatus::Active, &[5, 0]);
+    let direct = |mut game: Gameplay| {
+        game.set_world_dir(Some(live.clone())).unwrap();
+        game.open_quests_directly();
+        game
+    };
+    let mut game = direct(fixture.game(Some(state)));
+    talk(&mut game, &at, actor, 1000);
+    let mut base = Client::new(game, at.clone());
+    assert!(base.send(quest_end_reply(3952082)).unwrap().changed);
+    assert_eq!(pending_offer(&base.game), None, "no automatic team after A Dark Future");
+    for (row, team, other, finish) in [(301, 3955757, 3955756, 3957089), (302, 3955756, 3955757, 3955846)] {
+        let mut c = Client::new(base.game.clone(), at.clone());
+        assert_eq!(c.talk(actor, row).unwrap().0, team_choices());
+        assert_eq!(pending_offer(&c.game), Some(team));
+        assert!(!c.send(dialogue_choice(302)).unwrap().changed);
+        assert!(c.send(quest_reply(team, false)).unwrap().changed);
+        assert_eq!(c.talk(actor, row).unwrap().0, team_choices());
+        assert!(c.send(quest_reply(team, true)).unwrap().changed);
+        c.game = direct(fixture.reload_serialized(&c.game));
+        talk(&mut c.game, &at, actor, 2000);
+        assert_eq!(pending_offer(&c.game), None);
+        let mut state = c.game.state();
+        seed_quest(&mut state, team, QuestStatus::Completed, &[1, 1]);
+        let mut between = direct(fixture.game(Some(state.clone())));
+        talk(&mut between, &at, actor, 3000);
+        assert_eq!(pending_offer(&between), None, "a chicken is not the whole chain");
+        seed_quest(&mut state, finish, QuestStatus::Completed, if finish == 3957089 { &[5, 5, 1] } else { &[10, 1] });
+        let mut after = direct(fixture.game(Some(state)));
+        talk(&mut after, &at, actor, 4000);
+        assert_eq!(pending_offer(&after), Some(other));
+    }
+}
+
 #[test]
 fn bilter_investigates_the_cage_and_zoo_before_the_level_fifteen_referral() {
     use npc_quest_chain::{counts, pending_turnin, talk};
@@ -694,7 +789,7 @@ fn bilter_investigates_the_cage_and_zoo_before_the_level_fifteen_referral() {
         let before = owned(&client);
         assert_eq!(client.game.npc_model(9_500_002_005), None);
         play_route(&mut client, quest, giver, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        client.reload_paid(&fixture, quest.id);
         assert_eq!(owned(&client), before + 1);
         assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
     }
@@ -712,6 +807,340 @@ fn bilter_investigates_the_cage_and_zoo_before_the_level_fifteen_referral() {
     client.cross_rank_gate(3010024, 0, &book.records[&3010024].objectives[0]);
     talk(&mut client.game, &at, bilter, client.now + 10);
     assert_eq!(pending_turnin(&client.game), Some(3010024));
+}
+
+#[test]
+fn forgotten_princess_credits_one_resident_then_whittington_not_darkthorne() {
+    use npc_quest_chain::{counts, dialogue_body, offer, send, talk};
+    const ID: u32 = 3_000_035;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let book = shipped();
+    let (at, geoffrey) = book.giver(CHARACTER, 9_000_000_330).unwrap();
+    let (state, _) = book.eligible(&fixture.game(None).state(), &[ID]);
+    let mut start = fixture.game(Some(state));
+    start.open_quests_directly();
+    offer(&mut start, &at, geoffrey, ID, 1000);
+    accept(&mut start, &at, ID, 1100);
+    let (there, darkthorne) = book.giver(CHARACTER, 9_000_000_067).unwrap();
+    talk(&mut start, &there, darkthorne, 1200);
+    assert_eq!(counts(&start, ID), [0; 3]);
+    for (key, line) in [(9_500_000_509, 91249), (9_000_000_097, 91251), (9_500_000_520, 91253)] {
+        let mut game = fixture.reload_serialized(&start);
+        let (there, actor) = book.giver(CHARACTER, key).unwrap();
+        let reply = talk(&mut game, &there, actor, 1300);
+        assert_eq!(dialogue_body(&reply), line);
+        assert_eq!(counts(&game, ID), [0; 3]);
+        send(&mut game, &there, &dialogue_choice(1), 1400);
+        assert_eq!(counts(&game, ID), [1, 0, 0]);
+        let (hill, sir) = book.giver(CHARACTER, 9_000_000_205).unwrap();
+        let first = talk(&mut game, &hill, sir, 1500);
+        assert_eq!(dialogue_body(&first), 91255);
+        let second = send(&mut game, &hill, &dialogue_choice(1), 1600);
+        assert_eq!(dialogue_body(&second), 91257);
+        assert_eq!(counts(&game, ID), [1, 0, 0]);
+        send(&mut game, &hill, &dialogue_choice(1), 1700);
+        assert_eq!(counts(&game, ID), [1, 1, 0]);
+    }
+    for (old, expected) in [
+        ([1, 0, 0, 0], [0; 3]),
+        ([1, 1, 0, 0], [1, 0, 0]),
+        ([1, 1, 1, 0], [1, 1, 0]),
+    ] {
+        let mut state = start.state();
+        state.npc_quests.as_mut().unwrap().quests.get_mut(&ID).unwrap().counts = old.to_vec();
+        let resumed = fixture.game(Some(state));
+        assert_eq!(counts(&resumed, ID), expected);
+        assert_eq!(quest_status(&resumed, ID), QuestStatus::Active);
+    }
+}
+
+#[test]
+fn cool_kids_waits_for_returned_books_not_just_six_pickups() {
+    use npc_quest_chain::{coins, counts, dialogue_body, end_screen_from, offer, pick, pickups, send, talk};
+    const NOTES: u32 = 3_954_534;
+    const BOOKS: u32 = 3_951_322;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    fixture.copy_content("quest_nodes.json");
+    let book = shipped();
+    let (at, suni) = book.giver(CHARACTER, 9_500_000_715).unwrap();
+    let (library, arestol) = book.giver(CHARACTER, 9_500_000_651).unwrap();
+    let mut game = fixture.game(None);
+    game.open_quests_directly();
+    let before = coins(&game);
+    offer(&mut game, &at, suni, NOTES, 1000);
+    accept(&mut game, &at, NOTES, 1100);
+    assert_eq!(dialogue_body(&talk(&mut game, &at, suni, 1200)), 384701);
+    offer(&mut game, &library, arestol, BOOKS, 1300);
+    let journal = accept(&mut game, &library, BOOKS, 1400);
+    let entry = journal.replies.iter().find(|p| npc_quest_chain::has_family(p, 49, 3, Some(BOOKS))).unwrap();
+    assert_eq!(&entry[14..18], &116555u32.to_le_bytes());
+    let mut now = 1500;
+    let sites = pickups("quest-missing-books");
+    for node in &sites[..5] {
+        assert_eq!(node.presentation.name_id, Some(116558));
+        pick(&mut game, CHARACTER, node, &mut now);
+    }
+    assert_eq!(counts(&game, BOOKS), [5, 0]);
+    let refusal = talk(&mut game, &library, arestol, 1600);
+    assert_eq!(dialogue_body(&refusal), 384424);
+    send(&mut game, &library, &dialogue_choice(1), 1700);
+    assert_eq!(counts(&game, NOTES), [0; 4]);
+    now = 1800;
+    pick(&mut game, CHARACTER, &sites[5], &mut now);
+    assert_eq!(counts(&game, BOOKS), [6, 0]);
+    let card = talk(&mut game, &library, arestol, 1900);
+    end_screen_from(card, BOOKS, arestol, 91526);
+    assert_eq!(counts(&game, NOTES), [0; 4]);
+    send(&mut game, &library, &quest_end_reply(BOOKS), 2000);
+    assert_eq!(coins(&game), before + 15);
+    game = fixture.reload_serialized(&game);
+    game.open_quests_directly();
+    let (grove, nayli) = book.giver(CHARACTER, 9_500_000_707).unwrap();
+    for (place, actor, line) in [(&library, arestol, 384426), (&at, suni, 384428), (&grove, nayli, 384430)] {
+        now += 500;
+        assert_eq!(dialogue_body(&talk(&mut game, place, actor, now)), line);
+        send(&mut game, place, &dialogue_choice(1), now + 10);
+    }
+    assert_eq!(counts(&game, NOTES), [1, 1, 1, 0]);
+    let card = talk(&mut game, &at, suni, now + 100);
+    end_screen_from(card, NOTES, suni, 384413);
+    send(&mut game, &at, &quest_end_reply(NOTES), now + 200);
+    assert_eq!(coins(&game), before + 17);
+    assert_eq!(quest_status(&game, NOTES), QuestStatus::Completed);
+    offer(&mut game, &at, suni, 3_955_806, now + 300);
+}
+
+#[test]
+fn caravan_search_credits_arrival_then_vittorio_and_snibug_allows_a_refusal() {
+    use npc_quest_chain::{coins, counts, dialogue_body, dialogue_line, end_screen_from, offer, send, talk};
+    use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};
+    const CARAVAN: u32 = 3_000_036;
+    const FUNGUS: u32 = 3_000_040;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let book = shipped();
+    let (palace, geoffrey) = book.giver(CHARACTER, 9_000_000_330).unwrap();
+    let (road, vittorio) = book.giver(CHARACTER, 9_000_000_232).unwrap();
+    let base = fixture.game(None).state();
+    let (save, _) = book.eligible(&base, &[CARAVAN]);
+    let mut game = fixture.game(Some(save));
+    game.set_game_rules(GameRuleSet::new(MembershipState::new(false, None), RulePolicy::default()));
+    let mut now = 1000;
+    npc_quest_chain::assert_no_offer(&mut game, &palace, geoffrey, &mut now, "members only");
+    game.set_game_rules(GameRuleSet::default());
+    game.open_quests_directly();
+    let start = coins(&game);
+    let card = offer(&mut game, &palace, geoffrey, CARAVAN, 1100);
+    assert!(card.replies.iter().find_map(|p| decode_quest_offer_49_1(p).ok()).unwrap().members_only);
+    accept(&mut game, &palace, CARAVAN, 1200);
+    assert_eq!(dialogue_body(&talk(&mut game, &palace, geoffrey, 1300)), 390517);
+    for position in [[-1408.9, -27.631, 357.17], [-798.97, -19.42, 1632.94]] {
+        let mut elsewhere = road.clone();
+        elsewhere.position = position;
+        game.on_location(&elsewhere, 1400).unwrap();
+        assert_eq!(counts(&game, CARAVAN), [0, 0]);
+    }
+    game.on_location(&road, 1500).unwrap();
+    assert_eq!(counts(&game, CARAVAN), [1, 0]);
+    game = fixture.reload_serialized(&game);
+    game.open_quests_directly();
+    let (beside, randall) = book.giver(CHARACTER, 9_500_000_203).unwrap();
+    talk(&mut game, &beside, randall, 1600);
+    assert_eq!(counts(&game, CARAVAN), [1, 0]);
+    let finish = talk(&mut game, &road, vittorio, 1700);
+    end_screen_from(finish, CARAVAN, vittorio, 90816);
+    send(&mut game, &road, &quest_end_reply(CARAVAN), 1800);
+    assert_eq!(coins(&game), start + 9);
+    offer(&mut game, &road, vittorio, 3_000_037, 1900);
+
+    let (gate, snibug) = book.giver(CHARACTER, 9_500_000_163).unwrap();
+    let (save, _) = book.eligible(&base, &[FUNGUS]);
+    let mut game = fixture.game(Some(save));
+    game.open_quests_directly();
+    let prompt = talk(&mut game, &gate, snibug, 2000);
+    let (question, rows) = dialogue_line(&prompt.replies);
+    assert_eq!(question, 91454);
+    assert_eq!(rows.iter().map(|r| r[2]).collect::<Vec<_>>(), [8073, 8072]);
+    assert_eq!(pending_offer(&game), None);
+    send(&mut game, &gate, &dialogue_choice(rows[1][0] as i32), 2100);
+    send(&mut game, &gate, &dialogue_choice(QUEST_CHOICE), 2200);
+    assert_eq!(pending_offer(&game), None, "decline invalidates the Yes row");
+    let card = offer(&mut game, &gate, snibug, FUNGUS, 2300);
+    let decoded = card.replies.iter().find_map(|p| decode_quest_offer_49_1(p).ok()).unwrap();
+    assert!(decoded.members_only);
+    assert_eq!(decoded.description_string_id, 90873);
+}
+
+#[test]
+fn pampered_pets_accepts_the_return_trip_in_reverse_without_buying_or_double_counting() {
+    use npc_quest_chain::{coins, counts, dialogue_body, end_screen_from, offer, send, talk};
+    const ID: u32 = 3_000_042;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let book = shipped();
+    let (gate, snibug) = book.giver(CHARACTER, 9_500_000_163).unwrap();
+    let (state, _) = book.eligible(&fixture.game(None).state(), &[ID]);
+    let mut game = fixture.game(Some(state));
+    game.open_quests_directly();
+    let start = coins(&game);
+    offer(&mut game, &gate, snibug, ID, 1000);
+    accept(&mut game, &gate, ID, 1100);
+    let mut expected = [0; 5];
+    let mut now = 1200;
+    for (index, key, gift) in [
+        (3, 9_500_000_720, 94231),
+        (2, 9_500_000_328, 94241),
+        (1, 9_500_000_247, 94229),
+        (0, 9_500_000_482, 94225),
+    ] {
+        let (place, actor) = book.giver(CHARACTER, key).unwrap();
+        let answer = talk(&mut game, &place, actor, now);
+        assert_eq!(dialogue_body(&answer), gift);
+        assert_eq!(counts(&game, ID), expected);
+        send(&mut game, &place, &dialogue_choice(1), now + 10);
+        expected[index] = 1;
+        assert_eq!(counts(&game, ID), expected);
+        if index == 2 {
+            game = fixture.reload_serialized(&game);
+            game.open_quests_directly();
+            talk(&mut game, &place, actor, now + 20);
+            assert_eq!(counts(&game, ID), expected, "same shop visited twice");
+            assert_eq!(dialogue_body(&talk(&mut game, &gate, snibug, now + 30)), 390656);
+        }
+        now += 100;
+    }
+    assert_eq!(coins(&game), start);
+    let close = talk(&mut game, &gate, snibug, now);
+    end_screen_from(close, ID, snibug, 91466);
+    send(&mut game, &gate, &quest_end_reply(ID), now + 10);
+    assert_eq!(coins(&game), start + 9);
+    offer(&mut game, &gate, snibug, 3_000_043, now + 20);
+}
+
+#[test]
+fn captain_reserves_the_box_for_the_report_and_geoffrey_finishes_his_rebuke() {
+    use npc_quest_chain::{counts, dialogue_body, end_screen_from, offer, send, talk};
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let book = shipped();
+    let (door, captain) = book.giver(CHARACTER, 9_000_000_268).unwrap();
+    let (camp, snibug) = book.giver(CHARACTER, 9_500_000_163).unwrap();
+    let (road, vittorio) = book.giver(CHARACTER, 9_000_000_232).unwrap();
+    let (palace, geoffrey) = book.giver(CHARACTER, 9_000_000_330).unwrap();
+    let (state, _) = book.eligible(&fixture.game(None).state(), &[3_000_043]);
+    let mut game = fixture.game(Some(state));
+    game.open_quests_directly();
+    assert!(!matches!(dialogue_body(&talk(&mut game, &door, captain, 1000)), 93809 | 90906));
+    offer(&mut game, &camp, snibug, 3_000_043, 1100);
+    accept(&mut game, &camp, 3_000_043, 1200);
+    end_screen_from(talk(&mut game, &door, captain, 1300), 3_000_043, captain, 90906);
+    send(&mut game, &door, &quest_end_reply(3_000_043), 1400);
+    offer(&mut game, &door, captain, 3_000_044, 1500);
+    accept(&mut game, &door, 3_000_044, 1600);
+    assert_eq!(dialogue_body(&talk(&mut game, &door, captain, 1700)), 390679);
+    end_screen_from(talk(&mut game, &road, vittorio, 1800), 3_000_044, vittorio, 93897);
+    send(&mut game, &road, &quest_end_reply(3_000_044), 1900);
+    assert_eq!(dialogue_body(&talk(&mut game, &road, vittorio, 2000)), 94243);
+    send(&mut game, &road, &dialogue_choice(QUEST_CHOICE), 2100);
+    accept(&mut game, &road, 3_000_045, 2200);
+    assert_eq!(dialogue_body(&talk(&mut game, &road, vittorio, 2300)), 390755);
+    assert_eq!(dialogue_body(&talk(&mut game, &palace, geoffrey, 2400)), 90915);
+    assert_eq!(counts(&game, 3_000_045), [0]);
+    let last = send(&mut game, &palace, &dialogue_choice(1), 2500);
+    end_screen_from(last, 3_000_045, geoffrey, 140467);
+    send(&mut game, &palace, &quest_end_reply(3_000_045), 2600);
+    assert_eq!(quest_status(&game, 3_000_045), QuestStatus::Completed);
+}
+#[test]
+fn how_to_clean_keeps_the_card_tracker_and_book_handoff_separate_across_login() {
+    use npc_quest_chain::{coins, counts, dialogue_line, end_screen_from, offer, send, talk};
+    use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};
+    const ID: u32 = 3_000_053;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let book = shipped();
+    let (palace, roxana) = book.giver(CHARACTER, 9_500_000_526).unwrap();
+    let (academy, tilda) = book.giver(CHARACTER, 9_500_000_718).unwrap();
+    let (mut state, _) = book.eligible(&fixture.game(None).state(), &[ID]);
+    // Tilda also has two independent errands. Her overdue-books reminder must yield
+    // to the handoff, then return while the original borrowers are still outstanding.
+    state.npc_quests.as_mut().unwrap().quests.insert(
+        3_950_687,
+        QuestProgress { status: QuestStatus::Active, counts: vec![0; 4] },
+    );
+    let mut game = fixture.game(Some(state));
+    game.set_game_rules(GameRuleSet::new(MembershipState::new(false, None), RulePolicy::default()));
+    let mut now = 1000;
+    npc_quest_chain::assert_no_offer(&mut game, &palace, roxana, &mut now, "members only");
+    game.set_game_rules(GameRuleSet::default());
+    game.open_quests_directly();
+    let opened = offer(&mut game, &palace, roxana, ID, 1100);
+    let card = opened.replies.iter().find_map(|p| decode_quest_offer_49_1(p).ok()).unwrap();
+    assert!(card.members_only);
+    assert_eq!(card.description_string_id, 391256);
+    let check_tracker = |out: &Outcome| {
+        let entry = out.replies.iter().find(|p| npc_quest_chain::has_family(p, 49, 3, Some(ID))).unwrap();
+        assert_eq!(&entry[14..18], &391259u32.to_le_bytes(), "helper summary, not card prose");
+        assert_eq!(&entry[121..125], &391260u32.to_le_bytes(), "Find Tilda");
+    };
+    check_tracker(&accept(&mut game, &palace, ID, 1200));
+    let reply = talk(&mut game, &palace, roxana, 1300);
+    let (body, choices) = dialogue_line(&reply.replies);
+    assert_eq!(body, 391274);
+    assert_eq!(counts(&game, ID), [0, 0]);
+    send(&mut game, &palace, &dialogue_choice(choices[0][0] as i32), 1400);
+
+    let handoff = talk(&mut game, &academy, tilda, 1500);
+    assert_eq!(npc_quest_chain::dialogue_body(&handoff), 391264);
+    assert_eq!(pending_offer(&game), None, "no unrelated book offer over the handoff");
+    assert_eq!(counts(&game, ID), [0, 0]);
+    game = fixture.reload_serialized(&game);
+    game.open_quests_directly();
+    check_tracker(&game.initialize_world(&academy, 1600).unwrap());
+    let again = talk(&mut game, &academy, tilda, 1700);
+    assert_eq!(npc_quest_chain::dialogue_body(&again), 391264);
+    send(&mut game, &academy, &dialogue_choice(1), 1800);
+    assert_eq!(counts(&game, ID), [1, 0]);
+    game = fixture.reload_serialized(&game);
+    game.open_quests_directly();
+    offer(&mut game, &academy, tilda, 3_955_502, 1810);
+    accept(&mut game, &academy, 3_955_502, 1820);
+    let overdue = talk(&mut game, &academy, tilda, 1850);
+    assert_eq!(npc_quest_chain::dialogue_body(&overdue), 91553);
+    assert_eq!(counts(&game, 3_950_687), [0; 4]);
+    assert_eq!(counts(&game, ID), [1, 0]);
+    let caps = |g: &Gameplay| gateway_vendor::count_definition(g.inventory_state(), 223);
+    let before = (coins(&game), caps(&game));
+    let returned = talk(&mut game, &palace, roxana, 1900);
+    end_screen_from(returned, ID, roxana, 391257);
+    send(&mut game, &palace, &quest_end_reply(ID), 2000);
+    assert_eq!(quest_status(&game, ID), QuestStatus::Completed);
+    assert_eq!((coins(&game), caps(&game)), (before.0 + 12, before.1 + 1));
+    assert_packet_changes_nothing(&mut game, &palace, &quest_end_reply(ID), 2100, "repeat claim");
+}
+#[test]
+fn jonahs_fishing_advice_follows_payment_once_and_exit_closes_it() {
+    use npc_quest_chain::{dialogue_line, seed_quest, send, talk};
+    let id = 3_070_009;
+    let fixture = Fixture::new().with_bulk_quests();
+    let book = shipped();
+    let (at, jonah) = book.giver(CHARACTER, 9_000_000_117).unwrap();
+    let (mut state, _) = book.eligible(&fixture.game(None).state(), &[id]);
+    seed_active_profile(&mut state, 137, &[]);
+    seed_quest(&mut state, id, QuestStatus::Active, &[4, 0]);
+    let mut game = fixture.game(Some(state));
+    game.open_quests_directly();
+    let opened = talk(&mut game, &at, jonah, 1000);
+    npc_quest_chain::end_screen_from(opened, id, jonah, 409691);
+    let paid = send(&mut game, &at, &quest_end_reply(id), 1100);
+    assert_eq!(quest_status(&game, id), QuestStatus::Completed);
+    assert_eq!(pending_offer(&game), None);
+    let (line, choices) = dialogue_line(&paid.replies);
+    assert_eq!(line, 426799);
+    assert_eq!(choices.len(), 1);
+    assert_eq!(choices[0][2], 4826);
+    let page = paid.replies.iter().find(|p| p.starts_with(&[26, 0, 3, 0])).unwrap();
+    assert_eq!(&page[12..20], jonah.to_le_bytes());
+    let exit = send(&mut game, &at, &dialogue_choice(choices[0][0] as i32), 1200);
+    assert!(exit.replies.iter().any(|p| p.starts_with(&[26, 0, 4, 0])));
+    let replay = send(&mut game, &at, &quest_end_reply(id), 1300);
+    assert!(!replay.replies.iter().any(|p| p.starts_with(&[26, 0, 3, 0])));
 }
 
 #[test]
@@ -788,8 +1217,29 @@ fn noggle_recognises_sunstone_mined_before_acceptance_and_leaves_it_in_the_bag()
     client.now += 100;
     client.send(quest_end_reply(id)).unwrap();
     assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
+    client.reload_paid(&fixture, id);
     assert_eq!(gateway_vendor::count_definition(client.game.inventory_state(), 910227), stones);
     assert_eq!(gateway_vendor::count_definition(client.game.inventory_state(), 910230), 1);
+}
+
+#[test]
+fn job_reference_moves_virtalot_to_guard_duty_only_for_the_player_who_turned_it_in() {
+    const VIRTALOT: u64 = 9_500_001_004;
+    const GUARD: u64 = 9_600_000_002;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let book = shipped();
+    let (at, giver) = book.giver(CHARACTER, VIRTALOT).unwrap();
+    let mut client = Client::new(fixture.game(None), at);
+    let other = fixture.game_as(CHARACTER + 1, None);
+    let visible = |game: &Gameplay| (game.npc_model(VIRTALOT), game.npc_model(GUARD));
+    let nodes = std::cell::OnceCell::new();
+    for id in [3_950_173, 3_950_239] {
+        assert_eq!(visible(&client.game), (Some(222), None));
+        play_route(&mut client, &book.records[&id], giver, &nodes, 1);
+    }
+    assert_eq!(visible(&client.game), (None, Some(64)));
+    assert_eq!(visible(&fixture.reload_serialized(&client.game)), (None, Some(64)));
+    assert_eq!(visible(&other), (Some(222), None));
 }
 
 #[test]
@@ -1006,6 +1456,11 @@ impl Client {
             assert!(!refused.changed);
             assert_eq!(counts(&self.game, quest)[index], 0, "no honey from the cave");
         }
+        if let Some(node) = sites.first()
+            && (self.visit.is_some() || node.zone_id != 0)
+        {
+            self.approach(character_at_for(CHARACTER, node.zone_id, node.position));
+        }
         let mut credit = 0;
         loop {
             let before = credit;
@@ -1015,27 +1470,48 @@ impl Client {
                 }
                 let effect = match quest {
                     3070021 => Some(15497i32),
-                    3070038 => Some(5244),
+                    3070038 | 3958668 => Some(5244),
                     _ => None,
                 };
                 if effect.is_some() {
-                    if quest == 3070038 {
-                        assert_eq!(counts(&self.game, quest), [1, 6, 1, credit, 0]);
+                    if matches!(quest, 3070038 | 3958668) {
+                        if quest == 3070038 {
+                            assert_eq!(counts(&self.game, quest), [1, 6, 1, credit, 0]);
+                        } else {
+                            assert_eq!(counts(&self.game, quest), [6, credit, 0]);
+                        }
                         assert_eq!((sites.len(), quantity), (6, 6));
-                        assert!((node.position[0] - 384.46).abs() < 20.0, "wrong lake");
+                        assert_eq!(node.zone_id, 564, "wrong lake");
                     } else {
                         assert_eq!(counts(&self.game, quest), [1, 1, 0, 0]);
+                        assert_eq!(node.zone_id, 561, "ink belongs inside the Bayou");
                     }
-                    self.at = character_at_for(CHARACTER, 0, node.position);
+                    self.approach(character_at_for(CHARACTER, node.zone_id, node.position));
                     self.game.on_location(&self.at, self.now).unwrap();
                     assert_eq!(counts(&self.game, quest)[index], credit, "arrival is not use");
                 }
-                let reply = pick(&mut self.game, CHARACTER, node, &mut self.now);
+                let reply = if self.visit.is_some() {
+                    self.at.position = node.position;
+                    self.game.update_npc_visibility(&self.at).unwrap();
+                    self.send(npc_interact(node.guid)).unwrap()
+                } else {
+                    pick(&mut self.game, CHARACTER, node, &mut self.now)
+                };
                 if let Some(id) = effect {
                     let fx = |p: &Vec<u8>| p.starts_with(&[35, 0, 16, 0])
                         && p[4..12] == node.guid.to_le_bytes() && p[20..24] == id.to_le_bytes();
-                    assert!(reply.replies.iter().any(fx));
-                    let again = pick(&mut self.game, CHARACTER, node, &mut self.now);
+                    let mut effects = reply.replies.iter().enumerate().filter(|(_, p)| fx(p));
+                    let (at, packet) = effects.next().expect("personal effect");
+                    assert!(effects.next().is_none(), "duplicate pickup effect");
+                    for (bytes, value) in packet[32..44].chunks_exact(4).zip(node.position) {
+                        assert_eq!(bytes, value.to_le_bytes());
+                    }
+                    assert!(pickup_packets::removed(&reply.replies[at + 1..], node.guid));
+                    let again = if self.visit.is_some() {
+                        self.send(npc_interact(node.guid)).unwrap()
+                    } else {
+                        pick(&mut self.game, CHARACTER, node, &mut self.now)
+                    };
                     assert!(!again.replies.iter().any(fx));
                     assert_eq!(counts(&self.game, quest)[index], credit + 1);
                 }
@@ -1077,33 +1553,20 @@ fn check_records(fixture: Fixture, family: &str, includes: impl Fn(&RawQuest) ->
     assert!(!quests.is_empty());
     let mut steps = 0;
     let mut repeats = 0;
-    let path = fixture.path().join("route-save.json");
+
     shipped.visit_layers(&fixture, &quests, true, |base, layer| {
         for &id in layer {
             let quest = &shipped.records[&id];
-            let (mut at, giver) = shipped.giver(CHARACTER, quest.giver_npc_id).unwrap();
-            if matches!(id, sunstone::MITCH | sunstone::HARLEY) {
-                at.zone_id = 0; // Regional placement labels are not the runtime continent.
-            }
+            let (at, giver) = shipped.giver(CHARACTER, quest.giver_npc_id).unwrap();
             let mut client = Client::new(base.clone(), at.clone());
             let interval = shipped.engine.repeat_hours(id).map(|hours| u64::from(hours) * 3_600_000);
             steps += quest.objectives.len();
             for run in 1..=if interval.is_some() { 2 } else { 1 } {
                 play_route(&mut client, quest, giver, &nodes, run);
-                let snapshot = game_store::Snapshot {
-                    character: client.at.clone(),
-                    gameplay: Some(client.game.state()),
-                    pets: None,
-                };
-                game_store::save(&path, &snapshot).unwrap();
-                let loaded = game_store::load_or_create(&path, at.clone()).unwrap().gameplay.unwrap();
+                client.leave_hole();
+                let loaded = fixture.paid_save(&client.game, &client.at, id, run, family);
                 let journal = loaded.npc_quests.as_ref().unwrap();
-                assert_eq!(journal.completions(id), run, "quest {id}: saved completion");
-                assert_eq!(journal.pending_turnin, None, "quest {id}: saved hand-in");
-                // Unlike the hand-in delta, the persisted wallet includes all
-                // coin piles collected in the arena.
-                let wallet = snapshot.gameplay.as_ref().unwrap().inventory.coins;
-                assert_eq!(loaded.inventory.coins, wallet, "quest {id}: saved balance");
+                assert_eq!(journal.quests[&id].counts.len(), quest.objectives.len());
                 if let Some(ms) = interval {
                     let last = journal.repeats.get(id).expect("missing cooldown").last;
                     assert_eq!(last * 1_000, gates::OPEN_MS + u64::from(run - 1) * ms, "quest {id}");
@@ -1134,14 +1597,23 @@ fn play_route(
     if battles::route(id).is_some() || quest.objectives.iter().any(|o| o["kind"] == "defeat" || o["kind"] == "use_item") {
         client.game.initialize_world(&client.at, client.now).unwrap();
     }
+    client.approach(client.at.clone());
     client.walk(giver, Some(id)).unwrap_or_else(|error| panic!("quest {id}: {error}"));
     assert!(client.send(quest_reply(id, true)).unwrap().changed, "accept {id}");
     if id == 3010032 {
         let menu = client.send(npc_interact(giver)).unwrap();
         assert_eq!(npc_quest_chain::find_menu_option(&menu, 30139), None, "not before the clusters");
     }
-    if matches!(id, 3030022 | 3030036 | 3030042) {
+    if run == 1 && matches!(id, 3030022 | 3030036 | 3030042) {
         assert_eq!(counts(&client.game, id - 1), [0, 1, 0], "Fernando before the required rank");
+    }
+    if id == 3_954_534 {
+        // Arestol will not lend his notes before the books have been returned.
+        let books = &shipped.records[&3_951_322];
+        let (library, actor) = shipped.giver(CHARACTER, books.giver_npc_id).unwrap();
+        client.approach(library);
+        play_route(client, books, actor, nodes, 1);
+        assert_eq!(counts(&client.game, id), [0; 4]);
     }
     let mut last = giver;
     let mut conversation_end = None;
@@ -1180,25 +1652,31 @@ fn play_route(
             assert_eq!(counts(&client.game, id)[i], 1);
             continue;
         }
-        if id == 3010032 && i == 1 {
+        if matches!((id, i), (3010032, 1) | (3030043, 3)) {
             use osfr_tools::npc_interaction::decode_coin_merchant_list_165_10;
-            assert_eq!(counts(&client.game, id), [6, 0, 0]);
-            client.at = shipped.giver(CHARACTER, quest.giver_npc_id).unwrap().0;
-            let menu = client.send(npc_interact(giver)).unwrap();
-            let open = client.send(npc_select(giver, menu_option(&menu, 30139))).unwrap();
+            let (seller, item, mut progress) = match id {
+                3010032 => (quest.giver_npc_id, 45094, vec![6, 0, 0]),
+                _ => (9_000_000_206, 48327, vec![10, 10, 1, 0, 0]),
+            };
+            assert_eq!(counts(&client.game, id), progress);
+            let (there, merchant) = shipped.giver(CHARACTER, seller).unwrap();
+            client.approach(there);
+            let menu = client.send(npc_interact(merchant)).unwrap();
+            let open = client.send(npc_select(merchant, menu_option(&menu, 30139))).unwrap();
             let list = open.replies.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
             let window = decode_coin_merchant_list_165_10(list).unwrap();
-            assert_eq!(window.entries.iter().map(|item| item.item_id).collect::<Vec<_>>(), [45094]);
-            let buy = |units| gateway_vendor::coin_buy_packet(giver, window.fields[0], 45094, units);
+            assert_eq!(window.entries.iter().map(|row| row.item_id).collect::<Vec<_>>(), [item as u32]);
+            let buy = |units| gateway_vendor::coin_buy_packet(merchant, window.fields[0], item, units);
             let wallet = coins(&client.game);
             client.send(buy(2)).unwrap();
             assert_eq!(coins(&client.game), wallet);
             client.send(buy(1)).unwrap();
             client.send(buy(1)).unwrap();
             assert_eq!(coins(&client.game), wallet - 12_000);
-            assert_eq!(counts(&client.game, id), [6, 1, 0]);
-            assert_eq!(gateway_vendor::count_definition(client.game.inventory_state(), 45094), 1);
-            let menu = client.send(npc_interact(giver)).unwrap();
+            progress[i] = 1;
+            assert_eq!(counts(&client.game, id), progress);
+            assert_eq!(gateway_vendor::count_definition(client.game.inventory_state(), item), 1);
+            let menu = client.send(npc_interact(merchant)).unwrap();
             assert_eq!(npc_quest_chain::find_menu_option(&menu, 30139), None);
             continue;
         }
@@ -1260,6 +1738,21 @@ fn play_route(
         }
         if let Some(hole) = angling::hole(objective) {
             client.fish_for(quest, i, hole);
+            continue;
+        }
+        if objective["kind"] == "talk_to_npc" && quest.objectives.get(i + 1)
+            .is_some_and(|next| matches!(next["minigame_id"].as_u64(), Some(681..=683)))
+        {
+            // The single named action in dig() visits the tripod and starts the board.
+            assert_eq!(counts(&client.game, id)[i], 0);
+            continue;
+        }
+        if id == 3954033 && i == 0 {
+            if run == 1 {
+                client.dig(quest, i);
+            } else {
+                client.play_course(quest, i, challenges::course(&objective["alternatives"][1]).unwrap());
+            }
             continue;
         }
         if objective["kind"] == "finish_minigame" && gathering::dig(quest) {
@@ -1354,7 +1847,7 @@ fn play_route(
             if matches!(id, sunstone::MITCH | sunstone::HARLEY) {
                 sunstone::visit(client, id, i, position, giver);
             } else {
-                client.at = character_at_for(CHARACTER, objective["zone_id"].as_u64().unwrap() as u32, position);
+                client.approach(character_at_for(CHARACTER, objective["zone_id"].as_u64().unwrap() as u32, position));
                 client.now += 10;
                 client.game.on_location(&client.at, client.now).unwrap();
             }
@@ -1381,7 +1874,11 @@ fn play_route(
                 let npc = speaker["npc_id"].as_u64().unwrap();
                 (client.at, last) = shipped.giver(CHARACTER, npc).unwrap();
                 client.now += 10;
-                talk(&mut client.game, &client.at, last, client.now);
+                let mut page = talk(&mut client.game, &client.at, last, client.now);
+                for line in speaker["lines"].as_array().into_iter().flatten() {
+                    assert_eq!(npc_quest_chain::dialogue_body(&page), line["text_id"].as_u64().unwrap() as u32);
+                    page = client.send(dialogue_choice(1)).unwrap();
+                }
                 assert_eq!(counts(&client.game, id)[i], j as u32 + 1, "quest {id} at {npc}");
             }
             continue;
@@ -1397,14 +1894,60 @@ fn play_route(
             (item, bag - needed)
         });
         let npc = objective["npc_id"].as_u64().unwrap();
-        (client.at, last) = shipped.giver(CHARACTER, npc)
+        let (there, actor) = shipped.giver(CHARACTER, npc)
             .unwrap_or_else(|| panic!("quest {id}: no actor for {npc}"));
+        client.approach(there);
+        last = actor;
         let stock = |c: &Client| [2881, 2890, 21809].map(|item| gateway_vendor::count_definition(c.game.inventory_state(), item));
         let crops = (id == 3953324 && i == 3).then(|| stock(client));
         let bundles = |c: &Client| [2884, 2882, 2880].map(|item| gateway_vendor::count_definition(c.game.inventory_state(), item));
         let order = (id == 3010023 && i == 3).then(|| bundles(client));
         client.now += 10;
-        let talked = talk(&mut client.game, &client.at, last, client.now);
+        let mut talked = talk(&mut client.game, &client.at, last, client.now);
+        // Cash in any competing reward before answering this conversation.
+        // Gunther can owe Catch of the Day for the same fish as Hungry Chugs.
+        while let Some(other) = pending_turnin(&client.game).filter(|q| *q != id) {
+            release_end_screen(
+                &mut client.game, &client.at, other, last,
+                shipped.records[&other].end_text_string_id, client.now + 2,
+            );
+            client.send(quest_end_reply(other)).unwrap();
+            assert_eq!(quest_status(&client.game, other), QuestStatus::Completed);
+            client.now += 10;
+            let next = talk(&mut client.game, &client.at, last, client.now);
+            if objective["complete_after_dialogue"] == true {
+                talked = next;
+            }
+        }
+        let instruction = match (id, i) {
+            (3_070_019, 1) => Some((561, 409389)),
+            (3_070_026, 0) => Some((0, 409239)),
+            (3_070_028, 1) => Some((560, 409263)),
+            (3_070_029, 0) => Some((560, 409283)),
+            (3_070_029, 2) => Some((560, 409290)),
+            (3_070_029, 3) => Some((0, 409298)),
+            _ => None,
+        };
+        if let Some((zone, line)) = instruction {
+            assert_eq!(client.at.zone_id, zone);
+            assert_eq!(npc_quest_chain::dialogue_body(&talked), line);
+            assert_eq!(counts(&client.game, id)[i], 0, "wait for the instructions");
+        }
+        if let Some(expected) = match (id, i) {
+            (3_000_037, 0) => Some(93662),
+            (3_000_037, 1) => Some(91424),
+            (3_000_037, 2) => Some(93668),
+            (3_000_038, 0) => Some(93751),
+            (3_000_038, 2) => Some(93755),
+            _ => None,
+        } {
+            assert_eq!(npc_quest_chain::dialogue_body(&talked), expected);
+            assert_eq!(counts(&client.game, id)[i], 0, "wait for the reply");
+        }
+        if id == 3_070_033 && matches!(i, 3 | 4) {
+            assert_eq!(client.at.zone_id, 561);
+            assert_eq!(npc_quest_chain::dialogue_body(&talked), if i == 3 { 409438 } else { 409444 });
+        }
         if id == 3030021 && i == 1 {
             assert_eq!(npc_quest_chain::dialogue_body(&talked), 388647);
         }
@@ -1483,9 +2026,18 @@ fn play_route(
             let screens = |out: &Outcome| out.replies.iter()
                 .filter(|p| npc_quest_chain::has_family(p, 49, 13, Some(id))).count();
             let mut response = talked;
+            let mut instructions = match (id, i) {
+                (3_070_019, 1) => Some(409391),
+                (3_070_026, 0) => Some(409241),
+                _ => None,
+            };
             let mut answer = |row| {
                 assert_eq!(screens(&response), 0, "premature hand-in for {id}");
                 response = client.send(dialogue_choice(row)).unwrap();
+                if let Some(line) = instructions.take() {
+                    assert_eq!(npc_quest_chain::dialogue_body(&response), line);
+                    assert_eq!(counts(&client.game, id)[i], 0, "not until the second answer");
+                }
             };
             for line in objective["lines"].as_array().unwrap() {
                 if let Some(choices) = line["choices"].as_array().filter(|c| !c.is_empty()) {
@@ -1514,18 +2066,6 @@ fn play_route(
         if id == 3010022 {
             assert_eq!(client.game.npc_model(9_500_002_005), (i == 0).then_some(551));
         }
-        // One Talk can credit two quests with the same target (Sister Feud
-        // and Such a Show Off!). Finish the first card, then speak again.
-        while let Some(other) = pending_turnin(&client.game).filter(|q| *q != id) {
-            release_end_screen(
-                &mut client.game, &client.at, other, last,
-                shipped.records[&other].end_text_string_id, client.now + 2,
-            );
-            client.send(quest_end_reply(other)).unwrap();
-            assert_eq!(quest_status(&client.game, other), QuestStatus::Completed);
-            client.now += 10;
-            talk(&mut client.game, &client.at, last, client.now);
-        }
         assert_eq!(counts(&client.game, id)[i], 1, "quest {id} step {} at {npc}", i + 1);
     }
     let final_step = quest.objectives.last().unwrap();
@@ -1534,7 +2074,9 @@ fn play_route(
         || angling::hole(final_step).is_some()
     {
         let target = shipped.engine.turnin_npc_id(id).unwrap();
-        (client.at, last) = shipped.giver(CHARACTER, target).unwrap();
+        let (there, actor) = shipped.giver(CHARACTER, target).unwrap();
+        client.approach(there);
+        last = actor;
         client.now += 10;
         talk(&mut client.game, &client.at, last, client.now);
     }
@@ -1618,6 +2160,8 @@ fn play_route(
 fn every_enabled_quest_is_offered_by_its_own_giver() {
     let shipped = shipped();
     let fixture = Fixture::new().with_bulk_quests();
+    // Accepting a battle giver’s quest can immediately replace Talk with its card.
+    quest_battle::add_battles(&fixture);
     let enabled = shipped.enabled();
     let pass = shipped.walk_layers(&fixture, &enabled);
     let mut failures: Vec<String> = pass
@@ -1739,7 +2283,7 @@ fn an_out_of_range_or_wrong_giver_click_offers_nothing() {
     let mut far = at.clone();
     far.position[0] += 100.0;
     let mut wrong_zone = at.clone();
-    wrong_zone.zone_id += 1;
+    wrong_zone.zone_id = u32::MAX;
     let truncated = npc_interact(actor)[..12].to_vec();
     let mut bad_flag = npc_interact(actor);
     bad_flag[12] = 2;
@@ -1901,11 +2445,10 @@ fn the_gate_uses_no_dev_commands() {
         other, None,
         "a request that is not an ordinary menu request"
     );
-    // No teleport either: the player stood on the giver's content row.
-    assert_eq!(
-        Some((client.at.zone_id, client.at.position)),
-        shipped.npcs.location(shipped.records[&quest].giver_npc_id)
-    );
+    // Regional labels share a runtime field. Check the drawn zone and authored point.
+    let giver = shipped.records[&quest].giver_npc_id;
+    assert_eq!(client.at.zone_id, shipped.actors[&giver].0);
+    assert_eq!(client.at.position, shipped.npcs.location(giver).unwrap().1);
 }
 
 #[test]

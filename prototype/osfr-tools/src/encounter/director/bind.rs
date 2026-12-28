@@ -2069,14 +2069,24 @@ impl EncounterEngine {
 
     /// Only the active journal can request these scene-local encounters.
     /// The director's one-shot rules deduplicate party arrivals and reloads.
-    pub(crate) fn enter_quest_fight(&mut self, id: u32, now_ms: u64, out: &mut EncounterOutcome) {
-        let signal = match (self.fight_run().map(|r| r.fight), id) {
-            (Some(14050), 3958551) => "grexan_trainer",
-            (Some(14003), 3958563) => "oakheart_elements",
-            (Some(13076), 3958644) => "rescue_bogse",
+    pub fn enter_quest_fight(
+        &mut self,
+        journal: &crate::quest_engine::QuestEngine,
+        now_ms: u64,
+        out: &mut EncounterOutcome,
+    ) {
+        let (id, required, signal) = match self.fight_run().map(|r| r.fight) {
+            Some(14050) => (3958551, 1, "grexan_trainer"),
+            Some(14003) => (3958563, 4, "oakheart_elements"),
+            Some(13076) => (3958644, 1, "rescue_bogse"),
             _ => return,
         };
-        self.fight_signal(signal, now_ms, out);
+        if journal.progress(id).is_some_and(|p| {
+            p.status == crate::quest_engine::QuestStatus::Active
+                && p.counts.iter().take(required).any(|&n| n == 0)
+        }) {
+            self.fight_signal(signal, now_ms, out);
+        }
     }
 
     /// A rule of an enemy raised a signal: the fight's script hears it.

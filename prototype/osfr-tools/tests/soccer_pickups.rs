@@ -15,6 +15,22 @@ fn shipped() -> Settings {
 }
 
 #[test]
+fn reaching_a_pickup_on_its_expiry_tick_only_clears_it() {
+    let mut settings = shipped();
+    let [x, z] = settings.spots[0];
+    let first = settings.first_after;
+    settings.lifetime = STEP;
+    settings.every = 2.0 * STEP;
+    let mut pickups = Pickups::new(settings).unwrap();
+    pickups.step(first, &[]);
+    let (records, grabs) = pickups.step(STEP, &[(7, [x, 0.0, z])]);
+    assert!(grabs.is_empty());
+    assert!(matches!(records.as_slice(), [
+        SoccerPacket::SpawnPickUp { state: 0, marker: 0, .. }
+    ]));
+}
+
+#[test]
 fn a_pickup_appears_after_the_first_wait_and_a_player_on_its_spot_grabs_it() {
     let settings = shipped();
     let [x, z] = settings.spots[0];

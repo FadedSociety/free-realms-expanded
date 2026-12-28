@@ -262,7 +262,8 @@ const REWARDS: &str = r#"{
     "game_id": 18,
     "goals": [{"coins": 11, "stars": 230}, {"coins": 7, "stars": 0}],
     "wheel": {"coins": 447, "slices": [
-      {"item_id": 2739, "name_id": 16221, "icon_id": 909, "quantity": 2, "gender": 0}
+      {"item_id": 2739, "name_id": 16221, "icon_id": 909, "quantity": 2, "gender": 0},
+      {"item_id": 76502, "name_id": 29955, "icon_id": 5162, "quantity": 1, "gender": 2}
     ]}
   }]
 }"#;
@@ -281,7 +282,9 @@ fn a_won_board_lands_its_wheel_and_pays_its_goals_once() {
         ("minigame_rewards.json", REWARDS.as_bytes().to_vec()),
     ]);
     let mut gateway = fixture.gateway(MINER_PROFILE_ID);
-    let wheel = MinigameRewards::parse(REWARDS.as_bytes()).unwrap().game(18).unwrap().wheel.clone();
+    // No account login: the reference self-data still sends a boy. Long Suede Boots
+    // must be absent from both the preview and the draw, even before set_identity.
+    let wheel = MinigameRewards::parse(REWARDS.as_bytes()).unwrap().game(18).unwrap().wheel.for_wearer(1);
 
     let offer = say(&mut gateway, "realm mine", 2_000);
     let info = packets(&offer).into_iter().find(|p| p.starts_with(&[39, 0, 16])).expect("39/16");

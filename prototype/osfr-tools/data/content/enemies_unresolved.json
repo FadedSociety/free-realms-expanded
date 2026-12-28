@@ -9019,7 +9019,7 @@
           "source": [
             {
               "kind": "client",
-              "evidence": "lab/reports/locale-id-to-text.json id=441706 resolves to 'Stompenmugg'."
+              "evidence": "lab/reports/locale-id-to-text.json id=440719 resolves to 'Stompenmugg'; Global.Text 441826 identifies her as the Thugawug bandit saboteur."
             }
           ]
         },
@@ -9028,7 +9028,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "Legacy exact NameId 441706 selects model 200; wiki identifies a Chugawug bandit boss. lab/working/OSFR.Client/OSFR Client/Resources/Models.txt:201 maps model id to ADR chugawug_f_bandit_01.adr."
+              "evidence": "(R) Legacy Npcs.json 3528 matches Stompenmugg by display name, not locale ID. lab/working/OSFR.Client/OSFR Client/Resources/Models.txt:201 maps model 200 to chugawug_f_bandit_01.adr."
             }
           ]
         },
@@ -9037,7 +9037,7 @@
           "source": [
             {
               "kind": "client",
-              "evidence": "Locale id 441706 resolves exactly to 'Stompenmugg'."
+              "evidence": "lab/references/quest-lines/index.sqlite strings distinguishes 440719 (npc_name) from 441706 (quest_title); quest-lines/enemies.json estompenmugg selects 440719."
             }
           ]
         },
@@ -16417,14 +16417,14 @@
       "id": "w58b_stompenmugg",
       "kind": "Stompenmugg",
       "model_id": 200,
-      "name_string_id": 441706,
+      "name_string_id": 440719,
       "selection_status": "R",
-      "match_method": "legacy_name_id",
+      "match_method": "client_locale_plus_model_table",
       "matched_tokens": [
         "chugawug",
         "bandit"
       ],
-      "evidence": "Legacy exact NameId 441706 selects model 200; wiki identifies a Chugawug bandit boss."
+      "evidence": "Legacy 3528 supplies model 200 by display name; its NameId 441706 is the quest title, not the NPC name 440719."
     },
     {
       "definition_id": 930044,
@@ -18824,12 +18824,12 @@
       },
       "catalog_status": "present",
       "name_binding_status": "R",
-      "match_method": "legacy_name_id",
+      "match_method": "client_locale_plus_model_table",
       "matched_tokens": [
         "chugawug",
         "bandit"
       ],
-      "binding_evidence": "Legacy exact NameId 441706 selects model 200; wiki identifies a Chugawug bandit boss.",
+      "binding_evidence": "Global.Text 440719 names Stompenmugg; Models.txt line 201 maps model 200 to chugawug_f_bandit_01.adr. Legacy 3528 links them by display name only (NameId 441706 is the quest title).",
       "adr_closure": {
         "reader": "FR ADR Toolkit",
         "revision": "5acfdf8d6006fa6f43d1d3605f076a6be7393e72",

@@ -269,8 +269,8 @@ fn npc_visibility_loads_content_caps_the_view_and_respects_startup_exclusions() 
         .iter()
         .filter_map(|npc| zone_and_position(npc))
         .collect();
-    // All regional and extra spawns share the open-world zone 0 (R); only
-    // data-backed (`legacy_data`) regional placements spawn.
+    // Regional actors can also be reconstructed from client bodies. Instance
+    // roles, in contrast, never enter the passive open-world index.
     let zone_id = 0;
     let (runtime_guid, position) = regional_rows
         .iter()
@@ -280,14 +280,8 @@ fn npc_visibility_loads_content_caps_the_view_and_respects_startup_exclusions() 
             Some((npc["npc_id"].as_u64()?, position))
         })
         .unwrap();
-    // P-banking: a `reference_data` row is drawn by its extras body under its own id (Bezzle,
-    // and Yoink, whose npcs/bankers.json now sorts first), so it is not an undrawn row.
-    let reconstructed_guid = regional_rows
-        .iter()
-        .find(|npc| {
-            !matches!(npc["placement"].as_str(), Some("legacy_data" | "reference_data"))
-                && zone_and_position(npc).is_some()
-        })
+    let instance_guid = regional_rows.iter()
+        .find(|npc| npc["placement"] == "instance" && zone_and_position(npc).is_some())
         .and_then(|npc| npc["npc_id"].as_u64())
         .unwrap();
     let extras: serde_json::Value =
@@ -316,7 +310,9 @@ fn npc_visibility_loads_content_caps_the_view_and_respects_startup_exclusions() 
 
     let mut visibility = world::NpcVisibility::load(&content_dir).unwrap();
     assert_eq!(visibility.content_key(runtime_guid), Some(runtime_guid));
-    assert_eq!(visibility.content_key(reconstructed_guid), None);
+    assert_eq!(visibility.content_key(instance_guid), None);
+    // Magetech has an actual client body even though the position is reconstructed.
+    assert_eq!(visibility.content_key(9_600_000_400), Some(9_600_000_400));
     let teleport_targets = visibility.teleport_targets(zone_id);
     assert!(
         teleport_targets
@@ -331,7 +327,7 @@ fn npc_visibility_loads_content_caps_the_view_and_respects_startup_exclusions() 
     assert!(
         !teleport_targets
             .iter()
-            .any(|target| target.guid == reconstructed_guid)
+            .any(|target| target.guid == instance_guid)
     );
     let packets = visibility.update(zone_id, position).unwrap();
     let additions: Vec<_> = packets
@@ -360,7 +356,7 @@ fn npc_visibility_loads_content_caps_the_view_and_respects_startup_exclusions() 
         .as_array()
         .unwrap()
         .iter()
-        .filter(|npc| npc["model_file_name"] == "knocker_m_boss.adr")
+        .filter(|npc| npc["model_file_name"].as_str().is_some_and(world::missing_npc_base))
         .map(|npc| {
             let position: [f32; 3] = npc["position"]
                 .as_array()
@@ -373,8 +369,8 @@ fn npc_visibility_loads_content_caps_the_view_and_respects_startup_exclusions() 
             (npc["spawn_guid"].as_u64().unwrap(), position)
         })
         .collect();
-    assert_eq!(unrenderable.len(), 1); // T468 retired 10170 and 17596.
     for (guid, position) in unrenderable {
+        assert!(visibility.authored_spawn(guid).is_none(), "missing base: {guid}");
         let nearby = visibility.update(zone_id, position).unwrap();
         assert!(!nearby.iter().any(|packet| {
             packet.starts_with(&[35, 0, 2, 0])
@@ -799,10 +795,58 @@ fn an_absent_presentation_file_changes_nothing_and_a_bad_row_refuses_the_load() 
 }
 
 #[test]
+fn merchant_and_mechanic_signs_match_the_actor_and_do_not_stack() {
+    use quest_marker_packets::{cursors, markers, spawn_index};
+    let table = world::NpcVisibility::load(&npc_visibility::content_dir()).unwrap();
+    for (guid, name, title, image, cursor) in [
+        (9_500_000_700, 382907, 3227, 12, 17),    // Liza
+        (9_500_000_660, 5102424, 2923, 12, 17),   // Clavin
+        (9_500_000_653, 90246, 3227, 12, 17),     // Baily
+        (9_500_000_708, 90244, 961, 12, 17),      // Perci beside Baily
+        (100_000_002_392, 382926, 3227, 12, 17),  // Kenny
+        (100_000_001_944, 116044, -1, 12, 17),    // Amai
+        (9_500_000_638, 403366, 401095, 202, 17), // Trevor
+        (9_000_000_008, 401325, 401095, 202, 17), // Andrea
+        (100_000_003_022, 401323, 401095, 202, 5), // Big Paulie
+        (100_000_003_006, 401324, 401095, 202, 5), // Bunsen at the tire stack
+        (100_000_002_681, 5102702, 5102703, 12, 17), // Click
+        (100_000_002_984, 5102702, 5102703, 12, 17),
+        (100_000_003_023, 5102702, 5102703, 12, 17),
+        (9_000_000_048, 5102704, 5102705, 12, 17), // Clack, not a repair guy
+        (100_000_001_981, 5102704, 5102705, 12, 17),
+        (100_000_003_008, 5102704, 5102705, 12, 17),
+        (100_000_003_024, 5102704, 5102705, 12, 17),
+        (100_000_003_040, 5102704, 5102705, 12, 17),
+        (100_000_003_061, 401319, 401095, 202, 5), // Duncan
+    ] {
+        let (_, actor) = table.drawn_spawns()
+            .find(|(zone, npc)| *zone == 0 && npc.actor_id == guid).unwrap();
+        let packets = table.clone().update(0, actor.position[..3].try_into().unwrap()).unwrap();
+        let index = spawn_index(&packets, guid).unwrap();
+        let spawn = startup_world::parse_add_npc(&packets[index]).unwrap();
+        assert_eq!((spawn.name_string_id, spawn.sub_text_name_string_id, spawn.hide_nameplate),
+                   (name, title, 0), "{guid}");
+        match name {
+            5102702 => assert_eq!(spawn.model_id, 4614),
+            5102704 => assert_eq!(spawn.model_id, 4615),
+            _ => {}
+        }
+        let (shown, _) = markers(&packets);
+        let mut mine = shown.iter().filter(|m| m.guid == guid);
+        let sign = mine.next().unwrap();
+        assert!(sign.index > index && mine.next().is_none(), "{guid}");
+        assert_eq!((sign.kind, sign.image, sign.name, sign.subtext),
+                   (1, image, name, title.max(0)), "{guid}");
+        assert!(cursors(&packets).contains(&(guid, Some(cursor), false)), "{guid}");
+    }
+}
+
+#[test]
 fn shipped_npcs_with_a_presentation_row_are_drawn_with_it() {
     use quest_marker_packets::{cursors, markers};
     use serde_json::Value;
     let content_dir = npc_visibility::content_dir();
+    let stocked = osfr_tools::npc_interaction::stocked_vendor_ids(&content_dir).unwrap();
     let table = json::read(&content_dir.join("npc_presentation.json"));
     let table = table["records"].as_array().unwrap();
     assert!(table.len() >= 100, "the Sanctuary rows for our name ids");
@@ -858,7 +902,17 @@ fn shipped_npcs_with_a_presentation_row_are_drawn_with_it() {
         let expected = row["notifications"]
             .as_array()
             .map_or(&[][..], Vec::as_slice);
-        assert_eq!(mine.len(), expected.len(), "{what}");
+        // Stocked shops can supply only a subtitle; the world fills the coin and use cursor.
+        let shop = stocked.contains(&extra["content_key"].as_u64().unwrap_or(guid));
+        if shop && expected.is_empty() {
+            assert_eq!(mine.len(), 1, "{what}");
+            let coin = mine[0];
+            assert_eq!((coin.kind, coin.image), (1, 12), "{what}");
+            assert_eq!(coin.name, spawn.name_string_id, "{what}");
+            assert_eq!(coin.subtext, spawn.sub_text_name_string_id.max(0), "{what}");
+        } else {
+            assert_eq!(mine.len(), expected.len(), "{what}");
+        }
         for (marker, row) in mine.iter().zip(expected) {
             assert_eq!(
                 i64::from(marker.kind),
@@ -873,7 +927,7 @@ fn shipped_npcs_with_a_presentation_row_are_drawn_with_it() {
         let cursor = cursors(&packets).into_iter().find(|entry| entry.0 == guid);
         assert_eq!(
             cursor.map(|entry| entry.1),
-            row["cursor_id"].as_u64().map(|id| Some(id as u8)),
+            row["cursor_id"].as_u64().or(shop.then_some(17)).map(|id| Some(id as u8)),
             "{what}"
         );
     }

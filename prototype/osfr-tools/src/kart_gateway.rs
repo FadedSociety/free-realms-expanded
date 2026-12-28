@@ -193,9 +193,16 @@ fn trial(row: Option<u32>) -> Option<Trial> {
     }
 }
 
+/// Solo clock challenges report elapsed time but cannot satisfy placement objectives.
+pub fn is_time_trial(id: u32) -> bool {
+    trial(Some(id)).is_some()
+}
+
 /// A paid finish and the stable race identity a quest may credit.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct KartRewardClaim {
+    /// The banks committed this finish, independently of quest identity and UI packets.
+    pub paid: bool,
     pub replies: Vec<Vec<u8>>,
     /// L930: the MiniGameData row the race ran as (`kart_rows.json`), not the speedway id the
     /// reward registry is keyed by.
@@ -478,7 +485,7 @@ impl KartGateway {
         let waiting = (self.entry.as_ref())
             .is_some_and(|entry| matches!(entry.phase(), crate::kart_entry::EntryPhase::Waiting));
         if waiting && self.state.active.is_some() {
-            self.rebuild_entry()?;
+            self.rebuild_entry(false)?;
         }
         Ok(())
     }
@@ -721,6 +728,9 @@ impl KartGateway {
                         && le::u32(frame, at + 12) == Some(texts.difficulty)
                 })
             });
+        // A save between entry and 33/9 already has a row but no service snapshot.
+        // Decide before dropping any obsolete runs: those may only return to the world.
+        let new_grid = state.race.is_none() && !orphaned;
         let mut state = state;
         if orphaned {
             state.race = None;
@@ -742,13 +752,27 @@ impl KartGateway {
                     return Err(invalid("kart race snapshot ownership differs"));
                 }
                 if let Some(active) = &state.active {
-                    Some(
-                        crate::kart_service::KartService::restore(
-                            race_for(rows.as_deref(), &tracks, config, active.row)?,
-                            saved.clone(),
-                        )
-                        .map_err(invalid)?,
-                    )
+                    let mut race = race_for(rows.as_deref(), &tracks, config, active.row)?;
+                    // A newly specified row limit can supersede the track default (Thunder
+                    // Falls). Validate the old run against its original package, then keep only
+                    // the return entry for login abandon. Never rejudge or pay a different race.
+                    let superseded = active.row == Some(567)
+                        && race.laps == 3
+                        && saved.session.laps == 4
+                        && track_for(rows.as_deref(), &tracks, active.row)
+                            .is_some_and(|track| track.race.laps == 4);
+                    if superseded {
+                        race.laps = 4;
+                        race.progress_template.lap_limit = 4;
+                    }
+                    let restored = crate::kart_service::KartService::restore(race, saved.clone())
+                        .map_err(invalid)?;
+                    if superseded {
+                        state.race = None;
+                        None
+                    } else {
+                        Some(restored)
+                    }
                 } else {
                     // Older exits left a terminal snapshot without its track row. It cannot
                     // resume or pay, and its pickups need not belong to the default track.
@@ -760,6 +784,7 @@ impl KartGateway {
                     None
                 }
             }
+            (Some(_), None) if state.active.is_some() => None,
             (Some(config), None) => {
                 Some(crate::kart_service::KartService::new(config.clone()).map_err(invalid)?)
             }
@@ -806,7 +831,7 @@ impl KartGateway {
             ai,
         };
         if result.state.active.is_some() {
-            result.rebuild_entry()?;
+            result.rebuild_entry(new_grid)?;
         }
         Ok(Some(result))
     }
@@ -844,17 +869,27 @@ impl KartGateway {
     /// default row. Call it just before `begin`, on the same staged copy.
     pub fn choose_row(&mut self, wanted: &[u32], entered: Option<u32>) {
         let runs = |id: &u32| self.rows.as_ref().is_some_and(|rows| rows.is_playable(*id));
-        // P-kart-racing: a gate or Games row names a speedway; a quest row may stand in for it
-        // only on that speedway's track, so Mustang Alli never zones a Wildwood Sprint to Wildwood.
+        // Lessons have their own UI and lap count. A Wildwood objective must not
+        // override an explicit lesson or turn a free race into a driving lesson.
+        if entered.is_some_and(|id| self.lesson(id).is_some()) {
+            self.next_row = entered;
+            return;
+        }
         let track = |id: u32| self.rows.as_ref().and_then(|rows| rows.track(id));
         let entered_track = entered.and_then(track);
         self.next_row = wanted
             .iter()
             .copied()
-            .filter(|id| entered_track.is_none_or(|scene| track(*id) == Some(scene)))
+            .filter(|id| entered_track.is_none_or(|scene| {
+                track(*id) == Some(scene) && self.lesson(*id).is_none()
+            }))
             .find(runs)
             .or_else(|| entered.filter(runs));
     }
+    pub(crate) fn lesson(&self, id: u32) -> Option<&str> {
+        self.rows.as_ref()?.lesson(id)
+    }
+
     /// C6: whether a finish of row `id` reports a place (the row's track has an AI field).
     pub fn reports_placement(&self, id: u32) -> bool {
         self.ai_field(Some(id)).is_some()
@@ -900,6 +935,11 @@ impl KartGateway {
 
     /// [`Self::admit`] at a given time (unix seconds), for tests.
     pub fn admit_at(&self, npc_id: u64, busy: bool, now_unix: u64) -> Result<(), EntryDenied> {
+        self.admit_gate(npc_id, self.gate_row(npc_id), busy, now_unix)
+    }
+
+    // A trainer's current lesson may run on a different course from its free race.
+    pub(crate) fn admit_gate(&self, npc_id: u64, row: Option<u32>, busy: bool, now_unix: u64) -> Result<(), EntryDenied> {
         if !self
             .gates
             .as_ref()
@@ -909,7 +949,7 @@ impl KartGateway {
         }
         // A gate bound to a speedway whose row the table lists but cannot run refuses rather than
         // starting the Wildwood race in its place; a package with no row table has one race only.
-        if let (Some(row), Some(rows)) = (self.gate_row(npc_id), self.rows.as_ref())
+        if let (Some(row), Some(rows)) = (row, self.rows.as_ref())
             && !rows.is_playable(row)
         {
             return Err(EntryDenied::NoRace);
@@ -1001,7 +1041,7 @@ impl KartGateway {
     }
     /// C6: the AI field row `row` races against on its track, when `kart_ai.json` names the track.
     fn ai_field(&self, row: Option<u32>) -> Option<crate::kart_ai::AiField> {
-        if trial(row).is_some() {
+        if row.is_some_and(is_time_trial) {
             return None;
         }
         let ai = self.ai.as_ref()?;
@@ -1017,13 +1057,33 @@ impl KartGateway {
             ),
         }
     }
-    fn rebuild_entry(&mut self) -> io::Result<()> {
+    fn rebuild_entry(&mut self, new_grid: bool) -> io::Result<()> {
         let active = self
             .state
             .active
             .as_ref()
             .ok_or_else(|| invalid("no active kart entry"))?;
         let mut content = self.content.entry.clone();
+        // Build the announced grid and the service together: otherwise a reload before
+        // registration can promise seven rivals and then never send their vehicles.
+        if new_grid && let Some(base) = &self.content.race {
+            let row = active.row.or_else(|| self.default_row());
+            let mut config = race_for(self.rows.as_deref(), &self.tracks, base, row)?;
+            let field = self.ai_field(row);
+            if let Some(field) = &field {
+                content.npc_count = field.count();
+                crate::kart_ai::set_npc_count(&mut config, content.npc_count);
+            }
+            let mut race = crate::kart_service::KartService::new(config).map_err(invalid)?;
+            if let Some(field) = field {
+                race.set_ai(field);
+            }
+            race.set_gate(EntryGate::Enabled);
+            self.race = Some(race);
+        } else if let Some(entry) = &self.entry {
+            // A garage change replaces the body, not the already announced opponents.
+            content.npc_count = entry.content().npc_count;
+        }
         // 33/34 word 1 selects both the outline and the projection of every racer's world pose.
         // Bind at registration, including a restored race, without changing the saved template.
         if let Some(map) = self.ai.as_ref().and_then(|ai| ai.minimap(&active.context.scene.scene)) {
@@ -1046,9 +1106,14 @@ impl KartGateway {
         }
         content.entry_vehicles[0].attribute_block[start..start + 8]
             .copy_from_slice(&owned.to_le_bytes());
+        // The first 33/14 sets the HUD limit before any gate hit, including on solo trials.
         for progress in &mut content.progress {
+            if let Some(race) = &self.race {
+                progress.lap_limit = race.lap_limit();
+            }
             if progress.racer_guid == old {
                 progress.racer_guid = owned;
+                progress.local_racer = 0;
             }
             if progress.tail_0x29 == old {
                 progress.tail_0x29 = owned;
@@ -1071,12 +1136,6 @@ impl KartGateway {
                 basis,
                 track.race.start_position,
             );
-        }
-        // C6: the client waits for as many NPC racers as `33/4` names; the field's introduction
-        // frames follow the kart's registration (`handle`).
-        let row = active.row.or_else(|| self.default_row());
-        if let Some(field) = self.ai_field(row) {
-            content.npc_count = field.count();
         }
         let mut entry = KartEntryHandler::new(content).map_err(invalid)?;
         entry.set_gate(EntryGate::Enabled);
@@ -1155,21 +1214,8 @@ impl KartGateway {
             row,
         });
         staged.state.next_instance = next;
-        staged.rebuild_entry()?;
-        if let Some(base) = &staged.content.race {
-            let mut config = race_for(staged.rows.as_deref(), &staged.tracks, base, row)?;
-            let field = staged.ai_field(row);
-            if let Some(field) = &field {
-                crate::kart_ai::set_npc_count(&mut config, field.count());
-            }
-            let mut race = crate::kart_service::KartService::new(config).map_err(invalid)?;
-            if let Some(field) = field {
-                race.set_ai(field);
-            }
-            race.set_gate(EntryGate::Enabled);
-            staged.race = Some(race);
-            staged.sync_race();
-        }
+        staged.rebuild_entry(true)?;
+        staged.sync_race();
         let replies = vec![staged.details(true)?];
         *self = staged;
         Ok((replies, scene))
@@ -1261,6 +1307,7 @@ impl KartGateway {
                 race.start_countdown(now_ms).map_err(invalid)?;
             }
             let id = context.encounter_id;
+            let row = active.row;
             self.sync_race();
             // Native op39/u8 subtype17 calls MiniGame:OnGameStarted using
             // StateId. Group/Game are unused by that arm; this private race
@@ -1269,9 +1316,26 @@ impl KartGateway {
             for word in [id as i32, -1, -1] {
                 started.extend(word.to_le_bytes());
             }
-            return Ok(vec![started]);
+            let mut replies = vec![started];
+            // Registration precedes the offer. Showing the tutorial then covers Go.
+            if let Some(script) = row.and_then(|id| self.lesson(id)) {
+                replies.push(crate::base_ui::execute_script(script, &[])?);
+            }
+            return Ok(replies);
         }
-        let (subtype, _) = crate::kart_entry::decode_inner(inner).map_err(invalid)?;
+        let (subtype, payload) = crate::kart_entry::decode_inner(inner).map_err(invalid)?;
+        // A restored entry handler starts in Waiting, even if the service already
+        // registered this instance. A repeated 33/9 cannot start a second heat in it.
+        if subtype == 9 && self.state.race.is_some() {
+            crate::kart_entry::decode_register(payload).map_err(invalid)?;
+            return Ok(Vec::new());
+        }
+        // The native client also sends 33/2 on later state transitions, including
+        // finish. A delayed first report must not put a live grid back in state 3.
+        if subtype == 2 && self.state.race.as_ref().is_some_and(|race| race.schedule_cursor != 0) {
+            crate::kart_entry::decode_player_state(payload).map_err(invalid)?;
+            return Ok(Vec::new());
+        }
         let replies = if matches!(subtype, 9 | 2) {
             let mut replies = self.handle_entry(inner)?;
             if subtype == 9 && !replies.is_empty() {
@@ -1331,11 +1395,9 @@ impl KartGateway {
         if !self.race.as_ref().is_some_and(|race| race.finish_flag()) {
             return Ok(KartRewardClaim::default());
         }
-        // Claiming consumes the finish offer. Stage that flag with both banks so
-        // an overflow or refused price leaves a retryable, unpaid finish.
+        // Stage the one-shot offer; claim_race_reward commits both banks
+        // atomically, so an overflow leaves the finish available for retry.
         let mut staged = self.clone();
-        let mut staged_inventory = inventory.clone();
-        let mut staged_profiles = profiles.clone();
         let minigame_id = staged.row();
         let Some(race) = staged.race.as_mut() else {
             return Ok(KartRewardClaim::default());
@@ -1366,8 +1428,8 @@ impl KartGateway {
         let payout = match crate::kart_rewards::claim_race_reward(
             &staged.rewards,
             finished,
-            &mut staged_inventory,
-            &mut staged_profiles,
+            inventory,
+            profiles,
             guid,
             guid,
             boost,
@@ -1380,9 +1442,8 @@ impl KartGateway {
         staged.state.last_paid_unix = Some(now_unix());
         staged.sync_race();
         *self = staged;
-        *inventory = staged_inventory;
-        *profiles = staged_profiles;
         Ok(KartRewardClaim {
+            paid: payout.changed,
             replies: payout.replies,
             minigame_id,
             elapsed_seconds,

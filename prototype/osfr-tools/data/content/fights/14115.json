@@ -318,9 +318,71 @@
         },
         {
           "say": {
-            "text_id": 429387
+            "text_id": 429392,
+            "how": "white"
           },
-          "on": "actor:edmond"
+          "on": "actor:bigfoot"
+        },
+        {
+          "on": "actor:edmond",
+          "say": {
+            "text_id": 429387,
+            "how": "red"
+          },
+          "wait_ms": 2000
+        },
+        {
+          "say": {
+            "text_id": 429393,
+            "how": "white"
+          },
+          "on": "actor:bigfoot",
+          "wait_ms": 2000
+        }
+      ]
+    },
+    {
+      "id": "defended",
+      "when": {
+        "tag_dead": {
+          "tag": "counselors",
+          "left": 0
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 429412,
+            "how": "white"
+          },
+          "on": "actor:bigfoot"
+        },
+        {
+          "say": {
+            "text_id": 429413,
+            "how": "white"
+          },
+          "on": "actor:bigfoot",
+          "wait_ms": 2000
+        }
+      ]
+    },
+    {
+      "id": "farewell",
+      "when": {
+        "signal": {
+          "name": "exit"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 429414,
+            "how": "white"
+          },
+          "on": "actor:bigfoot"
         }
       ]
     }
@@ -560,7 +622,15 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) The four wake together on approaching Bigfoot. The client’s warning is a failure condition: each nearby enemy wears him down until all four counselors fall. Optional bears. No footage of Defender inferred from Lair. Scene, positions (zone 9600 terrain), timing, ranks, health, dialogue cues, icon, and knockout budget reconstructed; no unverified fixed stars. Only the wheel awards coins. Model 91 is the client bear_normal, not a recovered brown texture."
+      "evidence": "(R) The four wake together on approaching Bigfoot. The client’s warning is a failure condition: each nearby enemy wears him down until all four counselors fall. Optional bears. Scene, positions (zone 9600 terrain), timing, ranks, health, dialogue cues, icon, and knockout budget reconstructed; no unverified fixed stars. Only the wheel awards coins. Model 91 is the client bear_normal, not a recovered brown texture."
+    },
+    {
+      "kind": "reference",
+      "evidence": "kQoH_WQamSw 2:44–2:52: Bigfoot celebrates, calls the player back to camp and mentions Chatty as results open. Global.Text 429412–429414. (R) Second line approximately two seconds later; last line bound to taking the exit."
+    },
+    {
+      "kind": "reference",
+      "evidence": "kQoH_WQamSw 2:12–2:16: Bigfoot welcomes the player, Edmond calls out in red, Bigfoot answers. Four contacts appear at the start of this exchange."
     }
   ]
 }

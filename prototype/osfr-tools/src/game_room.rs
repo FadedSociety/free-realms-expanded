@@ -190,8 +190,11 @@ impl Rooms {
         let phase = Phase::Open;
         let seats = vec![host];
         let room = Room { id, lobby_type, capacity, min_seats, auto_start, phase, seats, options };
-        let mut out = vec![Addressed { to: guid, bytes: lobby_wire::joined(id, lobby_type) }];
-        out.extend(self.row_update(&room)?);
+        // The creator's LobbyGameListUpdated reads GetLobbyGameId. If the
+        // row arrives first, the UI can stay in "waiting for my game" even
+        // after Back and ignore the removal. Set membership before notifying.
+        let mut out = self.row_update(&room)?;
+        out.insert(0, Addressed { to: guid, bytes: lobby_wire::joined(id, lobby_type) });
         self.rooms.insert(id, room);
         Ok(out)
     }
@@ -208,8 +211,8 @@ impl Rooms {
         room.seats.push(seat);
         let bytes = lobby_wire::joined(id, room.lobby_type);
         let room = room.clone();
-        let mut out = vec![Addressed { to: guid, bytes }];
-        out.extend(self.row_update(&room)?);
+        let mut out = self.row_update(&room)?;
+        out.push(Addressed { to: guid, bytes });
         Ok(out)
     }
 

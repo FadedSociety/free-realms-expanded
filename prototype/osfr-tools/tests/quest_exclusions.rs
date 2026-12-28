@@ -38,10 +38,10 @@ const MERIGOLD: u64 = 9_000_000_402;
 const SAMANTHA: u64 = 9_000_000_189;
 const VALERIE: u64 = 9_000_000_227;
 const RICKY_DANGER: u64 = 9_500_000_254;
-/// Ricky Danger's closing line, the wiki's Closing Comments (QF: client text 116463).
-const INTRODUCE_END_TEXT: u32 = 116_463;
+/// Ricky Danger's lamp post line on the Cobblestone turn-in (CRhgVPzBnCg, 2314s).
+const INTRODUCE_END_TEXT: u32 = 94_388;
 const ADVENTURER: i32 = 1;
-/// 3000021's authored reward row: 5 coins and 20 Adventurer XP; no end text.
+/// 3000021's authored reward row: 5 coins and 20 Adventurer XP.
 const COBBLESTONE_COINS: u32 = 5;
 const COBBLESTONE_XP: u32 = 20;
 /// QF: Samantha also gives the Brawler's Bringing Back Brazenfist (the wiki's giver).

@@ -410,6 +410,7 @@
         3955745,
         3955752,
         3955756,
+        3955757,
         3955781,
         3955802,
         3955806,
@@ -1161,10 +1162,9 @@
       "members_only": false,
       "trainer_npc_ids": [
         9000000391,
-        9000000064,
+        9000000289,
         9000000262,
         9000000183,
-        9000000295,
         9000000312,
         9000000094,
         9000000111,
@@ -1233,6 +1233,10 @@
         {
           "kind": "video",
           "evidence": "notes/Build Guides/Content/Jobs/Demolition Derby Driver.md: Overview and frontmatter; source tags video"
+        },
+        {
+          "kind": "video",
+          "evidence": "4ocwGEsFWnc at 292 s: Crash Davis is the Thunder Falls trainer (Wilds 9000000289, reference 9000000064). Global.Text 394284 instead identifies Dalton Narrowbrow as the commissioner."
         },
         {
           "kind": "client",
@@ -1331,7 +1335,11 @@
         3954580,
         3954595,
         3954631,
-        3957090
+        3957090,
+        3958665,
+        3958666,
+        3958667,
+        3958668
       ],
       "abilities": [],
       "source": [

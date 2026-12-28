@@ -34,6 +34,427 @@ const TAZINNA: u64 = 9_500_000_633;
 const EMUZZ: u64 = 9_500_000_580;
 const OTHER: u64 = CHARACTER + 1;
 
+#[test]
+fn pearls_and_easy_money_use_the_current_merchants_in_order() {
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    for (file, quest, start, total, contacts) in [
+        ("seaside.json", 3_955_224, 0, 2, &[9_500_000_590][..]),
+        ("blackspore_swamp.json", 3_958_508, 4, 8, &[9_500_000_032, 9_500_000_024]),
+    ] {
+        let zone = ZoneQuests { default_file: file, files: &[], runtime: &[] };
+        let mut state = fixture.game(None).state();
+        let mut progress = vec![0; total];
+        progress[..start].fill(1);
+        seed_quest(&mut state, quest, QuestStatus::Active, &progress);
+        let mut game = fixture.game(Some(state));
+        for (i, &npc) in contacts.iter().enumerate() {
+            zone.talk(&mut game, CHARACTER, npc, 1000 + 100 * i as u64);
+            progress[start + i] = 1;
+            assert_eq!(counts(&game, quest), progress, "contact {npc}");
+        }
+    }
+}
+
+#[test]
+fn petra_turns_the_referral_into_one_offer_then_asks_for_the_gems() {
+    use npc_quest_chain::{TALK_LABEL, accept, interact, menu_option, npc_select, quest_end_reply, zone_player_unlocked};
+    const PETRA: u64 = 9_000_000_428;
+    const PREY: u32 = 3_030_020;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let zone = ZoneQuests { default_file: "blackspore_swamp.json", files: &[], runtime: &[] };
+    let who = zone.at(CHARACTER, PETRA);
+    let talk = |game: &mut Gameplay, now| {
+        let page = interact(game, &who, PETRA, now);
+        if page.replies.iter().any(|p| p.starts_with(&[26, 0, 9, 0])) {
+            let option = menu_option(&page, TALK_LABEL);
+            send(game, &who, &npc_select(PETRA, option), now + 1)
+        } else {
+            page
+        }
+    };
+    for (referral, progress) in [(3_030_009, &[0][..]), (3_030_014, &[1, 0]), (3_030_019, &[0])] {
+        let mut state = zone_player_unlocked(&fixture, CHARACTER, 43, &[ADVENTURER, 43]).state();
+        seed_quest(&mut state, referral, QuestStatus::Active, progress);
+        let mut game = fixture.game(Some(state));
+        game.open_quests_directly();
+        let before = coins(&game);
+        let end = talk(&mut game, 1_000);
+        assert_eq!(pending_turnin(&game), Some(referral));
+        assert!(end.replies.iter().any(|p| has_family(p, 49, 13, Some(referral))));
+        let next = send(&mut game, &who, &quest_end_reply(referral), 1_100);
+        if referral == 3_030_009 {
+            assert_eq!(coins(&game), before + 30);
+        }
+        let offers = next.replies.iter().filter(|p| has_family(p, 49, 1, Some(PREY)));
+        assert_eq!(offers.count(), 1, "referral {referral}");
+        accept(&mut game, &who, PREY, 1_200);
+        assert_eq!(dialogue_body(&talk(&mut game, 1_300)), 72491);
+        assert_eq!(counts(&game, PREY), [0, 0]);
+    }
+}
+
+#[test]
+fn miss_artie_receives_each_survey_but_the_return_menu_cannot_skip_the_fieldwork() {
+    use npc_quest_chain::{accept, find_menu_option, interact, offer, quest_end_reply, release_end_screen};
+    use osfr_tools::npc_interaction::decode_quest_offer_49_1;
+
+    const ARTIE: u64 = 9_500_000_181;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let zone = ZoneQuests { default_file: "briarwood.json", files: &[], runtime: &[] };
+    let woods = zone.at(CHARACTER, ARTIE);
+    let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
+    for (id, title, intro, closing, surveyed) in [
+        (3_956_011, 71392, 71387, 71394, &[1, 1, 1, 1, 1, 0][..]),
+        (3_956_165, 71396, 71395, 71398, &[1, 1, 1, 1, 1, 0]),
+        (3_958_591, 72015, 72014, 72017, &[1, 0]),
+    ] {
+        let offered = offer(&mut game, &woods, ARTIE, id, 1_000);
+        let card = offered.replies.iter().find(|p| has_family(p, 49, 1, Some(id))).unwrap();
+        assert_eq!(decode_quest_offer_49_1(card).unwrap().intro_text_string_id, intro);
+        accept(&mut game, &woods, id, 1_010);
+        let menu = interact(&mut game, &woods, ARTIE, 1_020);
+        assert_eq!(find_menu_option(&menu, title), None);
+        assert_eq!(pending_turnin(&game), None);
+
+        let mut state = game.state();
+        seed_quest(&mut state, id, QuestStatus::Active, surveyed);
+        game = fixture.game(Some(state));
+        zone.talk(&mut game, CHARACTER, ARTIE, 1_040);
+        assert_eq!(pending_turnin(&game), Some(id));
+        release_end_screen(&mut game, &woods, id, ARTIE, closing, 1_050);
+        send(&mut game, &woods, &quest_end_reply(id), 1_060);
+        assert_eq!(quest_status(&game, id), QuestStatus::Completed);
+    }
+}
+
+#[test]
+fn toms_raven_and_sirius_are_separate_searches_with_one_animal_each() {
+    use npc_quest_chain::{accept, offer, pick, pickups, quest_end_reply, release_end_screen};
+    const TOM: u64 = 9_500_000_263;
+    let zoo = ZoneQuests { default_file: "durango_zoo.json", files: &[], runtime: &[] };
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    fixture.copy_content("quest_nodes.json");
+    let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
+    let at = zoo.at(CHARACTER, TOM);
+    let mut now = 1_000;
+    for (quest, target, model, end) in [
+        (3_953_111, "quest-somewhere", 198, 102_141),
+        (3_953_039, "quest-animal", 403, 102_160),
+    ] {
+        let animals = pickups(target);
+        let [animal] = animals.as_slice() else { panic!("Tom lost only one {target}") };
+        assert_eq!(animal.model_id, model);
+        offer(&mut game, &at, TOM, quest, now);
+        accept(&mut game, &at, quest, now + 10);
+        now += 20;
+        if quest == 3_953_039 {
+            let [x, _, z] = animal.position;
+            assert!((x + 582.34).hypot(z - 513.27) < 15.0, "across from Zanna");
+            pick(&mut game, CHARACTER, &pickups("quest-somewhere")[0], &mut now);
+            assert_eq!(counts(&game, quest), [0, 0]);
+        }
+        pick(&mut game, CHARACTER, animal, &mut now);
+        assert_eq!(counts(&game, quest), [1, 0]);
+        zoo.talk(&mut game, CHARACTER, TOM, now + 10);
+        release_end_screen(&mut game, &at, quest, TOM, end, now + 20);
+        send(&mut game, &at, &quest_end_reply(quest), now + 30);
+        assert_eq!(quest_status(&game, quest), QuestStatus::Completed);
+        now += 50;
+    }
+}
+
+#[test]
+fn darrel_restarts_only_the_missed_round_and_the_last_tag_survives_an_extra_touch() {
+    use npc_quest_chain::{accept, offer, quest_end_reply, release_end_screen};
+    const DARREL: u64 = 9_500_000_118;
+    const TED: u64 = 9_500_001_423;
+    const ROBERTO: u64 = 9_500_001_352;
+    const RUBERTO: u64 = 9_500_001_361;
+    const RIBBERTO: u64 = 9_500_001_347;
+    const FINAL: u32 = 3_950_438;
+    let zone = ZoneQuests {
+        default_file: "briarwood.json",
+        files: &[(TED, "quest_spawned.json"), (ROBERTO, "quest_spawned.json"),
+                 (RUBERTO, "quest_spawned.json"), (RIBBERTO, "quest_spawned.json")],
+        runtime: &[(TED, 100_000_002_641), (ROBERTO, 100_000_002_642),
+                   (RUBERTO, 100_000_002_640), (RIBBERTO, 100_000_002_643)],
+    };
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
+    let at = zone.at(CHARACTER, DARREL);
+    let mut now = 1_000;
+    for (id, first, line) in [(3_950_436, TED, 16096_i32), (3_950_437, RUBERTO, 16100), (FINAL, ROBERTO, 16098)] {
+        offer(&mut game, &at, DARREL, id, now);
+        accept(&mut game, &at, id, now + 10);
+        let before = coins(&game);
+        let hit = zone.talk(&mut game, CHARACTER, first, now + 20);
+        assert!(hit.replies.iter().any(|p| p.starts_with(&[103, 0]) && p[2..6] == line.to_le_bytes()));
+        assert!(!hit.replies.iter().any(|p| p.starts_with(&[26, 0, 3, 0])));
+        let miss = zone.talk(&mut game, CHARACTER, first, now + 30);
+        assert!(miss.replies.iter().any(|p| p.starts_with(&[103, 0]) && p[2..6] == 427791_i32.to_le_bytes()));
+        assert_eq!(pending_turnin(&game), None);
+        assert_eq!(coins(&game), before);
+        game = fixture.game(Some(game.state()));
+        offer(&mut game, &at, DARREL, id, now + 40);
+        accept(&mut game, &at, id, now + 50);
+        assert!(counts(&game, id).iter().all(|n| *n == 0));
+        let order: &[u64] = match id {
+            3_950_436 => &[TED, ROBERTO, RUBERTO, RIBBERTO],
+            3_950_437 => &[RUBERTO, TED, RIBBERTO, TED, ROBERTO, RUBERTO],
+            _ => &[ROBERTO, RUBERTO, TED, ROBERTO, RIBBERTO, TED, RUBERTO, TED, RIBBERTO],
+        };
+        now += 100;
+        for (index, &frog) in order.iter().enumerate() {
+            zone.talk(&mut game, CHARACTER, frog, now);
+            assert_eq!(counts(&game, id)[index], 1);
+            now += 10;
+        }
+        zone.talk(&mut game, CHARACTER, first, now);
+        zone.talk(&mut game, CHARACTER, DARREL, now + 10);
+        assert_eq!(pending_turnin(&game), Some(id));
+        let end = if id == FINAL { 9586 } else { 416261 };
+        release_end_screen(&mut game, &at, id, DARREL, end, now + 20);
+        send(&mut game, &at, &quest_end_reply(id), now + 30);
+        assert_eq!(quest_status(&game, id), QuestStatus::Completed);
+        now += 100;
+    }
+}
+
+#[test]
+fn the_shady_chugs_respond_in_the_field_and_irving_sends_you_to_hartley() {
+    use npc_quest_chain::{accept, offer, release_end_screen};
+    const IRVING: u64 = 9_000_000_225;
+    const QUEST: u32 = 3_955_200;
+    let zone = ZoneQuests {
+        default_file: "farnum_farmstead.json",
+        files: &[(9_500_003_929, "quest_spawned.json"), (9_500_003_931, "quest_spawned.json"),
+                 (9_500_003_930, "quest_spawned.json")],
+        runtime: &[(9_500_003_929, 100_000_090_035), (9_500_003_931, 100_000_090_036),
+                   (9_500_003_930, 100_000_090_037)],
+    };
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+    seed_quest(&mut state, 3_000_018, QuestStatus::Completed, &[1, 1]);
+    let mut game = fixture.game(Some(state));
+    let at = zone.at(CHARACTER, IRVING);
+    offer(&mut game, &at, IRVING, QUEST, 1_000);
+    accept(&mut game, &at, QUEST, 1_010);
+    for (i, (key, line)) in [(9_500_000_282, 37721), (9_500_003_929, 37747),
+                            (9_500_003_931, 37748), (9_500_003_930, 37749)].into_iter().enumerate() {
+        let page = zone.talk(&mut game, CHARACTER, key, 1_020 + 10 * i as u64);
+        assert_eq!(dialogue_body(&page), line);
+        assert_eq!(pending_turnin(&game), None);
+    }
+    zone.talk(&mut game, CHARACTER, IRVING, 1_070);
+    release_end_screen(&mut game, &at, QUEST, IRVING, 37724, 1_080);
+}
+#[test]
+fn finding_mino_needs_one_silas_conversation_then_one_briarwood_visit() {
+    use npc_quest_chain::{accept, offer, quest_end_reply, release_end_screen};
+    const FIND: u32 = 3_955_821;
+    const DORI: u64 = 9_500_000_343;
+    const SILAS: u64 = 9_500_001_385;
+    const MINO: u64 = 9_500_000_180;
+    let zone = ZoneQuests {
+        default_file: "lakeshore.json",
+        files: &[(SILAS, "quest_spawned.json"), (MINO, "briarwood.json")],
+        runtime: &[(SILAS, 100_000_003_069)],
+    };
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
+    let start = zone.at(CHARACTER, DORI);
+    offer(&mut game, &start, DORI, FIND, 1_000);
+    accept(&mut game, &start, FIND, 1_010);
+    let speech = zone.talk(&mut game, CHARACTER, SILAS, 1_020);
+    assert_eq!(dialogue_body(&speech), 36481);
+    assert_eq!(counts(&game, FIND), [0, 0]);
+    zone.answer(&mut game, CHARACTER, SILAS, 1, 1_030);
+    assert_eq!(counts(&game, FIND), [1, 0]);
+    let mut state = game.state();
+    seed_quest(&mut state, FIND, QuestStatus::Active, &[1, 0, 0, 0]);
+    game = fixture.game(Some(state));
+    assert_eq!(counts(&game, FIND), [1, 0]);
+    zone.talk(&mut game, CHARACTER, MINO, 1_040);
+    assert_eq!(pending_turnin(&game), Some(FIND));
+    let hedge = zone.at(CHARACTER, MINO);
+    release_end_screen(&mut game, &hedge, FIND, MINO, 36482, 1_050);
+    send(&mut game, &hedge, &quest_end_reply(FIND), 1_060);
+    assert_eq!(quest_status(&game, FIND), QuestStatus::Completed);
+}
+
+#[test]
+fn realmkeepers_leave_training_then_change_scenes_only_on_their_own_handoffs() {
+    use npc_quest_chain::{accept, offer, quest_end_reply, quest_reply, visible_npcs, zone_player_unlocked};
+    const DON: u64 = 9_000_000_186;
+    const ZELDA: u64 = 9_000_000_136;
+    const IRON: u32 = 3_040_062;
+    const RETURN: u32 = 3_040_063;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    // The Skullz Chopper is a release ride, not in the base item table.
+    fs::copy(
+        npc_quest_chain::content_dir().with_file_name("release").join("item-table-supplement.json"),
+        fixture.path().join("item-table-supplement.json"),
+    ).unwrap();
+    let black = ZoneQuests { default_file: "blackspore_swamp.json", files: &[], runtime: &[] };
+    let ridge = ZoneQuests { default_file: "sunstone_valley.json", files: &[], runtime: &[] };
+    let camp = black.at(CHARACTER, ZELDA);
+    let hill = ridge.at(CHARACTER, DON);
+    let mut training = zone_player_unlocked(&fixture, CHARACTER, 120, &[ADVENTURER, 120]);
+    let mut state = training.state();
+    let party = |game: &Gameplay| {
+        game.npc_table().unwrap().visible().range(9_600_000_400..=9_600_000_443)
+            .copied().collect::<Vec<_>>()
+    };
+    visible_npcs(&mut training, &camp);
+    let trainers = [9_600_000_400, 9_600_000_401, 9_600_000_402, 9_600_000_403];
+    assert_eq!(party(&training), trainers);
+    for (actor, text) in trainers.into_iter().zip([439496, 439500, 439498, 439494]) {
+        let page = black.talk(&mut training, CHARACTER, actor, 1_000 + actor % 100 * 100);
+        assert_eq!(dialogue_body(&page), text);
+    }
+    seed_quest(&mut state, 3_040_057, QuestStatus::Completed, &[1; 7]);
+    seed_quest(&mut state, IRON, QuestStatus::Active, &[1, 1, 1, 1, 1, 1, 0]);
+    let mut game = fixture.game(Some(state));
+    visible_npcs(&mut game, &camp);
+    assert!(party(&game).is_empty());
+    assert!(game.npc_table().unwrap().content_key(trainers[0]).is_none());
+    visible_npcs(&mut game, &hill);
+    assert!(party(&game).is_empty());
+    let warning = ridge.talk(&mut game, CHARACTER, DON, 3_000);
+    assert_eq!(dialogue_body(&warning), 5100302);
+    assert!(party(&game).is_empty());
+    ridge.answer(&mut game, CHARACTER, DON, 1, 3_010);
+    let freed = [9_600_000_430, 9_600_000_431, 9_600_000_432, 9_600_000_433];
+    assert_eq!(party(&game), freed);
+    send(&mut game, &hill, &quest_end_reply(IRON), 3_020);
+    assert_eq!(quest_status(&game, IRON), QuestStatus::Completed);
+    assert_eq!(party(&game), freed);
+    offer(&mut game, &hill, DON, RETURN, 3_030);
+    send(&mut game, &hill, &quest_reply(RETURN, false), 3_040);
+    assert_eq!(party(&game), freed);
+    offer(&mut game, &hill, DON, RETURN, 3_050);
+    accept(&mut game, &hill, RETURN, 3_060);
+    assert!(party(&game).is_empty());
+    let returned = [9_600_000_440, 9_600_000_441, 9_600_000_442, 9_600_000_443];
+    visible_npcs(&mut game, &camp);
+    assert_eq!(party(&game), returned);
+    let mut abandoned = fixture.game(Some(game.state()));
+    visible_npcs(&mut abandoned, &camp);
+    send(&mut abandoned, &camp, &quest_abandon(RETURN), 3_065);
+    assert!(party(&abandoned).is_empty());
+    visible_npcs(&mut abandoned, &hill);
+    assert_eq!(party(&abandoned), freed);
+    black.talk(&mut game, CHARACTER, ZELDA, 3_070);
+    assert_eq!(pending_turnin(&game), Some(RETURN));
+    send(&mut game, &camp, &quest_end_reply(RETURN), 3_080);
+    assert_eq!(quest_status(&game, RETURN), QuestStatus::Completed);
+    send(&mut game, &camp, &quest_end_reply(RETURN), 3_090);
+    let mut back = fixture.game(Some(game.state()));
+    let rides: u32 = back.inventory_state().items.iter()
+        .filter(|item| item.definition_id == 79_448).map(|item| item.count).sum();
+    assert_eq!(rides, 1);
+    visible_npcs(&mut back, &camp);
+    assert_eq!(party(&back), returned);
+    assert_eq!(party(&training), trainers);
+}
+
+#[test]
+fn camp_and_rumbledome_handoffs_wait_for_the_players_reply() {
+    use npc_quest_chain::{TALK_LABEL, interact, menu_option, npc_select, zone_player_unlocked};
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    for (quest, objective, actor, line, total) in [
+        (3_957_927, 2, 9_500_000_297, 429083, 4),
+        (3_957_927, 3, 9_500_000_294, 429087, 4),
+        (3_958_510, 1, 9_500_000_298, 429221, 4),
+        (3_958_510, 3, 9_500_000_318, 429227, 4),
+        (3_950_395, 2, 9_500_000_324, 41416, 3),
+        (3_950_399, 1, 9_500_000_318, 429552, 2),
+        (3_040_060, 6, 9_000_000_408, 5100294, 7),
+        (3_040_059, 6, 9_000_000_370, 5100296, 7),
+        (3_040_061, 6, 9_000_000_176, 5100298, 7),
+        (3_040_062, 6, 9_000_000_109, 5100300, 7),
+        (3_040_062, 7, 9_000_000_186, 5100302, 7),
+    ] {
+        let file = if total == 7 { "sunstone_valley.json" } else { "greenwood_forest.json" };
+        let zone = ZoneQuests { default_file: file, files: &[], runtime: &[] };
+        let mut state = zone_player_unlocked(&fixture, CHARACTER, ADVENTURER, &[ADVENTURER, 120]).state();
+        let mut before = vec![0; total];
+        before[..objective - 1].fill(1);
+        seed_quest(&mut state, quest, QuestStatus::Active, &before);
+        let mut game = fixture.game(Some(state));
+        game.set_event_clock(Some(1_782_907_200_000)); // July 1, summer camp
+        let who = zone.at(CHARACTER, actor);
+        let mut page = interact(&mut game, &who, actor, 1_000);
+        if page.replies.iter().any(|p| p.starts_with(&[26, 0, 9, 0])) {
+            let option = menu_option(&page, TALK_LABEL);
+            page = send(&mut game, &who, &npc_select(actor, option), 1_001);
+        }
+        assert_eq!(dialogue_body(&page), line, "{quest}/{objective}");
+        assert_eq!(counts(&game, quest), before);
+        assert_eq!(pending_turnin(&game), None);
+        let reply = zone.answer(&mut game, CHARACTER, actor, 1, 1_010);
+        before[objective - 1] = 1;
+        assert_eq!(counts(&game, quest), before, "{quest}/{objective}");
+        if objective == total {
+            assert_eq!(pending_turnin(&game), Some(quest));
+            assert!(reply.replies.iter().any(|p| has_family(p, 49, 13, Some(quest))));
+        } else {
+            assert_eq!(pending_turnin(&game), None);
+            zone.answer(&mut game, CHARACTER, actor, 1, 1_020);
+            assert_eq!(counts(&game, quest), before, "duplicate Okay");
+        }
+    }
+}
+
+#[test]
+fn camp_treasure_accepts_either_hunt_only_once_and_preserves_the_return_to_robbie() {
+    use osfr_tools::quest_engine::{CharacterEligibility, QuestEngine, QuestEvent};
+    const TREASURE: u32 = 3_954_033;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+    seed_quest(&mut state, TREASURE, QuestStatus::Active, &[0, 0]);
+    let win = |minigame_id| QuestEvent::FinishMinigame { minigame_id };
+    for (first, second) in [(57, 1038), (1038, 57)] {
+        let mut journal = QuestEngine::from_split_content(
+            &fixture.quest_catalogue(), CHARACTER, CharacterEligibility::default(), state.npc_quests.clone(),
+        ).unwrap();
+        assert!(!journal.on_event(win(681)).unwrap().changed, "not a dig site");
+        assert!(journal.on_event(win(first)).unwrap().changed);
+        assert!(!journal.on_event(win(second)).unwrap().changed);
+        assert_eq!(journal.progress(TREASURE).unwrap().counts, [1, 0]);
+        assert!(journal.on_event(QuestEvent::TalkToNpc { npc_id: 9_500_000_318 }).unwrap().changed);
+        assert_eq!(journal.progress(TREASURE).unwrap().counts, [1, 1]);
+    }
+}
+
+#[test]
+fn safries_birthday_visit_requires_the_filmed_thanks_reply() {
+    const BAKE_OFF: u32 = 3_957_022;
+    const SAFRIE: u64 = 9_000_000_045;
+    let glade = ZoneQuests { default_file: "shrouded_glade.json", files: &[], runtime: &[] };
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+    let before = [1, 1, 1, 1, 1, 0, 0, 0, 0];
+    seed_quest(&mut state, BAKE_OFF, QuestStatus::Active, &before);
+    let mut game = fixture.game_as(CHARACTER, Some(state));
+    let live = fixture.open_live_events([]);
+    osfr_tools::event_calendar::write_override(
+        &live,
+        "birthday_bash",
+        Some(osfr_tools::event_calendar::Mode::On),
+    )
+    .unwrap();
+    game.set_world_dir(Some(live)).unwrap();
+    let talk = glade.talk(&mut game, CHARACTER, SAFRIE, 1_000);
+    let (text, rows) = dialogue_line(&talk.replies);
+    assert_eq!(text, 428_457);
+    assert_eq!(answer_labels(&rows), [407_512]);
+    assert_eq!(counts(&game, BAKE_OFF), before);
+    let reply = glade.answer(&mut game, CHARACTER, SAFRIE, 1, 1_001);
+    assert!(objective_complete(&reply, BAKE_OFF, 6));
+    assert_eq!(counts(&game, BAKE_OFF), [1, 1, 1, 1, 1, 1, 0, 0, 0]);
+}
+
 const NOMI: u64 = 9_500_000_509;
 /// Hasti's content row and the extra spawn the client clicks (`npc_spawns_extra.json`).
 const HASTI: u64 = 9_500_001_008;
@@ -724,19 +1145,19 @@ fn close_and_another_menu_end_the_conversation_through_the_gateway() {
     );
 }
 
-/// Quest 3000028 "Take a Number": the first step's Talk at Pux speaks the step's own
-/// client line (140667), not the stock "Hello!" fallback (139503).
 #[test]
-fn take_a_number_first_step_speaks_its_own_line() {
+fn take_a_number_pux_distinguishes_the_request_reminder_and_handoff() {
     let fixture = Fixture::minimal(CHARACTER);
-    let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
-    seed_quest(&mut state, 3_000_028, QuestStatus::Active, &[0, 0, 0, 0, 0]);
-    let mut game = fixture.game_as(CHARACTER, Some(state));
-
-    let talked = SANCTUARY.talk(&mut game, CHARACTER, PUX, 1_000);
-    assert_eq!(
-        dialogue_body(&talked),
-        140_667,
-        "the step's own line, not the stock greeting"
-    );
+    for (progress, line, after) in [
+        ([0, 0, 0, 0, 0], 140_667, [1, 0, 0, 0, 0]),
+        ([1, 0, 0, 0, 0], 395_252, [1, 0, 0, 0, 0]),
+        ([1, 1, 0, 0, 0], 393_180, [1, 1, 1, 0, 0]),
+    ] {
+        let mut state = zone_player(&fixture, CHARACTER, ADVENTURER).state();
+        seed_quest(&mut state, 3_000_028, QuestStatus::Active, &progress);
+        let mut game = fixture.game_as(CHARACTER, Some(state));
+        let talked = SANCTUARY.talk(&mut game, CHARACTER, PUX, 1_000);
+        assert_eq!(dialogue_body(&talked), line);
+        assert_eq!(counts(&game, 3_000_028), after);
+    }
 }

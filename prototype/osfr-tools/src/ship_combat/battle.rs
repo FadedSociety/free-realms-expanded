@@ -107,6 +107,58 @@ pub(super) fn contact(a: [f32; 3], b: [f32; 3], point: [f32; 3], radius: f32) ->
     (t <= 1.0).then_some(t)
 }
 
+/// A hull at the end of a fleet step, before any collision damage is applied.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(super) struct Target {
+    pub(super) guid: u64,
+    pub(super) slot: usize,
+    pub(super) at: [f32; 3],
+    pub(super) radius: f32,
+    pub(super) health: i32,
+}
+
+impl Target {
+    pub(super) fn new(guid: u64, slot: u32, at: [f32; 3], ship: &Ship) -> Self {
+        Self { guid, slot: slot as usize, at, radius: ship.hit_radius, health: ship.health }
+    }
+
+    /// Sweep the *relative* motion. A ship moving away, resting against another hull,
+    /// or merely reporting a throttle without moving cannot score a ram. Credit the
+    /// larger approach along the contact normal, not the first slot in the lobby.
+    pub(super) fn ram(
+        self,
+        other: Self,
+        starts: &[[f32; 3]],
+        seconds: f32,
+        chart: Chart<'_>,
+        height: f32,
+    ) -> Option<(Self, Self, f32)> {
+        let (a, b) = (starts[self.slot], starts[other.slot]);
+        let radius = self.radius + other.radius;
+        let start = [b[0] - a[0], 0.0, b[2] - a[2]];
+        let end = [other.at[0] - self.at[0], 0.0, other.at[2] - self.at[2]];
+        let t = contact(start, end, [0.0; 3], radius)?;
+        if t == 0.0 || radius <= 0.0 {
+            return None;
+        }
+        let dx = (start[0] + t * (end[0] - start[0])) / radius;
+        let dz = (start[2] + t * (end[2] - start[2])) / radius;
+        let approach = |from: [f32; 3], to: [f32; 3]| {
+            ((to[0] - from[0]) * dx + (to[2] - from[2]) * dz) / seconds
+        };
+        let first = approach(a, self.at);
+        let second = approach(other.at, b);
+        let point = |from: [f32; 3], to: [f32; 3]| {
+            std::array::from_fn(|i| from[i] + t * (to[i] - from[i]))
+        };
+        if first + second <= 0.0 || !chart.clear(point(a, self.at), point(b, other.at), height) {
+            return None;
+        }
+        let speed = first.max(second).min(first + second);
+        Some(if first >= second { (self, other, speed) } else { (other, self, speed) })
+    }
+}
+
 /// A ship a gun can swing to: where it is, and how fast it moves if the gunner leads it.
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub(super) struct Mark {
@@ -255,6 +307,7 @@ impl Battery {
 pub(super) struct Hull {
     pub(super) damage: i32,
     pub(super) sunk: bool,
+    pub(super) home: bool,
     /// No ball counts until then: the grace after a respawn.
     pub(super) safe_until: u64,
 }
@@ -274,7 +327,7 @@ impl Hull {
 
     /// Whole again, with the respawn's grace.
     pub(super) fn repair(&mut self, safe_until: u64) {
-        *self = Self { damage: 0, sunk: false, safe_until };
+        *self = Self { safe_until, ..Self::default() };
     }
 }
 

@@ -131,6 +131,55 @@ fn load(unix_ms: u64) -> NpcVisibility {
 }
 
 #[test]
+fn the_gloam_camp_is_not_a_yearly_event_or_a_second_sunstone_party() {
+    use osfr_tools::event_calendar::Mode;
+    let mut table = load(1_783_036_800_000); // July, within the recorded 2012 date span.
+    let camp = [100_000_090_031, 9_500_000_647, 100_000_090_065, 9_600_000_423, 9_600_000_424];
+    let sunstone = [485., 65., 1751.];
+    let road = [-81., 13.5, 1128.];
+    let hill = [-67., 41., 1116.];
+    let merk = 9_500_000_690;
+    assert!(seen(&table, sunstone).contains(&merk));
+    assert!(camp.iter().all(|&id| table.model_of(id).is_none()));
+    table.set_event_modes([("shrouded_gloam".into(), Mode::On)].into());
+    let lower = seen(&table, road);
+    let upper = seen(&table, hill);
+    assert!(lower.contains(&camp[0]) && lower.contains(&camp[1]));
+    assert!(camp[2..].iter().all(|id| upper.contains(id)));
+    assert_eq!(table.content_key(camp[0]), Some(9_500_000_722));
+    assert!(!lower.contains(&9_500_000_722), "Venomlord is Brienne’s title");
+    let riders = seen(&table, sunstone);
+    assert!(riders.contains(&merk));
+    assert!(camp.iter().all(|id| !riders.contains(id)));
+    assert!(table.model_of(100_000_090_066).is_none(), "no permanent potion prisoner");
+    table.set_event_modes(Default::default());
+    assert!(camp.iter().all(|&id| table.actor_position(id).is_none()));
+    assert_eq!(table.content_key(camp[0]), None);
+}
+#[test]
+fn sanctuary_event_hosts_follow_their_own_windows_and_leave_the_vault_intact() {
+    const DAY: u64 = 86_400_000;
+    const JAN_14: u64 = 1_768_392_000_000;
+    const NOV_1: u64 = 1_793_534_400_000;
+    const DEC_10: u64 = 1_796_904_000_000;
+    let mut table = load(NOV_1);
+    let vault = [-1305.71, -34.89, 308.66];
+    let kara = table.actor_position(9_500_000_501).unwrap();
+    assert!((kara[0] - vault[0]).hypot(kara[2] - vault[2]) < 6.0 && kara[1] < -34.0);
+    for (when, treasure, heroes) in [
+        (NOV_1 - DAY, false, false), (NOV_1, true, false), (DEC_10, true, false),
+        (DEC_10 + DAY, false, false), (JAN_14 - DAY, false, false), (JAN_14, false, true),
+    ] {
+        table.set_season_clock(Some(when));
+        let room = seen(&table, vault);
+        assert!(room.contains(&9_500_000_492), "Gulsh stays in the vault");
+        assert_eq!(room.contains(&9_500_000_501), treasure, "Kara at {when}");
+        assert_eq!(seen(&table, [-1231.45, 5.42, 327.47]).contains(&9_500_000_537), treasure, "Jones at {when}");
+        assert_eq!(seen(&table, [-1426.15, -28.87, 352.41]).contains(&9_500_000_539), heroes, "Scrutinizer at {when}");
+    }
+}
+
+#[test]
 fn the_shipped_rows_tag_every_event_npc_with_a_defined_season() {
     let doc = json::read(&content_dir().join("npc_spawns_extra.json"));
     let shipped: std::collections::BTreeMap<u64, String> = doc["records"]
@@ -347,6 +396,22 @@ fn regional_event_npcs_follow_their_season_and_the_event_switch() {
         (NO_SEASON_MS, false, false),
     ] {
         let visibility = load(clock);
+        let shops = seen_from(&visibility, [-1262.0, -14.34, 383.0]);
+        for guid in [100_000_033_375, 9_500_000_478, 9_500_000_456] {
+            assert_eq!(
+                shops.iter().filter(|npc| npc.actor_id == guid).count(),
+                usize::from(clock == HALLOWEEN_MS),
+                "Halloween shop actor {guid} at {clock}"
+            );
+        }
+        if clock == HALLOWEEN_MS {
+            let at = |guid| shops.iter().find(|npc| npc.actor_id == guid).unwrap().position;
+            let witch = at(9_500_000_456);
+            let yia = at(100_000_033_447);
+            let ribbons = at(100_000_002_415);
+            assert!(yia[2] < witch[2] && witch[2] < ribbons[2]);
+            assert!(yia[0] < witch[0] && witch[0] < ribbons[0]);
+        }
         let near_snowman = seen(&visibility, SNOWMAN.1);
         assert_eq!(near_snowman.contains(&SNOWMAN.0), snowman, "the snowman at {clock}");
         let near_cake = seen(&visibility, CAKENSTEIN.1);

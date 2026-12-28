@@ -20,7 +20,7 @@
 use crate::{
     activity_portal::ChessActivity,
     chess::{self, ChessParticipant, ChessScoring, ChessTables, EndReason, Mode, Side},
-    minigame::{MinigameRuns, RunMode, RunOutcome, RunSpec, RunState},
+    minigame::{self, MinigameRuns, RunMode, RunOutcome, RunSpec, RunState},
     rewards::{RewardDisplay, RewardGrant, RewardState},
     station_cash::EarnSource,
 };
@@ -115,7 +115,7 @@ pub struct ChessContent {
     /// Provenance note for the content checker; never gameplay input.
     #[serde(default)]
     pub source: Option<String>,
-    /// What the Goals panel lists, on every row. Nothing ticks them yet.
+    /// What the Goals panel lists on every row.
     #[serde(default)]
     pub goals: Vec<crate::minigame::Goal>,
     /// "white" or "black". (R) One-player rows say "random order" in the
@@ -597,7 +597,7 @@ impl ChessService {
             .tables
             .as_mut()
             .ok_or_else(|| invalid("chess tables are not seeded"))?
-            .handle_payload(table_id, player_id, packet)?;
+            .handle_payload_with_goals(table_id, player_id, packet, &self.content.goals)?;
         let terminal = table.terminal.is_some();
         let (mine, theirs) = (table.messages.into_iter())
             .partition::<Vec<_>, _>(|message| message.player_id == player_id);
@@ -668,6 +668,7 @@ impl ChessService {
         let drew = result
             .is_some_and(|result| matches!(result.reason, EndReason::Draw | EndReason::Stalemate));
         let plies = table.map_or(0, |table| table.position().plies());
+        let kept_queens = won && table.is_some_and(|table| !table.lost_queen(player_id));
         let elapsed = self
             .started_ms
             .map_or(0, |start| now_ms.saturating_sub(start) / 1000);
@@ -704,6 +705,14 @@ impl ChessService {
         out.accepted |= settled.accepted;
         out.changed |= settled.changed;
         if settled.accepted {
+            for goal in &self.content.goals {
+                match goal.name_id {
+                    47799 if !won => out.replies.extend(minigame::goal_failed_packets(goal.id)),
+                    47799 => out.replies.extend(minigame::goal_done_packets(goal.id)),
+                    47811 if kept_queens => out.replies.extend(minigame::goal_done_packets(goal.id)),
+                    _ => {}
+                }
+            }
             out.completed = Some(EarnSource::ChessGame {
                 won_or_drew: won || drew,
                 plies,

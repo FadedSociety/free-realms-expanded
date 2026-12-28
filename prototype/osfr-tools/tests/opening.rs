@@ -419,11 +419,10 @@ fn private_opening_content_loads_with_all_objectives_and_verified_actor_referenc
     let wolves = stages.iter().find(|s| s["id"] == 910007).unwrap();
     assert_eq!(weapon["reward"]["coins"], 16);
     // The basic hammer is already in the Brawler kit, not a second turn-in reward.
-    let inventory: serde_json::Value =
-        serde_json::from_slice(&fs::read(directory.join("inventory.json")).unwrap()).unwrap();
-    let hammers: u64 = inventory["initial_state"]["items"]
-        .as_array().unwrap().iter().filter(|item| item["definition_id"] == 75030)
-        .map(|item| item["count"].as_u64().unwrap()).sum();
+    let profiles: Value =
+        serde_json::from_slice(&fs::read(directory.join("profiles.json")).unwrap()).unwrap();
+    let hammers = profiles["starter_items"]["43"]
+        .as_array().unwrap().iter().filter(|id| **id == 75030).count();
     assert_eq!(hammers, 1);
     assert_eq!(weapon["reward"]["items"], serde_json::json!([]));
     assert_eq!(wolves["objectives"][1]["trigger"]["definition_id"], 30280);

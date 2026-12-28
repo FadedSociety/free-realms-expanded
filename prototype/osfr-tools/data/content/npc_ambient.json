@@ -110,6 +110,7 @@
         973
       ],
       "model_file_name": "dog_large_pointy.adr",
+      "exclude_emotes": [100000001845],
       "animation_ids": [
         5524,
         5522
@@ -124,6 +125,7 @@
         975
       ],
       "model_file_name": "dog_small_floppy.adr",
+      "exclude_emotes": [100000095464],
       "animation_ids": [
         5514
       ],
@@ -674,6 +676,7 @@
         688
       ],
       "model_file_name": "humanchild_m_afro.adr",
+      "exclude_emotes": [100000001809],
       "animation_ids": [
         2103,
         2102,
@@ -824,15 +827,282 @@
   ],
   "pairs": [
     {
+      "actors": [{"guid": 100000001844, "model_id": 735}],
+      "turns": [[0, 93342], [0, 93345]],
+      "interval_ms": 16000, "on_approach": true, "radius_m": 10.0, "repeat_delay_ms": 60000,
+      "source": "nDC7iDonKZM 26: I know you remember the trick over the man by the prone dog. At 42, second bubble ending today? partly obscured; (R) Global.Text 93345, gap, approach and cooldown. Emmie 1YFpGCDQG2w 66–78: arms down, dog prone. No fetch animation established."
+    },
+    {
+      "actors": [{"guid": 100000003454, "model_id": 214}, {"guid": 100000003456, "model_id": 214}],
+      "turns": [[0, 72789], [1, 72790]],
+      "interval_ms": 4000, "radius_m": 16.0, "repeat_delay_ms": 48690,
+      "source": "vuhd_FeDKEs 26–34: leader calls Left check at 30, rear answers at 34 while walking. (R) Roster order from facing and spacing. Repeat in step with the reconstructed Greenwood circuit, not per viewer."
+    },
+    {
+      "actors": [{"guid": 100000001941, "model_id": 311}, {"guid": 100000001942, "model_id": 654}],
+      "turns": [[0, 100326], [1, 100329], [0, 100330], [1, 100331], [1, 100339], [1, 100332], [0, 100334], [1, 100335], [0, 100336], [0, 100337]],
+      "offsets_ms": [0, 8800, 19100, 26100, 37500, 54000, 59900, 65600, 69900, 74000],
+      "radius_m": 14.0, "repeat_delay_ms": 40000,
+      "source": "-KuE-ZQYjh0 422–426: 100326 over the downhill human. wI2eLQKFFHg 210: 100332 over the pixie by the lookout; zTAUhC0Rnqc 240: 100337 over the human near the boards. (R) Separate passes: conversation does not restart at each bend. Intervening Global.Text surfing/LOLCAT turns, roles, timing, range and return inferred. No talk gesture."
+    },
+    {
+      "actors": [{"guid": 100000002396, "model_id": 345}, {"guid": 100000002397, "model_id": 345}],
+      "turns": [[0, 75621, 3101], [1, 75622, 3101], [0, 75623], [1, 75624]],
+      "offsets_ms": [0, 7000, 10000, 12000],
+      "on_approach": true, "radius_m": 12.0, "repeat_delay_ms": 60000,
+      "source": "LZEeoBddkY4 40–44, 52–54: right guard gestures and welcomes; left describes Heartseed, right interrupts, left apologizes. Global.Text 75621–24. Entering toward +X the larger Z guard is on the right. (R) Basic talk gestures, timing across the cut, range and restart estimated."
+    },
+    {
+      "actors": [{"guid": 100000001888, "model_id": 785}, {"guid": 100000001887, "model_id": 889}],
+      "turns": [[0, 94332, 3101], [1, 94337, 3101]],
+      "interval_ms": 6000, "on_approach": true, "radius_m": 12.0, "repeat_delay_ms": 60000,
+      "source": "XtvRqM7RejE 8:06, 8:12: white dress by the sign, then gold shorts by the rock extending an arm. dgYLKsMWmgU 1:22 shows the first speaker gesturing. Global.Text 94332, 94337. (R) Talk slots, spacing, range and restart. 4kAFL0X0KkA 6:02–04 shows 1890 answering a later subject, not a direct reply here."
+    },
+    {
+      "actors": [{"guid": 100000001986, "model_id": 221}, {"guid": 100000001987, "model_id": 4}, {"guid": 100000001985, "model_id": 1563}],
+      "turns": [[0, 420201, 3101], [1, 420202], [2, 420203, 3101]],
+      "interval_ms": 4000, "on_approach": true, "radius_m": 12.0, "repeat_delay_ms": 30000,
+      "source": "XtvRqM7RejE 12, 18, 20–22: Junior on the crates, Twitch below, Dane by the wreck; Junior and Dane lift an arm. The camera leaves at 24. Global.Text 420201–03. (R) Basic talk gestures, cadence, radius and restart."
+    },
+    {
+      "actors": [
+        {"guid": 100000001825, "model_id": 2118},
+        {"guid": 100000001823, "model_id": 690}
+      ],
+      "turns": [[0, 427951], [0, 427953], [0, 427954], [0, 427955], [0, 427957], [0, 427958], [1, 427959], [0, 427960]],
+      "on_approach": true,
+      "radius_m": 12.0,
+      "offsets_ms": [0, 6000, 12000, 18000, 24000, 30000, 36000, 42000],
+      "repeat_delay_ms": 180000,
+      "source": "Gt3dzGvz5SU 30–34: pirate introduces whale story. 3TYtSgS3Fu8 296, 308–310, 314–316: pirate, seated teal boy, pirate. (R) Intervening narrator lines from Global.Text 427953–55/58, earlier spacing, approach and cooldown. No unassigned listener interjections or nearby diners."
+    },
+    {
+      "actors": [
+        {"guid": 100000003545, "model_id": 9},
+        {"guid": 100000003546, "model_id": 12}
+      ],
+      "turns": [[0, 76001], [1, 76005], [0, 76006], [1, 76007], [0, 76010, 3101], [1, 76011]],
+      "on_approach": true,
+      "radius_m": 12.0,
+      "offsets_ms": [0, 2000, 4000, 8000, 10000, 12000],
+      "repeat_delay_ms": 180000,
+      "source": "GJkDDLuU-XM 34–46: human and hovering pixie face the Pixiewood sign. Six alternating bubbles; the human raises his forearm at 44. Global.Text 75998/76000 identify sign kids. (R) First visible frames approximate onset, talk gesture, radius, approach and cooldown."
+    },
+    {
+      "actors": [
+        {"guid": 100000004216, "model_id": 241},
+        {"guid": 100000004217, "model_id": 12}
+      ],
+      "turns": [[0, 94155, 3101], [1, 94161], [0, 94158], [1, 94162], [0, 94159], [1, 94163], [0, 94160]],
+      "on_approach": true,
+      "radius_m": 12.0,
+      "interval_ms": 4000,
+      "repeat_delay_ms": 180000,
+      "source": "Emmie Summersong 1YFpGCDQG2w 400–402: pigtail pixie above the boy on the slope by the dinghy, arms extended, opens with 94155. (R) Remaining turns inferred from the two interleaved Global.Text exchanges about Mom, the old ninja and spirits. Gesture, radius, approach and cadence approximate."
+    },
+    {
+      "actors": [
+        {"guid": 100000003508, "model_id": 395},
+        {"guid": 100000095466, "model_id": 395}
+      ],
+      "turns": [[0, 36383], [1, 36394], [0, 36385], [1, 36397]],
+      "on_approach": true,
+      "radius_m": 14.0,
+      "offsets_ms": [0, 5000, 10000, 17000],
+      "repeat_delay_ms": 180000,
+      "source": "Danger Peaks. T6Y-Ag98Oeg 132–138: left warns, right asks for a vote. NtjR5zpRDoQ 298–302: approach before loading. Global.Text 36393 labels this gate. (R) 36385 and 36397 continue the vote exchange; final turns, exact timing, radius and cooldown not filmed."
+    },
+    {
+      "actors": [
+        {"guid": 9500000209, "model_id": 338},
+        {"guid": 100000002800, "model_id": 65},
+        {"guid": 9500000198, "model_id": 64}
+      ],
+      "turns": [[0,4792],[1,4793],[2,4794]],
+      "opening_animation_id": 2002,
+      "radius_m": 12.0, "offsets_ms": [0,2000,10000], "repeat_delay_ms": 120000,
+      "source": "qS-zPwjYxZo 0:56-1:00 and 0mJBW1a0EIc 12:14-12:26: all three raise spears together as Cargug calls the count, Humplewug miscounts on the left, Shumple complains on the right. Models 338/65/64 bind amb_oneshot_02 to chugawug_soldier_amb_marchinplace_oneshot. (R) Sampled offsets, range and repeat."
+    },
+    {"actors": [{"guid": 100000002470, "model_id": 8, "animation_id": 3101}, {"guid": 100000002469, "model_id": 9, "animation_id": 3101}], "turns": [[0, 75634], [1, 75635], [0, 75636], [1, 75637], [0, 75638], [1, 75639], [0, 75640]], "offsets_ms": [0, 6000, 10000, 14000, 20000, 26000, 30000], "radius_m": 12.0, "repeat_delay_ms": 120000, "source": "GJkDDLuU-XM 11:50–12:20: blond visitor starts the pool-side Gloam Council exchange; white shirt answers. (R) First readable frames approximate offsets; range, talk clips and restart inferred."},
+    {"actors": [{"guid": 100000001909, "model_id": 2117, "animation_id": 3101}, {"guid": 100000001852, "model_id": 2120, "animation_id": 3101}], "turns": [[0, 427937], [1, 427938]], "offsets_ms": [0, 8000], "radius_m": 12.0, "repeat_delay_ms": 120000, "source": "2yd8DRUr6DE 0:46–0:54: red pixie greets the dark-coated pirate; he misses the high seas. (R) First readable frames approximate offsets; range, talk clips and restart inferred."},
+    {
+      "actors": [{ "guid": 100000002084, "model_id": 241 }],
+      "turns": [[0, 21171], [0, 21171], [0, 21173]],
+      "offsets_ms": [0, 16000, 50000], "radius_m": 14.0, "repeat_delay_ms": 30000,
+      "source": "I59yhb82DbM 0:06, 0:22, 0:56: pixie child calls after Mr. Butterfly twice, then asks where he is going. Not a greeting or the butterfly's voice. (R) Sampled offsets, range and reset; chase path unresolved."
+    },
+    {
+      "actors": [{ "guid": 100000002048, "model_id": 968 }],
+      "turns": [[0, 94013], [0, 94026], [0, 94028]],
+      "offsets_ms": [0, 10000, 16000], "radius_m": 16.0, "repeat_delay_ms": 30000,
+      "source": "6I_I0vxJn7I 0:28, 0:38, 0:44: repairman beside the damaged kart addresses Ricky about the lamp, where to start and the missing tire. No viewer turn or invented reply from Ricky. (R) Sample offsets, reach and reset; intermediate footage incomplete."
+    },
+    {
+      "actors": [{ "guid": 100000002046, "model_id": 436, "animation_id": 3101 }, { "guid": 100000002047, "model_id": 556, "animation_id": 3101 }],
+      "turns": [[0, 70328], [1, 70330], [0, 70331]],
+      "offsets_ms": [0, 6000, 10000], "radius_m": 12.0, "repeat_delay_ms": 30000,
+      "source": "6I_I0vxJn7I 0:28-0:40: same pair away from the wreck. human_m_andy mocha shirt and ocean jeans invites; human_m_freestyle_10 concrete sleeves and mocha pants replies about the derby, then the first comments on the kid. (R) Second start estimated from overlap at 0:38; gesture, range and repeat. 70329 not observed."
+    },
+    {
+      "actors": [{ "guid": 100000001596, "model_id": 397, "animation_id": 3101 }, { "guid": 100000001593, "model_id": 555 }],
+      "turns": [[0, 91329], [0, 91346], [1, 91413], [0, 91357]],
+      "offsets_ms": [0, 14000, 18000, 26000], "radius_m": 14.0, "repeat_delay_ms": 30000,
+      "source": "mXAxeTJ3vYw 9:46, 10:00, 10:04, 10:12: gate ninja raises his arm and rebuffs the students. Left trainee in shorts without cap (freestyle_09 fauxhawk) refuses to leave. Other two wear hats. (R) Observed starts only, gaps in footage; talk clip, radius and reset."
+    },
+    {
+      "actors": [{ "guid": 100000001917, "model_id": 2119 }, { "guid": 100000001918, "model_id": 2117 }, { "guid": 100000001916, "model_id": 2120 }],
+      "turns": [[0, 427942], [1, 427943], [2, 427944]],
+      "interval_ms": 4000, "radius_m": 12.0, "repeat_delay_ms": 30000,
+      "source": "XtvRqM7RejE 3:42-3:50: behind Jolly Roger, center pirate proposes blue, winged pirate at right votes red and dark coat at left counters with black. Global.Text 427942-44. (R) Cadence, range and restart; not Jolly Roger's interaction."
+    },
+    {
+      "actors": [{ "guid": 100000003733, "model_id": 355 }, { "guid": 100000003736, "model_id": 12 }],
+      "turns": [[0, 93886], [1, 93912]],
+      "interval_ms": 6000, "radius_m": 10.0, "repeat_delay_ms": 30000,
+      "source": "rz1MVIZcmMQ 3:36-3:42: white-hatted chef asks about cleaning the teapots; counter pixie replies 'They should be spotle…', completed by Global.Text 93912. Not Diggy outside. (R) Cadence, range and restart."
+    },
+    {
+      "actors": [{ "guid": 100000001994, "model_id": 735, "animation_id": 3101 }, { "guid": 100000001995, "model_id": 311, "animation_id": 3101 }],
+      "turns": [[0, 424966], [1, 424967]],
+      "interval_ms": 4000, "radius_m": 12.0, "repeat_delay_ms": 30000,
+      "source": "4y_COuhiNxg 1:22-1:28: right visitor gestures toward launch pad and worries about distance; blue hoodie lifts forearm and answers. (R) Talk clips, cadence, range and restart."
+    },
+    {
+      "actors": [{ "guid": 100000002395, "model_id": 780, "animation_id": 3101 }, { "guid": 100000001889, "model_id": 785 }],
+      "turns": [[0, 94622], [1, 94629]],
+      "interval_ms": 4000, "radius_m": 10.0, "repeat_delay_ms": 30000,
+      "source": "PLsPOl7RQtk 0:50-0:54: blond gazebo visitor gestures about the surf, woman in white answers about the ocean. (R) Second bubble partly clipped, matched by Global.Text 94629; gesture, cadence, range and reset."
+    },
+    {
+      "actors": [{ "guid": 100000001764, "model_id": 785, "animation_id": 3101 }],
+      "turns": [[0, 92407], [0, 92434]],
+      "interval_ms": 6000, "radius_m": 10.0, "repeat_delay_ms": 30000,
+      "source": "-KuE-ZQYjh0 2:06 and 4:12: yellow-dressed visitor by fortune tent questions the fried fish menu on both passes. (R) Two separate sightings; order by text context, not a recorded continuous sequence. Talk clip, range and timing estimated."
+    },
+    {
+      "actors": [{ "guid": 100000001926, "model_id": 366, "animation_id": 3101 }],
+      "turns": [[0, 93950], [0, 93949]],
+      "interval_ms": 6000, "radius_m": 10.0, "repeat_delay_ms": 30000,
+      "source": "eyC471gB4pY 5:18-5:26: winged resident by 3 Dunemere Trail asks why she is sad, then answers about catching no fish. Reverse of locale ID order. (R) Gesture, spacing, range and reset."
+    },
+    {
+      "actors": [{ "guid": 100000001873, "model_id": 189, "animation_id": 3101 }],
+      "turns": [[0, 93526]], "offsets_ms": [0], "radius_m": 12.0, "repeat_delay_ms": 30000,
+      "source": "1YFpGCDQG2w 1:40-1:46: robgoblin at the water gestures about dynamite and fish, not addressing passersby. (R) Clip, range and repeat. Explosion effect not inferred."
+    },
+    {
+      "actors": [{ "guid": 100000001979, "model_id": 785, "animation_id": 3101 }],
+      "turns": [[0, 401696]], "offsets_ms": [0], "radius_m": 12.0, "repeat_delay_ms": 30000,
+      "source": "PLsPOl7RQtk 4:16-4:18: woman in aqua alongside Sandstorm spectator gestures about karts and surfing. (R) Talk clip, radius and repeat."
+    },
+    {
+      "actors": [{ "guid": 100000001805, "model_id": 7 }],
+      "turns": [[0, 92705]], "offsets_ms": [0], "radius_m": 10.0, "repeat_delay_ms": 30000,
+      "source": "rz1MVIZcmMQ 4:54-4:56: green-shirted child in pink facing the adults at the rail wants burgers, not Esther at the cart. (R) Range and reset."
+    },
+    {
+      "actors": [{ "guid": 100000002438, "model_id": 330 }],
+      "turns": [[0, 20799]], "offsets_ms": [0], "radius_m": 12.0, "repeat_delay_ms": 30000,
+      "source": "fcrEm6xnz9k 2:46-2:56: Tinklycrown calls to Rocken from the grass, not to the viewer. No reply in view. (R) Radius and reset."
+    },
+    {
+      "actors": [{ "guid": 100000004618, "model_id": 190 }],
+      "turns": [[0, 7326]], "offsets_ms": [0], "radius_m": 10.0, "repeat_delay_ms": 30000,
+      "source": "127wZ85BxWs 1:18-1:20: camper by the second table asks about digging for artifacts, separate from the Robbie name debate. (R) Actor by lineup, reach and repeat."
+    },
+    {
+      "actors": [{ "guid": 100000001789, "model_id": 735 }],
+      "turns": [[0, 92626]], "offsets_ms": [0], "radius_m": 10.0, "repeat_delay_ms": 30000,
+      "source": "-KuE-ZQYjh0 4:46 and rz1MVIZcmMQ 3:14: male shopper agrees they should shop elsewhere. Not Gemi's seashell line. (R) Facing pair by shop, reach and repeat; preceding line not recovered on screen."
+    },
+    {
+      "actors": [{ "guid": 100000003059, "model_id": 827 }],
+      "turns": [[0, 140260], [0, 140261], [0, 140264]],
+      "radius_m": 12.0, "interval_ms": 4000, "repeat_delay_ms": 30000,
+      "source": "tlUr4gLVRdo 1:12-1:20: unnamed Thunder Falls track attendant, wrecking parade, meanest ride, next round. (R) Range and repeat; no inferred Ace nameplate."
+    },
+    {
+      "actors": [{ "guid": 100000002847, "model_id": 65 }],
+      "turns": [[0, 45334], [0, 45337]],
+      "radius_m": 10.0, "interval_ms": 10000, "repeat_delay_ms": 12000,
+      "source": "JZxpG83qUmk 6:52 and 7:02-7:04: bedroll sleeper snores then mutters about sasparilla. (R) Reach and restart."
+    },
+    {
+      "actors": [{ "guid": 100000002574, "model_id": 64, "animation_id": 3101 }, { "guid": 100000002575, "model_id": 64, "animation_id": 3101 }],
+      "turns": [[0, 4795, 2003], [1, 4796, 3307], [0, 4797], [1, 4798, 3326]],
+      "radius_m": 16.0, "offsets_ms": [0, 4000, 6000, 10000], "repeat_delay_ms": 30000,
+      "source": "0mJBW1a0EIc 1:32/36/38/42 and _8sxufKGlTE 1:14-16: Yorble holds up his hand, Grimple gives away the password, Yorble objects, Grimple apologizes. (R) Halt, confused, talk and shrug slots, sampled timing, radius and repeat."
+    },
+    {
+      "actors": [{ "guid": 9000000072, "model_id": 774, "animation_id": 3101 }],
+      "turns": [[0, 130557], [0, 130559]],
+      "radius_m": 12.0, "interval_ms": 6000, "repeat_delay_ms": 30000,
+      "source": "-KuE-ZQYjh0 8:30-8:36: Doctor Callahan compares human brain weight with pixie birth weight, gesturing to the class. (R) Speaking clip, range and restart; incomplete lecture."
+    },
+    {
+      "actors": [{ "guid": 100000001630, "model_id": 14 }, { "guid": 100000001631, "model_id": 13 }],
+      "turns": [[0, 45425], [1, 45426], [0, 45428]],
+      "radius_m": 12.0, "interval_ms": 6000, "repeat_delay_ms": 60000,
+      "source": "M58EXMsXqKU 1:54: red pack reports Brockoom's missing ingredient; mGNUWte3H9Y 2:00: blue apron asks how; jIehyPj4RWA 3:00: red pack answers. (R) Order from the replies and Global.Text; timing and range estimated. Separate warning at 1:44 lacks its preceding turn."
+    },
+    {
+      "actors": [{ "guid": 100000001863, "model_id": 221 }],
+      "turns": [[0, 45337], [0, 45334]],
+      "radius_m": 10.0, "interval_ms": 10000, "repeat_delay_ms": 12000,
+      "source": "M58EXMsXqKU 1:58, 2:08, 2:20: Wugachug tent sleeper mutters about sasparilla, snores, then repeats. Remains asleep; no look-at or talking animation. (R) Radius and sampled timing."
+    },
+    {
+      "actors": [{ "guid": 100000003020, "model_id": 12, "animation_id": 3101 }, { "guid": 100000003019, "model_id": 502, "animation_id": 3101 }],
+      "turns": [[0,401155],[1,401156],[0,401157],[1,401158],[0,401159],[1,401160],[0,401161],[1,401162],[0,401163],[1,401164],[0,401165],[1,401166],[0,401167],[1,401168],[0,401169],[1,401170],[0,401171],[1,401172]],
+      "radius_m": 12.0, "interval_ms": 4000, "repeat_delay_ms": 30000,
+      "source": "F9b_y7EjUFc 1:04-1:14 and 1:36: Wildwood child asks what the mechanic is doing, he answers, child asks what's wrong and later if it's fast. Global.Text 401155-401172 is the contiguous kart exchange. (R) Intervening turns, continuation after 401163, gesture, range, 4 s cadence and restart."
+    },
+    {
+      "actors": [{ "guid": 9500000125, "model_id": 1577, "animation_id": 3101 }, { "guid": 9000000082, "model_id": 1568, "animation_id": 3101 }],
+      "turns": [[0,407477],[1,407478]],
+      "radius_m": 12.0, "interval_ms": 4000, "repeat_delay_ms": 120000,
+      "source": "EJYVXogAhhE 0:52-0:58: Edwin raises the gold shard subject and Esther hushes him. (R) Range, talk clips, gap and repeat."
+    },
+    {
+      "actors": [{ "guid": 9500000194, "model_id": 65, "animation_id": 2003 }, { "guid": 9500000199, "model_id": 65, "animation_id": 3309 }],
+      "turns": [[0,4787],[1,4789]],
+      "radius_m": 12.0, "interval_ms": 5000, "repeat_delay_ms": 120000,
+      "source": "ry1nzdYrPKM 1:26-32 and 0mJBW1a0EIc 6:38-48: Driple raises his palm; Spano bows and covers his face, then straightens. (R) Soldier halt and cry slots, distance, gap and repeat."
+    },
+    {
+      "actors": [{ "guid": 100000004616, "model_id": 786, "animation_id": 3101 }, { "guid": 100000004617, "model_id": 190, "animation_id": 3101 }],
+      "turns": [[0,7452],[1,7453],[0,7454]],
+      "radius_m": 12.0, "interval_ms": 6000, "repeat_delay_ms": 120000,
+      "source": "127wZ85BxWs 0:46-1:00: Camp Robbie name debate, red brute then pink-haired Robgoblin then brute. The third spectator does not take a turn here. (R) Range, talk clips, cadence and restart."
+    },
+    {
+      "actors": [{ "guid": 100000002445, "model_id": 9, "animation_id": 3101 }, { "guid": 100000002446, "model_id": 8, "animation_id": 3101 }],
+      "turns": [[0,75662],[1,75665],[0,75668],[1,75671],[0,75672],[1,75674]],
+      "radius_m": 12.0, "interval_ms": 4000, "repeat_delay_ms": 120000,
+      "source": "GJkDDLuU-XM 12:40–13:02 and LZEeoBddkY4 2:20: Hal dares his companion; blond boy ends the discussion. (R) Range, talk clips and restart."
+    },
+    {
+      "actors": [{ "guid": 100000004862, "model_id": 382, "animation_id": 3101 }, { "guid": 100000004861, "model_id": 382, "animation_id": 3101 }],
+      "turns": [[0,39987],[1,39990],[0,39993]],
+      "radius_m": 12.0, "interval_ms": 4000, "repeat_delay_ms": 120000,
+      "source": "9YtorempHmc 1:26-1:36: Hot Springs lower blue and higher orange dwarves discuss the steam, blue speaks first and last. (R) GUIDs by ledge, gesture, range, cadence and restart."
+    },
+    {
+      "actors": [{ "guid": 9500000693, "model_id": 456, "animation_id": 3101 }, { "guid": 100000001411, "model_id": 456, "animation_id": 3101 }],
+      "turns": [[0,77633],[1,77730],[0,77731],[1,77732]],
+      "radius_m": 12.0, "interval_ms": 4000, "repeat_delay_ms": 120000,
+      "source": "xKFWYQT6AHE 2:16-2:30: Kari complains about gum, Vera ends with the toad retort. (R) Middle two lines from contiguous Global.Text context during the camera cut; gesture, range, cadence and repeat."
+    },
+    {
       "actors": [
         { "guid": 100000033619, "model_id": 8, "animation_id": 3101 },
         { "guid": 100000033618, "model_id": 19, "animation_id": 3106 }
       ],
-      "turns": [[0, 36757], [1, 36758], [0, 36759], [1, 36760], [0, 36761], [1, 36752], [0, 36753]],
+      "turns": [[0, 36757], [1, 36758], [0, 36759], [1, 36760], [0, 36761], [1, 36751], [1, 36752], [0, 36753], [1, 36754]],
       "radius_m": 12.0,
       "interval_ms": 5000,
       "repeat_delay_ms": 5000,
-      "source": "Snowhill Smart Kids: npc_spawns_extra.json 33619/33618 (Sanctuary FabledRealms.lua:3839-3840), Global.Text 36749, 36757-61 and 36752-53 (ice skating and ice thickness). Models.txt and the models' own .adr clips: emo_talk_basic and emo_talk_neutral_long; the skater has no emo_talk_inquire. (R) FRX-219: speaker order, 5 s turns and 12 m nearby audience; no retail timing claim."
+      "source": "Snowhill Smart Kids: 5-IM2pBh2yY 13:24-13:46 shows the green skater's glacier warning and question about temperature before the boy answers 36757. Global.Text 36751-54 and 36757-61. (R) 5 s turns, gestures, reach and restart."
     },
     {
       "actors": [
@@ -843,10 +1113,393 @@
       "radius_m": 12.0,
       "interval_ms": 5000,
       "repeat_delay_ms": 180000,
-      "source": "Snowhill Customers: npc_spawns_extra.json 33637/33638 (Sanctuary-main-20261019 Npcs.json green/pink and FabledRealms.lua:3856-3857), Global.Text 36719 and 36741-45 (menu exchange), human_f_snowhill.adr emo_talk_basic. (R) FRX-219: speaker order, 5 s turns, 180 s between exchanges and 12 m nearby audience; no retail timing claim."
+      "source": "QhFMdk3vspw 4:22-4:40: green, pink, green, pink (36741-44); 4:40 is the fading fourth turn. The price complaint at 4:16 is the man at the counter. (R) Fifth turn 36745 is a continuation inferred from Global.Text, not visible before the cut. Timing, range and basic talk gestures estimated."
     }
   ],
   "lines": [
+    {
+      "actor_ids": [100000002011],
+      "name": "Birthday child (blue shirt)",
+      "text_ids": [93605],
+      "on_approach": true,
+      "radius_m": 10.0,
+      "min_interval_ms": 60000,
+      "max_interval_ms": 120000,
+      "source": "4y_COuhiNxg 456–458: cake remark over the blue-shirt boy, not one of the hovering children. (R) Approach, radius and cooldown."
+    },
+    {
+      "actor_ids": [100000002700],
+      "name": "ol' Snaggletooth",
+      "text_ids": [36602],
+      "on_approach": true,
+      "radius_m": 8.0,
+      "min_interval_ms": 30000,
+      "max_interval_ms": 60000,
+      "source": "Emmie rR7-yf8dZJ8 150–152: Squeal! over named orange boar beside corn. The pink pig’s later two calls are separate. (R) Approach, radius and cooldown."
+    },
+    {"actor_ids": [9500000223], "name": "Tara", "text_ids": [130180], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "EJYVXogAhhE 0:10 and 0mJBW1a0EIc 7:32: comforting Babbina. (R) Range, timing and trigger.", "on_approach": true},
+    {"actor_ids": [9500000189], "name": "Old Corky", "text_ids": [130244], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "W5kK0fjlPGg 6:34–6:38 and 0mJBW1a0EIc 15:02: free arm sweeps during lament, not the delivery response. (R) Range, timing and trigger. Gesture clip inferred.", "animation_id": 3101, "on_approach": true},
+    {"actor_ids": [100000002839], "name": "Shady Smuggler", "text_ids": [385066], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "0mJBW1a0EIc 16:20–16:22: left arm out and outsider warning by turtle at falls. (R) Range, timing and trigger. Gesture clip inferred.", "animation_id": 3101, "on_approach": true},
+    {"actor_ids": [100000002183], "name": "Elder at the log seats", "text_ids": [74195], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "5kJgid-XlGM 1:18–1:22: show question follows the elder with a cane, not Rosalie. (R) Range, timing and trigger.", "on_approach": true},
+    {"actor_ids": [100000002987], "name": "Frost Ridge bystander", "text_ids": [402960], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "Ih74NMrp7F0 14:08–14:12 and W3aeL21BlJI 4:00: both arms up with Crusher call. (R) Range, timing and trigger. Gesture clip inferred.", "animation_id": 3306, "on_approach": true},
+    {"actor_ids": [100000003004], "name": "Frost Ridge spectator", "text_ids": [401741, 401742], "followup_ms": 6000, "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "UQKng0WSdwc 532–534 then 538–540: the red-shirted spectator compares the Speedster and Trackster in order. 7kPtCvcIcwk 16–18 corroborates the latter. (R) Range and visit cooldown.", "on_approach": true},
+    {"actor_ids": [100000002996], "name": "Derby spectator", "text_ids": [140772], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "Ih74NMrp7F0 9:00–9:02: pink pixie invites racers. (R) Range, timing and trigger.", "on_approach": true},
+    {"actor_ids": [100000003482], "name": "Archer at the spit", "text_ids": [20683], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "41B6UISNmN0 2:10: food request directed to Burnetta. (R) Range, timing and trigger.", "on_approach": true},
+    {"actor_ids": [100000002444], "name": "Memorial Caverns guide", "text_ids": [21816], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "GJkDDLuU-XM 10:58: entrance welcome with arms extended. (R) Range, timing and trigger. Gesture clip inferred.", "animation_id": 3101, "on_approach": true},
+    {"actor_ids": [100000004278], "name": "Roadside traveler", "text_ids": [47976], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "QIA9RojTPTo 4:58–5:02: directions question with arm out along fence. (R) Range, timing and trigger. Gesture clip inferred.", "animation_id": 3101, "on_approach": true},
+    {"actor_ids": [100000001353], "name": "Scrump", "text_ids": [101798], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "KYKRXeDqYDc 0:12 and LgBl4rQukW4 0:16: encouragement aimed at Tuffy. (R) Range, timing and trigger.", "on_approach": true},
+    {"actor_ids": [9500000466], "name": "Crofti", "text_ids": [384312], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "vijdqjgQVvQ 3:44–3:46: supplies call and hand raised near the sign. (R) Range, timing and trigger. Gesture clip inferred.", "animation_id": 3101, "on_approach": true},
+    {"actor_ids": [100000033121], "name": "Dog Owner", "text_ids": [76280], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "AwQOGvColW4 0:40–0:42: unique matching opening and NO! above pink owner by rail. (R) Range, timing and trigger.", "on_approach": true},
+    {"actor_ids": [9500000374], "name": "Changeling Heartbreaker", "text_ids": [427568], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "Ey3xAoo6GjE 0:18–0:26: pickles rhyme over the festival changeling, not the player. (R) Range, timing and trigger."},
+    {"actor_ids": [100000001914], "name": "Blue-coated pirate", "text_ids": [427983], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "z4ndzULrtQg 0:16–0:18 and 2yd8DRUr6DE 0:50: pirate joke and arm raised. (R) Range, timing and trigger. Gesture clip inferred.", "animation_id": 3101, "on_approach": true},
+    {"actor_ids": [100000001912], "name": "Green pirate", "text_ids": [427961], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "z4ndzULrtQg 10:46–10:50: question about socks. (R) Range, timing and trigger.", "on_approach": true},
+    {"actor_ids": [100000002043], "name": "Beach flier", "text_ids": [94423], "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "USbT8xq59VY 8:42–8:48: cleanup call from upper goggled flier; the lower bubble is obscured. (R) Range, timing and trigger.", "on_approach": true},
+    {"actor_ids": [9500000026], "name": "Finn", "text_ids": [15911], "on_approach": true, "radius_m": 15.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "-MqKL9895kc 0:16–0:18: record call over Finn beside Race Flag. (R) Trigger, radius and cadence."},
+    {"actor_ids": [9600000015], "name": "Ari Dresswell", "text_ids": [6663, 6664], "on_approach": true, "radius_m": 15.0, "min_interval_ms": 30000, "max_interval_ms": 60000, "source": "GJkDDLuU-XM 4:10, vijdqjgQVvQ 3:16: two distinct costume calls, not the shop door. (R) Trigger, radius and cadence."},
+    {
+      "actor_ids": [
+        9500000138
+      ],
+      "name": "Glimmer",
+      "text_ids": [
+        41696
+      ],
+      "on_approach": true,
+      "radius_m": 10.0,
+      "min_interval_ms": 120000,
+      "max_interval_ms": 120000,
+      "source": "W5kK0fjlPGg 2:22-2:26: lost map bubble over Glimmer on approach. (R) Trigger, range and cadence."
+    },
+    {
+      "actor_ids": [9500000097],
+      "name": "Burgo",
+      "text_ids": [117201],
+      "on_approach": true,
+      "radius_m": 12.0,
+      "min_interval_ms": 30000,
+      "max_interval_ms": 60000,
+      "source": "0mJBW1a0EIc 15:36: Burgo in green on the rise comments on Wumpig unloading his cart, not Wumpig himself. (R) Trigger, range and cooldown."
+    },
+    {
+      "actor_ids": [
+        100000001808
+      ],
+      "name": "Winged mother by the lounge chair",
+      "text_ids": [
+        100101
+      ],
+      "on_approach": true,
+      "radius_m": 10.0,
+      "min_interval_ms": 120000,
+      "max_interval_ms": 120000,
+      "source": "s_4bpO1xPDs 6:08-6:10: trunks remark over the adult by the chair, separate from the burger conversation. (R) Trigger, range and cadence."
+    },
+    {
+      "actor_ids": [
+        9000000376
+      ],
+      "name": "Lavarius Sparksizzle",
+      "text_ids": [
+        384310
+      ],
+      "radius_m": 15.0,
+      "min_interval_ms": 30000,
+      "max_interval_ms": 60000,
+      "source": "GJkDDLuU-XM 3:46 and m0tNUY3z0AI 0:06: wand sales call over Lavarius, not Osgood. (R) Trigger, range and cadence."
+    },
+    {
+      "actor_ids": [
+        9500000482
+      ],
+      "name": "Florina",
+      "text_ids": [
+        46909
+      ],
+      "radius_m": 15.0,
+      "min_interval_ms": 16000,
+      "max_interval_ms": 16000,
+      "source": "kx-0D2CYmdg 1:20–22, absent 1:30–32, back 1:36 while Brent is targeted. (R) Period fitted to two calls; radius approximate."
+    },
+    {
+      "actor_ids": [100000033731], "name": "Holly Singsong", "text_ids": [141253],
+      "radius_m": 15.0, "min_interval_ms": 30000, "max_interval_ms": 60000,
+      "source": "j-3WMqmYnaU 3:28-3:32: health and energy potions call already over the green cart on approach, not a response to Talk. (R) Merchant reach and cadence."
+    },
+    {
+      "actor_ids": [100000002411], "name": "Dasher Fancypants", "text_ids": [384308],
+      "radius_m": 15.0, "min_interval_ms": 30000, "max_interval_ms": 60000,
+      "source": "DAD14suFxKM 1:58: clothes make the man or woman call over Dasher's doorway. vijdqjgQVvQ 5:06 distinguishes Sassy opposite. (R) Merchant reach and cadence."
+    },
+    {
+      "actor_ids": [100000003586], "name": "Mountain cabin backpacker", "text_ids": [40212],
+      "on_approach": true, "radius_m": 12.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "gTrzXkzXqLM 3:24-3:26: Lamika cave story over the dark bob and pack, not the overlapping khaki listener. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [100000001605], "name": "Blackspore fence miner", "text_ids": [388087],
+      "on_approach": true, "radius_m": 10.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "cdAPz8S99oA 0:00: relic-hunting warning over the miner by the awning. mXAxeTJ3vYw 4:14 distinguishes the Checkers bridge from the cemetery. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [100000001635], "name": "Chugawug by Happalot's barrel", "text_ids": [388172],
+      "on_approach": true, "radius_m": 10.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "M58EXMsXqKU 2:20-2:22: the capped figure asks if the barrel is empty, not Happalot. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [9500000739], "name": "Cragara", "text_ids": [440995],
+      "radius_m": 15.0, "min_interval_ms": 30000, "max_interval_ms": 60000,
+      "source": "z6seY4ZWU18 0:28: Snowhill Cragara advertises the rarest items in a world bubble with the interaction prompt still visible. (R) Range and frequency."
+    },
+    {
+      "actor_ids": [9500000569], "name": "Cragara", "text_ids": [440994],
+      "radius_m": 15.0, "min_interval_ms": 30000, "max_interval_ms": 60000,
+      "source": "6tprZb9SDgM 2:12: Seaside Cragara's bubble is visible behind the open timed shop. Not the pre-opening dialogue. (R) Range and frequency."
+    },
+    {
+      "actor_ids": [9500000563], "name": "Burglz", "text_ids": [441432],
+      "on_approach": true, "radius_m": 9.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "k9L5hMiuOqE 1:10-1:16: introduces himself beside the safe cart as Emmie walks past without opening the menu. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [100000001993], "name": "Madam Bacala's attendant", "text_ids": [130905],
+      "on_approach": true, "radius_m": 10.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "4y_COuhiNxg 0:36-0:38: winged attendant by the drink table explains her duties to a passerby. (R) Trigger, range and cooldown."
+    },
+    {
+      "actor_ids": [9500000625], "name": "Sizzlebottom", "text_ids": [141058, 141059],
+      "on_approach": true, "followup_ms": 10000, "radius_m": 10.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "eyC471gB4pY 2:58 and 3:08: Firework Trader invites a passerby to watch and follows up at the stall. (R) Range, cooldown and spacing. Intervening footage missing; no assumed effect."
+    },
+    {
+      "actor_ids": [100000003424], "name": "Chef Huckster", "text_ids": [76376,76377],
+      "on_approach": true, "followup_ms": 4000, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "trBk4k5d2WA 0:40-0:50: two lines beside the Southvale oven. (R) Visit radius, sampled gap and cooldown."
+    },
+    {
+      "actor_ids": [9000000479], "name": "Supply Master Leo", "text_ids": [75410,75411,75412],
+      "on_approach": true, "followup_ms": 4000, "animation_id": 3101, "radius_m": 10.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "trBk4k5d2WA 0:58-1:12: Southvale welcome, path behind the tent, valuable ore. Arm lifts during directions. (R) Talk clip, reach, gap and cooldown."
+    },
+    {
+      "actor_ids": [100000003430], "name": "Nurse Jane", "text_ids": [76367,76370],
+      "on_approach": true, "followup_ms": 4000, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "trBk4k5d2WA 1:18-1:26: Jane on patching up the miners. (R) Reach, gap and cooldown."
+    },
+    {
+      "actor_ids": [9500000078], "name": "Vrock Gravelfist", "text_ids": [91669,91674],
+      "on_approach": true, "followup_ms": 12000, "animation_id": 3101, "radius_m": 12.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "WmtMMRzvIOc 4:00-4:22: Vrock gestures at the smelter and recounts the mining outpost then the remnants at the quarry. (R) Talk clip, reach, gap and cooldown."
+    },
+    {
+      "actor_ids": [9500000427], "name": "Talespinner Yvelle", "text_ids": [141621,141622,141623],
+      "on_approach": true, "followup_ms": 14000, "radius_m": 12.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "vz8wKkeHfB4 6:04-6:24: two consecutive rainstorm lines to the sunflower audience. ORdQRt3BlBU 4:20-4:26: same storyteller says the clouds broke. (R) Trigger, reach, gap and cooldown."
+    },
+    {
+      "actor_ids": [9500000385], "name": "Fenwink", "text_ids": [73737, 73852],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "5kJgid-XlGM 0:58-1:02 and CXeswcNcDTM 0:24: sweet snack at the purple cart. td3W-XncHIo 0:44: shorter Sweets Here! call at the same handle end. (R) Approach range and cooldown."
+    },
+    {
+      "actor_ids": [9500000425], "name": "Sous-Chef Elden", "text_ids": [73865],
+      "radius_m": 15.0, "min_interval_ms": 30000, "max_interval_ms": 60000,
+      "source": "U5-XxFO0ghI 0:54-0:56 and ReJicDvHcn4 0:10: special ingredients call over Elden, not Jarvie. (R) Merchant reach and cadence."
+    },
+    {
+      "actor_ids": [9500000400, 9500000414], "name": "Luella and Nymmi", "text_ids": [385577],
+      "on_approach": true, "radius_m": 12.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "bJrUnAY50iw 4:00-4:02: Luella welcomes passersby while the sprite opposite calls about the show. sC-HW9nM4rA 0:00: Nymmi uses the same welcome at her own wagon. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [100000002168], "name": "Fairy-show herald", "text_ids": [41522],
+      "on_approach": true, "radius_m": 12.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "5kJgid-XlGM 0:12 and vz8wKkeHfB4 7:12: opposite approaches show the same sprite by the balloon fence, distinct from Luella. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [9500000411], "name": "Myrea", "text_ids": [73850],
+      "on_approach": true, "radius_m": 10.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "5kJgid-XlGM 3:30-3:34: clothing call beside sunflowers. (R) Approach range and cooldown."
+    },
+    {
+      "actor_ids": [100000002207], "name": "Tyra spectator", "text_ids": [47144],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "5kJgid-XlGM 3:04-3:08: black-clad human beside the winged spectator praises Tyra. (R) GUID, range and cooldown."
+    },
+    {
+      "actor_ids": [100000002269], "name": "Elderly spectator", "text_ids": [70969],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "vz8wKkeHfB4 2:54-2:56: white-haired fairy by Dubawug asks for room. (R) GUID, range and cooldown."
+    },
+    {
+      "actor_ids": [100000002279], "name": "Sugaboo", "text_ids": [40358],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "vz8wKkeHfB4 3:26-3:28: Sugaboo wonders where to start. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [9500000623], "name": "Seaspray", "text_ids": [93774],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "-KuE-ZQYjh0 1:42-1:46 and rz1MVIZcmMQ 1:14-1:18: inn welcome on approach. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [9500000581], "name": "Eni Mystique", "text_ids": [140204],
+      "on_approach": true, "radius_m": 10.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "-KuE-ZQYjh0 4:32-4:34: fortune teller advertisement. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [9500000578], "name": "Electra Dozen", "text_ids": [140214,140215],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "-KuE-ZQYjh0 5:46-5:48 and rz1MVIZcmMQ 4:50: alternate autograph remarks. (R) Selection, reach and cooldown."
+    },
+    {
+      "actor_ids": [100000001768], "name": "Gemi Winkie", "text_ids": [130642],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "-KuE-ZQYjh0 4:42-4:46: Gemi admires seashell ornaments outside the shop. (R) Range and cooldown; route not recovered."
+    },
+    {
+      "actor_ids": [100000001547], "name": "Masked thief at the bone table", "text_ids": [387192],
+      "on_approach": true, "animation_id": 3101, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "wxGhR7ypViQ 3:02-3:08: Blackspore thief extends arm and mentions a bone necklace. (R) Gesture, range and cooldown."
+    },
+    {
+      "actor_ids": [100000001478], "name": "Blackspore dock elder", "text_ids": [388154],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "wxGhR7ypViQ 5:12-5:16: bowed winged elder, not Black Tom. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [9500000197], "name": "Private Hurplelump", "text_ids": [3896],
+      "on_approach": true, "animation_id": 3101, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "ry1nzdYrPKM 0:42-0:44: maze restriction and raised hand. (R) Talk clip, range and cooldown."
+    },
+    {
+      "actor_ids": [9500000445], "name": "Baxi Sparkletoes", "text_ids": [384307],
+      "on_approach": true, "radius_m": 10.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "GJkDDLuU-XM 3:30-3:32: jewelry call at Baxi's shop. (R) Trigger, range and cooldown."
+    },
+    {
+      "actor_ids": [100000033639], "name": "Customer", "text_ids": [36746],
+      "radius_m": 10.0, "min_interval_ms": 30000, "max_interval_ms": 60000,
+      "source": "QhFMdk3vspw 4:16-4:20: man asks about the cheeseburger price. (R) Interval and range."
+    },
+    {
+      "actor_ids": [100000002768], "name": "Archery instructor", "text_ids": [117199],
+      "radius_m": 12.0, "min_interval_ms": 30000, "max_interval_ms": 60000,
+      "source": "0mJBW1a0EIc 10:42: instructor orders the recruits to draw, aim and fire. (R) Interval and range."
+    },
+    {
+      "actor_ids": [9000000308], "name": "Dooba", "text_ids": [117208],
+      "animation_id": 3101, "radius_m": 10.0, "min_interval_ms": 30000, "max_interval_ms": 60000,
+      "source": "W5kK0fjlPGg 1:12-1:22 and 0mJBW1a0EIc 12:58-13:00: calls the fish, gesturing. (R) Clip, interval and range."
+    },
+    {
+      "actor_ids": [9500000941], "name": "Shakey", "text_ids": [20090],
+      "radius_m": 10.0, "min_interval_ms": 30000, "max_interval_ms": 60000,
+      "source": "V45-eAlBzn0 0:24: admires Johnny Thunder's kart beside the rotating display. (R) Interval and range."
+    },
+    {
+      "actor_ids": [100000002645], "name": "Nuggino the Swift", "text_ids": [101555],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "0mJBW1a0EIc 5:20-5:24: Nuggino smells Brambleback's food before interaction. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [100000003028], "name": "Wildwood Derby attendant", "text_ids": [140092, 140094, 140095], "followup_ms": 5000,
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "F9b_y7EjUFc 12–14, 18–20, 22: black jacket inside the turnstile calls to the champ, announces the race, then challenges the player. Last bubble partly obscured. (R) Approximate spacing, range and cooldown."
+    },
+    {
+      "actor_ids": [100000004066], "name": "Glippy", "text_ids": [20920],
+      "on_approach": true, "animation_id": 3101, "radius_m": 10.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "GJkV9bWP-vw 0:16-0:20: Glippy gestures and announces the free show up the road. (R) Gesture, range and cooldown."
+    },
+    {
+      "actor_ids": [9500000450,9600200000], "name": "Bezzle and Yoink", "text_ids": [441422],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "vijdqjgQVvQ 0:54 Bezzle and gTrzXkzXqLM 0:40-0:44 Yoink: same banker line in different towns. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [100000002431], "name": "Pritti", "text_ids": [384316],
+      "on_approach": true, "radius_m": 10.0, "min_interval_ms": 60000, "max_interval_ms": 60000,
+      "source": "vijdqjgQVvQ 1:34-1:38 and 2:38: same shirts seller calls again on the return visit; neither Pinke nor Yia. (R) Range and one-minute re-entry cooldown."
+    },
+    {
+      "actor_ids": [100000002459], "name": "Maria", "text_ids": [21810],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "LZEeoBddkY4 5:56-6:00: Maria at the Cataclysm mural. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [9000000034], "name": "Bruno Battlerock", "text_ids": [76465],
+      "on_approach": true, "radius_m": 10.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "9YtorempHmc 2:30-2:38: coal and braze call, not generic blacksmith gear. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [9000000217], "name": "Therin", "text_ids": [38915],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "9YtorempHmc 5:04-5:10: Therin admires polished crystals. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [9000000208], "name": "Steele", "text_ids": [71434, 71431],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "Dsk5NVq5YMU 5:02-5:06: books versus axes line follows Steele, not Dewey. 2fhn8kePbKQ 9:09: battle remark. (R) Choice, range and cooldown."
+    },
+    {
+      "actor_ids": [100000001456], "name": "Druid on the academy steps", "text_ids": [77780],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "RbRv_A5daaQ 3:22-3:26: blue druid late for class, not Edvard. (R) GUID, reach and cooldown."
+    },
+    {
+      "actor_ids": [9500000967], "name": "Boranug", "text_ids": [385988,385991],
+      "on_approach": true, "animation_id": 3101, "radius_m": 10.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "M58EXMsXqKU 0:18-0:24 and jIehyPj4RWA 0:20-0:24, 3:20-3:22: open-hand welcome at the arch, two calls. (R) Gesture, range, selection and cooldown."
+    },
+    {
+      "actor_ids": [100000001613, 100000001623], "name": "Wugachug arch and barrel owls", "text_ids": [46697],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "M58EXMsXqKU 0:26 and 1:12-1:16: two distinct perches. jIehyPj4RWA 0:26-0:28 and h2EJTa0B598 5:52 confirm the arch owl hoots too. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [100000001627], "name": "Troll by the stage", "text_ids": [45333],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "M58EXMsXqKU 1:38: the troll, not Wootmoot, asks for music. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [100000001653], "name": "Grandpa Snarfs", "text_ids": [72455],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "M58EXMsXqKU 4:32-4:36: Grandpa asks for his sandwich. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [9000000121], "name": "Jones", "text_ids": [70410],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "6I_I0vxJn7I 1:54: worried remark. (R) Range and cooldown."
+    },
+    {
+      "actor_ids": [9500000247], "name": "Jennifer", "text_ids": [46910],
+      "on_approach": true, "radius_m": 10.0, "min_interval_ms": 40000, "max_interval_ms": 40000,
+      "source": "6I_I0vxJn7I 2:48 and 3:32: Jennifer speaks again on the return approach, not Gloria. (R) Cooldown below the 44 s revisit; exact range and interval unknown."
+    },
+    {
+      "actor_ids": [9000000021], "name": "Bartle", "text_ids": [20943, 20944],
+      "on_approach": true, "followup_ms": 6000, "radius_m": 10.0, "min_interval_ms": 30000, "max_interval_ms": 30000,
+      "source": "6I_I0vxJn7I 6:16 and 6:50: road bandit warning; 6:56: exclaims about his wheel. (R) Trigger, range and cooldown."
+    },
+    {
+      "actor_ids": [9000000104], "name": "Henry", "text_ids": [5101903, 36207],
+      "on_approach": true, "animation_id": 3101, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "L5EN18ragag 4:48-4:52 and vW01ygFS7vM 9:30: hopes the Gloam avoid the farm or welcomes visitors, arm extended. (R) Speaking clip, choice, range and cooldown."
+    },
+    {
+      "actor_ids": [9000000177], "name": "Raina Rush", "text_ids": [116049,116071],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "NsI9gVOLMFE 1:00 and fktAs_GRrjM 0:52: alternate responses to fans, not the quest turn-in. (R) Selection, range and cooldown."
+    },
+    {
+      "actor_ids": [100000003441], "name": "Southvale miner by the dynamite crate", "text_ids": [74760],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "trBk4k5d2WA 3:46-3:48: miner next to dynamite crate 1254765193. (R) GUID, range and cooldown."
+    },
+    {
+      "actor_ids": [100000004639], "name": "Camp Chatty fisherman", "text_ids": [18336],
+      "on_approach": true, "radius_m": 8.0, "min_interval_ms": 120000, "max_interval_ms": 120000,
+      "source": "127wZ85BxWs 2:58-3:02: fisherman by overturned boat introduces the wizard legend. (R) Range and cooldown."
+    },
     {
       "actor_ids": [100000002024],
       "name": "Seaside third tower lifeguard",
@@ -916,8 +1569,7 @@
     },
     {
       "actor_ids": [
-        9500000264,
-        9500000385
+        9500000264
       ],
       "name": "Sweets sellers",
       "text_ids": [
@@ -927,7 +1579,7 @@
       "radius_m": 15.0,
       "min_interval_ms": 30000,
       "max_interval_ms": 60000,
-      "source": "(R) Global.Text 73852-73853 'Sweets Here!' calls; given to Zanna Sugarzing (runs the candy cart in Durango Zoo) and Fenwink (sells sweet treats). Interval and reach (R)."
+      "source": "(R) Global.Text 73852-73853 sweets calls; Zanna Sugarzing runs the Durango Zoo candy cart. Interval and reach (R)."
     },
     {
       "actor_ids": [
@@ -946,7 +1598,7 @@
       "radius_m": 15.0,
       "min_interval_ms": 30000,
       "max_interval_ms": 60000,
-      "source": "(R) Global.Text market block 384311 'battle supplies' and 384312 'You can't smith or mine without supplies!'; given to the Blacksmith gear merchants Hess, Keller, Estus, Wayland, Fry and Ishi. Interval and reach (R)."
+      "source": "(R) Global.Text market block 384311 and 384312 for blacksmith gear merchants. Interval and reach (R)."
     },
     {
       "actor_ids": [
@@ -963,31 +1615,53 @@
     },
     {
       "actor_ids": [
-        9000000396
+        9000000396,
+        9000000028
       ],
-      "name": "Mae Farnum",
+      "name": "Mae Farnum and Bordon Cloo",
       "text_ids": [
         384315
       ],
       "radius_m": 15.0,
       "min_interval_ms": 30000,
       "max_interval_ms": 60000,
-      "source": "(R) Global.Text 384315 'Do you want to cook like Bordon Cloo?! Then try my special ingredients!'; Mae Farnum is the cook and merchant. Interval and reach (R)."
+      "source": "vijdqjgQVvQ 1:16-1:20: Bordon Cloo himself advertises ingredients by the cooking table. (R) Mae's vendor association, interval and reach."
+    },
+    {
+      "actor_ids": [9500000376, 9500000113, 9500000014, 9500000811],
+      "name": "Cragara",
+      "text_ids": [440994, 440995, 440996],
+      "radius_m": 15.0, "min_interval_ms": 30000, "max_interval_ms": 60000,
+      "source": "Global.Text 440994-6 name Cragara. 6tprZb9SDgM 2:12 and z6seY4ZWU18 0:28 show selling calls. (R) Pool at the other four stops, frequency and range."
     },
     {
       "actor_ids": [
-        9500000376
+        9600000317
       ],
-      "name": "Cragara",
+      "name": "Farmhand",
       "text_ids": [
-        73855,
-        73856,
-        73857
+        413607
       ],
-      "radius_m": 15.0,
-      "min_interval_ms": 30000,
-      "max_interval_ms": 60000,
-      "source": "(R) Global.Text 73855-73857 general-goods calls; Cragara is the Mysterious Merchant. Interval and reach (R)."
+      "on_approach": true,
+      "radius_m": 12.0,
+      "min_interval_ms": 120000,
+      "max_interval_ms": 120000,
+      "source": "ngOgm-5fsCk 14:42-46: garden worker says Global.Text 413607. (R) Approach, range and cooldown."
+    },
+    {
+      "actor_ids": [
+        100000002413
+      ],
+      "name": "Boy by Buzz’s cart",
+      "text_ids": [
+        15908,
+        15910
+      ],
+      "on_approach": true,
+      "radius_m": 12.0,
+      "min_interval_ms": 60000,
+      "max_interval_ms": 120000,
+      "source": "Emmie DAD14suFxKM 01:42 and vijdqjgQVvQ 05:22: white shirt by the bench says Global.Text 15908 and 15910 without a click. (R) Range and repeat spacing."
     }
   ]
 }

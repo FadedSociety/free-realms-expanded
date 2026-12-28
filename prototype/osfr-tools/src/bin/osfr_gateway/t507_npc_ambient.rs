@@ -12,14 +12,114 @@ mod json;
 const CHUGAWUG_MODEL: u64 = 13;
 const FIELD_ENEMY_MODEL: u64 = 203;
 
-/// One bundled extra spawn of `model`, its actor GUID and position.
-fn spawn_of_model(document: &Value, model: u64) -> (u64, [f32; 3]) {
+#[test]
+fn t552_walking_files_share_one_clock_and_cross_a_stationary_view() {
+    if !super::tests::test_support::bin_test_target("t552")
+        || !super::t020_group_routing::fixtures_present()
+    {
+        return;
+    }
+    let (mut server, keys, scratch) = super::t020_group_routing::server_rig("t552-march");
+    let manifest = json::read(&server.options.reference.join("manifest.json"));
+    let file = [100_000_003_454, 100_000_003_455, 100_000_003_456];
+    let near = [-1947., -39., -470.];
+    let edge = [-1947., -39., -571.5];
+    let slope = [-565., -28., -1212.];
+    for (&key, at) in keys.iter().zip([near, edge, slope]) {
+        load_world_view(&mut server, key, at, manifest["client_version"].as_str().unwrap());
+        register_pose(&mut server, key, at);
+    }
+    let step = |server: &mut Server, now| {
+        for key in &keys {
+            server.sessions.get_mut(key).unwrap().sender = sender(32 * 1024 * 1024);
+        }
+        server.tick_shared_fields(now);
+        assert!(server.faulted_fields.is_empty());
+        [0, 1, 2].map(|i| bodies(server, keys[i], now))
+    };
+    let spawn = |seen: &[Vec<u8>], guid| {
+        seen.iter().filter_map(|p| osfr_tools::startup_world::parse_add_npc(p).ok())
+            .find(|row| row.actor_id == guid).expect("moving AddNpc")
+    };
+    let moves = |seen: &[Vec<u8>], guid: u64| {
+        seen.iter().filter(|p| p.starts_with(&[125, 0]) && p[2..10] == guid.to_le_bytes())
+            .map(|p| [10, 14, 18].map(|i| f32::from_le_bytes(p[i..i+4].try_into().unwrap())))
+            .collect::<Vec<_>>()
+    };
+    let [first, outer, _] = step(&mut server, 53_600);
+    let [front, middle, rear] = file.map(|id| spawn(&first, id));
+    assert!(front.position[2] > -473. && front.rotation[2] > 0.9);
+    for gap in [front.position[2] - middle.position[2], middle.position[2] - rear.position[2]] {
+        assert!((3.0..3.4).contains(&gap));
+    }
+    assert_eq!(spawn(&outer, file[0]).position, front.position);
+    assert_eq!(ambient_for(&first, file[0]), [(file[0], 2)]);
+    let [next, distant, _] = step(&mut server, 53_700);
+    let left = osfr_tools::chat::string_say(file[0], 72789);
+    assert!(next.contains(&left) && !distant.contains(&left));
+    for id in file {
+        let positions = moves(&next, id);
+        assert_eq!(positions.len(), 1);
+        assert_eq!(moves(&distant, id), positions);
+        let view = server.sessions[&keys[0]].gateway.gameplay().unwrap().npc_table().unwrap();
+        assert_eq!(view.actor_position(id), Some(positions[0]));
+    }
+    let [still, _, _] = step(&mut server, 53_750);
+    assert!(moves(&still, file[0]).is_empty() && !still.contains(&left));
+
+    let (human, pixie) = (100_000_001_941, 100_000_001_942);
+    register_pose(&mut server, keys[2], [-534., -45., -1261.]);
+    let [_, _, lookout] = step(&mut server, 55_000);
+    assert!(lookout.contains(&osfr_tools::chat::string_say(pixie, 100332)));
+    assert!(moves(&lookout, human)[0][0] < moves(&lookout, pixie)[0][0]);
+    register_pose(&mut server, keys[2], slope);
+    let [reply, gone, _] = step(&mut server, 57_700);
+    assert!(reply.contains(&osfr_tools::chat::string_say(file[2], 72790)));
+    assert!(!server.sessions[&keys[1]].known_npcs.contains(&file[0]));
+    assert!(moves(&gone, file[0]).is_empty());
+    let [kept, again, _] = step(&mut server, 84_700);
+    let reentry = spawn(&again, file[0]);
+    assert_eq!(reentry.position[..3], moves(&kept, file[0])[0]);
+    assert!(moves(&again, file[0]).is_empty() && !again.contains(&left));
+
+    let [_, _, waves] = step(&mut server, 115_000);
+    assert!(waves.contains(&osfr_tools::chat::string_say(human, 100326)));
+    let [_, _, downhill] = step(&mut server, 143_220);
+    assert!(moves(&downhill, human)[0][1] < moves(&downhill, pixie)[0][1]);
+    let [_, _, away] = step(&mut server, 169_000);
+    assert!(!away.contains(&osfr_tools::chat::string_say(pixie, 100332)));
+    register_pose(&mut server, keys[2], [-521., -44., -1258.]);
+    let [_, _, beach] = step(&mut server, 189_000);
+    assert!(beach.contains(&osfr_tools::chat::string_say(human, 100337)));
+    assert!(ambient_for(&beach, human).is_empty());
+
+    register_pose(&mut server, keys[2], [-550., -46., -1268.]);
+    let man = 100_000_001_844;
+    let [_, _, trick] = step(&mut server, 191_000);
+    assert!(trick.contains(&osfr_tools::chat::string_say(man, 93342)));
+    let [_, _, today] = step(&mut server, 207_000);
+    assert!(today.contains(&osfr_tools::chat::string_say(man, 93345)));
+    assert!(ambient_for(&today, 100_000_001_845).is_empty());
+    let _ = fs::remove_dir_all(scratch);
+}
+
+/// Scripted conversations own their actors' animation instead of the model-wide schedule.
+fn spawn_of_model(content: &Path, model: u64) -> (u64, [f32; 3]) {
+    let document = json::read(&content.join("npc_spawns_extra.json"));
+    let ambient = json::read(&content.join("npc_ambient.json"));
+    let pairs = ambient["pairs"].as_array().expect("scripted pairs");
     let row = document["records"]
         .as_array()
         .expect("extra rows")
         .iter()
-        .find(|row| row["model_id"].as_u64() == Some(model))
-        .unwrap_or_else(|| panic!("content has a model {model} extra spawn"));
+        .find(|row| {
+            row["model_id"].as_u64() == Some(model)
+                && !pairs.iter().any(|pair| {
+                    pair["actors"].as_array().unwrap().iter()
+                        .any(|actor| actor["guid"] == row["spawn_guid"])
+                })
+        })
+        .unwrap_or_else(|| panic!("content has an unscripted model {model} extra spawn"));
     (
         row["spawn_guid"].as_u64().expect("a spawn GUID"),
         serde_json::from_value(row["position"].clone()).expect("an XYZ position"),
@@ -130,9 +230,8 @@ fn t507_ambient_animations_follow_the_model_table_for_every_viewer() {
         return;
     }
     let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
-    let extras = json::read(&content.join("npc_spawns_extra.json"));
     let enemies = json::read(&content.join("field_enemies.json"));
-    let (actor, actor_at) = spawn_of_model(&extras, CHUGAWUG_MODEL);
+    let (actor, actor_at) = spawn_of_model(&content, CHUGAWUG_MODEL);
     let (field_enemy, field_at) = field_enemy_with_ambient_model(&enemies);
     let (mut server, keys, scratch) = super::t020_group_routing::server_rig("t507-ambient");
     let manifest: Value =
@@ -413,7 +512,7 @@ fn find_due(
 ) -> Option<(u64, AmbientUpdate)> {
     for at in start..start.saturating_add(limit) {
         let updates = table.due_for_known(
-            known, |guid| models.get(&guid).copied(), at - 1, at, |_, _, _, _| false,
+            known, |guid| models.get(&guid).copied(), at - 1, at, |_, _, _, _| None,
         );
         if let Some(update) = updates.into_iter().find(|update| want(update)) {
             return Some((at, update));
@@ -660,6 +759,49 @@ fn t552_snowhill_pairs_and_approach_greetings_are_local_to_each_viewer() {
 }
 
 #[test]
+fn t552_briarwood_drill_and_cart_comment_stay_with_their_speakers() {
+    if !super::tests::test_support::bin_test_target("t552")
+        || !super::t020_group_routing::fixtures_present()
+    {
+        return;
+    }
+    let (mut server, keys, scratch) = super::t020_group_routing::server_rig("t552-drill");
+    let version = json::read(&server.options.reference.join("manifest.json"));
+    let keys = [keys[0], keys[1]];
+    let road = [-488., -76., 2242.];
+    let cart = [-446., -82., 2266.];
+    for (key, at) in keys.into_iter().zip([road, cart]) {
+        load_world_view(&mut server, key, at, version["client_version"].as_str().unwrap());
+        register_pose(&mut server, key, at);
+    }
+    let (cargug, humplewug, shumple, burgo) =
+        (9_500_000_209, 100_000_002_800, 9_500_000_198, 9_500_000_097);
+    let known = BTreeSet::from([cargug, humplewug, shumple, burgo]);
+    let comment = osfr_tools::chat::string_say(burgo, 117201);
+    for (at, speaker, text) in [(131_000, cargug, 4792), (133_000, humplewug, 4793),
+                                (141_000, shumple, 4794)] {
+        tick_with_known(&mut server, keys, &known, at);
+        let line = osfr_tools::chat::string_say(speaker, text);
+        let drill = bodies(&mut server, keys[0], at);
+        let unloading = bodies(&mut server, keys[1], at);
+        assert!(drill.contains(&line) && !unloading.contains(&line), "{speaker}");
+        assert!(!drill.contains(&comment));
+        assert_eq!(unloading.contains(&comment), speaker == cargug);
+        assert!(look_at_for(&drill, speaker).is_empty());
+        for soldier in [cargug, humplewug, shumple] {
+            let poses = ambient_for(&drill, soldier);
+            if speaker == cargug {
+                assert_eq!(poses, [(soldier, 2002)]);
+            } else {
+                assert!(poses.is_empty(), "do not restart the march on a reply");
+            }
+            assert!(ambient_for(&unloading, soldier).is_empty());
+        }
+    }
+    let _ = fs::remove_dir_all(scratch);
+}
+
+#[test]
 fn t552_gulsh_warns_each_arrival_but_not_the_bridge_or_a_lingering_player() {
     if !super::tests::test_support::bin_test_target("t552")
         || !super::t020_group_routing::fixtures_present()
@@ -710,8 +852,7 @@ fn t552_look_at_target_is_shared_and_clears_out_of_range() {
         return;
     }
     let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
-    let extras = json::read(&content.join("npc_spawns_extra.json"));
-    let (dog, dog_at) = spawn_of_model(&extras, DALMATION_MODEL);
+    let (dog, dog_at) = spawn_of_model(&content, DALMATION_MODEL);
     let (mut server, keys, scratch) = super::t020_group_routing::server_rig("t552-look-at");
     let manifest: Value =
         serde_json::from_slice(&fs::read(server.options.reference.join("manifest.json")).unwrap())

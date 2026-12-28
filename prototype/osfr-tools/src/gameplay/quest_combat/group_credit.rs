@@ -248,6 +248,10 @@ mod tests {
         for key in [
             "quest-cray-eggs-q3090030",
             "quest-animal-cage-q3010021",
+            "quest-cat-2",
+            "quest-pour-ink-q3070021",
+            "quest-ice-hole-q3070038",
+            "quest-bear-2",
             "quest-ruthenium-q3010032",
             "quest-injured-bixie-q3090002",
             "quest-wounded-chugawug-q3090032",

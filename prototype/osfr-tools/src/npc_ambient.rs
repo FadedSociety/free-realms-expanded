@@ -86,6 +86,7 @@ struct Speaker {
     min_interval_ms: u64,
     max_interval_ms: u64,
     on_approach: bool,
+    followup_ms: Option<u64>,
     animation_id: Option<i32>,
     position: Option<[f32; 3]>,
 }
@@ -98,13 +99,23 @@ impl Speaker {
         guid: u64,
         from_ms: u64,
         to_ms: u64,
-        audible: &mut impl FnMut(u64, [f32; 3], f32, Option<u64>) -> bool,
+        audible: &mut impl FnMut(u64, [f32; 3], f32, Option<u64>) -> Option<u64>,
     ) -> Option<i32> {
         let position = self.position?;
         let span = self.max_interval_ms - self.min_interval_ms + 1;
         let period = self.min_interval_ms + mix64(guid ^ SPEECH_PERIOD_SALT) % span;
         if self.on_approach {
-            if !audible(guid, position, self.radius, Some(period)) {
+            let entered = audible(guid, position, self.radius, Some(period))?;
+            if let Some(gap) = self.followup_ms {
+                // A delayed tick delivers only the current turn, never a catch-up burst.
+                let elapsed = to_ms.checked_sub(entered)?;
+                let turn = elapsed / gap;
+                if entered + turn * gap <= from_ms && elapsed != 0 {
+                    return None;
+                }
+                return self.text_ids.get(usize::try_from(turn).ok()?).copied();
+            }
+            if entered != to_ms {
                 return None;
             }
             let index = mix64(guid ^ to_ms) % self.text_ids.len() as u64;
@@ -112,7 +123,7 @@ impl Speaker {
         }
         let phase = mix64(guid ^ SPEECH_PHASE_SALT) % period;
         let last = phase + to_ms.checked_sub(phase)? / period * period;
-        if last <= from_ms || !audible(guid, position, self.radius, None) {
+        if last <= from_ms || audible(guid, position, self.radius, None).is_none() {
             return None;
         }
         let firing = (last - phase) / period;
@@ -130,6 +141,8 @@ struct LinesDocument {
     text_ids: Vec<i32>,
     #[serde(default)]
     on_approach: bool,
+    /// A fixed gap makes this an ordered, per-visit speech rather than random alternatives.
+    followup_ms: Option<u64>,
     animation_id: Option<i32>,
     radius_m: f32,
     min_interval_ms: u64,
@@ -201,6 +214,35 @@ struct RowDocument {
     source: String,
 }
 
+/// A visit belongs to one viewer, not to the shared world clock. Keep the
+/// cooldown on leaving range so stepping across the boundary cannot spam chat.
+#[derive(Clone, Debug, Default)]
+pub struct Greetings {
+    // A visit which began during cooldown stays muted until the viewer leaves.
+    inside: BTreeMap<u64, Option<u64>>,
+    next: BTreeMap<u64, u64>,
+}
+
+impl Greetings {
+    pub fn retain_known(&mut self, known: &BTreeSet<u64>) {
+        self.inside.retain(|guid, _| known.contains(guid));
+    }
+
+    pub fn enter(&mut self, guid: u64, near: bool, now: u64, cooldown: u64) -> Option<u64> {
+        if !near {
+            self.inside.remove(&guid);
+            return None;
+        }
+        *self.inside.entry(guid).or_insert_with(|| {
+            if self.next.get(&guid).is_some_and(|&time| now < time) {
+                return None;
+            }
+            self.next.insert(guid, now.saturating_add(cooldown));
+            Some(now)
+        })
+    }
+}
+
 impl NpcAmbient {
     /// The table beside `directory`, or `None` when the content set has none.
     /// `actors` is every shown content actor's `(runtime GUID, client model,
@@ -234,7 +276,7 @@ impl NpcAmbient {
     }
 
     fn from_json(bytes: &[u8]) -> io::Result<Self> {
-        let document: Document = serde_json::from_slice(bytes).map_err(invalid)?;
+        let mut document: Document = serde_json::from_slice(bytes).map_err(invalid)?;
         if document.schema_version != 1 {
             return Err(invalid("unsupported npc ambient content schema"));
         }
@@ -345,8 +387,8 @@ impl NpcAmbient {
         }
         let speakers = speakers(document.lines)?;
         let mut participants = BTreeSet::new();
-        for pair in &document.pairs {
-            pair.validate(&mut participants, &speakers)?;
+        for pair in &mut document.pairs {
+            pair.prepare(&mut participants, &speakers, document.max_packets_per_viewer_per_tick)?;
         }
         Ok(Self {
             rows,
@@ -385,32 +427,21 @@ impl NpcAmbient {
         Some(row.animation_ids[(index % row.animation_ids.len() as u64) as usize])
     }
 
-    /// Reserve complete lines before incidental emotes, idles and look-at updates.
-    /// `audible` checks the viewer before spending packet budget and receives a
-    /// cooldown only for greetings that need a new visit.
-    pub fn due_for_known(
+    /// Private scenes share speech timing and packet budgeting with the overworld,
+    /// but not its field animations (which could interrupt a scripted walk).
+    pub(crate) fn speech_for_known(
         &self,
         known: &BTreeSet<u64>,
-        mut model_of: impl FnMut(u64) -> Option<u32>,
-        from_ms: u64,
-        to_ms: u64,
-        mut audible: impl FnMut(u64, [f32; 3], f32, Option<u64>) -> bool,
-    ) -> Vec<AmbientUpdate> {
-        let cap = self.max_packets_per_viewer_per_tick;
-        let mut updates = Vec::new();
-        let mut used = 0;
-        for pair in &self.pairs {
-            if used + 2 > cap {
-                break;
-            }
-            if let Some(line) = pair.due(known, &mut model_of, from_ms, to_ms, &mut audible) {
-                updates.push(line);
-                used += 2;
-            }
-        }
-        for (&guid, speaker) in &self.speakers {
+        mut eligible: impl FnMut(u64) -> bool,
+        mut used: usize,
+        (from_ms, to_ms): (u64, u64),
+        mut audible: impl FnMut(u64, [f32; 3], f32, Option<u64>) -> Option<u64>,
+        updates: &mut Vec<AmbientUpdate>,
+    ) -> usize {
+        for &guid in known {
+            let Some(speaker) = self.speakers.get(&guid) else { continue };
             let cost = 2 + usize::from(speaker.animation_id.is_some());
-            if used + cost > cap || !known.contains(&guid) || model_of(guid).is_none() {
+            if used + cost > self.max_packets_per_viewer_per_tick || !eligible(guid) {
                 continue;
             }
             let Some(text_id) = speaker.due(guid, from_ms, to_ms, &mut audible) else {
@@ -422,6 +453,35 @@ impl NpcAmbient {
             updates.push(AmbientUpdate::Say { guid, text_id });
             used += cost;
         }
+        used
+    }
+
+    /// Reserve complete lines before incidental emotes, idles and look-at updates.
+    /// `audible` checks the viewer before spending packet budget and receives a
+    /// cooldown only for greetings that need a new visit. It returns None out of
+    /// range or during cooldown, otherwise the visit start (now for periodic lines).
+    pub fn due_for_known(
+        &self,
+        known: &BTreeSet<u64>,
+        mut model_of: impl FnMut(u64) -> Option<u32>,
+        from_ms: u64,
+        to_ms: u64,
+        mut audible: impl FnMut(u64, [f32; 3], f32, Option<u64>) -> Option<u64>,
+    ) -> Vec<AmbientUpdate> {
+        let cap = self.max_packets_per_viewer_per_tick;
+        let mut updates = Vec::new();
+        let mut used = 0;
+        for pair in &self.pairs {
+            if used == cap {
+                break;
+            }
+            used += pair.queue_due(
+                known, &mut model_of, (from_ms, to_ms), &mut audible, cap - used, &mut updates,
+            ).unwrap_or(0);
+        }
+        used = self.speech_for_known(
+            known, |guid| model_of(guid).is_some(), used, (from_ms, to_ms), audible, &mut updates,
+        );
         for &guid in known {
             if self.talking.contains(&guid) {
                 continue;
@@ -519,9 +579,17 @@ fn speakers(lines: Vec<LinesDocument>) -> io::Result<BTreeMap<u64, Speaker>> {
                 "npc ambient line radius/interval is outside 1..=60 m / 500..=600000 ms",
             ));
         }
+        if let Some(gap) = line.followup_ms {
+            if !line.on_approach || line.text_ids.len() < 2 || gap < MIN_INTERVAL_MS
+                || gap.saturating_mul(line.text_ids.len() as u64 - 1) >= line.min_interval_ms
+            {
+                return Err(invalid("ambient follow-ups need an ordered visit inside the cooldown"));
+            }
+        }
         for guid in line.actor_ids {
             let speaker = Speaker {
                 on_approach: line.on_approach,
+                followup_ms: line.followup_ms,
                 animation_id: line.animation_id,
                 text_ids: line.text_ids.clone(),
                 radius: line.radius_m,

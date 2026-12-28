@@ -4,6 +4,301 @@
   "region_zone_id": 10,
   "records": [
     {
+      "npc_id": 9600000534,
+      "challenge_prop": true,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Soccer Barrel",
+      "name_reason": null,
+      "name_string_id": 415114,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 415114
+        }
+      ],
+      "name_string_id_reason": null,
+      "zone": "Wilds",
+      "zone_id": 16,
+      "zone_reason": null,
+      "region_pages": [
+        "Wilds"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Quest NPC bound to its spawn"
+      ],
+      "roles": [
+        "ambient"
+      ],
+      "enemy_kind": null,
+      "location_evidence": [
+        "Spawn 100000004281, FabledRealms.lua:2947 and Npcs.json 4281; model 83, G415114 Soccer Barrel, 2.36 m from Eddie."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "quests_accepted_reason": "No turn-in; report the recovered balls to Coach Eddie.",
+      "vendor_stock": null,
+      "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
+      "services": [],
+      "services_reason": "No distinct service is recorded for this NPC.",
+      "position": [
+        -127.4941,
+        11.51256,
+        447.7933
+      ],
+      "position_w": null,
+      "rotation": [
+        0.0,
+        -0.9988529747411027,
+        0.0,
+        0.04788251090795024
+      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Spawn 100000004281, FabledRealms.lua:2947 and Npcs.json 4281; model 83, G415114 Soccer Barrel, 2.36 m from Eddie.",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2947; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4281 (ModelId=83, ModelFileName=sh_barrel_01.adr, NameId=415114)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+        }
+      ],
+      "field_sources": {
+        "challenge_prop": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "name": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Spawn 100000004281, FabledRealms.lua:2947 and Npcs.json 4281; model 83, G415114 Soccer Barrel, 2.36 m from Eddie."
+          }
+        ],
+        "name_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Spawn 100000004281, FabledRealms.lua:2947 and Npcs.json 4281; model 83, G415114 Soccer Barrel, 2.36 m from Eddie."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Spawn 100000004281, FabledRealms.lua:2947 and Npcs.json 4281; model 83, G415114 Soccer Barrel, 2.36 m from Eddie."
+          }
+        ],
+        "name_string_id_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "zone_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "enemy_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Spawn 100000004281, FabledRealms.lua:2947 and Npcs.json 4281; model 83, G415114 Soccer Barrel, 2.36 m from Eddie."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "quests_accepted_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "vendor_stock_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "services": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "services_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Spawn 100000004281, FabledRealms.lua:2947 and Npcs.json 4281; model 83, G415114 Soccer Barrel, 2.36 m from Eddie."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "Spawn 100000004281, FabledRealms.lua:2947 and Npcs.json 4281; model 83, G415114 Soccer Barrel, 2.36 m from Eddie."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Bind this barrel to game 334: G415019 Click the barrel, G415086 and G415109. No change to the farm barrel."
+          }
+        ]
+      },
+      "greeting_reason": "A challenge prop, not a speaker."
+    },
+    {
       "npc_id": 9500001077,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
@@ -4599,9 +4894,9 @@
         }
       ],
       "name_string_id_reason": null,
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "(R) the nearest placed NPC names no zone for this spot.",
+      "zone": "Shrouded Glade",
+      "zone_id": 12,
+      "zone_reason": null,
       "region_pages": [
         "Shrouded Glade"
       ],
@@ -4716,20 +5011,20 @@
         ],
         "zone": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000001439 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "video",
+            "evidence": "Emmie Summersong xKFWYQT6AHE@370 and @374: Carolyn at the game table on the grass by Assistant Headmaster Tov's stairs in Shrouded Glade."
           }
         ],
         "zone_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000001439 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) zones.json assigns Shrouded Glade id 12."
           }
         ],
         "zone_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000001439 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Carolyn's Shrouded Glade location is identified in xKFWYQT6AHE@374."
           }
         ],
         "region_pages": [
@@ -5183,9 +5478,9 @@
         }
       ],
       "name_string_id_reason": null,
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "(R) the nearest placed NPC names no zone for this spot.",
+      "zone": "Shrouded Glade",
+      "zone_id": 12,
+      "zone_reason": null,
       "region_pages": [
         "Shrouded Glade"
       ],
@@ -5285,19 +5580,19 @@
         "zone": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000001438 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Emmie Summersong xKFWYQT6AHE@370 and @374 show the table beside Carolyn in Shrouded Glade. Gardening 101 (3953172) links her to 100000001438; the table at Anne's tent in L5EN18ragag@312 is a separate spawn."
           }
         ],
         "zone_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000001438 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) zones.json assigns Shrouded Glade id 12."
           }
         ],
         "zone_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000001438 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) The table's region is identified by Carolyn in xKFWYQT6AHE@374."
           }
         ],
         "region_pages": [
@@ -8435,27 +8730,43 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -715.8,
-        -11.072,
-        789.6
+        618.9,
+        -59.0802,
+        363.6
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.320234014405485,
+        -0.56706775,
         0.0,
-        0.9473384696177748
+        0.82367115
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_unanchored_default",
-      "placement_confidence": "low",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Spawn 100000090001 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
+      "position_reason": "Emmie Summersong sg_afcrO5xk 03:40–03:46, Katie named hovering against the left door of the red barn, red autumn wings and green cardigan. Fanbyte FR_Mob:Katie_McScuttle, Rainbow Lake and named portrait. sg_fishing_medpond scene 563 terrain object 1254856520 sg_barn_01, left door. (R) Coordinates [618.9, -59.0802, 363.6] and heading estimated from fixtures and GCNK floor, not captured transforms.",
       "source": [
         {
           "kind": "legacy-data",
           "evidence": "Spawn 100000090001 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong sg_afcrO5xk 03:40–03:46, Katie named hovering against the left door of the red barn, red autumn wings and green cardigan."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Mob:Katie_McScuttle, Rainbow Lake and named portrait."
+        },
+        {
+          "kind": "client",
+          "evidence": "sg_fishing_medpond scene 563 terrain object 1254856520 sg_barn_01, left door."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Coordinates [618.9, -59.0802, 363.6] and heading estimated from fixtures and GCNK floor, not captured transforms."
         }
       ],
       "field_sources": {
@@ -8617,8 +8928,20 @@
         ],
         "position": [
           {
-            "kind": "legacy-data",
-            "evidence": "Spawn 100000090001 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:40–03:46, Katie named hovering against the left door of the red barn, red autumn wings and green cardigan."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Katie_McScuttle, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856520 sg_barn_01, left door."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Coordinates [618.9, -59.0802, 363.6] and heading estimated from fixtures and GCNK floor, not captured transforms."
           }
         ],
         "position_w": [
@@ -8629,32 +8952,92 @@
         ],
         "rotation": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:40–03:46, Katie named hovering against the left door of the red barn, red autumn wings and green cardigan."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Katie_McScuttle, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856520 sg_barn_01, left door."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090001 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Coordinates [618.9, -59.0802, 363.6] and heading estimated from fixtures and GCNK floor, not captured transforms."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:40–03:46, Katie named hovering against the left door of the red barn, red autumn wings and green cardigan."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Katie_McScuttle, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856520 sg_barn_01, left door."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090001 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Coordinates [618.9, -59.0802, 363.6] and heading estimated from fixtures and GCNK floor, not captured transforms."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:40–03:46, Katie named hovering against the left door of the red barn, red autumn wings and green cardigan."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Katie_McScuttle, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856520 sg_barn_01, left door."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090001 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Coordinates [618.9, -59.0802, 363.6] and heading estimated from fixtures and GCNK floor, not captured transforms."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:40–03:46, Katie named hovering against the left door of the red barn, red autumn wings and green cardigan."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Katie_McScuttle, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856520 sg_barn_01, left door."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090001 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Coordinates [618.9, -59.0802, 363.6] and heading estimated from fixtures and GCNK floor, not captured transforms."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:40–03:46, Katie named hovering against the left door of the red barn, red autumn wings and green cardigan."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Katie_McScuttle, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856520 sg_barn_01, left door."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090001 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Coordinates [618.9, -59.0802, 363.6] and heading estimated from fixtures and GCNK floor, not captured transforms."
           }
         ],
         "capture_match": [
@@ -8665,8 +9048,20 @@
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:40–03:46, Katie named hovering against the left door of the red barn, red autumn wings and green cardigan."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Katie_McScuttle, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856520 sg_barn_01, left door."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090001 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Coordinates [618.9, -59.0802, 363.6] and heading estimated from fixtures and GCNK floor, not captured transforms."
           }
         ],
         "greeting_reason": [
@@ -8674,9 +9069,47 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:40–03:46, Katie named hovering against the left door of the red barn, red autumn wings and green cardigan."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Katie_McScuttle, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856520 sg_barn_01, left door."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Coordinates [618.9, -59.0802, 363.6] and heading estimated from fixtures and GCNK floor, not captured transforms."
+          }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong sg_afcrO5xk 03:40–03:46, Katie named hovering against the left door of the red barn, red autumn wings and green cardigan."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Katie_McScuttle, Rainbow Lake and named portrait."
+          },
+          {
+            "kind": "client",
+            "evidence": "sg_fishing_medpond scene 563 terrain object 1254856520 sg_barn_01, left door."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Coordinates [618.9, -59.0802, 363.6] and heading estimated from fixtures and GCNK floor, not captured transforms."
+          }
         ]
       },
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -1.205883,
+      "fishing_zone_id": 563
     },
     {
       "npc_id": 9500002993,
@@ -9603,7 +10036,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Spawn 100000090005 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+        "bw_fishing_stream terrain object 1254874174, reeds on the far bank opposite the entrance camp.",
+        "409369, 409426–29, 409438–44 and 409530 identify Dixie with the anglers at the other end of the Bayou, not at the public turtle site."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -9615,27 +10049,39 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -355.5,
-        -73.65,
-        1936.0
+        142,
+        -0.4906,
+        275
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.320234014405485,
+        -0.99659268,
         0.0,
-        0.9473384696177748
+        0.08248052
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_unanchored_default",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
       "placement_confidence": "low",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Spawn 100000090005 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
+      "position_reason": "bw_fishing_stream terrain object 1254874174, reeds on the far bank opposite the entrance camp. 409369, 409426–29, 409438–44 and 409530 identify Dixie with the anglers at the other end of the Bayou, not at the public turtle site. (R) Grounded at [142, -0.4906, 275]. Position and heading are estimates, not captured transforms. Exact bank, off-quest visibility and costume are unresolved. No named sighting.",
       "source": [
         {
           "kind": "legacy-data",
           "evidence": "Spawn 100000090005 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+        },
+        {
+          "kind": "client",
+          "evidence": "bw_fishing_stream terrain object 1254874174, reeds on the far bank opposite the entrance camp."
+        },
+        {
+          "kind": "client",
+          "evidence": "409369, 409426–29, 409438–44 and 409530 identify Dixie with the anglers at the other end of the Bayou, not at the public turtle site."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Grounded at [142, -0.4906, 275]. Position and heading are estimates, not captured transforms. Exact bank, off-quest visibility and costume are unresolved. No named sighting."
         }
       ],
       "field_sources": {
@@ -9737,8 +10183,16 @@
         ],
         "location_evidence": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_stream terrain object 1254874174, reeds on the far bank opposite the entrance camp."
+          },
+          {
+            "kind": "client",
+            "evidence": "409369, 409426–29, 409438–44 and 409530 identify Dixie with the anglers at the other end of the Bayou, not at the public turtle site."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090005 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Grounded at [142, -0.4906, 275]. Position and heading are estimates, not captured transforms. Exact bank, off-quest visibility and costume are unresolved. No named sighting."
           }
         ],
         "quests_given": [
@@ -9797,8 +10251,16 @@
         ],
         "position": [
           {
-            "kind": "legacy-data",
-            "evidence": "Spawn 100000090005 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "bw_fishing_stream terrain object 1254874174, reeds on the far bank opposite the entrance camp."
+          },
+          {
+            "kind": "client",
+            "evidence": "409369, 409426–29, 409438–44 and 409530 identify Dixie with the anglers at the other end of the Bayou, not at the public turtle site."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Grounded at [142, -0.4906, 275]. Position and heading are estimates, not captured transforms. Exact bank, off-quest visibility and costume are unresolved. No named sighting."
           }
         ],
         "position_w": [
@@ -9809,32 +10271,72 @@
         ],
         "rotation": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_stream terrain object 1254874174, reeds on the far bank opposite the entrance camp."
+          },
+          {
+            "kind": "client",
+            "evidence": "409369, 409426–29, 409438–44 and 409530 identify Dixie with the anglers at the other end of the Bayou, not at the public turtle site."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090005 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Grounded at [142, -0.4906, 275]. Position and heading are estimates, not captured transforms. Exact bank, off-quest visibility and costume are unresolved. No named sighting."
           }
         ],
         "placement": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_stream terrain object 1254874174, reeds on the far bank opposite the entrance camp."
+          },
+          {
+            "kind": "client",
+            "evidence": "409369, 409426–29, 409438–44 and 409530 identify Dixie with the anglers at the other end of the Bayou, not at the public turtle site."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090005 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Grounded at [142, -0.4906, 275]. Position and heading are estimates, not captured transforms. Exact bank, off-quest visibility and costume are unresolved. No named sighting."
           }
         ],
         "placement_source": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_stream terrain object 1254874174, reeds on the far bank opposite the entrance camp."
+          },
+          {
+            "kind": "client",
+            "evidence": "409369, 409426–29, 409438–44 and 409530 identify Dixie with the anglers at the other end of the Bayou, not at the public turtle site."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090005 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Grounded at [142, -0.4906, 275]. Position and heading are estimates, not captured transforms. Exact bank, off-quest visibility and costume are unresolved. No named sighting."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_stream terrain object 1254874174, reeds on the far bank opposite the entrance camp."
+          },
+          {
+            "kind": "client",
+            "evidence": "409369, 409426–29, 409438–44 and 409530 identify Dixie with the anglers at the other end of the Bayou, not at the public turtle site."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090005 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Grounded at [142, -0.4906, 275]. Position and heading are estimates, not captured transforms. Exact bank, off-quest visibility and costume are unresolved. No named sighting."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_stream terrain object 1254874174, reeds on the far bank opposite the entrance camp."
+          },
+          {
+            "kind": "client",
+            "evidence": "409369, 409426–29, 409438–44 and 409530 identify Dixie with the anglers at the other end of the Bayou, not at the public turtle site."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090005 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Grounded at [142, -0.4906, 275]. Position and heading are estimates, not captured transforms. Exact bank, off-quest visibility and costume are unresolved. No named sighting."
           }
         ],
         "capture_match": [
@@ -9845,8 +10347,16 @@
         ],
         "position_reason": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_stream terrain object 1254874174, reeds on the far bank opposite the entrance camp."
+          },
+          {
+            "kind": "client",
+            "evidence": "409369, 409426–29, 409438–44 and 409530 identify Dixie with the anglers at the other end of the Bayou, not at the public turtle site."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090005 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Grounded at [142, -0.4906, 275]. Position and heading are estimates, not captured transforms. Exact bank, off-quest visibility and costume are unresolved. No named sighting."
           }
         ],
         "greeting_reason": [
@@ -9854,9 +10364,39 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "client",
+            "evidence": "bw_fishing_stream terrain object 1254874174, reeds on the far bank opposite the entrance camp."
+          },
+          {
+            "kind": "client",
+            "evidence": "409369, 409426–29, 409438–44 and 409530 identify Dixie with the anglers at the other end of the Bayou, not at the public turtle site."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Grounded at [142, -0.4906, 275]. Position and heading are estimates, not captured transforms. Exact bank, off-quest visibility and costume are unresolved. No named sighting."
+          }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "client",
+            "evidence": "bw_fishing_stream terrain object 1254874174, reeds on the far bank opposite the entrance camp."
+          },
+          {
+            "kind": "client",
+            "evidence": "409369, 409426–29, 409438–44 and 409530 identify Dixie with the anglers at the other end of the Bayou, not at the public turtle site."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Grounded at [142, -0.4906, 275]. Position and heading are estimates, not captured transforms. Exact bank, off-quest visibility and costume are unresolved. No named sighting."
+          }
         ]
       },
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -2.976444,
+      "fishing_zone_id": 561
     },
     {
       "npc_id": 9500003114,
@@ -10456,7 +10996,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Spawn 100000090002 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+        "bw_fishing_medpond terrain object 1254873813, hanging fish rack by bucket 1254873814 and overturned boat 1254873811.",
+        "Emmie Summersong Wr6hS71i99U 00:08–18 Lila at entrance, 02:32–34 Karl Kippersun <Keys & Coin> by hanging fish. tL5gtHPAa5g 34:10 shows the end opposite the bucket."
       ],
       "quests_given": [
         {
@@ -10515,27 +11056,39 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -710.6,
-        -69.65833,
-        2401.3
+        247.9,
+        -1.882,
+        185.5
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.320234014405485,
+        -0.19354481,
         0.0,
-        0.9473384696177748
+        0.98109144
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_unanchored_default",
-      "placement_confidence": "low",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Spawn 100000090002 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
+      "position_reason": "bw_fishing_medpond terrain object 1254873813, hanging fish rack by bucket 1254873814 and overturned boat 1254873811. Emmie Summersong Wr6hS71i99U 00:08–18 Lila at entrance, 02:32–34 Karl Kippersun <Keys & Coin> by hanging fish. tL5gtHPAa5g 34:10 shows the end opposite the bucket. (R) Grounded at [247.9, -1.882, 185.5]. Position and heading are estimates, not captured transforms. Model not confirmed; no inventory inferred from subtitle.",
       "source": [
         {
           "kind": "legacy-data",
           "evidence": "Spawn 100000090002 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+        },
+        {
+          "kind": "client",
+          "evidence": "bw_fishing_medpond terrain object 1254873813, hanging fish rack by bucket 1254873814 and overturned boat 1254873811."
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong Wr6hS71i99U 00:08–18 Lila at entrance, 02:32–34 Karl Kippersun <Keys & Coin> by hanging fish. tL5gtHPAa5g 34:10 shows the end opposite the bucket."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Grounded at [247.9, -1.882, 185.5]. Position and heading are estimates, not captured transforms. Model not confirmed; no inventory inferred from subtitle."
         }
       ],
       "field_sources": {
@@ -10637,8 +11190,16 @@
         ],
         "location_evidence": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object 1254873813, hanging fish rack by bucket 1254873814 and overturned boat 1254873811."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong Wr6hS71i99U 00:08–18 Lila at entrance, 02:32–34 Karl Kippersun <Keys & Coin> by hanging fish. tL5gtHPAa5g 34:10 shows the end opposite the bucket."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090002 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Grounded at [247.9, -1.882, 185.5]. Position and heading are estimates, not captured transforms. Model not confirmed; no inventory inferred from subtitle."
           }
         ],
         "quests_given": [
@@ -10697,8 +11258,16 @@
         ],
         "position": [
           {
-            "kind": "legacy-data",
-            "evidence": "Spawn 100000090002 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object 1254873813, hanging fish rack by bucket 1254873814 and overturned boat 1254873811."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong Wr6hS71i99U 00:08–18 Lila at entrance, 02:32–34 Karl Kippersun <Keys & Coin> by hanging fish. tL5gtHPAa5g 34:10 shows the end opposite the bucket."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Grounded at [247.9, -1.882, 185.5]. Position and heading are estimates, not captured transforms. Model not confirmed; no inventory inferred from subtitle."
           }
         ],
         "position_w": [
@@ -10709,32 +11278,72 @@
         ],
         "rotation": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object 1254873813, hanging fish rack by bucket 1254873814 and overturned boat 1254873811."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong Wr6hS71i99U 00:08–18 Lila at entrance, 02:32–34 Karl Kippersun <Keys & Coin> by hanging fish. tL5gtHPAa5g 34:10 shows the end opposite the bucket."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090002 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Grounded at [247.9, -1.882, 185.5]. Position and heading are estimates, not captured transforms. Model not confirmed; no inventory inferred from subtitle."
           }
         ],
         "placement": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object 1254873813, hanging fish rack by bucket 1254873814 and overturned boat 1254873811."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong Wr6hS71i99U 00:08–18 Lila at entrance, 02:32–34 Karl Kippersun <Keys & Coin> by hanging fish. tL5gtHPAa5g 34:10 shows the end opposite the bucket."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090002 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Grounded at [247.9, -1.882, 185.5]. Position and heading are estimates, not captured transforms. Model not confirmed; no inventory inferred from subtitle."
           }
         ],
         "placement_source": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object 1254873813, hanging fish rack by bucket 1254873814 and overturned boat 1254873811."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong Wr6hS71i99U 00:08–18 Lila at entrance, 02:32–34 Karl Kippersun <Keys & Coin> by hanging fish. tL5gtHPAa5g 34:10 shows the end opposite the bucket."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090002 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Grounded at [247.9, -1.882, 185.5]. Position and heading are estimates, not captured transforms. Model not confirmed; no inventory inferred from subtitle."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object 1254873813, hanging fish rack by bucket 1254873814 and overturned boat 1254873811."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong Wr6hS71i99U 00:08–18 Lila at entrance, 02:32–34 Karl Kippersun <Keys & Coin> by hanging fish. tL5gtHPAa5g 34:10 shows the end opposite the bucket."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090002 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Grounded at [247.9, -1.882, 185.5]. Position and heading are estimates, not captured transforms. Model not confirmed; no inventory inferred from subtitle."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object 1254873813, hanging fish rack by bucket 1254873814 and overturned boat 1254873811."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong Wr6hS71i99U 00:08–18 Lila at entrance, 02:32–34 Karl Kippersun <Keys & Coin> by hanging fish. tL5gtHPAa5g 34:10 shows the end opposite the bucket."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090002 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Grounded at [247.9, -1.882, 185.5]. Position and heading are estimates, not captured transforms. Model not confirmed; no inventory inferred from subtitle."
           }
         ],
         "capture_match": [
@@ -10745,8 +11354,16 @@
         ],
         "position_reason": [
           {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object 1254873813, hanging fish rack by bucket 1254873814 and overturned boat 1254873811."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong Wr6hS71i99U 00:08–18 Lila at entrance, 02:32–34 Karl Kippersun <Keys & Coin> by hanging fish. tL5gtHPAa5g 34:10 shows the end opposite the bucket."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090002 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Grounded at [247.9, -1.882, 185.5]. Position and heading are estimates, not captured transforms. Model not confirmed; no inventory inferred from subtitle."
           }
         ],
         "greeting_reason": [
@@ -10754,9 +11371,39 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object 1254873813, hanging fish rack by bucket 1254873814 and overturned boat 1254873811."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong Wr6hS71i99U 00:08–18 Lila at entrance, 02:32–34 Karl Kippersun <Keys & Coin> by hanging fish. tL5gtHPAa5g 34:10 shows the end opposite the bucket."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Grounded at [247.9, -1.882, 185.5]. Position and heading are estimates, not captured transforms. Model not confirmed; no inventory inferred from subtitle."
+          }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "client",
+            "evidence": "bw_fishing_medpond terrain object 1254873813, hanging fish rack by bucket 1254873814 and overturned boat 1254873811."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong Wr6hS71i99U 00:08–18 Lila at entrance, 02:32–34 Karl Kippersun <Keys & Coin> by hanging fish. tL5gtHPAa5g 34:10 shows the end opposite the bucket."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Grounded at [247.9, -1.882, 185.5]. Position and heading are estimates, not captured transforms. Model not confirmed; no inventory inferred from subtitle."
+          }
         ]
       },
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -0.389548,
+      "fishing_zone_id": 560
     },
     {
       "npc_id": 9500003185,
@@ -16016,7 +16663,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Spawn 100000090035 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+        "Looking for Trouble: by the sheep pen. Emmie L5EN18ragag 176-188 s shows Sheep Watch, distinct from Mae's ewes by the Cooking Table at 230-238 s."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -16028,27 +16675,35 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -2110.0,
-        -56.4,
-        212.0
+        -2114,
+        -57.1,
+        275
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.320234014405485,
+        0.9999996829318346,
         0.0,
-        0.9473384696177748
+        0.0007963267107332633
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Spawn 100000090035 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
+      "position_reason": "(R) On the approach 5.2 m west of the Sheep Watch gate. The footage identifies the pen, not the Archer's transform.",
       "source": [
         {
-          "kind": "legacy-data",
-          "evidence": "Spawn 100000090035 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+          "kind": "wiki",
+          "evidence": "Fanbyte Looking for Trouble (2cc12f7c): first chugawug by the sheep pen. Bo (ec7b49ab) is near the pen; Investigate the Wolves (d5d77c08) places Sheep Watch west of Anne."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101424 names the Archer; 37735 is the objective and 37747 the pen encounter's reply."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Quest 3955200 step 2 by objective order; bound to spawn 100000090035. Exact placement and facing are not captured."
         }
       ],
       "field_sources": {
@@ -16072,8 +16727,8 @@
         ],
         "name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090035 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 5101424: Shady Chugawug Archer."
           }
         ],
         "name_reason": [
@@ -16084,14 +16739,14 @@
         ],
         "name_string_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090035 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 5101424: Shady Chugawug Archer."
           }
         ],
         "name_string_ids": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090035 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 5101424: Shady Chugawug Archer."
           }
         ],
         "name_string_id_reason": [
@@ -16102,14 +16757,14 @@
         ],
         "zone": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090035 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 37736 places the search in Farnum Farmstead; the pen lies within FabledRealmsAreas.xml Farnum_Farmstead."
           }
         ],
         "zone_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090035 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) zones.json assigns Farnum Farmstead package id 5."
           }
         ],
         "zone_reason": [
@@ -16150,8 +16805,12 @@
         ],
         "location_evidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090035 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "wiki",
+            "evidence": "Fanbyte Looking for Trouble (2cc12f7c): by the sheep pen."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie L5EN18ragag 176-188 s and 230-238 s: Sheep Watch versus Mae's flock."
           }
         ],
         "quests_given": [
@@ -16210,8 +16869,12 @@
         ],
         "position": [
           {
-            "kind": "legacy-data",
-            "evidence": "Spawn 100000090035 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "prop_placements_2014.tsv: sh_corral_gate_02 at XZ (-2114.26, 280.19). zone_0.hgt/.obs floor at (-2114, 275) is -57.1."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Spawn 100000090035 stands on the approach to the pen, not on the gate."
           }
         ],
         "position_w": [
@@ -16223,7 +16886,7 @@
         "rotation": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090035 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Quaternion from spawn 100000090035's retained 3.14 rad heading; no observed facing."
           }
         ],
         "placement": [
@@ -16259,7 +16922,7 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090035 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Match the first encounter to the Sheep Watch gate by quest order and the pen landmark."
           }
         ],
         "greeting_reason": [
@@ -16300,7 +16963,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Spawn 100000090037 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+        "Looking for Trouble: by the trees southeast of the sheep pen. Emmie L5EN18ragag 174-188 s shows the wooded edge of Sheep Watch."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -16312,27 +16975,35 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -2140,
-        -56.1,
-        236
+        -2138,
+        -56.25,
+        303
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.320234014405485,
+        0.9320390859672263,
         0.0,
-        0.9473384696177748
+        0.3623577544766736
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Spawn 100000090037 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
+      "position_reason": "(R) On the pen side of the fallen trees, 24 m south (-X) and 23 m east (+Z) of the Sheep Watch gate. No captured Mage transform.",
       "source": [
         {
-          "kind": "legacy-data",
-          "evidence": "Spawn 100000090037 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+          "kind": "wiki",
+          "evidence": "Fanbyte Looking for Trouble (2cc12f7c): third chugawug southeast of the sheep pen by the trees."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101427 names the Mage; 5101428 is the objective and 37749 the tree encounter's reply."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Quest 3955200 step 4 by objective order; bound to spawn 100000090037. Exact placement and facing are not captured."
         }
       ],
       "field_sources": {
@@ -16356,8 +17027,8 @@
         ],
         "name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090037 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 5101427: Shady Chugawug Mage."
           }
         ],
         "name_reason": [
@@ -16368,14 +17039,14 @@
         ],
         "name_string_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090037 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 5101427: Shady Chugawug Mage."
           }
         ],
         "name_string_ids": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090037 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 5101427: Shady Chugawug Mage."
           }
         ],
         "name_string_id_reason": [
@@ -16386,14 +17057,14 @@
         ],
         "zone": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090037 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 37736 places the search in Farnum Farmstead; the trees lie within FabledRealmsAreas.xml Farnum_Farmstead."
           }
         ],
         "zone_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090037 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) zones.json assigns Farnum Farmstead package id 5."
           }
         ],
         "zone_reason": [
@@ -16434,8 +17105,12 @@
         ],
         "location_evidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090037 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "wiki",
+            "evidence": "Fanbyte Looking for Trouble (2cc12f7c): southeast of the sheep pen by the trees."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie L5EN18ragag 174-188 s: pen and wooded slope. The minimap track from Mae (232 s) to Houston (260 s) and Anne (310 s) places north along +X and east along +Z."
           }
         ],
         "quests_given": [
@@ -16494,8 +17169,12 @@
         ],
         "position": [
           {
-            "kind": "legacy-data",
-            "evidence": "Spawn 100000090037 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "prop_placements_2014.tsv: sg_tree_fallen_01 at XZ (-2140.95, 306.42) and sg_tree_fallen_02 at (-2130.87, 311.40). zone_0.hgt/.obs floor at (-2138, 303) is -56.25."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Spawn 100000090037 stands 4.5 m from the first fallen tree, southeast of sh_corral_gate_02 at (-2114.26, 280.19)."
           }
         ],
         "position_w": [
@@ -16507,7 +17186,7 @@
         "rotation": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090037 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Quaternion from spawn 100000090037's retained 2.4 rad heading; no observed facing."
           }
         ],
         "placement": [
@@ -16543,7 +17222,7 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090037 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Match the third encounter to the fallen trees southeast of Sheep Watch by quest order and map direction."
           }
         ],
         "greeting_reason": [
@@ -16569,9 +17248,9 @@
         }
       ],
       "name_string_id_reason": null,
-      "zone": null,
-      "zone_id": null,
-      "zone_reason": "(R) the nearest placed NPC names no zone for this spot.",
+      "zone": "Farnum Farmstead",
+      "zone_id": 5,
+      "zone_reason": null,
       "region_pages": [
         "Farnum Farmstead"
       ],
@@ -16584,7 +17263,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Spawn 100000090036 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+        "Looking for Trouble: by the tower defense tables east of the sheep pen. Emmie L5EN18ragag 304-312 s shows Hard and Medium Garden Defense at Anne's tent, not the tables by Houston."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -16596,27 +17275,35 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        -2072,
-        -55.6,
-        214
+        -2101,
+        -57.35,
+        344
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.320234014405485,
+        -0.795601620036366,
         0.0,
-        0.9473384696177748
+        0.6058201566434628
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Spawn 100000090036 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
+      "position_reason": "(R) On the approach to Anne's tent, 4.3 m from Medium Garden Defense. The eastern table pair is visible, not the Soldier's transform.",
       "source": [
         {
-          "kind": "legacy-data",
-          "evidence": "Spawn 100000090036 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+          "kind": "wiki",
+          "evidence": "Fanbyte Looking for Trouble (2cc12f7c): second chugawug by the tables east of the sheep pen. Investigate the Wolves (d5d77c08) places Sheep Watch west of Anne."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101425 names the Soldier; 5101426 is the objective and 37748 the table encounter's reply."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Quest 3955200 step 3 by objective order; bound to spawn 100000090036. Exact placement and facing are not captured."
         }
       ],
       "field_sources": {
@@ -16640,8 +17327,8 @@
         ],
         "name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090036 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 5101425: Shady Chugawug Soldier."
           }
         ],
         "name_reason": [
@@ -16652,14 +17339,14 @@
         ],
         "name_string_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090036 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 5101425: Shady Chugawug Soldier."
           }
         ],
         "name_string_ids": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090036 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 5101425: Shady Chugawug Soldier."
           }
         ],
         "name_string_id_reason": [
@@ -16670,20 +17357,20 @@
         ],
         "zone": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090036 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 37736 places the search in Farnum Farmstead; the tables lie within FabledRealmsAreas.xml Farnum_Farmstead."
           }
         ],
         "zone_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090036 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) zones.json assigns Farnum Farmstead package id 5."
           }
         ],
         "zone_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090036 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) No missing-zone reason: the table camp is in Farnum Farmstead."
           }
         ],
         "region_pages": [
@@ -16718,8 +17405,12 @@
         ],
         "location_evidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090036 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "wiki",
+            "evidence": "Fanbyte Looking for Trouble (2cc12f7c): by the tower defense tables east of the sheep pen."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie L5EN18ragag 260 s and 304-312 s distinguish Houston's table from Anne's Hard and Medium Garden Defense pair."
           }
         ],
         "quests_given": [
@@ -16778,8 +17469,12 @@
         ],
         "position": [
           {
-            "kind": "legacy-data",
-            "evidence": "Spawn 100000090036 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "prop_placements_2014.tsv: bw_campfire_01 at XZ (-2092.18, 340.39), bw_tent_02 at (-2097.98, 357.33). zone_0.hgt/.obs floor at (-2101, 344) is -57.35."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Spawn 100000090036 stands by Medium Garden Defense (100000003237) in the eastern pair with Hard Garden Defense (100000003236)."
           }
         ],
         "position_w": [
@@ -16791,7 +17486,7 @@
         "rotation": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090036 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Quaternion from spawn 100000090036's retained -1.84 rad heading; no observed facing."
           }
         ],
         "placement": [
@@ -16827,7 +17522,7 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090036 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Match the second encounter to the tables at Anne's tent by quest order and their position east of Sheep Watch."
           }
         ],
         "greeting_reason": [
@@ -24582,9 +25277,16 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "live_event": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) FR_Mob:Spindle identifies the dwarf at the telephone booth as a Snow Days NPC (spawn 100000090009); The Perfect Disguise (3956145) also runs during snow_days. z6seY4ZWU18@104 and @106 show Spindle beside the booth during Snow Days, not a requirement to have this quest selected."
+          }
         ]
       },
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "live_event": "snow_days"
     },
     {
       "npc_id": 9500005519,
@@ -25459,11 +26161,11 @@
         }
       ],
       "name_string_id_reason": null,
-      "zone": "Stillwater Crossing",
-      "zone_id": 14,
+      "zone": "Snowhill",
+      "zone_id": 13,
       "zone_reason": null,
       "region_pages": [
-        "Stillwater Crossing"
+        "Snowhill"
       ],
       "presence": "listed",
       "title_or_role": [
@@ -25483,8 +26185,10 @@
       "quests_accepted_reason": "Spawn 100000003697 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
       "vendor_stock": null,
       "vendor_stock_reason": "No vendor stock is recorded for this NPC.",
-      "services": [],
-      "services_reason": "No distinct service is recorded for this NPC.",
+      "services": [
+        "Fishing: Wintery Basin"
+      ],
+      "services_reason": null,
       "position": [
         379.6,
         98.17706,
@@ -25507,6 +26211,14 @@
         {
           "kind": "legacy-data",
           "evidence": "Spawn 100000003697 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 410499, 410508-09 and 408627: Cap'n Sigmundr takes the player to Wintery Basin."
+        },
+        {
+          "kind": "video",
+          "evidence": "4Ee3hpEStUM 00:34-40, Luh7y5s3_Po 12:22-24 and 14:48: captain beside the ice-hole boat, separate from Big J."
         }
       ],
       "field_sources": {
@@ -25561,25 +26273,25 @@
         "zone": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000003697 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Luh7y5s3_Po@742 and @744 show the fisherman beside the boat on the ice; @888 shows the Wintery Basin marker and Cap'n Sigmundr label. Quest 3070038 identifies Wintery Basin as Snowhill."
           }
         ],
         "zone_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000003697 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) zones.json assigns Snowhill id 13."
           }
         ],
         "zone_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000003697 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) The Wintery Basin location is identified in Luh7y5s3_Po@888 and quest 3070038."
           }
         ],
         "region_pages": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000003697 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Snowhill covers the Wintery Basin boat at travel point 130, beside spawn 100000003697."
           }
         ],
         "presence": [
@@ -25656,14 +26368,22 @@
         ],
         "services": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000003697 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 410499, 410508-09 and 408627: Cap'n Sigmundr takes the player to Wintery Basin."
+          },
+          {
+            "kind": "video",
+            "evidence": "4Ee3hpEStUM 00:34-40, Luh7y5s3_Po 12:22-24 and 14:48: captain beside the ice-hole boat, separate from Big J."
           }
         ],
         "services_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000003697 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 410499, 410508-09 and 408627: Cap'n Sigmundr takes the player to Wintery Basin."
+          },
+          {
+            "kind": "video",
+            "evidence": "4Ee3hpEStUM 00:34-40, Luh7y5s3_Po 12:22-24 and 14:48: captain beside the ice-hole boat, separate from Big J."
           }
         ],
         "position": [
@@ -25743,25 +26463,41 @@
         }
       ],
       "name_string_id_reason": null,
-      "zone": "Stillwater Crossing",
-      "zone_id": 14,
+      "zone": "Snowhill",
+      "zone_id": 13,
       "zone_reason": null,
       "region_pages": [
-        "Stillwater Crossing"
+        "Snowhill"
       ],
       "presence": "listed",
       "title_or_role": [
         "Quest NPC bound to its spawn"
       ],
       "roles": [
-        "ambient"
+        "quest_giver"
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+        "Emmie Summersong 4Ee3hpEStUM 02:12-16, 03:32: hovering angler at an ice notch. (R) Plate indistinct; Hilbert inferred from 412143, 412149-50 and 412159.",
+        "sh_fishing_medpond 564 terrain object 1254872230 shore-connected ice shelf; use its top, not the submerged pond bed."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3070045,
+          "title": "Fisherman: Sunken Treasure",
+          "title_string_id": 412195,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 412194, 412196, 412199 and 412220: Hilbert directs the player to Helena, not the other way around. Quest remains disabled."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3070045
+      ],
       "quests_given_text": [],
       "quests_accepted": [],
       "quests_accepted_reason": "Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
@@ -25770,27 +26506,47 @@
       "services": [],
       "services_reason": "No distinct service is recorded for this NPC.",
       "position": [
-        382.0,
-        98.05,
-        127.0
+        257.0,
+        -0.1678,
+        255.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.320234014405485,
+        0.59410175,
         0.0,
-        0.9473384696177748
+        0.8043899
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_unanchored_default",
-      "placement_confidence": "low",
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record.",
+      "position_reason": "Emmie Summersong 4Ee3hpEStUM 02:12-16, 03:32: hovering angler at an ice notch. (R) Plate indistinct; Hilbert inferred from 412143, 412149-50 and 412159. sh_fishing_medpond 564 terrain object 1254872230 shore-connected ice shelf; use its top, not the submerged pond bed. (R) [257.0, -0.1678, 255.0], estimated shelf top. Model 1587 and heading inferred from distant angler, not confirmed.",
       "source": [
         {
           "kind": "legacy-data",
           "evidence": "Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong 4Ee3hpEStUM 02:12-16, 03:32: hovering angler at an ice notch. (R) Plate indistinct; Hilbert inferred from 412143, 412149-50 and 412159."
+        },
+        {
+          "kind": "client",
+          "evidence": "sh_fishing_medpond 564 terrain object 1254872230 shore-connected ice shelf; use its top, not the submerged pond bed."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) [257.0, -0.1678, 255.0], estimated shelf top. Model 1587 and heading inferred from distant angler, not confirmed."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 412194, 412196, 412199 and 412220: Hilbert directs the player to Helena, not the other way around. Quest remains disabled."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Quest-stage replies. Global.Text 412149-60, 412167 and 412177: Hilbert explains his sore arm on first contact, then reminds the player to keep fishing."
         }
       ],
       "field_sources": {
@@ -25845,25 +26601,25 @@
         "zone": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Quest 3070039 and client objective 412150 place Hilbert in Wintery Basin, Snowhill. Luh7y5s3_Po@744 shows the boat at this location, not a confirmed sighting of Hilbert."
           }
         ],
         "zone_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) zones.json assigns Snowhill id 13."
           }
         ],
         "zone_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) The region is specified by quest 3070039; Hilbert's exact spot and visibility remain uncertain."
           }
         ],
         "region_pages": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) Snowhill covers the Wintery Basin quest location at travel point 130, near spawn 100000090004."
           }
         ],
         "presence": [
@@ -25880,8 +26636,8 @@
         ],
         "roles": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 412194, 412196, 412199 and 412220: Hilbert directs the player to Helena, not the other way around. Quest remains disabled."
           }
         ],
         "enemy_kind": [
@@ -25892,20 +26648,28 @@
         ],
         "location_evidence": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4Ee3hpEStUM 02:12-16, 03:32: hovering angler at an ice notch. (R) Plate indistinct; Hilbert inferred from 412143, 412149-50 and 412159."
+          },
+          {
+            "kind": "client",
+            "evidence": "sh_fishing_medpond 564 terrain object 1254872230 shore-connected ice shelf; use its top, not the submerged pond bed."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) [257.0, -0.1678, 255.0], estimated shelf top. Model 1587 and heading inferred from distant angler, not confirmed."
           }
         ],
         "quests_given": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 412194, 412196, 412199 and 412220: Hilbert directs the player to Helena, not the other way around. Quest remains disabled."
           }
         ],
         "quest_ids_given": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "client",
+            "evidence": "Global.Text 412194, 412196, 412199 and 412220: Hilbert directs the player to Helena, not the other way around. Quest remains disabled."
           }
         ],
         "quests_given_text": [
@@ -25952,8 +26716,16 @@
         ],
         "position": [
           {
-            "kind": "legacy-data",
-            "evidence": "Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "kind": "video",
+            "evidence": "Emmie Summersong 4Ee3hpEStUM 02:12-16, 03:32: hovering angler at an ice notch. (R) Plate indistinct; Hilbert inferred from 412143, 412149-50 and 412159."
+          },
+          {
+            "kind": "client",
+            "evidence": "sh_fishing_medpond 564 terrain object 1254872230 shore-connected ice shelf; use its top, not the submerged pond bed."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [257.0, -0.1678, 255.0], estimated shelf top. Model 1587 and heading inferred from distant angler, not confirmed."
           }
         ],
         "position_w": [
@@ -25964,32 +26736,72 @@
         ],
         "rotation": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4Ee3hpEStUM 02:12-16, 03:32: hovering angler at an ice notch. (R) Plate indistinct; Hilbert inferred from 412143, 412149-50 and 412159."
+          },
+          {
+            "kind": "client",
+            "evidence": "sh_fishing_medpond 564 terrain object 1254872230 shore-connected ice shelf; use its top, not the submerged pond bed."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) [257.0, -0.1678, 255.0], estimated shelf top. Model 1587 and heading inferred from distant angler, not confirmed."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4Ee3hpEStUM 02:12-16, 03:32: hovering angler at an ice notch. (R) Plate indistinct; Hilbert inferred from 412143, 412149-50 and 412159."
+          },
+          {
+            "kind": "client",
+            "evidence": "sh_fishing_medpond 564 terrain object 1254872230 shore-connected ice shelf; use its top, not the submerged pond bed."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) [257.0, -0.1678, 255.0], estimated shelf top. Model 1587 and heading inferred from distant angler, not confirmed."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4Ee3hpEStUM 02:12-16, 03:32: hovering angler at an ice notch. (R) Plate indistinct; Hilbert inferred from 412143, 412149-50 and 412159."
+          },
+          {
+            "kind": "client",
+            "evidence": "sh_fishing_medpond 564 terrain object 1254872230 shore-connected ice shelf; use its top, not the submerged pond bed."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) [257.0, -0.1678, 255.0], estimated shelf top. Model 1587 and heading inferred from distant angler, not confirmed."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4Ee3hpEStUM 02:12-16, 03:32: hovering angler at an ice notch. (R) Plate indistinct; Hilbert inferred from 412143, 412149-50 and 412159."
+          },
+          {
+            "kind": "client",
+            "evidence": "sh_fishing_medpond 564 terrain object 1254872230 shore-connected ice shelf; use its top, not the submerged pond bed."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) [257.0, -0.1678, 255.0], estimated shelf top. Model 1587 and heading inferred from distant angler, not confirmed."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4Ee3hpEStUM 02:12-16, 03:32: hovering angler at an ice notch. (R) Plate indistinct; Hilbert inferred from 412143, 412149-50 and 412159."
+          },
+          {
+            "kind": "client",
+            "evidence": "sh_fishing_medpond 564 terrain object 1254872230 shore-connected ice shelf; use its top, not the submerged pond bed."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) [257.0, -0.1678, 255.0], estimated shelf top. Model 1587 and heading inferred from distant angler, not confirmed."
           }
         ],
         "capture_match": [
@@ -26000,8 +26812,16 @@
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4Ee3hpEStUM 02:12-16, 03:32: hovering angler at an ice notch. (R) Plate indistinct; Hilbert inferred from 412143, 412149-50 and 412159."
+          },
+          {
+            "kind": "client",
+            "evidence": "sh_fishing_medpond 564 terrain object 1254872230 shore-connected ice shelf; use its top, not the submerged pond bed."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Spawn 100000090004 in npc_spawns_extra.json draws this NPC; a quest names it, so it has this record."
+            "evidence": "(R) [257.0, -0.1678, 255.0], estimated shelf top. Model 1587 and heading inferred from distant angler, not confirmed."
           }
         ],
         "greeting_reason": [
@@ -26009,9 +26829,59 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4Ee3hpEStUM 02:12-16, 03:32: hovering angler at an ice notch. (R) Plate indistinct; Hilbert inferred from 412143, 412149-50 and 412159."
+          },
+          {
+            "kind": "client",
+            "evidence": "sh_fishing_medpond 564 terrain object 1254872230 shore-connected ice shelf; use its top, not the submerged pond bed."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [257.0, -0.1678, 255.0], estimated shelf top. Model 1587 and heading inferred from distant angler, not confirmed."
+          }
+        ],
+        "fishing_zone_id": [
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4Ee3hpEStUM 02:12-16, 03:32: hovering angler at an ice notch. (R) Plate indistinct; Hilbert inferred from 412143, 412149-50 and 412159."
+          },
+          {
+            "kind": "client",
+            "evidence": "sh_fishing_medpond 564 terrain object 1254872230 shore-connected ice shelf; use its top, not the submerged pond bed."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) [257.0, -0.1678, 255.0], estimated shelf top. Model 1587 and heading inferred from distant angler, not confirmed."
+          }
+        ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 412177: Hilbert quest reminders."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Match reminders to the active objective, not general Talk. Exact timing unconfirmed."
+          }
         ]
       },
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": 1.272297,
+      "fishing_zone_id": 564,
+      "quest_replies": [
+        {
+          "quest_id": 3070039,
+          "objective_ids": [
+            2
+          ],
+          "text_id": 412177,
+          "response_text_id": 4826
+        }
+      ]
     },
     {
       "npc_id": 9500005657,
@@ -27809,15 +28679,15 @@
       "services_reason": "Starts timed activity 265.",
       "position": [
         68.5,
-        60.87,
-        1181.4
+        60.9,
+        1182.4
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9632806738371298,
         0.0,
-        0.2684964495331087
+        0.0,
+        1.0
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_unanchored_default",
@@ -27836,7 +28706,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) position replaced by the video archive index; medium-confidence solve; the Legacy position was [76.22441, 61.77683, 1199.034]"
+          "evidence": "(R) Face the path 1 m inside the video estimate to keep all three boxes clear of the wall. The Legacy position was [76.22441, 61.77683, 1199.034]."
         }
       ],
       "field_sources": {

@@ -133,6 +133,18 @@ impl QuestEngine {
             return Some(OfferBlock::Done);
         }
         let done = |id: &u32| self.state.is_done(*id) || self.learned_referral(*id);
+        // A Dark Future: one team at a time, not a permanent exclusion.
+        // (R) First Bite and Howl of Hunger are the last playable team cards.
+        let other_team = match definition.id {
+            TEAM_WEREWOLF if !done(&3_957_089) => Some(TEAM_VAMPIRE),
+            TEAM_VAMPIRE if !done(&3_955_846) => Some(TEAM_WEREWOLF),
+            _ => None,
+        };
+        if let Some(by) = other_team
+            && matches!(status(&by), Some(QuestStatus::Offered | QuestStatus::Active | QuestStatus::Completed))
+        {
+            return Some(OfferBlock::Excluded { by });
+        }
         // T465: an excluded quest that is offered, active or completed closes this one, checked
         // before the prerequisite (Lxzxrus b84b467: two exclusive branches behind one
         // prerequisite were both offered). Abandoned reopens (R).

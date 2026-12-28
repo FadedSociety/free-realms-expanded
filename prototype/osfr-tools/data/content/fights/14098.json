@@ -110,6 +110,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14098 needs one native load of sg_random_encounter_creek with this roster. Server replay does not verify client rendering."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 11209 (icon_ui_combatstart_panelgraphic_robgoblinpondblasters.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",

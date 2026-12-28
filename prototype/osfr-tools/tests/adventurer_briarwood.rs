@@ -1,13 +1,8 @@
 //! T377: "Chapter 1: Rumors of Briarwood" (`3000033`) and "Chapter 1: Shrouded
 //! History" (`3000034`) are playable story beats after T330's Thugamug chapter.
 //!
-//! The two records live in `data/content/quests/adventurer.json`; the giver is
-//! Geoffrey (`9000000330`), already bound in `npcs/sanctuary.json`. E5's scout
-//! anchor is the shipped Sergeant Cargug row (`npcs/briarwood.json:9500000209`)
-//! and E6's druid target is Arch Druid Camellia
-//! (`npcs/shrouded_glade.json:9500000650`); both are positioned `legacy_data`
-//! rows, so `world::NpcVisibility` draws them in the open-world zone 0 at their
-//! authored position. No NPC, spawn, item, battle or wire shape is added.
+//! Geoffrey sends the player through three Hedge Maze openings, then to the
+//! Academy historian. Grimple's drawn GUID is distinct from his quest key.
 //!
 //! These tests drive the production paths: `Gameplay::handle_in_world` (26/8 ->
 //! 26/10 -> 26/6 -> 49/1/49/2), `Gameplay::on_location` (the server pose ->
@@ -62,7 +57,7 @@ const MISSING_SISTERS: u32 = 3_000_029;
 const THIEVERY: u32 = 3_000_032;
 const RUMORS: u32 = 3_000_033;
 const SHROUDED: u32 = 3_000_034;
-/// T502's Aiding our Allies: Camellia gives this one-goal quest at the same spot.
+/// Camellia gives a different quest; talking to her cannot substitute for Arestol.
 const AIDING: u32 = 3_000_380;
 /// The hollow retail middle records this slice deliberately leaves disabled.
 const SKIPPED: [u32; 2] = [3_000_030, 3_000_031];
@@ -83,8 +78,15 @@ const SHROUDED_END: u32 = 90_773;
 const CARGUG_POSITION: [f32; 3] = [-487.5454, -75.8251, 2242.396];
 /// Arch Druid Camellia's shipped `legacy_data` position in `npcs/shrouded_glade.json`.
 const CAMELLIA_POSITION: [f32; 3] = [103.6414, 69.12641, 1235.769];
-/// (R) T279's authored visit radius; E5 reuses it instead of inventing one.
-const VISIT_RADIUS: f32 = 8.0;
+const FREIDI: u64 = 9_500_000_133;
+const SPANO: u64 = 9_500_000_199;
+const GRIMPLE: u64 = 100_000_002_575; // drawn GUID, not the quest key
+const ARESTOL: u64 = 9_500_000_651;
+const SCOUTS: [[f32; 3]; 3] = [
+    [-863.0691, -50.1183, 1693.511],
+    [-817.5608, -52.5067, 1912.6678],
+    [-671.2023, -51.3755, 1829.59],
+];
 
 fn character(guid: u64, position: [f32; 3]) -> CharacterState {
     character_at_for(guid, 0, position)
@@ -254,11 +256,42 @@ fn open_end_screen(
     release_end_screen(game, at, quest, GEOFFREY, end_text, now + 2)
 }
 
+/// Walk each opening, then speak to its guard. Keep the packets for the no-dev-command check.
+fn scout_route(game: &mut Gameplay, now: &mut u64) -> Vec<Vec<u8>> {
+    let mut replies = Vec::new();
+    for (i, (actor, body)) in [(FREIDI, 91225), (SPANO, 91229), (GRIMPLE, 91233)].into_iter().enumerate() {
+        let id = i as u32 * 2 + 1;
+        let at = character(CHARACTER, SCOUTS[i]);
+        *now += 100;
+        let visit = game.on_location(&at, *now).unwrap();
+        assert!(objective_update(&visit, RUMORS, id, 1));
+        assert!(objective_complete(&visit, RUMORS, id));
+        assert!(objective_activated(&visit, RUMORS, id + 1));
+        replies.extend(visit.replies);
+        assert!(!game.on_location(&at, *now + 1).unwrap().changed, "duplicate scout");
+        let position = if actor == GRIMPLE {
+            [-666.5224, -50.62776, 1828.201]
+        } else {
+            content_position("briarwood.json", actor)
+        };
+        let at_guard = character(CHARACTER, position);
+        let page = talk(game, &at_guard, actor, *now + 10);
+        assert_eq!(npc_quest_chain::dialogue_body(&page), body);
+        assert_eq!(counts(game, RUMORS)[id as usize], 0, "wait for the answer");
+        replies.extend(page.replies);
+        let answer = send(game, &at_guard, &npc_quest_chain::dialogue_choice(1), *now + 20);
+        assert!(objective_complete(&answer, RUMORS, id + 1));
+        assert!(objective_activated(&answer, RUMORS, id + 2));
+        replies.extend(answer.replies);
+    }
+    assert_eq!(counts(game, RUMORS), [1, 1, 1, 1, 1, 1, 0]);
+    replies
+}
+
 /// Accept, scout and turn in E5, collecting every production reply the path sent.
 fn complete_rumors(
     game: &mut Gameplay,
     at_geoffrey: &CharacterState,
-    at_cargug: &CharacterState,
     now: &mut u64,
 ) -> Vec<Vec<u8>> {
     let mut replies = Vec::new();
@@ -267,13 +300,7 @@ fn complete_rumors(
     *now += 2;
     let accepted = accept(game, at_geoffrey, RUMORS, *now);
     replies.extend(accepted.replies);
-    *now += 100;
-    let visited = game
-        .on_location(at_cargug, *now)
-        .expect("the scout position is accepted");
-    assert!(visited.changed, "the scout advances E5");
-    assert_eq!(counts(game, RUMORS), [1, 0]);
-    replies.extend(visited.replies);
+    replies.extend(scout_route(game, now));
     *now += 100;
     let end = open_end_screen(game, at_geoffrey, RUMORS, RUMORS_END, *now);
     assert_eq!(end_screen_reward(&end), (REWARD_COINS, REWARD_XP));
@@ -308,8 +335,6 @@ fn assert_unchanged(game: &Gameplay, before: &(GameplayState, Vec<u8>), label: &
 
 #[test]
 fn rumors_of_briarwood_is_offered_after_thugamugs_thievery() {
-    // The record: E5's text ids, a prerequisite on the playable E4, the copied
-    // Cargug anchor, the return Talk and the small-referral reward.
     let record = quest_record(RUMORS);
     assert_eq!(record["enabled"], json!(true));
     assert_eq!(record["title_string_id"], json!(RUMORS_TITLE));
@@ -319,17 +344,8 @@ fn rumors_of_briarwood_is_offered_after_thugamugs_thievery() {
     assert_eq!(record["giver_npc_id"], json!(GEOFFREY));
     assert_eq!(record["prerequisite_quest_ids"], json!([THIEVERY]));
     let objectives = record["objectives"].as_array().unwrap();
-    assert_eq!(objectives.len(), 2);
-    assert_eq!(objectives[0]["kind"], json!("visit_position"));
-    assert_eq!(objectives[0]["id"], json!(1));
-    assert_eq!(objectives[0]["zone_id"], json!(0));
-    let authored_anchor: [f32; 3] =
-        serde_json::from_value(objectives[0]["position"].clone()).expect("finite visit position");
-    assert_eq!(authored_anchor, CARGUG_POSITION);
-    assert_eq!(objectives[0]["radius"], json!(VISIT_RADIUS));
-    assert_eq!(objectives[1]["kind"], json!("talk_to_npc"));
-    assert_eq!(objectives[1]["id"], json!(2));
-    assert_eq!(objectives[1]["npc_id"], json!(GEOFFREY));
+    assert_eq!(objectives.len(), 7);
+    assert_eq!(objectives[6]["npc_id"], json!(GEOFFREY));
     for objective in objectives {
         assert!(
             objective["source"]
@@ -349,18 +365,6 @@ fn rumors_of_briarwood_is_offered_after_thugamugs_thievery() {
             .is_some_and(|source| !source.is_empty()),
         "the reward row carries provenance"
     );
-
-    // The anchor is the shipped Sergeant Cargug legacy_data row, copied verbatim.
-    let cargug = npc_row("briarwood.json", CARGUG);
-    assert_eq!(cargug["name"], json!("Sergeant Cargug"));
-    assert_eq!(cargug["placement"], json!("legacy_data"));
-    assert!(
-        cargug["roles"]
-            .as_array()
-            .is_some_and(|roles| roles.iter().any(|role| role == "quest_giver")),
-        "the anchor is an established quest giver"
-    );
-    assert_eq!(row_position(&cargug), CARGUG_POSITION);
 
     // E4 stays enabled; E2/E3 stay disabled and hollow, so the chain can only be
     // E4 -> E5 rather than E2/E3 -> E5.
@@ -427,16 +431,42 @@ fn rumors_of_briarwood_is_offered_after_thugamugs_thievery() {
 }
 
 #[test]
+fn two_counter_scout_saves_keep_their_report_and_never_reopen_a_paid_reward() {
+    let fixture = Fixture::minimal(CHARACTER);
+    for (old, status, pending, expected) in [
+        ([0, 0], QuestStatus::Active, false, [0; 7]),
+        ([1, 0], QuestStatus::Active, false, [1, 1, 1, 1, 1, 1, 0]),
+        ([1, 1], QuestStatus::Active, true, [1; 7]),
+        ([1, 1], QuestStatus::Completed, false, [1; 7]),
+    ] {
+        let mut state = chapter_prerequisites(CHARACTER);
+        state.quests.insert(RUMORS, QuestProgress { status: status.clone(), counts: old.to_vec() });
+        state.pending_turnin = pending.then_some(RUMORS);
+        state.pending_turnin_actor = pending.then_some(GEOFFREY);
+        let mut game = player(&fixture, CHARACTER, state);
+        assert_eq!(counts(&game, RUMORS), expected);
+        assert_eq!(pending_turnin(&game), pending.then_some(RUMORS));
+        assert_eq!(quest_status(&game, RUMORS), status);
+        let at = character(CHARACTER, geoffrey_position());
+        if pending {
+            let card = open_end_screen(&mut game, &at, RUMORS, RUMORS_END, 1000);
+            assert_eq!(end_screen_reward(&card), (REWARD_COINS, REWARD_XP));
+        } else {
+            assert_packet_changes_nothing(&mut game, &at, &quest_end_reply(RUMORS), 1000, "not payable");
+        }
+    }
+}
+
+#[test]
 fn the_briarwood_scout_and_return_pay_once_and_survive_reload() {
     let fixture = Fixture::minimal(CHARACTER);
     let at_geoffrey = character(CHARACTER, geoffrey_position());
-    let at_cargug = character(CHARACTER, CARGUG_POSITION);
     let mut game = player(&fixture, CHARACTER, chapter_prerequisites(CHARACTER));
     let mut now = 1_000;
 
     offer(&mut game, &at_geoffrey, GEOFFREY, RUMORS, now);
     accept(&mut game, &at_geoffrey, RUMORS, now + 2);
-    assert_eq!(counts(&game, RUMORS), [0, 0]);
+    assert_eq!(counts(&game, RUMORS), [0; 7]);
 
     // Mid-quest reconnect: the accepted quest and its zero counters survive.
     let mut game = save_and_reload(
@@ -447,32 +477,17 @@ fn the_briarwood_scout_and_return_pay_once_and_survive_reload() {
         "rumors-mid-quest.json",
     );
     assert_eq!(quest_status(&game, RUMORS), QuestStatus::Active);
-    assert_eq!(counts(&game, RUMORS), [0, 0]);
+    assert_eq!(counts(&game, RUMORS), [0; 7]);
 
-    // The server pose at the copied Cargug anchor completes objective 1 and
-    // activates the return Talk (49/9 -> 49/10 -> 49/8).
-    now += 100;
-    let visited = game
-        .on_location(&at_cargug, now)
-        .expect("the scout position is accepted");
-    assert!(visited.changed, "the scout position advances E5");
-    assert_eq!(counts(&game, RUMORS), [1, 0]);
-    assert!(objective_update(&visited, RUMORS, 1, 1));
-    assert!(objective_complete(&visited, RUMORS, 1));
-    assert!(objective_activated(&visited, RUMORS, 2));
+    let reminder = talk(&mut game, &at_geoffrey, GEOFFREY, now + 10);
+    assert_eq!(npc_quest_chain::dialogue_body(&reminder), 390503);
+    scout_route(&mut game, &mut now);
 
-    // A second visit cannot double-count a completed visit objective.
-    let again = game
-        .on_location(&at_cargug, now + 1)
-        .expect("the repeated position is accepted");
-    assert!(!again.changed, "a completed visit does not advance again");
-    assert_eq!(counts(&game, RUMORS), [1, 0]);
-
-    // The return Talk completes objective 2 and leaves the 49/13 pending for 26/6.
+    // Geoffrey completes the report and holds 49/13 until the player's reply.
     now += 100;
     let talked = talk(&mut game, &at_geoffrey, GEOFFREY, now);
     assert!(talked.changed, "the return Talk advances E5");
-    assert_eq!(counts(&game, RUMORS), [1, 1]);
+    assert_eq!(counts(&game, RUMORS), [1; 7]);
     assert_eq!(pending_turnin(&game), Some(RUMORS));
     assert!(
         !talked
@@ -492,7 +507,7 @@ fn the_briarwood_scout_and_return_pay_once_and_survive_reload() {
         "rumors-pending.json",
     );
     assert_eq!(pending_turnin(&game), Some(RUMORS));
-    assert_eq!(counts(&game, RUMORS), [1, 1]);
+    assert_eq!(counts(&game, RUMORS), [1; 7]);
     now += 100;
     let end = open_end_screen(&mut game, &at_geoffrey, RUMORS, RUMORS_END, now);
     assert_eq!(end_screen_reward(&end), (REWARD_COINS, REWARD_XP));
@@ -572,7 +587,8 @@ fn shrouded_history_is_offered_after_the_briarwood_scout() {
     let objectives = record["objectives"].as_array().unwrap();
     assert_eq!(objectives.len(), 2);
     assert_eq!(objectives[0]["kind"], json!("talk_to_npc"));
-    assert_eq!(objectives[0]["npc_id"], json!(CAMELLIA));
+    assert_eq!(objectives[0]["npc_id"], json!(ARESTOL));
+    assert_eq!(objectives[0]["text_string_id"], json!(90778));
     assert_eq!(objectives[1]["kind"], json!("talk_to_npc"));
     assert_eq!(objectives[1]["npc_id"], json!(GEOFFREY));
     for objective in objectives {
@@ -596,7 +612,6 @@ fn shrouded_history_is_offered_after_the_briarwood_scout() {
 
     let fixture = Fixture::minimal(CHARACTER);
     let at_geoffrey = character(CHARACTER, geoffrey_position());
-    let at_cargug = character(CHARACTER, CARGUG_POSITION);
     let at_camellia = character(CHARACTER, CAMELLIA_POSITION);
     let mut game = player(&fixture, CHARACTER, chapter_prerequisites(CHARACTER));
     let mut now = 1_000;
@@ -613,12 +628,7 @@ fn shrouded_history_is_offered_after_the_briarwood_scout() {
     accept(&mut game, &at_geoffrey, RUMORS, now + 2);
 
     // Complete E5 through its real scout and turn-in.
-    now += 100;
-    let visited = game
-        .on_location(&at_cargug, now)
-        .expect("the scout position is accepted");
-    assert!(visited.changed);
-    assert_eq!(counts(&game, RUMORS), [1, 0]);
+    scout_route(&mut game, &mut now);
     now += 100;
     let end = open_end_screen(&mut game, &at_geoffrey, RUMORS, RUMORS_END, now);
     assert_eq!(end_screen_reward(&end), (REWARD_COINS, REWARD_XP));
@@ -655,28 +665,27 @@ fn shrouded_history_is_offered_after_the_briarwood_scout() {
     assert_eq!(quest_status(&game, SHROUDED), QuestStatus::Active);
     assert_eq!(counts(&game, SHROUDED), [0, 0]);
 
-    // The shipped Arch Druid Camellia actor completes the druid-records step.
+    let reminder = talk(&mut game, &at_geoffrey, GEOFFREY, now + 10);
+    assert_eq!(npc_quest_chain::dialogue_body(&reminder), 390507);
+    // Camellia still offers Aiding our Allies but cannot advance the historian step.
     now += 100;
-    let talked = talk(&mut game, &at_camellia, CAMELLIA, now);
-    assert!(talked.changed, "Camellia advances the druid step");
+    offer(&mut game, &at_camellia, CAMELLIA, AIDING, now);
+    accept(&mut game, &at_camellia, AIDING, now + 2);
+    assert_eq!(counts(&game, SHROUDED), [0, 0]);
+    let at_arestol = character(CHARACTER, content_position("shrouded_glade.json", ARESTOL));
+    let first = talk(&mut game, &at_arestol, ARESTOL, now + 10);
+    assert_eq!(npc_quest_chain::dialogue_body(&first), 91245);
+    let next = npc_quest_chain::dialogue_choice(1);
+    let second = send(&mut game, &at_arestol, &next, now + 20);
+    assert_eq!(npc_quest_chain::dialogue_body(&second), 91247);
+    assert_eq!(counts(&game, SHROUDED), [0, 0]);
+    let talked = send(&mut game, &at_arestol, &next, now + 30);
     assert_eq!(counts(&game, SHROUDED), [1, 0]);
     assert!(objective_update(&talked, SHROUDED, 1, 1));
     assert!(objective_complete(&talked, SHROUDED, 1));
     assert!(objective_activated(&talked, SHROUDED, 2));
-
-    // Talking to her again changes nothing once there is nothing left to offer. T502
-    // made her the giver of Aiding our Allies (3000380), so accept that quest first;
-    // the repeat Talk then has no eligible quest and must be a no-op.
-    let mut repeat_now = now + 10;
-    offer(&mut game, &at_camellia, CAMELLIA, AIDING, repeat_now);
-    accept(&mut game, &at_camellia, AIDING, repeat_now + 2);
-    assert_no_offer(
-        &mut game,
-        &at_camellia,
-        CAMELLIA,
-        &mut repeat_now,
-        "a repeated druid Talk",
-    );
+    let mut repeat_now = now + 40;
+    assert_no_offer(&mut game, &at_arestol, ARESTOL, &mut repeat_now, "repeat historian Talk");
     assert_eq!(counts(&game, SHROUDED), [1, 0]);
 
     // Return Talk to Geoffrey completes objective 2 and holds the 49/13.
@@ -749,26 +758,20 @@ fn a_wrong_position_or_npc_or_forged_turn_in_changes_nothing() {
     offer(&mut game, &at_geoffrey, GEOFFREY, RUMORS, now);
     accept(&mut game, &at_geoffrey, RUMORS, now + 2);
 
-    // Nine metres east of the anchor is outside the 8 m radius.
-    let outside = character(
-        CHARACTER,
-        [
-            CARGUG_POSITION[0] + 9.0,
-            CARGUG_POSITION[1],
-            CARGUG_POSITION[2],
-        ],
-    );
+    let mut outside = SCOUTS[0];
+    outside[0] += 4.0;
+    let outside = character(CHARACTER, outside);
     let before = capture(&game);
     let moved = game
         .on_location(&outside, now + 10)
         .expect("the outside position is accepted");
     assert!(!moved.changed, "a position outside 8 m is not the scout");
-    assert_unchanged(&game, &before, "a visit outside the 8 m radius");
-    assert_eq!(counts(&game, RUMORS), [0, 0]);
+    assert_unchanged(&game, &before, "outside the entrance radius");
+    assert_eq!(counts(&game, RUMORS), [0; 7]);
 
     // The same point in the NPC row's authored regional zone is not the open-world
     // anchor. (The visit objective is authored in local zone 0.)
-    let mut wrong_zone = at_cargug.clone();
+    let mut wrong_zone = character(CHARACTER, SCOUTS[0]);
     wrong_zone.zone_id = 2;
     let before = capture(&game);
     let moved = game
@@ -776,10 +779,12 @@ fn a_wrong_position_or_npc_or_forged_turn_in_changes_nothing() {
         .expect("the regional-zone position is accepted");
     assert!(!moved.changed, "another zone is not the scout anchor");
     assert_unchanged(&game, &before, "a visit in another zone");
-    assert_eq!(counts(&game, RUMORS), [0, 0]);
+    assert_eq!(counts(&game, RUMORS), [0; 7]);
 
-    // A nearby non-target NPC (Cargug is a quest giver with no bound quest) cannot
-    // advance the scout or consume the open menu.
+    // Neither the old shortcut nor a later opening is the entrance.
+    for wrong in [at_cargug.clone(), character(CHARACTER, SCOUTS[2])] {
+        assert!(!game.on_location(&wrong, now + 3).unwrap().changed);
+    }
     let before = capture(&game);
     assert_no_offer(
         &mut game,
@@ -789,7 +794,7 @@ fn a_wrong_position_or_npc_or_forged_turn_in_changes_nothing() {
         "a nearby non-target NPC",
     );
     assert_unchanged(&game, &before, "a nearby non-target NPC");
-    assert_eq!(counts(&game, RUMORS), [0, 0]);
+    assert_eq!(counts(&game, RUMORS), [0; 7]);
 
     // Forged accepts and premature turn-ins are clean refusals.
     let before = capture(&game);
@@ -823,12 +828,7 @@ fn a_wrong_position_or_npc_or_forged_turn_in_changes_nothing() {
     assert_unchanged(&game, &before, "a 49/14 for an unstarted quest");
 
     // After the scout but before the return Talk the quest is not ready yet.
-    now += 100;
-    let visited = game
-        .on_location(&at_cargug, now)
-        .expect("the scout position is accepted");
-    assert!(visited.changed);
-    assert_eq!(counts(&game, RUMORS), [1, 0]);
+    scout_route(&mut game, &mut now);
     let before = capture(&game);
     assert_packet_changes_nothing(
         &mut game,
@@ -838,7 +838,7 @@ fn a_wrong_position_or_npc_or_forged_turn_in_changes_nothing() {
         "a premature 49/14",
     );
     assert_unchanged(&game, &before, "a premature 49/14");
-    assert_eq!(counts(&game, RUMORS), [1, 0]);
+    assert_eq!(counts(&game, RUMORS), [1, 1, 1, 1, 1, 1, 0]);
 
     // A near-cap wallet makes the content's 26-coin grant overflow the client's
     // i32 coin field. The refusal must not pay XP or an item, must leave the
@@ -851,12 +851,10 @@ fn a_wrong_position_or_npc_or_forged_turn_in_changes_nothing() {
         chapter_prerequisites(CHARACTER),
         Some(near_cap),
     );
-    let capped_now = 1_000;
+    let mut capped_now = 1_000;
     offer(&mut capped, &at_geoffrey, GEOFFREY, RUMORS, capped_now);
     accept(&mut capped, &at_geoffrey, RUMORS, capped_now + 2);
-    capped
-        .on_location(&at_cargug, capped_now + 100)
-        .expect("the scout position is accepted");
+    scout_route(&mut capped, &mut capped_now);
     let talked = talk(&mut capped, &at_geoffrey, GEOFFREY, capped_now + 200);
     assert!(talked.changed);
     assert_eq!(pending_turnin(&capped), Some(RUMORS));
@@ -893,9 +891,8 @@ fn two_players_each_own_the_chain() {
 
     // B is a fresh Adventurer: E5 is neither offered nor paid to B by A's run.
     let b_before = capture(&b);
-    let a_at_cargug = character(CHARACTER, CARGUG_POSITION);
     let mut now = 1_000;
-    complete_rumors(&mut a, &a_at, &a_at_cargug, &mut now);
+    complete_rumors(&mut a, &a_at, &mut now);
     assert_eq!(quest_status(&a, RUMORS), QuestStatus::Completed);
     assert_unchanged(&b, &b_before, "A's chapter");
     assert!(
@@ -928,7 +925,6 @@ fn two_players_each_own_the_chain() {
 fn the_chapter_uses_no_dev_commands_and_leaves_the_character_free() {
     let fixture = Fixture::minimal(CHARACTER);
     let at_geoffrey = character(CHARACTER, geoffrey_position());
-    let at_cargug = character(CHARACTER, CARGUG_POSITION);
     let mut game = player(&fixture, CHARACTER, chapter_prerequisites(CHARACTER));
     let mut now = 1_000;
     let coins_before = coins(&game);
@@ -937,7 +933,7 @@ fn the_chapter_uses_no_dev_commands_and_leaves_the_character_free() {
 
     // Only the production quest/menu packets drive the chapter: no realm chat
     // command, no dev teleport, no `realm level`/`realm coins`.
-    let replies = complete_rumors(&mut game, &at_geoffrey, &at_cargug, &mut now);
+    let replies = complete_rumors(&mut game, &at_geoffrey, &mut now);
     for packet in &replies {
         assert!(
             !packet.starts_with(&[38, 0, 12, 0]),

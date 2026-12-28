@@ -118,11 +118,30 @@ fn snowballs_are_seasonal_and_per_player_not_per_quest() {
     assert_eq!(count(&game, 70454), after);
 }
 
+fn everett_quest(game: &mut Gameplay, now: u64) -> Outcome {
+    let actor = 9_500_000_745;
+    let shown = talk_to(game, actor, now);
+    let response = npc_interaction::QUEST_CHOICE_RESPONSE;
+    if !shown.replies.iter().any(|packet| packet.starts_with(&[26, 0, 3, 0])
+        && npc_interaction::decode_dialogue_26_3(packet).unwrap().choices.iter()
+            .any(|row| row[0] == response as u32))
+    {
+        return shown;
+    }
+    let mut choose = vec![26, 0, 6, 0];
+    choose.extend(response.to_le_bytes());
+    let (_, position) = game.npc_interaction.as_ref().unwrap().location(actor).unwrap();
+    let player = CharacterState { position, ..at_trina(game) };
+    game.handle_in_world(&choose, &player, now + 20).unwrap()
+}
+
 /// Everett supplies the one cookie not dropped by Crafty Robgoblins.
 fn earn_penguin_cookie(game: &mut Gameplay) {
     let id = 3_954_720;
-    let everett = 9_500_000_745;
-    assert!(game.npc_quests.as_mut().unwrap().offer(id, everett).changed);
+    let cookies = count(game, 76_634);
+    let offer = everett_quest(game, 2_000);
+    assert!(offer.replies.iter().any(|packet| packet.starts_with(&[49, 0, 1, 0])));
+    assert_eq!(game.npc_quests.as_ref().unwrap().state().pending_offer, Some(id));
     reply(game, id, 2);
     let player = at_tree(game);
     game.update_npc_visibility(&player).unwrap();
@@ -139,11 +158,12 @@ fn earn_penguin_cookie(game: &mut Gameplay) {
         game.tick(&player, now + 5_000).unwrap();
     }
     let coal = count(game, 70454);
-    talk_to(game, everett, 350_000);
+    let turn_in = everett_quest(game, 350_000);
+    assert!(turn_in.replies.iter().any(|packet| packet.starts_with(&[49, 0, 13, 0])));
     assert_eq!(count(game, 70454), coal - 50);
     assert_eq!(game.npc_quests.as_ref().unwrap().state().pending_turnin, Some(id));
     reply(game, id, 14);
-    assert_eq!(count(game, 76_634), 1);
+    assert_eq!(count(game, 76_634), cookies + 1);
 }
 
 /// Drive the production event consumer and 49/14. The snowball challenge producer
@@ -221,7 +241,28 @@ fn all_twelve_earned_days_open_at_trina_once_even_after_trade_and_relog() {
     assert_eq!(game.twelve_days.unwrap().earned, ALL);
     assert_eq!(count(&game, BEAR), 0, "not before opening day");
     let save: GameplayState = serde_json::from_slice(&serde_json::to_vec(&game.state()).unwrap()).unwrap();
+    let cookie = 3_954_720;
+    let journal = save.npc_quests.as_ref().unwrap();
+    assert_eq!(journal.completions(cookie), 1);
+    assert_eq!(journal.pending_turnin, None);
+    assert_eq!(save.inventory.coins, game.inventory_state().coins);
+    println!("saved quest {cookie} run 1: {} objectives, balance {}, snowballs",
+        journal.quests[&cookie].counts.len(), save.inventory.coins);
+    let mut early = load(OPEN - 1, Some(save.clone()));
+    everett_quest(&mut early, 2_000);
+    assert_ne!(early.npc_quests.as_ref().unwrap().state().pending_offer, Some(cookie));
+    assert_eq!(early.inventory_state(), &save.inventory);
     let mut game = load(OPEN, Some(save));
+    let coins = game.inventory_state().coins;
+    earn_penguin_cookie(&mut game);
+    let second: GameplayState = serde_json::from_slice(&serde_json::to_vec(&game.state()).unwrap()).unwrap();
+    let journal = second.npc_quests.as_ref().unwrap();
+    assert_eq!(journal.completions(cookie), 2);
+    assert_eq!(journal.pending_turnin, None);
+    assert_eq!(second.inventory.coins, coins + 5);
+    println!("saved quest {cookie} run 2: {} objectives, balance {}, snowballs",
+        journal.quests[&cookie].counts.len(), second.inventory.coins);
+    let mut game = load(OPEN, Some(second));
     let mut owned = game.clone();
     owned.inventory.grant(0, BEAR, 1).unwrap();
     let sc = wallet(&owned).balance;

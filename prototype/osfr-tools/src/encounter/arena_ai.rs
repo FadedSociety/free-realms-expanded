@@ -84,6 +84,8 @@ pub(super) struct RailJump {
     start: u64,
     duration: u64,
     height: f32,
+    // Last wire pose, not the floor used for hit tests and loot.
+    pub(super) airborne_y: f32,
 }
 
 fn rail_entry(run: &director::Run, guid: u64) -> Option<[f32; 3]> {
@@ -206,6 +208,7 @@ impl RailJump {
             start: now,
             duration: (1000. * (travel - approach) / speed).clamp(250., 1500.) as u64,
             height: rail.height,
+            airborne_y: from[1],
         })
     }
 
@@ -234,11 +237,12 @@ impl RailJump {
         std::array::from_fn(|j| self.from[j] + t * (self.to[j] - self.from[j]))
     }
 
-    fn launch(&self, state: &mut EnemyState, zone: u32, out: &mut EncounterOutcome) {
+    fn launch(&mut self, state: &mut EnemyState, zone: u32, out: &mut EncounterOutcome) {
         // Native 0096d370 applies each positive queue entry as a new lift.
         // Supply the initial derivative once; subsequent poses must not relaunch it.
         let rise = self.to[1] - self.from[1] + 4. * self.height;
         state.position = self.from;
+        self.airborne_y = self.from[1];
         out.replies.push(animation(state.guid, 103, false)); // loc_jump
         out.replies.push(crate::jump_relay::relay(
             state.guid,
@@ -252,10 +256,11 @@ impl RailJump {
         out.changed = true;
     }
 
-    fn advance(&self, state: &mut EnemyState, now: u64, out: &mut EncounterOutcome) -> bool {
+    fn advance(&mut self, state: &mut EnemyState, now: u64, out: &mut EncounterOutcome) -> bool {
         let t = (now.saturating_sub(self.start) as f32 / self.duration as f32).min(1.);
         state.position = self.baseline(t);
         let at = self.pose(state.position, t);
+        self.airborne_y = at[1];
         // 0090de90 treats bit 0 as zero speed. Keep the launch moving until
         // touchdown; 0092e860 sets bit 1 when vertical velocity turns negative.
         let vertical = self.to[1] - self.from[1] + 4. * self.height * (1. - 2. * t);
@@ -562,7 +567,7 @@ impl ArenaSim {
                 continue;
             }
             // Finish a launch even if the target turns or a stun arrives mid-flight.
-            if let Some(jump) = self.jumps.get(&guid) {
+            if let Some(jump) = self.jumps.get_mut(&guid) {
                 if self.moving.contains(&guid) {
                     if jump.advance(&mut states[i], now_ms, out) {
                         out.replies.push(animation(guid, 105, false)); // loc_land
@@ -1142,17 +1147,9 @@ impl ArenaSim {
         step: f32,
         out: &mut EncounterOutcome,
     ) {
-        let away = facing(t.position, s.position).unwrap_or([1., 0., 0.]);
-        let directions = [away, [away[2], 0.0, -away[0]], [-away[2], 0.0, away[0]]];
-        let next = directions.into_iter().find_map(|d| {
-            let [x, y, z] = s.position;
-            let raw = [x + d[0] * step, y, z + d[2] * step];
-            if horizontal_distance(raw, actor.position) > leash {
-                return None;
-            }
-            walk_step(t.ground, s.position, raw).map(|p| (p, d))
-        });
-        let Some((next, heading)) = next else {
+        let Some((next, heading)) = retreat_step(
+            t.ground, s.position, t.position, actor.position, leash, step,
+        ) else {
             self.stop(actor.guid, out);
             return;
         };
@@ -1223,6 +1220,34 @@ impl ArenaSim {
             }
         }
     }
+}
+
+/// At the home radius even a tangent ends outside the circle. Project each
+/// candidate back onto the leash before checking the floor and swept path.
+pub(super) fn retreat_step(
+    ground: &Ground, from: [f32; 3], player: [f32; 3], home: [f32; 3], leash: f32, step: f32,
+) -> Option<([f32; 3], [f32; 3])> {
+    let away = facing(player, from).unwrap_or([1., 0., 0.]);
+    let directions = [away, [away[2], 0., -away[0]], [-away[2], 0., away[0]]];
+    directions.into_iter().find_map(|d| {
+        let mut to = [from[0] + d[0] * step, from[1], from[2] + d[2] * step];
+        let radius = horizontal_distance(to, home);
+        if radius > leash {
+            // A chaser may already be past its spawn radius. Never snap it home.
+            if horizontal_distance(from, home) > leash { return None; }
+            let scale = (leash - 0.001).max(0.) / radius;
+            for axis in [0, 2] {
+                to[axis] = home[axis] + (to[axis] - home[axis]) * scale;
+            }
+            if horizontal_distance(to, home) > leash
+                || horizontal_distance(to, player) <= horizontal_distance(from, player)
+            {
+                return None;
+            }
+        }
+        let heading = facing(from, to)?;
+        walk_step(ground, from, to).map(|next| (next, heading))
+    })
 }
 
 /// Close, same-target melee pursuers each own a sector. The first approach sets the

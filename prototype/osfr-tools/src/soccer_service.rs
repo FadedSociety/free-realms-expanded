@@ -100,6 +100,9 @@ pub const PASS_ACTION: u32 = 1;
 const BOT_ID_BASE: u64 = u64::MAX - 7;
 /// L943: the live 76/14 states of a running and a standing bot.
 const BOT_RUNNING: u8 = 2;
+// Retail 76/14: Juke360WithBall (frames 6797, 9094), RunWithBall (6713, 6920, 9159).
+const BOT_JUKE: u8 = 6;
+const BOT_DRIBBLE: u8 = 11;
 /// L955: seconds between a moving bot's poses, as live (scratchpad derby/bot_poses.py: 0.153 s).
 const BOT_POSE_EVERY: f32 = 0.15;
 /// L955: a bot keeps its stick while the AI's heading stays within 45 degrees of it (cos 45).
@@ -382,7 +385,7 @@ pub enum ServiceEvent {
     Setup(SoccerPacket),
     /// L955: a bot's control stick (76/16 UpdatePlayerControls), as live: x and z are -1, 0 or 1
     /// and the client moves the bot along normalize(x, -z).
-    Controls { player: u64, stick: [f32; 2] },
+    Controls { player: u64, stick: [f32; 2], controls: u32 },
     /// L942: a power-up spawn, clear (76/9) or grab (76/10) from `soccer_pickups`.
     Pickup(SoccerPacket),
     /// L943: a bot's 76/14 state. The live server sent one on every start (state 2, with the move
@@ -419,8 +422,8 @@ pub enum ServiceEvent {
         scale: f32,
         previous: u64,
     },
-    /// R scoreboard step; the candidate wire carries `[a, b, a + b]`.
-    Goal { score: [u32; 2] },
+    /// Goal effect on the pitch. The running score travels separately in 76/5.
+    Goal { end: u32, scoring_team: u32 },
     /// R sub-13 impulse candidate for an accepted kick/pass. `vector` is the
     /// server unit direction (`w` zero); `charge` uses the client-proven
     /// `aux / 255`; `power`, `action` and `value_c` mapping remain R.
@@ -454,10 +457,10 @@ impl ServiceEvent {
     pub fn packet(&self) -> SoccerPacket {
         match self {
             ServiceEvent::Setup(packet) | ServiceEvent::Pickup(packet) => packet.clone(),
-            ServiceEvent::Controls { player, stick } => SoccerPacket::UpdatePlayerControls {
+            ServiceEvent::Controls { player, stick, controls } => SoccerPacket::UpdatePlayerControls {
                 player: *player,
                 direction: *stick,
-                controls: 0,
+                controls: *controls,
             },
             ServiceEvent::BotState {
                 player,
@@ -470,7 +473,7 @@ impl ServiceEvent {
                 // As sent live: running is up (0, 1, 0, 0) then the move direction; standing and
                 // kicking face the direction with no move; then the position.
                 let direction = [direction[0], 0.0, direction[1], 0.0];
-                let (first, second) = if *state == BOT_RUNNING {
+                let (first, second) = if matches!(*state, BOT_RUNNING | BOT_DRIBBLE | BOT_JUKE) {
                     ([0.0, 1.0, 0.0, 0.0], direction)
                 } else {
                     (direction, [0.0; 4])
@@ -538,8 +541,8 @@ impl ServiceEvent {
                 scale: *scale,
                 previous: *previous,
             },
-            ServiceEvent::Goal { score } => SoccerPacket::GoalMade {
-                fields: [score[0], score[1], score[0] + score[1]],
+            ServiceEvent::Goal { end, scoring_team } => SoccerPacket::GoalMade {
+                fields: [0, *end, *scoring_team],
             },
             ServiceEvent::Impulse {
                 vector,
@@ -708,12 +711,12 @@ fn role(bot: bool, team: u32, slot: u32) -> String {
     }
 }
 
-/// L947: the team counters the results board shows per half (76/5 words 4..11 as pairs of team 0,
-/// team 1). Shots on goal comes first (the live server's shot raised word 5); the rest is R.
+/// 76/5 words 4..11, team pairs: shots, knockdowns, dodges, steals (SoccerState.as).
+/// Retail 6917, 7192 and 8031 raise words 9, 5 and 11 respectively for team 1.
 const SHOTS: usize = 0;
-const STEALS: usize = 1;
+const KNOCKDOWNS: usize = 1;
 const DODGES: usize = 2;
-const KNOCKDOWNS: usize = 3;
+const STEALS: usize = 3;
 /// What a lost match pays: `percent` of the win's coins and job XP, or `None` for nothing at all.
 fn played_grant(win: &RewardGrant, percent: u32) -> Option<RewardGrant> {
     let share = |value: u32| u32::try_from(u64::from(value) * u64::from(percent) / 100).unwrap_or(value);
@@ -726,17 +729,24 @@ fn played_grant(win: &RewardGrant, percent: u32) -> Option<RewardGrant> {
     (grant.coins > 0 || !grant.job_xp.is_empty()).then_some(grant)
 }
 
-/// L947: a player's results row (76/15 words, R past the live goal in word 3 and knockdown in 1).
-const PLAYER_STEALS: usize = 0;
-const PLAYER_KNOCKDOWNS: usize = 1;
+/// 76/15: the clean slide steal at 8031 adds one to word 1 and 25,000 to the score,
+/// not a second credit for a knockdown. Jukes at 6917/9157 and the goal at 9507 pin 2/3.
+const PLAYER_KNOCKDOWNS: usize = 0;
+const PLAYER_STEALS: usize = 1;
 const PLAYER_DODGES: usize = 2;
 const PLAYER_GOALS: usize = 3;
-const PLAYER_SCORE: usize = 4;
-/// (R) What each counts toward the row's score: the client's tooltip names goals, knockdowns,
-/// steals and dodges (416504). Fitted to the boards in `xnSYw_7vi5E_418.00`, not an exact fit.
-const GOAL_POINTS: u32 = 140_250;
-const STEAL_POINTS: u32 = 25_000;
-const DODGE_POINTS: u32 = 30_025;
+
+/// (R) Exact fit to the results in xnSYw_7vi5E 418s (3-1) and Ir9bEThVL40 102s (0-3).
+/// The scorer at 9507 goes from 30,025 to 170,275: one goal and a one-goal lead.
+fn player_row(player: u64, stats: [u32; 4], lead: u32) -> ServiceEvent {
+    let [knockdowns, steals, dodges, goals] = stats;
+    let score = knockdowns * 20_125 + steals * 25_000 + dodges * 30_025
+        + goals * 65_250 + lead * 75_000;
+    ServiceEvent::Setup(SoccerPacket::UpdatePlayerStats {
+        player,
+        words: [knockdowns, steals, dodges, goals, score],
+    })
+}
 
 /// L947: what the scoreboard and the results board count.
 #[derive(Clone, Debug, Default)]
@@ -744,7 +754,7 @@ struct Tally {
     last_goal_team: Option<u32>,
     /// [half][stat][team].
     team: [[[u32; 2]; 4]; 2],
-    players: BTreeMap<u64, [u32; 5]>,
+    players: BTreeMap<u64, [u32; 4]>,
 }
 
 /// A joined session's server-assigned roster entry.
@@ -774,11 +784,10 @@ pub struct SoccerService {
     bot_memory: BTreeMap<u64, crate::soccer_bots::BotMemory>,
     /// L955: (time, facing, speed) of each bot's last 76/1.
     bot_sent: BTreeMap<u64, (f32, [f32; 2], f32)>,
-    /// L943: each bot's last 76/14 (running) and its count.
-    bot_states: BTreeMap<u64, (bool, u32)>,
-    /// L955: each bot's 8-way stick ([x, z] in world terms, 0 = standing) and where the service
-    /// left it (the start of its next step).
-    bot_stick: BTreeMap<u64, [i8; 2]>,
+    /// Each bot's last locomotion state and its 76/14 counter.
+    bot_states: BTreeMap<u64, (u8, u32)>,
+    /// Last 76/16: 8-way stick ([x, z] in world terms, 0 = standing) and control bits.
+    bot_stick: BTreeMap<u64, ([i8; 2], u32)>,
     bot_at: BTreeMap<u64, [f32; 3]>,
     bots_filled: bool,
     lobby: bool,
@@ -853,8 +862,8 @@ impl SoccerService {
     }
 
     /// L945: the player's own tackle (a client 76/14 StealTackle or SlideTackleStart). A tackle in
-    /// reach of an opposing carrier steals the ball and knocks the carrier down; anything else
-    /// (out of reach, no carrier, not in play) changes nothing.
+    /// reach of an opposing carrier steals the ball. A slide can also trip a field player
+    /// without taking the ball (Goal Stopper); one slide can only land once.
     pub fn player_tackle(&mut self, player: u64) -> io::Result<Vec<ServiceEvent>> {
         if !self.sessions.contains_key(&player) || self.authority.phase() != MatchPhase::Running {
             return Ok(Vec::new());
@@ -869,20 +878,36 @@ impl SoccerService {
             return Ok(Vec::new());
         }
         self.slide_ready.insert(player, now + SLIDE_COOLDOWN);
-        let events = self.land_tackle(player)?;
-        if events.is_empty() {
-            self.sliding.insert(player, now + PLAYER_SLIDE_WINDOW);
+        self.sliding.insert(player, now + PLAYER_SLIDE_WINDOW);
+        let mut events = self.land_tackle(player)?;
+        if !events.is_empty() && self.setup.is_some() {
+            // Delayed contacts instead share the tick's scoreboard update.
+            events.push(self.step(12, self.player_count()));
         }
         Ok(events)
     }
 
-    // Check at slide start and again at contact: either player can change state in between.
-    // Only bots respect the additional protection window after a steal.
     fn tackle_blocked(&self, player: u64, now: f32) -> bool {
-        self.bot_memory.get(&player).is_some_and(|m| now < m.down_until)
-            || self.authority.possession()
-                .and_then(|carrier| self.bot_memory.get(&carrier))
-                .is_some_and(|m| now < m.dodge_until)
+        self.authority.possession() == Some(player)
+            || self.bot_memory.get(&player).is_some_and(|m| now < m.down_until)
+    }
+
+    // (R) The nearest opponent in actual slide range, not the extra lag allowance
+    // for taking the ball. A dodge protects its owner, not the entire side.
+    fn trip_target(&self, player: u64, now: f32) -> Option<u64> {
+        let tackler = self.authority.player(player)?;
+        let at = tackler.position?;
+        self.authority.players().filter_map(|(id, state)| {
+            if state.team == tackler.team || state.slot == crate::soccer_bots::KEEPER_SLOT
+                || self.authority.possession() == Some(id)
+                || self.bot_memory.get(&id).is_some_and(|m| now < m.down_until || now < m.dodge_until)
+            {
+                return None;
+            }
+            let other = state.position?;
+            let gap = (at[0] - other[0]).hypot(at[2] - other[2]);
+            (gap <= crate::soccer_bots::TACKLE_REACH).then_some((id, gap))
+        }).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(id, _)| id)
     }
 
     /// L955: the player's tackle against the carrier as things stand; nothing when it misses. A
@@ -890,8 +915,17 @@ impl SoccerService {
     fn land_tackle(&mut self, player: u64) -> io::Result<Vec<ServiceEvent>> {
         let now = self.authority.server_time();
         let reach = crate::soccer_bots::TACKLE_REACH + PLAYER_TACKLE_LAG;
-        let Some(victim) = self.authority.tackle(player, reach)? else {
-            return Ok(Vec::new());
+        let dodged = self.authority.possession()
+            .and_then(|carrier| self.bot_memory.get(&carrier))
+            .is_some_and(|m| now < m.dodge_until);
+        let steal = if dodged { None } else { self.authority.tackle(player, reach)? };
+        let Some(victim) = steal else {
+            let Some(opponent) = self.trip_target(player, now) else {
+                return Ok(Vec::new());
+            };
+            self.sliding.remove(&player);
+            crate::soccer_bots::knock_down(&mut self.bot_memory, player, opponent, now);
+            return Ok(self.count(player, &[KNOCKDOWNS], &[PLAYER_KNOCKDOWNS]));
         };
         self.sliding.remove(&player);
         crate::soccer_bots::won_by_tackle(&mut self.bot_memory, player, victim, now);
@@ -907,14 +941,7 @@ impl SoccerService {
                 previous: victim,
             },
         ];
-        events.extend(self.count(
-            player,
-            &[STEALS, KNOCKDOWNS],
-            &[PLAYER_STEALS, PLAYER_KNOCKDOWNS],
-        ));
-        if self.setup.is_some() {
-            events.push(self.step(12, self.player_count()));
-        }
+        events.extend(self.count(player, &[STEALS], &[PLAYER_STEALS]));
         Ok(events)
     }
 
@@ -926,7 +953,11 @@ impl SoccerService {
         }
         let now = self.authority.server_time();
         if crate::soccer_bots::juke(&mut self.bot_memory, player, now) {
-            self.count(player, &[DODGES], &[PLAYER_DODGES])
+            let mut events = self.count(player, &[DODGES], &[PLAYER_DODGES]);
+            if self.setup.is_some() {
+                events.push(self.step(12, self.player_count()));
+            }
+            events
         } else {
             Vec::new()
         }
@@ -1195,7 +1226,11 @@ impl SoccerService {
             });
         }
         self.bots_filled = true;
-        events.extend(self.line_up_humans()?);
+        // Only the solo opener uses the scene's spawn. Subsequent kickoffs must
+        // move the human with the bots (retail 76/1, frames 9511–9547).
+        if self.lobby {
+            events.extend(self.line_up_humans()?);
+        }
         let lined = crate::soccer_bots::line_up(&mut self.authority, &self.bots)?;
         events.extend(snapped(self.bot_poses(lined, true, 0.0)));
         Ok(events)
@@ -1204,7 +1239,7 @@ impl SoccerService {
     /// Seed the movement budget at each field player's own spot, not the single
     /// solo spawn. A restart or a side change moves the same players together.
     fn line_up_humans(&mut self) -> io::Result<Vec<ServiceEvent>> {
-        if !self.lobby {
+        if !self.bots_filled || !self.authority.config().bot_ai {
             return Ok(Vec::new());
         }
         let players = self.humans().collect();
@@ -1274,7 +1309,11 @@ impl SoccerService {
         let time = self.authority.server_time();
         // One move per bot per tick: the AI's last spot, its last facing and its pace.
         let mut moves: BTreeMap<u64, ([f32; 3], [f32; 2], f32)> = BTreeMap::new();
+        let mut dodged = None;
         for event in events {
+            if let crate::soccer_bots::BotEvent::Dodged { carrier, .. } = event {
+                dodged = Some(carrier);
+            }
             if let crate::soccer_bots::BotEvent::Moved {
                 player,
                 position,
@@ -1295,7 +1334,7 @@ impl SoccerService {
         let idle: Vec<u64> = self
             .bot_stick
             .iter()
-            .filter(|(bot, stick)| **stick != [0, 0] && !moves.contains_key(*bot))
+            .filter(|(bot, input)| **input != ([0, 0], 0) && !moves.contains_key(*bot))
             .map(|(bot, _)| *bot)
             .collect();
         for bot in idle {
@@ -1306,7 +1345,7 @@ impl SoccerService {
         let mut out = Vec::new();
         for (player, (aimed, aim_facing, pace)) in moves {
             let from = self.bot_at.get(&player).copied().unwrap_or(aimed);
-            let old = self.bot_stick.get(&player).copied().unwrap_or([0, 0]);
+            let (old, buttons) = self.bot_stick.get(&player).copied().unwrap_or_default();
             let step = pace * dt;
             let want = [aimed[0] - from[0], aimed[2] - from[2]];
             let distance = want[0].hypot(want[1]);
@@ -1334,11 +1373,14 @@ impl SoccerService {
                 }
             };
             self.bot_at.insert(player, position);
-            self.bot_stick.insert(player, stick);
-            if stick != old {
+            // Retail 9094: press 8 with the juke, then release even on an unchanged stick.
+            let controls = if dodged == Some(player) { 8 } else { 0 };
+            self.bot_stick.insert(player, (stick, controls));
+            if stick != old || controls != buttons {
                 out.push(ServiceEvent::Controls {
                     player,
                     stick: [f32::from(stick[0]), -f32::from(stick[1])],
+                    controls,
                 });
             }
             let last = self.bot_sent.get(&player).copied();
@@ -1366,20 +1408,30 @@ impl SoccerService {
                     snap: false,
                 });
             }
+            if dodged == Some(player) {
+                out.push(self.show(player, BOT_JUKE, crate::soccer_bots::DODGE_TIME));
+                continue;
+            }
             // L948: a kicker shows its kick first; then its state goes out again.
             if !force && self.kick_hold.get(&player).is_some_and(|until| time < *until) {
                 continue;
             }
             let after_kick = self.kick_hold.remove(&player).is_some();
             // A bot starts standing (the line-up sends no state); each start and stop is counted.
-            let running = stick != [0, 0];
-            let (last_running, counter) = self.bot_states.entry(player).or_insert((false, 0));
-            if running != *last_running || after_kick {
-                *last_running = running;
+            let state = if stick == [0, 0] {
+                BOT_STANDING
+            } else if self.authority.possession() == Some(player) {
+                BOT_DRIBBLE
+            } else {
+                BOT_RUNNING
+            };
+            let (last, counter) = self.bot_states.entry(player).or_insert((BOT_STANDING, 0));
+            if state != *last || after_kick {
+                *last = state;
                 *counter += 1;
                 out.push(ServiceEvent::BotState {
                     player,
-                    state: if running { BOT_RUNNING } else { BOT_STANDING },
+                    state,
                     aux: 0,
                     counter: *counter,
                     direction: facing,
@@ -1683,7 +1735,7 @@ impl SoccerService {
             self.last_holder = NO_HOLDER;
             let mut events = match self.authority.phase() {
                 MatchPhase::HalfTime => self.stages(&[8]),
-                MatchPhase::Finished => self.stages(&[10]),
+                MatchPhase::Finished => self.results(),
                 _ => return Err(invalid("match clock expired without a whistle")),
             };
             events.push(self.game_time());
@@ -1709,7 +1761,9 @@ impl SoccerService {
                     bot_events.push(self.show(player, state, hold));
                 }
             }
-            if let crate::soccer_bots::BotEvent::Tackled { tackler, .. } = *event {
+            if let crate::soccer_bots::BotEvent::Tackled { tackler, .. }
+                | crate::soccer_bots::BotEvent::Dodged { tackler, .. } = *event
+            {
                 if self.setup.is_some() {
                     let time = self.authority.server_time();
                     let start = crate::soccer_match::SLIDE_TACKLE_START;
@@ -1717,11 +1771,11 @@ impl SoccerService {
                     self.slides
                         .extend(SLIDE_STEPS.map(|(after, state)| (time + after, tackler, state)));
                 }
-                counted.extend(self.count(
-                    tackler,
-                    &[STEALS, KNOCKDOWNS],
-                    &[PLAYER_STEALS, PLAYER_KNOCKDOWNS],
-                ));
+                if let crate::soccer_bots::BotEvent::Dodged { carrier, .. } = *event {
+                    counted.extend(self.count(carrier, &[DODGES], &[PLAYER_DODGES]));
+                } else {
+                    counted.extend(self.count(tackler, &[STEALS], &[PLAYER_STEALS]));
+                }
             }
             if let crate::soccer_bots::BotEvent::Kicked {
                 player,
@@ -1734,9 +1788,15 @@ impl SoccerService {
                     .authority
                     .player(player)
                     .is_some_and(|bot| bot.slot == crate::soccer_bots::KEEPER_SLOT);
-                if kind == KickKind::Shot && !keeper {
-                    self.count(player, &[SHOTS], &[]);
-                    shot = true;
+                if !keeper {
+                    // A field player is still following through after a block. Without this
+                    // two nearby bots can intercept and re-kick on every simulation tick.
+                    self.bot_memory.entry(player).or_default().down_until =
+                        self.authority.server_time() + KICK_HOLD;
+                    if kind == KickKind::Shot {
+                        self.count(player, &[SHOTS], &[]);
+                        shot = true;
+                    }
                 }
                 if self.setup.is_some() {
                     // L955: a kick ends any slide still playing (its states would cut the kick).
@@ -1751,6 +1811,16 @@ impl SoccerService {
                     if !keeper {
                         bot_events.extend(self.bot_kick(player, state, aux));
                     }
+                    // Release at the kick, even if the ball is saved or scores in this tick.
+                    // The next 76/11 still names its passer (retail 7436 -> 7629).
+                    bot_events.push(ServiceEvent::FreeBall {
+                        position: self.authority.ball_position(),
+                        scale: FREE_BALL_SCALE,
+                        previous: player,
+                    });
+                    before_possession = None;
+                    previous_holder = player;
+                    self.last_holder = player;
                     continue;
                 }
                 let direction = unit(self.authority.ball_velocity())?;
@@ -1781,7 +1851,7 @@ impl SoccerService {
                 continue;
             }
             let landed = self.land_tackle(player)?;
-            if !landed.is_empty() {
+            if self.authority.possession() == Some(player) {
                 // Its free and acquire are out: the change below must not send them again.
                 before_possession = self.authority.possession();
                 previous_holder = self.last_holder;
@@ -1792,7 +1862,7 @@ impl SoccerService {
         let toucher = self.authority.last_touch();
         let carried = self.authority.ball_velocity();
         let passed_to = self.authority.live_pass();
-        // A diving keeper is stationary, not knocked down: it can still make the save.
+        // Keepers can save during a dive. Field players must finish getting up or kicking.
         let memory = &self.bot_memory;
         self.authority.advance_with(dt, |id, slot| {
             slot == crate::soccer_bots::KEEPER_SLOT
@@ -1809,22 +1879,31 @@ impl SoccerService {
             }
         }
 
+        // A close-range interception can complete in the launch tick. Show the outgoing
+        // ball before attaching it to its new holder, as on a human kick.
+        if kicked && self.authority.possession().is_some() {
+            bot_events.push(self.ball(IN_PLAY, carried, false));
+        }
         let mut events = bot_events;
         events.extend(self.pickup_step(dt));
         if self.setup.is_some() && (shot || !counted.is_empty()) {
             // As live: a player's row, then the stage again with the new counters.
             counted.push(self.step(12, self.player_count()));
-            events.extend(counted);
         }
+        events.extend(counted);
         if self.authority.score() != before_score {
             let after = self.authority.score();
-            self.tally.last_goal_team = Some(u32::from(after[1] != before_score[1]));
-            events.push(ServiceEvent::Goal { score: after });
+            let scored = u32::from(after[1] != before_score[1]);
+            self.tally.last_goal_team = Some(scored);
+            // Retail frame 9507: the ball crosses +x at 253.81, goal end 1.
+            events.push(ServiceEvent::Goal {
+                end: u32::from(self.authority.attack_sign(scored) > 0.0),
+                scoring_team: scored,
+            });
             if self.setup.is_some() {
                 // L948: as live, the goal's ball carries the scoring team and leaves play, still
                 // moving (the client plays it into the net).
                 self.ball_live = false;
-                let scored = u32::from(after[1] != before_score[1]);
                 events.push(self.ball(scored as u8, carried, false));
                 // L949: as live, the conceding side's field bots are disappointed (states 48-50).
                 let downcast: Vec<(u64, u32)> = self
@@ -1841,7 +1920,10 @@ impl SoccerService {
                     events.push(self.show(bot, state, DISAPPOINTED_HOLD));
                 }
             }
-            if let Some(scorer) = toucher {
+            // An own goal changes the team score, not the defender's personal goal total.
+            if let Some(scorer) = toucher
+                && self.authority.player(scorer).is_some_and(|p| p.team == scored)
+            {
                 events.extend(self.count(scorer, &[], &[PLAYER_GOALS]));
             }
             events.extend(self.stages(&[16, 17]));
@@ -1870,7 +1952,7 @@ impl SoccerService {
                         // L955: a bot meeting a pass shows the receive, as live (76/14 13
                         // RunningReceiveBall with the 76/11, or 12 ReceiveBall standing).
                         if passed_to == Some(holder) && self.bots.contains(&holder) {
-                            let running = self.bot_stick.get(&holder).is_some_and(|s| *s != [0, 0]);
+                            let running = self.bot_stick.get(&holder).is_some_and(|s| s.0 != [0, 0]);
                             let state = if running { RUNNING_RECEIVE } else { RECEIVE };
                             events.push(self.show(holder, state, RECEIVE_HOLD));
                         }
@@ -1883,7 +1965,6 @@ impl SoccerService {
                                 previous: previous_holder,
                             });
                         }
-                        self.last_holder = NO_HOLDER;
                     }
                 }
             }
@@ -1949,8 +2030,8 @@ impl SoccerService {
         let direction = self.bot_sent.get(&player).map_or([0.0; 2], |sent| sent.1);
         self.kick_hold
             .insert(player, self.authority.server_time() + hold);
-        let (running, counter) = self.bot_states.entry(player).or_insert((false, 0));
-        *running = false;
+        let (last, counter) = self.bot_states.entry(player).or_insert((BOT_STANDING, 0));
+        *last = BOT_STANDING;
         *counter += 1;
         ServiceEvent::BotState {
             player,
@@ -1976,9 +2057,9 @@ impl SoccerService {
             .unwrap_or_default();
         self.kick_hold
             .insert(player, self.authority.server_time() + KICK_HOLD);
-        let (running, counter) = self.bot_states.entry(player).or_insert((false, 0));
-        if *running {
-            *running = false;
+        let (last, counter) = self.bot_states.entry(player).or_insert((BOT_STANDING, 0));
+        if *last != BOT_STANDING {
+            *last = BOT_STANDING;
             *counter += 1;
         }
         let stop = *counter;
@@ -2019,14 +2100,33 @@ impl SoccerService {
         }
         words[12] = state;
         words[13] = players;
-        // As sent live: 1 once kicked off; 17 leaves its 0xFFFFFFFF at the first goal.
-        words[16] = u32::from(self.kicked_off);
+        // Retail frames 6302/6421/6452: word 16 flips at step 11, not after step 12.
+        words[16] = u32::from(self.kicked_off || matches!(state, 11 | 12));
         words[17] = if self.tally.last_goal_team.is_some() { 0 } else { u32::MAX };
         ServiceEvent::Setup(SoccerPacket::UpdateGameState { words })
     }
 
-    /// L947: count a shot, a tackle (a steal and a knockdown) or a goal for `player` and its team;
-    /// returns the player's new results row (76/15) when it changed.
+    /// Everyone's lead bonus depends on the final score, even if their last touch was
+    /// before the decisive goal. Send the field rows before step 10 opens the board.
+    fn results(&self) -> Vec<ServiceEvent> {
+        if self.setup.is_none() {
+            return Vec::new();
+        }
+        let score = self.authority.score();
+        let mut events = Vec::new();
+        for (id, state) in self.authority.players() {
+            if state.slot != crate::soccer_bots::KEEPER_SLOT {
+                let team = state.team as usize;
+                let lead = score[team].saturating_sub(score[1 - team]);
+                let stats = self.tally.players.get(&id).copied().unwrap_or_default();
+                events.push(player_row(id, stats, lead));
+            }
+        }
+        events.push(self.step(10, self.player_count()));
+        events
+    }
+
+    /// Return the player's updated 76/15 when an action changes the results row.
     fn count(&mut self, player: u64, team_stats: &[usize], player_stats: &[usize]) -> Vec<ServiceEvent> {
         let Some(team) = self.authority.player(player).map(|state| (state.team & 1) as usize) else {
             return Vec::new();
@@ -2042,13 +2142,8 @@ impl SoccerService {
         for &stat in player_stats {
             row[stat] += 1;
         }
-        row[PLAYER_SCORE] = row[PLAYER_GOALS] * GOAL_POINTS
-            + row[PLAYER_STEALS] * STEAL_POINTS
-            + row[PLAYER_DODGES] * DODGE_POINTS;
-        vec![ServiceEvent::Setup(SoccerPacket::UpdatePlayerStats {
-            player,
-            words: *row,
-        })]
+        let score = self.authority.score();
+        vec![player_row(player, *row, score[team].saturating_sub(score[1 - team]))]
     }
 
     /// L946: match-stage steps (76/5), with the live setup only.
@@ -2082,6 +2177,18 @@ impl SoccerService {
         match client_packet(bytes, sequence)? {
             ClientPacket::Intent(intent) => {
                 self.authority.apply(sender, now, intent)?;
+                // Alt / right mouse (01074b50, 76/16 bit 1) calls for a pass when an NPC
+                // teammate has the ball (Soccer Tutorial wiki; client SoccerPlayerActions.Call).
+                // A call cannot kick for another human or nominate an arbitrary recipient.
+                if let Intent::Controls { controls, .. } = intent
+                    && controls & 2 != 0
+                    && let Some(holder) = self.authority.possession()
+                    && self.bots.contains(&holder)
+                    && self.authority.player(holder).is_some_and(|p| p.team == self.sessions[&sender].team)
+                    && self.authority.player(sender).is_some_and(|p| p.position.is_some())
+                {
+                    self.bot_memory.entry(holder).or_default().called_by = Some(sender);
+                }
                 Ok(Vec::new())
             }
             ClientPacket::State(mut request) => {
@@ -2122,14 +2229,18 @@ impl SoccerService {
                     // and goes out as the server moves it (76/4).
                     self.ball_effect = kick_style(kind == KickKind::Shot, request.aux).1;
                     self.ball_sent_at = self.authority.server_time();
-                    return Ok(vec![
+                    let mut events = vec![
                         ServiceEvent::FreeBall {
                             position: self.authority.ball_position(),
                             scale: FREE_BALL_SCALE,
                             previous: request.player,
                         },
                         self.ball(IN_PLAY, self.authority.ball_velocity(), false),
-                    ]);
+                    ];
+                    if kind == KickKind::Shot {
+                        events.push(self.step(12, self.player_count()));
+                    }
+                    return Ok(events);
                 }
                 Ok(vec![ServiceEvent::Impulse {
                     player: request.player,

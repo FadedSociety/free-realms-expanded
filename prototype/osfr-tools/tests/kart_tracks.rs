@@ -18,10 +18,10 @@ use osfr_tools::{
 use std::{collections::BTreeSet, path::PathBuf};
 
 const PLAYER: u64 = 1;
-/// (R) Laps per track: Frost Ridge five, Thunder Falls four, Tangletrack two, Sandstorm three.
+/// Standard race laps, not necessarily the track package's endurance distance.
 const TRACKS: [(&str, u32, u32, u64); 4] = [
     ("sh_kt_track", 37, 5, 9500000759),
-    ("sg_kt_track2", 567, 4, 9000000273),
+    ("sg_kt_track2", 567, 3, 9000000273),
     ("bw_kt_track", 38, 2, 9000000039),
     ("ss_kt_track", 578, 3, 9500000630),
 ];
@@ -77,11 +77,10 @@ fn every_track_package_loads_with_its_leaves_and_a_coverage_rule() {
             .map(|(scene, ..)| *scene)
             .collect::<BTreeSet<_>>()
     );
-    for (scene, _, laps, _) in TRACKS {
+    for (scene, ..) in TRACKS {
         let track = &tracks[scene];
         assert_eq!(track.scene.scene, scene);
-        assert_eq!(track.race.laps, laps, "{scene} laps");
-        assert_eq!(track.race.progress_template.lap_limit, laps as i32);
+        assert_eq!(track.race.progress_template.lap_limit, track.race.laps as i32);
         assert!(track.race.gates.len() >= 16, "{scene} has a gate per leaf");
         assert_eq!(track.race.gate_curtains.len(), track.race.gates.len());
         assert!(!track.race.pickups.is_empty(), "{scene} has boxes");
@@ -125,6 +124,13 @@ fn drive(row: u32, speed: f32) -> KartGateway {
     register.extend(PLAYER.to_le_bytes());
     register.extend([0; 8]);
     let replies = kart.handle(&register, 1_500).unwrap();
+    let limit = kart.state().race.as_ref().unwrap().session.laps;
+    let mut local = false;
+    for frame in replies.iter().filter(|f| f.starts_with(&[33, 0, 14, 0])) {
+        local |= frame[4..12] == PLAYER.to_le_bytes();
+        assert_eq!(u32_at(frame, 4 + 0x19), limit, "{scene}: grid lap count");
+    }
+    assert!(local, "{scene}: local grid progress");
     // The 33/5 body puts the kart on this track's grid (basis then translation at 0x24).
     let body = replies
         .iter()
@@ -178,7 +184,7 @@ fn drive(row: u32, speed: f32) -> KartGateway {
         order.push(index);
     }
     order.push(finish_gate as usize - 1);
-    for lap in 0..race.laps {
+    for lap in 0..limit {
         for index in &order {
             let gate = &race.gates[*index];
             let meters = distance(last, gate.position);
@@ -222,6 +228,41 @@ fn every_track_finishes_a_coverage_race_from_its_games_window_row() {
         assert_eq!(session.laps_completed, laps);
         assert!(kart.state().race.as_ref().unwrap().covered.is_empty());
     }
+}
+
+#[test]
+fn thunder_falls_endurance_still_requires_four_laps() {
+    // MiniGameData 646, description 403410: four laps in 2:45 or less.
+    let kart = drive(646, 30.0);
+    assert_eq!(phase(&kart), RacePhase::Finished);
+    assert_eq!(kart.state().race.as_ref().unwrap().session.laps_completed, 4);
+    let saved = kart.state().clone();
+    let mut loaded = KartGateway::load(&content(), Some(saved.clone())).unwrap().unwrap();
+    let retry_at = saved.race.as_ref().unwrap().last_claim_ms + 1;
+    assert!(loaded.handle(&register(), retry_at).unwrap().is_empty());
+    assert_eq!(loaded.state(), &saved, "registration retry must not erase the finish");
+}
+
+#[test]
+fn the_previous_thunder_falls_default_can_exit_but_cannot_resume_or_pay() {
+    let mut kart = shipped();
+    kart.choose_row(&[], Some(567));
+    kart.begin(&character()).unwrap();
+    kart.handle(&register(), 1_500).unwrap();
+    let mut old = kart.state().clone();
+    old.race.as_mut().unwrap().session.laps = 4;
+    let mut loaded = KartGateway::load(&content(), Some(old.clone())).unwrap().unwrap();
+    assert!(loaded.state().race.is_none());
+    assert_eq!(loaded.exit(), Some(character()));
+    loaded.choose_row(&[], Some(567));
+    loaded.begin(&character()).unwrap();
+    let mut before_grid = KartGateway::load(&content(), Some(loaded.state().clone())).unwrap().unwrap();
+    let grid = before_grid.handle(&register(), 2_000).unwrap();
+    assert_eq!(grid.iter().filter(|f| f.starts_with(&[33, 0, 11, 0])).count(), 8);
+    assert_eq!(before_grid.state().race.as_ref().unwrap().session.laps, 3);
+
+    old.race.as_mut().unwrap().session.laps = 2;
+    assert!(KartGateway::load(&content(), Some(old)).is_err());
 }
 
 /// Crossing the finish leaf before the track is covered closes nothing, and a leaf counts once a

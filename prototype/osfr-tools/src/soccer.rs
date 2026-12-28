@@ -124,8 +124,8 @@ pub enum SoccerPacket {
         position: [f32; 3],
         tail: [u8; 45],
     },
-    /// R candidate goal relay: three u32 fields. The third field's sum meaning
-    /// and acceptance rule are not established by the reader evidence used here.
+    /// 76/2: ball index, goal end, scoring team. The client looks up the ball
+    /// (00b73d40) and compares word 2 to the local team for the goal banner (00b82bf4).
     GoalMade { fields: [u32; 3] },
     /// Candidate registration relay layout: u64 player then two marker bytes.
     RegisterPlayer { player: u64, marker: [u8; 2] },
@@ -993,27 +993,20 @@ impl Match {
         Ok(())
     }
 
-    fn apply_goal(&mut self, fields: [u32; 3]) -> io::Result<()> {
-        // R: accept a one-step score increase while running and hold at restart.
+    fn apply_goal(&mut self, [ball, end, team]: [u32; 3]) -> io::Result<()> {
         if self.phase != Phase::Running {
             return Err(invalid("soccer goal outside a running half"));
         }
-        if fields[0].checked_add(fields[1]) != Some(fields[2]) {
-            return Err(invalid("soccer goal scoreboard inconsistent"));
+        if ball != 0 || end > 1 || team > 1 {
+            return Err(invalid("invalid soccer ball, goal end or scoring team"));
         }
-        let next = [fields[0], fields[1]];
-        let scoring_team =
-            if Some(next[1]) == self.score[1].checked_add(1) && next[0] == self.score[0] {
-                1
-            } else if Some(next[0]) == self.score[0].checked_add(1) && next[1] == self.score[1] {
-                0
-            } else {
-                return Err(invalid("soccer goal did not advance the scoreboard"));
-            };
-        self.score = next;
+        let scoring_team = team as usize;
+        self.score[scoring_team] = self.score[scoring_team]
+            .checked_add(1)
+            .ok_or_else(|| invalid("soccer score overflow"))?;
         self.goals.push(Goal {
             scoring_team,
-            score_after: next,
+            score_after: self.score,
             source: Evidence::Reconstructed,
         });
         // R: hold the clock until a server-controlled restart.

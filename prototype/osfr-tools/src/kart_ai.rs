@@ -22,14 +22,13 @@
 //!   `u64` at `@0x29..` the four leading racer guids in order. The local racer's card is read from its
 //!   own `33/14`: the top three from the guid list, the rest from `i32 @0x08` (`00ba1ea0`).
 //! * the live server sent all eight racers' `33/14` in place order about every 50 ms.
-//! * the results board lists a racer only once `laps >= lap limit`, ordered by laps, then total time
-//!   (`00b9abe0`, `00ba2700`, Lua `RaceResults`).
+//! * `00ce3330` publishes the racer's Finished flag when `laps >= lap limit`; the board
+//!   also lists unfinished racers (`00ba2700`, Lua `ScoreScreen`, tYpKJNMh5Ns 03:18).
 //!
 //! RECONSTRUCTED (R) here, all tunable in `kart_ai.json`: the AI follows the track's ordered gate
 //! waypoints as a closed loop at `loop length / lap_seconds * pace`; a racer starts on its grid slot
 //! (the captured grid offsets) and joins the loop over `join_ms`; the lap times per track, the per-slot
-//! pace, the rival rows, and the order of the guessed coverage-track gates. The Wildwood loop length
-//! (1805 m) matches the capture's lap (the leader's 5388 m to run over three laps).
+//! pace, the rival rows, and the driving line through the coverage-track gates.
 //!
 //! Traffic is reconstructed. The surveyed route still controls height and the configured pace
 //! is the free-running schedule. Following loses ground; a clear straight lets a driver recover
@@ -115,10 +114,10 @@ pub struct TrackPace {
     pub drive_gates: Option<Vec<u32>>,
 }
 
-/// A rival a row names ("Place higher than ..."): it replaces the driver of `slot` for that row.
+/// A race-specific driver using the grid position and kart of `slot`.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Rival {
+pub struct RowDriver {
     pub slot: u8,
     pub name_string_id: i32,
     pub model_id: i32,
@@ -132,8 +131,15 @@ pub struct AiRow {
     /// Multiplies every AI pace on this row; unset is 1.
     #[serde(default)]
     pub pace_scale: Option<f32>,
+    /// Highest occupied AI slot on a reduced starting grid (slot zero is the player).
     #[serde(default)]
-    pub rival: Option<Rival>,
+    pub opponents: Option<u8>,
+    /// Only a "place higher than" goal compares the finish to a single driver.
+    #[serde(default)]
+    pub rival: Option<RowDriver>,
+    /// Championship opponents are part of the field, not individual win conditions.
+    #[serde(default)]
+    pub lineup: Vec<RowDriver>,
 }
 
 /// One captured AI kart body: the `33/11` name, its first attribute and the verbatim block.
@@ -145,6 +151,10 @@ pub struct AiVehicleSpec {
     pub block_hex: String,
 }
 
+/// Gate-loop arc, chassis Y and optional signed right offset, all in metres.
+#[derive(Clone, Copy, Debug, Deserialize)]
+struct Station(f64, f64, #[serde(default)] f64);
+
 /// Grid poses are spawn poses, not the moving vehicle's road clearance. The approach
 /// starts at the grid and runs once; lap heights are keyed by horizontal arc metres.
 #[derive(Clone, Debug, Deserialize)]
@@ -152,7 +162,7 @@ pub struct AiVehicleSpec {
 struct Road {
     grid_y: Option<[f64; MAX_AI]>,
     approach: Vec<[f64; 3]>,
-    heights: Vec<[f64; 2]>,
+    heights: Vec<Station>,
     // Optional bounded world-space surveys, not a property of the lap profile.
     #[serde(skip)]
     banks: Arc<[DrivingBank]>,
@@ -234,7 +244,7 @@ impl KartAi {
         let Some(GateRule::Coverage { finish_gate, min_gates }) = race.gate_rule else {
             return Err(bad());
         };
-        if order.len() < (min_gates as usize).max(3) || !order.contains(&finish_gate) {
+        if order.len() < (min_gates as usize + 1).max(3) || !order.contains(&finish_gate) {
             return Err(bad());
         }
         let mut seen = [false; crate::kart_service::MAX_GATES];
@@ -338,11 +348,15 @@ impl KartAi {
             if !file.tracks.contains_key(scene)
                 || road.approach.len() < 2
                 || road.approach.iter().flatten().chain(road.grid_y.iter().flatten())
-                    .chain(h.iter().flatten()).any(|v| !v.is_finite() || v.abs() > 20_000.0)
+                    .any(|v| !v.is_finite() || v.abs() > 20_000.0)
                 || h.len() < 2
-                || h[0][0] != 0.0
-                || h.windows(2).any(|w| w[0][0] >= w[1][0])
-                || h[0][1] != h[h.len() - 1][1]
+                || h.iter().any(|&Station(s, y, side)| {
+                    !(0.0..=20_000.0).contains(&s) || y.abs() > 20_000.0 || !y.is_finite()
+                        || !(-50.0..=50.0).contains(&side)
+                })
+                || h[0].0 != 0.0
+                || h.windows(2).any(|w| w[0].0 >= w[1].0)
+                || h[0].1 != h[h.len() - 1].1 || h[0].2 != h[h.len() - 1].2
             {
                 return Err(invalid(format!("invalid kart AI road for {scene}")));
             }
@@ -350,13 +364,19 @@ impl KartAi {
         let mut rows = BTreeSet::new();
         for row in &file.rows {
             let scale_ok = row.pace_scale.is_none_or(|s| (0.1..=2.0).contains(&s));
-            let rival_ok = row.rival.as_ref().is_none_or(|r| {
+            let field_ok = row.opponents.is_none_or(|n| {
+                n > 0 && (1..=n).all(|slot| slots.contains(&slot))
+            });
+            let mut occupied = [false; MAX_AI + 1];
+            let drivers_ok = row.rival.iter().chain(&row.lineup).all(|r| {
                 slots.contains(&r.slot)
+                    && row.opponents.is_none_or(|n| r.slot <= n)
+                    && !std::mem::replace(&mut occupied[r.slot as usize], true)
                     && (0.2..=1.5).contains(&r.pace)
                     && r.name_string_id > 0
                     && r.model_id > 0
             });
-            if row.game_id == 0 || !rows.insert(row.game_id) || !scale_ok || !rival_ok {
+            if row.game_id == 0 || !rows.insert(row.game_id) || !scale_ok || !drivers_ok || !field_ok {
                 return Err(invalid(format!("invalid kart ai row {}", row.game_id)));
             }
         }
@@ -407,7 +427,7 @@ impl KartAi {
             Some(GateRule::Coverage { finish_gate, .. }) => finish_gate,
             None => race.gates.len() as u32,
         };
-        let (mut path, finish_index) = if let Some(order) = &pace.drive_gates {
+        let (mut path, mut finish_index) = if let Some(order) = &pace.drive_gates {
             let finish_index = order.iter().position(|&id| id == finish)?;
             let points = order
                 .iter()
@@ -421,11 +441,9 @@ impl KartAi {
             let path = Path3::new(race.gates.iter().map(|g| g.position.map(f64::from)).collect())?;
             (path, finish.checked_sub(1)? as usize)
         };
-        let len = path.len;
-        let s_finish = *path.cum.get(finish_index)?;
         let road = self.file.roads.get(scene);
         let approach = if let Some(road) = road {
-            path.heights.clone_from(&road.heights);
+            (path, finish_index) = path.survey(&road.heights, finish_index)?;
             let mut points = Vec::with_capacity(road.approach.len() + 1);
             points.extend_from_slice(&road.approach);
             points.push(path.at(0.0));
@@ -435,8 +453,10 @@ impl KartAi {
         } else {
             None
         };
+        let len = path.len;
+        let s_finish = *path.cum.get(finish_index)?;
         let s_grid = approach.as_ref().map_or_else(
-            || path.project([start[0], start[2]]),
+            || path.project(start),
             |line| -line.len,
         );
         // A finish at the end of the approach still needs a full circuit.
@@ -450,20 +470,36 @@ impl KartAi {
         let top_speed = len / f64::from(pace.lap_seconds);
         let right = [f64::from(basis[0]), f64::from(basis[2])];
         let fwd = [f64::from(basis[6]), f64::from(basis[8])];
-        let mut racers = Vec::new();
-        for spec in &self.file.racers {
+        let limit = row_cfg.and_then(|cfg| cfg.opponents).unwrap_or(MAX_AI as u8);
+        let mut racers = Vec::with_capacity(usize::from(limit).min(self.file.racers.len()));
+        for spec in self.file.racers.iter().filter(|r| r.slot <= limit) {
             let rival = row_cfg
                 .and_then(|r| r.rival.as_ref())
                 .filter(|r| r.slot == spec.slot);
-            let (name_string_id, model_id, spec_pace) = match rival {
+            let driver = rival.or_else(|| row_cfg?.lineup.iter().find(|r| r.slot == spec.slot));
+            let (name_string_id, model_id, spec_pace) = match driver {
                 Some(r) => (r.name_string_id, r.model_id, f64::from(r.pace)),
                 None => (spec.name_string_id, spec.model_id, f64::from(spec.pace) * scale),
             };
             let (r_m, a_m) = (f64::from(spec.right_m), f64::from(spec.ahead_m));
+            // The outer rear slot can fall beyond the edge of the starting
+            // bank. Keep the captured spacing wherever the strip supports it.
+            let mut inset = 0.0_f64;
+            if a_m == 0.0 && let Some(bank) = road.and_then(|road| {
+                road.banks.iter().find(|b| b.sample(start[0] as f32, start[2] as f32).is_some())
+            }) {
+                while inset.abs() < r_m.abs() * 0.5 {
+                    let lane = r_m + inset;
+                    if bank.sample((start[0] + right[0] * lane) as f32, (start[2] + right[1] * lane) as f32).is_some() {
+                        break;
+                    }
+                    inset -= r_m.signum();
+                }
+            }
             let grid = [
-                start[0] + right[0] * r_m + fwd[0] * a_m,
+                start[0] + right[0] * (r_m + inset) + fwd[0] * a_m,
                 road.and_then(|r| r.grid_y.as_ref()).map_or(start[1], |ys| ys[spec.slot as usize - 1]),
-                start[2] + right[1] * r_m + fwd[1] * a_m,
+                start[2] + right[1] * (r_m + inset) + fwd[1] * a_m,
             ];
             racers.push(Racer {
                 slot: spec.slot,
@@ -474,6 +510,7 @@ impl KartAi {
                 drive: Drive::default(),
                 ahead: a_m,
                 grid_lane: r_m,
+                inset,
                 grid,
                 look: spec.look,
                 rival: rival.is_some(),
@@ -517,7 +554,6 @@ struct Path3 {
     /// Arc length at each point, including the final endpoint.
     cum: Vec<f64>,
     len: f64,
-    heights: Vec<[f64; 2]>,
 }
 
 impl Path3 {
@@ -537,40 +573,74 @@ impl Path3 {
             len += dist2(pair[0], pair[1]);
             cum.push(len);
         }
-        (len > 0.0 && len.is_finite()).then_some(Self { pts, cum, len, heights: Vec::new() })
+        (len > 0.0 && len.is_finite()).then_some(Self { pts, cum, len })
+    }
+
+    // Bake the survey once. A signed offset is relative to the centred 30 m
+    // chord, not the next gate (which would jump discontinuously at a turn).
+    // Interpolate the world offsets across intervening gates, then remeasure
+    // the driven line so a detour doesn't teleport through extra metres.
+    fn survey(&self, stations: &[Station], finish: usize) -> Option<(Self, usize)> {
+        let scale = self.len / stations.last()?.0;
+        let mut pts = Vec::with_capacity(stations.len() + self.pts.len());
+        let mut gate = 0;
+        let mut finish_index = None;
+        let mut prev = (0.0, [0.0; 3]);
+        for &Station(s, y, side) in stations {
+            let arc = (s * scale).min(self.len);
+            let mut offset = [0.0, y, 0.0];
+            if side != 0.0 {
+                let a = self.at((arc - 15.0).rem_euclid(self.len));
+                let b = self.at((arc + 15.0).rem_euclid(self.len));
+                let k = side / dist2(a, b).max(1e-9);
+                offset[0] = (b[2] - a[2]) * k;
+                offset[2] = (a[0] - b[0]) * k;
+            }
+            while gate < self.cum.len() && self.cum[gate] <= arc {
+                if gate == finish {
+                    finish_index = Some(pts.len());
+                }
+                if self.cum[gate] < arc {
+                    let t = (self.cum[gate] - prev.0) / (arc - prev.0);
+                    let [x, _, z] = self.pts[gate];
+                    let base = [x, 0.0, z];
+                    pts.push(std::array::from_fn(|i| base[i] + prev.1[i] + t * (offset[i] - prev.1[i])));
+                }
+                gate += 1;
+            }
+            let [x, _, z] = self.at(arc);
+            pts.push([x + offset[0], y, z + offset[2]]);
+            prev = (arc, offset);
+        }
+        Some((Self::open(pts)?, finish_index?))
     }
 
     fn at(&self, arc: f64) -> [f64; 3] {
         let i = self.cum.partition_point(|&s| s <= arc).clamp(1, self.cum.len() - 1);
         let t = ((arc - self.cum[i - 1]) / (self.cum[i] - self.cum[i - 1]).max(1e-6)).clamp(0.0, 1.0);
         let (a, b) = (self.pts[i - 1], self.pts[i]);
-        let mut p = std::array::from_fn(|axis| a[axis] + (b[axis] - a[axis]) * t);
-        if let Some(last) = self.heights.last() {
-            // Compensate for rounding the surveyed lap length to centimetres.
-            let s = arc * last[0] / self.len;
-            let j = self.heights.partition_point(|v| v[0] < s).clamp(1, self.heights.len() - 1);
-            let ([lo, y], [hi, top]) = (self.heights[j - 1], self.heights[j]);
-            p[1] = y + (top - y) * (s - lo) / (hi - lo);
-        }
-        p
+        std::array::from_fn(|axis| a[axis] + (b[axis] - a[axis]) * t)
     }
 
-    /// The arc coordinate of the loop point nearest to the ground position `xz`.
-    fn project(&self, xz: [f64; 2]) -> f64 {
+    /// Compare decks in 3D; arc distance itself is still horizontal.
+    fn project(&self, p: [f64; 3]) -> f64 {
         let mut best = (f64::MAX, 0.0);
         for (i, pair) in self.pts.windows(2).enumerate() {
             let (a, b) = (pair[0], pair[1]);
             let (dx, dz) = (b[0] - a[0], b[2] - a[2]);
             let l2 = (dx * dx + dz * dz).max(1e-9);
-            let t = (((xz[0] - a[0]) * dx + (xz[1] - a[2]) * dz) / l2).clamp(0.0, 1.0);
-            let (px, pz) = (a[0] + t * dx, a[2] + t * dz);
-            let d = (xz[0] - px).hypot(xz[1] - pz);
+            let t = (((p[0] - a[0]) * dx + (p[2] - a[2]) * dz) / l2).clamp(0.0, 1.0);
+            let d = distance_sq(p, std::array::from_fn(|j| a[j] + t * (b[j] - a[j])));
             if d < best.0 {
-                best = (d, self.cum[i] + t * l2.sqrt());
+                best = (d, self.cum[i] + t * (self.cum[i + 1] - self.cum[i]));
             }
         }
         best.1
     }
+}
+
+fn distance_sq(a: [f64; 3], b: [f64; 3]) -> f64 {
+    (a[0] - b[0]).powi(2) + (a[1] - b[1]).powi(2) + (a[2] - b[2]).powi(2)
 }
 
 fn dist2(a: [f64; 3], b: [f64; 3]) -> f64 {
@@ -589,6 +659,7 @@ struct Racer {
     /// Metres ahead of the local grid slot at the start.
     ahead: f64,
     grid_lane: f64,
+    inset: f64,
     grid: [f64; 3],
     look: usize,
     rival: bool,
@@ -760,6 +831,10 @@ impl AiField {
             None => (self.p_local, self.p_local.min(self.total)),
         };
         rows.push((Who::Local, key, p));
+        // Start with the local racer for an exact finish tie, as in placement().
+        if self.finished.is_some() {
+            rows.rotate_right(1);
+        }
         // Descending key; the slot orders ties so the board is stable.
         rows.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
         rows
@@ -809,7 +884,7 @@ impl AiField {
             ));
             out.push(kart_entry::encode_inner(
                 kart_entry::CLIENT_DATA_SUBTYPE,
-                &self.pose_body(r.grid, basis, [0.0; 3], r.slot, 0, 0),
+                &self.grid_pose(r, 0),
             ));
             out.push(kart_entry::encode_inner(
                 kart_progress_native::PROGRESS_SUBTYPE,
@@ -875,6 +950,13 @@ impl AiField {
         self.next_pose_ms = now_ms.saturating_add(self.pose_interval_ms);
     }
 
+    // Retain the lifted spawn in AddNpc and CreateVehicle. Repeating that
+    // height in the live poses holds the wheels above the grid until Go.
+    fn grid_pose(&self, r: &Racer, clock: u64) -> Vec<u8> {
+        let (pos, basis, _) = self.pose_at(r, 0.0);
+        self.pose_body(pos, basis, [0.0; 3], r.slot, clock, 0)
+    }
+
     pub(crate) fn hold_grid(&mut self, now_ms: u64, replies: &mut Vec<Vec<u8>>) {
         if now_ms < self.next_pose_ms {
             return;
@@ -882,7 +964,7 @@ impl AiField {
         self.next_pose_ms = now_ms.saturating_add(self.pose_interval_ms);
         let clock = now_ms.saturating_sub(self.registered_ms);
         for r in &self.racers {
-            let body = self.pose_body(r.grid, self.basis, [0.0; 3], r.slot, clock, 0);
+            let body = self.grid_pose(r, clock);
             replies.push(kart_entry::encode_inner(kart_entry::CLIENT_DATA_SUBTYPE, &body));
         }
     }
@@ -1087,7 +1169,7 @@ impl AiField {
                     continue;
                 }
                 running = true;
-                *d = if !self.path.heights.is_empty() {
+                *d = if self.banks.is_some() {
                     self.plan(r, self.s_grid + p, t, step)
                 } else {
                     r.drive
@@ -1131,20 +1213,22 @@ impl AiField {
         let Some(strips) = self.banks.as_deref().filter(|s| !s.is_empty()) else {
             return (pos[1], gx, gz);
         };
-        let (mut lift, mut dx, mut dz) = (0.0, 0.0, 0.0);
-        // Follow the two halves of the bend rather than extrapolating a
-        // straight tangent through its outside wall. Average world grades,
-        // not roll angles in five different headings.
+        let (mut height, mut dx, mut dz) = (pos[1], 0.0, 0.0);
+        // Average grades rather than roll angles in five different headings.
+        // Contact itself is at the chassis, not the average of nearby decks:
+        // smoothing the height can pull a kart through a narrow crest.
         for (end, t) in [(a, 1.0), (a, 0.5), (center, 0.0), (b, 0.5), (b, 1.0)] {
             let at = |i: usize| pos[i] + (end[i] - center[i]) * t;
             let (x, z) = (at(0) as f32, at(2) as f32);
-            if let Some((height, [sx, sz])) = strips.iter().find_map(|bank| bank.sample(x, z)) {
-                lift += f64::from(height) - at(1);
+            if let Some((y, [sx, sz])) = strips.iter().find_map(|bank| bank.sample(x, z)) {
+                if t == 0.0 {
+                    height = f64::from(y);
+                }
                 dx += f64::from(sx) - gx;
                 dz += f64::from(sz) - gz;
             }
         }
-        (pos[1] + lift / 5.0, gx + dx / 5.0, gz + dz / 5.0)
+        (height, gx + dx / 5.0, gz + dz / 5.0)
     }
 
     /// The racer's pose at race second `t_s`: on the loop, plus the grid offset that fades over
@@ -1158,18 +1242,27 @@ impl AiField {
         let n = dx.hypot(dz).max(1e-9);
         let (sin, cos) = (dx / n, dz / n);
         let (mut merge_x, mut merge_z) = (0.0, 0.0);
-        let mut spawn = None;
         if t_s < self.join_s {
             let grid = self.position_at(self.s_grid + r.ahead);
-            let (x, z) = (r.grid[0] - grid[0], r.grid[2] - grid[2]);
+            let (mut x, mut z) = (r.grid[0] - grid[0], r.grid[2] - grid[2]);
             let fade = self.grid_fade(t_s);
             let u = t_s / self.join_s;
             let rate = -6.0 * u * (1.0 - u) / self.join_s;
-            (merge_x, merge_z) = (x * rate, z * rate);
-            let settle = self.join_s.min(0.35);
-            if t_s < settle {
-                spawn = Some((pos[1] + r.grid[1] - grid[1], 1.0 - t_s / settle));
+            if r.inset != 0.0 {
+                // Open back out to the normal lane on the first straight.
+                let duration = self.join_s.min(0.5);
+                let t = (t_s / duration).min(1.0);
+                let spread = t * t * (3.0 - 2.0 * t);
+                let derivative = 6.0 * t * (1.0 - t) / duration;
+                let rx = r.inset * f64::from(self.basis[0]);
+                let rz = r.inset * f64::from(self.basis[2]);
+                x -= rx * spread;
+                z -= rz * spread;
+                merge_x = -rx * derivative * fade;
+                merge_z = -rz * derivative * fade;
             }
+            merge_x += x * rate;
+            merge_z += z * rate;
             pos[0] += x * fade;
             pos[2] += z * fade;
             // The world-space grid offset is no longer perpendicular after a bend.
@@ -1178,7 +1271,7 @@ impl AiField {
         pos[0] += cos * r.drive.lane;
         pos[2] -= sin * r.drive.lane;
         let (height, gx, gz) = self.road_plane(pos, [a, center, b], [sin * dy / n, cos * dy / n]);
-        pos[1] = spawn.map_or(height, |(y, t)| height + t * (y - height));
+        pos[1] = height;
         let (speed, across) = if t_s >= self.finish_s(r) {
             (merge_x, merge_z) = (0.0, 0.0);
             (0.0, 0.0)
@@ -1252,19 +1345,19 @@ impl AiField {
             self.local_lap_start_s = self.race_s(now_ms);
         }
         let len = self.path.len;
-        let s = self.path.project([f64::from(position[0]), f64::from(position[2])]);
+        let p = position.map(f64::from);
+        let s = self.path.project(p);
         // A driver still on the starting straight has not yet earned the distance to
         // the first gate, even if a later part of the circuit passes near the grid.
         if let Some(line) = &self.approach && laps_done == 0 && self.p_local < line.len {
-            let p = position.map(f64::from);
-            let straight = line.project([p[0], p[2]]);
-            if dist2(p, line.at(straight)) <= dist2(p, self.path.at(s)) {
+            let straight = line.project(p);
+            if distance_sq(p, line.at(straight)) <= distance_sq(p, self.path.at(s)) {
                 self.p_local = straight;
                 self.note_traffic(p, straight - line.len);
                 return;
             }
         }
-        self.note_traffic(position.map(f64::from), s);
+        self.note_traffic(p, s);
         // Progress candidates differ by whole loops; take the one nearest the last.
         let base = (s - self.s_grid).rem_euclid(len);
         let m = ((self.p_local - base) / len).round();
@@ -1394,40 +1487,39 @@ impl AiField {
         (out, board_due)
     }
 
-    /// The local racer closed its last lap at `now_ms`: every AI's final `33/14` (an AI still
-    /// driving shows its projected total at free pace from here), and the local place
-    /// (1-based) with whether it beat the row's rival.
+    /// Freeze the local result once. The waiting board still shows unfinished racers'
+    /// completed laps (P2SusMJ2_tQ 02:50, tYpKJNMh5Ns 03:18), not their future totals.
     pub fn finish(&mut self, now_ms: u64, local_guid: u64) -> (Vec<Vec<u8>>, u8, Option<bool>) {
+        if let Some(done) = self.finished {
+            return (Vec::new(), done.place, self.beat_rival());
+        }
         self.advance(now_ms);
         let elapsed_ms = self.started_ms.map_or(0, |s| now_ms.saturating_sub(s));
-        self.finished = Some(LocalFinish {
-            at_ms: elapsed_ms,
-            place: 0,
-        });
         let local_s = elapsed_ms as f64 / 1000.0;
-        let ahead: Vec<usize> = (0..self.racers.len())
-            .filter(|i| self.finish_s(&self.racers[*i]) < local_s)
-            .collect();
-        let place = ahead.len() as u8 + 1;
-        let beat = self
-            .racers
-            .iter()
-            .find(|r| r.rival)
-            .map(|rival| self.finish_s(rival) >= local_s);
-        if let Some(done) = &mut self.finished {
-            done.place = place;
+        let place = self.racers.iter().filter(|r| self.finish_s(r) < local_s).count() as u8 + 1;
+        self.finished = Some(LocalFinish { at_ms: elapsed_ms, place });
+        (self.board_frames(now_ms, local_guid), place, self.beat_rival())
+    }
+
+    /// (R) At the end of the hold, complete outstanding rows at their projected free pace.
+    pub(crate) fn remaining_results(&self, local_guid: u64) -> Vec<Vec<u8>> {
+        let Some(done) = self.finished else { return Vec::new() };
+        if usize::from(done.place) > self.racers.len() {
+            return Vec::new();
         }
-        // Final order: finish time, the local racer among them.
-        let mut order: Vec<(Who, f64)> = (0..self.racers.len())
-            .map(|i| (Who::Ai(i), self.finish_s(&self.racers[i])))
-            .collect();
+        let local_s = done.at_ms as f64 / 1000.0;
+        let mut order = Vec::with_capacity(self.racers.len() + 1);
         order.push((Who::Local, local_s));
-        order.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+        order.extend(self.racers.iter().enumerate().map(|(i, r)| (Who::Ai(i), self.finish_s(r))));
+        order.sort_by(|a, b| a.1.total_cmp(&b.1));
         let leaders: [u64; 4] =
             std::array::from_fn(|i| order.get(i).map_or(0, |r| self.guid_of(r.0, local_guid)));
         let mut out = Vec::new();
-        for (place, (who, _)) in order.iter().enumerate() {
+        for (place, (who, finish)) in order.iter().enumerate() {
             let Who::Ai(i) = *who else { continue };
+            if *finish <= local_s {
+                continue;
+            }
             let r = &self.racers[i];
             let (best, total, clock) = self.times(r, local_s, true);
             out.push(self.ai_progress(
@@ -1442,7 +1534,7 @@ impl AiField {
                 leaders,
             ));
         }
-        (out, place, beat)
+        out
     }
 
     /// The local racer's place (1-based) once it has finished.
@@ -1459,27 +1551,11 @@ impl AiField {
 
     /// Applies the field's place to the local racer's `33/14`.
     pub fn apply_local(&self, payload: &mut ProgressPayload, now_ms: u64) {
-        let board = match self.finished {
-            Some(done) => {
-                let local_s = done.at_ms as f64 / 1000.0;
-                let mut order: Vec<(Who, f64)> = (0..self.racers.len())
-                    .map(|i| (Who::Ai(i), self.finish_s(&self.racers[i])))
-                    .collect();
-                order.push((Who::Local, local_s));
-                order.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
-                let leaders = std::array::from_fn(|i| {
-                    order.get(i).map_or(0, |r| self.guid_of(r.0, payload.racer_guid))
-                });
-                LocalBoard {
-                    slot: i32::from(done.place) - 1,
-                    gap_m: 0.0,
-                    remaining_m: 0.0,
-                    clock_s: (local_s - self.local_lap_start_s).max(0.0) as f32,
-                    leaders,
-                }
-            }
-            None => self.local_board(now_ms, payload.racer_guid),
-        };
+        // Use the same order as the other seven rows at the local crossing.
+        let at = self.finished.map_or(now_ms, |done| {
+            self.started_ms.unwrap_or(0).saturating_add(done.at_ms)
+        });
+        let board = self.local_board(at, payload.racer_guid);
         payload.slot = board.slot;
         payload.unknown_0c_bits = board.gap_m.to_bits();
         payload.unknown_10_bits = board.remaining_m.to_bits();

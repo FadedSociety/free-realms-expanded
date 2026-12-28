@@ -6,7 +6,7 @@
 use super::battle::{self, Aim, Battery, Hull, Mark, Shot};
 use super::{
     Arena, Chart, Content, Decal, Deserialize, Salvage, Ship, Tally, Treasure, UPDATE_SHIP_PHYSICS, VecDeque,
-    WHIRLPOOL_HOLD_MS, collected, destroy_pickup, distance, packet, player_gold, player_state,
+    Powers, SPEEDING, WHIRLPOOL_HOLD_MS, collected, destroy_pickup, distance, packet, player_gold,
     refresh_ui, reset_ship, ship_state,
 };
 
@@ -49,9 +49,11 @@ pub struct Bot {
     pub(super) at: [f32; 3],
     /// Radians from +z towards +x, as `atan2(dx, dz)`.
     heading: f32,
-    /// The chest it is after; none sends it home.
+    /// The X spot or salvage it is after; none sends it home.
     goal: Option<usize>,
     course: Vec<[f32; 3]>,
+    /// Keep clear of further entrances until home, even if another ship takes the target.
+    teleported: bool,
     pub(super) hold: u32,
     gold: u32,
     stepped_ms: Option<u64>,
@@ -61,6 +63,8 @@ pub struct Bot {
     speed: f32,
     battery: Battery,
     hull: Hull,
+    powers: Powers,
+    flags: u32,
     down: Option<Down>,
     /// Its kills, streak and pad visit, as the player's.
     pub(super) tally: Tally,
@@ -104,6 +108,7 @@ impl Content {
                     heading: 0.0,
                     goal: None,
                     course: Vec::new(),
+                    teleported: false,
                     hold: 0,
                     gold: 0,
                     stepped_ms: None,
@@ -111,7 +116,9 @@ impl Content {
                     unloaded_ms: 0,
                     speed: 0.0,
                     battery: Battery::default(),
-                    hull: Hull::default(),
+                    hull: Hull { home: true, ..Hull::default() },
+                    powers: Powers::default(),
+                    flags: 0,
                     down: None,
                     tally: Tally::default(),
                 })
@@ -132,7 +139,7 @@ impl Bot {
 
     /// What lets the ship go, as the first UpdatePlayerState does the player's.
     pub fn launch(&self) -> Vec<u8> {
-        player_state(self.guid, self.hull.health(&self.ship), self.hold)
+        ship_state(self.guid, self.flags, self.hull.health(&self.ship), self.hold)
     }
 
     /// One tick at `now_ms`: sail for the goal, take what lies in reach out of `chests` (`None`
@@ -149,6 +156,8 @@ impl Bot {
         let Some(home) = place.docks.get(self.slot as usize).map(|dock| dock.bank) else {
             return Vec::new();
         };
+        let previous_flags = self.flags;
+        self.flags = self.powers.flags(now_ms);
         if self.down.is_some() {
             return self.recover(now_ms, home, grace_ms);
         }
@@ -158,26 +167,32 @@ impl Bot {
         let height = self.ship.physics.get("Height").copied().unwrap_or_default() as f32;
         let next = self.choose(place, chests, sea);
         let goal = next.map(|(i, _)| i);
-        if self.goal != goal {
+        let chart = if goal.is_none() || self.teleported {
+            Chart { avoid: &place.whirlpools, ..sea.chart }
+        } else {
+            sea.chart
+        };
+        let destination = next.map_or(home, |(_, point)| point);
+        // Loose cargo can come aboard en route, without ever being the selected goal.
+        let return_with_cargo = self.hold > 0 && self.course.is_empty() && !self.hull.home;
+        if self.goal != goal || return_with_cargo {
             self.goal = goal;
-            let target = next.map_or(home, |(_, point)| point);
-            sea.chart.plot(self.at, target, treasure.pickup_radius, height, &mut self.course);
+            chart.plot(self.at, destination, treasure.pickup_radius, height, &mut self.course);
         }
         // Do not cut the last metre off a bend when the next leg is still behind land.
         if let Some((point, rest)) = self.course.split_last()
             && distance(*point, self.at) < 1.0
-            && rest.last().is_none_or(|&next| sea.chart.clear(self.at, next, height))
+            && rest.last().is_none_or(|&next| chart.clear(self.at, next, height))
         {
             self.course.pop();
         }
         let (speed, yaw) = match self.course.last().copied() {
             Some(target) => {
-                let motion = self.steer(target, step_ms, sea.chart, height);
+                let motion = self.steer(target, step_ms, chart, height);
                 // A short step can find shoreline between the longer leg's terrain
                 // samples. Once facing the obstruction, replot from the actual hull.
                 if step_ms > 0 && motion.0 == 0.0 && motion.1.abs() < f32::EPSILON {
-                    let destination = next.map_or(home, |(_, point)| point);
-                    sea.chart.plot(self.at, destination, treasure.pickup_radius, height, &mut self.course);
+                    chart.plot(self.at, destination, treasure.pickup_radius, height, &mut self.course);
                 }
                 motion
             }
@@ -192,22 +207,31 @@ impl Bot {
             self.stepped_ms = None;
             self.hull.safe_until = self.hull.safe_until.max(release.saturating_add(sea.teleport_grace_ms));
             self.down = Some(Down::Refloating(release));
-            let destination = next.map_or(home, |(_, point)| point);
-            let exit_chart = Chart { avoid: Some((pool.vortex, pool.radius)), ..sea.chart };
+            self.teleported = true;
+            self.hull.home = false;
+            let exit_chart = Chart { avoid: &place.whirlpools, ..sea.chart };
             exit_chart.plot(self.at, destination, treasure.pickup_radius, height, &mut self.course);
             return vec![reset_ship(self.guid, self.at, pool.speed)];
         }
         let capacity = u32::try_from(self.ship.hold_capacity).unwrap_or(0);
         let held = self.hold;
+        let mut powered = false;
         for (i, (point, until)) in place.pickups.iter().zip(chests.iter_mut()).enumerate() {
-            if until.is_none()
-                && !sea.powers.get(i).is_some_and(Option::is_some)
-                && self.hold < capacity
-                && distance(*point, self.at) <= treasure.pickup_radius
+            let power = sea.powers.get(i).copied().flatten().and_then(|at| treasure.power_ups.get(at));
+            if until.is_some() || (power.is_none() && self.hold >= capacity)
+                || distance(*point, self.at) > treasure.pickup_radius
             {
-                *until = Some(now_ms.saturating_add(u64::from(treasure.respawn_seconds) * 1000));
+                continue;
+            }
+            *until = Some(now_ms.saturating_add(u64::from(treasure.respawn_seconds) * 1000));
+            out.push(destroy_pickup(i as u32 + 1, true));
+            if let Some(power) = power {
+                out.extend(self.powers.take(self.guid, &mut self.hull, power.kind, now_ms, treasure.power_seconds));
+                self.flags = self.powers.flags(now_ms);
+                powered = true;
+            } else {
                 self.hold += 1;
-                out.extend([destroy_pickup(i as u32 + 1, true), collected(self.guid, treasure.value)]);
+                out.push(collected(self.guid, treasure.value));
             }
         }
         for cargo in &mut *sea.salvage {
@@ -215,7 +239,11 @@ impl Bot {
         }
         let unload = 1000 / u64::try_from(self.ship.hold_unload_per_second.max(1)).unwrap_or(1);
         let due = now_ms.saturating_sub(self.unloaded_ms) >= unload;
-        if self.hold > 0 && due && distance(home, self.at) <= treasure.bank_radius {
+        self.hull.home = distance(home, self.at) <= treasure.bank_radius;
+        if self.hull.home {
+            self.teleported = false;
+        }
+        if self.hold > 0 && due && self.hull.home {
             self.hold -= 1;
             self.unloaded_ms = now_ms;
             self.gold = self.gold.saturating_add(treasure.value);
@@ -224,11 +252,11 @@ impl Bot {
             out.extend(self.tally.bank(self.guid, treasure.value, self.hold));
         }
         // The home pad repairs, as the player's does.
-        let healed = self.hull.damage > 0 && distance(home, self.at) <= treasure.bank_radius;
+        let healed = self.hull.damage > 0 && self.hull.home;
         if healed {
             self.hull.damage = 0;
         }
-        if self.hold != held || healed {
+        if self.hold != held || healed || powered || self.flags != previous_flags {
             out.push(self.launch());
         }
         if now_ms.saturating_sub(self.reported_ms) >= REPORT_MS {
@@ -244,13 +272,15 @@ impl Bot {
             Some(Down::Sinking(until)) if until <= now_ms => {
                 self.at = home;
                 self.hull.repair(now_ms.saturating_add(WHIRLPOOL_HOLD_MS + grace_ms));
+                self.hull.home = true;
                 self.goal = None;
                 self.course.clear();
+                self.teleported = false;
                 self.speed = 0.0;
                 self.heading = 0.0;
                 self.stepped_ms = None;
                 self.down = Some(Down::Refloating(now_ms.saturating_add(WHIRLPOOL_HOLD_MS)));
-                vec![reset_ship(self.guid, home, 0.0)]
+                super::refloat_ship(self.guid, home, self.ship.health).into()
             }
             Some(Down::Refloating(until)) if until <= now_ms => {
                 self.down = None;
@@ -267,29 +297,35 @@ impl Bot {
 
     /// Whether a ball can strike it now.
     pub(super) fn exposed(&self, now_ms: u64) -> bool {
-        self.down.is_none() && now_ms >= self.hull.safe_until
+        self.down.is_none() && !self.hull.home && now_ms >= self.hull.safe_until
     }
 
-    /// A ball struck it near `ball`: the health shows, and at none it goes down with its hold.
+    /// Cannon and collision damage share the hull and sinking state. Only a ball sparks.
     pub(super) fn strike(
         &mut self,
         damage: i32,
-        ball: [f32; 3],
+        ball: Option<[f32; 3]>,
         now_ms: u64,
         sink_ms: u64,
-    ) -> Vec<Vec<u8>> {
-        let (x, z) = self.heading.sin_cos();
-        let side = battle::side_of(self.at, [x, 0.0, z], ball);
-        let hit = battle::ship_hit(self.guid, damage, side);
+        out: &mut Vec<Vec<u8>>,
+    ) {
+        if let Some(point) = ball {
+            let (x, z) = self.heading.sin_cos();
+            let side = battle::side_of(self.at, [x, 0.0, z], point);
+            out.push(battle::ship_hit(self.guid, damage, side));
+        }
         if self.hull.strike(&self.ship, damage) {
             self.hold = 0;
+            self.powers = Powers::default();
+            self.flags = 0;
             self.down = Some(Down::Sinking(now_ms.saturating_add(sink_ms)));
             // The flag only shows the sinking: the last report's throttle would sail it on, and
             // this tick's report may already have used `now_ms`.
-            let stopped = ship_physics(self.guid, now_ms + 1, (self.heading, 0.0), self.at, 0.0);
-            return vec![hit, stopped, ship_state(self.guid, battle::SINKING, 0, 0)];
+            let stopped = ship_physics(self.guid, now_ms.saturating_add(1), (self.heading, 0.0), self.at, 0.0);
+            out.extend([stopped, ship_state(self.guid, battle::SINKING, 0, 0)]);
+        } else {
+            out.push(self.launch());
         }
-        vec![hit, self.launch()]
     }
 
     /// Where a gun of the player's aims: the ship and its way.
@@ -326,7 +362,7 @@ impl Bot {
             at: self.at,
             forward: [x, 0.0, z],
             velocity: [x * self.speed, 0.0, z * self.speed],
-            reload: 1.0,
+            reload: self.powers.reload(now_ms),
         };
         let mark = [Mark { at: target, velocity: [0.0; 3] }];
         self.battery.fire(side, now_ms, &self.ship, content, (&aim, &mark), air)
@@ -354,7 +390,14 @@ impl Bot {
                 range = d;
             }
         }
-        nearest
+        // Prefer gold, but if every X has rolled a power, take one so the spot
+        // can respawn. Otherwise the entire fleet can idle for the rest of the match.
+        nearest.or_else(|| {
+            place.pickups.iter().zip(chests).enumerate()
+                .filter(|(_, (_, until))| until.is_none())
+                .min_by(|a, b| distance(*a.1.0, self.at).total_cmp(&distance(*b.1.0, self.at)))
+                .map(|(i, (&point, _))| (i, point))
+        })
     }
 
     /// Turns towards `target` at the ship's own turn rate and moves on at its own top speed, the
@@ -370,10 +413,16 @@ impl Bot {
             - std::f32::consts::PI;
         let turned = off.clamp(-turn, turn);
         self.heading += turned;
-        let top = self.ship.physics.get("MaxSpeed").copied().unwrap_or(0.0) as f32;
-        let speed = top * off.cos().max(0.1);
-        // Not past the target: the pad is a small place.
-        let travel = (speed * seconds).min(distance(target, self.at));
+        let limit = if self.flags & SPEEDING == 0 { "MaxSpeed" } else { "TurboSpeed" };
+        let top = self.ship.physics.get(limit).copied().unwrap_or(0.0) as f32;
+        // A minimum throttle can circle a tight bend forever (Arctic Bay). While
+        // turning, keep the turn radius (travel / turn) within the remaining range.
+        let range = distance(target, self.at);
+        let travel = if off.abs() > turn {
+            (top * seconds).min(range * turn) * off.cos().max(0.0)
+        } else {
+            (top * seconds).min(range)
+        };
         let [x, y, z] = self.at;
         let next = [x + self.heading.sin() * travel, y, z + self.heading.cos() * travel];
         let yaw = if seconds > 0.0 { turned / seconds } else { 0.0 };
@@ -384,7 +433,8 @@ impl Bot {
             return (0.0, yaw);
         }
         self.at = next;
-        (speed, yaw)
+        let made = if seconds > 0.0 { travel / seconds } else { 0.0 };
+        (made, yaw)
     }
 
     /// The gold it has banked.
@@ -426,6 +476,7 @@ impl Bot {
     /// Puts it somewhere and stops it, for a test.
     pub(super) fn moor(&mut self, at: [f32; 3]) {
         self.at = at;
+        self.hull.home = false;
     }
 }
 
@@ -541,6 +592,59 @@ mod tests {
         assert_eq!(fire(&mut bot, [40.0, 53.6, 0.0], 0), side, "the left side, +x");
         assert_eq!(fire(&mut bot, [40.0, 53.6, 0.0], 10), 0, "reloading");
         assert_eq!(fire(&mut bot, [-40.0, 53.6, 0.0], 10), side, "the other side was loaded");
+    }
+
+    #[test]
+    fn a_captain_uses_repair_turbo_and_rapid_fire_but_loses_them_when_sunk() {
+        use super::super::{PowerKind, RAPID_FIRE};
+        let content = content();
+        let mut place = content.arenas[0].clone();
+        let mut bot = content.crew(&place).remove(0);
+        let start = [0.0, 53.6, 0.0];
+        bot.moor(start);
+        bot.hull.damage = 20;
+        place.whirlpools.clear();
+        place.pickups = vec![start];
+        let mut taken = [None];
+        for kind in [PowerKind::Repair, PowerKind::Speed, PowerKind::RapidFire] {
+            let powers = [Some(content.treasure.power_ups.iter().position(|p| p.kind == kind).unwrap())];
+            taken[0] = None;
+            let mut sea = Sea { powers: &powers, ..Default::default() };
+            bot.sail(100, &place, &content.treasure, &mut taken, 0, &mut sea);
+            assert!(taken[0].is_some());
+        }
+        assert_eq!(bot.launch(), ship_state(bot.guid, SPEEDING | RAPID_FIRE, bot.ship.health, 0));
+        let target = [40.0, start[1], 0.0];
+        let (mut shots, mut id) = (VecDeque::new(), 1);
+        let side = bot.engage(target, 100, &content, (&mut shots, &mut id)).len();
+        let half = (bot.ship.cannons[0].reload_seconds * 500.0) as u64;
+        assert!(side > 0);
+        assert_eq!(bot.engage(target, 100 + half, &content, (&mut shots, &mut id)).len(), side);
+        // The power remains gone at its own X. Sail for a different, open spot.
+        place.pickups.push([0.0, start[1], 100.0]);
+        let now = 100 + half + 500;
+        bot.sail(now, &place, &content.treasure, &mut [taken[0], None], 0, &mut Sea::default());
+        assert!(bot.speed > bot.ship.physics["MaxSpeed"] as f32);
+        assert!(bot.speed <= bot.ship.physics["TurboSpeed"] as f32);
+        bot.strike(bot.ship.health, None, now, 100, &mut Vec::new());
+        let home = place.docks[bot.slot as usize].bank;
+        bot.recover(now + 100, home, 0);
+        let released = bot.recover(now + 100 + WHIRLPOOL_HOLD_MS, home, 0);
+        assert_eq!(released, [ship_state(bot.guid, 0, bot.ship.health, 0)]);
+    }
+
+    #[test]
+    fn a_captain_closes_on_a_tight_waypoint_abeam() {
+        let content = content();
+        let mut bot = content.crew(&content.arenas[0]).remove(0);
+        let target = [bot.at[0] + 2.0, bot.at[1], bot.at[2]];
+        for _ in 0..30 {
+            bot.steer(target, 100, Chart::default(), 5.0);
+            if distance(bot.at, target) < 1.0 {
+                return;
+            }
+        }
+        panic!("orbiting the bend at {:?}", bot.at);
     }
 
     /// A chest just inside the turning circle is still reached: the ship slows to come round.

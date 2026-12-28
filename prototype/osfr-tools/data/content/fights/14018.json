@@ -32,6 +32,7 @@
     "wheel_coins": 19
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14018 needs one native load of sg_stillwater_crossing_combat with this roster. Server replay does not verify client rendering."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 11413 (icon_ui_combatstart_panelgraphic_hauntedbythepast.dds), shared by encounter family; original binding unconfirmed."},
     {"kind": "client", "evidence": "Global.Text 115822 'Cursed Graveyard!' (title), 115823 (card), objective 115968; icon 313."},
     {"kind": "client", "evidence": "Global.Text 115978; model 751 wraith_m_cloakedskelly.adr. Stillwater GCNK 4_4 places the gate at 312.03/-40.45/295.29, facing the stacked gravestones at 326.25/-39.04/280.58."},

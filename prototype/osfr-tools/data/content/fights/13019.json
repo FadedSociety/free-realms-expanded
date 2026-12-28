@@ -102,6 +102,7 @@
     "bonus_by_job": {"2": [76226, 76227, 76228, 76229, 76230, 76231, 76232, 76233, 76234, 76235, 76236, 76237], "11": [76096, 76097, 76098, 76099, 76100, 76101, 76102, 76103, 76104, 76105, 76106, 76107], "12": [76410, 76413, 76414, 76417, 76418, 76421, 76422, 76425], "32": [76336, 76337, 76338, 76339, 76340, 76341, 76342, 76343, 76344, 76345, 76346, 76347], "35": [75750, 75751, 75752, 75753, 75754, 75755, 75756, 75757, 75758, 75759, 75760, 75761], "43": [75871, 75872, 75873, 75874, 75875, 75876, 75877, 75878, 75879, 75880, 75881, 75882]}
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 13019 needs one native load of sg_changeling_caverns with this roster. Server replay does not verify client rendering."},
     {"kind": "client", "evidence": "Start panel: Images.txt 664 (icon_ui_combatstart_panelgraphic_chcaverns.dds); CombatPanels activity 38, not the Games thumbnail or marker."},
     {"kind": "client", "evidence": "Card: Global.Text 5703, 16114, icon 683 (the fork battle's own ids)."},
     {"kind": "video", "evidence": "9PaDndxPGb0: radar matches sg_changeling_caverns from eastern spur through western loop to south chamber. Petulia greets at 6/16 s. Samples at 44/74/124/184/212/274 s. Amoranth falls at 272 s; Shinobi Ninja Tabi Boots at 278 s as she thanks the player."},

@@ -463,10 +463,9 @@ fn contacts_apply_server_damage_knockout_scores_and_four_second_respawn() {
             && matches!(decode_inner(&a.packet).unwrap(), DerbyMessage::VehicleState(state)
                 if state.key == OTHER && state.health == 0)));
     }
-    assert!(
-        sent.iter()
-            .any(|message| matches!(message, DerbyMessage::Announcer { kind: 2, .. }))
-    );
+    assert!(sent.contains(&DerbyMessage::Announcer {
+        kind: 2, sub_kind: 0, first: OTHER, second: OWNER,
+    }));
     let displayed_damage = |key| {
         sent.iter()
             .find_map(|message| match message {
@@ -477,8 +476,10 @@ fn contacts_apply_server_damage_knockout_scores_and_four_second_respawn() {
             })
             .unwrap()
     };
-    assert_eq!(displayed_damage(OWNER), 25);
-    assert_eq!(displayed_damage(OTHER), 0);
+    // The 25-point blow actually removed 20 HP. Retail results show
+    // signed net damage, not a positive overkill bonus or a zero floor.
+    assert_eq!(displayed_damage(OWNER), 20);
+    assert_eq!(displayed_damage(OTHER), -20);
     assert_eq!(derby.driver(OWNER).unwrap().score, 2);
     assert_eq!(derby.driver(OTHER).unwrap().health, 0);
     assert!(derby.handle_client(OWNER, &hit, 6_100).unwrap().is_empty());
@@ -547,6 +548,67 @@ fn resetting_at_the_wreck_site_rearms_a_new_approach_without_a_departure_packet(
 }
 
 #[test]
+fn the_wreck_penalty_arrives_with_recovery_or_the_final_scoreboard() {
+    let mut derby = service(&[OWNER, OTHER], Vec::new());
+    run_to_live(&mut derby, &[OWNER, OTHER]);
+    let ram = |derby: &mut DerbyService, reporter, other, now| {
+        approach(derby, reporter, [0.0; 3], [3.0, 0.0, 0.0], now);
+        derby.handle_client(other, &pose(other, [1.0, 0.0, 0.0]), now).unwrap();
+        let hit = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
+            reporter, other, impact_bits: 25.0_f32.to_bits(),
+        })).unwrap();
+        messages(&derby.handle_client(reporter, &hit, now).unwrap())
+    };
+    ram(&mut derby, OWNER, OTHER, 6_000);
+    derby.tick(10_000).unwrap();
+    derby.tick(11_000).unwrap();
+    let wreck = ram(&mut derby, OTHER, OWNER, 12_000);
+    // Wildwood A2kA_ji8PFs 118-124s: two points throughout the KO HUD,
+    // then one with restored health. The opponent earns the crown bonus now.
+    let owner_row = |sent: &[DerbyMessage]| sent.iter().find_map(|m| match m {
+        DerbyMessage::VehicleState(s) if s.key == OWNER => Some((s.health, s.score, s.knockouts)),
+        _ => None,
+    });
+    assert_eq!(owner_row(&wreck), Some((0, 2, [1, 0])));
+    assert_eq!(derby.driver(OTHER).unwrap().score, 3);
+    let mut ending = derby.clone();
+    let results = messages(&ending.finish_match(12_100).unwrap());
+    assert_eq!(owner_row(&results), Some((0, 1, [1, 1])));
+    assert_eq!(ending.participant_result(OWNER).unwrap().score, 1);
+    derby.tick(16_000).unwrap();
+    let restored = messages(&derby.tick(17_000).unwrap());
+    assert_eq!(owner_row(&restored), Some((20, 1, [1, 1])));
+    derby.finish_match(17_100).unwrap();
+    assert_eq!(derby.participant_result(OWNER).unwrap().score, 1);
+}
+
+#[test]
+fn the_buzzer_freezes_contacts_and_scheduled_pickups_before_the_next_tick() {
+    let mut timed = rules();
+    timed.time_limit_ms = Some(12_500);
+    let mut derby = service_with_rules(&[OWNER, OTHER], vec![pickup(1, PickupKind::Health, 0.0)], timed);
+    derby.set_pickup_schedule(Some(PickupSchedule {
+        first_ms: 12_500, gap_ms: 500, respawn_ms: 2_000, turns: BTreeMap::new(),
+    }));
+    run_to_live(&mut derby, &[OWNER, OTHER]);
+    let end = 4_100 + 12_500;
+    approach(&mut derby, OWNER, [0.0; 3], [3.0, 0.0, 0.0], end - 1);
+    derby.handle_client(OTHER, &pose(OTHER, [1.0, 0.0, 0.0]), end - 1).unwrap();
+    let hit = encode_inner(&DerbyMessage::VehicleHit(VehicleHitReport {
+        reporter: OWNER, other: OTHER, impact_bits: 25.0_f32.to_bits(),
+    })).unwrap();
+    let mut on_time = derby.clone();
+    on_time.handle_client(OWNER, &hit, end - 1).unwrap();
+    assert_eq!(on_time.driver(OTHER).unwrap().health, 0);
+    assert!(derby.handle_client(OWNER, &hit, end).unwrap().is_empty());
+    let done = messages(&derby.tick(end + 50).unwrap());
+    assert_eq!(done.last(), Some(&DerbyMessage::GameState(10)));
+    assert!(!done.iter().any(|m| matches!(m, DerbyMessage::CreatePickup(_))));
+    assert_eq!(derby.participant_result(OWNER).unwrap().score, 0);
+    assert!(!derby.participant_result(OTHER).unwrap().knocked_out);
+}
+
+#[test]
 fn each_participant_gets_their_own_placement() {
     let mut derby = service(&[OWNER, OTHER], Vec::new());
     run_to_live(&mut derby, &[OWNER, OTHER]);
@@ -572,7 +634,8 @@ fn each_participant_gets_their_own_placement() {
     assert!(!owner.knocked_out);
     let other = derby.participant_result(OTHER).unwrap();
     assert_eq!(other.score, 0);
-    assert_eq!(other.placement, 2);
+    // The six undamaged rivals also have zero points but beat -20 net.
+    assert_eq!(other.placement, 8);
     assert!(
         other.knocked_out,
         "the victim's own knock-out is not the reporter's"
@@ -605,15 +668,25 @@ fn each_participant_gets_their_own_placement() {
         max_placement: Some(1),
         ..MinigameRequirement::default()
     }));
-    assert!(
-        other_result.meets(&MinigameRequirement {
-            max_placement: Some(2),
-            ..MinigameRequirement::default()
-        }),
-        "the second place is inside its own bound"
-    );
+    assert!(!other_result.meets(&MinigameRequirement {
+        max_placement: Some(7),
+        ..MinigameRequirement::default()
+    }));
+    assert!(other_result.meets(&MinigameRequirement {
+        max_placement: Some(8),
+        ..MinigameRequirement::default()
+    }));
 
-    // Equal scores share the better rank instead of being ordered by damage.
+    // The second seat can settle after the first has already left. Its
+    // placement must still agree with the board sent before the departure.
+    derby.drop_human(OWNER, 7_001).unwrap();
+    assert_eq!(derby.participant_result(OWNER), None);
+    assert_eq!(derby.participant_result(OTHER), Some(other));
+    derby.tick(8_000).unwrap();
+    assert_eq!(derby.phase(), DerbyPhase::CloseEnabled);
+    assert_eq!(derby.participant_result(OTHER), Some(other));
+
+    // Equal points and equal net damage still share the better rank.
     let mut tied = service(&[OWNER, OTHER], Vec::new());
     run_to_live(&mut tied, &[OWNER, OTHER]);
     tied.finish_match(7_000).unwrap();

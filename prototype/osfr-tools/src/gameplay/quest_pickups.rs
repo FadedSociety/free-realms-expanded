@@ -14,6 +14,10 @@ use std::collections::VecDeque;
 pub(super) mod grexan;
 mod trail_medic;
 
+const KIMS_CATS: &str = "quest-cat-2";
+const BASIN_ICE: &str = "quest-ice-hole-q3070038";
+const BASIN_BEARS: &str = "quest-bear-2";
+const BAYOU_INK: &str = "quest-pour-ink-q3070021";
 const CRAY_EGGS: &str = "quest-cray-eggs-q3090030";
 const MAC_ARTIFACT: &str = "quest-temple-precursor-artifact";
 const TOMMY_RESEARCH: &str = "quest-temple-tommy-research";
@@ -174,6 +178,7 @@ const YAREN_RESCUED: &str = "quest-yaren-rescued-q3160012";
 // A shared map does not establish the required mission or active job.
 fn mission_site(node_type: &str) -> Option<(u32, Option<i32>)> {
     match node_type {
+        "quest-chicory-q3958194" | "quest-spotted-mushrooms-q3958194" => Some((13032, None)),
         "quest-eggs-q3957859" => Some((14001, None)),
         "quest-mineral-water-q3957980" => Some((14013, None)),
         "quest-vicki-arrows-q3010013" => Some((13041, Some(35))),
@@ -191,8 +196,13 @@ fn mission_site(node_type: &str) -> Option<(u32, Option<i32>)> {
     }
 }
 
+fn fishing_node(node_type: &str) -> bool {
+    matches!(node_type, KIMS_CATS | BASIN_ICE | BASIN_BEARS | BAYOU_INK)
+}
+
 pub(super) fn personal_node(node_type: &str) -> bool {
-    matches!(node_type, "quest-jarvie-mushrooms-q3160014" | "quest-animal-cage-q3010021")
+    fishing_node(node_type)
+        || matches!(node_type, "quest-jarvie-mushrooms-q3160014" | "quest-animal-cage-q3010021")
         || instance_node(node_type)
 }
 
@@ -499,7 +509,15 @@ impl Gameplay {
             .npc_quests
             .as_ref()
             .is_some_and(|quests| quests.wants_node(node_type));
-        let busy = if character.zone_id == 0 {
+        let busy = if fishing_node(node_type) {
+            // Fishing is the visit itself. Interact between casts, never
+            // from a different player's journal or while the scene is loading.
+            !self.in_loaded_hole(character)
+                || !self.fishing.can_visit_npc(character.guid, character.zone_id)
+                || self.busy_except(occupation::Occupation::Fishing)
+                || self.npc_quests.as_ref().is_none_or(|q| q.state().character_id != character.guid)
+                || self.npc_visibility.as_ref().is_none_or(|view| !view.visible().contains(&target))
+        } else if character.zone_id == 0 {
             self.activity_busy()
         } else {
             // Rehearsals can be Fighting, but suppress quest events. Refuse before
@@ -566,8 +584,8 @@ impl Gameplay {
         // Play the personal interaction where the target stood, before the
         // journal update removes it. Other players may be on a different step.
         let effect = match node_type {
-            "quest-pour-ink-q3070021" => Some(15497),
-            "quest-ice-hole-q3070038" => Some(5244),
+            BAYOU_INK => Some(15497),
+            BASIN_ICE => Some(5244),
             _ => None,
         };
         if let Some(effect) = effect
@@ -605,16 +623,13 @@ impl Gameplay {
         if let (Some(egg), Some(escort)) = (egg, &mut staged.quest_escort) {
             escort.collect(egg, now_ms, &mut out);
         }
-        if node_type == "quest-joey-q3958560" {
-            out.replies.push(chat::string_say(target, 18073));
+        match node_type {
+            "quest-joey-q3958560" => out.replies.push(chat::string_say(target, 18073)),
+            "quest-chicory-q3958194" => out.replies.push(chat::string_say(target, 5484)),
+            _ => {}
         }
-        let rescue = match node_type {
-            TRAVELERS => Some(3_110_011),
-            INJURED_BIXIE => Some(3_090_002),
-            _ => None,
-        };
-        if let Some(id) = rescue
-            && !staged.npc_quests.as_mut().is_some_and(|q| q.rescue(id, target))
+        if (fishing_node(node_type) || matches!(node_type, TRAVELERS | INJURED_BIXIE))
+            && !staged.npc_quests.as_mut().is_some_and(|q| q.claim_pickup(node_type, target))
         {
             return Ok(Some(out));
         }

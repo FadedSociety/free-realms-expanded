@@ -1006,6 +1006,61 @@ fn rows_add_rules_to_a_preset_and_a_looping_file_is_refused() {
 
 // ---- the open world ----
 
+#[test]
+fn cornered_archers_slide_along_the_leash_without_snapping_or_turning_home() {
+    for field in [false, true] {
+        let mut archer = actor(SUMMONER, "Archer", HOME, 100, 1);
+        let mut outdoor = field_row(SOLDIER, HOME);
+        let bow = json!({"use": "hooligan_archer", "leash": 4.0});
+        archer["behaviour"] = bow.clone();
+        outdoor["behaviour"] = bow;
+        outdoor["leash_radius"] = json!(4.0);
+        let fixture = Fixture::new(vec![archer], vec![outdoor]);
+        // Arena rows resolve at initial load, before the field fixture's reload.
+        for file in ["behaviours.json", "attacks.json"] {
+            fs::copy(shipped().join(file), fixture.dir.join(file)).unwrap();
+        }
+        let mut engine = if field { fixture.load() } else { fixture.begin().0 };
+        engine.toggle_god();
+        let mut at = HOME;
+        for tick in 0..10 {
+            // Follow the archer from the spawn side until it runs out of radial room.
+            let player = [at[0] - 1., at[1], at[2]];
+            engine.tick(player, BRAWLER, 1000 + tick * 250).unwrap();
+            let next = if field { field_place(&engine, SOLDIER) } else { place(&engine, SUMMONER).unwrap() };
+            assert!(flat(next, HOME) <= 4.0, "field={field} crossed leash: {next:?}");
+            assert!(flat(next, at) <= 1.001, "field={field} snapped: {at:?} -> {next:?}");
+            if at[0] >= HOME[0] + 3.998 && at[2] == HOME[2] {
+                assert!(flat(next, player) > 1.0 && (next[2] - at[2]).abs() > 0.8);
+                break;
+            }
+            at = next;
+        }
+        assert!(at[0] >= HOME[0] + 3.998, "field={field} never reached the leash");
+    }
+}
+
+#[test]
+fn field_shooter_enters_its_authored_band_and_never_waits_outside_attack_reach() {
+    for (band, stop) in [(10., 10.), (18., 14.)] {
+        let mut enemy = field_row(SOLDIER, HOME);
+        enemy["aggro_range"] = json!(21);
+        enemy["leash_radius"] = json!(30);
+        enemy["behaviour"] = json!({"move_speed": 4., "stance": {
+            "move": "keep_away", "min": 5., "max": band, "attack": "sniper_shot"
+        }});
+        let mut engine = Fixture::new(vec![actor(200, "Wolf", HOME, 100, 1)], vec![enemy]).load();
+        engine.toggle_god();
+        let player = [HOME[0] + 20., HOME[1], HOME[2]];
+        let mut fired = false;
+        for now in (1000..6000).step_by(250) {
+            fired |= swings(&engine.tick(player, BRAWLER, now).unwrap()).contains(&SOLDIER);
+        }
+        let gap = flat(field_place(&engine, SOLDIER), player);
+        assert!(fired && (stop - 0.11..=stop).contains(&gap), "band {band}, gap {gap}, fired {fired}");
+    }
+}
+
 const SOLDIER: u64 = 7001;
 const NEIGHBOUR: u64 = 7002;
 const FAR: u64 = 7003;

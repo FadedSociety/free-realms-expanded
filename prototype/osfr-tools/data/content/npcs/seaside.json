@@ -377,7 +377,7 @@
       "region_pages": [
         "Seaside"
       ],
-      "presence": "listed",
+      "presence": "mentioned_only",
       "title_or_role": [
         "Pixie pirate (Nettleseed, Briarwood)"
       ],
@@ -386,6 +386,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
+        "Cross-zone listing of Briarwood minigame actor 9500000083, not a second body at the Snibug gate. kzQwygvZGos 0:08 points toward the waterfall; qS-zPwjYxZo 3:06-3:10 shows the gate.",
         "Water's edge southeast of the bridge to Tanglewood Fort (wiki)"
       ],
       "quests_given": [],
@@ -759,22 +760,8 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
-        ],
-        "model_id": [
-          {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/briarwood.json npc_id=9500000083 (same name)"
-          }
-        ],
-        "model_file_name": [
-          {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/briarwood.json npc_id=9500000083 (same name)"
-          }
         ]
-      },
-      "model_id": 2116,
-      "model_file_name": "fairy_f_pirate_01.agr"
+      }
     },
     {
       "npc_id": 9500000548,
@@ -44076,6 +44063,7 @@
     },
     {
       "npc_id": 9000000213,
+      "live_event": "seaside_summer_splash",
       "id_kind": "reconstructed_from_job_reference",
       "reference_ids": [
         9000000213
@@ -44532,6 +44520,20 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) stand-in body: the most common model of drawn pixie female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3ATeaspoon_Tarisa"
+          }
+        ],
+        "live_event": [
+          {
+            "kind": "wiki",
+            "evidence": "FR Mob:Teaspoon Tarisa lists the visiting chef at the cooking table only during Seaside Summer Splash. Both Cook-off Contest and Cook-off Catastrophe are Summer Splash quests."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.400442 identifies Tarisa's portable cook-off table; 400900 names the Seaside Summer Splash cook-off."
+          },
+          {
+            "kind": "video",
+            "evidence": "w-9vtebjou4 at 74s shows Cook-off Contest in July 2009. In rz1MVIZcmMQ at 64-80s the fireworks cart remains by Seaspray Inn but the cook-off station is absent."
           }
         ],
         "greeting_reason": [
@@ -45126,6 +45128,18 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:771; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2014 (ModelId=7, ModelFileName=humanchild_f_skirtandtunic.adr, NameId=93556)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Mob:Tikia character portrait https://zam.zamimg.com/images/2/a/2a61a07b82efd2b81b002573f500c610.th96.png"
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong 4y_COuhiNxg 8:04–8:06: Tikia has a short dark bob, pale green tunic and blue-grey skirt, distinct from the child by the cake at 7:36."
+        },
+        {
+          "kind": "client",
+          "evidence": "humanchild_f_skirtandtunic.adr variant indian with green tint matches the portrait and named rear view. Default caucasianred instead has auburn hair and a pink floral skirt."
         }
       ],
       "field_sources": {
@@ -45460,11 +45474,41 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:771; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2014 (ModelId=7, ModelFileName=humanchild_f_skirtandtunic.adr, NameId=93556)."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Tikia character portrait https://zam.zamimg.com/images/2/a/2a61a07b82efd2b81b002573f500c610.th96.png"
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4y_COuhiNxg 8:04–8:06: Tikia has a short dark bob, pale green tunic and blue-grey skirt, distinct from the child by the cake at 7:36."
+          },
+          {
+            "kind": "client",
+            "evidence": "humanchild_f_skirtandtunic.adr variant indian with green tint matches the portrait and named rear view. Default caucasianred instead has auburn hair and a pink floral skirt. Costume corroboration only: Sanctuary-main-20261019@10f129e src/Resources/Npcs.json 2014: Tikia, 7, Indian. Not a placement source."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Tikia character portrait https://zam.zamimg.com/images/2/a/2a61a07b82efd2b81b002573f500c610.th96.png"
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4y_COuhiNxg 8:04–8:06: Tikia has a short dark bob, pale green tunic and blue-grey skirt, distinct from the child by the cake at 7:36."
+          },
+          {
+            "kind": "client",
+            "evidence": "humanchild_f_skirtandtunic.adr variant indian with green tint matches the portrait and named rear view. Default caucasianred instead has auburn hair and a pink floral skirt."
+          }
         ]
       },
       "heading": -0.010309,
       "model_id": 7,
-      "model_file_name": "humanchild_f_skirtandtunic.adr"
+      "model_file_name": "humanchild_f_skirtandtunic.adr",
+      "texture_alias": "indian",
+      "tint_alias": "green"
     },
     {
       "npc_id": 9500000636,
@@ -46438,7 +46482,7 @@
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": "Kart and derby parts and karts (kart-garage piece, vendors.json P1079). (R) The wiki Mechanic page says parts come from the Merchants; the mechanic at the Sandstorm Speedway sells them.",
+      "vendor_stock": "(R) Sandstorm garage convenience: karts and parts. The Mechanic guide assigns purchases to merchants. Footage shows the garage, not this stock or its prices.",
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
@@ -47805,9 +47849,9 @@
         0.0,
         0.2321585956385215
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "high",
       "placement_candidates": [
         {
           "poi_id": 9,
@@ -47821,7 +47865,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 9 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) The Seaside guide lists Ty as a guest in History of the Dojo (1ps4QFcmi0Q 0:38-0:42), not a second outdoor trainer. The retained Lakeshore POI 9 offset is a name match, not an instance transform. Lakeshore 9000000223 is the trainer at the hut (lhR_LLvTIug 5:30-5:34; Global.Text 119069).",
       "source": [
         {
           "kind": "client",
@@ -48193,8 +48237,16 @@
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "kind": "video",
+            "evidence": "1ps4QFcmi0Q 0:38-0:42: Ty, Kai and Jintaka are inside History of the Dojo during Learn about the Past."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 119069 and 442229 direct players to Ty in Lakeshore. The Ninja quests use Lakeshore npc_id=9000000223."
+          },
+          {
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 5:30-5:34: Ty <Ninja Trainer> at the Lakeshore hut beside the spit and fire."
           }
         ],
         "position_w": [
@@ -48215,20 +48267,24 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "video",
+            "evidence": "1ps4QFcmi0Q 0:38-0:42: Ty, Kai and Jintaka are inside History of the Dojo during Learn about the Past."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "video",
+            "evidence": "1ps4QFcmi0Q 0:38-0:42: Ty, Kai and Jintaka are inside History of the Dojo during Learn about the Past."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "kind": "video",
+            "evidence": "1ps4QFcmi0Q 0:38-0:42: Ty, Kai and Jintaka are inside History of the Dojo during Learn about the Past."
+          },
+          {
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 5:30-5:34: Ty <Ninja Trainer> at the Lakeshore hut beside the spit and fire."
           }
         ],
         "placement_candidates": [

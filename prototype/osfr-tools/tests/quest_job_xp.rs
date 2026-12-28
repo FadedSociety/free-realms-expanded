@@ -78,7 +78,7 @@ const NINJA_PATH: u32 = 3_110_001;
 const BECOME_A_NINJA: u32 = 3_110_026;
 
 /// The 49/13 end text (`end_text_string_id`) of each quest, from `data/content/quests`.
-const INTRODUCE_END_TEXT: u32 = 116_463;
+const INTRODUCE_END_TEXT: u32 = 104_100;
 const BURDEN_END_TEXT: u32 = 104_108;
 const RANGER_END_TEXT: u32 = 104_136;
 const NINJA_END_TEXT: u32 = 9_731;
@@ -1180,7 +1180,7 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             "kart_driver.json",
             3_080_019,
             9_500_000_868,
-            &[],
+            &[3_080_018],
             13,
             &[],
             Some(KART_DRIVER),
@@ -1366,18 +1366,17 @@ fn configured_job_xp_and_job_gates_match_the_task_table() {
             BRAWLER,
             75, // L926: wiki stars
         ),
-        // T331: C6 keeps the Brawler hand-off gate; the wiki's 31 coins and the Amateur
-        // Brawler Triangle Shard replace the small-chapter rung.
+        // Given to Guard: the reward toast at -vblkgZXRGY 2:10 supersedes the wiki coin count.
         (
             "brawler.json",
             3_030_009,
             9_000_000_446,
             &[3_030_008],
-            31,
+            30,
             &[10_817],
             Some(BRAWLER),
             BRAWLER,
-            32, // L926: wiki stars
+            32,
         ),
         // Highroad's introduction is independent of the Cobblestone chain.
         (

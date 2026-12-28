@@ -96,6 +96,7 @@
   "script": [],
   "rewards": {"coins": 25, "job_xp": 50, "wheel": [], "drops": []},
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14106 needs one native load of bs_random_encounter_01 with this roster. Server replay does not verify client rendering."},
     {
       "kind": "client",
       "evidence": "Global.Text 383185, 384346, 384223–26: Venomous Frogs!, defeat the poisonous frogs and do not hurt the non-poisonous ones. Names 383208, 383210, 383215, 383219, 384827; Toxic Toad Toxin 384152–53 and Poison Dart 384034–35. Icon 311."

@@ -112,6 +112,24 @@
       "source": "fanbyte Category:Seaside_Summer_Splash: 'the Seaside Summer Splash celebration, which ran from July 3 to July 15, 2009' (lab/references/fanbyte-quest-pages-20261111). (R) Only 2009 is dated and the yearly repeat follows the owner's once-a-year rule (2026-11-10). No switchable client area carries this season's name in FabledRealmsAreas.xml, so area_ids is empty and the row only gates events."
     },
     {
+      "name": "Lost Treasures Month",
+      "start_month": 11,
+      "start_day": 1,
+      "end_month": 12,
+      "end_day": 10,
+      "area_ids": [],
+      "source": "Lost Treasures Month (wiki 11509-48698-9c82c14e67ad): November 1 through December 10, 2013. Sunstone Jones and Kara Loft are its two quest contacts."
+    },
+    {
+      "name": "HeroRealms Month",
+      "start_month": 1,
+      "start_day": 14,
+      "end_month": 2,
+      "end_day": 13,
+      "area_ids": [],
+      "source": "HeroRealms Month (wiki 12080-44828-7de306b76670) and The Scrutinizer (12142-50180-3c018835f631): month-long event beginning January 14, 2014. (R) Run one calendar month; exact closing day unconfirmed."
+    },
+    {
       "name": "World Cup",
       "start_month": 6,
       "start_day": 11,
@@ -119,6 +137,15 @@
       "end_day": 11,
       "area_ids": [],
       "source": "(R) Annual shop window using the 2010 tournament dates, June 11 through July 11. The archived sale was World Cup only; no client area switches."
+    },
+    {
+      "name": "Shrouded Gloam",
+      "start_month": 6,
+      "start_day": 15,
+      "end_month": 9,
+      "end_day": 30,
+      "area_ids": [],
+      "source": "Documented 2012 sightings: 5ZQHyCvslXA June 15 and ct2JrtOiO4g September 30. Not event boundaries. No annual schedule: by_date is false; no corresponding client area switch established."
     }
   ]
 }

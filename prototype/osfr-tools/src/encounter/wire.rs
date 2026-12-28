@@ -39,7 +39,7 @@ pub(super) fn minigame(sub: u8, _instance: i32, id: u32) -> Vec<u8> {
 }
 /// 41/121 ends the native encounter hub (as in a mid-race quit). A Lua-only cancellation
 /// leaves Ui.IsInHub() set, disabling the Atlas even after combat and zoning have ended.
-pub(super) fn terminate(id: u32, instance: i32) -> Vec<u8> {
+pub(crate) fn terminate(id: u32, instance: i32) -> Vec<u8> {
     let mut packet = encounter_header(121, id, instance);
     packet.push(0);
     packet
@@ -903,8 +903,18 @@ impl EncounterEngine {
         // The native movement queue advances at actor +0x3ec. A slower AddNpc
         // leaves the model behind its first chase steps until it snaps forward.
         let mut motion = STANDING;
-        if instance && enemy && let Some(b) = self.behaviour_of.get(&a.guid) {
-            motion.speed = b.move_speed;
+        let mut position = position;
+        if instance && enemy {
+            if let Some(b) = self.behaviour_of.get(&a.guid) {
+                motion.speed = b.move_speed;
+            }
+            // A scene refresh during a jump must agree with the last movement
+            // packet, without issuing a second jump impulse or moving loot.
+            if let Some(jump) = self.arena.jumps.get(&a.guid)
+                && self.arena.moving.contains(&a.guid)
+            {
+                position[1] = jump.airborne_y;
+            }
         }
         spawn_actor(&self.content.template, a, position, disposition, scale, range, motion)
     }

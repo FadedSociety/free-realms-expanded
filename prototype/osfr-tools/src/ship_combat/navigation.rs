@@ -1,6 +1,6 @@
 //! The gateway's own per-zone GCNK heights and placed-object meshes. A missing bake is
 //! not evidence of land. Never substitute another arena's coastline or a dock's spawn Y.
-use super::{Arena, Content, battle, distance};
+use super::{Arena, Content, Whirlpool, battle, distance};
 use crate::{obstacles::Obstacles, terrain::{HeightGrid, Terrain}};
 use std::{cmp::Reverse, collections::{BinaryHeap, HashMap}};
 
@@ -9,8 +9,8 @@ pub(crate) struct Chart<'a> {
     pub(super) grid: Option<&'a HeightGrid>,
     pub(super) objects: Option<(&'a Obstacles, u32)>,
     pub(super) water: f32,
-    /// After a teleport, don't plot the return leg through the same entrance.
-    pub(super) avoid: Option<([f32; 3], f32)>,
+    /// None of the shortcuts goes back to a dock. Avoid all their entrances on a return leg.
+    pub(super) avoid: &'a [Whirlpool],
 }
 
 impl<'a> Chart<'a> {
@@ -20,14 +20,14 @@ impl<'a> Chart<'a> {
             grid: terrain.and_then(|t| t.grid(zone)),
             objects: terrain.map(Terrain::obstacles).filter(|o| o.has(zone)).map(|o| (o, zone)),
             water: content.zone_config["WaterLevel"] as f32,
-            avoid: None,
+            avoid: &[],
         }
     }
 
     /// Check the hull's centre line, from the waterline to the top of its physics body.
     /// Use the same test for route edges and actual turns: a turn can cut a corner.
     pub(super) fn clear(self, mut a: [f32; 3], mut b: [f32; 3], height: f32) -> bool {
-        if self.avoid.is_some_and(|(at, radius)| battle::contact(a, b, at, radius).is_some()) {
+        if self.avoid.iter().any(|pool| battle::contact(a, b, pool.vortex, pool.radius).is_some()) {
             return false;
         }
         if let Some(grid) = self.grid {

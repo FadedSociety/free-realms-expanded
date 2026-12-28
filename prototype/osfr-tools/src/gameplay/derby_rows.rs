@@ -1,12 +1,7 @@
 //! Derby row selection at ordinary NPC entry (T791).
 //!
-//! A gate NPC hosts the default package (row 39) first and any `derby_rows.json` rows whose
-//! `npcs` name it after that. The row a player enters is the row named by the first open
-//! `finish_minigame` objective; with no such objective it is the NPC's first row, which keeps
-//! every pre-T791 entry on row 39. The choice reads the saved quest state and the server's row
-//! table only, never a client field, so a reconnect while the objective is still open selects the
-//! same row. Which arena a gate NPC runs is not recovered (R); the row's own `npcs` list is the
-//! authored assignment.
+//! A trainer offers the first open journal challenge it hosts. Otherwise prefer its local
+//! free-play arena over a challenge that happens to occur earlier in the row table.
 
 use super::*;
 
@@ -20,12 +15,18 @@ impl Gameplay {
             .as_ref()
             .map(crate::quest_engine::QuestEngine::open_finish_minigame_ids)
             .unwrap_or_default();
-        let rows: Vec<_> = derby.rows_for(npc_id).collect();
         for id in wanted {
-            if let Some(row) = rows.iter().find(|row| row.game_id() as u32 == id) {
+            if let Some(row) = derby.rows_for(npc_id).find(|row| row.game_id() as u32 == id) {
                 return Some(row.game_id());
             }
         }
-        rows.first().map(|row| row.game_id())
+        let mut first = None;
+        for row in derby.rows_for(npc_id) {
+            first.get_or_insert(row.game_id());
+            if row.package().goal.as_ref().is_none_or(|goal| goal.is_empty()) {
+                return Some(row.game_id());
+            }
+        }
+        first
     }
 }

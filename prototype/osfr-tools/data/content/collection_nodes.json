@@ -19100,7 +19100,7 @@
       "max_active_nodes": 2,
       "respawn_seconds": 0,
       "drop_table": [],
-      "source_tag": "ipMnRrc3xbI 394–396 Ninja Materials → Ninja Story pg. 4; CnUr3X24d_M 104 Archer Materials. (R) Two separate sightings; coexistence and odds not shown."
+      "source_tag": "video:ipMnRrc3xbI 394–396 Ninja Materials → Ninja Story pg. 4; CnUr3X24d_M 104 Archer Materials. (R) Two separate sightings; coexistence and odds not shown."
     },
     {
       "key": "floren-forest-materials",
@@ -19120,7 +19120,7 @@
       "max_active_nodes": 1,
       "respawn_seconds": 0,
       "drop_table": [],
-      "source_tag": "l9KGu6gpmC4: (R) Same one crate pile on approach 28.6 and return 50.6/51.3. Ninja Materials 76703; no Rare Collection subtitle visible. Common model 710, shared job-specific pool, heading estimated. Projected crate dimensions suggest ~0.5 raw scale; existing common-materials scale 1, do not change other places. Not collected: still there 51.62 before flag obscures it. No specific roll observable. collection_nodes.json:384-403 draws 1 from 23571–78 Ninja Story pg. 1–8 or 23580–86 Sword Comfort Grip, Refined Metal, Sword Collar, Sword Guard, Pommel, Scabbard, Sword Sharpener. 23579 Sword Handle and 23587 Sword Essence of Fire are collection completion rewards. Rare 711 yields 23588–90 Wind/Water/Earth, not supported here. Croaking Vale ipMnRrc3xbI 394–396 common -> Ninja Story pg. 4; Snowy Canyon gRREic6P_0k 190–192 explicitly rare -> Sword Essence of Earth. Neither proves this roll."
+      "source_tag": "video:l9KGu6gpmC4: (R) Same one crate pile on approach 28.6 and return 50.6/51.3. Ninja Materials 76703; no Rare Collection subtitle visible. Common model 710, shared job-specific pool, heading estimated. Projected crate dimensions suggest ~0.5 raw scale; existing common-materials scale 1, do not change other places. Not collected: still there 51.62 before flag obscures it. No specific roll observable. collection_nodes.json:384-403 draws 1 from 23571–78 Ninja Story pg. 1–8 or 23580–86 Sword Comfort Grip, Refined Metal, Sword Collar, Sword Guard, Pommel, Scabbard, Sword Sharpener. 23579 Sword Handle and 23587 Sword Essence of Fire are collection completion rewards. Rare 711 yields 23588–90 Wind/Water/Earth, not supported here. Croaking Vale ipMnRrc3xbI 394–396 common -> Ninja Story pg. 4; Snowy Canyon gRREic6P_0k 190–192 explicitly rare -> Sword Essence of Earth. Neither proves this roll."
     },
     {
       "key": "tanglewood-fort-materials",
@@ -19130,7 +19130,7 @@
       "max_active_nodes": 1,
       "respawn_seconds": 0,
       "drop_table": [],
-      "source_tag": "kzQwygvZGos 144–156s: Archer Materials beside the upper camp ramp yields Wood Carving Tool, separate from the 3/5 lookout count. (R) One visible site; persistence and odds not shown."
+      "source_tag": "video:kzQwygvZGos 144–156s: Archer Materials beside the upper camp ramp yields Wood Carving Tool, separate from the 3/5 lookout count. (R) One visible site; persistence and odds not shown."
     },
     {
       "key": "arachnias-lair-materials",

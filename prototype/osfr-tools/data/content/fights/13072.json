@@ -34,14 +34,14 @@
     "door_4": {"definition": "door_wraith", "at": [405, 18, 680], "heading": 1.45, "tint_alias": "black", "behaviour": {"preset": "mausoleum_guard", "notice": 17}},
     "door_5": {"definition": "door_wraith", "at": [405, 18.1, 687], "heading": 1.74, "tint_alias": "black", "behaviour": {"preset": "mausoleum_guard", "notice": 17}},
     "grave_1": {"definition": "skeleton", "at": [625.82, -31.84, 650.07], "heading": -1.634},
-    "grave_2": {"definition": "skeleton", "at": [534.21, -3.1, 823.01]},
+    "grave_2": {"definition": "skeleton", "at": [447, 8.7, 661]},
     "grave_3": {"definition": "skeleton", "at": [455.98, -24.7, 636.84]},
-    "gate_1": {"definition": "lower_wraith", "at": [577, -32.9, 599], "heading": -2.32, "tint_alias": "black", "behaviour": {"notice": 22, "move_speed": 6}},
-    "gate_2": {"definition": "lower_wraith", "at": [580, -32.9, 596], "heading": -2.15, "tint_alias": "black", "behaviour": {"notice": 22, "move_speed": 6}},
-    "gate_3": {"definition": "lower_wraith", "at": [578, -32.9, 604], "heading": -2.43, "tint_alias": "purple", "behaviour": {"notice": 25, "move_speed": 6}},
-    "gate_4": {"definition": "lower_wraith", "at": [584, -32.8, 598], "heading": -2.14, "tint_alias": "purple", "behaviour": {"notice": 25, "move_speed": 6}},
-    "gate_5": {"definition": "lower_wraith", "at": [579, -32.9, 610], "heading": -2.52, "tint_alias": "royalblue", "behaviour": {"notice": 30, "move_speed": 6}},
-    "gate_6": {"definition": "lower_wraith", "at": [586, -32.8, 605], "heading": -2.27, "tint_alias": "purple", "behaviour": {"notice": 30, "move_speed": 6}},
+    "gate_1": {"definition": "lower_wraith", "at": [577, -32.9, 599], "heading": -2.32, "tint_alias": "black", "behaviour": {"preset": "crypt_wraith", "notice": 22}},
+    "gate_2": {"definition": "lower_wraith", "at": [580, -32.9, 596], "heading": -2.15, "tint_alias": "black", "behaviour": {"preset": "crypt_wraith", "notice": 22}},
+    "gate_3": {"definition": "lower_wraith", "at": [578, -32.9, 604], "heading": -2.43, "tint_alias": "purple", "behaviour": {"preset": "crypt_wraith", "notice": 25}},
+    "gate_4": {"definition": "lower_wraith", "at": [584, -32.8, 598], "heading": -2.14, "tint_alias": "purple", "behaviour": {"preset": "crypt_wraith", "notice": 25}},
+    "gate_5": {"definition": "lower_wraith", "at": [579, -32.9, 610], "heading": -2.52, "tint_alias": "royalblue", "behaviour": {"preset": "crypt_wraith", "notice": 30}},
+    "gate_6": {"definition": "lower_wraith", "at": [586, -32.8, 605], "heading": -2.27, "tint_alias": "purple", "behaviour": {"preset": "crypt_wraith", "notice": 30}},
     "gate_7": {"definition": "lower_wraith", "at": [590, -32.3, 600], "heading": -2.09, "tint_alias": "black", "behaviour": {"notice": 30, "move_speed": 6}},
     "north_1": {"definition": "lower_wraith", "at": [576, -32.5, 628], "heading": 1.91, "tint_alias": "black", "behaviour": {"preset": "crypt_wraith", "notice": 15}},
     "north_2": {"definition": "lower_wraith", "at": [579, -31.9, 632], "heading": 2.2, "tint_alias": "royalblue", "behaviour": {"move_speed": 6, "notice": 17}},
@@ -235,6 +235,7 @@
     }
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 13072 needs one native load of bs_bone_bog_cemetery with this roster. Server replay does not verify client rendering."},
     {"kind": "client", "evidence": "Start panel: Images.txt 11413 (icon_ui_combatstart_panelgraphic_hauntedbythepast.dds); CombatPanels activity 339, not the Games thumbnail or marker."},
     {"kind": "video", "evidence": "TjpDl22Lwpk 345.5–348.5 s: Exit name and press-X prompt before results. PYhpPJQbdXs 344.6–345.5 s: the same prompt appears, but the player runs on past the door and continues in the cemetery."},
     {"kind": "capture", "evidence": "client-baseline-20261218T214907Z: fight 13072 loaded bs_bone_bog_cemetery. Seven road Wraiths on the Studio approach, mist and three cloak colours, quit under attack and reopened the Atlas. Ninja inspection, not a boss clear or a match for the Archer loadout."},
@@ -245,9 +246,13 @@
 
     {"kind": "client", "evidence": "Activity 339 Bone Bog Cemetery, image set 1345; Global.Text 414849–50, 414879, 430428, 430433 and 3082. The three bs_grave_01.adr objects are at X/Z 618.57/646.86, 534.21/823.01 and 455.98/636.84. Terrain heights sampled at 1 m."},
     {"kind": "video", "evidence": "TjpDl22Lwpk 106.97, 107.37, 107.87 s: first skeleton visible to the right of the northern mausoleum door rings, behind the foreground gravestone. (R) Fit to the column caps, rings and stone silhouette: about 1.3 m right of centre on the upper step. Facing estimated from the approach."},
+    {"kind": "video", "evidence": "PYhpPJQbdXs 42–48 s: first skeleton at the northern doors, 1/3. Still 1/3 after the fence Necromancer at 180 s. At 284–290 s the Ninja turns into the upper graves below the Banshee, striking a skeleton beside the stones. At 298 s a skull remains there and the bonus reads 2/3, unchanged at boss completion (326 s)."},
+    {"kind": "reconstructed", "evidence": "(R) Register the 290 and 298 s minimaps to bs_bone_bog_cemetery at 0.94 px/m: player near X447 Z662 and X448 Z661. Place the second skeleton in the gap at X447 Z661; zone 1229 height 8.7, clear of placed gravestone collision. Starting offset unknown. The eastern grave prop would pull a skeleton within 12 m of the 174–180 s caster fight, not the filmed summit detour."},
     {"kind": "video", "evidence": "TjpDl22Lwpk: normal Archer 16, badge 5. Entry 60–62 s, first skeleton by northern mausoleum 106–114 s, Necromancer 266 s, Grave Elemental 284 s, Banshee bar 320 s and completion 338 s, bonus still 1/3 at exit 346 s, Cross Wind Archer Boots 360 s, trophy 362 s. 0LoQe5VZ0PY is a separate event around the central altar, not this boss."},
     {"kind": "video", "evidence": "TjpDl22Lwpk 63.85–64.55 s: two dark hooded Wraiths leading, two purple close behind and dark, purple and blue figures across the path beyond. Floating cloaks, outstretched hands and trailing mist. PYhpPJQbdXs 2–10 s shows the same opening outside October."},
     {"kind": "reconstructed", "evidence": "(R) Opening group only: seven visible bodies, not one enemy per overlapping minimap dot. Positions estimated from the 60–64 s approach and sampled on zone 1229 terrain. Model 751 wraith_m_cloakedskelly.adr supplies the mist and black, purple and royalblue tint aliases. Individual tints and headings inferred."},
+    {"kind": "video", "evidence": "TjpDl22Lwpk 71–76.75 s: prone Wraiths on the opening road before the northern crypt. Two dark cloaks rise first, then three violet and one blue are also upright by the lamp. The Archer fights them again through 80 s. PYhpPJQbdXs 11–16 s also shows fallen cloaks rising on this road."},
+    {"kind": "reconstructed", "evidence": "(R) Use Curse of Undeath (Global.Text 414871–72) once on the six returning road Wraiths, with the crypt's eight-second recovery. Match the two dark returns to the leading pair; no seventh return identified."},
     {"kind": "video", "evidence": "TjpDl22Lwpk 84.37–86.12 s: left pair, three beyond the stones, two by the fence and two overlapping by the lamp (separate at 85.80). Hooded Wraiths with skeletal hands and mist. 95.8–100.4 s: the dark, violet and blue bodies rise and fight again before the first Bone Bog Skeleton."},
     {"kind": "reconstructed", "evidence": "(R) Northern crypt only: fit nine bodies to the 78–86 s minimap clusters and zone 1229 heights. Individual tints, facing, pursuit ranges, which five rise and the timing of Curse of Undeath inferred. No change to the road or boss guard."},
     {"kind": "video", "evidence": "TjpDl22Lwpk 133–141 s: three stationary markers before new dots approach the player. Six blue birds separate over the ridge (135.94 s), blue feathers scatter and the pale miners close later. Grave Elemental remains beyond them."},
@@ -282,9 +287,9 @@
     {"kind": "capture", "evidence": "client-baseline-20261219T090852Z: Archer 16, Raptor Bow of Firebomb (75029). Same icon pair and 2440 radial hit; 2491 normal, 4359 crit, 76 incoming, two basics leave about 83 percent before calibration. Equipment and stat bonuses in the original not identified."},
     {"kind": "reconstructed", "evidence": "(R) Banshee only: 46800 HP. Assuming truncated bar percentages and 2490 three times, three overlapping 2440 impacts, 2490, two 4981 equivalents, two basics, a basic plus crit then two basics fits 46703–46869. Overlapping hits and regen uncertain. Use the Archer’s 190 as the unmitigated baseline every 2 s; PYhpPJQbdXs 306 s shows 230 on another player."},
     {"kind": "video", "evidence": "PYhpPJQbdXs 170–178 s: a purple-white cast, then the Necromancer label at the fence. At 174 s the player registers to X538 Z814 against TjpDl22Lwpk 216, 220 and 222 s. Its fixed eastern marker at X538 Z816 sends moving dots at roughly 224, 230, 235 and 241 s. Red wings reach the road at 231.8 and 238.2 s, overlapping flights, not a new bird wave."},
-    {"kind": "reconstructed", "evidence": "(R) East caster: use a separate four-bat pool, two concurrent flights and the western cast visual. Approximate the first delay, 5.5 s cadence, pursuit, tint and facing from both routes. The fence marker identifies a caster, not the exact trigger or timing of the adjacent optional skeleton."},
+    {"kind": "reconstructed", "evidence": "(R) East caster: use a separate four-bat pool, two concurrent flights and the western cast visual. Approximate the first delay, 5.5 s cadence, pursuit, tint and facing from both routes. The fence marker identifies a caster, not a bonus skeleton."},
     {"kind": "wiki", "evidence": "Bone Bog Cemetery: level 5, three skeletons, five wraiths with Banshee, 306 stars or less, 112-coin wheel slot and profession equipment."},
     {"kind": "reference", "evidence": "Community Sanctuary Npcs.json 46088–91 for Digger, Raven and Necromancer model references. The normal final boss is the recorded Banshee."},
-    {"kind": "reconstructed", "evidence": "(R) L1410: manual scripts/dungeon_fights.py mapping. 141/144 minimaps registered in 60–352 s. Last two skeleton positions inferred from matching grave props; packs inferred from red clusters, not individual spawn proof. Approach trigger and balance reconstructed. XP uses the cap. No unbound Mystery Pack, gender-only items or unverified member bonus. Not a seasonal script or native signoff. North_2 sits 1 m farther along Z, clear of the bs_gravestone_02 collision at 578,630."}
+    {"kind": "reconstructed", "evidence": "(R) L1410: manual scripts/dungeon_fights.py mapping. 141/144 minimaps registered in 60–352 s. Third skeleton position inferred from the western grave prop, not a filmed kill; packs inferred from red clusters, not individual spawn proof. Approach trigger and balance reconstructed. XP uses the cap. No unbound Mystery Pack, gender-only items or unverified member bonus. Not a seasonal script or native signoff. North_2 sits 1 m farther along Z, clear of the bs_gravestone_02 collision at 578,630."}
   ]
 }

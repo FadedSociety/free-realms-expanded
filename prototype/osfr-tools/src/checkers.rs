@@ -23,9 +23,9 @@
 //! legal move at its turn loses.
 use crate::{
     checkers_lobby::{HOSTED_ROW, HostedGame},
-    chess::ChessMessage,
+    chess::{ChessMessage, count_goal},
     minigame::{
-        Activity, ActivityFinish, Goal, MinigameRuns, RunMode, RunOutcome, RunSpec, RunState,
+        self, Activity, ActivityFinish, Goal, MinigameRuns, RunMode, RunOutcome, RunSpec, RunState,
     },
     power_ups::Rng,
     rewards::{RewardDisplay, RewardGrant, RewardState},
@@ -90,7 +90,7 @@ pub enum Request {
 pub fn parse(text: &str) -> Option<Request> {
     let mut fields = text.split('\t');
     match fields.next()? {
-        "OnReadyMsg" => Some(Request::Ready),
+        "OnReadyMsg" if fields.next().is_none() => Some(Request::Ready),
         "OnMoveMsg" => {
             let start = fields.next()?.parse().ok()?;
             let path = (fields.next()?.split(','))
@@ -103,9 +103,30 @@ pub fn parse(text: &str) -> Option<Request> {
     }
 }
 
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub(crate) enum Decision {
+    Winner(u8),
+    Draw,
+}
+
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+struct Tally {
+    captured: u8,
+    kings_taken: u8,
+    crowned: u8,
+}
+
+impl Tally {
+    fn normal_taken(self) -> u8 {
+        self.captured - self.kings_taken
+    }
+}
+
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Board {
     squares: [Option<Piece>; SQUARES],
+    quiet_plies: u8,
+    tally: [Tally; 2],
 }
 
 impl Default for Board {
@@ -121,7 +142,7 @@ impl Default for Board {
                 king: false,
             });
         }
-        Self { squares }
+        Self { squares, quiet_plies: 0, tally: Default::default() }
     }
 }
 
@@ -182,6 +203,45 @@ impl Board {
             .any(|(spot, p)| !self.jumps(spot, p).is_empty() || !self.steps(spot, p).is_empty())
     }
 
+    // (R) Sanctuary's CheckersPosition: forty moves each without a capture or
+    // an uncrowned move. Taking or blocking the last piece still wins first.
+    pub(crate) fn decision_after(&self, mover: u8) -> Option<Decision> {
+        if !self.can_move(1 - mover) {
+            Some(Decision::Winner(mover))
+        } else {
+            (self.quiet_plies >= 80).then_some(Decision::Draw)
+        }
+    }
+
+    pub(crate) fn kept_elite(&self, seat: usize) -> bool {
+        self.tally[1 - seat].normal_taken() <= 3
+    }
+
+    /// Emit only after the whole jump chain is legal. A chain can cross more
+    /// than one threshold and must update the other seat's loss goal too.
+    pub(crate) fn play_scored(
+        &mut self,
+        player: u8,
+        start: u8,
+        path: &[u8],
+        hosted: bool,
+        mut emit: impl FnMut(u8, [Vec<u8>; 2]),
+    ) -> Result<Vec<Event>, &'static str> {
+        let before = self.tally[player as usize];
+        let events = self.play(player, start, path)?;
+        let after = self.tally[player as usize];
+        if player == HUMAN || hosted {
+            let mut mine = |pair| emit(player, pair);
+            count_goal(2, CAPTURES, before.captured, after.captured, &mut mine);
+            count_goal(3, CROWNS, before.crowned, after.crowned, &mut mine);
+            count_goal(4, KINGS, before.kings_taken, after.kings_taken, mine);
+        }
+        if (player == COMPUTER || hosted) && before.normal_taken() <= 3 && after.normal_taken() > 3 {
+            emit(1 - player, minigame::goal_failed_packets(5));
+        }
+        Ok(events)
+    }
+
     /// Check and play one turn of `player`: `start` then each landing square. Nothing changes
     /// on an `Err`.
     pub fn play(&mut self, player: u8, start: u8, path: &[u8]) -> Result<Vec<Event>, &'static str> {
@@ -190,7 +250,7 @@ impl Board {
             .filter(|p| p.owner == player)
             .ok_or("not your piece")?;
         let jumping = self.must_jump(player);
-        if !jumping && path.len() != 1 {
+        if path.is_empty() || (!jumping && path.len() != 1) {
             return Err("illegal move");
         }
         let (mut next, mut events, mut moving) = (self.clone(), Vec::new(), piece);
@@ -214,10 +274,15 @@ impl Board {
             events.push(Event::Move(at as u8, to as u8));
             if jumping {
                 let over = jumped(at, to);
-                next.squares[over] = None;
+                let captured = next.squares[over].take().ok_or("missing jumped piece")?;
+                let tally = &mut next.tally[player as usize];
+                tally.captured += 1;
+                tally.kings_taken += u8::from(captured.king);
                 events.push(Event::Jumped(over as u8));
             }
             if to / 4 == 0 || to / 4 == 7 {
+                // The movie also emits MOVE_KING for an existing king on the back rank.
+                next.tally[player as usize].crowned += u8::from(!moving.king);
                 moving.king = true;
                 events.push(Event::King(to as u8));
             }
@@ -227,6 +292,11 @@ impl Board {
             return Err("the jumping piece must keep jumping");
         }
         next.squares[at] = Some(moving);
+        next.quiet_plies = if piece.king && !jumping {
+            self.quiet_plies.saturating_add(1)
+        } else {
+            0
+        };
         *self = next;
         Ok(events)
     }
@@ -294,7 +364,11 @@ pub const FIRST_INSTANCE_ID: i32 = 21_000_001;
 // ponytail: a constant; move it to content with any other checkers tuning.
 pub const WIN_COINS: u32 = 10;
 
-/// The Goals panel, from the client's text ids (wiki, `hBXYh5wDFIs_0.00`). Nothing ticks them yet.
+const CAPTURES: u32 = 5;
+const CROWNS: u32 = 4;
+const KINGS: u32 = 2;
+
+/// The Goals panel, from the client's text ids (wiki, `hBXYh5wDFIs_0.00`).
 fn goals() -> Vec<Goal> {
     let goal = |id, name_id, description_id, category, total| Goal {
         id,
@@ -310,9 +384,9 @@ fn goals() -> Vec<Goal> {
     };
     vec![
         goal(1, 47799, 47800, 1, 0),
-        goal(2, 47795, 47796, 2, 5),
-        goal(3, 93570, 93571, 4, 4),
-        goal(4, 102282, 47796, 4, 2),
+        goal(2, 47795, 47796, 2, CAPTURES),
+        goal(3, 93570, 93571, 4, CROWNS),
+        goal(4, 102282, 47796, 4, KINGS),
         Goal {
             failure_condition: true,
             ..goal(5, 93594, 93595, 5, 0)
@@ -332,6 +406,22 @@ pub struct TableOutcome {
 }
 
 impl TableOutcome {
+    fn settled(run: RunOutcome, won: bool, kept_elite: bool) -> Self {
+        let mut out = Self::from_run(run);
+        if out.accepted {
+            let primary = if won {
+                minigame::goal_done_packets(1)
+            } else {
+                minigame::goal_failed_packets(1)
+            };
+            out.replies.splice(0..0, primary);
+            if won && kept_elite {
+                out.replies.splice(2..2, minigame::goal_done_packets(5));
+            }
+        }
+        out
+    }
+
     fn from_run(run: RunOutcome) -> Self {
         Self {
             accepted: run.accepted,
@@ -362,7 +452,7 @@ fn win_grant(player_id: u64) -> RewardGrant {
 
 /// L104: this session's checkers table against the server, on the shared minigame lifecycle
 /// (offer 39/16, start 39/5, movie text 39/14, result 39/18, close 26/42). Session-local like a
-/// chess table: a reconnect starts fresh. (R) A win pays nothing but the minigame-win event.
+/// chess table: a reconnect starts fresh. A win pays only on the movie's GameOver acknowledgement.
 #[derive(Clone)]
 pub struct CheckersTable {
     runs: MinigameRuns,
@@ -395,6 +485,9 @@ impl Activity for Finish {
             stars: 0,
             elapsed_seconds: self.elapsed_seconds,
         })
+    }
+    fn movie_verdict_sent(&self) -> bool {
+        true
     }
 }
 
@@ -435,6 +528,12 @@ impl CheckersTable {
 
     pub fn is_active(&self) -> bool {
         self.runs.current_instance_id().is_some()
+    }
+
+    /// A hosted movie needs the player to identify its seat. A solo movie
+    /// only needs a reward snapshot once the board has decided the outcome.
+    pub(crate) fn needs_payer(&self, packet: &[u8]) -> bool {
+        (self.hosted.is_some() || self.won.is_some()) && packet.starts_with(&[39, 0, 14])
     }
 
     fn run_spec(game_id: i32) -> RunSpec {
@@ -539,14 +638,17 @@ impl CheckersTable {
         let Some(instance) = self.runs.current_instance_id() else {
             return Ok(None);
         };
-        let lifecycle = packet.len() >= 3 && packet[..2] == [39, 0] && matches!(packet[2], 5..=7);
+        let movie = packet.starts_with(&[39, 0, 14]);
+        let lifecycle = packet.len() >= 3 && packet[..2] == [39, 0] && matches!(packet[2], 5..=7 | 46);
+        if !movie && !lifecycle && packet != [26, 0, 42, 0] {
+            return Ok(None);
+        }
         let mut staged = self.clone();
-        let out = if packet.len() >= 3 && packet[..3] == [39, 0, 14] {
+        let out = if movie {
             staged.movie(instance, packet, now_ms, payer)?
-        } else if lifecycle || packet == [26, 0, 42, 0] {
+        } else {
             let mut out = TableOutcome::from_run(staged.runs.handle_client(packet)?);
             if lifecycle && packet[2] == 5 && out.accepted {
-                staged.board = Some(Board::default());
                 staged.won = None;
                 staged.started_ms = now_ms;
                 let playing = staged.runs.started(instance);
@@ -558,8 +660,6 @@ impl CheckersTable {
                 staged.hosted = None;
             }
             out
-        } else {
-            return Ok(None);
         };
         if out.accepted || out.changed {
             *self = staged;
@@ -586,7 +686,7 @@ impl CheckersTable {
         };
         if text == "OnConnectMsg" {
             say(&mut out, "OnServerReadyMsg")?;
-        } else if text.starts_with("OnStartGameMsg") {
+        } else if matches!(text.as_str(), "OnStartGameMsg" | "OnStartGameMsg\t0") {
             say(&mut out, "OnStartGameMsg")?;
             say(&mut out, &message(BOARD, &[1]))?;
         } else if self.hosted.is_some() {
@@ -608,21 +708,23 @@ impl CheckersTable {
                 (true, None) => self.runs.finish_with_wheel(instance, &finish, None, &wheel)?,
                 (false, _) => self.runs.finish(instance, &finish, None)?,
             };
-            self.board = None;
-            return Ok(TableOutcome::from_run(run));
+            let elite = self.board.take().is_some_and(|board| board.kept_elite(HUMAN as usize));
+            return Ok(TableOutcome::settled(run, won, elite));
         } else {
             match (parse(&text), self.board.as_mut()) {
-                // INIT rebuilds the client's board at the opening (`ProxyReset`), so a Ready
-                // restarts the server's too and the two never differ.
-                (Some(Request::Ready), Some(board)) if self.won.is_none() => {
-                    *board = Board::default();
+                // INIT calls ProxyReset. Only the first Ready may open the
+                // board; another one must not erase a forced jump or a capture.
+                (Some(Request::Ready), None) if self.won.is_none() => {
+                    self.board = Some(Board::default());
                     say(&mut out, &message(INIT, &[HUMAN, COMPUTER]))?;
                     say(&mut out, &message(TURN_START, &[HUMAN]))?;
                 }
                 (Some(Request::Move { start, path }), Some(board)) if self.won.is_none() => {
                     // (R) The movie has no MOVE_INVALID handler, so a refused move answers with a
                     // new turn, which re-opens its moves. An honest client never sends one.
-                    let Ok(events) = board.play(HUMAN, start, &path) else {
+                    let Ok(events) = board.play_scored(HUMAN, start, &path, false, |_, pair| {
+                        out.replies.extend(pair);
+                    }) else {
                         say(&mut out, &message(MOVE_INVALID, &[HUMAN]))?;
                         say(&mut out, &message(TURN_START, &[HUMAN]))?;
                         return Ok(out);
@@ -631,24 +733,30 @@ impl CheckersTable {
                         say(&mut out, &event.text())?;
                     }
                     say(&mut out, &message(TURN_END, &[HUMAN]))?;
-                    if board.can_move(COMPUTER) {
+                    let mut decision = board.decision_after(HUMAN);
+                    if decision.is_none() {
                         say(&mut out, &message(TURN_START, &[COMPUTER]))?;
                         let (start, path) = (board.computer_turn(COMPUTER, &mut self.rng))
                             .ok_or_else(|| invalid("the computer has no move"))?;
-                        for event in board.play(COMPUTER, start, &path).map_err(invalid)? {
+                        let events = board
+                            .play_scored(COMPUTER, start, &path, false, |_, pair| {
+                                out.replies.extend(pair);
+                            })
+                            .map_err(invalid)?;
+                        for event in events {
                             say(&mut out, &event.text())?;
                         }
                         say(&mut out, &message(TURN_END, &[COMPUTER]))?;
-                        if board.can_move(HUMAN) {
-                            say(&mut out, &message(TURN_START, &[HUMAN]))?;
-                        } else {
-                            self.won = Some(false);
-                        }
-                    } else {
-                        self.won = Some(true);
+                        decision = board.decision_after(COMPUTER);
                     }
-                    if let Some(won) = self.won {
+                    if let Some(result) = decision {
+                        // The movie has no draw card. Like Sanctuary, use its unpaid
+                        // loss path: OnGameStoppedMsg would never send GameOver.
+                        let won = result == Decision::Winner(HUMAN);
+                        self.won = Some(won);
                         say(&mut out, if won { "OnGameWonMsg" } else { "OnGameLostMsg" })?;
+                    } else {
+                        say(&mut out, &message(TURN_START, &[HUMAN]))?;
                     }
                     out.changed = true;
                 }
@@ -678,6 +786,7 @@ impl CheckersTable {
             let Some(won) = game.won(player).filter(|_| !game.is_settled(player)) else {
                 return Ok(out);
             };
+            let elite = won && game.kept_elite(player);
             game.release(player);
             let elapsed = now_ms.saturating_sub(self.started_ms) / 1000;
             let finish = Finish {
@@ -691,7 +800,7 @@ impl CheckersTable {
                 Some(paid) => self.runs.finish_with_wheel(instance, &finish, Some(paid), &wheel)?,
                 None => self.runs.finish(instance, &finish, None)?,
             };
-            return Ok(TableOutcome::from_run(run));
+            return Ok(TableOutcome::settled(run, won, elite));
         }
         let messages = match parse(text) {
             Some(Request::Ready) => game.ready(player)?,
@@ -745,6 +854,10 @@ fn invalid(error: impl ToString) -> io::Error {
 mod tests {
     use super::*;
 
+    fn empty_board() -> Board {
+        Board { squares: [None; SQUARES], quiet_plies: 0, tally: Default::default() }
+    }
+
     #[test]
     fn neighbours_follow_the_movie_and_the_opening_moves() {
         // Row 5 (odd) square 21 reaches 16/17 upward; row 4 (even) square 16 reaches 12/13.
@@ -761,9 +874,7 @@ mod tests {
 
     #[test]
     fn a_jump_is_forced_and_continues_and_crowns() {
-        let mut b = Board {
-            squares: [None; SQUARES],
-        };
+        let mut b = empty_board();
         b.squares[21] = Some(Piece {
             owner: HUMAN,
             king: false,
@@ -780,6 +891,7 @@ mod tests {
             owner: HUMAN,
             king: false,
         });
+        assert!(b.play(HUMAN, 30, &[]).is_err(), "a different piece cannot pass");
         assert_eq!(b.clone().play(HUMAN, 30, &[26]), Err("a jump is required"));
         assert_eq!(
             b.clone().play(HUMAN, 21, &[14]),
@@ -796,9 +908,7 @@ mod tests {
             ]
         );
         assert!(!b.can_move(COMPUTER), "no computer piece left");
-        let mut crown = Board {
-            squares: [None; SQUARES],
-        };
+        let mut crown = empty_board();
         crown.squares[5] = Some(Piece {
             owner: HUMAN,
             king: false,
@@ -817,9 +927,7 @@ mod tests {
     /// the directions it started the turn with: continuing as a king would hang the client.
     #[test]
     fn a_piece_crowned_mid_jump_keeps_its_starting_directions() {
-        let mut b = Board {
-            squares: [None; SQUARES],
-        };
+        let mut b = empty_board();
         b.squares[10] = Some(Piece {
             owner: HUMAN,
             king: false,
@@ -838,6 +946,75 @@ mod tests {
         );
         let events = b.play(HUMAN, 10, &[1]).unwrap();
         assert_eq!(events.last(), Some(&Event::King(1)));
+    }
+
+    fn two_kings(quiet_plies: u8) -> Board {
+        let mut board = Board { quiet_plies, ..empty_board() };
+        board.squares[21] = Some(Piece { owner: HUMAN, king: true });
+        board.squares[3] = Some(Piece { owner: COMPUTER, king: true });
+        board
+    }
+
+    #[test]
+    fn only_uninterrupted_king_steps_count_toward_a_draw() {
+        let mut board = two_kings(78);
+        board.play(HUMAN, 21, &[17]).unwrap();
+        assert_eq!(board.decision_after(HUMAN), None);
+        board.play(COMPUTER, 3, &[7]).unwrap();
+        assert_eq!(board.decision_after(COMPUTER), Some(Decision::Draw));
+
+        let mut jump = two_kings(79);
+        jump.squares[17] = Some(Piece { owner: COMPUTER, king: true });
+        jump.play(HUMAN, 21, &[14]).unwrap();
+        assert_eq!(jump.decision_after(HUMAN), None);
+        let mut crown = two_kings(79);
+        crown.squares[5] = Some(Piece { owner: HUMAN, king: false });
+        crown.play(HUMAN, 5, &[1]).unwrap();
+        assert_eq!(crown.decision_after(HUMAN), None);
+    }
+
+    #[test]
+    fn a_chain_counts_each_piece_once_and_only_normal_losses_break_elite() {
+        let (mut table, id) = opened(9);
+        let mut board = empty_board();
+        board.squares[21] = Some(Piece { owner: HUMAN, king: false });
+        board.squares[17] = Some(Piece { owner: COMPUTER, king: true });
+        board.squares[9] = Some(Piece { owner: COMPUTER, king: false });
+        board.tally[0] = Tally { captured: 4, kings_taken: 1, crowned: 0 };
+        table.board = Some(board);
+        let short = payload_packet(id, GAME_ID, "OnMoveMsg\t21\t14").unwrap();
+        let refused = table.route(&short, 2_000).unwrap().unwrap();
+        assert!(!refused.replies.iter().any(|p| p.starts_with(&[47, 0])));
+        let step = payload_packet(id, GAME_ID, "OnMoveMsg\t21\t14,5").unwrap();
+        let moved = table.route(&step, 2_100).unwrap().unwrap();
+        assert_eq!(texts(&moved).last().unwrap(), "OnGameWonMsg");
+        for packet in minigame::goal_progress_packets(2, 5).into_iter()
+            .chain(minigame::goal_done_packets(2))
+            .chain(minigame::goal_done_packets(4))
+        {
+            assert!(moved.replies.contains(&packet));
+        }
+        let board = table.board.unwrap();
+        assert!(board.kept_elite(HUMAN as usize));
+        assert!(!board.kept_elite(COMPUTER as usize));
+    }
+
+    #[test]
+    fn a_solo_draw_closes_unpaid_and_reopens_on_a_fresh_board() {
+        let (mut table, id) = opened(9);
+        table.board = Some(two_kings(78));
+        let step = payload_packet(id, GAME_ID, "OnMoveMsg\t21\t17").unwrap();
+        let moved = table.route(&step, 2_000).unwrap().unwrap();
+        assert_eq!(texts(&moved).last().unwrap(), "OnGameLostMsg");
+        let over = payload_packet(id, GAME_ID, "FRServer_GameOver").unwrap();
+        let state = rewards(7);
+        let out = table.route_with(&over, 3_000, Some((7, &state))).unwrap().unwrap();
+        assert!(out.reward_state.is_none() && out.reward_packets.is_empty());
+        assert!(out.replies.iter().any(|p| p.starts_with(&[39, 0, 18]) && p[15] == 0));
+        assert!(table.route(&[26, 0, 42, 0], 4_000).unwrap().unwrap().accepted);
+        let (fresh, next, _) = opened_for(table, &|_| true);
+        assert_ne!(next, id);
+        assert_eq!(fresh.board, Some(Board::default()));
     }
 
     #[test]
@@ -943,11 +1120,49 @@ mod tests {
     }
 
     #[test]
+    fn tutorial_resume_then_quit_cannot_pay_or_poison_a_replay() {
+        let (mut table, id) = opened(9);
+        let resume = payload_packet(id, -1, "FRServer_Pause\tfalse").unwrap();
+        for now in [1_200, 1_210] {
+            assert!(table.route(&resume, now).unwrap().unwrap().replies.is_empty());
+        }
+        let step = payload_packet(id, -1, "OnMoveMsg\t21\t17").unwrap();
+        let moved = table.route(&step, 2_000).unwrap().unwrap();
+        assert_eq!(texts(&moved).last().unwrap(), "OnCheckersEventMsg\t1\t0");
+        let mut quit = vec![39, 0, 6];
+        for value in [id, -1, -1] {
+            quit.extend(value.to_le_bytes());
+        }
+        let out = table.route(&quit, 2_100).unwrap().unwrap();
+        assert!(out.replies.iter().any(|p| p.starts_with(&[39, 0, 19])));
+        assert!(!out.replies.iter().any(|p| p.starts_with(&[39, 0, 18])));
+        assert!(out.reward_state.is_none() && out.reward_packets.is_empty());
+        let (mut fresh, next, _) = opened_for(table, &|_| true);
+        assert_ne!(next, id);
+        assert!(!fresh.route(&quit, 2_200).unwrap().unwrap().accepted);
+        assert_eq!(fresh.board, Some(Board::default()));
+    }
+
+    #[test]
+    fn repeated_ready_cannot_escape_a_forced_jump() {
+        let (mut table, instance) = opened(9);
+        let mut board = empty_board();
+        board.squares[21] = Some(Piece { owner: HUMAN, king: false });
+        board.squares[17] = Some(Piece { owner: COMPUTER, king: false });
+        table.board = Some(board);
+        let mut send = |text| {
+            let packet = payload_packet(instance, GAME_ID, text).unwrap();
+            texts(&table.route(&packet, 2_000).unwrap().unwrap())
+        };
+        assert!(send("OnReadyMsg").is_empty(), "no second INIT");
+        assert_eq!(send("OnMoveMsg\t21\t16")[0], "OnCheckersEventMsg\t20\t0");
+        assert_eq!(send("OnMoveMsg\t21\t14").last().unwrap(), "OnGameWonMsg");
+    }
+
+    #[test]
     fn taking_the_last_piece_wins_and_the_clients_game_over_settles_once() {
         let (mut table, instance) = opened(9);
-        let mut board = Board {
-            squares: [None; SQUARES],
-        };
+        let mut board = empty_board();
         board.squares[21] = Some(Piece {
             owner: HUMAN,
             king: false,
@@ -1072,6 +1287,8 @@ mod tests {
                 .route_with(&over, 9_000, Some((player, &state)))
                 .unwrap()
                 .unwrap();
+            assert!(texts(&out).is_empty(), "GameOver must not retrigger the verdict");
+            assert!(out.replies.iter().any(|p| p.starts_with(&[39, 0, 18]) && p[15] == u8::from(won)));
             let paid = out
                 .reward_state
                 .map_or(0, |next| next.inventory.state().coins);
@@ -1094,7 +1311,12 @@ mod tests {
         for (gender, own, other) in [(1, 17390, 418), (2, 418, 17390)] {
             let state = rewards_with(7, &[7292, 17390, 418]).with_gender(gender);
             let rewards = crate::minigame::MinigameRewards::parse(wheel.as_bytes()).unwrap();
-            let table = CheckersTable::new(Rng::seeded(9)).unwrap().with_rewards(rewards);
+            let mut table = CheckersTable::new(Rng::seeded(9)).unwrap().with_rewards(rewards);
+            let eligible = table.wheel(GAME_ID).unwrap().for_player(&state.inventory, gender);
+            let item_run = (FIRST_INSTANCE_ID..FIRST_INSTANCE_ID + 100)
+                .find(|&id| eligible.prize(id).and_then(|p| p.item()).is_some())
+                .expect("an item landing for the full-bag control");
+            table.runs = MinigameRuns::new(item_run).unwrap();
             let fits = |item: i32| {
                 state.inventory.has_definition(item) && state.inventory.reward_fits_gender(item, gender)
             };
@@ -1109,15 +1331,35 @@ mod tests {
             assert!(!shown.contains(&other), "gender {gender} never sees the other's row");
             table.won = Some(true);
             let over = payload_packet(instance, GAME_ID, "FRServer_GameOver").unwrap();
+            let mut full = table.clone();
             let out = table.route_with(&over, 9_000, Some((7, &state))).unwrap().unwrap();
             let land = (out.replies.iter())
                 .find(|reply| reply.starts_with(&[39, 0, 45]))
                 .expect("the win lands the wheel");
-            match word(land, 15 + 61) {
-                1 => assert!(shown.contains(&word(land, 15 + 86)), "a row the offer showed"),
-                0 => assert_eq!(word(land, 15 + 1), 5, "or the Coins slot"),
-                rows => panic!("one landing entry, not {rows}"),
+            assert_eq!(word(land, 15 + 61), 1, "one landing entry");
+            assert!(shown.contains(&word(land, 15 + 86)), "a row the offer showed");
+
+            // The same item landing with no free stacks must still give a result,
+            // using this wheel's own Coins slot. A spin report isn't another grant.
+            let mut state = state;
+            state.bag_capacity = 0;
+            let result = full.route_with(&over, 9_000, Some((7, &state))).unwrap().unwrap();
+            let paid = result.reward_state.unwrap();
+            assert_eq!(paid.inventory.state().coins, WIN_COINS + 5);
+            assert!(paid.inventory.state().items.is_empty());
+            let land = result.replies.iter().find(|p| p.starts_with(&[39, 0, 45])).unwrap();
+            assert_eq!((word(land, 15 + 61), word(land, 15 + 1)), (0, 5));
+            let mut stop = vec![39, 0, 46];
+            for value in [instance, -1, -1] {
+                stop.extend(value.to_le_bytes());
             }
+            for accepted in [true, false] {
+                let report = full.route_with(&stop, 9_100, Some((7, &paid))).unwrap().unwrap();
+                assert_eq!(report.accepted, accepted);
+                assert!(report.reward_state.is_none() && report.reward_packets.is_empty());
+            }
+            assert!(full.route(&[26, 0, 42, 0], 9_200).unwrap().unwrap().accepted);
+            assert!(full.begin().unwrap().is_some());
         }
     }
 
@@ -1151,6 +1393,26 @@ mod tests {
         (out, relay)
     }
 
+    #[test]
+    fn a_hosted_draw_cannot_become_a_win_on_quit_or_timeout() {
+        let state = rewards(ALPHA);
+        let (mut alpha, mut beta) = (seat(1), seat(2));
+        let mut game = HostedGame::new(5, (ALPHA, alpha.1), (BETA, beta.1));
+        say(&mut alpha, &mut game, ALPHA, "OnReadyMsg", &state);
+        say(&mut beta, &mut game, BETA, "OnReadyMsg", &state);
+        game.set_board(two_kings(79));
+        let (moved, relay) = say(&mut alpha, &mut game, ALPHA, "OnMoveMsg\t21\t17", &state);
+        assert_eq!(texts(&moved).last().unwrap(), "OnGameLostMsg");
+        assert_eq!(relay.last().unwrap().text, "OnGameLostMsg");
+        assert_eq!(game.waiting_on(), None);
+        assert!(game.forfeit(BETA).unwrap().is_empty());
+        for (table, player) in [(&mut alpha, ALPHA), (&mut beta, BETA)] {
+            let (out, _) = say(table, &mut game, player, "FRServer_GameOver", &state);
+            assert!(out.changed && out.reward_state.is_none());
+        }
+        assert!(game.all_settled());
+    }
+
     /// The last capture ends it for both: each seat's own `FRServer_GameOver` settles it once, the
     /// winner paid and the loser not, and only then is the table done with.
     #[test]
@@ -1160,7 +1422,7 @@ mod tests {
         let mut game = HostedGame::new(5, (ALPHA, alpha.1), (BETA, beta.1));
         say(&mut alpha, &mut game, ALPHA, "OnReadyMsg", &state);
         say(&mut beta, &mut game, BETA, "OnReadyMsg", &state);
-        let mut board = Board { squares: [None; SQUARES] };
+        let mut board = empty_board();
         board.squares[21] = Some(Piece { owner: 0, king: false });
         board.squares[17] = Some(Piece { owner: 1, king: false });
         game.set_board(board);

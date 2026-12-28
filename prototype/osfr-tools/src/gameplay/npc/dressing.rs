@@ -8,10 +8,7 @@
 //! A dig spawn opens its ordinary hunt through the Games window gates. Its bound NPC
 //! still owns quest dialogue and the named board when that objective is actually open.
 use super::*;
-use crate::{
-    activity_portal::Kind,
-    harvest_nodes::{Denied, Gather},
-};
+use crate::harvest_nodes::Denied;
 
 /// (R) Click reach for dressing, the gathering nodes' `interact_range`.
 const REACH_M: f32 = 12.0;
@@ -41,7 +38,7 @@ impl Gameplay {
                     crate::quest_markers::marker_for(quests, key).is_some()
                         || self.npc_interaction.as_ref()
                             .and_then(|table| table.dig_site_game(key))
-                            .is_some_and(|named| quests.wants_minigame(named))
+                            .is_some_and(|named| quests.wants_dig(key, named))
                 }) {
                     return Ok(None);
                 }
@@ -57,10 +54,7 @@ impl Gameplay {
                     ..Outcome::default()
                 }));
             }
-            let hunt = Kind::Gather {
-                gather: Gather::Artifact,
-            };
-            return self.begin_portal_game(game, hunt, character, now_ms).map(Some);
+            return self.begin_dig_site(game, character, now_ms).map(Some);
         }
         if key.is_some() {
             return Ok(None);

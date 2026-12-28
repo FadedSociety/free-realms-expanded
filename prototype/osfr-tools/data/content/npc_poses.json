@@ -137,19 +137,6 @@
     },
     {
       "model_ids": [
-        1059
-      ],
-      "model_file_name": "human_m_daresben.adr",
-      "role": "band",
-      "animation_ids": [
-        2100,
-        2110,
-        2120
-      ],
-      "source": "(R) the rock-star body's own singing loops. Clips: 2100 rockstar_loop_singing_loop_01; 2110 rockstar_loop_singing_loop_02; 2120 rockstar_loop_singing_loop_03"
-    },
-    {
-      "model_ids": [
         1061
       ],
       "model_file_name": "human_m_daresmatt.adr",
@@ -210,6 +197,144 @@
     }
   ],
   "spawns": [
+    {
+      "guid": 100000003620,
+      "name": "Singing Crystal Mines sleeper",
+      "animation_id": 2140,
+      "source": "9YtorempHmc 03:24–26 and Dsk5NVq5YMU 04:18–22: legs out, back to the crate under the rope-bound arch. Crate 3617 directly behind him. dwarf_miner_m.adr amb_loop_05 sleep_sitting, not a pick swing."
+    },
+    {"guid": 100000001974, "name": "Mojo", "animation_id": 1, "source": "eyC471gB4pY 4:28, 4:34, 4:48: stands with tail raised by the gate. Lazy Cat is the subtitle, not the crouching stalk pose."},
+    {"guid": 100000033417, "name": "Mistress Kala Mari", "keep_height": "On the raised pavement beside Ruby, 0.03 m below her and 0.77 m above the underlying ground grid.", "source": "vijdqjgQVvQ 3:54–4:02, same paved planter edge as Ruby (9500000527); FabledRealms.lua:3641."},
+    {"guid": 100000002978, "name": "Playground boy", "animation_id": 2100, "source": "4pEM5UFXWO4 5:20–5:24 and 5:46: legs forward on grass; model 689 amb_loop_01 is the seated child loop."},
+    {"guid": 100000003314, "name": "Dartmoor spur miner", "animation_id": 2100, "source": "Emmie UQNUNJ8mn6k 3:58: green shirt braced toward the exposed bank, flying chips at helmet height. Minimap near (-471,-112), not the TNT terrace. (R) mininghigh_loop for the raised impact, not inspectingrocks_loop."},
+    {"guid": 100000003301, "name": "Dartmoor wall miner", "animation_id": 2100, "source": "UQNUNJ8mn6k 104, kR06mJMnVSk 50–52, jFtFeInuKAU 46–48: active pick and flying chips on left wall above timber bend, not rock inspection. (R) High mining for the raised wall crystal."},
+    {"guid": 100000003302, "name": "Dartmoor overlook miner", "animation_id": 2110, "source": "UQNUNJ8mn6k 108–114: bent low impact with chips on right lip beyond rail. jFtFeInuKAU 50 shows raised backswing at same lip. (R) Low mining matches impact height."},
+    {
+      "guid": 100000004075,
+      "name": null,
+      "animation_id": 2100,
+      "source": "t7P1Ifo6RSg 5:54-6:02: the upper bear lies with muzzle on forepaws above the standing bear; bear_normal.adr amb_loop_01 sleepingonground."
+    },
+    {
+      "guid": 9500000713,
+      "name": "Shelby",
+      "keep_height": "Dry surface of the stone water steps above the pond bed, not the underlying terrain.",
+      "source": "LgBl4rQukW4 2:38-2:42, RbRv_A5daaQ 2:58-3:08. (R) gl_stone_bridge_02 1345842894 stair collision."
+    },
+    {
+      "guid": 100000033812,
+      "name": "Sol",
+      "animation_id": 1,
+      "source": "Dsk5NVq5YMU 8:32-8:34: upright by Wintara at the gate, not seated."
+    },
+    {
+      "guid": 100000033375,
+      "name": "Shelly",
+      "keep_height": "On the raised shop pavement with Finklestein, 0.66 m above the baked ground.",
+      "source": "PgAnSFoUk9U 2:30-2:32; Sanctuary-main-20261019 FabledRealms.lua:3599-3600."
+    },
+    {
+      "guid": 9500000456,
+      "name": "Brunhilda",
+      "keep_height": "Same paved shop walk as Yia and Ribbons, 0.65 m above the ground grid.",
+      "source": "PgAnSFoUk9U 2:44-2:50: stands in front of the sacks and jack-o-lantern."
+    },
+    {
+      "guid": 100000001845,
+      "name": null,
+      "animation_id": 5401,
+      "source": "1YFpGCDQG2w 1:06-1:18: prone, head up beside the man at the south net. dog_large_pointy pet_lie_loop_1 (dog_loc_lie_down), not sleeping."
+    },
+    {
+      "guid": 100000033117,
+      "name": "Rex",
+      "animation_id": 5404,
+      "source": "AwQOGvColW4 00:40–44: paws up at Roscoe’s feet, head Zs. Npcs.json 33117 and cat_longhair.adr: pet_sleep_lazy (5404), not a stalking cat."
+    },
+    {
+      "guid": 100000033460,
+      "name": "Fisherman",
+      "keep_height": "Above the lake bed on 1254791395; estimated from the adjacent deck edge.",
+      "source": "lhR_LLvTIug 3:24-3:26 and hHtAeghTFRo 1:34: red cap on the platform."
+    },
+    {
+      "guid": 100000033461,
+      "name": "Fisherman",
+      "keep_height": "In the boat 1254791411, not on the lake bed.",
+      "source": "lhR_LLvTIug 3:44-3:48: upright in boat opposite winged fisherman."
+    },
+    {
+      "guid": 100000033462,
+      "name": "Fisherman",
+      "keep_height": "At the water surface at the oar of boat 1254791411, above the lake bed.",
+      "source": "lhR_LLvTIug 3:44-3:48: winged fisherman hovering by oar."
+    },
+    {
+      "guid": 9000000194,
+      "name": "Selvi Slowreel",
+      "keep_height": "Dock platform 1254791397 above the lake floor; adjacent crate and bait bucket at -5.64 and -5.60.",
+      "source": "hHtAeghTFRo 0:54-1:00: winged fishing guide at the bend, behind the two rods."
+    },
+    {
+      "guid": 9500000306,
+      "name": "Gerald Gemcutter",
+      "animation_id": 1,
+      "source": "trBk4k5d2WA 2:24, 3:56 and 4:08: upright merchant by empty mine cart 1254765320; not mining."
+    },
+    {
+      "guid": 9500000366,
+      "name": "Sunni",
+      "animation_id": 1,
+      "source": "5OSdL8tVAd8 2:46-2:48: boy upright beside dog and fishing crates; no seat or sitting loop."
+    },
+    {
+      "guid": 9500000975,
+      "name": "Farmer Murglot",
+      "animation_id": 1,
+      "source": "M58EXMsXqKU 3:36-3:42 and jIehyPj4RWA 4:02-4:12: rests the hoe on the ground while the other field workers bend and straighten."
+    },
+    {
+      "guid": 9500001005,
+      "name": "Wootmoot",
+      "animation_id": 2150,
+      "source": "jIehyPj4RWA 1:18-1:30 and M58EXMsXqKU 1:32-1:42: upright in front of the benches with mug, not seated; amb_loop_06 standdrink."
+    },
+    {
+      "guid": 100000004861,
+      "name": null,
+      "animation_id": 1,
+      "source": "9YtorempHmc 1:26-1:36: upper Hot Springs miner talks at the ledge without mining."
+    },
+    {
+      "guid": 100000004862,
+      "name": null,
+      "animation_id": 1,
+      "source": "9YtorempHmc 1:26-1:36: lower Hot Springs miner talks at the ledge without mining."
+    },
+    {
+      "guid": 100000004302,
+      "name": "Sleeping Postchug",
+      "animation_id": 2130,
+      "source": "C6Zj04drY_4 0:12-0:18: prone over his arms under the roadside tree; chugawug_m_01.adr amb_loop_04 sleepingonground."
+    },
+    {
+      "guid": 100000001863,
+      "name": "Zzz... Zzz...",
+      "animation_id": 2130,
+      "source": "M58EXMsXqKU 1:58-2:22: asleep beside the tent throughout both speech bubbles; chugawug_m_02.adr amb_loop_04 sleepingonground."
+    },
+    {
+      "guid": 9500000213,
+      "name": "Smoggo",
+      "animation_id": 2100,
+      "source": "EJYVXogAhhE 1:36-1:42: seated with spear at fire; chugawug_m_greenwood_soldier.adr amb_loop_01 sitbyfire."
+    },
+    {
+      "guid": 9500000191,
+      "name": "Plunkawug",
+      "animation_id": 1,
+      "source": "EJYVXogAhhE 1:28-1:36: standing by Docaloc with pick at side; not swinging the miner model's default pick loop."
+    },
     {
       "guid": 9000000030,
       "name": "Braldan Stoneaxe",
@@ -301,12 +426,6 @@
       "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
     },
     {
-      "guid": 9500000020,
-      "name": "Drake Sullenfangs",
-      "keep_height": "stands level with the 2014 placement bs_tree_root_group_02.adr (3.7 m away, +0.13 m), 0.9 m below the baked floor: that is its floor, which the bake has no collision for",
-      "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
-    },
-    {
       "guid": 9500000083,
       "name": "Admiral Fishfinder",
       "keep_height": "Legacy spawn height (npcs/*.json placement legacy_data), 0.1 m above the baked floor: the original-derived height is kept; the bake lacks what it stands on (R)",
@@ -394,7 +513,7 @@
       "guid": 9500000332,
       "name": "Coin Farmer Goldwupp",
       "animation_id": 1,
-      "source": "(R) a vendor or trainer stands at its stall (loc_stand, so the client fidget runs): at the Snowhill forge market video 2fhn8kePbKQ frame 00612 shows Vaal <Miner Gear> and Bruno Battlerock <Crafting Supplies> standing"
+      "source": "9C29LRmL288 0:04-1:10 and ElaG64YFbKM 0:22-0:26: Goldwupp stands beside the Jackpot Plant with a hoe. No repeated hoeing or travel shown."
     },
     {
       "guid": 9500000371,
@@ -433,6 +552,12 @@
       "name": "Bruce",
       "animation_id": 1,
       "source": "(R) a vendor or trainer stands at its stall (loc_stand, so the client fidget runs): at the Snowhill forge market video 2fhn8kePbKQ frame 00612 shows Vaal <Miner Gear> and Bruno Battlerock <Crafting Supplies> standing"
+    },
+    {
+      "guid": 9500000464,
+      "name": "Coin Farmer Dang Dang",
+      "animation_id": 1,
+      "source": "vijdqjgQVvQ 0:36 and kx-0D2CYmdg 1:56-1:58 show the merchant upright with his tool resting at his side. Y200wcSlJOs 2:42-2:50, same stance at the boulder. (R) Use loc_stand instead of the field workers' hoeing loop."
     },
     {
       "guid": 9500000465,
@@ -573,6 +698,13 @@
       "source": "(R) no seat for the sit loop (npc-placement-b 2026-11-12, owner: \"sitting NPCs sit on nothing\"): the nearest 2014 seat placement (bench, chair, stool, stump, sofa, cot, bedroll or log in lab references fr-spatial prop_placements_2014.tsv) is 455.4 m away (hum_sofa_01.adr), and the model's only loop for this pick is the sit loop 2110, so it would sit on the ground. It stands (loc_stand), so the client fidget runs."
     },
     {
+      "guid": 9500000878,
+      "name": "Bodkin",
+      "animation_id": 1,
+      "keep_height": "Roadhouse porch at Y 18.686 on sh_tavern_01.cdt, not the bare-ground bake at 17.3.",
+      "source": "Ih74NMrp7F0 1200–1204: merchant standing in front of porch door. FabledRealms_-8_-8.gcnk, sh_tavern_01.adr, yaw -1.605703."
+    },
+    {
       "guid": 9500000880,
       "name": "Broogle",
       "animation_id": 1,
@@ -666,12 +798,6 @@
       "guid": 100000001289,
       "name": null,
       "keep_height": "Legacy spawn height (Scripts/Zone/FabledRealms.lua:75), 0.1 m above the baked floor: the original-derived height is kept; the bake lacks what it stands on (R)",
-      "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
-    },
-    {
-      "guid": 100000001290,
-      "name": null,
-      "keep_height": "Legacy spawn height (Scripts/Zone/FabledRealms.lua:76), 0.1 m above the baked floor: the original-derived height is kept; the bake lacks what it stands on (R)",
       "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
     },
     {
@@ -816,7 +942,8 @@
       "guid": 100000001809,
       "name": null,
       "keep_height": "Legacy spawn height (Scripts/Zone/FabledRealms.lua:569), 0.1 m above the baked floor: the original-derived height is kept; the bake lacks what it stands on (R)",
-      "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
+      "source": "oGuD65aK9Yg 3:22, e3wg_eoqAN0 3:30-3:32 and -KuE-ZQYjh0 5:46-5:48: standing beside the boards, legs straight. Retain the original spawn height.",
+      "animation_id": 1
     },
     {
       "guid": 100000001810,
@@ -971,8 +1098,8 @@
     {
       "guid": 100000002281,
       "name": null,
-      "animation_id": 2100,
-      "source": "(R) camp by the 2014 campfire placement bw_campfire_01.adr 3.13 m away (lab references fr-spatial prop_placements_2014.tsv): the model's own chugawug_soldier_amb_sitbyfire_loop"
+      "animation_id": 2150,
+      "source": "vz8wKkeHfB4 3:42-3:52: standing beyond the log with vessel raised; chugawug_m_01.adr amb_loop_06 standdrink."
     },
     {
       "guid": 100000002324,
@@ -1133,8 +1260,9 @@
     {
       "guid": 100000002511,
       "name": null,
-      "keep_height": "Legacy spawn height (Scripts/Zone/FabledRealms.lua:1254), 1.6 m above the baked floor: the original-derived height is kept; the bake lacks what it stands on (R)",
-      "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
+      "animation_id": 1,
+      "keep_height": "Legacy spawn height (Scripts/Zone/FabledRealms.lua:1254), 1.6 m above the baked floor: bleachers.",
+      "source": "127wZ85BxWs 4:54 and 5:14: boy in green trousers standing on red bleachers."
     },
     {
       "guid": 100000002512,
@@ -1151,8 +1279,9 @@
     {
       "guid": 100000002514,
       "name": null,
-      "keep_height": "Legacy spawn height (Scripts/Zone/FabledRealms.lua:1257), 1.5 m above the baked floor: the original-derived height is kept; the bake lacks what it stands on (R)",
-      "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
+      "animation_id": 1,
+      "keep_height": "Legacy spawn height (Scripts/Zone/FabledRealms.lua:1257), 1.5 m above the baked floor: bleachers.",
+      "source": "127wZ85BxWs 4:58: girl standing on blue bleachers."
     },
     {
       "guid": 100000002515,
@@ -1169,8 +1298,8 @@
     {
       "guid": 100000002517,
       "name": null,
-      "animation_id": 2100,
-      "source": "(R) camp by the 2014 campfire placement bw_campfire_01.adr 2.11 m away (lab references fr-spatial prop_placements_2014.tsv): the model's own chugawug_soldier_amb_sitbyfire_loop"
+      "animation_id": 1,
+      "source": "127wZ85BxWs 3:20-3:24: upright beside the spit with arms lowered; distinct from Tonk by the tent and the green-shirted guest."
     },
     {
       "guid": 100000002531,
@@ -1217,8 +1346,8 @@
     {
       "guid": 100000002742,
       "name": null,
-      "animation_id": 2100,
-      "source": "(R) camp by the 2014 campfire placement bw_campfire_01.adr 3.53 m away (lab references fr-spatial prop_placements_2014.tsv): the model's own chugawug_soldier_amb_sitbyfire_loop"
+      "animation_id": 2110,
+      "source": "EJYVXogAhhE 1:36-1:42 and 0mJBW1a0EIc 8:56-9:04: yellow-plumed guard opposite Snorg stands warming hands. Smoggo sits beside her."
     },
     {
       "guid": 100000002743,
@@ -1241,8 +1370,8 @@
     {
       "guid": 100000002787,
       "name": null,
-      "animation_id": 2100,
-      "source": "(R) camp by the 2014 campfire placement bw_campfire_01.adr 3.14 m away (lab references fr-spatial prop_placements_2014.tsv): the model's own chugawug_soldier_amb_sitbyfire_loop"
+      "animation_id": 2110,
+      "source": "0mJBW1a0EIc 11:26-11:30: guard opposite Dogamug warms both hands while standing with spear upright."
     },
     {
       "guid": 100000002812,
@@ -1271,8 +1400,8 @@
     {
       "guid": 100000002850,
       "name": null,
-      "animation_id": 2100,
-      "source": "(R) camp by the 2014 campfire placement bw_campfire_01.adr 3.54 m away (lab references fr-spatial prop_placements_2014.tsv): the model's own chugawug_soldier_amb_sitbyfire_loop"
+      "animation_id": 2110,
+      "source": "JZxpG83qUmk 6:36-6:44: guard opposite Chaggis stands warming hands then lowers them; chugawug_m_greenwood_soldier.adr amb_loop_02 standbyfire."
     },
     {
       "guid": 100000002855,
@@ -2181,12 +2310,6 @@
       "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
     },
     {
-      "guid": 100000031505,
-      "name": null,
-      "keep_height": "Legacy spawn height (Scripts/Zone/FabledRealms.lua:4202), 2.1 m above the baked floor: the original-derived height is kept; the bake lacks what it stands on (R)",
-      "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
-    },
-    {
       "guid": 100000031513,
       "name": null,
       "keep_height": "Legacy spawn height (Scripts/Zone/FabledRealms.lua:4203), 2.7 m above the baked floor: the original-derived height is kept; the bake lacks what it stands on (R)",
@@ -2211,12 +2334,6 @@
       "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
     },
     {
-      "guid": 100000032603,
-      "name": null,
-      "keep_height": "Legacy spawn height (Scripts/Zone/FabledRealms.lua:4244), 2.1 m above the baked floor: the original-derived height is kept; the bake lacks what it stands on (R)",
-      "source": "F6 floor audit (tests/npc_life.rs, lab terrain bake 2026-10-28)"
-    },
-    {
       "guid": 100000033456,
       "name": "Lakeshore Duck",
       "keep_height": "(R) duck_f_01.adr swims, floats or perches: 0.6 m below the baked floor",
@@ -2225,8 +2342,8 @@
     {
       "guid": 100000034019,
       "name": "Lazy Chugawug",
-      "animation_id": 2150,
-      "source": "(R) no seat for the sit loop (npc-placement-b 2026-11-12, owner: \"sitting NPCs sit on nothing\"): the nearest 2014 seat placement (bench, chair, stool, stump, sofa, cot, bedroll or log in lab references fr-spatial prop_placements_2014.tsv) is 58.4 m away (sg_garage_workbench_01.adr), and the model's only loop for this pick is the sit loop 2140, so it would sit on the ground. It plays its own stand-and-drink loop 2150 (chugawug_amb_standdrink_loop) instead."
+      "animation_id": 2140,
+      "source": "qQPHmgooM-o 0:00-0:02 and vJ-Bql1956M 0:02-0:04: sits with mug on garage tire next to red gas can, 0.16 m from sg_garage_tire_01."
     },
     {
       "guid": 100000036129,
@@ -2663,14 +2780,15 @@
     {
       "guid": 100000001822,
       "name": "humanchild_m_tshirtwithbeltbig.adr",
-      "animation_id": 1,
-      "source": "(R) no 2014 seat placement (bench, chair, stool, stump, sofa, bedroll, log, throne) within 2 m, so the body stands (PL-A npc-placement-a; the model's sit loop needs a seat)"
+      "animation_id": 2100,
+      "source": "Gt3dzGvz5SU 0:32–0:34: pink-shirt listener sits on the ground with legs toward the storyteller."
     },
     {
       "guid": 100000001823,
       "name": "humanchild_m_swirltrimbig.adr",
-      "animation_id": 1,
-      "source": "(R) no 2014 seat placement (bench, chair, stool, stump, sofa, bedroll, log, throne) within 2 m, so the body stands (PL-A npc-placement-a; the model's sit loop needs a seat)"
+      "animation_id": 2100,
+      "source": "XtvRqM7RejE 2:46 and Gt3dzGvz5SU 0:32: teal listener sits on the blue stool, higher than his companion.",
+      "keep_height": "Legacy stool height 0.64 m above the ground listener, confirmed by XtvRqM7RejE 2:46."
     },
     {
       "guid": 100000001824,
@@ -2987,8 +3105,8 @@
     {
       "guid": 100000004092,
       "name": "humanchild_m_afro.adr",
-      "animation_id": 1,
-      "source": "(R) no 2014 seat placement (bench, chair, stool, stump, sofa, bedroll, log, throne) within 2 m, so the body stands (PL-A npc-placement-a; the model's sit loop needs a seat)"
+      "animation_id": 2100,
+      "source": "t7P1Ifo6RSg 4:24-5:06: center child sits directly on the grass facing the jester; the boy in a sash and girl in pink stand on either side."
     },
     {
       "guid": 100000004216,
@@ -3149,8 +3267,8 @@
     {
       "guid": 100000034020,
       "name": "Lazy Chugawug",
-      "animation_id": 2150,
-      "source": "(R) no 2014 seat placement (bench, chair, stool, stump, sofa, bedroll, log, throne) within 2 m, so the body stands (PL-A npc-placement-a; the model's sit loop needs a seat)"
+      "animation_id": 2140,
+      "source": "vJ-Bql1956M 0:00-0:04: blue drinker low opposite green at the garage fire. (R) Seated like the opposite drinker, tire seat 0.07 m away."
     },
     {
       "guid": 100000090003,
@@ -3329,8 +3447,8 @@
     {
       "guid": 9000000339,
       "name": "Gunther",
-      "keep_height": "(R) stands on the Brambleback's Bayou pier, which the bake has as collision 0.8 m over the water bed (Studio view of the pier and boat at his spot)",
-      "source": "PL-A npc-placement-a: guessed rows off the terrain are settled one by one"
+      "animation_id": 1,
+      "source": "Fanbyte Gunther portrait 172729: upright and empty-handed at the tent inside Brambleback’s Bayou. (R) Standing loop."
     },
     {
       "guid": 9500000347,
@@ -3400,6 +3518,12 @@
     }
   ],
   "props": [
+    {
+      "model_ids": [
+        3968
+      ],
+      "source": "sg_troll_cage_with_bottom_nocol_01.adr: static floor and bars with no movement clips."
+    },
     {
       "model_ids": [
         17
@@ -3796,12 +3920,7 @@
       ],
       "source": "sg_practicedummy_nodes_01.adr: no walk, run, emote, fidget or combat clip"
     },
-    {
-      "model_ids": [
-        415
-      ],
-      "source": "fairy_m_geoffrey.adr: no walk, run, emote, fidget or combat clip"
-    },
+
     {
       "model_ids": [
         419
@@ -4174,12 +4293,7 @@
       ],
       "source": "sh_sign01_fisherman.agr: no walk, run, emote, fidget or combat clip"
     },
-    {
-      "model_ids": [
-        1027
-      ],
-      "source": "robgoblin_m_bobgoblin.adr: no walk, run, emote, fidget or combat clip"
-    },
+
     {
       "model_ids": [
         1049
@@ -4347,6 +4461,18 @@
         1632
       ],
       "source": "sv_tumbleweeds_01_still.adr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
+        1684
+      ],
+      "source": "sg_fishing_node_01.adr: terrain-bound boat, no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
+        1711
+      ],
+      "source": "human_f_mannequin_costume_brideoffrankenstein.agr: Halloween bride display, no walk, run, emote, fidget or combat clip. PgAnSFoUk9U 02:32 shows Shelly beside Finklestein."
     },
     {
       "model_ids": [
@@ -4539,6 +4665,12 @@
         2138
       ],
       "source": "hsg_firecracker_box_01.adr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
+        2173
+      ],
+      "source": "mkt_coinplant_small_bare_water_full.agr: the water and plant have no walk, run, emote, fidget or combat slot."
     },
     {
       "model_ids": [
@@ -5044,12 +5176,7 @@
       ],
       "source": "hsg_wanted_poster_01.adr: no walk, run, emote, fidget or combat clip"
     },
-    {
-      "model_ids": [
-        4219
-      ],
-      "source": "dwarf_m_rumblekingdon.adr: no walk, run, emote, fidget or combat clip"
-    },
+
     {
       "model_ids": [
         4222
@@ -5070,22 +5197,11 @@
     },
     {
       "model_ids": [
-        4440
-      ],
-      "source": "elf_m_chugzy.agr: no walk, run, emote, fidget or combat clip"
-    },
-    {
-      "model_ids": [
         4441
       ],
       "source": "hoverring_m_copter.adr: no walk, run, emote, fidget or combat clip"
     },
-    {
-      "model_ids": [
-        4468
-      ],
-      "source": "chugawug_m_ninjawug_bixie_rider_general_01.adr: no walk, run, emote, fidget or combat clip"
-    },
+
     {
       "model_ids": [
         4470

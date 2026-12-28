@@ -6,6 +6,10 @@
 use super::*;
 use crate::{
     chess::ChessMessage,
+    hosted_table::{TREASURE_WAR_CHOICE, TREASURE_WAR_LOBBY},
+    kart_lobby_native::{
+        LobbyDisplayRow, LobbyGamesRow, LobbyNativeBody, LobbyOptionsRow, LobbySettingsRow, LobbyValuesRow,
+    },
     npc_interaction::{TableMenu, TableMenus},
     power_ups::Rng,
     treasure_war::{CONTENT_FILE, Content},
@@ -26,7 +30,53 @@ pub(super) fn is_open(table: &Option<Box<TreasureWarTable>>) -> bool {
     table.as_deref().is_some_and(TreasureWarTable::is_open)
 }
 
-/// The arena keeper's menu, while the game is open: a game table with the one game.
+/// Jackson's two-seat Quickplay. Like Chess, the fixed game setting is hidden;
+/// the client uses its value to resolve the joined room's description and icon.
+pub(super) fn register_lobby(
+    table: &Option<Box<TreasureWarTable>>,
+    body: &mut LobbyNativeBody,
+) -> io::Result<()> {
+    let Some(table) = table.as_deref().filter(|t| t.is_open()) else {
+        return Ok(());
+    };
+    let key = TREASURE_WAR_LOBBY;
+    let (setting, value) = TREASURE_WAR_CHOICE;
+    if body.games.iter().any(|row| row.key == key)
+        || body.settings.iter().any(|row| row.key == setting)
+        || body.values.iter().any(|row| row.key == setting)
+        || body.display.iter().any(|row| row.key == value)
+    {
+        return Err(invalid("Treasure War lobby or game selector id already in use"));
+    }
+    body.games.push(LobbyGamesRow {
+        key,
+        id: key as i32,
+        game_type: key as i32,
+        unknown: table.content().game_id,
+        name_id: table.content().name_id,
+    });
+    // Kind 4 selects a game; 3038 is the native list's game-name column.
+    body.settings.push(LobbySettingsRow {
+        key: setting,
+        fields: [setting as i32, 4, 3038, 0, value as i32],
+    });
+    body.values.push(LobbyValuesRow { key: setting, unknown: [setting as i32, value as i32, 1] });
+    body.display.push(LobbyDisplayRow {
+        key: value,
+        unknown: value as i32,
+        locale_id: table.content().name_id,
+        text: table.content().game_id.to_string().into_bytes(),
+    });
+    for (setting, position) in [(11, 1), (setting as i32, 2), (13, 3)] {
+        body.options.push(LobbyOptionsRow {
+            key,
+            unknown: [key as i32, setting, position],
+        });
+    }
+    Ok(())
+}
+
+/// The arena keeper's menu: solo or the two-seat Quickplay list.
 pub(super) fn arena_menus(table: &Option<Box<TreasureWarTable>>) -> TableMenus {
     let Some(content) = table
         .as_deref()
@@ -40,7 +90,7 @@ pub(super) fn arena_menus(table: &Option<Box<TreasureWarTable>>) -> TableMenus {
         name: content.arena.name.clone(),
         position: content.arena.position,
         games: vec![(content.game_id as u32, content.name_id as u32)],
-        lobbies: Vec::new(),
+        lobbies: vec![(TREASURE_WAR_LOBBY, 433324)],
     };
     TableMenus::from([(content.arena.npc, menu)])
 }
@@ -119,6 +169,11 @@ impl Gameplay {
         Some(table.content().clone())
     }
 
+    /// Check both seats again at the countdown, before offering either run.
+    pub fn can_host_treasure_war(&self) -> bool {
+        is_open(&self.treasure_war) && self.warp_blocker().is_none() && self.hosted_table().is_none()
+    }
+
     /// The lobby game's offer for this player, as `begin_hosted` is for chess and checkers: the
     /// run's instance, or `None` when they cannot take it.
     pub fn begin_hosted_treasure_war(
@@ -127,7 +182,7 @@ impl Gameplay {
         now_ms: u64,
     ) -> io::Result<(Outcome, Option<i32>)> {
         let mut out = Outcome::default();
-        if self.warp_blocker().is_some() {
+        if !self.can_host_treasure_war() {
             return Ok((out, None));
         }
         let Some((run, instance)) = self

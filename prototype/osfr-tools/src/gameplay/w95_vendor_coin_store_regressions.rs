@@ -31,7 +31,22 @@ fn coin_store_and_vendor_buys_preserve_live_inventory_and_saved_state() {
         equipped.item_id = 0;
     }
     state.inventory.coins = 1_000_000;
+    // The first priced shelf can be elite equipment. Exercise both purchases
+    // on the same qualified character, not a low-rank refusal.
+    if let (Some(profile), Some(jobs)) = (&mut state.profiles, &game.profiles) {
+        let catalog: serde_json::Value = serde_json::from_slice(
+            &std::fs::read(reference.join("profiles.json")).unwrap(),
+        ).unwrap();
+        for row in catalog["profiles"].as_array().unwrap() {
+            let job = i32::try_from(row["id"].as_i64().unwrap()).unwrap();
+            profile.unlocked.insert(job);
+            profile.experience.insert(job, jobs.curve(job).xp_for(20));
+        }
+    }
     game = Gameplay::load(&reference, Some(state)).expect("prepared login state loads");
+    game.set_game_rules(crate::game_rules::GameRuleSet::new(
+        crate::game_rules::MembershipState::new(false, None), Default::default(),
+    ));
 
     // Simulate a reward granted after login while CoinShop still owns its login snapshot.
     game.inventory

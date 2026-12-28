@@ -170,6 +170,12 @@ impl Gameplay {
     }
 
     fn challenge_available(&self, id: u32) -> bool {
+        if id == world_challenge::BIXIE_BUD_BLITZ {
+            return world_challenge::blitz_unlocked(self.npc_quests.as_ref());
+        }
+        if id == world_challenge::MISSING_SOCCER_BALLS {
+            return self.npc_quests.as_ref().is_some_and(|engine| engine.wants_minigame(id));
+        }
         if matches!(id, world_challenge::FLU_SEASON | world_challenge::MASTERLESS_NINJA) {
             let job = if id == world_challenge::MASTERLESS_NINJA { 2 } else { 11 };
             return self.active_profile() == Some(job)
@@ -264,7 +270,7 @@ impl Gameplay {
             return Ok(None);
         };
         if inner.starts_with(&[26, 0, 8, 0]) && self.world_challenge.playing() {
-            if self.pursuit_interrupted(offered, character) {
+            if self.quest_course_interrupted(offered, character) {
                 let mut out = Outcome::default();
                 self.finish_world_challenge(End::Left, now_ms, character.guid, &mut out);
                 return Ok(Some(out));
@@ -334,8 +340,8 @@ impl Gameplay {
                 // The player left the game: its things and HUD go, and no verdict is shown.
                 if let Some(session) = self.world_challenge.session.take() {
                     out.replies.extend(session.cleanup_packets());
-                    if session.challenge().pursuit().is_some() {
-                        self.set_pursued_giver(None, &mut out)?;
+                    if session.challenge().replacement().is_some() {
+                        self.set_challenge_replacement(None, &mut out)?;
                     }
                 }
                 self.world_challenge.offered = None;
@@ -348,15 +354,19 @@ impl Gameplay {
     }
 
     /// A stale interaction after zoning, changing jobs or abandoning the quest cannot score.
-    fn pursuit_interrupted(&self, offered: Offered, character: &CharacterState) -> bool {
-        offered.id == world_challenge::MASTERLESS_NINJA && self.world_challenge.playing()
+    fn quest_course_interrupted(&self, offered: Offered, character: &CharacterState) -> bool {
+        matches!(offered.id, world_challenge::MASTERLESS_NINJA | world_challenge::LIVE_BAIT
+            | world_challenge::MISSING_SOCCER_BALLS)
+            && self.world_challenge.playing()
             && (offered.zone != character.zone_id || !self.challenge_available(offered.id))
     }
 
     /// Per-viewer: the shared writer sees the revision, the local writer refreshes immediately.
-    fn set_pursued_giver(&mut self, key: Option<u64>, out: &mut Outcome) -> io::Result<()> {
+    fn set_challenge_replacement(
+        &mut self, replacement: Option<world_challenge::Replacement>, out: &mut Outcome,
+    ) -> io::Result<()> {
         if let Some(view) = &mut self.npc_visibility {
-            view.set_challenge_giver_hidden(key);
+            view.set_challenge_replacement(replacement);
             out.replies.extend(view.refresh()?);
         }
         Ok(())
@@ -445,8 +455,8 @@ impl Gameplay {
         npc_event(serde_json::json!({
             "event": "world_challenge_laid", "id": row.id, "stages": session.laid_positions()
         }));
-        if row.pursuit().is_some() {
-            self.set_pursued_giver(Some(row.giver), out)?;
+        if let Some(replacement) = row.replacement() {
+            self.set_challenge_replacement(Some(replacement), out)?;
         }
         let (before, after) = session.start_packets();
         out.replies.extend(before);
@@ -468,7 +478,7 @@ impl Gameplay {
         out.replies.extend(self.daily_wheel.day_rollover()); // the wheel's count at UTC midnight
         let Some(offered) = self.world_challenge.offered else { return };
         if self.world_challenge.playing() {
-            if self.pursuit_interrupted(offered, character) || !self.challenge_season_open(offered.id) {
+            if self.quest_course_interrupted(offered, character) || !self.challenge_season_open(offered.id) {
                 self.finish_world_challenge(End::Left, now_ms, character.guid, out);
                 return;
             }
@@ -505,7 +515,7 @@ impl Gameplay {
     /// is dropped with its course taken away, not retried every tick.
     fn finish_world_challenge(&mut self, end: End, now_ms: u64, player: u64, out: &mut Outcome) {
         let reveal = self.world_challenge.session.as_ref()
-            .is_some_and(|s| s.challenge().pursuit().is_some());
+            .is_some_and(|s| s.challenge().replacement().is_some());
         let mut staged = self.clone();
         let mut settled = Outcome::default();
         match staged.settle_world_challenge(end, now_ms, player, &mut settled) {
@@ -523,9 +533,9 @@ impl Gameplay {
                 self.world_challenge.cancel(out, UNPAID);
             }
         }
-        if reveal && let Err(error) = self.set_pursued_giver(None, out) {
+        if reveal && let Err(error) = self.set_challenge_replacement(None, out) {
             npc_event(serde_json::json!({
-                "event": "world_challenge_giver_refresh_failed", "error": error.to_string()
+                "event": "world_challenge_refresh_failed", "error": error.to_string()
             }));
         }
     }

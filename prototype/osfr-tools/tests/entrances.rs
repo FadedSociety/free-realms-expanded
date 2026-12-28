@@ -907,6 +907,9 @@ fn the_bixie_hive_door_runs_the_whole_route() {
     assert!(panel_twins(&replies) > 0, "the main goal met on both lists");
     // The exit door: the results card.
     replies.extend(walk_to(&mut gateway, fight.exit_spot(), &mut now));
+    assert_eq!(won_flag(&replies), None, "the Hive exit waits for use");
+    now += 500;
+    replies.extend(send(&mut gateway, &interact(fight.guid(None)), now).replies);
     assert_eq!(won_flag(&replies), Some(1), "the results say won");
     assert!(
         replies.iter().any(|r| unframe(r).starts_with(&[39, 0, 47])),
@@ -1879,13 +1882,19 @@ fn the_snarlers_den_runs_in_snow_hill_and_leaving_after_the_last_wolf_pays_the_w
     assert!(rows(&fought, 47, 2).len() >= 10, "every knockout counted on the panel");
     assert_eq!(won_flag(&fought), None, "the door is open, the results wait for it");
 
+    // Frostfang Snarlers pays the membership grant on clear, before the
+    // player leaves. The wheel and completion grant must not pay it again.
+    let cleared = field_battle_fixture::economy(&gateway, &wheel);
+    assert_eq!(cleared.coins - before.coins, 70, "Members Only Bonus");
+    assert_eq!(cleared.prizes, before.prizes, "no wheel item before leaving");
+
     // The owner's way out: the leave, with the door open. The win is paid and the player goes home.
     let left = send(&mut gateway, &client_leave(instance), now + 500);
     assert!(left.began_zoning, "the leave goes home");
     assert!(rows(&left.replies, 39, 68).is_empty(), "no refresh for a closed card");
     let after = field_battle_fixture::economy(&gateway, &wheel);
     let prizes: u32 = after.prizes.values().sum::<u32>() - before.prizes.values().sum::<u32>();
-    let coins = after.coins - before.coins;
+    let coins = after.coins - cleared.coins;
     let pay = fight.rewards.coins;
     assert!(
         (prizes == 1 && coins == pay) || (prizes == 0 && coins == pay + fight.rewards.wheel_coins),
@@ -2203,8 +2212,8 @@ fn dungeon_previews_are_static_and_only_the_gate_offers_the_instance() {
     let file: Value = serde_json::from_slice(&fs::read(content_dir().join("npc_spawns_extra.json")).unwrap()).unwrap();
     let previews: BTreeSet<_> = file["records"].as_array().unwrap().iter()
         .filter(|r| r["dungeon_preview"] == true).map(|r| r["spawn_guid"].as_u64().unwrap()).collect();
-    // Cracked Claw, Bixie Hive, Howling Hills, Arachnia's Lair and the Rumbledome.
-    for id in [3766, 3767, 3768, 3769, 4511, 3759, 3795, 3738] {
+    // Include both Danger Peaks speakers; the conversation grants no interaction.
+    for id in [3766, 3767, 3768, 3769, 4511, 3759, 3795, 3738, 3508, 95466] {
         assert!(previews.contains(&(100_000_000_000 + id)));
     }
     let mut visible = BTreeSet::new();
@@ -2223,7 +2232,7 @@ fn dungeon_previews_are_static_and_only_the_gate_offers_the_instance() {
         let guid = u64::from_le_bytes(p[4..12].try_into().unwrap());
         assert!(!previews.contains(&guid), "gate display {guid} received a combat bar");
     }
-    for name in ["cracked_claw_caverns", "cray_marauders"] {
+    for name in ["cracked_claw_caverns", "cray_marauders", "danger_peaks"] {
         let table = table();
         let door = row(&table, name);
         let out = world.handle(&click(door.guid), 77, door.at, BRAWLER, 2000).unwrap();

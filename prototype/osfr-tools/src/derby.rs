@@ -363,7 +363,7 @@ pub struct VehicleState {
     /// Knock-outs made, then times knocked out (live capture: the human's final 34/11 reads
     /// score 6, [3, 1], as the match it played).
     pub knockouts: [u32; 2],
-    /// Client result damage is raw field E minus raw field F. Mapping these to dealt/received is R.
+    /// The results column is signed net damage: dealt (wire E) minus received (wire F).
     pub damage_dealt: u32,
     pub damage_received: u32,
     /// Client turns each byte into a boolean and passes three effect slots to 00fe9650.
@@ -1129,7 +1129,7 @@ pub struct DerbyDriverState {
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct DerbyParticipantResult {
     pub score: u32,
-    /// (R) T787: the Results ordering by score; equal scores share the better rank.
+    /// Points first, then signed net damage. Exact ties share the better rank.
     pub placement: u8,
     /// Any contact reduced this driver to zero health during the match.
     pub knocked_out: bool,
@@ -1155,6 +1155,7 @@ impl DerbyParticipantResult {
 
 #[derive(Clone, Copy)]
 enum Recovery {
+    Eliminated,
     ResetAt(u64),
     ReleaseAt(u64),
     AwaitingGridPoseUntil(u64),
@@ -1304,6 +1305,23 @@ struct Driver {
 }
 
 impl Driver {
+    // A wreck keeps its visible score until recovery. A match that ends first
+    // still settles the loss, including both sides of a simultaneous knockout.
+    fn settled_score(&self, rules: &DerbyRules) -> u32 {
+        if self.state.health == 0 {
+            self.state.score.saturating_sub(rules.knockout_point_loss)
+        } else {
+            self.state.score
+        }
+    }
+
+    // 009f39b0 stores these two values for the results sort. Frost Ridge
+    // afyPqIZqD-U 250s: 50 beats -25 at 3 points, -51 beats -106 at 1.
+    fn result_rank(&self) -> (u32, i64) {
+        let state = &self.state;
+        (state.score, i64::from(state.damage_dealt) - i64::from(state.damage_received))
+    }
+
     fn driving_velocity(&self) -> [f32; 3] {
         if self.state.human { self.human_ram_velocity } else {
             self.pose.map_or([0.0; 3], |p|
@@ -1388,7 +1406,9 @@ pub struct DerbyService {
     solid_times: BTreeMap<(ParticipantKey, ParticipantKey), u64>,
     started_at_ms: Option<u64>,
     results_until_ms: Option<u64>,
-    lobby_deadline_ms: Option<u64>,
+    /// Solo only: last observed start step (0 denotes the offer) and its deadline.
+    start_deadline: Option<(u32, u64)>,
+    pub(crate) last_kart_standing: bool,
     closed: BTreeSet<ParticipantKey>,
     /// L958: the race was ended by its player's quit; it is not a completion.
     forfeited: bool,
@@ -1568,7 +1588,8 @@ impl DerbyService {
             solid_times: BTreeMap::new(),
             started_at_ms: None,
             results_until_ms: None,
-            lobby_deadline_ms: None,
+            start_deadline: None,
+            last_kart_standing: false,
             closed: BTreeSet::new(),
             forfeited: false,
             npc_driving: None,
@@ -1686,8 +1707,8 @@ impl DerbyService {
     }
 
     pub fn set_lobby_deadline(&mut self, now_ms: u64) {
-        self.lobby_deadline_ms = (self.phase == DerbyPhase::Lobby)
-            .then(|| now_ms.saturating_add(self.rules.lobby_timeout_ms));
+        self.start_deadline = (self.phase == DerbyPhase::Lobby)
+            .then(|| (0, now_ms.saturating_add(self.rules.lobby_timeout_ms)));
     }
 
     pub fn human_count(&self) -> usize {
@@ -1708,26 +1729,22 @@ impl DerbyService {
         self.drivers.get(&key).map(|driver| &driver.state)
     }
 
-    /// (R) T787: one connected participant's completed result, only at the Results
-    /// phase. Placement follows the Results ordering by score (higher is better);
-    /// tied scores share the better rank, so two leaders are both first.
-    ///
-    /// F854: the shipped demo package runs one human against inert NPC drivers, so
-    /// that match's placement is always 1 and its knock-out always false. These
-    /// facts only discriminate once a rival-bearing match is wired; no shipped quest
-    /// bounds them yet.
+    /// One connected participant's completed result. Only strictly better rows
+    /// count against their placement; the packet-order key isn't a tiebreaker.
     pub fn participant_result(&self, key: ParticipantKey) -> Option<DerbyParticipantResult> {
-        if self.phase != DerbyPhase::Results {
+        if !matches!(self.phase, DerbyPhase::Results | DerbyPhase::CloseEnabled) {
             return None;
         }
         let driver = self
             .drivers
             .get(&key)
             .filter(|driver| driver.state.connected)?;
+        let rank = driver.result_rank();
         let place = 1 + self
             .drivers
             .values()
-            .filter(|other| other.state.connected && other.state.score > driver.state.score)
+            // A finisher who left the board still placed ahead of this driver.
+            .filter(|other| other.result_rank() > rank)
             .count();
         let placement = u8::try_from(place).ok()?;
         Some(DerbyParticipantResult {
@@ -1849,7 +1866,6 @@ impl DerbyService {
             return Ok(Vec::new());
         }
         self.phase = DerbyPhase::Starting;
-        self.lobby_deadline_ms = None;
         let mut ack = vec![39, 0, 17];
         put_i32(&mut ack, self.instance_id);
         put_i32(&mut ack, -1);
@@ -1867,12 +1883,10 @@ impl DerbyService {
         sender: ParticipantKey,
         packet: &[u8],
     ) -> Result<Option<Vec<u8>>, DerbyError> {
-        // L958: while the results hold (before their Close opens) a 39 record (a second quit, the
-        // client's 39/7) changes nothing; aborting there sent 39/19 alone and brought the player
-        // back with no HUD. Once the Close is open, the client's 39/6 is that close.
+        // DerbyResults:Show disables Exit until state 11. A stale panel Close must not
+        // bypass that hold either: 39/19 alone returned the player with no HUD.
         if !self.is_connected_human(sender)
-            || matches!(self.phase, DerbyPhase::Closed | DerbyPhase::Aborted)
-            || (packet.starts_with(&[39, 0]) && self.phase == DerbyPhase::Results)
+            || matches!(self.phase, DerbyPhase::Results | DerbyPhase::Closed | DerbyPhase::Aborted)
         {
             return Ok(None);
         }
@@ -1910,6 +1924,11 @@ impl DerbyService {
         now_ms: u64,
     ) -> Result<Vec<DerbyAction>, DerbyError> {
         let message = decode_inner(packet)?;
+        // The next tick publishes results. A pose, hit or pickup can arrive
+        // after the buzzer but before that tick; it must not change the result.
+        if self.phase == DerbyPhase::Running && self.time_up(now_ms) {
+            return Ok(Vec::new());
+        }
         match message {
             DerbyMessage::RegisterPlayer { key, .. } => {
                 if self.phase != DerbyPhase::Starting
@@ -1951,7 +1970,13 @@ impl DerbyService {
         self.support_fixed_starts()?;
         self.fill_npcs(now_ms)?;
         let mut actions = Vec::new();
-        self.push_broadcast(&mut actions, DerbyMessage::SetConfig(self.rules.config))?;
+        // 34/19's first float feeds RaceTimer:StartTimer. A room or row
+        // can run a shorter clock than the captured four-minute package.
+        let mut config = self.rules.config;
+        if let Some(limit) = self.rules.time_limit_ms {
+            config.value_a_bits = (limit as f32 / 1_000.0).to_bits();
+        }
+        self.push_broadcast(&mut actions, DerbyMessage::SetConfig(config))?;
         self.push_broadcast(
             &mut actions,
             DerbyMessage::PlayerCount(self.human_count() as i32),
@@ -2108,6 +2133,7 @@ impl DerbyService {
         if count == 0 {
             self.phase = DerbyPhase::Running;
             self.started_at_ms = Some(now_ms);
+            self.start_deadline = None;
             if let Some(schedule) = &self.pickup_schedule {
                 let (first, gap) = (schedule.first_ms, schedule.gap_ms);
                 for (turn, (id, pickup)) in std::mem::take(&mut self.pickups).into_iter().enumerate() {
@@ -2154,7 +2180,7 @@ impl DerbyService {
             return Ok(Vec::new());
         }
         // A wreck pose in flight must not pull peers' cars out of the native reset animation.
-        if matches!(self.drivers[&sender].recovery, Some(Recovery::ReleaseAt(_))) {
+        if matches!(self.drivers[&sender].recovery, Some(Recovery::ReleaseAt(_) | Recovery::Eliminated)) {
             return Ok(Vec::new());
         }
         let Some(position) = pose_position(&pose) else { return Ok(Vec::new()) };
@@ -2316,6 +2342,15 @@ impl DerbyService {
                 packet: encode_inner(&DerbyMessage::VehicleHit(report))?,
             });
         }
+        // Retail 20505: the two server-driven bodies receive opposite 34/16
+        // impulses even though only one loses health. Never score the echo.
+        if !reported_pair {
+            self.push_broadcast(&mut actions, DerbyMessage::VehicleHit(VehicleHitReport {
+                reporter: other,
+                other: sender,
+                ..report
+            }))?;
+        }
         let was_leader = self.unique_leader();
         let mut wrecks = [false; 2];
         let mut stopped = [None; 2];
@@ -2325,7 +2360,9 @@ impl DerbyService {
             let active = |end: Option<u64>| end.is_some_and(|t| t > now_ms);
             let victim = &self.drivers[&other];
             if active(victim.state.shield_until_ms) || active(victim.state.ultimate_until_ms) { continue; }
-            let damage = self.contact_damage(&self.drivers[&car], victim, [centers[i], centers[1-i]], impact, now_ms);
+            // Retail 30852: a 6 HP victim loses six and the attacker earns six.
+            let damage = self.contact_damage(&self.drivers[&car], victim, [centers[i], centers[1-i]], impact, now_ms)
+                .min(victim.state.health);
             changed = true;
             let victim_name = self.driver_name(other);
             let victim = self.drivers.get_mut(&other).ok_or(UNKNOWN_DRIVER)?;
@@ -2334,9 +2371,13 @@ impl DerbyService {
             let ko = victim.state.health == 0;
             wrecks[1 - i] = ko;
             if ko {
-                let floor = if victim.state.human { RECOVERY_HUD_MS } else { RESET_ANIMATION_MS };
-                let before_reset = self.rules.respawn_delay_ms.max(floor) - RESET_ANIMATION_MS;
-                victim.recovery = Some(Recovery::ResetAt(now_ms.saturating_add(before_reset)));
+                victim.recovery = Some(if self.last_kart_standing {
+                    Recovery::Eliminated
+                } else {
+                    let floor = if victim.state.human { RECOVERY_HUD_MS } else { RESET_ANIMATION_MS };
+                    let before_reset = self.rules.respawn_delay_ms.max(floor) - RESET_ANIMATION_MS;
+                    Recovery::ResetAt(now_ms.saturating_add(before_reset))
+                });
                 victim.state.knockouts_taken = victim.state.knockouts_taken.saturating_add(1);
                 if !victim.state.human && self.npc_driving.is_some() {
                     victim.previous_npc_pose = None;
@@ -2358,9 +2399,11 @@ impl DerbyService {
             let attacker = self.drivers.get_mut(&car).ok_or(UNKNOWN_DRIVER)?;
             attacker.state.damage_dealt = attacker.state.damage_dealt.saturating_add(damage);
             if ko {
-                let points = if was_leader == Some(other) { self.rules.leader_knockout_points }
-                    else { self.rules.knockout_points };
-                attacker.state.score = attacker.state.score.saturating_add(points);
+                if !self.last_kart_standing {
+                    let points = if was_leader == Some(other) { self.rules.leader_knockout_points }
+                        else { self.rules.knockout_points };
+                    attacker.state.score = attacker.state.score.saturating_add(points);
+                }
                 attacker.state.knockouts_made = attacker.state.knockouts_made.saturating_add(1);
                 if let Some(name) = victim_name {
                     let made = attacker.state.named_knockouts.entry(name).or_insert(0);
@@ -2369,12 +2412,22 @@ impl DerbyService {
             }
         }
         if !changed { return Ok(actions); }
-        for (i, key) in keys.into_iter().enumerate() {
-            if wrecks[i] {
-                let state = &mut self.drivers.get_mut(&key).ok_or(UNKNOWN_DRIVER)?.state;
-                state.score = state.score.saturating_sub(self.rules.knockout_point_loss);
+        if self.last_kart_standing && wrecks.contains(&true) {
+            // (R) The native board sorts by score, then net damage. Credit only
+            // survivors, so two karts lost in the same impact outlast neither.
+            let outlasted = wrecks.iter().filter(|&&wreck| wreck).count() as u32;
+            for driver in self.drivers.values_mut().filter(|d| d.state.health > 0) {
+                driver.state.score += outlasted;
             }
-            self.push_broadcast(&mut actions, self.state_message(key))?;
+            for (&key, driver) in &self.drivers {
+                if driver.state.health > 0 || keys.contains(&key) {
+                    self.push_broadcast(&mut actions, self.state_message(key))?;
+                }
+            }
+        } else {
+            for key in keys {
+                self.push_broadcast(&mut actions, self.state_message(key))?;
+            }
         }
         for pose in stopped.into_iter().flatten() {
             self.push_broadcast(&mut actions, DerbyMessage::VehiclePose(pose))?;
@@ -2386,32 +2439,19 @@ impl DerbyService {
                 DerbyMessage::Announcer {
                     kind: 2,
                     sub_kind: 0,
-                    first: keys[1 - i],
-                    second: key,
+                    // Retail 22518: car 7 was wrecked by car 2, in that wire order.
+                    first: key,
+                    second: keys[1 - i],
                 },
             )?;
         }
         if wrecks.contains(&true) {
-            if let Some(leader) = self.unique_leader()
-                && Some(leader) != was_leader
-            {
-                self.push_broadcast(
-                    &mut actions,
-                    DerbyMessage::Announcer {
-                        kind: 1,
-                        sub_kind: 0,
-                        first: leader,
-                        second: ParticipantKey(0),
-                    },
-                )?;
+            self.announce_leader_change(was_leader, &mut actions)?;
+            if self.elimination_over() || self.rules.score_target.is_some_and(|target| {
+                keys.iter().any(|k| self.drivers[k].settled_score(&self.rules) >= target)
+            }) {
+                actions.extend(self.finish_match(now_ms)?);
             }
-        }
-        if self
-            .rules
-            .score_target
-            .is_some_and(|target| keys.iter().any(|k| self.drivers[k].state.score >= target))
-        {
-            actions.extend(self.finish_match(now_ms)?);
         }
         Ok(actions)
     }
@@ -2580,16 +2620,36 @@ impl DerbyService {
             key,
             health: state.health,
             score: state.score,
-            knockouts: [state.knockouts_made, state.knockouts_taken],
-            // Results show wire E minus F. Send total contact damage in E and received damage in
-            // F, so the displayed value is this driver's damage dealt instead of dealt - received.
-            damage_dealt: state.damage_dealt.saturating_add(state.damage_received),
+            // 30852 -> 31834: the wreck counts for quests immediately, but
+            // the wire death count and point loss arrive with the restored HP.
+            knockouts: [state.knockouts_made, state.knockouts_taken.saturating_sub(
+                u32::from(state.health == 0 && self.phase == DerbyPhase::Running),
+            )],
+            // 009f39b0 subtracts these words. Retail 20509 sends 0/42 for
+            // the victim; the results column really can be negative.
+            damage_dealt: state.damage_dealt,
             damage_received: state.damage_received,
             // Retail sends 1, 1, 1 on an intact car and 0s as it breaks up, so these look like its
             // panels (R). Shield, attack and ultimate have their own 34/15 and 34/5 state.
             flags: [1, 1, 1],
             unknown_floats_bits: [0; 4],
         })
+    }
+
+    fn announce_leader_change(
+        &self,
+        previous: Option<ParticipantKey>,
+        actions: &mut Vec<DerbyAction>,
+    ) -> Result<(), DerbyError> {
+        if let Some(leader) = self.unique_leader() && Some(leader) != previous {
+            self.push_broadcast(actions, DerbyMessage::Announcer {
+                kind: 1,
+                sub_kind: 0,
+                first: leader,
+                second: ParticipantKey(0),
+            })?;
+        }
+        Ok(())
     }
 
     fn unique_leader(&self) -> Option<ParticipantKey> {
@@ -2639,43 +2699,54 @@ impl DerbyService {
         self.forfeited
     }
 
+    fn elimination_over(&self) -> bool {
+        self.last_kart_standing && self.drivers.values()
+            .filter(|driver| driver.state.connected && driver.state.health > 0)
+            .nth(1).is_none()
+    }
+
     pub fn finish_match(&mut self, now_ms: u64) -> Result<Vec<DerbyAction>, DerbyError> {
         if self.phase != DerbyPhase::Running {
             return Ok(Vec::new());
         }
+        if !self.last_kart_standing {
+            for driver in self.drivers.values_mut() {
+                driver.state.score = driver.settled_score(&self.rules);
+            }
+        }
+        self.phase = DerbyPhase::Results;
         let mut drivers: Vec<_> = self
             .drivers
             .values()
             .filter(|driver| driver.state.connected)
             .collect();
-        drivers.sort_by(|left, right| {
-            right
-                .state
-                .score
-                .cmp(&left.state.score)
-                .then_with(|| right.state.damage_dealt.cmp(&left.state.damage_dealt))
-                .then_with(|| left.state.key.cmp(&right.state.key))
-        });
+        drivers.sort_by_key(|driver| (std::cmp::Reverse(driver.result_rank()), driver.state.key));
         let mut actions = Vec::new();
         for driver in drivers {
             self.push_broadcast(&mut actions, self.state_message(driver.state.key))?;
         }
-        self.phase = DerbyPhase::Results;
         self.phase_acks.clear();
         self.results_until_ms = Some(now_ms.saturating_add(self.rules.results_duration_ms));
         self.push_broadcast(&mut actions, DerbyMessage::GameState(10))?;
         Ok(actions)
     }
 
+    fn time_up(&self, now_ms: u64) -> bool {
+        self.started_at_ms.zip(self.rules.time_limit_ms)
+            .is_some_and(|(started, limit)| now_ms.saturating_sub(started) >= limit)
+    }
+
     /// Advance the server timers, including the native two-stage vehicle recovery.
     pub fn tick(&mut self, now_ms: u64) -> Result<Vec<DerbyAction>, DerbyError> {
-        if self.phase == DerbyPhase::Lobby {
-            if self
-                .lobby_deadline_ms
-                .is_some_and(|deadline| deadline <= now_ms)
-            {
+        if let Some((previous, deadline)) = self.start_deadline {
+            // A lost Go/register/ready/countdown acknowledgement must not strand a
+            // solo driver in the arena. Only actual progress refreshes this timer.
+            let step = self.start_step().unwrap_or(0);
+            if step != previous {
+                self.start_deadline = Some((step, now_ms.saturating_add(self.rules.lobby_timeout_ms)));
+            } else if deadline <= now_ms {
                 self.phase = DerbyPhase::Aborted;
-                self.lobby_deadline_ms = None;
+                self.start_deadline = None;
                 self.pickups.clear();
                 let removal = crate::minigame::state_remove_packet(self.instance_id, self.game_id);
                 return Ok(self
@@ -2705,6 +2776,9 @@ impl DerbyService {
         if self.phase != DerbyPhase::Running {
             return Ok(Vec::new());
         }
+        if self.time_up(now_ms) {
+            return self.finish_match(now_ms);
+        }
         let mut actions = Vec::new();
         let due: Vec<u32> = (self.pickups_due.iter())
             .filter(|(_, (at, _))| *at <= now_ms)
@@ -2731,6 +2805,7 @@ impl DerbyService {
                     _ => None,
                 }
             }).collect();
+            let before_release = due.iter().any(|&(_, release)| release).then(|| self.unique_leader());
             for (key, release) in due {
                 if !release && !self.grid_clear_for_reset(key, now_ms) {
                     continue;
@@ -2766,6 +2841,7 @@ impl DerbyService {
                 driver.recovery = human.then(|| Recovery::AwaitingGridPoseUntil(
                     now_ms.saturating_add(self.rules.max_pose_age_ms)
                 ));
+                driver.state.score = driver.settled_score(&self.rules);
                 driver.state.health = self.rules.start_health;
                 self.pose_jumps.remove(&key);
                 // Relocation ends the old overlap, not the interval between paid hits.
@@ -2781,6 +2857,11 @@ impl DerbyService {
                 }
                 self.push_broadcast(&mut actions, self.state_message(key))?;
             }
+            if let Some(previous) = before_release {
+                self.announce_leader_change(previous, &mut actions)?;
+            }
+        } else {
+            return Ok(actions);
         }
         let expired: Vec<_> = self
             .drivers
@@ -2807,14 +2888,6 @@ impl DerbyService {
             }
             // 34/17 has no driver key: it always switches off the recipient's own effect.
             self.push_to(&mut actions, key, DerbyMessage::ItemExpired(category))?;
-        }
-        let timed_out = self.started_at_ms.is_some_and(|started| {
-            self.rules
-                .time_limit_ms
-                .is_some_and(|limit| now_ms.saturating_sub(started) >= limit)
-        });
-        if timed_out {
-            actions.extend(self.finish_match(now_ms)?);
         }
         Ok(actions)
     }
@@ -3406,7 +3479,12 @@ impl DerbyService {
         if !self.humans.contains(&key) || !self.drivers.contains_key(&key) {
             return Ok(Vec::new());
         }
-        self.drivers.remove(&key);
+        if matches!(self.phase, DerbyPhase::Results | DerbyPhase::CloseEnabled) {
+            // Keep the published standings intact while the other seats settle.
+            self.drivers.get_mut(&key).ok_or(UNKNOWN_DRIVER)?.state.connected = false;
+        } else {
+            self.drivers.remove(&key);
+        }
         self.humans.remove(&key);
         self.registered.remove(&key);
         self.phase_acks.remove(&key);
@@ -3431,8 +3509,7 @@ impl DerbyService {
 
     /// Called after the common minigame layer validates its Close packet (26/42 and, if enabled,
     /// the 41/109 encounter leave). The client click is enabled only after derby state 11.
-    /// F164 withholds derby payouts: every collision is a client `34/16` report, so no
-    /// server-verified outcome exists to pay from. The Close still retires the match once.
+    /// The gateway settles the published result before the last driver retires the match.
     pub fn handle_close(
         &mut self,
         sender: ParticipantKey,

@@ -23,7 +23,8 @@ const CELLS: usize = SIDE * SIDE;
 const MAX_CONTENT: u64 = 32 * 1024;
 const MAX_PAYLOAD: usize = 4096;
 const MAX_WALL_MS: u32 = 1_800_000;
-const COLLECTABLE: u16 = 606; // Mapping index6 is the original Hammer art.
+const COLLECTABLE_BASE: u16 = 600;
+const HAMMER: u16 = 6;
 
 /// Test-only access to the Blacksmith profile id so fixtures start a run
 /// without restating the private constant.
@@ -102,6 +103,50 @@ impl Default for ForgingState {
     }
 }
 
+impl ForgingState {
+    // TileGenerator.as:37,56–66 and ServerTileGenerator.as:43–44: each art
+    // pair is indexed by type; board and quota values are 600 + type.
+    // MoldMeter.resetMeter selects mold1..mold27 in the same movie. (R) Match
+    // the product, not the game ID: 171 alone covers axes, clothes and pets.
+    fn piece(&self) -> u16 {
+        let key = self.active_recipe_key.as_deref().unwrap_or_default();
+        let mold = if self.version == 1 {
+            HAMMER // boards and queues saved before recipe-specific molds
+        } else {
+            match key.strip_prefix("blacksmith.").unwrap_or(key) {
+                // Summersaber and Mongoose share the client's twistedblade model.
+                "sturdy_summersaber" => 5,
+                "intrepid_protector_axe" | "spirited_protector_axe" | "warrior_s_forged_axe_of_boon" => 4,
+                "dancing_monkey_bokken" | "biting_mongoose_blade" | "striking_serpent_sword"
+                | "ninja_s_forged_sword_of_purge" => 5,
+                // GeowTOPwIhQ 4–16: Tempest Woven Wand, not a hammer.
+                "wizard_s_forged_wand_of_cunning" => 9,
+                "trauma_support_shockrod" | "first_aid_hammer" => 10,
+                "archer_s_forged_bow_of_advantage" => 14,
+                "medic_s_forged_saw_of_promise" => 15,
+                "field_support_scalpel" | "medic_s_forged_scalpel_of_vitals" => 16,
+                // I8gxr12N6Gg 138: Motorsmith Tank Top's shirt-shaped meter.
+                "motorsmith_tank_top" => 18,
+                "metal_cactoid_illusion" | "dwarf_biker_firework" | "sunny_potion" => 19,
+                "motorsmith_boots" => 20,
+                "dust_storm_flair_shard" | "power_crystal_flair_shard" => 21,
+                "drake_statue" | "manguana_statue" | "robgoblin_archway" | "skullz_wall_hanging" => 22,
+                "motorsmith_gloves" | "hammer_fist" => 23,
+                "motorsmith_welding_mask" => 24,
+                "motorsmith_pants" => 25,
+                "motorsmith_tool_belt" => 26,
+                "chrome_drakeling" | "chrome_mini_rocklar" | "mini_mech" | "striped_mini_mech" => 27,
+                _ if key.ends_with("_wand") => 9,
+                _ if key.ends_with("_bow") => 14,
+                _ if key.ends_with("_bonesaw") => 15,
+                _ if key.ends_with("_scythe") => 17,
+                _ => HAMMER,
+            }
+        };
+        COLLECTABLE_BASE + mold
+    }
+}
+
 #[derive(Clone, Copy, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub enum ForgingPhase {
     Offered,
@@ -126,8 +171,13 @@ pub struct ForgingRun {
     pub score: u32,
     pub remaining_ms: u32,
     pub wall_ms: u32,
+    /// Active board time only; bonus seconds extend the countdown, not the stopwatch.
+    #[serde(default)]
+    pub played_ms: u32,
     pub paused: bool,
     pub chains: u32,
+    #[serde(default)]
+    pub tiles_matched: u32,
     /// Old saves cannot reconstruct their longest chain from the number of moves.
     #[serde(default)]
     pub longest_chain: u32,
@@ -224,7 +274,7 @@ impl Forging {
     }
 
     pub fn validate_state(s: &ForgingState) -> io::Result<()> {
-        if s.version != 1
+        if !matches!(s.version, 1 | 2)
             || s.next_instance_id < FIRST_INSTANCE
             || s.completed > (s.next_instance_id - FIRST_INSTANCE) as u32
             || s.active_recipe_key.as_ref().is_some_and(String::is_empty)
@@ -232,6 +282,7 @@ impl Forging {
             return Err(invalid("invalid forging state"));
         }
         if let Some(a) = &s.active {
+            let piece = s.piece();
             if a.instance_id < FIRST_INSTANCE
                 || a.instance_id >= s.next_instance_id
                 || a.board.len() > CELLS
@@ -242,12 +293,14 @@ impl Forging {
                 || a.score > 1_000_000_000
                 || a.remaining_ms > 600_000
                 || a.wall_ms > MAX_WALL_MS
+                || a.played_ms > a.wall_ms
                 || a.chains > 100_000
+                || a.tiles_matched > a.chains * 100
                 || a.reshuffles > 1024
                 || a.board
                     .iter()
                     .chain(&a.tile_queue)
-                    .any(|v| !valid_value(*v))
+                    .any(|&v| v != piece && !matches!(v, 0 | 100 | 401..=405))
                 || (a.phase == ForgingPhase::Won && s.completed == 0)
                 || (a.end_sent && !matches!(a.phase, ForgingPhase::Won | ForgingPhase::Lost))
             {
@@ -311,12 +364,15 @@ impl Forging {
             score: 0,
             remaining_ms: self.content.board.duration_seconds * 1000,
             wall_ms: 0,
+            played_ms: 0,
             paused: true,
             chains: 0,
+            tiles_matched: 0,
             longest_chain: 0,
             reshuffles: 0,
             end_sent: false,
         };
+        self.state.version = 2;
         self.state.next_instance_id = next;
         self.state.active_recipe_key = Some(recipe_key.to_owned());
         self.state.active = Some(a);
@@ -366,23 +422,37 @@ impl Forging {
         let Some(current) = &self.state.active else {
             return Ok(ForgingOutcome::default());
         };
-        if elapsed_ms == 0 || matches!(current.phase, ForgingPhase::Won | ForgingPhase::Lost) {
+        // OnStopLevel(true) already stopped the clock. The movie waits for the
+        // bins and its end-stage animation before sending OnNextLevelMsg.
+        if elapsed_ms == 0
+            || matches!(
+                current.phase,
+                ForgingPhase::LevelComplete | ForgingPhase::Won | ForgingPhase::Lost
+            )
+        {
             return Ok(ForgingOutcome::default());
         }
+        let elapsed_ms = elapsed_ms.min(MAX_WALL_MS - current.wall_ms);
         let game_id = self.selected_game_id();
         let mut next = self.state.clone();
         let Some(a) = next.active.as_mut() else {
             return Ok(ForgingOutcome::default());
         };
-        a.wall_ms = a.wall_ms.saturating_add(elapsed_ms).min(MAX_WALL_MS);
+        a.wall_ms += elapsed_ms;
         let mut out = ForgingOutcome {
             changed: true,
             ..Default::default()
         };
         if a.phase == ForgingPhase::Playing && !a.paused {
-            a.remaining_ms = a.remaining_ms.saturating_sub(elapsed_ms);
+            let played = elapsed_ms.min(a.remaining_ms);
+            a.played_ms += played;
+            a.remaining_ms -= played;
         }
         if a.wall_ms == MAX_WALL_MS || (a.phase == ForgingPhase::Playing && a.remaining_ms == 0) {
+            // Before StartLevel there is no board to finish or return GameOver.
+            if a.phase != ForgingPhase::Playing {
+                return Ok(self.cancel());
+            }
             a.phase = ForgingPhase::Lost;
             // Whole-movie Pause suppresses the native end-stage/GameOver
             // timers. StopLevel blocks only board input; keep GFx ticking.
@@ -455,9 +525,13 @@ impl Forging {
             return Ok(ForgingOutcome::default());
         };
         let id = a.instance_id;
+        let piece = self.state.piece();
         let mut out = ForgingOutcome::default();
         let mut presented = self.results_presented;
         if sub == 5 {
+            if matches!(a.phase, ForgingPhase::LevelComplete | ForgingPhase::Won | ForgingPhase::Lost) {
+                return Ok(out);
+            }
             out.replies.push(header_with_game(17, id, game_id));
             if a.phase == ForgingPhase::Offered {
                 out.replies.push(launch_packet());
@@ -487,7 +561,7 @@ impl Forging {
                     if a.phase == ForgingPhase::LevelOffered {
                         a.phase = ForgingPhase::Playing;
                         a.paused = false;
-                        initialize_board(a, &self.content.board, &mut out, false, game_id)?;
+                        initialize_board(a, &self.content.board, &mut out, false, game_id, piece)?;
                         message_with_game(
                             &mut out,
                             id,
@@ -501,7 +575,7 @@ impl Forging {
                             &mut out,
                             id,
                             &format!(
-                                "OnQuotaInitMsg\t0\t{COLLECTABLE}\t{}\t1\t{}",
+                                "OnQuotaInitMsg\t0\t{piece}\t{}\t1\t{}",
                                 self.content.board.quota, self.content.icon_id
                             ),
                             game_id,
@@ -511,7 +585,7 @@ impl Forging {
                             id,
                             &format!(
                                 "OnLevelEventMsg\t32\t{}\t{}",
-                                self.content.board.mold_id, self.content.board.quota
+                                piece - COLLECTABLE_BASE, self.content.board.quota
                             ),
                             game_id,
                         )?;
@@ -526,6 +600,7 @@ impl Forging {
                         let chain = coordinates(list)?;
                         validate_chain(a, &chain, &self.content.board)?;
                         a.longest_chain = a.longest_chain.max(chain.len() as u32);
+                        a.tiles_matched += chain.len() as u32;
                         for &(x, y) in &chain {
                             a.board[y * SIDE + x] = 0;
                         }
@@ -557,11 +632,11 @@ impl Forging {
                             &format!("OnLevelEventMsg\t25\t{applied}\t1"),
                             game_id,
                         )?;
-                        gravity(a, &self.content.board, &mut out, game_id)?;
+                        gravity(a, &self.content.board, &mut out, game_id, piece)?;
                         if !has_move(a, &self.content.board)
-                            && !has_bottom_piece(a, &self.content.board)
+                            && !has_bottom_piece(a, &self.content.board, piece)
                         {
-                            initialize_board(a, &self.content.board, &mut out, true, game_id)?;
+                            initialize_board(a, &self.content.board, &mut out, true, game_id, piece)?;
                         }
                     } else {
                         let _ = coordinates(list)?;
@@ -595,9 +670,9 @@ impl Forging {
                         let b = &self.content.board;
                         if !in_board(x, y, b)
                             || y != b.top + b.height - 1
-                            || a.board[y * SIDE + x] != COLLECTABLE
+                            || a.board[y * SIDE + x] != piece
                         {
-                            return Err(invalid("invalid hammer-piece drop"));
+                            return Err(invalid("invalid forging-piece drop"));
                         }
                         a.board[y * SIDE + x] = 0;
                         a.collected += 1;
@@ -615,7 +690,7 @@ impl Forging {
                         message_with_game(&mut out, id, "OnLevelEventMsg\t21\t500\t3", game_id)?;
                         // Client removes this piece and immediately consumes queue
                         // entries; match it even for the final successful piece.
-                        gravity(a, b, &mut out, game_id)?;
+                        gravity(a, b, &mut out, game_id, piece)?;
                         if a.collected >= b.quota {
                             a.phase = ForgingPhase::LevelComplete;
                             if a.paused {
@@ -623,8 +698,8 @@ impl Forging {
                                 a.paused = false;
                             }
                             message_with_game(&mut out, id, "OnStopLevel\t1\ttrue", game_id)?;
-                        } else if !has_move(a, b) && !has_bottom_piece(a, b) {
-                            initialize_board(a, b, &mut out, true, game_id)?;
+                        } else if !has_move(a, b) && !has_bottom_piece(a, b, piece) {
+                            initialize_board(a, b, &mut out, true, game_id, piece)?;
                         }
                     }
                 }
@@ -667,13 +742,14 @@ impl Forging {
                     }
                 }
                 ["FRServer_GameOver"] => {
-                    if matches!(a.phase, ForgingPhase::Won | ForgingPhase::Lost) && !presented {
+                    if matches!(a.phase, ForgingPhase::Won | ForgingPhase::Lost) && !a.end_sent {
                         let won = a.phase == ForgingPhase::Won;
-                        let mut shown =
-                            results(a, won, self.content.board.duration_seconds, game_id);
+                        let mut shown = results(a, won, game_id);
                         // The wheel's slot goes out with the results, ahead of 39/19 (C4).
-                        if let Some(wheel) = self.wheel_packet(a.instance_id, game_id).filter(|_| won) {
-                            crate::minigame::insert_before_close(&mut shown, wheel);
+                        if won {
+                            if let Some(wheel) = self.wheel_packet(a.instance_id, game_id) {
+                                crate::minigame::insert_before_close(&mut shown, wheel);
+                            }
                         }
                         out.replies.extend(shown);
                         a.end_sent = true;
@@ -784,6 +860,7 @@ fn initialize_board(
     out: &mut ForgingOutcome,
     reshuffle: bool,
     game_id: i32,
+    piece: u16,
 ) -> io::Result<()> {
     if reshuffle {
         a.reshuffles += 1;
@@ -800,7 +877,7 @@ fn initialize_board(
         for x in c.left..c.left + c.width {
             // Initial bottom two rows contain selectable tiles so entry does not
             // award pieces automatically. The original139 distribution is unknown.
-            let v = random_tile(a, c, y + 2 < c.top + c.height);
+            let v = random_tile(a, c, (y + 2 < c.top + c.height).then_some(piece));
             a.board[y * SIDE + x] = v;
             shape[y * SIDE + x] = 1;
         }
@@ -827,7 +904,7 @@ fn initialize_board(
         message_with_game(
             out,
             a.instance_id,
-            &format!("OnTileInfoMsg\t{COLLECTABLE}\t6"),
+            &format!("OnTileInfoMsg\t{piece}\t{}", piece - COLLECTABLE_BASE),
             game_id,
         )?;
     }
@@ -845,7 +922,7 @@ fn initialize_board(
     )?;
     let mut values = Vec::new();
     for _ in 0..70 {
-        values.push(random_tile(a, c, true));
+        values.push(random_tile(a, c, Some(piece)));
     }
     a.tile_queue = values;
     message_with_game(
@@ -875,6 +952,7 @@ fn gravity(
     c: &BoardConfig,
     out: &mut ForgingOutcome,
     game_id: i32,
+    piece: u16,
 ) -> io::Result<()> {
     // AS2 scans columns right-to-left and holes bottom-to-top. The earliest
     // queued replacement ends lowest among the new top rows of that column.
@@ -902,7 +980,7 @@ fn gravity(
             if a.tile_queue.len() < 50 {
                 let mut add = Vec::new();
                 for _ in 0..20 {
-                    add.push(random_tile(a, c, true));
+                    add.push(random_tile(a, c, Some(piece)));
                 }
                 a.tile_queue.extend(&add);
                 message_with_game(
@@ -976,8 +1054,8 @@ fn has_move(a: &ForgingRun, c: &BoardConfig) -> bool {
     }
     false
 }
-fn has_bottom_piece(a: &ForgingRun, c: &BoardConfig) -> bool {
-    (c.left..c.left + c.width).any(|x| a.board[(c.top + c.height - 1) * SIDE + x] == COLLECTABLE)
+fn has_bottom_piece(a: &ForgingRun, c: &BoardConfig, piece: u16) -> bool {
+    (c.left..c.left + c.width).any(|x| a.board[(c.top + c.height - 1) * SIDE + x] == piece)
 }
 fn in_board(x: usize, y: usize, c: &BoardConfig) -> bool {
     x >= c.left && x < c.left + c.width && y >= c.top && y < c.top + c.height
@@ -990,16 +1068,13 @@ fn rng(a: &mut ForgingRun) -> u32 {
     a.rng = x;
     x
 }
-fn random_tile(a: &mut ForgingRun, c: &BoardConfig, pieces: bool) -> u16 {
+fn random_tile(a: &mut ForgingRun, c: &BoardConfig, piece: Option<u16>) -> u16 {
     let n = rng(a);
-    if pieces && n % 100 < c.collectable_percent {
-        COLLECTABLE
+    if let Some(value) = piece.filter(|_| n % 100 < c.collectable_percent) {
+        value
     } else {
         400 + c.selectable_types[(n / 100) as usize % c.selectable_types.len()]
     }
-}
-fn valid_value(v: u16) -> bool {
-    matches!(v, 0 | 100 | 401..=405 | COLLECTABLE)
 }
 
 fn default_recipe_key() -> String {
@@ -1103,7 +1178,7 @@ fn validate_content(c: &Content, recipes: &HashMap<String, Recipe>) -> io::Resul
             != b.selectable_types.len()
         || !(1..=20).contains(&b.collectable_percent)
         || b.seed == 0
-        || b.mold_id != 6
+        || b.mold_id != u32::from(HAMMER)
         || !recipes.contains_key(&r.key)
         || !r.reconstructed_consumption
         || !r.reconstructed_tint_selection
@@ -1127,7 +1202,7 @@ fn validate_run(a: &ForgingRun, c: &BoardConfig) -> io::Result<()> {
                     || a.score < 400 + (a.longest_chain - 3) * 200))
             || a.tile_queue
                 .iter()
-                .any(|v| *v != COLLECTABLE && !c.selectable_types.contains(&v.saturating_sub(400)))
+                .any(|v| *v < COLLECTABLE_BASE && !c.selectable_types.contains(&v.saturating_sub(400)))
         {
             return Err(invalid("invalid forging board snapshot"));
         }
@@ -1135,7 +1210,8 @@ fn validate_run(a: &ForgingRun, c: &BoardConfig) -> io::Result<()> {
             for x in 0..SIDE {
                 let v = a.board[y * SIDE + x];
                 let valid = if in_board(x, y, c) {
-                    v == COLLECTABLE || c.selectable_types.contains(&v.saturating_sub(400))
+                    // validate_state already checked every piece against the recipe.
+                    v >= COLLECTABLE_BASE || c.selectable_types.contains(&v.saturating_sub(400))
                 } else if y == c.top + c.height && x >= c.left && x < c.left + c.width {
                     v == 100
                 } else {
@@ -1251,18 +1327,25 @@ fn game_over(id: i32, won: bool, elapsed: u32, score: u32, game_id: i32) -> Vec<
     }
     b
 }
-fn results(a: &ForgingRun, won: bool, duration: u32, game_id: i32) -> Vec<Vec<u8>> {
-    let elapsed = duration.saturating_mul(1000).saturating_sub(a.remaining_ms) / 1000;
+fn results(a: &ForgingRun, won: bool, game_id: i32) -> Vec<Vec<u8>> {
+    // I8gxr12N6Gg 354s: Longest Chain and Tiles Matched. The scoreScreen
+    // movie reads type 101 statistics from Count, not from Score Points.
+    let rows = [
+        ("scoreTotalScore", 4, -1, a.score as i32),
+        ("m3_HighestChain", 101, a.longest_chain as i32, 0),
+        ("m3_TotalTilesCollected", 101, a.tiles_matched as i32, 0),
+    ];
     let mut scores = header_with_game(47, a.instance_id, game_id);
-    scores.extend(1_i32.to_le_bytes());
-    let name = b"scoreTotalScore";
-    scores.extend((name.len() as i32).to_le_bytes());
-    scores.extend(name);
-    for n in [-1_i32, 4, -1, -1, a.score as i32] {
-        scores.extend(n.to_le_bytes());
+    scores.extend((rows.len() as i32).to_le_bytes());
+    for (name, kind, count, points) in rows {
+        scores.extend((name.len() as i32).to_le_bytes());
+        scores.extend(name.as_bytes());
+        for n in [-1_i32, kind, count, -1, points] {
+            scores.extend(n.to_le_bytes());
+        }
     }
     vec![
-        game_over(a.instance_id, won, elapsed, a.score, game_id),
+        game_over(a.instance_id, won, a.played_ms / 1000, a.score, game_id),
         scores,
         header_with_game(19, a.instance_id, game_id),
     ]
@@ -1390,8 +1473,10 @@ mod ordinary_quit {
                 score: 40,
                 remaining_ms: 5_000,
                 wall_ms: 20_000,
+                played_ms: 0,
                 paused: true,
                 chains: 2,
+                tiles_matched: 0,
                 longest_chain: 0,
                 reshuffles: 0,
                 end_sent: true,
@@ -1415,8 +1500,10 @@ mod ordinary_quit {
                 score: 0,
                 remaining_ms: 0,
                 wall_ms: 180_000,
+                played_ms: 180_000,
                 paused: false,
                 chains: 0,
+                tiles_matched: 0,
                 longest_chain: 0,
                 reshuffles: 0,
                 end_sent: true,

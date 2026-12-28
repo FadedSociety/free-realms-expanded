@@ -418,7 +418,7 @@ fn samantha_still_offers_introduce_yourself_and_the_hunt_does_not_cross() {
     assert!(referral_talk.changed);
     assert_eq!(counts(&a, REFERRAL), [1]);
     assert_eq!(pending_turnin(&a), Some(REFERRAL));
-    release_end_screen(&mut a, &a_ricky, REFERRAL, RICKY, 116_463, now); // QF: Ricky's closing line
+    release_end_screen(&mut a, &a_ricky, REFERRAL, RICKY, 94_388, now);
     now += 2;
     finish_quest(&mut a, &a_ricky, REFERRAL, ADVENTURER, 5, 20, now);
     now += 2;

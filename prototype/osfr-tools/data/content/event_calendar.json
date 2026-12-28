@@ -86,11 +86,33 @@
       "source": "Category 'Seaside Summer Splash' (fanbyte harvest 2026-11-02, category 'Free Realms Events'; the category page fetched 2026-11-11): its quests carry live_event seaside_summer_splash (scripts/quest_fidelity.py)."
     },
     {
+      "key": "lost_treasures",
+      "name": "Lost Treasures Month",
+      "season": "Lost Treasures Month",
+      "mode": "calendar",
+      "source": "Lost Treasures Month (wiki 11509-48698-9c82c14e67ad): November 1 through December 10, 2013. Sunstone Jones and Kara Loft are its two quest contacts."
+    },
+    {
+      "key": "hero_realms",
+      "name": "HeroRealms Month",
+      "season": "HeroRealms Month",
+      "mode": "calendar",
+      "source": "HeroRealms Month (wiki 12080-44828-7de306b76670) and The Scrutinizer (12142-50180-3c018835f631): month-long event beginning January 14, 2014. (R) Run one calendar month; exact closing day unconfirmed."
+    },
+    {
       "key": "world_cup",
       "name": "World Cup",
       "season": "World Cup",
       "mode": "calendar",
       "source": "Fanbyte 2010 World Cup soccer shirts and flags. (R) Reissue all 32 country pairs together each year."
+    },
+    {
+      "key": "shrouded_gloam",
+      "name": "Shrouded Gloam",
+      "season": "Shrouded Gloam",
+      "mode": "calendar",
+      "by_date": false,
+      "source": "Manual camp visibility only. ct2JrtOiO4g 304–320 and -sSsatqZ5-Q 20–80 show the invasion; the same road in Sm2IV6NCf5Y 92–104 has a boarded cave and no leaders."
     }
   ]
 }

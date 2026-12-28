@@ -95,6 +95,8 @@ pub enum NpcAction {
         quest_id: u32,
     },
     Shop,
+    TryPet(i32),
+    BuyPet(i32),
     /// (R) Start the solo kart race (W149). Offered only by NPCs named in `kart_gates.json`.
     Race,
     /// (R) Start the solo demolition derby. Offered only by NPCs named in `derby_gates.json`.
@@ -250,6 +252,8 @@ pub enum NpcSelection {
     Talk(DialogueContext),
     Quest(QuestOutcome),
     Shop(MerchantWindow),
+    TryPet(i32),
+    BuyPet(i32),
     /// The caller decides whether the race may start (`KartGateway::admit`).
     Race,
     /// The caller decides whether the derby may start (`DerbyGateway::admit`).
@@ -300,9 +304,21 @@ struct NpcRegionFile {
     records: Vec<NpcRecord>,
 }
 
+/// Historical rows document an earlier world, not a seasonal or quest trigger.
+#[derive(Clone, Copy, Default, Deserialize, PartialEq)]
+pub(crate) enum NpcPresence {
+    #[serde(rename = "retired")]
+    Retired,
+    #[default]
+    #[serde(other)]
+    Other,
+}
+
 #[derive(Clone, Default, Deserialize)]
 struct NpcRecord {
     npc_id: u64,
+    #[serde(default)]
+    presence: NpcPresence,
     name: String,
     #[serde(default)]
     zone_id: Option<u32>,
@@ -310,6 +326,8 @@ struct NpcRecord {
     /// from inside that lot, and no world pin is known for it.
     #[serde(default)]
     house_zone_id: Option<u32>,
+    /// Actual hole scene, not the regional `zone_id` or the Games window row.
+    fishing_zone_id: Option<u32>,
     #[serde(default)]
     position: Option<[f32; 3]>,
     #[serde(default)]
@@ -331,13 +349,32 @@ struct NpcRecord {
     /// speaks (e.g. Samantha 24940 = guide hash 1591220599, via lab/reports/locale-id-map.json).
     #[serde(default)]
     greeting_string_id: Option<u32>,
+    /// First applicable reminder or post-quest reply, in authored order.
+    #[serde(default)]
+    quest_replies: Vec<FollowUp>,
     /// The world actor opens an activity menu, not a conversation.
     #[serde(default)]
     challenge_prop: bool,
+    #[serde(skip)]
+    adoption_item: Option<i32>,
     /// (R) T773: the greeter's tips pages, sent as extra 26/3 response rows after the
     /// greeting. Array order fixes each row's response id.
     #[serde(default)]
     explainer_topics: Vec<NpcExplainTopic>,
+}
+
+#[derive(Clone, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct FollowUp {
+    pub quest_id: u32,
+    /// Empty for a reply after completion; otherwise match any listed open objective.
+    #[serde(default)]
+    pub objective_ids: Vec<u32>,
+    pub text_id: u32,
+    pub response_text_id: u32,
+    /// MiniGameData id of the deck offered on this page, distinct from its launch activity.
+    #[serde(default)]
+    pub duel_game: Option<u32>,
 }
 
 /// One `explainer_topics` row: the label of a tips row and the page it opens.
@@ -366,7 +403,11 @@ struct StoreFile {
 #[derive(Deserialize)]
 struct VendorFile {
     schema_version: u32,
+    #[serde(default)]
+    travelling_stock: Vec<crate::station_cash::VisitOffer>,
     vendors: Vec<VendorRecord>,
+    #[serde(default)]
+    vendor_counters: BTreeMap<u64, Vec<u64>>,
 }
 
 #[derive(Deserialize)]
@@ -398,6 +439,9 @@ struct ActiveInteraction {
     /// (R) The 26/3 this Talk actually sent, so a 26/6 can only replay what the client was
     /// shown. Cleared with the interaction.
     dialogue: Option<OpenDialogue>,
+    /// The client echoes EndDialog while handing off to another page or a menu.
+    /// Only the next 26/4 belongs to that handoff, not to the player leaving.
+    close_echo_expected: bool,
 }
 
 /// The rows one Talk 26/3 carried and the page body behind each explainer row.
@@ -410,11 +454,6 @@ struct OpenDialogue {
     rows: Vec<[u32; 5]>,
     /// The explainer rows among them, with the body each one opens.
     pages: Vec<ExplainTopic>,
-    /// (R) T844: a page replay answered the row with the dialog close, and the client
-    /// echoes that close (handler `00aa0870` -> `009f6890` sends its own 26/4 while it
-    /// hides) before the page 26/3 can be shown again. That echo is not the player
-    /// leaving, so it must not end the interaction; the next 26/4 is the player's.
-    close_echo_expected: bool,
 }
 
 #[derive(Deserialize)]
@@ -451,7 +490,8 @@ impl MenuIcons {
         let image = match action {
             NpcAction::Talk => self.talk,
             NpcAction::TurnInQuest { .. } => self.turn_in_quest,
-            NpcAction::Shop => self.shop,
+            NpcAction::Shop | NpcAction::BuyPet(_) => self.shop,
+            NpcAction::TryPet(_) => return 14994, // green collar, Images.txt
             NpcAction::Race => self.race,
             NpcAction::Derby => self.derby,
             NpcAction::Garage => self.garage,
@@ -488,7 +528,9 @@ struct NpcContent {
     prices: BTreeMap<i32, StorePrice>,
     /// (R) The NPC `vendor` role and this explicit `vendors.json` item list together authorize
     /// which priced items an NPC may sell (see `load`).
-    vendor_items: BTreeMap<u64, BTreeSet<i32>>,
+    vendor_items: BTreeMap<u64, Arc<BTreeSet<i32>>>,
+    vendor_counters: BTreeMap<u64, Vec<u64>>,
+    travelling_stock: Vec<crate::station_cash::VisitOffer>,
     /// (R) NPCs whose menu lists the kart race, and the label's locale id.
     race_gates: BTreeSet<u64>,
     race_string_id: u32,
@@ -529,7 +571,7 @@ pub struct NpcInteraction {
     content: Arc<NpcContent>,
     active: Option<ActiveInteraction>,
     // Live sessions only. Content inspection still sees the entire catalogue.
-    visit: Option<(u64, [i32; 5])>,
+    visit: Option<u64>,
     /// T538: the last 26/8 named an actor this router does not own (a player menu or a
     /// world-event actor), so a following 26/6 is that route's, not a dialogue's here.
     foreign_click: bool,
@@ -581,6 +623,7 @@ impl NpcInteraction {
             }
         }
 
+        npcs.retain(|_, npc| npc.presence != NpcPresence::Retired);
         let bytes = read_bounded(stores_path, MAX_STORES_BYTES)?;
         let store: StoreFile = serde_json::from_slice(&bytes)
             .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
@@ -623,6 +666,15 @@ impl NpcInteraction {
         if vendor_file.schema_version != 1 || vendor_file.vendors.len() > MAX_NPCS {
             return Err(invalid("unsupported or oversized vendor stock file"));
         }
+        let travelling_stock = vendor_file.travelling_stock;
+        let mut bundles = BTreeSet::new();
+        if travelling_stock.len() > MAX_VENDOR_ITEMS || travelling_stock.iter().any(|offer| {
+            offer.item_id <= 0 || offer.bundle_id == 0 || !bundles.insert(offer.bundle_id)
+                || offer.available == 0 || offer.member_sc == 0 || offer.member_sc > offer.price_sc
+                || offer.price_sc > crate::station_cash::MAX_PRICE_SC
+        }) {
+            return Err(invalid("invalid travelling merchant offers"));
+        }
         let mut vendor_items = BTreeMap::new();
         let mut total_vendor_items = 0usize;
         for vendor in vendor_file.vendors {
@@ -633,7 +685,7 @@ impl NpcInteraction {
             total_vendor_items = total_vendor_items.saturating_add(item_count);
             // (R) This content role and explicit item list authorize which NPC may sell which
             // priced items. The native client does not provide this server authorization rule.
-            if !has_role(npc, NpcRole::Vendor)
+            if !has_role(npc, NpcRole::Vendor) || Self::is_traveller(vendor.npc_id)
                 || total_vendor_items > MAX_VENDOR_ITEMS
                 || vendor
                     .item_ids
@@ -643,7 +695,7 @@ impl NpcInteraction {
                 return Err(invalid("invalid vendor stock mapping"));
             }
             let stock: BTreeSet<i32> = vendor.item_ids.into_iter().collect();
-            if stock.len() != item_count || vendor_items.insert(vendor.npc_id, stock).is_some() {
+            if stock.len() != item_count || vendor_items.insert(vendor.npc_id, Arc::new(stock)).is_some() {
                 return Err(invalid("duplicate vendor stock mapping"));
             }
         }
@@ -653,6 +705,8 @@ impl NpcInteraction {
                 menu_icons,
                 prices,
                 vendor_items,
+                vendor_counters: vendor_file.vendor_counters,
+                travelling_stock,
                 race_gates: BTreeSet::new(),
                 race_string_id: 0,
                 derby_gates: BTreeSet::new(),
@@ -790,6 +844,68 @@ impl NpcInteraction {
         self.content.dig_sites.get(&npc).map(|&(game, _)| game)
     }
 
+    /// Separate physical counters share only the reviewed stock. Each one has its own
+    /// click target, distance check and merchant session, never the source's quests.
+    pub(crate) fn bind_vendor_counters(&mut self, world: &mut crate::world::NpcVisibility) -> io::Result<()> {
+        let content = Arc::make_mut(&mut self.content);
+        for (source, counters) in std::mem::take(&mut content.vendor_counters) {
+            let stock = content.vendor_items.get(&source).filter(|items| !items.is_empty())
+                .ok_or_else(|| invalid("vendor counters need a stocked vendor"))?.clone();
+            let (name_id, _) = world.actor_name_at(source)
+                .ok_or_else(|| invalid("vendor counter source is not drawn"))?;
+            let model = world.model_of(source);
+            for guid in counters {
+                let Some((name, position)) = world.actor_name_at(guid) else { continue };
+                if name != name_id || world.model_of(guid) != model || !world.has_world_prop(guid, |_| false)
+                    || content.npcs.contains_key(&guid) || Self::is_traveller(guid)
+                {
+                    return Err(invalid("vendor counter conflicts with its world actor"));
+                }
+                content.npcs.insert(guid, NpcRecord {
+                    npc_id: guid,
+                    name: content.npcs[&source].name.clone(),
+                    roles: vec!["vendor".to_owned()],
+                    position: Some(position),
+                    ..NpcRecord::default()
+                });
+                content.vendor_items.insert(guid, Arc::clone(&stock));
+                world.bind_content_keys([guid]);
+            }
+        }
+        Ok(())
+    }
+
+    /// Only the configured public displays get this menu. The Snowhill companion and
+    /// player followers can have the same name, model and coat as a display.
+    pub(crate) fn bind_adoption_displays(
+        &mut self,
+        world: &mut crate::world::NpcVisibility,
+        pets: &crate::pets::PetContent,
+    ) -> io::Result<()> {
+        let content = Arc::make_mut(&mut self.content);
+        for (&id, actors) in &pets.adoption_displays {
+            let item = pets.item(id).ok_or_else(|| invalid("unknown adoption certificate"))?;
+            for &guid in actors {
+                // Reduced content packages need not contain any of the centers.
+                let Some((name, position)) = world.actor_name_at(guid) else { continue };
+                if name != item.name_id || !world.has_world_prop(guid, |_| false)
+                    || content.npcs.contains_key(&guid)
+                {
+                    return Err(invalid("adoption display conflicts with its world actor"));
+                }
+                content.npcs.insert(guid, NpcRecord {
+                    npc_id: guid,
+                    name: item.name.clone(),
+                    position: Some(position),
+                    adoption_item: Some(id),
+                    ..NpcRecord::default()
+                });
+                world.bind_content_keys([guid]);
+            }
+        }
+        Ok(())
+    }
+
     /// (R) Make each Tower Defense table clickable, its games listed in its menu.
     pub fn set_tower_defense_tables(&mut self, tables: &TableMenus) {
         let content = Arc::make_mut(&mut self.content);
@@ -821,6 +937,10 @@ impl NpcInteraction {
         content.fish_gates = known.into_iter().collect();
         content.fish_string_id = string_id;
         unknown
+    }
+
+    pub(crate) fn has_challenges(&self, npc: u64) -> bool {
+        self.content.challenge_gates.contains_key(&npc)
     }
 
     /// L937: list each `(giver, challenge id, label locale id)` in the giver's menu. Returns the
@@ -889,7 +1009,7 @@ impl NpcInteraction {
         }
         Arc::make_mut(&mut self.content)
             .vendor_items
-            .insert(npc_id, stock);
+            .insert(npc_id, Arc::new(stock));
         Ok(())
     }
 
@@ -899,14 +1019,17 @@ impl NpcInteraction {
         self.in_house = in_house;
     }
 
-    /// Where the NPC stands in the continent. A lot NPC (`house_zone_id`) has no continent
-    /// place: a quest pin or route to it must say "your house", not a world spot (P-housing).
+    pub(crate) fn fishing_zone(&self, npc_id: u64) -> Option<u32> {
+        self.content.npcs.get(&npc_id)?.fishing_zone_id
+    }
+
+    /// A fishing-hole actor uses scene coordinates. Housing needs a specific owned lot.
     pub fn location(&self, npc_id: u64) -> Option<(u32, [f32; 3])> {
         let npc = self.content.npcs.get(&npc_id)?;
         if npc.house_zone_id.is_some() {
             return None;
         }
-        Some((npc.zone_id.unwrap_or(OPEN_WORLD_ZONE), npc.position?))
+        Some((npc.fishing_zone_id.or(npc.zone_id).unwrap_or(OPEN_WORLD_ZONE), npc.position?))
     }
 
     pub(crate) fn close_visiting_menu(&mut self) {
@@ -915,18 +1038,13 @@ impl NpcInteraction {
         }
     }
 
-    /// (R) Five consecutive items from the town pool, advancing on each return. The
-    /// immutable catalogue stays shared and stale menus cannot outlive the visit.
-    pub(crate) fn merchant_visit(&mut self, id: u64, round: u64) {
+    pub(crate) fn merchant_visit(&mut self, id: u64) {
         self.close_visiting_menu();
-        let mut items = [0; 5];
-        if let Some(stock) = self.content.vendor_items.get(&id).filter(|s| !s.is_empty()) {
-            let start = (round % stock.len() as u64) as usize;
-            for (slot, item) in items.iter_mut().zip(stock.iter().cycle().skip(start)) {
-                *slot = *item;
-            }
-        }
-        self.visit = Some((id, items));
+        self.visit = Some(id);
+    }
+
+    pub(crate) fn travelling_stock(&self) -> &[crate::station_cash::VisitOffer] {
+        &self.content.travelling_stock
     }
 
     pub(crate) fn is_traveller(id: u64) -> bool {
@@ -934,16 +1052,10 @@ impl NpcInteraction {
     }
 
     fn absent_traveller(&self, id: u64) -> bool {
-        self.visit.is_some_and(|(current, _)| current != id && Self::is_traveller(id))
+        self.visit.is_some_and(|current| current != id && Self::is_traveller(id))
     }
 
-    fn on_display(&self, id: u64, item: i32) -> bool {
-        // Filter before offering Shop, not just when encoding the merchant window.
-        !crate::coin_shop::private_party_ticket(item)
-            && self.visit.as_ref().is_none_or(|(current, items)| {
-                !Self::is_traveller(id) || (*current == id && items.contains(&item))
-            })
-    }
+
 
     pub fn interact(
         &mut self,
@@ -992,6 +1104,7 @@ impl NpcInteraction {
             options: options.clone(),
             shop_open: false,
             dialogue: None,
+            close_echo_expected: false,
         });
         Ok(InteractionMenu {
             npc_id,
@@ -1057,6 +1170,8 @@ impl NpcInteraction {
                 }
                 Ok(NpcSelection::Shop(window))
             }
+            NpcAction::TryPet(item) => Ok(NpcSelection::TryPet(item)),
+            NpcAction::BuyPet(item) => Ok(NpcSelection::BuyPet(item)),
             NpcAction::Race => Ok(NpcSelection::Race),
             NpcAction::Derby => Ok(NpcSelection::Derby),
             NpcAction::Garage => Ok(NpcSelection::Garage),
@@ -1065,7 +1180,13 @@ impl NpcInteraction {
             NpcAction::BuyCardPack { item_id, coins } => {
                 Ok(NpcSelection::BuyCardPack { item_id, coins })
             }
-            NpcAction::DigSite { game } => Ok(NpcSelection::DigSite(game)),
+            NpcAction::DigSite { game } => {
+                // An abandoned or advanced quest can leave its old menu on screen.
+                if !quests.as_deref().is_some_and(|q| q.wants_dig(npc_id, game)) {
+                    return Err(NpcInteractionError::InvalidOption);
+                }
+                Ok(NpcSelection::DigSite(game))
+            }
             NpcAction::Fish => Ok(NpcSelection::Fish),
             NpcAction::TowerDefense { game } => Ok(NpcSelection::TowerDefense(game)),
             NpcAction::Pirates { arena } => Ok(NpcSelection::Pirates(arena)),
@@ -1210,7 +1331,7 @@ impl NpcInteraction {
                 .vendor_items
                 .get(&active.npc_id)
                 .is_some_and(|stock| stock.contains(&item_id))
-                || !self.on_display(active.npc_id, item_id)
+                || crate::coin_shop::private_party_ticket(item_id)
             {
                 return Err(NpcInteractionError::InvalidOption);
             }
@@ -1251,7 +1372,7 @@ impl NpcInteraction {
             .vendor_items
             .get(&active.npc_id)
             .is_some_and(|stock| stock.contains(&item_id))
-            || !self.on_display(active.npc_id, item_id)
+            || crate::coin_shop::private_party_ticket(item_id)
         {
             return Err(NpcInteractionError::InvalidOption);
         }
@@ -1322,8 +1443,8 @@ impl NpcInteraction {
                 runtime_guid,
                 rows,
                 pages,
-                close_echo_expected: false,
             });
+            active.close_echo_expected = false;
         }
     }
 
@@ -1348,7 +1469,7 @@ impl NpcInteraction {
             .iter()
             .find(|topic| topic.response_id == response_id)?
             .body_string_id;
-        dialogue.close_echo_expected = true;
+        active.close_echo_expected = true;
         Some(DialoguePage {
             content_key: active.npc_id,
             runtime_guid: dialogue.runtime_guid,
@@ -1375,21 +1496,60 @@ impl NpcInteraction {
         self.foreign_click
     }
 
-    /// (R) T844: consume the client's echo of the dialog close the server sent to re-show
-    /// a greeter page. The reliable channel delivers that echo before the re-shown dialog
-    /// can send another 26/6, so the first close after a page is the echo and the next one
-    /// is the player leaving. A close with no page replay pending is never swallowed.
+    /// A postbox replaces its dialogue with this actor's 26/9. Even an automatic
+    /// single-option 26/10 arrives after the client echoes the preceding close.
+    pub(crate) fn expect_menu_close_echo(&mut self, actor: u64) {
+        if let Some(active) = &mut self.active
+            && active.runtime_guid == Some(actor)
+        {
+            active.close_echo_expected = true;
+        }
+    }
+
     pub(crate) fn take_dialog_close_echo(&mut self) -> bool {
-        self.active
-            .as_mut()
-            .and_then(|active| active.dialogue.as_mut())
-            .is_some_and(|dialogue| std::mem::take(&mut dialogue.close_echo_expected))
+        self.active.as_mut().is_some_and(|active| std::mem::take(&mut active.close_echo_expected))
     }
 
     /// End the offered menu once its choice committed. Refused choices keep it
     /// open so the player can pick another option from the same list.
     pub fn consume_active(&mut self) {
         self.active = None;
+    }
+
+    /// Resolve through the admitted decks of this actor, never a client-supplied activity.
+    pub(crate) fn duel_choice(&self, key: u64, line: &FollowUp, quests: &QuestEngine) -> Option<[u32; 5]> {
+        let game = line.duel_game?;
+        if !quests.quest_wants_minigame(line.quest_id, game) {
+            return None;
+        }
+        let &(activity, _, _) = self.content.card_duels.get(&key)?.iter().find(|d| d.2 == game)?;
+        Some(dialogue_choice_row(i32::try_from(activity).ok()?, 439430))
+    }
+
+    /// A 26/6 has no actor. Match the exact row sent, then recheck reach and the current quest step.
+    pub(crate) fn answered_duel(
+        &self, selected: i32, quests: &QuestEngine, zone: u32, position: [f32; 3],
+    ) -> Option<u32> {
+        let active = self.active.as_ref()?;
+        let row = dialogue_choice_row(selected, 439430);
+        if !active.dialogue.as_ref()?.rows.contains(&row)
+            || !self.in_reach_of_active(active.npc_id, zone, position)
+        {
+            return None;
+        }
+        let line = self.follow_up(active.npc_id, quests)?;
+        (self.duel_choice(active.npc_id, line, quests)? == row).then_some(selected as u32)
+    }
+
+    pub(crate) fn follow_up(&self, npc_id: u64, quests: &QuestEngine) -> Option<&FollowUp> {
+        self.content.npcs.get(&npc_id)?.quest_replies.iter().find(|line| {
+            if line.objective_ids.is_empty() {
+                quests.progress(line.quest_id).is_some_and(|p| p.status == QuestStatus::Completed)
+            } else {
+                quests.current_objectives(line.quest_id).iter()
+                    .any(|goal| line.objective_ids.contains(&goal.id))
+            }
+        })
     }
 
     pub fn quest_title_string_id(&self, npc_id: u64, quest_id: u32) -> Option<u32> {
@@ -1417,16 +1577,17 @@ impl NpcInteraction {
         active_job: Option<i32>,
     ) -> Option<u32> {
         let candidates = self.quest_candidates(npc_id, quests);
-        let in_job = |id: u32| {
-            active_job.is_none_or(|active| {
-                quests
-                    .required_profile(id)
-                    .is_none_or(|job| job == active)
-            })
+        // New quests precede replays. Within each group a matching job beats
+        // an unrestricted quest (Merigold's Chef request vs. her general intro).
+        // Without a selected job keep the giver's own order.
+        let rank = |id: u32| {
+            let priority = match active_job.zip(quests.required_profile(id)) {
+                Some((active, job)) if active == job => 0,
+                None => 1,
+                Some(_) => 2,
+            };
+            (quests.state().is_done(id), priority)
         };
-        // QF: a quest never done comes before a repeatable quest's next run, so a daily quest
-        // does not hide its giver's new ones; then the active job's quests first.
-        let rank = |id: u32| (quests.state().is_done(id), !in_job(id));
         (candidates.into_iter())
             .filter(|id| quests.can_offer(*id, npc_id))
             .min_by_key(|id| rank(*id))
@@ -1499,7 +1660,11 @@ impl NpcInteraction {
     ) -> Result<Vec<InteractionOption>, NpcInteractionError> {
         // (R) New offers are returned after Talk; the native client only proves that
         // 26/9 carries generic actions and that 49/1 opens a separate quest screen.
-        let mut options = vec![(NpcAction::Talk, TALK_STRING_ID)];
+        // Global.Text 436792: the animal offers Try Pet and Buy Pet, not Talk.
+        let mut options = match npc.adoption_item {
+            Some(id) => vec![(NpcAction::TryPet(id), 45452), (NpcAction::BuyPet(id), 45043)],
+            None => vec![(NpcAction::Talk, TALK_STRING_ID)],
+        };
         if let Some(engine) = quests {
             let mut seen = BTreeSet::new();
             for quest_id in npc
@@ -1507,10 +1672,15 @@ impl NpcInteraction {
                 .iter()
                 .filter_map(|entry| entry.quest_id)
             {
+                // A quest title can also name the activity that earns it (Self
+                // Promotion). Never put a refused hand-in ahead of the playable row.
                 if !seen.insert(quest_id)
+                    || engine.turnin_npc_id(quest_id) != Some(npc.npc_id)
+                    || engine.state().pending_turnin.is_some_and(|id| id != quest_id)
                     || engine
                         .progress(quest_id)
                         .is_none_or(|progress| progress.status != QuestStatus::Active)
+                    || !engine.objectives_met(quest_id)
                 {
                     continue;
                 }
@@ -1552,7 +1722,12 @@ impl NpcInteraction {
         // (R) A deck's row shows while the player's quest asks for that duel: Sam offered hers on
         // Practice Makes Perfect (sheet `iud_NyVa_2o_3884.00`); a lone row opens it directly.
         if let (Some(decks), Some(engine)) = (self.content.card_duels.get(&npc.npc_id), quests) {
-            let wanted = decks.iter().filter(|deck| engine.wants_minigame(deck.2));
+            // A spoken challenge has its own Play Cards response; no second, direct menu row.
+            let wanted = decks.iter().filter(|deck| {
+                engine.wants_minigame(deck.2) && !npc.quest_replies.iter().any(|line| {
+                    line.duel_game == Some(deck.2) && engine.quest_wants_minigame(line.quest_id, deck.2)
+                })
+            });
             options.extend(wanted.map(|&(activity, name, _)| (NpcAction::CardDuel { activity }, name)));
         }
         if let Some(packs) = self.content.card_packs.get(&npc.npc_id) {
@@ -1560,9 +1735,10 @@ impl NpcInteraction {
                 packs.iter().map(|&(item_id, name, coins)| (NpcAction::BuyCardPack { item_id, coins }, name)),
             );
         }
-        // (R) Likewise a dig: its row shows once the quest has reached the game step.
+        // A tripod has no speaker. Its single named action also performs the site click.
         if let (Some(&(game, name)), Some(engine)) = (self.content.dig_sites.get(&npc.npc_id), quests) {
-            if engine.wants_minigame(game) {
+            if engine.wants_dig(npc.npc_id, game) {
+                options.retain(|(action, _)| !matches!(action, NpcAction::Talk));
                 options.push((NpcAction::DigSite { game }, name));
             }
         }
@@ -1594,13 +1770,25 @@ impl NpcInteraction {
             .into_iter()
             .flatten()
         {
+            if options.iter().any(|(action, text)| {
+                *text == label && matches!(action, NpcAction::TurnInQuest { .. })
+            }) {
+                continue; // The completed quest has priority over a same-name replay.
+            }
+            if id == crate::world_challenge::BIXIE_BUD_BLITZ {
+                options.retain(|(action, _)| !matches!(action, NpcAction::Talk));
+                if !crate::world_challenge::blitz_unlocked(quests) {
+                    continue;
+                }
+            }
             if crate::world_challenge::bucket_quest(id).is_some() {
                 options.retain(|(action, _)| !matches!(action, NpcAction::Talk));
                 if !crate::world_challenge::bucket_unlocked(id, quests) {
                     continue;
                 }
             }
-            if matches!(id, crate::world_challenge::FLU_SEASON | crate::world_challenge::MASTERLESS_NINJA)
+            if matches!(id, crate::world_challenge::FLU_SEASON | crate::world_challenge::MASTERLESS_NINJA
+                | crate::world_challenge::MISSING_SOCCER_BALLS)
                 && !quests.is_some_and(|engine| engine.wants_minigame(id))
             {
                 continue;
@@ -1686,8 +1874,8 @@ impl NpcInteraction {
             .vendor_items
             .get(&npc_id)
             .into_iter()
-            .flatten()
-            .filter(move |&&item| self.on_display(npc_id, item))
+            .flat_map(|stock| stock.iter())
+            .filter(move |&&item| !crate::coin_shop::private_party_ticket(item))
             .filter(move |&&item| crate::coin_shop::quest_stock_available(item, quests))
             .filter_map(|item_id| {
                 let price = self.content.prices.get(item_id)?;
@@ -1720,21 +1908,20 @@ fn traveller_has_one_location_and_rejects_stale_stock() -> Result<(), Box<dyn st
     let mut view = crate::world::NpcVisibility::load(&root)?;
     for (id, _, _) in MERCHANT_STOPS {
         view.merchant_visit(id);
-        menu.merchant_visit(id, 0);
+        menu.merchant_visit(id);
         for (other, _, _) in MERCHANT_STOPS {
             let pos = menu.location(other).ok_or("missing merchant stop")?.1;
             assert_eq!(view.actor_position(other).is_some(), id == other);
             assert_eq!(menu.in_reach(other, 0, pos), id == other);
             assert_eq!(menu.interact(other, 0, pos, None).is_ok(), id == other);
         }
-        let first = menu.merchant_window(&menu.content.npcs[&id], None);
-        assert_eq!(first.items.len(), 5);
-        menu.merchant_visit(id, 1);
+        // Cragara sells Station Cash bundles, never a 165/10 coin shelf.
+        assert!(menu.merchant_window(&menu.content.npcs[&id], None).items.is_empty());
+        menu.merchant_visit(0);
         assert!(menu.active.is_none());
-        assert!(!menu.on_display(id, first.items[0].item_id));
-        let next = menu.merchant_window(&menu.content.npcs[&id], None);
-        assert_eq!(next.items.len(), 5);
-        assert_eq!(next.items[0].item_id, first.items[1].item_id);
+        view.merchant_visit(0);
+        assert!(view.actor_position(id).is_none());
+        assert!(!menu.in_reach(id, 0, menu.location(id).unwrap().1));
     }
     Ok(())
 }
@@ -1803,9 +1990,9 @@ fn check_range(
     {
         return Err(NpcInteractionError::OutOfRange);
     }
-    // A lot NPC answers only inside its lot's scene (P-housing); the continent never reaches it.
-    if let Some(house) = npc.house_zone_id {
-        if zone_id != house {
+    // Private NPCs are never reachable from the same coordinates on the continent.
+    if let Some(scene) = npc.house_zone_id.or(npc.fishing_zone_id) {
+        if zone_id != scene {
             return Err(NpcInteractionError::WrongZone);
         }
     } else if in_house {
@@ -1872,6 +2059,10 @@ fn validate_npc(npc: &NpcRecord) -> io::Result<()> {
             .is_some_and(|position| position.iter().any(|value| !value.is_finite()))
         // A zero id would ask the client for no text and a longer list would not fit the
         // dialog's five buttons; both are content bugs, refused at load.
+        || npc.quest_replies.iter().any(|line| {
+            line.quest_id == 0 || line.objective_ids.contains(&0) || line.text_id == 0 || line.response_text_id == 0
+                || line.duel_game.is_some_and(|game| game == 0 || line.objective_ids.is_empty())
+        })
         || npc.explainer_topics.len() > MAX_EXPLAIN_TOPICS
         || npc
             .explainer_topics
@@ -1893,7 +2084,16 @@ pub fn stocked_vendor_ids(content_dir: &Path) -> io::Result<BTreeSet<u64>> {
     let file: VendorFile = serde_json::from_slice(&read_bounded(&path, MAX_VENDOR_FILE_BYTES)?)
         .map_err(|error| io::Error::new(io::ErrorKind::InvalidData, error))?;
     let stocked = file.vendors.into_iter().filter(|vendor| !vendor.item_ids.is_empty());
-    Ok(stocked.map(|vendor| vendor.npc_id).collect())
+    let mut ids: BTreeSet<_> = stocked.map(|vendor| vendor.npc_id).collect();
+    for (source, counters) in file.vendor_counters {
+        if ids.contains(&source) {
+            ids.extend(counters);
+        }
+    }
+    if !file.travelling_stock.is_empty() {
+        ids.extend(MERCHANT_STOPS.map(|stop| stop.0));
+    }
+    Ok(ids)
 }
 
 fn read_bounded(path: &Path, limit: u64) -> io::Result<Vec<u8>> {
@@ -2407,10 +2607,9 @@ fn read_merchant_group(
     })
 }
 
-/// Client 66/43 buy fields in serializer order (`00b3ab20`). `initial_dwords[0]`
-/// is the Lua-selected item key, `trailing_dwords[0]` the quantity and
-/// `trailing_dwords[2]` the generated request id (`00b43310`); mapping those to
-/// our catalogue is reconstructed policy (R). The supplied client price is ignored.
+/// Client 66/43 (`00b3ab20`). SC windows send bundle and quantity, merchant GUID
+/// and window stamp, locale, then rental, tint and tracking ID. The reconstructed
+/// coin merchant path uses the first trailing word for quantity instead.
 #[derive(Clone, Debug, Eq, PartialEq)]
 pub struct MerchantBuyRequestV2 {
     pub initial_dwords: [u32; 2],

@@ -562,6 +562,30 @@ fn pass_progresses_to_the_target_and_transfers_possession() {
 }
 
 #[test]
+fn a_short_shot_is_contestable_and_a_stopped_ball_is_not_locked_to_the_turf() {
+    let mut game = Authority::new(MatchConfig::new(bounds())).unwrap();
+    game.register(0x10, 0, 0).unwrap();
+    game.register(0x20, 1, 0).unwrap();
+    game.kickoff().unwrap();
+    game.place_server_player(0x10, [0.0; 3]).unwrap();
+    game.advance(0.05).unwrap();
+    send(&mut game, 0x10, shot(0x10, 1, [1.0, 0.0, 0.0], 0.3)).unwrap();
+    game.advance(0.05).unwrap();
+    assert_eq!(game.possession(), None, "the kicker cannot immediately reclaim it");
+    assert!(game.ball_velocity()[0] > 0.0);
+
+    let mut contested = game.clone();
+    contested.place_server_player(0x20, [1.0, 0.0, 0.0]).unwrap();
+    contested.advance(0.05).unwrap();
+    assert_eq!(contested.possession(), Some(0x20), "the opponent can take it");
+
+    for _ in 0..8 {
+        game.advance(0.25).unwrap();
+    }
+    assert_eq!(game.possession(), Some(0x10), "the shot stopped inside the kicker's reach");
+}
+
+#[test]
 fn a_live_pass_goes_to_the_first_player_in_reach_not_the_nearest_centre() {
     let mut game = authority();
     game.place_server_player(0x10, [0.0; 3]).unwrap();

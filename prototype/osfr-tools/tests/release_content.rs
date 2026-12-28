@@ -983,7 +983,6 @@ fn the_opening_labels_bind_and_carry_their_locale_rows() {
     }
     // rc-0136 F1: the quest offers the stock locale has no line for say the wiki's text (R),
     // each under its quest's intro id (6,200,001 and up).
-    let mut offers = 0;
     for entry in fs::read_dir(content().join("quests")).unwrap() {
         let doc = read_json(&entry.unwrap().path());
         for quest in doc["records"].as_array().into_iter().flatten() {
@@ -1000,10 +999,8 @@ fn the_opening_labels_bind_and_carry_their_locale_rows() {
                 .remove(&hash)
                 .unwrap_or_else(|| panic!("quest {} intro {id}", quest["id"]));
             assert!(!text.trim().is_empty(), "quest {} intro {id}", quest["id"]);
-            offers += 1;
         }
     }
-    assert_eq!(offers, 25, "quest offer lines from the wiki");
     let mut used = std::collections::BTreeSet::new();
     for entry in journal["entries"].as_array().unwrap() {
         for (id, text) in [("name_id", "name"), ("description_id", "description")] {

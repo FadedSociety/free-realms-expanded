@@ -264,6 +264,29 @@ fn weapon_use_requires_owned_valid_reachable_pose_without_spending_item() {
 }
 
 #[test]
+fn native_pose_resumes_from_a_newer_gate_after_a_quiet_stretch() {
+    let mut content = weapon_test_content(3);
+    content.gates[0].position = [110.0, 0.0, 0.0];
+    content.gates[1].position = [220.0, 0.0, 0.0];
+    let (mut service, context) = racing(content);
+    let first = service.handle_inner(&weapon_pose_frame([0.0; 3]), at(15_000)).unwrap();
+    assert!(matches!(first, ServiceOutcome::Handled { .. }));
+    for (x, time) in [(110.0, 18_000), (220.0, 21_000)] {
+        let hit = gate_hit_payload(context.player_guid, [x, 0.0, 0.0]);
+        let accepted = service.handle_inner(&inner(GATE_HIT_SUBTYPE, &hit), at(time)).unwrap();
+        assert_eq!(replies(&accepted)[0][2], PROGRESS_SUBTYPE as u8);
+    }
+    // No teleport back towards the stale pose, and no replay of an earlier clock.
+    for (x, time) in [(90.0, 21_050), (220.0, 20_999)] {
+        let bad = service.handle_inner(&weapon_pose_frame([x, 0.0, 0.0]), at(time)).unwrap();
+        assert_eq!(refusal(&bad), &ServiceRefusal::WeaponUnavailable);
+    }
+    let next = [222.0, 0.0, 0.0];
+    service.handle_inner(&weapon_pose_frame(next), at(21_050)).unwrap();
+    assert_eq!(service.snapshot().unwrap().weapon_pose.unwrap().pose.position, next);
+}
+
+#[test]
 fn weapon_pose_rejects_nan_invalid_basis_and_clock_regression() {
     let (mut service, _) = racing(weapon_test_content(3));
     let mut bad = weapon_pose_frame([0.0; 3]);
@@ -470,7 +493,13 @@ fn early_go_rebases_countdown_without_clock_underflow_and_restores() {
     let started = service.tick(100).unwrap();
     assert_eq!(
         started.replies(),
-        &[inner(GAME_STATE_SUBTYPE, &7u32.to_le_bytes())]
+        &[
+            inner(GAME_STATE_SUBTYPE, &4u32.to_le_bytes()),
+            inner(NPC_COUNT_SUBTYPE, &7u32.to_le_bytes()),
+            inner(GAME_STATE_SUBTYPE, &5u32.to_le_bytes()),
+            inner(GAME_STATE_SUBTYPE, &6u32.to_le_bytes()),
+            inner(GAME_STATE_SUBTYPE, &7u32.to_le_bytes()),
+        ]
     );
     let snapshot = service.snapshot().unwrap();
     assert_eq!(snapshot.countdown_started_ms, 100);
@@ -1461,6 +1490,83 @@ fn legitimate_ordered_race_finishes_and_offers_the_reward_once() {
     );
     // Every accepted gate reported the local racer's progress block.
     assert_eq!(service.observations(), 0);
+}
+
+#[test]
+fn lap_timer_restarts_and_total_only_changes_on_a_crossing() {
+    let (mut service, context) = started();
+    let start = service.snapshot().unwrap().race_started_ms;
+    for i in 0..8 {
+        let index = (i % 4 + 1) as f32;
+        let now = start + (i + 2) * 1_000;
+        let outcome = gate_claim(&mut service, &context, index, now);
+        let frame = &replies(&outcome)[0];
+        assert!(frame.starts_with(&[33, 0, 14, 0]));
+        let p = &frame[4..];
+        let seconds = |at: usize| f32::from_le_bytes(p[at..at + 4].try_into().unwrap());
+        assert_eq!(p[..8], context.player_guid.to_le_bytes());
+        assert_eq!(p[0x18], 0, "the native stopwatch must not be suppressed");
+        assert_eq!(p[0x29..0x31], context.player_guid.to_le_bytes());
+        let completed = match i {
+            0..=2 => 0.0,
+            3..=6 => 5.0,
+            _ => 9.0,
+        };
+        assert_eq!(seconds(0x25), completed);
+        assert_eq!(seconds(0x1d), (i + 2) as f32 - completed);
+    }
+    assert_eq!(service.session().unwrap().finish_elapsed_ms(), Some(9_000));
+}
+
+#[test]
+fn coverage_requires_distinct_non_finish_gates_even_after_restore() {
+    let mut content = synthetic_content();
+    content.gate_rule = Some(kart_service::GateRule::Coverage { finish_gate: 4, min_gates: 4 });
+    assert_eq!(KartService::new(content.clone()).unwrap_err(), ServiceError::GateRule);
+    content.gate_rule = Some(kart_service::GateRule::Coverage { finish_gate: 4, min_gates: 3 });
+    let (mut service, context) = racing(content.clone());
+    for gate in 1..=2 {
+        gate_claim(&mut service, &context, gate as f32, at(15_000 + gate * 1_000));
+    }
+    let saved = service.snapshot().unwrap();
+    assert_eq!(saved.covered, [1, 2]);
+    for invalid in [2, 4] {
+        let mut altered = saved.clone();
+        altered.covered.push(invalid);
+        assert_eq!(
+            KartService::restore(content.clone(), altered).unwrap_err(),
+            ServiceError::CorruptSnapshot { field: "covered" }
+        );
+    }
+    let mut restored = KartService::restore(content, saved).unwrap();
+    restored.set_gate(EntryGate::Enabled);
+    gate_claim(&mut restored, &context, 4.0, at(18_000));
+    assert_eq!(restored.session().unwrap().laps_completed(), 0);
+    gate_claim(&mut restored, &context, 3.0, at(19_000));
+    gate_claim(&mut restored, &context, 4.0, at(20_000));
+    assert_eq!(restored.session().unwrap().laps_completed(), 1);
+    assert!(restored.snapshot().unwrap().covered.is_empty());
+}
+
+#[test]
+fn a_finish_before_the_last_grid_state_does_not_reopen_the_race() {
+    let mut content = synthetic_content();
+    content.laps = 1;
+    content.progress_template.lap_limit = 1;
+    let mut service = enabled(content);
+    let context = synthetic_context();
+    service.begin(context, BEGIN_MS).unwrap();
+    service.tick(at(13_241)).unwrap();
+    for gate in 1..=4 {
+        gate_claim(&mut service, &context, gate as f32, at(13_241 + gate * 200));
+    }
+    assert_eq!(service.phase(), RacePhase::Finished);
+    // The scheduled state 9 would undo the results state 10.
+    assert!(service.tick(at(14_505)).unwrap().replies().is_empty());
+    assert_eq!(
+        service.tick(at(18_000)).unwrap().replies(),
+        [inner(GAME_STATE_SUBTYPE, &11_i32.to_le_bytes())]
+    );
 }
 
 /// The finish holds the board, then state 11 brings its Close X, once.

@@ -15,8 +15,7 @@ use npc_greetings::{
 use osfr_tools::gameplay::Gameplay;
 
 /// (content file, npc id, name, bound `Global.Text` id)
-const ROWS: [(&str, u64, &str, u32); 7] = [
-    ("merry_vale.json", 9500000422, "Rylan", 427591),
+const ROWS: [(&str, u64, &str, u32); 6] = [
     ("sanctuary.json", 9500000435, "Abacus Coinmiser", 5102533),
     ("snowhill.json", 9500000729, "Bruce", 4419632),
     ("durango_zoo.json", 9500000257, "Glenn", 116073),

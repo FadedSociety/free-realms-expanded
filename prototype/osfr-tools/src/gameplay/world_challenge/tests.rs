@@ -670,6 +670,7 @@ fn nenjai_revisits_the_ridge_but_only_the_current_appearance_can_score() {
         let remove = find(&gone.replies, &[35, 0, 3, 0]).unwrap();
         assert_eq!(remove[6..14], target.actor_id.to_le_bytes());
         assert_eq!(remove[23..27], row.stages[0].effect_id.to_le_bytes());
+        assert!(i32::from_le_bytes(remove[27..31].try_into().unwrap()) > 0, "vanish fade");
         assert!(spawns(&gone.replies).is_empty());
         let hidden = game.pet_tick(&here, now + route.reappear_ms - 1).unwrap_or_default();
         assert!(spawns(&hidden.replies).is_empty());
@@ -849,15 +850,28 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
                     }
                 }
                 kind => {
+                    let postal_label = match row.id {
+                        262 => Some(101003), // Party Invitation
+                        263 => Some(4095),   // Mailbox
+                        _ => None,
+                    };
+                    if postal_label.is_some() {
+                        assert_eq!(actors.len(), stage.count as usize, "partial course: {}", row.id);
+                    }
                     for actor in &actors {
                         let target = at([actor.position[0], actor.position[1], actor.position[2]]);
-                        if matches!(row.id, 216 | 224 | 227 | 232 | 241 | 243 | 246 | 262 | 265 | 301 | 311) {
+                        if let Some(label) = postal_label {
+                            assert_eq!(actor.name_string_id, label);
+                            assert_eq!(actor.hide_nameplate, 0);
+                        }
+                        if matches!(row.id, 216 | 224 | 227 | 232 | 241 | 243 | 246 | 262 | 263 | 265 | 301 | 311) {
                             let idle = tick(&mut game, target.clone(), now + 1);
                             assert!(find(&idle.replies, &[35, 0, 3, 0]).is_none(), "walk-over: {}", row.id);
                             let mut above = target.clone();
                             above.position[1] += 50.0;
                             let miss = send(&mut game, &above, &click(actor.actor_id), now + 2);
                             assert!(find(&miss.replies, &[35, 0, 3, 0]).is_none(), "wrong floor: {}", row.id);
+                            assert!(find(&miss.replies, &[45, 0, 3]).is_none(), "wrong floor credit: {}", row.id);
                         }
                         let throws = if kind == Kind::Volley { stage.count } else { 1 };
                         for _ in 0..throws {
@@ -1007,44 +1021,132 @@ fn trina_snowball_rounds_score_the_full_course_at_calvin_and_candi() {
     }
 }
 
-/// P-quest-games: Postman: Bixie Buds's game, through Honey's menu. Ten buds are laid out around
-/// her, each is taken by a click, and clicking Honey wins the run, pays the row once and
-/// credits `FinishMinigame(243)`.
+#[test]
+fn soccer_barrel_requires_distinct_balls_before_reporting_to_eddie() {
+    const QUEST: u32 = 3_140_017;
+    const BARREL: u64 = 9_600_000_534;
+    const EDDIE: u64 = 9_000_000_053;
+    let id = world_challenge::MISSING_SOCCER_BALLS;
+    let mut game = game();
+    let profiles = game.profiles.as_mut().unwrap();
+    profiles.unlock(52).unwrap();
+    profiles.activate(52).unwrap();
+    game.bind_npc_quest_catalogue(&crate::content::bundled_content(), 1).unwrap();
+    let player = where_is(&game, BARREL);
+    game.update_npc_visibility(&player).unwrap();
+    let actor = 100_000_004_281;
+    assert_eq!(game.npc_table().unwrap().content_key(actor), Some(BARREL));
+    let early = send(&mut game, &player, &click(actor), T0);
+    assert!(find(&early.replies, &[26, 0, 9, 0]).is_none());
+    assert!(!game.challenge_available(id));
+    let engine = game.npc_quests.as_mut().unwrap();
+    assert!(engine.offer(QUEST, EDDIE).changed);
+    assert!(engine.accept(QUEST).changed);
+    let (player, instance, card) = offer(&mut game, BARREL, 415017, T0 + 100);
+    let info = find(&card.replies, &[39, 0, 16]).unwrap();
+    assert_eq!(&info[31..35], &8_i32.to_le_bytes(), "Soccer Star type, not job ID 52");
+    let go = send(&mut game, &player, &lifecycle(5, instance), T0 + 200);
+    let goal = find(&go.replies, &[47, 0, 1]).unwrap();
+    assert_eq!(&goal[11..15], &415123_u32.to_le_bytes());
+    assert_eq!(&goal[17..21], &0_u32.to_le_bytes(), "no Secondary prefix");
+    let balls: Vec<_> = spawns(&go.replies).into_iter()
+        .filter(|n| world_challenge::is_challenge_prop(n.actor_id)).collect();
+    assert_eq!(balls.len(), 8);
+    assert!(balls.iter().all(|ball| ball.model_id == 487));
+    let coins = game.inventory.state().coins;
+    let touch = |game: &mut Gameplay, index: usize, second| {
+        let position = balls[index].position[..3].try_into().unwrap();
+        game.pet_tick(&at(position), T0 + second * 1_000_u64).unwrap_or_default()
+    };
+    for (second, index) in (1_u64..).zip([0, 0, 3, 4, 1, 5, 7, 6]) {
+        touch(&mut game, index, second);
+    }
+    assert_eq!(game.inventory.state().coins, coins);
+    assert_eq!(game.npc_quests.as_ref().unwrap().progress(QUEST).unwrap().counts, [0, 0]);
+    let mut abandoned = game.clone();
+    abandoned.npc_quests = None;
+    touch(&mut abandoned, 2, 9);
+    assert!(!abandoned.world_challenge.is_active());
+    assert_eq!(abandoned.inventory.state().coins, coins);
+
+    let win = touch(&mut game, 2, 9);
+    assert_eq!(find(&win.replies, &[39, 0, 18]).unwrap()[15], 1);
+    assert_eq!(game.npc_quests.as_ref().unwrap().progress(QUEST).unwrap().counts, [1, 0]);
+    assert!(!game.challenge_available(id), "report to Eddie instead of farming the barrel");
+    touch(&mut game, 2, 10);
+    assert_eq!(game.inventory.state().coins, coins + 60);
+}
+
+#[test]
+fn old_soccer_conversation_preserves_earned_rewards_only_at_eddie() {
+    use crate::quest_engine::{QuestEngine, QuestProgress, QuestStatus};
+    const ID: u32 = 3_140_017;
+    let dir = crate::content::bundled_content();
+    let engine = QuestEngine::from_split_content(&dir, 1, Default::default(), None).unwrap();
+    for (status, pending, counts) in [
+        (QuestStatus::Active, false, [0, 0]),
+        (QuestStatus::Active, true, [1, 1]),
+        (QuestStatus::Completed, false, [1, 1]),
+    ] {
+        let mut state = engine.state().clone();
+        state.quests.insert(ID, QuestProgress { status: status.clone(), counts: vec![1] });
+        state.pending_turnin = pending.then_some(ID);
+        state.pending_turnin_actor = pending.then_some(9_500_003_335);
+        let restored = QuestEngine::from_split_content(&dir, 1, Default::default(), Some(state)).unwrap();
+        let progress = restored.progress(ID).unwrap();
+        assert_eq!(progress.status, status);
+        assert_eq!(progress.counts, counts);
+        assert_eq!(restored.pending_turnin_actor(), pending.then_some(9_000_000_053));
+    }
+}
+
+/// The keg starts the game. The ten mandatory and five optional flowers look identical.
 #[test]
 fn bixie_bud_blitz_collects_the_buds_and_returns_to_honey_for_the_postman_quest() {
+    const KEG: u64 = 9_600_000_243;
+    const SCENERY: u64 = 100_000_033_133;
+    assert!(!game().challenge_available(BIXIE_BUD_BLITZ));
     let mut game = ready(POSTMAN, BIXIE_BUD_BLITZ);
     let coins = game.inventory.state().coins;
     let row = shipped_row(&game, BIXIE_BUD_BLITZ);
-    assert_eq!(row.giver, HONEY, "Honey offers it");
-    let (player, instance, _) = offer(&mut game, HONEY, row.name_id, T0);
+    let (player, instance, _) = offer(&mut game, KEG, row.name_id, T0);
+    let scenery_visible = |g: &Gameplay| g.npc_table().unwrap().visible().contains(&SCENERY);
+    assert!(scenery_visible(&game));
+    let other = game.clone();
     let go = send(&mut game, &player, &lifecycle(5, instance), T0 + 100);
-    let buds = spawns(&go.replies);
-    assert_eq!(buds.len(), row.stages[0].count as usize, "the row's buds are laid out");
-    assert!(
-        buds.iter().all(|bud| bud.model_id == row.stages[0].model_id),
-        "every bud wears the row's model"
-    );
+    assert!(scenery_visible(&other) && !scenery_visible(&game));
+    // A visibility refresh also draws unrelated actors which now fit the viewer cap.
+    let added = spawns(&go.replies);
+    assert!(added.iter().all(|npc| npc.name_string_id != 22612), "no scenery buds alongside the clickable ones");
+    let mut buds: Vec<_> = added.into_iter()
+        .filter(|npc| world_challenge::is_challenge_prop(npc.actor_id)).collect();
+    assert_eq!(buds.len(), 15);
+    assert!(buds.iter().all(|bud| bud.model_id == 256 && bud.hide_nameplate == 1));
+    let mut quit = game.clone();
+    send(&mut quit, &player, &lifecycle(6, instance), T0 + 200);
+    assert!(scenery_visible(&quit));
+    assert_eq!(quit.inventory.state().coins, coins);
 
-    let last = take_every_thing(&mut game, &buds, T0 + 1_000);
-    assert!(
-        find(&last.replies, &[39, 0, 18]).is_none(),
-        "the buds alone do not win: the return stage is still open"
-    );
-    assert!(game.world_challenge.is_active());
+    buds.reverse(); // Bonus GUIDs first must still advance the primary counter.
+    let honey = where_is(&game, HONEY);
+    take_every_thing(&mut game, &buds[..10], T0 + 1_000);
+    let mut basic = game.clone();
+    let hand_in = send(&mut basic, &honey, &click(HONEY), T0 + 2_000);
+    assert_eq!(find(&hand_in.replies, &[39, 0, 18]).unwrap()[15], 1);
+    assert_eq!(basic.inventory.state().coins, coins + 10);
+    assert!(scenery_visible(&basic));
 
-    let idle = game.pet_tick(&player, T0 + 5_000).unwrap_or_default();
-    assert!(find(&idle.replies, &[39, 0, 18]).is_none());
+    let last = take_every_thing(&mut game, &buds[10..], T0 + 3_000);
+    assert!(find(&last.replies, &[39, 0, 18]).is_none(), "return to Honey required");
     assert_eq!(game.inventory.state().coins, coins);
-    let back = send(&mut game, &player, &click(HONEY), T0 + 5_100);
-    let won = find(&back.replies, &[39, 0, 18]).expect("the result at Honey");
-    assert_eq!(won[15], 1, "won");
-    assert!(back.changed, "the payout is a save");
-    assert_eq!(game.inventory.state().coins, coins + row.coins, "the row's coins, once");
+    let back = send(&mut game, &honey, &click(HONEY), T0 + 5_100);
+    assert_eq!(find(&back.replies, &[39, 0, 18]).unwrap()[15], 1);
+    assert!(back.changed && scenery_visible(&game));
+    assert_eq!(game.inventory.state().coins, coins + 14);
     let quest = game.npc_quests.as_ref().unwrap().progress(1).unwrap();
     assert_eq!(quest.counts, vec![1], "FinishMinigame(243) credited");
-
-    let _ = game.pet_tick(&player, T0 + 6_000);
-    assert_eq!(game.inventory.state().coins, coins + row.coins, "paid once");
+    let _ = game.pet_tick(&honey, T0 + 6_000);
+    assert_eq!(game.inventory.state().coins, coins + 14, "paid once");
     assert!(!game.world_challenge.is_active());
 }
 

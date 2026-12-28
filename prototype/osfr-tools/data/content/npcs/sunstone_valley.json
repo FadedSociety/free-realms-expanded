@@ -1316,7 +1316,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) 406792–98 and 411015: Ben stays near Precious and nearby tumbleweeds. Place him on the mesa between the Rumbledome and the path to the pond. Reconstructed from the FabledRealms minimap and zone_0 ground and collision, not a captured transform.",
+      "position_reason": "(R) Retain the mesa site between the Rumbledome and the pond path on zone_0 ground. Ben stays with Precious during the tumbleweed task (406796); this does not locate a permanent pen or establish his exact site.",
       "source": [
         {
           "kind": "client",
@@ -1551,17 +1551,17 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "FabledRealms minimap and startup POI 151 (Rumble Ridge)."
+            "evidence": "Global.Text 406794, 406798 and 411015: Sunstone Gateway, near tumbleweeds. FabledRealms POI 151 and zone_0.hgt provide the regional anchor and height."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) 406792–98 and 411015: Ben stays near Precious and nearby tumbleweeds. Place him on the mesa between the Rumbledome and the path to the pond. Reconstructed from the FabledRealms minimap and zone_0 ground and collision, not a captured transform."
+            "evidence": "(R) The spot near the pond path is inferred; the client gives no coordinates."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) 406792–98 and 411015: Ben stays near Precious and nearby tumbleweeds. Place him on the mesa between the Rumbledome and the path to the pond. Reconstructed from the FabledRealms minimap and zone_0 ground and collision, not a captured transform."
+            "evidence": "(R) 406796 describes one quest stage, not a permanent location."
           }
         ],
         "position_w": [
@@ -1609,37 +1609,33 @@
         "model_id": [
           {
             "kind": "client",
-            "evidence": "Models.txt 1639 dwarf_m_biker.adr."
+            "evidence": "Resources/Models.txt: 1639 dwarf_m_biker.adr."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) Gateway Freewheeler dwarf, using the Rumble Ridge biker body as on Broheim Backfire. Individual appearance unknown."
+            "evidence": "(R) The male biker body used by Broheim Backfire is a regional approximation, not a recovered appearance."
           }
         ],
         "model_file_name": [
           {
             "kind": "client",
-            "evidence": "Models.txt 1639 dwarf_m_biker.adr."
+            "evidence": "Resources/Models.txt: 1639 dwarf_m_biker.adr."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) Gateway Freewheeler dwarf, using the Rumble Ridge biker body as on Broheim Backfire. Individual appearance unknown."
+            "evidence": "(R) The male biker body used by Broheim Backfire is a regional approximation, not a recovered appearance."
           }
         ],
-        "greeting_string_id": [
+        "greeting_reason": [
           {
             "kind": "client",
-            "evidence": "Global.Text 406792, 406793: Ben Dawnsun speaks the opening offer."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) Use the opening offer on Talk. A separate idle greeting is not established."
+            "evidence": "Global.Text 406792–94 ask the player to investigate Precious’s fears; quest 3958622 uses 406792 as its introduction."
           }
         ]
       },
       "model_id": 1639,
       "model_file_name": "dwarf_m_biker.adr",
-      "greeting_string_id": 406792
+      "greeting_reason": "Global.Text 406792 is the Poodle Panic offer. No independent greeting is established for Ben."
     },
     {
       "npc_id": 9500000801,
@@ -3060,11 +3056,25 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2702; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4035 (ModelId=4759, ModelFileName=horse_f_nosaddle.adr, NameId=413069)."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Emmie Summersong drgrwrODmUg 178-184s, 200s: Brighteyes beside Dash has a blue muzzle and legs without white stockings, matching horse_f_nosaddle.adr basicnosaddle-solidcolor."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) drgrwrODmUg 178-184s, 200s: Brighteyes has a bright blue coat and dark mane. The blue tint in horse_f_nosaddle.adr is skyblue."
+          }
         ]
       },
       "heading": -1.618694,
       "model_id": 4759,
-      "model_file_name": "horse_f_nosaddle.adr"
+      "model_file_name": "horse_f_nosaddle.adr",
+      "texture_alias": "basicnosaddle-solidcolor",
+      "tint_alias": "skyblue"
     },
     {
       "npc_id": 9500000805,
@@ -5290,11 +5300,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2700; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4033 (ModelId=4759, ModelFileName=horse_f_nosaddle.adr, NameId=413074)."
           }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Emmie Summersong drgrwrODmUg 150-156s: Chance beside Rhythm has a blue coat with the white blaze and stockings of the default horse_f_nosaddle.adr texture. Its blue tint is skyblue."
+          }
         ]
       },
       "heading": -0.06508,
       "model_id": 4759,
-      "model_file_name": "horse_f_nosaddle.adr"
+      "model_file_name": "horse_f_nosaddle.adr",
+      "tint_alias": "skyblue"
     },
     {
       "npc_id": 9500000810,
@@ -6578,11 +6595,25 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2703; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4036 (ModelId=4758, ModelFileName=horse_m_nosaddle.adr, NameId=413070)."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Emmie Summersong drgrwrODmUg 178-184s, 200s: Dash has irregular white patches across the neck and flank as well as white legs, matching horse_m_nosaddle.adr nosaddle-spotty."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) drgrwrODmUg 178-184s, 200s: the colored patches on Dash are red, also visible beside Brighteyes in G2tF5uF5cBE 644s. The red tint in horse_m_nosaddle.adr is barndoor."
+          }
         ]
       },
       "heading": -0.401374,
       "model_id": 4758,
-      "model_file_name": "horse_m_nosaddle.adr"
+      "model_file_name": "horse_m_nosaddle.adr",
+      "texture_alias": "nosaddle-spotty",
+      "tint_alias": "barndoor"
     },
     {
       "npc_id": 9500000813,
@@ -6645,6 +6676,7 @@
       ],
       "capture_match": null,
       "position_reason": "(R) 407729–30 and 409198 identify Durgin among the Gateway Freewheelers. Use the road near the biker houses (prop_placements_2014.tsv:26834–35). Ground from zone_0.hgt; exact transform not recorded.",
+      "greeting_reason": "407729–30 are instructions to interview Durgin, 409198 is his name, and 409207 is assigned to that quest step. No neutral greeting is established.",
       "source": [
         {
           "kind": "client",
@@ -6851,6 +6883,10 @@
             "kind": "reconstructed",
             "evidence": "(R) 407729–30 and 409198 identify Durgin among the Gateway Freewheelers. Use the road near the biker houses (prop_placements_2014.tsv:26834–35). Ground from zone_0.hgt; exact transform not recorded."
           }
+        ],
+        "greeting_reason": [
+          {"kind": "client", "evidence": "Global.Text 407729–30 and 409198 identify an interview target, not direct speech."},
+          {"kind": "video", "evidence": "W07xMj0is8I 2:06 and G2tF5uF5cBE 3:30-3:50: no identifiable Durgin interaction or neutral line on either pass."}
         ],
         "position_w": [
           {
@@ -10258,7 +10294,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Rumble Ridge (wiki). Dorn sends the player to him (Bike Retrieval: \"Speak with Golmie Greasebeard\"). [video: one nameplate spelled \"Golmie Greaterbeard\" under the banner Sunstone Valley Rare Exploration / Abandoned Mine, Mgm7Ux7ee9k/00020; see Conflicts 3]"
+        "Rumble Ridge (wiki). Dorn sends the player to him (Bike Retrieval: \"Speak with Golmie Greasebeard\"). [video: W07xMj0is8I@80–82 shows Golmie Greasebeard opposite Headmaster Merk outside the round door; Mgm7Ux7ee9k@20 shows a directional marker, not a body at the Abandoned Mine.]"
       ],
       "quests_given": [
         {
@@ -11009,6 +11045,7 @@
       ],
       "capture_match": null,
       "position_reason": "(R) 406706, 406710, 406714 and 406718 place Griff with the Freewheelers of the Sunstone Gateway. Place him between the diner and the workshop. Ground from zone_0.hgt; exact transform not recorded.",
+      "greeting_reason": "Griff's 406704 and 406707 open and close Who's in Charge Here? His next three offers concern specific stages of the dispute, not a neutral greeting.",
       "source": [
         {
           "kind": "client",
@@ -11231,6 +11268,10 @@
             "kind": "reconstructed",
             "evidence": "(R) 406706, 406710, 406714 and 406718 place Griff with the Freewheelers of the Sunstone Gateway. Place him between the diner and the workshop. Ground from zone_0.hgt; exact transform not recorded."
           }
+        ],
+        "greeting_reason": [
+          {"kind": "client", "evidence": "Global.Text 406704–19: four sequential Gateway offers, descriptions and hand-ins, starting with the interview."},
+          {"kind": "video", "evidence": "G2tF5uF5cBE 4:26-4:28: passing below the Roadhouse; no interaction that establishes a separate greeting."}
         ],
         "position_w": [
           {
@@ -12296,11 +12337,25 @@
             "kind": "reconstructed",
             "evidence": "(R) W126: use this verified speaker's locale speech as the fixed Talk greeting. The original server greeting/phase binding is not recovered; no text is invented."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Emmie Summersong drgrwrODmUg 48-50s and the reverse approach in G2tF5uF5cBE 656-658s: Honeydew by the rainbow bridge has a cream mane and tail with colored legs, matching horse_f_nosaddle.adr nosaddle-palomino."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) drgrwrODmUg 48-50s and G2tF5uF5cBE 656-658s away from the bridge glare: Honeydew's pale lavender coat matches the lighter of the two purple horse_f_nosaddle.adr tints, amethyst."
+          }
         ]
       },
       "heading": -0.489035,
       "model_id": 4759,
       "model_file_name": "horse_f_nosaddle.adr",
+      "texture_alias": "nosaddle-palomino",
+      "tint_alias": "amethyst",
       "greeting_string_id": 413082
     },
     {
@@ -12671,7 +12726,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"In front of the Rumbledome\" (1734796972, 1783510608). [video: dialog 2nq801iM8kU/00162, /00166, /00178]"
+        "\"In front of the Rumbledome\" (1734796972, 1783510608). [video: 2nq801iM8kU@158 shows Ironteeth on the approach outside the metal arch with a card icon; @162 shows the Play Cards dialogue.]"
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -12685,9 +12740,9 @@
       ],
       "services_reason": null,
       "position": [
-        435.835,
-        71.499,
-        1837.821
+        440.1,
+        71.0215,
+        1832.6
       ],
       "position_w": null,
       "rotation": [
@@ -12696,18 +12751,12 @@
         0.0,
         0.4514340581342132
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 146,
-          "poi_name": "The Rumbledome",
-          "match_score": 14
-        }
-      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 146 by longest normalized whole-name score 14; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 4.6 m north from [429.72153, 71.52556, 1840.5303] to [434.22, 71.508, 1841.53], world editor /api/probe: stand.y 71.508 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) 2nq801iM8kU 2:38: Left of the arena approach, about 15 m outside the barred door at 427.73,1841.44. Ring registered against Don’s overlook and the red door marker; Emmie W07xMj0is8I 1:46–1:54 confirms the entrance. Retain the existing outward facing. Position estimated to within about 2 m by matching the quest ring to the 2014 minimap, not captured. Height from the world terrain.",
       "source": [
         {
           "kind": "client",
@@ -12728,6 +12777,26 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) FRX playtest P67: offset from entrance anchor onto nearby sampled clear ground; keep doorway usable."
+        },
+        {
+          "kind": "video",
+          "evidence": "2nq801iM8kU 2:42: Ironteeth offers Play Cards! (439430) and Goodbye. (14559) on the quest page, not as ambient speech."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442209–442212: opening challenge then each subsequent deck; 5100310 directs the player back to Don after the release."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Later challenges follow the localized deck order. The reminder is on a return visit, not an automatic second page."
+        },
+        {
+          "kind": "video",
+          "evidence": "2nq801iM8kU 2:38: Left of the arena approach, about 15 m outside the barred door at 427.73,1841.44. Ring registered against Don’s overlook and the red door marker; Emmie W07xMj0is8I 1:46–1:54 confirms the entrance. Retain the existing outward facing."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
         }
       ],
       "field_sources": {
@@ -13069,18 +13138,22 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=146 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=146 NameId=439064 matches native name_string_id."
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:38: Left of the arena approach, about 15 m outside the barred door at 427.73,1841.44. Ring registered against Don’s overlook and the red door marker; Emmie W07xMj0is8I 1:46–1:54 confirms the entrance. Retain the existing outward facing."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:38: Left of the arena approach, about 15 m outside the barred door at 427.73,1841.44. Ring registered against Don’s overlook and the red door marker; Emmie W07xMj0is8I 1:46–1:54 confirms the entrance. Retain the existing outward facing."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "position_w": [
@@ -13091,36 +13164,52 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=146 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=146 NameId=439064 matches native name_string_id."
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:38: Left of the arena approach, about 15 m outside the barred door at 427.73,1841.44. Ring registered against Don’s overlook and the red door marker; Emmie W07xMj0is8I 1:46–1:54 confirms the entrance. Retain the existing outward facing."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:38: Left of the arena approach, about 15 m outside the barred door at 427.73,1841.44. Ring registered against Don’s overlook and the red door marker; Emmie W07xMj0is8I 1:46–1:54 confirms the entrance. Retain the existing outward facing."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:38: Left of the arena approach, about 15 m outside the barred door at 427.73,1841.44. Ring registered against Don’s overlook and the red door marker; Emmie W07xMj0is8I 1:46–1:54 confirms the entrance. Retain the existing outward facing."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:38: Left of the arena approach, about 15 m outside the barred door at 427.73,1841.44. Ring registered against Don’s overlook and the red door marker; Emmie W07xMj0is8I 1:46–1:54 confirms the entrance. Retain the existing outward facing."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:38: Left of the arena approach, about 15 m outside the barred door at 427.73,1841.44. Ring registered against Don’s overlook and the red door marker; Emmie W07xMj0is8I 1:46–1:54 confirms the entrance. Retain the existing outward facing."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "capture_match": [
@@ -13146,11 +13235,82 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "quest_replies": [
+          {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:42: Ironteeth offers Play Cards! (439430) and Goodbye. (14559) on the quest page, not as ambient speech."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442209–442212: opening challenge then each subsequent deck; 5100310 directs the player back to Don after the release."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Later challenges follow the localized deck order. The reminder is on a return visit, not an automatic second page."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:38: Left of the arena approach, about 15 m outside the barred door at 427.73,1841.44. Ring registered against Don’s overlook and the red door marker; Emmie W07xMj0is8I 1:46–1:54 confirms the entrance. Retain the existing outward facing."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
+          }
         ]
       },
       "model_id": 4206,
       "model_file_name": "dwarf_m_ironteeth.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "quest_replies": [
+        {
+          "quest_id": 3040062,
+          "objective_ids": [
+            2
+          ],
+          "text_id": 442209,
+          "response_text_id": 14559,
+          "duel_game": 1095
+        },
+        {
+          "quest_id": 3040062,
+          "objective_ids": [
+            3
+          ],
+          "text_id": 442210,
+          "response_text_id": 14559,
+          "duel_game": 1096
+        },
+        {
+          "quest_id": 3040062,
+          "objective_ids": [
+            4
+          ],
+          "text_id": 442211,
+          "response_text_id": 14559,
+          "duel_game": 1097
+        },
+        {
+          "quest_id": 3040062,
+          "objective_ids": [
+            5
+          ],
+          "text_id": 442212,
+          "response_text_id": 14559,
+          "duel_game": 1098
+        },
+        {
+          "quest_id": 3040062,
+          "objective_ids": [
+            7
+          ],
+          "text_id": 5100310,
+          "response_text_id": 14559
+        }
+      ],
+      "heading": 2.204849
     },
     {
       "npc_id": 9500000826,
@@ -14049,7 +14209,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Near the abandoned mine in Rumble Ridge\" (749728313, 2064436560); \"the old mine site\" (1691882372). [video: dialog \"I'm Junkmaker Jort, this is my territory\", 2nq801iM8kU/00090, /00094]"
+        "\"Near the abandoned mine in Rumble Ridge\" (749728313, 2064436560); \"the old mine site\" (1691882372). [video: 2nq801iM8kU@86 shows Jort beside Crackshot's cage below the timbers; @90 shows the Play Cards dialogue.]"
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -14063,29 +14223,23 @@
       ],
       "services_reason": null,
       "position": [
-        502.73,
-        70.317,
-        1774.56
+        532.3,
+        54.245,
+        1711.6
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.14703497991044753,
+        0.21643946114846713,
         0.0,
-        0.9891312929448417
+        0.9762960409925676
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 151,
-          "poi_name": "Rumble Ridge",
-          "match_score": 12
-        }
-      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 151 by longest normalized whole-name score 12; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 0.7 m north-west from [502.23178, 70.25963, 1775.0615] to [502.73, 70.317, 1774.56], world editor /api/probe: stand.y 70.317 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) 2nq801iM8kU 1:26: The objective ring below the abandoned mine braces agrees with the 2014 log support and tool crates at X 529–536, Z 1704–1705. Faces east-northeast, away from the timbers. Position estimated to within about 2 m by matching the quest ring to the 2014 minimap, not captured. Height from the world terrain.",
       "source": [
         {
           "kind": "client",
@@ -14102,6 +14256,26 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "2nq801iM8kU 1:30: Junkmaker Jort offers Play Cards! (439430) and Goodbye. (14559) on the quest page, not as ambient speech."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442201–442204: opening challenge then each subsequent deck; 5100306 directs the player back to Don after the release."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Later challenges follow the localized deck order. The reminder is on a return visit, not an automatic second page."
+        },
+        {
+          "kind": "video",
+          "evidence": "2nq801iM8kU 1:26: The objective ring below the abandoned mine braces agrees with the 2014 log support and tool crates at X 529–536, Z 1704–1705. Faces east-northeast, away from the timbers."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
         }
       ],
       "field_sources": {
@@ -14443,18 +14617,22 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=151 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=151 NameId=1694 matches native name_string_id."
+            "kind": "video",
+            "evidence": "2nq801iM8kU 1:26: The objective ring below the abandoned mine braces agrees with the 2014 log support and tool crates at X 529–536, Z 1704–1705. Faces east-northeast, away from the timbers."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 1:26: The objective ring below the abandoned mine braces agrees with the 2014 log support and tool crates at X 529–536, Z 1704–1705. Faces east-northeast, away from the timbers."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "position_w": [
@@ -14465,36 +14643,52 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=151 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=151 NameId=1694 matches native name_string_id."
+            "kind": "video",
+            "evidence": "2nq801iM8kU 1:26: The objective ring below the abandoned mine braces agrees with the 2014 log support and tool crates at X 529–536, Z 1704–1705. Faces east-northeast, away from the timbers."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 1:26: The objective ring below the abandoned mine braces agrees with the 2014 log support and tool crates at X 529–536, Z 1704–1705. Faces east-northeast, away from the timbers."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 1:26: The objective ring below the abandoned mine braces agrees with the 2014 log support and tool crates at X 529–536, Z 1704–1705. Faces east-northeast, away from the timbers."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 1:26: The objective ring below the abandoned mine braces agrees with the 2014 log support and tool crates at X 529–536, Z 1704–1705. Faces east-northeast, away from the timbers."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 1:26: The objective ring below the abandoned mine braces agrees with the 2014 log support and tool crates at X 529–536, Z 1704–1705. Faces east-northeast, away from the timbers."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "capture_match": [
@@ -14520,11 +14714,82 @@
             "kind": "reconstructed",
             "evidence": "(R) Resources/Models.txt: robgoblin_m_junkmaster.adr, the junk-themed robgoblin; the wiki's Robgoblins list names Jort; checked with lab/tools/model-view (2026-11-08)."
           }
+        ],
+        "quest_replies": [
+          {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 1:30: Junkmaker Jort offers Play Cards! (439430) and Goodbye. (14559) on the quest page, not as ambient speech."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442201–442204: opening challenge then each subsequent deck; 5100306 directs the player back to Don after the release."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Later challenges follow the localized deck order. The reminder is on a return visit, not an automatic second page."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 1:26: The objective ring below the abandoned mine braces agrees with the 2014 log support and tool crates at X 529–536, Z 1704–1705. Faces east-northeast, away from the timbers."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
+          }
         ]
       },
       "model_id": 4202,
       "model_file_name": "robgoblin_m_junkmaster.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "quest_replies": [
+        {
+          "quest_id": 3040059,
+          "objective_ids": [
+            2
+          ],
+          "text_id": 442201,
+          "response_text_id": 14559,
+          "duel_game": 1087
+        },
+        {
+          "quest_id": 3040059,
+          "objective_ids": [
+            3
+          ],
+          "text_id": 442202,
+          "response_text_id": 14559,
+          "duel_game": 1088
+        },
+        {
+          "quest_id": 3040059,
+          "objective_ids": [
+            4
+          ],
+          "text_id": 442203,
+          "response_text_id": 14559,
+          "duel_game": 1089
+        },
+        {
+          "quest_id": 3040059,
+          "objective_ids": [
+            5
+          ],
+          "text_id": 442204,
+          "response_text_id": 14559,
+          "duel_game": 1090
+        },
+        {
+          "quest_id": 3040059,
+          "objective_ids": [
+            7
+          ],
+          "text_id": 5100306,
+          "response_text_id": 14559
+        }
+      ],
+      "heading": 0.436332
     },
     {
       "npc_id": 9500000827,
@@ -15776,11 +16041,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2704; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4037 (ModelId=4758, ModelFileName=horse_m_nosaddle.adr, NameId=413071)."
           }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Emmie Summersong drgrwrODmUg 186-190s: Licorice opposite Dash is nearly black, also seen in daylight in G2tF5uF5cBE 642-644s. The darkest horse_m_nosaddle.adr coat tint is navy (39, 46, 67)."
+          }
         ]
       },
       "heading": -2.978361,
       "model_id": 4758,
-      "model_file_name": "horse_m_nosaddle.adr"
+      "model_file_name": "horse_m_nosaddle.adr",
+      "tint_alias": "navy"
     },
     {
       "npc_id": 9500000830,
@@ -17039,11 +17311,25 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2698; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4031 (ModelId=4759, ModelFileName=horse_f_nosaddle.adr, NameId=413075)."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Emmie Summersong drgrwrODmUg 138-144s: Lovely near Serendipity has a dark mane and a continuous red coat without white socks, matching horse_f_nosaddle.adr basicnosaddle-solidcolor."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) drgrwrODmUg 138-144s: Lovely's deep red coat matches mahogany, the red tint in horse_f_nosaddle.adr."
+          }
         ]
       },
       "heading": -3.036194,
       "model_id": 4759,
-      "model_file_name": "horse_f_nosaddle.adr"
+      "model_file_name": "horse_f_nosaddle.adr",
+      "texture_alias": "basicnosaddle-solidcolor",
+      "tint_alias": "mahogany"
     },
     {
       "npc_id": 9500000833,
@@ -17910,11 +18196,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2693; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4026 (ModelId=4758, ModelFileName=horse_m_nosaddle.adr, NameId=413067)."
           }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Emmie Summersong drgrwrODmUg 34-38s and G2tF5uF5cBE 658-660s: Marzipan at the path fork has a pale golden coat with the default horse_m_nosaddle.adr dark muzzle and legs. Its light gold tint is beige."
+          }
         ]
       },
       "heading": -0.673095,
       "model_id": 4758,
-      "model_file_name": "horse_m_nosaddle.adr"
+      "model_file_name": "horse_m_nosaddle.adr",
+      "tint_alias": "beige"
     },
     {
       "npc_id": 9500000835,
@@ -18297,7 +18590,7 @@
       ],
       "enemy_kind": "Runs the \"Monster Mesa Travel Company\" (658083063) and holds Magetech. A wanted-style line reads \"Wanted KO'd or alive for overcharging for tours of Sunstone Valley\" (219244888; matched to him by wording).",
       "location_evidence": [
-        "\"Near the Manguana Oasis in Rumble Ridge\" (3491510185, 3771261332). [video: dialog 2nq801iM8kU/00054, /00062]"
+        "\"Near the Manguana Oasis in Rumble Ridge\" (3491510185, 3771261332). [video: 2nq801iM8kU@50 shows Milo hovering between the chained skull gate and Magetech's cage; @54 shows the Play Cards dialogue.]"
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -18311,29 +18604,23 @@
       ],
       "services_reason": null,
       "position": [
-        498.32,
-        70.012,
-        1776.08
+        634.0,
+        82.875,
+        1772.3
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.14703497991044753,
+        -0.3826833568853094,
         0.0,
-        0.9891312929448417
+        0.9238795637760319
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 151,
-          "poi_name": "Rumble Ridge",
-          "match_score": 12
-        }
-      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 151 by longest normalized whole-name score 12; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 1.1 m south-west from [499.3227, 70.0371, 1776.581353] to [498.32, 70.012, 1776.08], world editor /api/probe: stand.y 70.012 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) 2nq801iM8kU 0:50: Quest ring east of the skull gate. Red gate marker at 632.14,1757.59 agrees with the 2014 combat gate at 631.97,1757.62. Faces southeast down the approach. Use the caster stance for hover, not a raised ground anchor. Position estimated to within about 2 m by matching the quest ring to the 2014 minimap, not captured. Height from the world terrain.",
       "source": [
         {
           "kind": "client",
@@ -18350,6 +18637,34 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "2nq801iM8kU 0:54: Milo E. Lizardo offers Play Cards! (439430) and Goodbye. (14559) on the quest page, not as ambient speech."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442197–442200: opening challenge then each subsequent deck; 5100304 directs the player back to Don after the release."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Later challenges follow the localized deck order. The reminder is on a return visit, not an automatic second page."
+        },
+        {
+          "kind": "video",
+          "evidence": "2nq801iM8kU 0:50: Quest ring east of the skull gate. Red gate marker at 632.14,1757.59 agrees with the 2014 combat gate at 631.97,1757.62. Faces southeast down the approach. Use the caster stance for hover, not a raised ground anchor."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
+        },
+        {
+          "kind": "video",
+          "evidence": "2nq801iM8kU 0:50–0:54: Brown scales, pale chest wraps, turquoise band, green feather crown and gold staff. The plain body has neither the crown nor the staff. The shaman default has purple feathers."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 4047 manguana_m_shaman.adr, texture alias milo selects manguana_m_shaman_milo.dds."
         }
       ],
       "field_sources": {
@@ -18703,18 +19018,22 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=151 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=151 NameId=1694 matches native name_string_id."
+            "kind": "video",
+            "evidence": "2nq801iM8kU 0:50: Quest ring east of the skull gate. Red gate marker at 632.14,1757.59 agrees with the 2014 combat gate at 631.97,1757.62. Faces southeast down the approach. Use the caster stance for hover, not a raised ground anchor."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 0:50: Quest ring east of the skull gate. Red gate marker at 632.14,1757.59 agrees with the 2014 combat gate at 631.97,1757.62. Faces southeast down the approach. Use the caster stance for hover, not a raised ground anchor."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "position_w": [
@@ -18725,36 +19044,52 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=151 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=151 NameId=1694 matches native name_string_id."
+            "kind": "video",
+            "evidence": "2nq801iM8kU 0:50: Quest ring east of the skull gate. Red gate marker at 632.14,1757.59 agrees with the 2014 combat gate at 631.97,1757.62. Faces southeast down the approach. Use the caster stance for hover, not a raised ground anchor."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 0:50: Quest ring east of the skull gate. Red gate marker at 632.14,1757.59 agrees with the 2014 combat gate at 631.97,1757.62. Faces southeast down the approach. Use the caster stance for hover, not a raised ground anchor."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 0:50: Quest ring east of the skull gate. Red gate marker at 632.14,1757.59 agrees with the 2014 combat gate at 631.97,1757.62. Faces southeast down the approach. Use the caster stance for hover, not a raised ground anchor."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 0:50: Quest ring east of the skull gate. Red gate marker at 632.14,1757.59 agrees with the 2014 combat gate at 631.97,1757.62. Faces southeast down the approach. Use the caster stance for hover, not a raised ground anchor."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 0:50: Quest ring east of the skull gate. Red gate marker at 632.14,1757.59 agrees with the 2014 combat gate at 631.97,1757.62. Faces southeast down the approach. Use the caster stance for hover, not a raised ground anchor."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "capture_match": [
@@ -18771,20 +19106,110 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Resources/Models.txt: manguana_m_base.adr, the lizard folk's plain body, from the surname; no client model or wiki picture names Milo (2026-11-08)."
+            "kind": "video",
+            "evidence": "2nq801iM8kU 0:50–0:54: Brown scales, pale chest wraps, turquoise band, green feather crown and gold staff. The plain body has neither the crown nor the staff. The shaman default has purple feathers."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 4047 manguana_m_shaman.adr, texture alias milo selects manguana_m_shaman_milo.dds."
           }
         ],
         "model_file_name": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 0:50–0:54: Brown scales, pale chest wraps, turquoise band, green feather crown and gold staff. The plain body has neither the crown nor the staff. The shaman default has purple feathers."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 4047 manguana_m_shaman.adr, texture alias milo selects manguana_m_shaman_milo.dds."
+          }
+        ],
+        "quest_replies": [
+          {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 0:54: Milo E. Lizardo offers Play Cards! (439430) and Goodbye. (14559) on the quest page, not as ambient speech."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442197–442200: opening challenge then each subsequent deck; 5100304 directs the player back to Don after the release."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Resources/Models.txt: manguana_m_base.adr, the lizard folk's plain body, from the surname; no client model or wiki picture names Milo (2026-11-08)."
+            "evidence": "(R) Later challenges follow the localized deck order. The reminder is on a return visit, not an automatic second page."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 0:50: Quest ring east of the skull gate. Red gate marker at 632.14,1757.59 agrees with the 2014 combat gate at 631.97,1757.62. Faces southeast down the approach. Use the caster stance for hover, not a raised ground anchor."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
+          }
+        ],
+        "texture_alias": [
+          {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 0:50–0:54: Brown scales, pale chest wraps, turquoise band, green feather crown and gold staff. The plain body has neither the crown nor the staff. The shaman default has purple feathers."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 4047 manguana_m_shaman.adr, texture alias milo selects manguana_m_shaman_milo.dds."
           }
         ]
       },
-      "model_id": 1528,
-      "model_file_name": "manguana_m_base.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "model_id": 4047,
+      "model_file_name": "manguana_m_shaman.adr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "quest_replies": [
+        {
+          "quest_id": 3040060,
+          "objective_ids": [
+            2
+          ],
+          "text_id": 442197,
+          "response_text_id": 14559,
+          "duel_game": 1083
+        },
+        {
+          "quest_id": 3040060,
+          "objective_ids": [
+            3
+          ],
+          "text_id": 442198,
+          "response_text_id": 14559,
+          "duel_game": 1084
+        },
+        {
+          "quest_id": 3040060,
+          "objective_ids": [
+            4
+          ],
+          "text_id": 442199,
+          "response_text_id": 14559,
+          "duel_game": 1085
+        },
+        {
+          "quest_id": 3040060,
+          "objective_ids": [
+            5
+          ],
+          "text_id": 442200,
+          "response_text_id": 14559,
+          "duel_game": 1086
+        },
+        {
+          "quest_id": 3040060,
+          "objective_ids": [
+            7
+          ],
+          "text_id": 5100304,
+          "response_text_id": 14559
+        }
+      ],
+      "heading": -0.785398,
+      "texture_alias": "milo"
     },
     {
       "npc_id": 9500000836,
@@ -19617,7 +20042,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Noggle's Retreat. [video: a wooden sign reading \"Noggle Cogloose\" on screen, pLF-dUhMFWs/00162; the reader did not log it as an NPC]"
+        "Noggle's Retreat. [video: pLF-dUhMFWs@156–162 shows Noggle Cogloose's nameplate above the goggled dwarf standing at the tent entrance, left of the campfire.]"
       ],
       "quests_given": [
         {
@@ -19773,6 +20198,7 @@
       "placement_candidates": [],
       "capture_match": null,
       "position_reason": "Legacy built-content spawn coordinates copied from ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2623; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3956 (ModelId=684, ModelFileName=dwarf_blackspore_miner_m.adr, NameId=440141).",
+      "greeting_reason": "439870 directs the player to Noggle. His Power Crystals reply 29652 is the Ambush Recovery hand-in; no separate greeting is established.",
       "source": [
         {
           "kind": "client",
@@ -20147,6 +20573,10 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2623; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3956 (ModelId=684, ModelFileName=dwarf_blackspore_miner_m.adr, NameId=440141)."
           }
+        ],
+        "greeting_reason": [
+          {"kind": "client", "evidence": "Global.Text 439870, 439878–79 and 29652 separate finding Noggle from returning the crystals."},
+          {"kind": "video", "evidence": "pLF-dUhMFWs 2:36-2:42: Noggle at the tent opening, no readable speech."}
         ],
         "position_w": [
           {
@@ -21510,11 +21940,25 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2692; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4025 (ModelId=4758, ModelFileName=horse_m_nosaddle.adr, NameId=413058)."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Emmie Summersong drgrwrODmUg 30-32s: Peppermint has white patches on the flank and neck, not just white legs. The matching horse_m_nosaddle.adr pattern is nosaddle-spotty."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) drgrwrODmUg 30-32s: Peppermint's colored patches are red like Dash's at 178-184s. The red tint in horse_m_nosaddle.adr is barndoor."
+          }
         ]
       },
       "heading": -0.387133,
       "model_id": 4758,
-      "model_file_name": "horse_m_nosaddle.adr"
+      "model_file_name": "horse_m_nosaddle.adr",
+      "texture_alias": "nosaddle-spotty",
+      "tint_alias": "barndoor"
     },
     {
       "npc_id": 9500000842,
@@ -22741,7 +23185,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Near the path that leads down into Sunstone Valley\" (590516723, 3162259711). [video 2nq801iM8kU/00134, /00142, as recorded on the Card Duelist page]"
+        "\"Near the path that leads down into Sunstone Valley\" (590516723, 3162259711). [video: 2nq801iM8kU@122 shows Quizzical Yucca by the cacti next to Wildclaw's cage; @126 shows the winged drake's Play Cards dialogue.]"
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -22755,29 +23199,23 @@
       ],
       "services_reason": null,
       "position": [
-        900.89,
-        2.548,
-        2241.34
+        669.0,
+        90.18,
+        1851.6
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9839107013146425,
+        -0.3450077105183096,
         0.0,
-        0.17866094099866447
+        0.9385998506727531
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 152,
-          "poi_name": "Sunstone Valley",
-          "match_score": 15
-        }
-      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 152 by longest normalized whole-name score 15; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 0.7 m north-west from [900.39312, 2.463198, 2241.837453] to [900.89, 2.548, 2241.34], world editor /api/probe: stand.y 2.548 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) 2nq801iM8kU 2:02: Objective ring at the cactus fork above the descent, uphill from the lamp at 653.92,1852.21. Emmie tqyX62o5AGM 0:12–0:16 and W07xMj0is8I 6:08–6:10 show the lamp and fences. Faces the approaching player to the southeast; idle heading not measured. Position estimated to within about 2 m by matching the quest ring to the 2014 minimap, not captured. Height from the world terrain.",
       "source": [
         {
           "kind": "client",
@@ -22790,6 +23228,38 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "2nq801iM8kU 2:06: Quizzical Yucca offers Play Cards! (439430) and Goodbye. (14559) on the quest page, not as ambient speech."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 442205–442208: opening challenge then each subsequent deck; 5100308 directs the player back to Don after the release."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Later challenges follow the localized deck order. The reminder is on a return visit, not an automatic second page."
+        },
+        {
+          "kind": "video",
+          "evidence": "2nq801iM8kU 2:02: Objective ring at the cactus fork above the descent, uphill from the lamp at 653.92,1852.21. Emmie tqyX62o5AGM 0:12–0:16 and W07xMj0is8I 6:08–6:10 show the lamp and fences. Faces the approaching player to the southeast; idle heading not measured."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
+        },
+        {
+          "kind": "video",
+          "evidence": "2nq801iM8kU 2:02–2:06: Blue body and green crested head with tusks, cheek and neck frills. The pink drakeling omits the crest and frills."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 3994 drake_m_boss.adr, texture alias drake-quizzicalyucca selects drake_m_quizzicalyucca.dds."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) 2nq801iM8kU 2:02: hovering body about one third the height of the player. Scale the 2.03 m drake body for the small opponent, not the oversized Quetzalcoatl."
         }
       ],
       "field_sources": {
@@ -23063,18 +23533,22 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=152 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=152 NameId=1695 matches native name_string_id."
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:02: Objective ring at the cactus fork above the descent, uphill from the lamp at 653.92,1852.21. Emmie tqyX62o5AGM 0:12–0:16 and W07xMj0is8I 6:08–6:10 show the lamp and fences. Faces the approaching player to the southeast; idle heading not measured."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:02: Objective ring at the cactus fork above the descent, uphill from the lamp at 653.92,1852.21. Emmie tqyX62o5AGM 0:12–0:16 and W07xMj0is8I 6:08–6:10 show the lamp and fences. Faces the approaching player to the southeast; idle heading not measured."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "position_w": [
@@ -23085,36 +23559,52 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=152 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=152 NameId=1695 matches native name_string_id."
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:02: Objective ring at the cactus fork above the descent, uphill from the lamp at 653.92,1852.21. Emmie tqyX62o5AGM 0:12–0:16 and W07xMj0is8I 6:08–6:10 show the lamp and fences. Faces the approaching player to the southeast; idle heading not measured."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:02: Objective ring at the cactus fork above the descent, uphill from the lamp at 653.92,1852.21. Emmie tqyX62o5AGM 0:12–0:16 and W07xMj0is8I 6:08–6:10 show the lamp and fences. Faces the approaching player to the southeast; idle heading not measured."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:02: Objective ring at the cactus fork above the descent, uphill from the lamp at 653.92,1852.21. Emmie tqyX62o5AGM 0:12–0:16 and W07xMj0is8I 6:08–6:10 show the lamp and fences. Faces the approaching player to the southeast; idle heading not measured."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:02: Objective ring at the cactus fork above the descent, uphill from the lamp at 653.92,1852.21. Emmie tqyX62o5AGM 0:12–0:16 and W07xMj0is8I 6:08–6:10 show the lamp and fences. Faces the approaching player to the southeast; idle heading not measured."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:02: Objective ring at the cactus fork above the descent, uphill from the lamp at 653.92,1852.21. Emmie tqyX62o5AGM 0:12–0:16 and W07xMj0is8I 6:08–6:10 show the lamp and fences. Faces the approaching player to the southeast; idle heading not measured."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
           }
         ],
         "capture_match": [
@@ -23131,20 +23621,117 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Resources/Models.txt: cactusgiant_m_cactusjack.adr, the named cactus giant in the client's block of Card Duelist villains (4027-4043), for the cactus-named Quizzical Yucca (2026-11-08)."
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:02–2:06: Blue body and green crested head with tusks, cheek and neck frills. The pink drakeling omits the crest and frills."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 3994 drake_m_boss.adr, texture alias drake-quizzicalyucca selects drake_m_quizzicalyucca.dds."
           }
         ],
         "model_file_name": [
           {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:02–2:06: Blue body and green crested head with tusks, cheek and neck frills. The pink drakeling omits the crest and frills."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 3994 drake_m_boss.adr, texture alias drake-quizzicalyucca selects drake_m_quizzicalyucca.dds."
+          }
+        ],
+        "quest_replies": [
+          {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:06: Quizzical Yucca offers Play Cards! (439430) and Goodbye. (14559) on the quest page, not as ambient speech."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 442205–442208: opening challenge then each subsequent deck; 5100308 directs the player back to Don after the release."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Resources/Models.txt: cactusgiant_m_cactusjack.adr, the named cactus giant in the client's block of Card Duelist villains (4027-4043), for the cactus-named Quizzical Yucca (2026-11-08)."
+            "evidence": "(R) Later challenges follow the localized deck order. The reminder is on a return visit, not an automatic second page."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:02: Objective ring at the cactus fork above the descent, uphill from the lamp at 653.92,1852.21. Emmie tqyX62o5AGM 0:12–0:16 and W07xMj0is8I 6:08–6:10 show the lamp and fences. Faces the approaching player to the southeast; idle heading not measured."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) 2014 FabledRealms minimap and prop layout, terrain height; approximate standing point and facing, not a captured transform."
+          }
+        ],
+        "texture_alias": [
+          {
+            "kind": "video",
+            "evidence": "2nq801iM8kU 2:02–2:06: Blue body and green crested head with tusks, cheek and neck frills. The pink drakeling omits the crest and frills."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 3994 drake_m_boss.adr, texture alias drake-quizzicalyucca selects drake_m_quizzicalyucca.dds."
+          }
+        ],
+        "scale": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) 2nq801iM8kU 2:02: hovering body about one third the height of the player. Scale the 2.03 m drake body for the small opponent, not the oversized Quetzalcoatl."
           }
         ]
       },
-      "model_id": 4043,
-      "model_file_name": "cactusgiant_m_cactusjack.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "model_id": 3994,
+      "model_file_name": "drake_m_boss.adr",
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "quest_replies": [
+        {
+          "quest_id": 3040061,
+          "objective_ids": [
+            2
+          ],
+          "text_id": 442205,
+          "response_text_id": 14559,
+          "duel_game": 1091
+        },
+        {
+          "quest_id": 3040061,
+          "objective_ids": [
+            3
+          ],
+          "text_id": 442206,
+          "response_text_id": 14559,
+          "duel_game": 1092
+        },
+        {
+          "quest_id": 3040061,
+          "objective_ids": [
+            4
+          ],
+          "text_id": 442207,
+          "response_text_id": 14559,
+          "duel_game": 1093
+        },
+        {
+          "quest_id": 3040061,
+          "objective_ids": [
+            5
+          ],
+          "text_id": 442208,
+          "response_text_id": 14559,
+          "duel_game": 1094
+        },
+        {
+          "quest_id": 3040061,
+          "objective_ids": [
+            7
+          ],
+          "text_id": 5100308,
+          "response_text_id": 14559
+        }
+      ],
+      "heading": -0.704494,
+      "texture_alias": "drake-quizzicalyucca",
+      "scale": 0.3
     },
     {
       "npc_id": 9500000845,
@@ -23172,14 +23759,14 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Robgoblin ice-cream seller with a kart to the east (333727852; 385075457 \"Razzle the Robgoblin\"). A same-named opponent exists in the Demolition Derby (\"Razzle's Racket\", 3471524055; see Demolition Derby Driver)."
+        "Pony Vale Robgoblin ice-cream vendor for Sweets for Sniffles."
       ],
       "roles": [
         "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Ice-cream kart east of Skysong Ledge."
+        "Marzipan says Razzle sells ice cream to the east in Pony Vale (Global.Text 413418)."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -23189,33 +23776,27 @@
       "vendor_stock": "Snowhill Ice Cream (Vanilla, Chocolate) from the Coin Shop (wiki quest text).",
       "vendor_stock_reason": null,
       "services": [
-        "Snowhill Ice Cream (Vanilla, Chocolate) from the Coin Shop (wiki quest text)."
+        "Marzipan requests vanilla first, then chocolate for a second taste test. The quest order does not establish a sales restriction."
       ],
       "services_reason": null,
       "position": [
-        908.84,
-        0.381,
-        2251.64
+        938,
+        10.1,
+        1352
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9839107013146425,
+        -0.7071067811865476,
         0.0,
-        0.17866094099866447
+        0.7071067811865476
       ],
       "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement_source": "reconstructed_unanchored_default",
       "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 152,
-          "poi_name": "Sunstone Valley",
-          "match_score": 0
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 152. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 6.5 m east from [908.835926, 1.3992, 2245.136441] to [908.84, 0.381, 2251.64], world editor /api/probe: stand.y 0.381 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Use the grassy shoulder east of Marzipan (+Z), opposite Peppermint, on the 10.1 m terrain sample. The seller’s exact position and the location of any cart are unknown.",
       "source": [
         {
           "kind": "client",
@@ -23384,11 +23965,15 @@
         "title_or_role": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 154; source cell: [client][wiki]"
+            "evidence": "Global.Text 413418: Marzipan directs the player east in Pony Vale. 413584 and 413586 identify Razzle the Robgoblin as the seller."
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 154; source cell: [client][wiki]"
+            "evidence": "Pony Vale lists Razzle under Robgoblins."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Do not assign the same-named Demolition Derby opponent’s role (92689–92, 413200) to this vendor."
           }
         ],
         "roles": [
@@ -23418,11 +24003,11 @@
         "location_evidence": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 154; source cell: [client][wiki]"
+            "evidence": "Global.Text 413418: Marzipan directs the player east in Pony Vale. 413584 and 413586 identify Razzle the Robgoblin as the seller."
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 154; source cell: [client][wiki]"
+            "evidence": "Quest:Sweets for Sniffles identifies Marzipan as the speaker near Skysong Ledge."
           }
         ],
         "quests_given": [
@@ -23486,11 +24071,15 @@
         "services": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 154; source cell: [client][wiki]"
+            "evidence": "Global.Text 413583–86: buy vanilla, then chocolate from Razzle and return to Marzipan."
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 154; source cell: [client][wiki]"
+            "evidence": "Quest:Sweets for Sniffles (2014-03-21) specifies the Coin Shop for each purchase, not a vendor unlock."
+          },
+          {
+            "kind": "video",
+            "evidence": "Mia Icemeadows s8t2Ca1duZA 01:16 shows the vanilla objective and Marzipan, not a shop or transaction."
           }
         ],
         "services_reason": [
@@ -23506,17 +24095,29 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "Global.Text 413418: Marzipan directs the player east in Pony Vale. 413584 and 413586 identify Razzle the Robgoblin as the seller."
+          },
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy FabledRealms.lua:2692–93: Peppermint (4025) and Marzipan (4026) anchor the path, not Razzle."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong drgrwrODmUg 00:30–00:46 shows Peppermint and Marzipan by the path and rainbow crossing, not an identified Razzle."
+          },
+          {
+            "kind": "client",
+            "evidence": "FabledRealms_Tile_016_008_2_3, 2014 FabledRealms_20_12.gcnk props and zone_0.hgt/.obs: open ground between the boulder ridge and the bend north of Peppermint."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Use the grassy shoulder east of Marzipan (+Z), opposite Peppermint, on the 10.1 m terrain sample. The seller’s exact position and the location of any cart are unknown."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) 413418 supplies a direction from Marzipan, not a captured transform."
           }
         ],
         "position_w": [
@@ -23527,36 +24128,32 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 152 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Face south (−X) toward the path; original heading unknown."
           }
         ],
         "placement": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) No matching Pony Vale POI. Use Marzipan’s legacy location and the path, not Sunstone Valley’s zone centre."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) No matching Pony Vale POI. Use Marzipan’s legacy location and the path, not Sunstone Valley’s zone centre."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Low: the direction is known but the distance and exact spot are inferred."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) No matching Pony Vale POI. Use Marzipan’s legacy location and the path, not Sunstone Valley’s zone centre."
           }
         ],
         "capture_match": [
@@ -23564,8 +24161,15 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "heading": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Face south (−X) toward the path; original heading unknown."
+          }
         ]
-      }
+      },
+      "heading": -1.5707963267948966
     },
     {
       "npc_id": 9000000179,
@@ -25428,11 +26032,18 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2699; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4032 (ModelId=4758, ModelFileName=horse_m_nosaddle.adr, NameId=413073)."
           }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Emmie Summersong drgrwrODmUg 154-160s: Rhythm beside Chance has a white coat with the default dark muzzle and legs. The white coat tint in horse_m_nosaddle.adr is snow."
+          }
         ]
       },
       "heading": 0.885557,
       "model_id": 4758,
-      "model_file_name": "horse_m_nosaddle.adr"
+      "model_file_name": "horse_m_nosaddle.adr",
+      "tint_alias": "snow"
     },
     {
       "npc_id": 9500000848,
@@ -25463,7 +26074,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Whirly's Scrap Camp. [video: dialog header in 19 frames of one Brawler-20 recording, finishing \"Robot Woes\" (IFnl12lu5JM/00002, /00016, /00020, /00026)]"
+        "Whirly's Scrap Camp. [video: tqyX62o5AGM@134–136 shows Rizzle by the laundry behind the wagon. IFnl12lu5JM@0–2 shows the Robot Woes closing line in chat history during a different encounter, not Rizzle at that fight.]"
       ],
       "quests_given": [
         {
@@ -26042,11 +26653,22 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy and Sanctuary-main-20261019 src/Resources/Npcs.json Id=3926 (NameId=440140, ModelId=1681) specify TextureAlias tirebands, mapped by robgoblin_m_gogglesgears.adr to robgoblin_m_gogglesgears_tirebands.dds."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong tqyX62o5AGM 134-136s: Rizzle beside the wagon has a pale head and shoulder gear, distinct from Flashbang at 124s."
+          }
         ]
       },
       "heading": -0.696464,
       "model_id": 1681,
       "model_file_name": "robgoblin_m_gogglesgears.adr",
+      "texture_alias": "tirebands",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -27147,11 +27769,25 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2694; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4027 (ModelId=4759, ModelFileName=horse_f_nosaddle.adr, NameId=3431)."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Emmie Summersong drgrwrODmUg 210-212s: Sadie's mane and forelock are cream against a purple neck. The light-maned horse_f_nosaddle.adr variant is nosaddle-palomino."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) drgrwrODmUg 210-212s: Sadie's deep violet coat contrasts with Honeydew's pale lavender at 48-50s. The darker purple tint in horse_f_nosaddle.adr is grape."
+          }
         ]
       },
       "heading": -0.376041,
       "model_id": 4759,
-      "model_file_name": "horse_f_nosaddle.adr"
+      "model_file_name": "horse_f_nosaddle.adr",
+      "texture_alias": "nosaddle-palomino",
+      "tint_alias": "grape"
     },
     {
       "npc_id": 9500000850,
@@ -27596,7 +28232,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "The Dig. [video: a green marker at 21 m while the player fights a stone-armoured enemy, 213L7Tb9VH8/00028]"
+        "The Dig. [video: r1bEGD4ImtY@46–50 shows Sarkin Stonehearth outside the tent facing the campfire; 213L7Tb9VH8@20 shows Assistant Bogse to his left when looking at the tent.]"
       ],
       "quests_given": [
         {
@@ -27761,6 +28397,7 @@
       "placement_candidates": [],
       "capture_match": null,
       "position_reason": "Legacy built-content spawn coordinates copied from ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2624; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3957 (ModelId=684, ModelFileName=dwarf_blackspore_miner_m.adr, NameId=440348).",
+      "greeting_reason": "Sarkin's welcome back (29672) describes driving off the Skullz at the end of Under Pressure. No neutral version is established.",
       "source": [
         {
           "kind": "client",
@@ -28128,6 +28765,10 @@
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2624; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3957 (ModelId=684, ModelFileName=dwarf_blackspore_miner_m.adr, NameId=440348)."
           }
         ],
+        "greeting_reason": [
+          {"kind": "client", "evidence": "Global.Text 440555 and 29672: return objective and completion text of Under Pressure."},
+          {"kind": "video", "evidence": "r1bEGD4ImtY 0:44-0:54: visible marker and stationary Sarkin, no dialogue panel."}
+        ],
         "position_w": [
           {
             "kind": "legacy-data",
@@ -28191,11 +28832,22 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2624; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3957 (ModelId=684, ModelFileName=dwarf_blackspore_miner_m.adr, NameId=440348)."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy and Sanctuary-main-20261019 src/Resources/Npcs.json Id=3957 (NameId=440348, ModelId=684) specify TextureAlias explorer, mapped by dwarf_blackspore_miner_m.adr to dwarf_blackspore_explorer_m.dds."
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong r1bEGD4ImtY 46-52s: Sarkin Stonehearth at The Dig beside the campfire and tent wears a khaki helmet and trousers over a dark shirt."
+          }
         ]
       },
       "heading": -1.275235,
       "model_id": 684,
-      "model_file_name": "dwarf_blackspore_miner_m.adr"
+      "model_file_name": "dwarf_blackspore_miner_m.adr",
+      "texture_alias": "explorer"
     },
     {
       "npc_id": 9500000852,
@@ -29509,11 +30161,22 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy and Sanctuary-main-20261019 src/Resources/Npcs.json Id=3919 (NameId=439983, ModelId=1682) specify TextureAlias monkey. The client robgoblin_m_master.adr maps it to robgoblin_m_master_monkey.dds rather than the default bear variant."
+          },
+          {
+            "kind": "video",
+            "evidence": "G2tF5uF5cBE 822-824s: the masked robgoblin stands beside the forge opposite the anvil near Ishi. The reference NPC record supplies the alias."
+          }
         ]
       },
       "heading": -1.296148,
       "model_id": 1682,
       "model_file_name": "robgoblin_m_master.adr",
+      "texture_alias": "monkey",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -29926,11 +30589,25 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2697; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4030 (ModelId=4758, ModelFileName=horse_m_nosaddle.adr, NameId=413076)."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Emmie Summersong drgrwrODmUg 146-148s: Serendipity's muzzle and legs match the coat rather than Marzipan's dark markings, matching horse_m_nosaddle.adr basicnosaddle-solidcolor."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) drgrwrODmUg 146-148s: Serendipity has a light golden coat and brown mane. The light gold tint in horse_m_nosaddle.adr is beige."
+          }
         ]
       },
       "heading": -1.846163,
       "model_id": 4758,
-      "model_file_name": "horse_m_nosaddle.adr"
+      "model_file_name": "horse_m_nosaddle.adr",
+      "texture_alias": "basicnosaddle-solidcolor",
+      "tint_alias": "beige"
     },
     {
       "npc_id": 9500000855,
@@ -31313,10 +31990,10 @@
           "id": 2420202721
         }
       ],
-      "name_string_id_reason": "Client locale Global.Text.413056 resolves to 'Starlight'; the Legacy spawn's Npcs.json Id=4018 NameId supplies it (matched by name, talk_spawns.py). name_string_ids keeps the guide's regional table ids.",
+      "name_string_id_reason": "Client locale Global.Text.413056 resolves to 'Starlight'; Legacy Npcs.json Id=4019 supplies this NameId and the winged model. name_string_ids keeps the guide's regional table ids.",
       "zone": null,
       "zone_id": null,
-      "zone_reason": "The guide explicitly leaves the standing place unproven or gives no place.",
+      "zone_reason": "The guide does not assign a package zone to Starlight; the footage identifies the ledge in Pony Vale, not a zone ID.",
       "region_pages": [
         "Sunstone Valley"
       ],
@@ -31329,7 +32006,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Not stated."
+        "Pony Vale: on the pink ledge beside Skysong, between the waterfalls at the cave entrance."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -31341,23 +32018,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        986.8932,
-        17.69587,
-        1251.908
+        986.3389,
+        17.72995,
+        1253.409
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.7227916773829833,
+        -0.8336343131509705,
         0.0,
-        0.6910659817310452
+        0.5523167858551011
       ],
       "placement": "legacy_data",
       "placement_source": "legacy_data_spawn",
-      "placement_confidence": "medium",
+      "placement_confidence": "high",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "Legacy built-content spawn coordinates copied from lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2685; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4018 (ModelId=2099, ModelFileName=horse_m.adr, NameId=413056). (R) matched by the spawn's client name (talk_spawns.py) (R).",
+      "position_reason": "FreeRealms-Legacy FabledRealms.lua:2686 places Id=4019 on the ledge 6.5 m from Skysong. Emmie Summersong drgrwrODmUg 114-124s shows a single winged Starlight there, ruling out the plain horse with the same NameId. The client collision surface at this point is 17.689 m.",
       "source": [
         {
           "kind": "client",
@@ -31373,7 +32050,11 @@
         },
         {
           "kind": "legacy-data",
-          "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2685; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4018 (ModelId=2099, ModelFileName=horse_m.adr, NameId=413056). (R) The spawn's client NameId resolves to 'Starlight', the row's name (talk_spawns.py)."
+          "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2686; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4019 (ModelId=4760, ModelFileName=horse_pegasus_nosaddle.adr, NameId=413056)."
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong drgrwrODmUg 114-124s: the named Starlight is a pale, horned, winged horse without a saddle on the ledge beside Skysong."
         }
       ],
       "field_sources": {
@@ -31442,7 +32123,7 @@
         "name_string_id": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2685; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4018 (ModelId=2099, ModelFileName=horse_m.adr, NameId=413056). (R) The spawn's client NameId resolves to 'Starlight', the row's name (talk_spawns.py)."
+            "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4019 (NameId=413056, ModelId=4760)."
           },
           {
             "kind": "client",
@@ -31462,11 +32143,11 @@
         "name_string_id_reason": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 155; source cell: [client][wiki]"
+            "evidence": "lab/reports/locale-id-to-text.json Global.Text 413056 = 'Starlight'; the guide's Sunstone Valley row 155 retains the regional table ids."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 155; source cell: [client][wiki]"
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy src/Resources/Npcs.json Id=4019 links NameId=413056 with ModelId=4760."
           }
         ],
         "zone": [
@@ -31563,12 +32244,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 155; source cell: [client][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part I. Pony Vale (through the Mystical Barrier), row 155; source cell: [client][wiki]"
+            "kind": "video",
+            "evidence": "Emmie Summersong drgrwrODmUg 114-124s: Starlight's nameplate, wings and horn are visible behind Skysong at the cave between the waterfalls."
           }
         ],
         "quests_given": [
@@ -31644,25 +32321,25 @@
         "position": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2685; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4018 (ModelId=2099, ModelFileName=horse_m.adr, NameId=413056)."
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2686; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4019 (ModelId=4760, ModelFileName=horse_pegasus_nosaddle.adr, NameId=413056)."
           }
         ],
         "position_reason": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2685; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4018 (ModelId=2099, ModelFileName=horse_m.adr, NameId=413056)."
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2686; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4019 (ModelId=4760, ModelFileName=horse_pegasus_nosaddle.adr, NameId=413056)."
           }
         ],
         "position_w": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2685; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4018 (ModelId=2099, ModelFileName=horse_m.adr, NameId=413056). Legacy spawn has XYZ only."
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2686 supplies XYZ only for Id=4019."
           }
         ],
         "rotation": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2685; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4018 (ModelId=2099, ModelFileName=horse_m.adr, NameId=413056)."
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2686; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4019 (ModelId=4760, ModelFileName=horse_pegasus_nosaddle.adr, NameId=413056)."
           },
           {
             "kind": "reconstructed",
@@ -31672,55 +32349,62 @@
         "placement": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2685; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4018 (ModelId=2099, ModelFileName=horse_m.adr, NameId=413056)."
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2686; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4019 (ModelId=4760, ModelFileName=horse_pegasus_nosaddle.adr, NameId=413056)."
           }
         ],
         "placement_source": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2685; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4018 (ModelId=2099, ModelFileName=horse_m.adr, NameId=413056)."
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2686; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4019 (ModelId=4760, ModelFileName=horse_pegasus_nosaddle.adr, NameId=413056)."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Medium means one name-matched reference spawn and no competing regional row; not native-client confirmation."
+            "evidence": "(R) High: both the name and the winged body on Skysong's ledge match drgrwrODmUg 114-124s. The Legacy XYZ is 0.041 m above the dry ledge in lab/terrain (scripts/npc_floor.py); no packet position was recovered."
           }
         ],
         "placement_candidates": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2685; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4018 (ModelId=2099, ModelFileName=horse_m.adr, NameId=413056). No competing regional row or spawn candidate."
+            "evidence": "FreeRealms-Legacy Npcs.json Id=4018 shares NameId=413056 but uses horse_m.adr without wings. Only Id=4019 has the winged model seen in drgrwrODmUg 114-124s."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "evidence": "(R) No matching startup AddNpc packet for Starlight; the footage establishes appearance and relative location, not a packet match."
           }
         ],
         "heading": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2685; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4018 (ModelId=2099, ModelFileName=horse_m.adr, NameId=413056)."
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2686; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4019 (ModelId=4760, ModelFileName=horse_pegasus_nosaddle.adr, NameId=413056)."
           }
         ],
         "model_id": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2685; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4018 (ModelId=2099, ModelFileName=horse_m.adr, NameId=413056)."
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2686; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4019 (ModelId=4760, ModelFileName=horse_pegasus_nosaddle.adr, NameId=413056)."
           }
         ],
         "model_file_name": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2685; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4018 (ModelId=2099, ModelFileName=horse_m.adr, NameId=413056)."
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2686; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4019 (ModelId=4760, ModelFileName=horse_pegasus_nosaddle.adr, NameId=413056)."
+          }
+        ],
+        "texture_alias": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Emmie Summersong drgrwrODmUg 118-124s shows Starlight's horn as well as her wings. Client horse_pegasus_nosaddle.adr maps pegasusnosaddle-unicorn to the horn-bearing texture rather than the default solidcolor variant."
           }
         ]
       },
-      "heading": -1.615667,
-      "model_id": 2099,
-      "model_file_name": "horse_m.adr"
+      "heading": -1.971311,
+      "model_id": 4760,
+      "model_file_name": "horse_pegasus_nosaddle.adr",
+      "texture_alias": "pegasusnosaddle-unicorn"
     },
     {
       "npc_id": 9500000859,
@@ -31748,10 +32432,10 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "\"A burly little dwarf who needs to see a demonstration of martial skill\" (1011059298)."
+        "Male dwarf of the Sunstone Gateway Freewheelers. Will Bartley asks the player to recruit him and demonstrate martial skill."
       ],
       "roles": [
-        "quest_giver"
+        "ambient"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -31760,10 +32444,10 @@
       "quests_given": [],
       "quest_ids_given": [],
       "quests_given_text": [
-        "Combat-dummy test (1009185715; 2772667757; \"Speak to Tom Hammer about your success against the combat dummy\", 557274686)."
+        "Security Duty: ask Tom to work for Will Bartley. Hit 'em Hard: speak to Tom after defeating the combat dummy."
       ],
       "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted_reason": "Global.Text 408016 identifies a conversation with Tom, not a confirmed quest hand-in.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -31791,7 +32475,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 152. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 2.5 m south-west from [910.509792, 1.5247, 2243.905742] to [909.01, 1.642, 2241.91], world editor /api/probe: stand.y 1.642 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Gateway Freewheeler by Global.Text 406774. The existing Sunstone Valley POI 152 offset is unanchored: the ground height fits zone_0, but no source places Tom at the Rocklar fork or identifies his dummy there.",
       "source": [
         {
           "kind": "client",
@@ -31908,21 +32592,17 @@
         "title_or_role": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 134; source cell: [client]"
+            "evidence": "Global.Text 406760–63, 407984–87: recruit Tom for Will Bartley. 406772–75 and 408016: report success against the dummy to Tom. The mechanic ‘Tip Top’ Tommy is 407537, not Tom Hammer (410329)."
           }
         ],
         "roles": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 134; source cell: [client]"
+            "evidence": "Global.Text 407984–87 and 408016 direct the player to speak to Tom."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "evidence": "(R) Talk contact, not a demonstrated quest giver."
           }
         ],
         "enemy_kind": [
@@ -31952,19 +32632,19 @@
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Sunstone Valley.md#Part H. The Sunstone Gateway (client-only quest hub), row 134; source cell: [client]"
+            "evidence": "Global.Text 406760–63, 407984–87: recruit Tom for Will Bartley. 406772–75 and 408016: report success against the dummy to Tom. The mechanic ‘Tip Top’ Tommy is 407537, not Tom Hammer (410329)."
           }
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 406775 and 408016 distinguish the conclusion of the recruitment effort from reporting success to Tom."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 406775 and 408016 distinguish the conclusion of the recruitment effort from reporting success to Tom."
           }
         ],
         "vendor_stock": [
@@ -31998,13 +32678,13 @@
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Retained zone-centre estimate adjusted onto zone_0 terrain, not a recovered location."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) 406774 describes the Gateway group, not an exact site or heading."
           }
         ],
         "position_w": [
@@ -32056,18 +32736,26 @@
         "model_id": [
           {
             "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "evidence": "Global.Text 406772 calls Tom a dwarf and uses “he”. Resources/Models.txt: 1639 dwarf_m_biker.adr."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the regional male biker body as on Broheim Backfire. No individual model binding is known."
           }
         ],
         "model_file_name": [
           {
             "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "evidence": "Global.Text 406772 calls Tom a dwarf and uses “he”. Resources/Models.txt: 1639 dwarf_m_biker.adr."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the regional male biker body as on Broheim Backfire. No individual model binding is known."
           }
         ]
       },
-      "model_id": 4132,
-      "model_file_name": "dwarf_f_factionleader_hammer.adr"
+      "model_id": 1639,
+      "model_file_name": "dwarf_m_biker.adr"
     },
     {
       "npc_id": 9500000860,
@@ -34264,7 +34952,7 @@
       ],
       "enemy_kind": "Skullz leader and the Sunstone line's final boss. Gloam-empowered (wiki). The client's captives say he and the Rumble King changed (1999316194, 3955418888).",
       "location_evidence": [
-        "The Skullz Base Camp (client place name 1190307965); wiki: a mesa in the south-east corner of the valley. [video: a hostile red nameplate \"Leader of the Skullz\" in 33 frames of one Brawler-20 recording, during the Robot Woes hand-in; the place is not shown (IFnl12lu5JM/00046, /00158, /00230)]"
+        "The Skullz Base Camp (client place name 1190307965); wiki: a mesa in the south-east corner of the valley. [video: IFnl12lu5JM@0 shows hostile Zandro Rageracer <Leader of the Skullz> between cacti at the rock wall. Robot Woes is prior chat history, not the active encounter.]"
       ],
       "quests_given": [
         {

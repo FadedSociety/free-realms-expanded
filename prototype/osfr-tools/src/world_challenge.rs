@@ -40,6 +40,28 @@ pub const CONTENT_FILE: &str = "world_challenges.json";
 pub(crate) const FLU_SEASON: u32 = 268;
 /// MiniGameData 236: Nenjai starts the game, not Annabelle.
 pub(crate) const MASTERLESS_NINJA: u32 = 236;
+/// Eddie's quest sends the player to the barrel next to the field (Global.Text 415019).
+pub(crate) const MISSING_SOCCER_BALLS: u32 = 334;
+/// MiniGameData 674: Dooba's hand-caught Nettletrout, not the ice rescue quest.
+pub(crate) const LIVE_BAIT: u32 = 674;
+
+/// The keg stays playable after the Postman has handed in Bixie Buds.
+pub(crate) const BIXIE_BUD_BLITZ: u32 = 243;
+
+pub(crate) fn blitz_unlocked(quests: Option<&crate::quest_engine::QuestEngine>) -> bool {
+    quests.is_some_and(|engine| engine.wants_minigame(BIXIE_BUD_BLITZ)
+        || engine.progress(3_130_011).is_some_and(|p| {
+            p.status == crate::quest_engine::QuestStatus::Completed || p.counts.get(1) == Some(&1)
+        }))
+}
+
+/// A private course substitutes its moving target or clickable pickups for scenery.
+#[derive(Clone, Copy, PartialEq, Eq, Debug)]
+pub(crate) enum Replacement {
+    Giver(u64),
+    AmbientName(i32),
+}
+
 
 /// (R) Trina's three snowball rounds have no MiniGameData ids. Unlike the other
 /// challenges, they require the matching active quest and the full authored layout.
@@ -195,7 +217,7 @@ pub struct Stage {
     /// One pursued giver instead of simultaneous catch targets.
     #[serde(default)]
     pub pursuit: Option<Pursuit>,
-    /// Use/throw effect, or the smoke when a pursued actor disappears; 0 for none.
+    /// Use/throw effect, a pursuit disappearance or a looping bucket pickup marker; 0 for none.
     #[serde(default)]
     pub effect_id: i32,
 }
@@ -311,7 +333,7 @@ pub struct Challenge {
     /// A click is required on both required and bonus pickups, even at contact distance.
     #[serde(default)]
     pub click_pickups: bool,
-    /// Optional measured [dx, dz] sites relative to the giver, shared by all collect goals.
+    /// Optional measured [dx, dz] sites relative to the giver, shared by pickups and use targets.
     #[serde(default)]
     pub collect_sites: Vec<[f32; 2]>,
     #[serde(default)]
@@ -327,6 +349,14 @@ pub struct Challenge {
 }
 
 impl Challenge {
+    pub(crate) fn replacement(&self) -> Option<Replacement> {
+        if self.id == BIXIE_BUD_BLITZ {
+            Some(Replacement::AmbientName(22612)) // Bixie Bud, not Honeytwig or Bumbleberry
+        } else {
+            self.pursuit().map(|_| Replacement::Giver(self.giver))
+        }
+    }
+
     pub(crate) fn pursuit(&self) -> Option<&Pursuit> {
         self.stages.first()?.pursuit.as_ref()
     }
@@ -338,7 +368,7 @@ impl Challenge {
             || self.name_id == 0
             || self.description_id == 0
             || self.win_goal_id == 0
-            || !(1..=5).contains(&self.difficulty)
+            || self.difficulty > 5
             || self.profile < 0
             || !(1..=MAX_SECONDS).contains(&self.time_limit_seconds)
             || self.coins > MAX_PAYOUT
@@ -369,11 +399,11 @@ impl Challenge {
             for stage in &self.stages {
                 match stage.kind {
                     Kind::Return => continue,
-                    Kind::Collect => {
+                    kind if matches!(kind, Kind::Collect | Kind::Use) || stage.bucket.is_some() => {
                         count += stage.count;
                         radius = radius.min(stage.radius);
                     }
-                    _ => return Err(invalid("collect_sites requires collect and return stages")),
+                    _ => return Err(invalid("collect_sites requires collect, use, bucket or return stages")),
                 }
             }
             for goal in self.bonuses.iter().filter_map(|b| b.collect) {
@@ -419,7 +449,8 @@ impl Challenge {
                 id: first + i,
                 name_id,
                 description_id: name_id,
-                category: 2,
+                // 6LcwfMc16UY 00028/00098: unprefixed required tasks, not Secondary.
+                category: 0,
                 bonus: false,
                 stars: 0,
                 coins: 0,
@@ -435,11 +466,14 @@ impl Challenge {
     pub fn run_spec(&self, stars: u32) -> crate::minigame::RunSpec {
         use crate::minigame::{Goal, RunMode, RunSpec};
         let mut spec = RunSpec::empty(self.id as i32, TYPE_ID, RunMode::InWorld);
+        // The type-2 end dialog calls both QuitGame and LeaveMiniGameOrEncounter.
+        // These courses have no score screen; use the single HUD-restoring exit.
+        spec.flags[4] = 0;
         spec.name_id = self.name_id as i32;
         spec.icon_id = self.icon_id as i32;
         spec.description_id = self.description_id as i32;
         spec.difficulty = self.difficulty as i32;
-        spec.profile_type = self.profile;
+        spec.profile_type = crate::minigame::offer_job_type(self.profile);
         spec.reward_bundles = self.bundles(None, stars);
         let plain = |id, name_id, category, bonus| Goal {
             id,
@@ -456,7 +490,7 @@ impl Challenge {
         let mut goals = vec![Goal {
             stars: stars as i32,
             coins: self.coins as i32,
-            ..plain(WIN_GOAL_ID, self.win_goal_id, 1, false)
+            ..plain(WIN_GOAL_ID, self.win_goal_id, 0, false)
         }];
         for (i, stage) in self.stages.iter().enumerate() {
             goals.extend(self.stage_goals(i, stage.count));
@@ -677,7 +711,7 @@ impl Session {
         let mut points = None;
         let buckets = if challenge.stages[0].bucket.is_some() {
             let total = challenge.stages.iter().map(|s| s.count).sum();
-            points = Some(layout::scatter(&field, widest, total, &mut rng).into_iter());
+            points = Some(scatter(widest, total, &mut rng)?.into_iter());
             Some(BucketRun::new(challenge, &setup.recipients)?)
         } else {
             None
@@ -933,16 +967,17 @@ impl Session {
         step
     }
 
-    fn spawn(&self, index: usize, thing: &Thing) -> Option<Vec<u8>> {
+    fn spawn(&self, index: usize, thing: &Thing) -> impl Iterator<Item = Vec<u8>> {
         let [x, _, z] = thing.position;
         let yaw = if self.challenge.pursuit().is_some() {
             (self.giver[0] - x).atan2(self.giver[2] - z)
         } else {
             ((thing.guid & 0xff) as f32 * 0.618).fract() * std::f32::consts::TAU
         };
+        let range = if self.current().kind == Kind::Race { 0.0 } else { self.tuning.click_range };
         wire::spawn(
             thing.guid, self.model_for(index), self.current().label_id, thing.position,
-            yaw, self.tuning.click_range,
+            yaw, range, 0,
         )
     }
 
@@ -985,7 +1020,7 @@ impl Session {
                     0,
                     thing.position,
                     yaw,
-                    self.tuning.click_range,
+                    self.tuning.click_range, 0,
                 ));
             }
         }
@@ -1046,9 +1081,7 @@ impl Session {
             if let Some(caught) = self.caught_at_ms {
                 let elapsed = now_ms.saturating_sub(caught);
                 if elapsed >= route.vanish_ms && let Some(old) = self.things.pop() {
-                    step.packets.push(crate::abilities::effect_packets::encode_remove_gracefully(
-                        old.guid, self.current().effect_id,
-                    ));
+                    step.packets.push(wire::remove_with_effect(old.guid, self.current().effect_id));
                 }
                 // A late tick can cross both deadlines. Remove before adding, even on a revisit.
                 if elapsed >= route.reappear_ms
@@ -1166,6 +1199,10 @@ impl Session {
         let index = self.things.iter().position(|t| t.guid == guid)?;
         if now_ms >= self.ends_ms {
             return Some(Step::ended(End::TimedOut));
+        }
+        // Checkpoints are crossed in order, never activated from the longer Use radius.
+        if self.current().kind == Kind::Race {
+            return Some(Step::default());
         }
         if !self.in_click_range(position, self.things[index].position) {
             return Some(Step::default());
@@ -1517,7 +1554,9 @@ mod tests {
             assert!(has(&step.packets, &[47, 0, 2]), "tracker count");
             assert!(has(&step.packets, &[45, 0, 2]), "goal count");
             assert!(has(&step.packets, &[39, 0, 21]), "star counter");
-            assert!(has(&step.packets, &[35, 0, 3]), "the thing goes");
+            let pickup = step.packets.iter().find(|p| p.starts_with(&[35, 0, 3])).unwrap();
+            assert_eq!(pickup[23..27], 5386_i32.to_le_bytes(), "pickup sparkle");
+            assert!(i32::from_le_bytes(pickup[27..31].try_into().unwrap()) > 0, "pickup fade");
             assert_eq!(step.end.is_some(), n == 3);
         }
         assert_eq!(run.done(), 4);
@@ -1797,6 +1836,14 @@ mod tests {
         let mut run = plan(&row(Kind::Race, 4));
         let flags: Vec<_> = run.things.clone();
         assert!(flags.len() >= 2);
+        let (before, _) = run.start_packets();
+        assert!(!before.iter().any(|p| p.starts_with(&[35, 0, 12, 0])));
+        for p in before.iter().filter(|p| p.starts_with(&[35, 0, 2, 0])) {
+            let flag = crate::startup_world::parse_add_npc(p).unwrap();
+            assert_eq!((flag.is_interactable, flag.interact_range), (0, 0));
+        }
+        let first = run.click(flags[0].guid, flags[0].position, 2_000).unwrap();
+        assert!(first.packets.is_empty() && run.done() == 0);
         let wrong = run.click(flags[1].guid, flags[1].position, 2_000).unwrap();
         assert!(
             wrong.packets.is_empty() && run.done() == 0,
@@ -1813,7 +1860,9 @@ mod tests {
 
     #[test]
     fn a_use_target_stays_standing_and_counts_once() {
-        let mut run = plan(&row(Kind::Use, 3));
+        let mut challenge = row(Kind::Use, 3);
+        Arc::make_mut(&mut challenge).stages[0].effect_id = 5386;
+        let mut run = plan(&challenge);
         let spots: Vec<_> = run.things.clone();
         let walked = run.tick(0, spots[0].position, 2_000);
         assert!(
@@ -1828,11 +1877,12 @@ mod tests {
         );
         let again = run.click(spots[0].guid, spots[0].position, 2_000).unwrap();
         assert!(again.packets.is_empty() && run.done() == 1);
-        let removed = run
-            .cleanup_packets()
-            .iter()
-            .filter(|p| p.starts_with(&[35, 0, 3]))
-            .count();
+        let mut removed = 0;
+        for packet in run.cleanup_packets().iter().filter(|p| p.starts_with(&[35, 0, 3])) {
+            assert_eq!(packet[15..19], EFFECT_LINGER_MS.to_le_bytes(), "let the effect play");
+            assert!(i32::from_le_bytes(packet[27..31].try_into().unwrap()) > 0, "cleanup fade");
+            removed += 1;
+        }
         assert_eq!(removed, 3, "the end clears every target, used or not");
     }
 
@@ -2041,13 +2091,18 @@ mod tests {
         let challenge = row(Kind::Collect, 4);
         let spec = challenge.run_spec(20);
         assert_eq!(spec.objectives.len(), 2, "the win goal and one stage");
-        assert_eq!(spec.objectives[0].category, 1);
-        assert_eq!(spec.objectives[1].category, 2);
+        assert!(spec.objectives.iter().all(|goal| goal.category == 0 && !goal.bonus));
         assert_eq!(spec.reward_bundles.len(), 3 * 69);
+        let flags = 40 + spec.reward_bundles.len() + 4 + 103 * spec.objectives.len();
         let mut runs = MinigameRuns::new(FIRST_INSTANCE_ID).unwrap();
         let offered = runs.offer(spec).unwrap();
         assert!(offered.accepted);
-        assert!(offered.replies[0].starts_with(&[39, 0, 16]));
+        let info = &offered.replies[0];
+        assert!(info.starts_with(&[39, 0, 16]));
+        for goal in info[40 + 3 * 69 + 4..flags].chunks_exact(103) {
+            assert_eq!(goal[12], 0, "mandatory actions cannot count as bonus goals");
+        }
+        assert_eq!(info[flags + 4], 0, "39/19 must not open the type-2 end dialog");
     }
 
     #[test]

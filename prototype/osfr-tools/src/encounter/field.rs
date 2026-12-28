@@ -943,7 +943,10 @@ impl EncounterEngine {
                 .fleeing_from(guid, now_ms)
                 .filter(|_| f.motion != FieldMotion::Returning);
             let (backing, hold_at) = match stance.movement {
-                Move::KeepAway { min, max } if player.is_some() => (delta < min, max.max(reach)),
+                Move::KeepAway { min, max } if player.is_some() => {
+                    let far = if attack.is_some() { max.min(reach) } else { max };
+                    (delta < min.min(far), far)
+                }
                 _ => (false, reach),
             };
             let goal = match f.motion {
@@ -978,32 +981,36 @@ impl EncounterEngine {
                 };
                 let step = (speed * elapsed.min(250) as f32 / 1000.0).min((left - stop).max(0.0));
                 if left > 0.001 && step > 0.0 && !holds {
-                    let (next, grounded) =
-                        match advance(f.state.position, goal, left, step, &ground) {
-                            Ok(next) => (next, true),
-                            Err(next) => (next, false),
-                        };
-                    // Check BEFORE moving. Never take even one step outside home leash.
-                    if backing && horizontal_distance(next, home) > leash {
-                        // Cornered at the leash while backing off: it stands its ground.
-                        stand(guid, &mut self.field_sim.moving, out);
-                    } else if f.motion == FieldMotion::Chasing
-                        && horizontal_distance(next, home) > leash
-                    {
-                        f.motion = FieldMotion::Returning;
-                        f.roam_goal = None;
-                    } else if grounded {
-                        let face = heading(f.state.position, goal, left).unwrap_or_default();
+                    let from = f.state.position;
+                    let next_step = if backing && flee.is_none() && f.motion == FieldMotion::Chasing {
+                        super::arena_ai::retreat_step(&ground, from, position, home, leash, step)
+                    } else {
+                        let raw = advance(from, goal, left, step);
+                        // Crossing the leash turns the existing run home without a stop frame,
+                        // even when the proposed step is also off the terrain grid.
+                        if f.motion == FieldMotion::Chasing && horizontal_distance(raw, home) > leash {
+                            f.roam_goal = None;
+                            f.motion = FieldMotion::Returning;
+                            continue;
+                        }
+                        match ground.grounded_position(raw, Some(from)) {
+                            Some(next) => Some((next, heading(from, goal, left).unwrap_or_default())),
+                            None => {
+                                f.roam_goal = None;
+                                f.pause_until = now_ms.saturating_add(3000);
+                                if f.motion == FieldMotion::Chasing {
+                                    f.motion = FieldMotion::Returning;
+                                }
+                                None
+                            }
+                        }
+                    };
+                    if let Some((next, face)) = next_step {
                         f.state.position = next;
                         out.replies.push(movement(guid, next, face));
                         walk(guid, f.move_animation(), &mut self.field_sim.moving, out);
                         out.changed = true;
                     } else {
-                        f.roam_goal = None;
-                        f.pause_until = now_ms.saturating_add(3000);
-                        if f.motion == FieldMotion::Chasing {
-                            f.motion = FieldMotion::Returning;
-                        }
                         stand(guid, &mut self.field_sim.moving, out);
                     }
                 }
@@ -1242,25 +1249,13 @@ fn heading(from: [f32; 3], to: [f32; 3], left: f32) -> Option<[f32; 3]> {
     (left > 0.001).then(|| [(to[0] - from[0]) / left, 0.0, (to[2] - from[2]) / left])
 }
 
-/// The integrated next spot toward `goal`. `left` is the caller's
-/// `distance(position, goal)` and the caller guards it above 1 mm; `Ok` is
-/// snapped by `ground`, and `Err` carries the same integrated spot when ground
-/// refuses it (`Ground::grounded_position`), so the caller can still apply its
-/// "home leash before moving" rule first, exactly as the old two-step check
-/// did. The bare `Ground::snap` walk in `tick_wanderers_for` stays inline
-/// because it never refuses a step.
-fn advance(
-    position: [f32; 3],
-    goal: [f32; 3],
-    left: f32,
-    step: f32,
-    ground: &Ground,
-) -> Result<[f32; 3], [f32; 3]> {
+/// Integrate before applying the field leash and floor, in that order.
+fn advance(position: [f32; 3], goal: [f32; 3], left: f32, step: f32) -> [f32; 3] {
     let mut next = position;
     for (coord, to) in next.iter_mut().zip(goal) {
         *coord += (to - *coord) / left * step;
     }
-    ground.grounded_position(next, Some(position)).ok_or(next)
+    next
 }
 
 /// Stop the walk animation if this actor was walking: the `moving` set is the

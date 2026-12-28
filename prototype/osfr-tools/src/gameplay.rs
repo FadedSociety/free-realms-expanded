@@ -308,6 +308,8 @@ pub struct Gameplay {
     pirates: Option<Box<pirates_arena::PirateArena>>,
     pirates_link: Box<pirates_arena::PiratesLink>, // the World's queued matches; never saved
     garage: Option<Box<kart_garage::Garage>>,
+    /// ScoreScreen defers the map until the destination world has loaded.
+    pending_arena_hud: bool,
     character_name: String,
     /// T765: the session's Trading Card Game launches (type-16 runs and one-time tickets).
     card_launches: Option<crate::card_game::Launches>,
@@ -697,6 +699,7 @@ impl Gameplay {
     }
 
     pub fn load(directory: &Path, state: Option<GameplayState>) -> io::Result<Self> {
+        let mut state = state;
         let mut presence = content_presence::Presence::default();
         let mut dormant = content_presence::Dormant::default();
         let saved_upgrades = state
@@ -712,7 +715,7 @@ impl Gameplay {
         let saved_sc_wallet = state.as_ref().and_then(|s| s.sc_wallet.clone());
         let twelve_days = state.as_ref().and_then(|s| s.twelve_days);
         let truffle_batch_ms = state.as_ref().and_then(|s| s.truffle_batch_ms);
-        let saved_housing = state.as_ref().and_then(|s| s.housing.clone());
+        let mut saved_housing = state.as_mut().and_then(|s| s.housing.take());
         let saved_item_bar = state.as_ref().and_then(|s| s.item_bar.clone());
         let saved_look = state.as_ref().and_then(|s| s.appearance.clone());
         if let Some(saved) = state.as_ref().and_then(|s| s.warpstones.as_ref()) {
@@ -724,7 +727,7 @@ impl Gameplay {
         let achievement_bindings =
             Arc::new(crate::progression_extras::AchievementBindings::load(directory)?);
         let (
-            inventory,
+            mut inventory,
             quests,
             combat,
             profiles,
@@ -954,6 +957,11 @@ impl Gameplay {
             };
         // Load the item catalogue once here so content bindings can be checked
         // against the definitions this save actually has.
+        let housing = housing::HousingSession::load(
+            directory,
+            saved_housing.as_mut().zip(inventory.as_mut()),
+        )?;
+        dormant.housing = saved_housing.filter(|_| housing.is_none());
         let inventory = content_presence::inventory(directory, &mut presence, inventory)?;
         if let Some(saved) = &saved_derby {
             derby_session::restore_saved_derby_job(saved, &mut profiles);
@@ -1156,6 +1164,7 @@ impl Gameplay {
         {
             return Err(invalid("multiple active minigames in snapshot"));
         }
+        let treasure_war = treasure_war_table::load_treasure_war(npc_content)?;
         let lobby_path = [directory, bundled_npc_content.as_path()]
             .map(|folder| folder.join("kart_lobby.json"))
             .into_iter()
@@ -1176,7 +1185,8 @@ impl Gameplay {
                 if bytes.len() > MAX_LOBBY_CONTENT {
                     return Err(invalid("kart lobby content exceeds 256 KiB"));
                 }
-                let body = serde_json::from_slice(&bytes).map_err(invalid)?;
+                let mut body = serde_json::from_slice(&bytes).map_err(invalid)?;
+                treasure_war_table::register_lobby(&treasure_war, &mut body)?;
                 Some(Arc::from(
                     kart_lobby_native::encode_inner(&body).map_err(invalid)?,
                 ))
@@ -1247,8 +1257,12 @@ impl Gameplay {
         let music = music_table::load_music(npc_content)?;
         let (sword, spot) = (sword_table::load_sword(npc_content)?, spot_table::load_spot(npc_content)?);
         let tower_defense = tower_defense_table::load_tower_defense(npc_content)?;
-        let treasure_war = treasure_war_table::load_treasure_war(npc_content)?;
         let ship_combat = crate::ship_combat::Content::load(npc_content)?.map(Arc::new);
+        let pets = crate::pets::PetService::bundled_content()?;
+        if let (Some(menu), Some(world)) = (&mut npc_interaction, &mut npc_visibility) {
+            menu.bind_vendor_counters(world)?;
+            menu.bind_adoption_displays(world, &pets)?;
+        }
         let (menus, drawn) = (&mut npc_interaction, &mut npc_visibility);
         let bound = (&tower_defense, &ship_combat, &sword, &spot, &music, &treasure_war);
         tower_defense_table::bind_tables(npc_content, bound, menus, drawn)?;
@@ -1296,9 +1310,7 @@ impl Gameplay {
                 );
             }
         }
-        let housing =
-            housing::HousingSession::load(directory, saved_housing.as_ref(), inventory.state())?;
-        dormant.housing = saved_housing.filter(|_| housing.is_none());
+
         let (categories, quests, combat) =
             content_presence::core(directory, &mut presence, quests, combat)?;
         Ok(Self {
@@ -1346,7 +1358,7 @@ impl Gameplay {
             item_bar,
             mounts,
             field_engaged: false,
-            pets: crate::pets::PetService::new(crate::pets::PetService::bundled_content()?)?
+            pets: crate::pets::PetService::new(pets)?
                 .with_earn_rules_in(directory),
             progression_extras,
             gift_settlement: None,
@@ -1407,6 +1419,7 @@ impl Gameplay {
             pirates: None,
             pirates_link: Box::default(),
             garage: None,
+            pending_arena_hud: false,
             character_name: String::new(),
             card_launches,
             earned_cards,
@@ -1715,6 +1728,7 @@ impl Gameplay {
     }
 
     pub fn reset_session(&mut self) {
+        self.pending_arena_hud = false;
         self.harley = None;
         if self.mitch.is_some() {
             self.end_mitch(&mut Outcome::default());
@@ -1744,7 +1758,8 @@ impl Gameplay {
         self.fishing.reset_all();
         self.world_challenge.reset();
         if let Some(view) = &mut self.npc_visibility {
-            view.set_challenge_giver_hidden(None);
+            view.stop_private_walk();
+            view.set_challenge_replacement(None);
         }
         self.offer_extras.boosts.reset();
     }
@@ -1806,10 +1821,11 @@ impl Gameplay {
     }
 
     pub(crate) fn needs_personal_tick(&self) -> bool {
-        self.mitch.is_some() || self.harley.is_some() || self.npc_quests.as_ref().is_some_and(|quests| {
-            [3_958_628, 3_958_631].into_iter().any(|id| quests.progress(id)
-                .is_some_and(|p| p.status == crate::quest_engine::QuestStatus::Active))
-        })
+        self.fishing_hole.is_some() || self.mitch.is_some() || self.harley.is_some()
+            || self.npc_quests.as_ref().is_some_and(|quests| {
+                [3_958_628, 3_958_631].into_iter().any(|id| quests.progress(id)
+                    .is_some_and(|p| p.status == crate::quest_engine::QuestStatus::Active))
+            })
     }
 
     pub fn is_opening(&self) -> bool {
@@ -1883,6 +1899,21 @@ impl Gameplay {
         self.inventory.patch_gender(template, gender)
     }
 
+    fn leave_arena_scene(&mut self, back: &CharacterState, out: &mut Outcome) -> io::Result<()> {
+        out.scene_zoning = Some(self.world_zoning(back)?);
+        self.pending_arena_hud = true;
+        Ok(())
+    }
+
+    fn restore_arena_hud(&mut self, out: &mut Outcome) -> io::Result<()> {
+        // Only Loaded (10) confirms that MiniMap:Show can use the world atlas.
+        // Ready (13) and the score movie's close still see the old arena.
+        if std::mem::take(&mut self.pending_arena_hud) {
+            out.replies.push(crate::base_ui::execute_script("HUD.showMain", &[])?);
+        }
+        Ok(())
+    }
+
     pub fn initialize_world(
         &mut self,
         character: &CharacterState,
@@ -1899,11 +1930,11 @@ impl Gameplay {
         self.harley = None;
         // Login catch-up is not a new in-world celebration.
         self.achievement_session.player = None;
-        if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded()) {
-            return Ok(Outcome {
-                replies,
-                ..Outcome::default()
-            });
+        if self.fishing_hole.is_some() {
+            return self.fishing_scene_loaded(character, now_ms);
+        }
+        if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded(now_ms)) {
+            return Ok(Outcome { replies, ..Outcome::default() });
         }
         if let Some(soccer) = self.soccer.as_mut() {
             let replies = match &self.soccer_room {
@@ -1935,6 +1966,7 @@ impl Gameplay {
             self.sync_client_objectives(&mut out);
             self.append_achievement_definitions(&mut out);
             self.sync_achievement_at_login(&mut out)?;
+            self.restore_arena_hud(&mut out)?;
             return Ok(out);
         };
         let mut out = Outcome::default();
@@ -2003,15 +2035,10 @@ impl Gameplay {
         self.sync_field_quests(&mut out)?;
         self.sync_player_level(&mut out);
         let mut result = self.encounter_mut()?.on_zone_ready(profile, now_ms)?;
-        if !self.in_rehearsal() {
-            for (id, required) in [(3958551, 1), (3958563, 4), (3958644, 1)] {
-                if self.npc_quests.as_ref().and_then(|q| q.progress(id)).is_some_and(|p| {
-                    p.status == crate::quest_engine::QuestStatus::Active
-                        && p.counts.iter().take(required).any(|&n| n == 0)
-                }) {
-                    self.encounter_mut()?.enter_quest_fight(id, now_ms, &mut result);
-                }
-            }
+        if !self.in_rehearsal()
+            && let (Some(encounter), Some(journal)) = (&mut self.encounter, &self.npc_quests)
+        {
+            encounter.enter_quest_fight(journal, now_ms, &mut result);
         }
         self.apply_encounter(result, &mut out)?;
         self.tick_quest_escort(character, now_ms, &mut out)?;
@@ -2031,11 +2058,13 @@ impl Gameplay {
         self.sync_client_objectives(&mut out);
         self.append_achievement_definitions(&mut out);
         self.sync_achievement_at_login(&mut out)?;
+        self.restore_arena_hud(&mut out)?;
         Ok(out)
     }
 
     pub fn on_location(&mut self, character: &CharacterState, now_ms: u64) -> io::Result<Outcome> {
         self.check_bank_reach(character);
+        self.sample_fishing_walk(character, now_ms);
         if self.in_rehearsal() || self.blocks(|gates| gates.location) {
             return Ok(Outcome::default());
         }
@@ -2172,34 +2201,8 @@ impl Gameplay {
                 *self = staged;
                 return Ok(returned);
             }
-            let claim = if let Some(profiles) = &mut staged.profiles {
-                kart.claim_reward_with_event(
-                    &mut staged.inventory,
-                    profiles,
-                    staged.consumable_effects.boost(),
-                )?
-            } else {
-                crate::kart_gateway::KartRewardClaim::default()
-            };
-            let result = claim.result();
-            replies.extend(claim.replies);
-            // The save decision is the type's: a clock-only racing tick writes nothing.
-            let changed = before.changed_for_save(kart.state());
-            let mut out = Outcome {
-                replies,
-                changed,
-                ..Default::default()
-            };
-            if let Some(minigame_id) = claim.minigame_id {
-                staged.credit_minigame(
-                    minigame_id,
-                    result,
-                    &mut out,
-                )?;
-                staged.npc_quest_profiles_changed(&mut out)?;
-                // T229: the paid finish is the one-shot completion record.
-                staged.pay_earned_station_cash(EarnSource::KartRace, &mut out)?;
-            }
+            let mut out = Outcome { replies, ..Default::default() };
+            staged.settle_kart(before, &mut out)?;
             *self = staged;
             return Ok(out);
         }
@@ -2263,6 +2266,11 @@ impl Gameplay {
         self.note_achievement_region(character);
         self.offer_extras.boosts.inbound(inner);
         let lesson = self.active_lesson();
+        // A request may arrive between ticks. Resolve moving speakers at receipt,
+        // not at the last packet sent to this client.
+        if matches!(inner, [26, 0, 6 | 8 | 10, 0, ..] | [49, 0, 2 | 14, 0, ..] | [47, 0, 12, ..]) {
+            self.sample_fishing_walk(character, now_ms);
+        }
         let mut out = self.handle_in_world_inner(inner, character, now_ms)?;
         if out.zoning.is_some() || out.scene_zoning.is_some() || out.relocation.is_some() {
             self.end_mitch(&mut out);
@@ -2294,15 +2302,26 @@ impl Gameplay {
         let Some(engine) = &self.npc_quests else {
             return;
         };
+        let guide = |zone| {
+            let id = self.fishing_spots.as_ref()?.guide_for_scene(zone)?;
+            Some((id, crate::world::OPEN_WORLD_ZONE, self.npc_interaction.as_ref()?.location(id)?.1))
+        };
         let npc = |id: u64| {
-            self.npc_interaction
-                .as_ref()
-                .and_then(|npcs| npcs.location(id).map(|(_, position)| position))
+            self.npc_interaction.as_ref().and_then(|npcs| {
+                let zone = npcs.fishing_zone(id).unwrap_or(crate::world::OPEN_WORLD_ZONE);
+                if zone != crate::world::OPEN_WORLD_ZONE && character.zone_id == crate::world::OPEN_WORLD_ZONE {
+                    return guide(zone);
+                }
+                if id == fishing_scene::DEREK && zone == fishing_scene::SHALLOWS {
+                    return Some((id, zone, self.npc_visibility.as_ref()?.private_walk_position(id)?));
+                }
+                Some((id, zone, npcs.location(id)?.1))
+            })
                 .or_else(|| {
                     // A station can be a terrain binding with no regional NPC record.
                     self.clicked_station(id)
                         .filter(|station| station.zone_id == crate::world::OPEN_WORLD_ZONE)
-                        .map(|station| station.position)
+                        .map(|station| (id, station.zone_id, station.position))
                 })
         };
         let enemy = |kind: u32, starter| self.encounter.as_ref()?.field_enemy_site(kind, starter);
@@ -2319,9 +2338,16 @@ impl Gameplay {
         let selected = engine.state().selected_quest_id;
         let open = selected.map_or_else(Vec::new, |id| engine.current_objectives(id));
         let mut wanted = crate::quest_journal::tracked_pin(selected, &open, character.zone_id, &places);
+        if wanted.is_none() && character.zone_id == crate::world::OPEN_WORLD_ZONE
+            && let (Some(quest_id), Some(goal)) = (selected, open.first())
+            && let crate::quest_engine::ObjectiveKind::VisitPosition { zone_id, .. } = goal.kind
+            && let Some((guid, zone_id, position)) = guide(zone_id)
+        {
+            wanted = Some(crate::quest_journal::Pin { quest_id, objective_id: goal.id, guid, zone_id, position });
+        }
         self.pin_harley(&mut wanted);
         if let Some(pin) = &mut wanted && pin.quest_id == 3_958_628
-            && self.mitch_needs_disguise() && let Some(position) = npc(mitch::MITCH)
+            && self.mitch_needs_disguise() && let Some((_, _, position)) = npc(mitch::MITCH)
         {
             pin.guid = mitch::MITCH;
             pin.position = position;
@@ -2481,25 +2507,18 @@ impl Gameplay {
         if staged.forging.is_some() {
             for id in [910006, 910015] {
                 if !accepted_before.contains(&id) && accepted(&staged, id) {
-                    let forging = staged.forging.as_ref().ok_or_else(|| unloaded("forging"))?;
-                    let mut supplies = forging.opening_requirements().to_vec();
-                    if id == 910015 {
-                        // The reinforcement step first requires smelting.
-                        // Give its inputs, rather than free bars that would
-                        // bypass that native movie. This repeat grant is local.
-                        supplies.retain(|(definition, _)| *definition != 21785);
-                        supplies.extend(
-                            staged
-                                .smelting
-                                .as_ref()
-                                .ok_or_else(|| invalid("reinforcement requires smelting content"))?
-                                .opening_requirements()
-                                .iter()
-                                .copied(),
-                        );
-                    }
-                    staged.grant_reward(0, &supplies, &mut out)?;
-                    if id == 910015 {
+                    // Your First Weapon (revision 27815) grants five planks and
+                    // five fasteners. Recipe 11 consumes only two and four.
+                    const SUPPLIES: [(i32, u32); 4] = [(21785, 10), (2752, 5), (55, 5), (56, 5)];
+                    if id == 910006 {
+                        staged.grant_reward(0, &SUPPLIES, &mut out)?;
+                    } else {
+                        // Reinforcement replaces the bars with the inputs to its smelting step.
+                        let smelting = staged.smelting.as_ref()
+                            .ok_or_else(|| invalid("reinforcement requires smelting content"))?;
+                        let mut supplies = smelting.opening_requirements().to_vec();
+                        supplies.extend_from_slice(&SUPPLIES[1..]);
+                        staged.grant_reward(0, &supplies, &mut out)?;
                         out.replies.push(chat::system("Local reinforcement supplies are reconstructed; the original repeat-quest material grant was not recovered."));
                     }
                 }
@@ -2709,6 +2728,11 @@ impl Gameplay {
                     return Ok(Some(Outcome::default()));
                 }
             };
+        if self.fishing_hole.is_some() && change.changed
+            && self.fishing.phase(character.guid) == Some(crate::fishing::Phase::Casting)
+        {
+            self.close_hole_menu();
+        }
         // Collect is derived from the adopted inventory diff below. The
         // service's own CollectItem is intentionally skipped to avoid counting
         // the catch twice; its minigame completion has no other source.
@@ -2752,6 +2776,32 @@ impl Gameplay {
         Ok(Some(out))
     }
 
+    // A tick or a player packet can cross the finish line. Only quest credit needs
+    // a MiniGameData row; a paid standalone race still earns the same currency.
+    fn settle_kart(
+        &mut self,
+        before: crate::kart_gateway::KartGatewayState,
+        out: &mut Outcome,
+    ) -> io::Result<()> {
+        let kart = self.kart_entry.as_mut().ok_or_else(|| unloaded("kart"))?;
+        let claim = if let Some(profiles) = &mut self.profiles {
+            kart.claim_reward_with_event(&mut self.inventory, profiles, self.consumable_effects.boost())?
+        } else {
+            crate::kart_gateway::KartRewardClaim::default()
+        };
+        out.changed = before.changed_for_save(kart.state());
+        let result = claim.result();
+        out.replies.extend(claim.replies);
+        if claim.paid {
+            if let Some(id) = claim.minigame_id {
+                self.credit_minigame(id, result, out)?;
+            }
+            self.npc_quest_profiles_changed(out)?;
+            self.pay_earned_station_cash(EarnSource::KartRace, out)?;
+        }
+        Ok(())
+    }
+
     fn handle_kart_entry(
         &mut self,
         inner: &[u8],
@@ -2784,30 +2834,14 @@ impl Gameplay {
             // Captured return frame44446 clears racing bit10 (0x401 ->1).
             out.replies
                 .push(crate::kart_gateway::player_status(return_location.guid, 1));
-            out.scene_zoning = Some(self.world_zoning(&return_location)?);
+            self.leave_arena_scene(&return_location, &mut out)?;
             out.changed = true;
             return Ok(out);
         }
         if inner.starts_with(&[33, 0]) || inner.starts_with(&[41, 0, 108, 0]) {
             let before = kart.state().clone();
             out.replies = kart.handle(inner, now_ms)?;
-            let mut minigame = None;
-            if let Some(profiles) = &mut self.profiles {
-                let claim = kart.claim_reward_with_event(
-                    &mut self.inventory,
-                    profiles,
-                    self.consumable_effects.boost(),
-                )?;
-                minigame = claim.minigame_id.map(|id| (id, claim.result()));
-                out.replies.extend(claim.replies);
-            }
-            out.changed = before.changed_for_save(kart.state());
-            if let Some((minigame_id, result)) = minigame {
-                self.credit_minigame(minigame_id, result, &mut out)?;
-                self.npc_quest_profiles_changed(&mut out)?;
-                // T229: the paid finish is the one-shot completion record.
-                self.pay_earned_station_cash(EarnSource::KartRace, &mut out)?;
-            }
+            self.settle_kart(before, &mut out)?;
             return Ok(out);
         }
         if inner == [102, 0, 1, 0] {
@@ -3257,7 +3291,7 @@ impl Gameplay {
         if self.encounter.is_none() {
             return Ok(());
         }
-        out.scene_zoning = Some(self.world_zoning(&session.return_character(character))?);
+        self.leave_arena_scene(&session.return_character(character), out)?;
         out.changed = true;
         Ok(())
     }
@@ -4318,7 +4352,7 @@ impl Gameplay {
         out.changed |= result.changed;
         out.replies.extend(result.replies);
         if let Some((actor, text)) = result.dialogue {
-            out.replies.push(self.encounter_dialogue(actor, text)?);
+            out.replies.push(self.closing_dialogue(actor, text, 4826)?);
         }
         if let Some(feedback) = result.feedback {
             out.replies.push(chat::system(&feedback));
