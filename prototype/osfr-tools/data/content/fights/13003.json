@@ -164,6 +164,7 @@
       "name_id": 16346,
       "model_id": 218,
       "rank": "elite",
+      "power_up_table": "hive_elite",
       "scale": 1.3,
       "behaviour": {
         "rules": [
@@ -1359,8 +1360,8 @@
     }
   ],
   "rewards": {
-    "coins": 68,
-    "job_xp": 50,
+    "coins": 0,
+    "job_xp": 228,
     "wheel": [
       {"item_id": 75091, "name_id": 131975, "icon_id": 3229, "job": 2},
       {"item_id": 76211, "name_id": 133219, "icon_id": 2497, "job": 2},
@@ -1398,6 +1399,10 @@
     "wheel_coins": 68
   },
   "source": [
+    {
+      "kind": "video",
+      "evidence": "PkDgb0sfUD8 112: 112 collected coins, 228 stars, separate 68 wheel coins and 126 member bonus. NxCRMj7CYrM 848–1146: two 56 pickups total 112, then +126 at clear; 342 stars with the star buff. 5_U-uAzDuR4 58 and 122 shows two 28s instead. Do not pay those piles again or add the wheel slot to every win."
+    },
     {
       "kind": "reconstructed",
       "evidence": "(R) 5_U-uAzDuR4 0–4 s and PkDgb0sfUD8 4–8 s: honeycomb left, rail right, advance along +Z before rounding the bend toward -X. Face the first bend from this landing rather than inheriting the outside gate direction."

@@ -1,6 +1,11 @@
 {
   "schema_version": 1,
   "kinds": {
+    "hive_coins": {
+      "model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500,
+      "coins_by_tier": [28, 28, 28, 28, 28],
+      "source": "5_U-uAzDuR4 (2013) 54–58 and 120–122: Unruly Elite, Coin Drop, 28 coins each. NxCRMj7CYrM (2012) wallet 11344→11400→11456 before the separate 126. (R) Prefer the later 28; older 56 and YiiSNx4cjZw 140 do not establish a multiplier rule. Apply only actual live boosts."
+    },
     "mesa_bag": {"model_id": 808, "auto": true, "name_id": 139650, "duration_ms": 500, "item_pool": [38836, 38838, 79376, 38849, 38860, 38844, 38823, 38822, 38824, 10482, 38827, 38835, 38825], "source": "FR_Place:Sandscale_Oasis (2012-11-01): named loot bag items. rWTxDOHv-eY 54s: Coyote Juice Bottle in combat. (R) Small bag 808, personal roll and equal weights; the job armor roll is on the bandit bonus."},
     "mesa_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [6, 6, 6, 6, 6], "source": "rWTxDOHv-eY 156s: 6 coins. (R) Use the observed pile for each tier."},
     "dome_bronze": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [4, 4, 4, 4, 4], "source": "MGbXhwbWFV4 60 s: 4 coins. (R) Use that observed amount for the PvE pile; other levels, boosts and party scaling unknown."},
@@ -166,6 +171,12 @@
     }
   },
   "tables": {
+    "hive_elite": {
+      "guaranteed": ["hive_coins"],
+      "health_roll": { "chance": 0.25, "pool": { "health_small": 70, "health_big": 30 } },
+      "other_roll": { "chance": 0.25, "pool": { "energy": 25, "flame_wave": 25, "earth_shard": 25, "super_shield": 25 } },
+      "source": "5_U-uAzDuR4 56 and 122: one coin pile per Elite, not a flat award on exit. (R) Keep the existing Elite health and utility rolls."
+    },
     "mesa": {"health_roll": {"chance": 0.12, "pool": {"health_small": 85, "health_big": 15}}, "other_roll": {"chance": 0.18, "pool": {"energy": 15, "flame_wave": 12, "earth_shard": 12, "super_shield": 10, "mesa_bag": 40}}, "coin_roll": {"chance": 0.35, "pool": {"mesa_coins": 1}}, "source": "FR_Place:Sandscale_Oasis (2012-11-01): chances for coins or bags throughout the dungeon. (R) Standard health/coin chances and a separate utility or equipment roll."},
     "dome_bronze": {"guaranteed": ["dome_bronze"], "source": "(R) MGbXhwbWFV4 60 s. One personal Coin Drop on defeat, not an additional win payment."},
     "floren_elite": {"guaranteed": ["floren_elite"], "source": "(R) VbNvSzewTdI 86, 310 s: Vile Floren. (R) The snake pile at 130 s is blurred; amount inferred. No additional win payment."},

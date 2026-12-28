@@ -6832,6 +6832,25 @@ fn check_fauzz_bar(mut engine: EncounterEngine, boss: u64, now: u64) {
     }
 }
 
+#[test]
+fn hive_elites_each_drop_one_claimable_pile_not_a_second_exit_payment() {
+    let (mut engine, fight, mut now) = enter_dungeon(HIVE_FIGHT);
+    for name in ["g13", "g20"] {
+        let (guid, at) = actor(&fight, name);
+        let ko = finishing_blow(&mut engine, guid, WARRIOR, &mut now);
+        let mut coins = ko.replies.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]))
+            .map(|p| osfr_tools::startup_world::parse_add_npc(p).unwrap())
+            .filter(|body| body.name_string_id == 139649);
+        let pile = coins.next().expect("Coin Drop on the Elite");
+        assert!(coins.next().is_none());
+        let take = click(pile.actor_id);
+        now += 700;
+        let pickup = engine.handle(&take, 77, at, WARRIOR, now).unwrap();
+        assert_eq!(pickup.rewards.iter().map(|r| r.coins).sum::<u32>(), 28);
+        assert!(engine.handle(&take, 77, at, WARRIOR, now + 1).unwrap().rewards.is_empty());
+    }
+    assert_eq!(engine.pile_coins(), 56);
+}
 // Branch from the same cleared Hive before the solo exit. Both members see the
 // same exit and spin time, but each gets their own job's item and only one win.
 fn check_hive_party_wheels(mut leader: EncounterEngine, fight: &Fight, now: u64) {
@@ -6857,6 +6876,9 @@ fn check_hive_party_wheels(mut leader: EncounterEngine, fight: &Fight, now: u64)
     let spin = (now + 1_000).next_multiple_of(6);
     for (engine, guid, job) in [(&mut leader, 77, BRAWLER), (&mut member, 78, WARRIOR)] {
         assert!(engine.enter_arena(&arena, guid));
+        let coin_spin = engine.clone().finish_shared_win(spin + 5);
+        let [coins] = coin_spin.rewards.as_slice() else { panic!("one coin landing") };
+        assert_eq!((coins.coins, coins.victory_wheel_coins, coins.job_xp), (68, Some(68), 228));
         let win = engine.finish_shared_win(spin);
         assert_eq!(win.win_completed, Some(HIVE_BATTLE));
         let [reward] = win.rewards.as_slice() else { panic!("one payout per member") };
@@ -6864,6 +6886,7 @@ fn check_hive_party_wheels(mut leader: EncounterEngine, fight: &Fight, now: u64)
         let item = prize["item_id"].as_i64().unwrap() as i32;
         assert_eq!(reward.items, [(item, 1)]);
         assert!(reward.bonus_items.is_empty(), "the Hive has no extra drop roll");
+        assert_eq!((reward.coins, reward.job_xp), (0, 228), "no wheel coins on item landings");
         let mut landings = win.replies.iter().filter(|p| p.starts_with(&[39, 0, 45]));
         let landing = encounter_card::read_landing(landings.next().unwrap());
         assert_eq!(landing.items[0].0, item);
