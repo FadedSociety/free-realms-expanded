@@ -17,6 +17,9 @@ const PADS: [[f32; 3]; 4] = [
 ];
 const GRAVITY: f32 = 17.0; // 00bf9430, default area gravity scalar 1
 const ON_FOOT: f32 = 8.0; // captured MaxMovementSpeed, mounts.json
+// (R) Confine the initiating hop to the green whirl, not its whole clearing.
+const WHIRL_RADIUS: f32 = 3.;
+const HOP_MS: u64 = 2_000;
 
 // The owner consumes 35/70 PlayerUpdatePacketPopup (008b5ca0, 008d7550):
 // 0092f460 case 0x46 stores a height at +0x4d8 and calls 00960450. On the
@@ -30,20 +33,29 @@ fn pop_up(guid: u64, height: f32) -> Vec<u8> {
     packet
 }
 
-/// Session-only launch receipt. Remains latched while standing on the pad,
-/// but the movement allowance expires even if no movement reports arrive.
+/// A pending jump grants no movement allowance. Only issued, session-local
+/// launches have an arc; Noggle also latches until the player leaves its pad.
+#[derive(Clone, Copy)]
+pub(super) enum PadFlight {
+    Noggle { pad: usize, arc: Flight },
+    Jump { center: [f32; 3], takeoff_y: f32, started_ms: u64, falling: bool },
+    Raven(Flight),
+}
+
 #[derive(Clone, Copy)]
 pub(super) struct Flight {
-    pad: usize,
     from: [f32; 3],
     started_ms: u64,
     velocity: f32,
 }
 
 impl Flight {
+    fn new(from: [f32; 3], started_ms: u64, height: f32) -> Self {
+        Self { from, started_ms, velocity: (2. * GRAVITY * height).sqrt() }
+    }
     // (R) Tolerate a delayed start and discrete physics steps, not arbitrary
     // movement during a cooldown. No fixed XZ bearing: players steer in air.
-    fn on_arc(&self, position: [f32; 3], now_ms: u64) -> bool {
+    fn on_arc(&self, position: [f32; 3], now_ms: u64, floor: f32) -> bool {
         let t = now_ms.saturating_sub(self.started_ms) as f32 / 1000.;
         let peak = self.velocity / GRAVITY;
         if t > 2. * peak + 0.8 || flat_distance(self.from, position) > ON_FOOT * t + 3. {
@@ -52,8 +64,7 @@ impl Flight {
         let y = |s: f32| self.from[1] + s * (self.velocity - 0.5 * GRAVITY * s);
         let early = (t - 0.8).max(0.);
         let late = t + 0.1;
-        // A player can also steer back down from the large pads to the valley.
-        let low = y(early).min(y(late)).max(PADS[0][1]) - 3.;
+        let low = y(early).min(y(late)).max(floor) - 3.;
         let high = y(peak.clamp(early, late)) + 3.;
         (low..=high).contains(&position[1])
     }
@@ -62,17 +73,17 @@ impl Flight {
 impl Gameplay {
     pub(super) fn step_on_noggle_pad(&mut self, c: &CharacterState, now_ms: u64, out: &mut Outcome) {
         if c.zone_id != 0 {
-            self.noggle_flight = None;
+            self.pad_flight = None;
             return;
         }
         let p = c.position;
-        if let Some(flight) = self.noggle_flight {
+        if let Some(PadFlight::Noggle { pad, arc }) = self.pad_flight {
             // A vertical return or a queued pose on the same pad is not another entry.
-            if flat_distance(PADS[flight.pad], p) <= 3. {
+            if flat_distance(PADS[pad], p) <= 3. {
                 return;
             }
-            if !flight.on_arc(p, now_ms) {
-                self.noggle_flight = None;
+            if !arc.on_arc(p, now_ms, PADS[0][1]) {
+                self.pad_flight = None;
             }
         }
         // sv_launch_pad_01_lod0.dme spans about 5.2 m, top Y +0.42.
@@ -105,10 +116,105 @@ impl Gameplay {
         } else {
             80.
         };
-        self.noggle_flight = Some(Flight {
-            pad, from: p, started_ms: now_ms, velocity: (2. * GRAVITY * height).sqrt(),
-        });
+        self.pad_flight = Some(PadFlight::Noggle { pad, arc: Flight::new(p, now_ms, height) });
         out.replies.push(pop_up(c.guid, height));
+    }
+
+    pub(crate) fn has_raven_motion(&self) -> bool {
+        matches!(self.pad_flight, Some(PadFlight::Jump { .. } | PadFlight::Raven(_)))
+    }
+
+    // Avoid taking a writable gameplay clone for unrelated messages mid-flight.
+    pub(crate) fn needs_raven_finish(&self, interrupted: bool) -> bool {
+        matches!(self.pad_flight, Some(PadFlight::Jump { .. }))
+            || interrupted && self.has_raven_motion()
+    }
+
+    fn can_lift(&self, c: &CharacterState, center: [f32; 3]) -> bool {
+        c.zone_id == 0 && flat_distance(c.position, center) <= WHIRL_RADIUS
+            && self.encounter.as_ref().is_some_and(|e| e.player_health().0 > 0)
+            && !self.activity_busy() && !self.in_rehearsal() && !self.is_mounted()
+    }
+
+    // Native 009637d0 sends 164 *after* 00bf9430 sets vertical velocity. A popup
+    // in air can clear the request bit without consuming +0x4d8. Arm on the
+    // jump, then wait for a falling 125 (0092e860/00934a20, bit 1) followed
+    // by a settled report at the same whirl. Never boost an unrelated jump.
+    pub(crate) fn raven_step(
+        &mut self, c: &CharacterState, center: Option<[f32; 3]>, now_ms: u64,
+        state: u8, jump: Option<crate::jump_relay::JumpImpulse>,
+    ) -> bool {
+        let p = c.position;
+        if let Some(PadFlight::Raven(arc)) = self.pad_flight {
+            // The popup itself emits another 164. Keep this latch through the
+            // flight even if Raven dies, but retire it on landing or deviation.
+            let returned = now_ms.saturating_sub(arc.started_ms) > 1_000
+                && p[1] <= arc.from[1] + 1.;
+            if returned || !arc.on_arc(p, now_ms, arc.from[1]) {
+                self.pad_flight = None;
+            }
+            // Even a delayed echo of the popup must not arm another hop.
+            return false;
+        }
+        let Some(center) = center else { return false };
+        if let Some(PadFlight::Jump { started_ms, .. }) = self.pad_flight
+            && now_ms.saturating_sub(started_ms) > HOP_MS
+        {
+            self.pad_flight = None;
+        }
+        if let Some(PadFlight::Jump { center: origin, takeoff_y, ref mut falling, .. }) =
+            self.pad_flight
+        {
+            if origin != center || flat_distance(p, center) > WHIRL_RADIUS
+                || (p[1] - takeoff_y).abs() > 4.
+                || jump.is_some_and(|j| j.vertical_velocity <= 0. || *falling)
+            {
+                self.pad_flight = None;
+            } else if jump.is_none() {
+                if state & 2 != 0 {
+                    *falling = true;
+                } else if *falling {
+                    if state & 4 == 0 && (p[1] - takeoff_y).abs() <= 0.4
+                        && (p[1] - center[1]).abs() <= 1.25
+                    {
+                        return true;
+                    }
+                    self.pad_flight = None;
+                }
+            }
+        } else if self.pad_flight.is_none()
+            && jump.is_some_and(|j| j.state & 6 == 4 && j.vertical_velocity > 0.)
+            && (p[1] - center[1]).abs() <= 1.25 && self.can_lift(c, center)
+        {
+            self.pad_flight = Some(PadFlight::Jump {
+                center, takeoff_y: p[1], started_ms: now_ms, falling: false,
+            });
+        }
+        false
+    }
+
+    /// Decide at bundle end: a later child can relocate the character, start
+    /// another activity or leave the whirl before any reply goes out.
+    pub(crate) fn finish_raven_step(
+        &mut self, c: &CharacterState, center: Option<[f32; 3]>, now_ms: u64,
+        interrupted: bool, landed: bool,
+    ) -> Option<Vec<u8>> {
+        if interrupted {
+            self.pad_flight = None;
+        } else if let Some(PadFlight::Jump { center: origin, started_ms, .. }) = self.pad_flight {
+            if center != Some(origin) || now_ms.saturating_sub(started_ms) > HOP_MS
+                || !self.can_lift(c, origin)
+            {
+                self.pad_flight = None;
+            } else if landed {
+                // (R) tS0B1efkBss 102.4–106 s: about two seconds to apex,
+                // enough time to steer ~23 m to the log. Peak not measured.
+                const HEIGHT: f32 = 40.;
+                self.pad_flight = Some(PadFlight::Raven(Flight::new(c.position, now_ms, HEIGHT)));
+                return Some(pop_up(c.guid, HEIGHT));
+            }
+        }
+        None
     }
 
     /// A batch can deliver the entire rise or fall at the same server time.
@@ -120,8 +226,13 @@ impl Gameplay {
         // Even the native slow bit permits 60 m in this window. The arc
         // gate independently bounds both time and reach from the takeoff.
         const BATCH: Duration = Duration::from_millis(600);
-        if let Some(flight) = self.noggle_flight
-            && elapsed < BATCH && c.zone_id == 0 && flight.on_arc(to, now_ms)
+        let (arc, floor) = match self.pad_flight {
+            // Players can steer down from the large pads to the valley.
+            Some(PadFlight::Noggle { arc, .. }) => (arc, PADS[0][1]),
+            Some(PadFlight::Raven(arc)) => (arc, arc.from[1]),
+            _ => return elapsed,
+        };
+        if elapsed < BATCH && c.zone_id == 0 && arc.on_arc(to, now_ms, floor)
             && flat_distance(c.position, to) <= 60.
         {
             return BATCH;
@@ -208,6 +319,59 @@ mod tests {
         assert!(launch(&mut game, &c, 25_000).is_some());
     }
 
+    fn report(game: &Gameplay, c: &CharacterState, position: [f32; 3], now: u64) -> movement::Decision {
+        movement::validate(
+            &movement::MovementState::new(c.zone_id, c.position, c.rotation),
+            movement::MovementUpdate { position, direction: c.rotation, state: 16, unknown: 0 },
+            c.zone_id, game.pad_interval(c, position, now, Duration::ZERO),
+            Gameplay::speed_modifiers(Some(game)), None,
+        ).decision
+    }
+
+    #[test]
+    fn raven_lift_preserves_field_combat_and_limits_batched_motion_to_the_issued_arc() {
+        use crate::{jump_relay::JumpImpulse, movement::Decision::Accept};
+        let content = crate::content::bundled_content();
+        let mut game = Gameplay::load(&content, None).unwrap();
+        game.encounter = Some(EncounterEngine::load(&content, None).unwrap());
+        game.field_engaged = true;
+        let at = [-665., 2.405, 251.];
+        let mut c = CharacterState { guid: 17, zone_id: 0, position: at, rotation: [0., 0., 1.] };
+        let jump = Some(JumpImpulse { state: 4, unknown: 0, vertical_velocity: 7. });
+        game.raven_step(&c, Some(at), 0, 4, jump);
+        assert_ne!(report(&game, &c, [at[0], at[1] + 40., at[2]], 1_900), Accept);
+        c.position[1] += 1.;
+        game.raven_step(&c, Some(at), 500, 2, None);
+        c.position = at;
+        let landed = game.raven_step(&c, Some(at), 900, 1, None);
+        let popup = game.finish_raven_step(&c, Some(at), 900, false, landed).unwrap();
+        let height = le::f32(&popup, 12).unwrap();
+        let peak = [at[0] + 10., at[1] + height, at[2]];
+        let apex_ms = ((2. * height / GRAVITY).sqrt() * 1000.) as u64;
+        let apex = 900 + apex_ms;
+        // The whirl disappears before the jumper lands.
+        game.raven_step(&c, None, 950, 4, jump);
+        assert_ne!(report(&game, &c, peak, 950), Accept);
+        assert_ne!(report(&game, &c, [at[0] + 50., peak[1], at[2]], apex), Accept);
+        assert_eq!(report(&game, &c, peak, apex), Accept);
+        c.position = peak;
+        game.raven_step(&c, None, apex, 2, None);
+        assert_eq!(report(&game, &c, at, apex + apex_ms), Accept);
+        assert_ne!(report(&game, &c, at, apex + apex_ms + 2_000), Accept);
+        c.zone_id = 1;
+        assert_ne!(report(&game, &c, at, apex + apex_ms), Accept);
+        game.reset_session();
+        c.zone_id = 0;
+        assert_ne!(report(&game, &c, at, apex + apex_ms), Accept);
+
+        c.position = at;
+        game.encounter.as_mut().unwrap().receive_field_damage(u32::MAX, 8_000, true);
+        game.raven_step(&c, Some(at), 8_100, 4, jump);
+        game.raven_step(&c, Some(at), 8_600, 2, None);
+        let landed = game.raven_step(&c, Some(at), 9_000, 1, None);
+        assert!(game.finish_raven_step(&c, Some(at), 9_000, false, landed).is_none());
+    }
+
     #[test]
     fn only_a_live_arc_accepts_batched_climb_and_landing_without_correction() {
         let content = crate::content::bundled_content();
@@ -217,14 +381,6 @@ mod tests {
         let mut c = CharacterState { guid: 1, zone_id: 0, position: PADS[0], rotation: [0., 0., 1.] };
         let height = launch(&mut game, &c, 0).unwrap();
         let peak = [680., c.position[1] + height, 2167.];
-        let report = |game: &Gameplay, c: &CharacterState, position, now| {
-            movement::validate(
-                &movement::MovementState::new(c.zone_id, c.position, c.rotation),
-                movement::MovementUpdate { position, direction: c.rotation, state: 16, unknown: 0 },
-                c.zone_id, game.pad_interval(c, position, now, Duration::ZERO),
-                Gameplay::speed_modifiers(Some(game)), None,
-            ).decision
-        };
         use movement::Decision::Accept;
         assert_ne!(report(&game, &c, peak, 10), Accept);
         assert_ne!(report(&game, &c, [730., peak[1], 2150.], 3000), Accept);

@@ -501,6 +501,36 @@ fn wait_ms_delays_an_action_and_everything_after_it() {
 }
 
 #[test]
+fn interruptible_summons_require_a_boolean_and_a_delay() {
+    for summon in [
+        json!({"kind":"helper", "wait_ms":500, "interruptible":"true"}),
+        json!({"kind":"helper", "interruptible":true}),
+    ] {
+        let error = refused(json!({"rules":[{"when":{"engaged":{}}, "do":[{"summon":summon}]}]}));
+        assert!(error.contains("interruptible"), "{error}");
+    }
+}
+
+#[test]
+fn death_cancels_only_the_marked_summon_in_a_delayed_sequence() {
+    let p = rules(json!([{"when":{"engaged":{}}, "do":[
+        {"say":{"text":"Incoming!"}},
+        {"summon":{"kind":"regular", "wait_ms":500}},
+        {"summon":{"kind":"cancelled", "interruptible":true}},
+        {"signal":{"name":"ready"}},
+        {"summon":{"kind":"kept", "interruptible":false}}
+    ]}]));
+    let mut m = Memory::default();
+    m.engaged(0);
+    let see = Sight::default();
+    assert!(matches!(step(&p, &mut m, &see, 0).as_slice(), [Act::Say(_)]));
+    m.died();
+    assert!(matches!(step(&p, &mut m, &see, 500).as_slice(),
+        [Act::Summon { kind: a, .. }, Act::Signal(s), Act::Summon { kind: b, .. }]
+        if a == "regular" && s == "ready" && b == "kept"));
+}
+
+#[test]
 fn a_telegraph_is_its_line_now_and_its_attack_after_the_wait() {
     let p = rules(json!([{"when": {"engaged": {}}, "do": [
         {"telegraph": {"say": {"text": "Drone Fauzz prepares for a big attack!", "how": "system"}, "ms": 3000, "attack": "slam"}}
@@ -596,6 +626,8 @@ fn the_attack_table_is_checked_too() {
         (json!({"a": {"kind": "melee", "interval_ms": 100}}), "interval_ms"),
         (json!({"a": {"kind": "melee", "reach": 0}}), "reach nobody"),
         (json!({"a": {"kind": "burst", "radius": 5, "at": "moon"}}), "self or target"),
+        (json!({"a": {"kind": "burst", "radius": 5, "ground_ms": 9000}}), "ground zone"),
+        (json!({"a": {"kind": "burst", "radius": 5, "at": "target", "windup_ms": 500, "ground_ms": 9000}}), "ground zone"),
         (json!({"a": {"kind": "melee", "special": {"chance": 2.0, "hit": 1.5}}}), "special"),
         (json!({"a": {"kind": "melee", "windup_effect": 15946}}), "windup_effect"),
         (json!({"a": {"kind": "melee", "windup_ms": 800, "windup_effect": -1}}), "windup_effect"),

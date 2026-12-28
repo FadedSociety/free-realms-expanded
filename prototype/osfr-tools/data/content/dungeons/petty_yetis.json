@@ -16,11 +16,11 @@
                 "id": 1,
                 "fight_id": 13035,
                 "goal": "main",
-                "count": 11,
+                "count": 13,
                 "source": [
                   {
-                    "kind": "reconstructed",
-                    "evidence": "(R) fights/13035.json goal 'main' (scripts/dungeon_fights.py)"
+                    "kind": "video",
+                    "evidence": "5BMpDnHeRYg: seven opening yetis and two trios at 78s and 100s. The quest reaches 12/12 at 122s with one Frosty still alive; the battle goal shows a checkmark at 128s, not a fraction."
                   }
                 ]
               }

@@ -1128,8 +1128,7 @@ impl Client {
         println!("quest {quest}: won field battle {battle}");
     }
 
-    // Helpers must die before their shielded summoner. Count actual knockouts
-    // (including multi-target casts), never hits or a summoned helper as its boss.
+    // Count actual knockouts (including multi-target casts), never hits or a helper as its boss.
     fn hunt_field(&mut self, quest: &RawQuest, i: usize, battle: u32, needed: u32) {
         use osfr_tools::item_bar::use_wire::{Target, encode_client_request_start_ability};
         let id = quest.id;
@@ -1138,10 +1137,16 @@ impl Client {
         let row = file["battles"].as_array().unwrap().iter().find(|b| b["id"] == battle).unwrap();
         let starter = &row["spawner"];
         let enemies = row["enemies"].as_array().unwrap();
-        let targets: Vec<_> = enemies.iter().filter(|e| {
-            goal["model_id"] == e["definition_id"] || goal["in_fight"] == battle ||
-                goal["kinds"].as_array().is_some_and(|ks| ks.contains(&e["definition_id"]))
-        }).map(|e| e["guid"].as_u64().unwrap()).collect();
+        let fight = FIGHTS.iter().find(|f| f.id == battle && f.is_enabled());
+        let matches = |kind: u32| goal["model_id"] == kind || goal["in_fight"] == battle ||
+            goal["kinds"].as_array().is_some_and(|ks| ks.iter().any(|k| *k == kind));
+        let targets: Vec<_> = if let Some(fight) = fight {
+            fight.roster.iter().enumerate().filter(|(_, a)| matches(a.definition_id))
+                .map(|(slot, _)| fight.guid(Some(slot))).collect()
+        } else {
+            enemies.iter().filter(|e| matches(e["definition_id"].as_u64().unwrap() as u32))
+                .map(|e| e["guid"].as_u64().unwrap()).collect()
+        };
         assert!(!targets.is_empty());
         self.at = character_at_for(CHARACTER, 0, serde_json::from_value(starter["position"].clone()).unwrap());
         let mut earned = counts(&self.game, id)[i];
@@ -1150,7 +1155,8 @@ impl Client {
             let mut arena = quest_battle::enter(
                 &mut self.game, &self.at, starter["guid"].as_u64().unwrap(), id, &mut self.now,
             );
-            assert_eq!(row["zone"]["zone_id"], arena.zone_id);
+            let zone = fight.map_or_else(|| row["zone"]["zone_id"].as_u64().unwrap() as u32, |f| f.place.zone);
+            assert_eq!(zone, arena.zone_id);
             assert_eq!(npc_quest_chain::active_job(&self.game), quest.job.unwrap_or(43));
             let mut vitals = battle == 12301 && counts(&self.game, id)[i - 1] == 0;
             for _ in 0..500 {
@@ -1191,6 +1197,12 @@ impl Client {
                 assert_eq!(counts(&self.game, id)[i], earned,
                     "quest {id}: battle {battle}, targets {targets:?}, before {:?}, after {:?}",
                     run.enemies, after.enemies);
+                // Troll Magic needs two Summoners, one per trip through the door.
+                if let Some(fight) = fight.filter(|_| kills > 0 && after.enemies.iter()
+                    .all(|e| !targets.contains(&e.guid) || e.health == 0)) {
+                    self.take_exit(&mut arena, fight);
+                    break;
+                }
             }
             assert_eq!(self.game.state().encounter.unwrap().active.unwrap().phase, EncounterPhase::Won);
             assert!(earned > before, "quest {id}: no new kills from {battle}");
@@ -1208,9 +1220,9 @@ impl Client {
         let wrong = match id {
             3030032 => Some(14033), // Same Ice Troll definition, outside Howling Hills.
             3090009 => Some(14017), // Brawling Club's brawler
-            3957502 => Some(14021), // Hooligan Bullies' archer
+            3957502 => Some(13075), // Highroad's Archers share 930012 but must not drop Tavern mail.
             3958504 => Some(14103), // Call of the Wildest's wolf
-            3958507 => Some(14074), // Mudshell's marauders and snappers
+            3958507 => Some(14086), // Prince of Low Tide's Cray Snappers, outside Cracked Claw
             _ => None,
         };
         if let Some(other) = wrong {
@@ -1693,6 +1705,20 @@ impl Client {
                 // door substitutes for using the exit or the personal site.
                 let guid = |key: &str| fight.guid(Some(fight.roster.iter().position(|s| s.key == key).unwrap()));
                 let queen = guid("venoxa");
+                if id == 3958644 {
+                    // Rejoining with the rescue active must show one captive, not
+                    // another copy from the journal signal or the missing miner.
+                    self.now += 100;
+                    let ready = self.game.initialize_world(&arena, self.now).unwrap();
+                    let mut captives = ready.replies.iter()
+                        .filter(|p| p.starts_with(&[35, 0, 2, 0]))
+                        .map(|p| osfr_tools::startup_world::parse_add_npc(p).unwrap())
+                        .filter(|npc| npc.name_string_id == 440419);
+                    let bogse = captives.next().expect("Bogse is visible after rejoining");
+                    assert_eq!((bogse.actor_id, bogse.model_id), (guid("bogse"), 1639));
+                    assert!(captives.next().is_none());
+                    assert_eq!(counts(&self.game, id), expected);
+                }
                 for key in ["garros", "venoxa"] {
                     let run = self.game.state().encounter.unwrap().active.unwrap();
                     assert_eq!(run.enemies.iter().find(|e| e.guid == queen).unwrap().dormant, key == "garros");
@@ -1869,7 +1895,7 @@ impl Client {
             // waiting forever where the last Robgoblin fell.
             let mut escort = fight.roster.iter().enumerate().find(|(_, a)| a.key == "miner")
                 .map(|(i, a)| (fight.guid(Some(i)), a.spot));
-            let mut briar_path = ["vortex", "bridge"].into_iter();
+            let nettalie = fight.roster.iter().position(|a| a.key == "nettalie").map(|i| fight.guid(Some(i)));
             let mut opened = false;
             let mut qualifying = 0;
             let mut target = None;
@@ -1902,7 +1928,9 @@ impl Client {
                 let mut shot = None;
                 // An open route can reach the boss before the required hunt or drop targets.
                 // Clear guards before their protected leader even when the leader is the target.
-                let live = run.enemies.iter().filter(|e| e.health > 0 && !e.dormant && Some(e.guid) != macannis);
+                // The visible sentry behind the vortex is not a target until she crosses it.
+                let live = run.enemies.iter().filter(|e| e.health > 0 && !e.dormant && Some(e.guid) != macannis
+                    && (Some(e.guid) != nettalie || e.position[2] < 283.));
                 // Wait out Hildegarde's room handoffs rather than attacking her speaker.
                 let speaking = battle == 14041 && live.clone().any(|e| {
                     fight.roster.iter().enumerate().any(|(slot, actor)| {
@@ -1913,7 +1941,7 @@ impl Client {
                     // Clear both of Verda's Seerdoctors and the Stranger's Greater
                     // Hound before their leaders. Roster order is alphabetical.
                     let protected = fight.roster.iter().enumerate().any(|(i, a)| {
-                        (a.guarded_by.is_some() || a.boss && matches!(battle, 13052 | 14008 | 14037 | 14083))
+                        (a.guarded_by.is_some() || a.boss && matches!(battle, 13052 | 14008 | 14037 | 14076 | 14083))
                             && fight.guid(Some(i)) == e.guid
                     });
                     let priority = if matches!(battle, 14008 | 14003 | 14037) {
@@ -1975,7 +2003,11 @@ impl Client {
                     arena.position = pos;
                 } else if let Some(point) = match battle {
                     14018 => Some("tomb"),
-                    14075 => briar_path.next(),
+                    14075 if run.enemies.iter().any(|e| Some(e.guid) == nettalie && e.health > 0) => {
+                        arena.position = [176., -6.51, 281.]; // Approach the closed vortex from the basin.
+                        None
+                    }
+                    14075 => Some("bridge"),
                     14027 => Some("child"),
                     14042 => Some("clearing"),
                     14047 => Some("shrine"),
@@ -2056,7 +2088,7 @@ impl Client {
                 (3010027, 14011) => assert_eq!(counts(&self.game, id), [1, 1, 10, 0]),
                 (3010028, 14012) => assert_eq!(counts(&self.game, id), [1, 1, 0]),
                 (3010034, 14008) => assert_eq!(counts(&self.game, id), [12, 0]),
-                (3030022, 14010) => assert_eq!(earned, (before + 18).min(20), "Boomers do not count"),
+                (3030022, 14010) => assert_eq!(earned, 20, "one creek clear has 28 Pondblasters"),
                 (3030022, 14038) => assert_eq!(counts(&self.game, id), [20, 10, 4, 0],
                     "both snake hunts finish on the same trip; the return is separate"),
                 (3010031, 14011) => assert_eq!(earned - before, 14, "neither boss nor starter counts"),
@@ -2086,7 +2118,11 @@ impl Client {
             } else if id == 3030042 && battle == 14008 {
                 assert_eq!(counts(&self.game, id), [20, 10, 2, 0, 0], "the Fort cannot supply Brugo");
             }
-            if battle == 14066 {
+            if id == 3030031 && battle == 13035 {
+                assert_eq!(earned, (before + 9).min(10), "Colder Weather counts Frosty, not Icy Yetis");
+            } else if id == 3957410 {
+                assert_eq!((earned, needed), (12, 12), "both Yeti variants must count in a single visit");
+            } else if battle == 14066 {
                 assert_eq!((earned, needed), (9, 9), "one clear must send the player back to Chaggis");
             } else if battle == 14070 {
                 assert_eq!(counts(&self.game, id), [6, 3, 0], "both species in one clear, not the return talk");

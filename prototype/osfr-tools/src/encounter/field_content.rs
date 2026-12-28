@@ -110,6 +110,7 @@ impl EncounterEngine {
             .map(|f| (f.actor.definition_id, f.actor.guid, f.actor.position, f.instance))
             .collect();
         self.field_sim.enemies = field;
+        self.field_sim.grove = None;
         self.paid_revive_cost = paid_revive_cost;
         self.bind_skirmishes()?;
         self.rebuild_behaviours()
@@ -133,7 +134,7 @@ impl EncounterEngine {
 
     /// Validate one authored field actor and give it its live state. `guids` and `areas` are
     /// the ids already taken; a row that passes claims its own.
-    pub(super) fn build_field_enemy(
+    pub(in crate::encounter) fn build_field_enemy(
         &self,
         mut f: FieldActor,
         guids: &mut BTreeSet<u64>,
@@ -462,6 +463,7 @@ impl EncounterEngine {
             engine.fight_state.card_from = None;
             if let Some(directory) = path.parent() {
                 engine.load_field_camps(directory)?;
+                engine.load_highroad(directory)?;
             }
             for guid in &previous {
                 engine.field_sim.moving.remove(guid);
@@ -477,7 +479,7 @@ impl EncounterEngine {
 
 /// A content row's provenance: every source names its evidence, and at least one reconstructed
 /// source starts with `(R)`, so a guess is never presented as a recovered fact.
-pub(super) fn check_sources(what: &str, sources: &[serde_json::Value]) -> io::Result<()> {
+pub(in crate::encounter) fn check_sources(what: &str, sources: &[serde_json::Value]) -> io::Result<()> {
     for source in sources {
         let Some(evidence) = source.get("evidence").and_then(|v| v.as_str()) else {
             return Err(invalid(&format!("{what} source needs evidence")));

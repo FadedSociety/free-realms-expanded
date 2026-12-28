@@ -69,6 +69,9 @@ pub struct Behaviour {
     /// Walk from home to this point and back until the dungeon guard engages.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) patrol_to: Option<[f32; 3]>,
+    /// Walk to this post once before engaging, without retracing the approach.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) advance_to: Option<[f32; 3]>,
     /// Damage per bite against a stray gatherable ally. Omit for player-only pursuit.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) flock_hit: Option<u32>,
@@ -212,6 +215,7 @@ impl Default for Behaviour {
             run_from: 10.0,
             rest_animation: 1401,
             patrol_to: None,
+            advance_to: None,
             flock_hit: None,
             summon_outlet: None,
             note: None,
@@ -421,6 +425,12 @@ impl Behaviour {
         {
             return Err("patrol_to needs a valid destination and a moving actor".into());
         }
+        if let Some(to) = self.advance_to
+            && (!valid_position(to) || self.move_speed == 0. || self.mode == Mode::Stationary
+                || self.patrol_to.is_some() || self.stance.as_ref().is_some_and(|s| s["move"] == "route"))
+        {
+            return Err("advance_to needs a moving actor, a valid destination and no other patrol".into());
+        }
         if self.flock_hit == Some(0) {
             return Err("flock_hit must be positive".into());
         }
@@ -584,6 +594,15 @@ impl EncounterEngine {
     pub(super) fn rebuild_behaviours(&mut self) -> io::Result<()> {
         for fight in self.fight_state.fights.values() {
             for (name, actor) in &fight.actors {
+                if let Some(hit) = &actor.assist
+                    && let Some(id) = &hit.countered_lob
+                    && !self.brain_state.data.attacks.get(id).is_some_and(|a| {
+                        a.kind == brain::AttackKind::Lob && a.range >= hit.reach && a.wire.is_some()
+                            && a.animation > 0 && a.windup_ms + a.travel_ms < hit.interval_ms
+                    })
+                {
+                    return Err(invalid(&format!("fight {}/actors/{name}/assist/countered_lob: expected an in-range projectile before the counter", fight.id)));
+                }
                 let Some(roll) = &actor.rolling else { continue };
                 if !self.brain_state.data.attacks.get(&roll.attack).is_some_and(|a| {
                     a.kind == brain::AttackKind::Burst && !a.at_target() && a.windup_ms == 0 && a.travel_ms == 0
@@ -598,7 +617,11 @@ impl EncounterEngine {
             .iter()
             .flat_map(|d| d.enemies.iter())
             .chain(self.content.world_enemies.iter())
-            .chain(self.field_sim.enemies.iter().map(|f| f.actor.as_ref()));
+            .chain(self.field_sim.enemies.iter().map(|f| f.actor.as_ref()))
+            // The first personal tick prepares battle rosters after the live
+            // field was handed off. Dropping its brains here makes every field
+            // actor fall back to melee, including stationary ranged casters.
+            .chain(self.field_sim.homes.iter().map(Arc::as_ref));
         let arena: BTreeSet<u64> = (self.content.dungeons.iter())
             .flat_map(|d| d.enemies.iter().map(|a| a.guid))
             .collect();

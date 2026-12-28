@@ -7,7 +7,7 @@
   "icon_id": 670,
   "difficulty": 1,
   "entry": {
-    "starter": {"definition": "frostfang_growler", "at": [1210.0, 0.0, -355.0], "roam": 5.0},
+    "starter": {"definition": "frostfang_growler", "at": [-84.62, 8.75, 393.1], "roam": 5.0},
     "battle_row": false,
     "min_combat_level": 0
   },
@@ -21,7 +21,7 @@
     "exit_requires_use": true
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "retry": true,
     "score": {
@@ -41,11 +41,11 @@
     "frostfang_alpha": {"definition_id": 0, "name": "Frostfang Alpha", "name_id": 423045, "model_id": 176, "rank": "boss", "scale": 1.7, "boss": true, "nameplate": "prominent"}
   },
   "actors": {
-    "howler": {"definition": "frostfang_howler", "at": [136.0, -0.6, 182.0]},
+    "howler": {"definition": "frostfang_howler", "at": [136.0, -1.236, 182.0]},
     "alpha": {"definition": "frostfang_alpha", "boss": true}
   },
   "points": {
-    "ring": [[106.0, -0.6, 175.0], [166.0, -0.6, 175.0], [136.0, -0.6, 205.0], [136.0, -0.6, 127.0], [160.0, -0.6, 198.0], [112.0, -0.6, 198.0]]
+    "ring": [[106.0, 1.055, 175.0], [166.0, 0.074, 175.0], [136.0, 0.471, 205.0], [136.0, 0.705, 127.0], [160.0, -0.293, 198.0], [112.0, -0.498, 198.0]]
   },
   "waves": [
     {"id": "w1", "when": {"fight_started": {"after_ms": 7400}},
@@ -98,6 +98,7 @@
     ]
   },
   "source": [
+    {"kind": "client", "evidence": "sg_random_encounter_clearing mesh: the Howler and each ring position use the local ground height below the canopy. The western spawn at (106,175) is 1.655 m above the former shared height. No change to the horizontal formation."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 670 (icon_ui_combatstart_panelgraphic_frostfangcavern.dds), shared by encounter family; original binding unconfirmed."},
     {"kind": "capture", "evidence": "p12.pcap t=546306.7 onward: model 846, Exit 4826, scale 1.2, visible name, use cursor 17. Client interacts with the door (26/8, 26/9, 26/10) before results."},
     {"kind": "capture", "evidence": "p12.pcap AddNpc: all 36 ordinary wolves hide their name with flag 41 clear. Only the Alpha (frame 33417) has a visible name and flag 41 set. Name scale is zero on all 37. All get compact 35/10 combat dots."},
@@ -105,7 +106,8 @@
     {"kind": "client", "evidence": "Global.Text 104170 'Frostfang Growlers', 104171 'Dangerous wolves from Frostfang Caverns are in the woods! Defeat them before someone gets bitten!', 104177 'Defeat all of the Frostfang Growlers.'; packet 62 field names in the list at 0x01050DB0; enemies.json frostfang_growler is definition 2529."},
     {"kind": "video", "evidence": "SB9kDl0GN9w: Growler Encroachment starts at 0/30 (692s). The counter reads 1 at 714s, 7 at 732s, 16 at 746s, 26 at 762s and 27 at 772s. Goal Complete at 778s while the Alpha is still fighting; Return to Gerold at 786s."},
     {"kind": "reconstructed", "evidence": "(R) The first four counter totals match the lone Howler and whole packs of 6, 9 and 10, including Prowlers. Use enemies.json's distinct Prowler 930080 and Howler 930081 for kill credit alongside Growler 2529. Alpha credit is unobserved; it still counts for the battle goal."},
-    {"kind": "reconstructed", "evidence": "(R) The arena, arrival, ring and door positions, wave trigger (one left, or 16 to 17 s after the wave before), 10 knockouts and reward. Health and damage follow rank and tier, which give the captured 760 and 3,800. The entrance in entrances.json launches this fight, not a separate field_battles.json row."},
+    {"kind": "video", "evidence": "SB9kDl0GN9w 11:54: five knockouts at Growler Encroachment 1/30. Also tgiJzqGr7LI 6:00 at the same starter, unlike the 2009 footage."},
+    {"kind": "reconstructed", "evidence": "(R) The arena, arrival, ring and door positions, wave trigger (one left, or 16 to 17 s after the wave before) and reward. Health and damage follow rank and tier, which give the captured 760 and 3,800. The entrance in entrances.json launches this fight, not a separate field_battles.json row."},
     {"kind": "reconstructed", "evidence": "(R) rc-0137 prize wheel (2026-11-12): 'Frostfang Growlers' has no wheel on the wiki, no shipped dungeon record and no item page that names its prize wheel, so it spins the wheel of 'Frostfang Snarlers!' (fandom revision 48736), the battle of difficulty 1 nearest its own 1, and 2 coins."}
   ]
 }

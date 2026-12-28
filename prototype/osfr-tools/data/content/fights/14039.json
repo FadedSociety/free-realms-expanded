@@ -24,6 +24,7 @@
       {"id": "yard", "box": [352, -93, 349, 441, -81, 403]},
       {"id": "kitchen", "box": [350, -83, 410, 409, -69, 496]},
       {"id": "hill", "box": [380, -79, 390, 474, -55, 443]},
+      {"id": "rampart", "box": [402, -56, 421, 449, -51, 454]},
       {"id": "forge", "box": [473, -64, 394, 497, -54, 441]},
       {"id": "camp", "box": [406, -57, 425, 478, -46, 491]}
     ]
@@ -50,14 +51,13 @@
     "nest_3": [[463.5, -62.9, 395.5]],
     "nest_4": [[466, -62.2, 401]],
     "boulder": [
-      [469, -61.7, 400], [460, -62.9, 401], [450, -64.2, 402], [440, -66.4, 406],
-      [430, -68.7, 412], [420, -71.5, 419], [410, -74.1, 426], [400, -75.7, 433],
-      [392, -76.6, 438], [385, -77.5, 441], [380, -78.4, 442]
+      [447.5, -52.58, 422.75], [441, -52.64, 426.85], [434, -52.69, 431.1], [426, -52.76, 436.2],
+      [419, -53.04, 440.8], [413, -53.44, 444.9], [408, -53.78, 448.8], [403, -53.94, 452.3]
     ]
   },
   "kinds": {
     "commander": {"definition_id": 1403901, "name": "Commander Kluggenkrush", "name_id": 90308, "model_id": 409, "scale": 1.45, "rank": "object", "side": "ally", "nameplate": "normal"},
-    "chef": {"definition_id": 1403902, "name": "Chef Truffenglug", "name_id": 91728, "model_id": 221, "texture_alias": "chugawug_m_02_dkgreen", "rank": "object", "side": "ally", "nameplate": "normal"},
+    "chef": {"definition_id": 1403902, "name": "Chef Truffenglug", "name_id": 91728, "model_id": 221, "rank": "object", "side": "ally", "nameplate": "normal"},
     "lookout": {"definition_id": 1403903, "name": "Chugawug Lookout", "name_id": 91421, "model_id": 65, "rank": "object", "side": "ally", "nameplate": "normal", "interact": {"cursor": 5, "goal": "bonus", "single_use": true}},
     "jimmy": {"definition_id": 1403904, "name": "Little Jimmy", "name_id": 91419, "model_id": 14, "rank": "object", "side": "ally", "scale": 0.55, "nameplate": "normal"},
     "guard": {"definition_id": 1403905, "name": "Chugawug Soldier", "name_id": 91078, "model_id": 65, "rank": "object", "side": "ally", "nameplate": "normal"},
@@ -86,7 +86,7 @@
     },
     "nest": {
       "definition_id": 1403910, "name": "Nibbler Nest", "name_id": 422923, "model_id": 1922,
-      "rank": "object", "nameplate": "normal", "max_health": 6000, "target_radius": 1.5, "death_effect_id": 16323,
+      "rank": "object", "nameplate": "prominent", "max_health": 6000, "target_radius": 1.5, "death_effect_id": 16323,
       "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}
     },
     "pest": {
@@ -96,7 +96,7 @@
         {"id": "heart", "when": {"died": {}}, "if": [{"chance": 0.5}], "once": true, "do": [{"drop": {"table": "healing"}}]}
       ]}
     },
-    "boulder": {"definition_id": 1403912, "name": "Boulder", "name_id": 6248, "model_id": 727, "rank": "object", "side": "ally", "nameplate": "hidden", "damage": 1},
+    "boulder": {"definition_id": 1403912, "name": "Boulder", "name_id": 6248, "model_id": 271, "rank": "object", "side": "ally", "nameplate": "hidden", "damage": 1},
     "smith": {"definition_id": 1403908, "name": "Blacksmith Brix", "name_id": 91744, "model_id": 338, "rank": "object", "side": "ally", "scale": 1.35, "nameplate": "normal"},
     "brix": {
       "definition_id": 1403909, "name": "Blacksmith Brix", "name_id": 91744, "model_id": 338,
@@ -110,7 +110,8 @@
       "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "scale": 1.45, "max_health": 62000, "damage": 966, "target_radius": 1.4,
       "behaviour": {"notice": 14, "chase_limit": 19, "move_speed": 6, "stance": {"move": "hold", "attack": null}, "rules": [
         {"id": "charge", "when": {"engaged": {}}, "once": true, "do": [{"stance": {"move": "chase", "attack": "melee", "wait_ms": 3200}}]},
-        {"id": "impale", "when": {"every": {"ms": 12500, "first_ms": 10300}}, "if": [{"target_within": 4}], "do": [{"attack": {"id": "brix_impale"}}]}
+        {"id": "impale", "when": {"every": {"ms": 12500, "first_ms": 10300}}, "if": [{"target_within": 4}], "do": [{"attack": {"id": "brix_impale"}}]},
+        {"id": "passed", "when": {"died": {}}, "once": true, "do": [{"yield": {}}, {"say": {"text_id": 91781, "how": "red"}}]}
       ]}
     }
   },
@@ -140,10 +141,10 @@
     "archer_4": {"definition": "tanglewood_guard", "at": [418.215, -83.05, 360.487], "heading": -0.17, "room": "yard", "dormant": true, "tags": ["training"], "behaviour": {"mode": "stationary", "notice": 16, "chase_limit": 16, "stance": {"move": "hold", "attack": "tanglewood_arrow"}}},
     "archer_5": {"definition": "tanglewood_guard", "at": [410.076, -83.05, 366.797], "heading": 0.7, "room": "yard", "dormant": true, "tags": ["training"], "behaviour": {"mode": "stationary", "notice": 16, "chase_limit": 16, "stance": {"move": "hold", "attack": "tanglewood_arrow"}}},
     "lookout_1": {"definition": "lookout", "room": "yard", "at": [413.653, -83.05, 364.578], "heading": 0.6},
-    "chef_waiting": {"definition": "chef", "room": "kitchen", "at": [390.696, -74.066, 467.066], "heading": -2.34},
-    "chef": {"definition": "chef", "room": "kitchen", "at": [390.696, -74.066, 467.066], "heading": -2.34, "dormant": true, "interact": {"goal": "chef", "cursor": 5, "single_use": true, "dialogue_text_id": 91721}},
-    "return_chef": {"definition": "chef", "room": "kitchen", "at": [390.696, -74.066, 467.066], "heading": -2.34, "dormant": true, "interact": {"goal": "boar_report", "cursor": 5, "single_use": true, "dialogue_text_id": 91723}},
-    "chef_done": {"definition": "chef", "room": "kitchen", "at": [390.696, -74.066, 467.066], "heading": -2.34, "dormant": true},
+    "chef_waiting": {"definition": "chef", "tint_alias": "chugawug_m_02_dkgreen", "room": "kitchen", "at": [390.696, -74.066, 467.066], "heading": -2.34},
+    "chef": {"definition": "chef", "tint_alias": "chugawug_m_02_dkgreen", "room": "kitchen", "at": [390.696, -74.066, 467.066], "heading": -2.34, "dormant": true, "interact": {"goal": "chef", "cursor": 5, "single_use": true, "dialogue_text_id": 91721}},
+    "return_chef": {"definition": "chef", "tint_alias": "chugawug_m_02_dkgreen", "room": "kitchen", "at": [390.696, -74.066, 467.066], "heading": -2.34, "dormant": true, "interact": {"goal": "boar_report", "cursor": 5, "single_use": true, "dialogue_text_id": 91723}},
+    "chef_done": {"definition": "chef", "tint_alias": "chugawug_m_02_dkgreen", "room": "kitchen", "at": [390.696, -74.066, 467.066], "heading": -2.34, "dormant": true},
     "jimmy": {"definition": "jimmy", "room": "kitchen", "at": [387.871, -74.804, 462.661], "heading": 0.7},
     "pen_1": {"definition": "boar", "at": [381.856, -76.223, 458.239], "heading": 1.14, "side": "ally", "tags": ["pen"]},
     "pen_2": {"definition": "boar", "at": [381.511, -76.335, 457.498], "heading": 1.14, "side": "ally", "tags": ["pen"]},
@@ -168,9 +169,10 @@
     "mess_patrol": {"definition": "guard", "at": [382.049, -76.876, 451.038], "heading": 0.38},
     "lookout_2": {"definition": "lookout", "room": "kitchen", "at": [405.146, -70.161, 415.702], "heading": -0.91},
     "lookout_3": {"definition": "lookout", "room": "hill", "at": [462.143, -56.14, 417.33], "heading": -2.63},
-    "boulder_1": {"definition": "boulder", "room": "hill", "at": [469, -61.7, 400], "rolling": {"path": "boulder", "speed": 8, "offset_ms": 0, "attack": "rolling_boulder"}},
-    "boulder_2": {"definition": "boulder", "room": "hill", "at": [469, -61.7, 400], "rolling": {"path": "boulder", "speed": 8, "offset_ms": 4000, "attack": "rolling_boulder"}},
-    "boulder_3": {"definition": "boulder", "room": "hill", "at": [469, -61.7, 400], "rolling": {"path": "boulder", "speed": 8, "offset_ms": 8000, "attack": "rolling_boulder"}},
+    "boulder_1": {"definition": "boulder", "room": "rampart", "at": [447.5, -52.58, 422.75], "pose": {"effect": 5483}, "rolling": {"path": "boulder", "speed": 8, "offset_ms": 0, "attack": "rolling_boulder"}},
+    "boulder_2": {"definition": "boulder", "room": "rampart", "at": [447.5, -52.58, 422.75], "pose": {"effect": 5483}, "rolling": {"path": "boulder", "speed": 8, "offset_ms": 1671, "attack": "rolling_boulder"}},
+    "boulder_3": {"definition": "boulder", "room": "rampart", "at": [447.5, -52.58, 422.75], "pose": {"effect": 5483}, "rolling": {"path": "boulder", "speed": 8, "offset_ms": 3342, "attack": "rolling_boulder"}},
+    "boulder_4": {"definition": "boulder", "room": "rampart", "at": [447.5, -52.58, 422.75], "pose": {"effect": 5483}, "rolling": {"path": "boulder", "speed": 8, "offset_ms": 5013, "attack": "rolling_boulder"}},
     "nest_1": {"definition": "nest", "room": "hill", "at": [445, -65.2, 399]},
     "nest_2": {"definition": "nest", "room": "hill", "at": [451.5, -63.6, 410.5]},
     "nest_3": {"definition": "nest", "room": "hill", "at": [463.5, -62.9, 395.5]},
@@ -202,7 +204,6 @@
     "gate_guard": {"definition": "guard", "at": [445.745, -52.827, 475.506], "heading": 2.85},
     "camp_commander": {"definition": "commander", "room": "camp", "at": [430.012, -53.238, 454.753], "heading": 1.44},
     "boss": {"definition": "commander_kluggenkrush", "room": "camp", "at": [430.012, -53.238, 454.753], "heading": 1.44, "dormant": true},
-    "victory": {"definition": "commander", "room": "camp", "at": [430.012, -53.238, 454.753], "heading": 1.44, "dormant": true},
     "lookout_4": {"definition": "lookout", "room": "camp", "at": [445.879, -48.422, 427.845], "heading": 0.5},
     "wall_1": {"definition": "guard", "at": [443.73, -48.403, 429.342], "heading": -2.63},
     "wall_2": {"definition": "guard", "at": [426.664, -48.472, 440.459], "heading": -2.63},
@@ -286,8 +287,6 @@
       {"say": {"text_id": 91767, "how": "notice_red"}, "wait_ms": 2750}
     ]},
     {"id": "passed", "when": {"objective_done": {"id": "main"}}, "once": true, "do": [
-      {"wake": {"tag": "actor:victory"}},
-      {"on": "actor:victory", "say": {"text_id": 91781, "how": "red"}, "wait_ms": 350},
       {"say": {"text_id": 91787, "how": "notice_red"}}
     ]},
     {"id": "yard_report", "when": {"talked": {"tag": "actor:lookout_1"}}, "once": true, "do": [
@@ -311,7 +310,7 @@
     "job_xp": 62,
     "bonus_item_on_completion": true,
     "bonus_by_job": {
-      "2": [76250, 76251, 76252, 76253, 76254, 76255],
+      "2": [76256, 76257, 76258, 76259, 76260, 76261],
       "11": [76120, 76121, 76122, 76123, 76124, 76125],
       "12": [76442, 76445, 76446, 76449],
       "32": [76360, 76361, 76362, 76363, 76364, 76365],
@@ -361,17 +360,21 @@
     "wheel_coins": 77
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261227T052524Z: fight 14039 loaded bw_tanglewood_fort. Active run and world_ready at zone 1227 (server-stdout.log:13,14); client requested bw_tanglewood_fort resources. Arrival only, not a roster or clear check."},
     {"kind": "video", "evidence": "CamTHGBENk4 94–98s: close-up on Commander, 91719 with Exit while the goal completes. 0–4s, 110–112s and 130–132s demonstrate the other trial hand-offs. (R) Same one-button presentation for those three; the camera transition is not sampled."},
     {"kind": "client", "evidence": "Global.Text 23555/91651, 91690/91692/91695/91697/91702/91704/91707/91709, 140991–2 and talks 91717/19/21/23. The last line calls the smith Blix, but 91707 and 91744 name Brix. Models.txt, character ADRs and bw_tanglewood_fort_4_4.gcnk; map tiles show one uphill road and wall ramps, not gated rooms."},
     {"kind": "reference", "evidence": "Dungeons_Battles Doc.pdf pp.26–28 provisional route and counters, pp.29–55 owner coordinates. Use distinct named positions, not repeated Commander rows, the duplicate marching soldier or the unlabeled last measurement. Zone 1227 .hgt ground and .obs deck surfaces. Outside: BJX Battles.lua:37, 46216 sh_gates_01.adr [-360.28,-83.08,2403.68]; recorded door cluster near [-358.1,-83.095,2404.1]."},
     {"kind": "video", "evidence": "CamTHGBENk4 0–4s talk and two opening goals; 6–94s yard, 4/7 at 22s, lookout at 32–34s, trainees left after seven; 96s return; 104–114s kitchen, Jimmy and Chef; 116–124s fight six boars, 130–132s speak again. Clear approach at 138–140s, magenta nests and red caps at 144–190s, dust, stars and multiple hearts. 192–236s Brix, 246–252s challenge then charge, 286–292s concession and 287 coins, 296–298s door by upper gate."},
     {"kind": "video", "evidence": "CamTHGBENk4 soldiers 91630 at 6s, 91628 at 10s; archers 91395 then 91388 at 38/42 and 74/78s. Brix 91752 alone in green at 192–198s. Commander in red: 91757 at 246s then 91767 by 250s; 91781 and 91787 together at 286s. Only the first line of each pair has a speaker prefix."},
     {"kind": "video", "evidence": "kzQwygvZGos 58–68s level 13, five stars, five knockouts and neutral yard; 88–102s kitchen; 134 and 174s Nibbler Nest nameplates and health bars, four sites at the bend; 140–152s sentry beside the ramp; 152–156s Archer Materials, Wood Carving Tool and neutral Commander. 194s bonus 4/5; 220–230s inventory and chat, not a grant frame. 4yBJN2HL04o 30–36, 48–54, 72–84, 90–118s: all five battlements before the first main talk."},
+    {"kind": "video", "evidence": "mnlp1o5Bj-E 204s Ninja Story pg. 2 from materials, then 214s Soke Ninja Wristguards on lookout five with Commander still pending. CamTHGBENk4 286–292s: Commander remains standing and speaks after his bar disappears."},
+    {"kind": "reconstructed", "evidence": "(R) Use the six Soke slots like Cray Caves for the Ninja bonus (only 76258 filmed, client name 133266); the Chunin wheel slot is separate. Keep the Commander at his final combat position as a neutral NPC."},
     {"kind": "wiki", "evidence": "Fanbyte Tanglewood Fort (7fbb1051) and dungeon guide: 62 Stars, six job wheels with a 77-coin slot, 287 members-only, a job clothing piece per player for all five lookouts. Footage and owner count supersede the old four-kill walkthrough."},
     {"kind": "client", "evidence": "91098/91385 and 426378–9 archer and Volley; 91509–10 Whirlwind and 91514–5 Rend; 91430–1/91646 boulder contact; 422925–6 and 423154 Impale; 426386–7 Kluggenkrush regains 1% every three seconds out of combat. Actor names 90308, 90320, 91078, 91419, 91421, 91728, 91744, 23196 and 73988."},
     {"kind": "reconstructed", "evidence": "(R) Starts, exit, headings, encounter extents, fall threshold and damage/HP tuned from map and footage, not recorded transforms or server stats. Models by appearance: 409 purple armor, 338 blue smith, 65 soldiers/lookouts, 1016 bows, 221 chef, 14 Jimmy, 139 boars, 160 pests. Waiting, resting and marching NPCs use stationary poses; talks use client lines in bubbles. Boss return positions, timing, attack rotation and threat radii inferred."},
     {"kind": "client", "evidence": "Global.Text 422923 Nibbler Nest; Models.txt 1922 sg_spawner_plantoid_01, magenta and green texture, ADR amb_oneshot_01 maps to loc_spawn. AnimationTypes 2001; ActorCompositeEffectDefinitions 16323 plantoid despawn."},
     {"kind": "reconstructed", "evidence": "(R) Four nest centers by registering the red markers in kzQwygvZGos against the client tiles; ramp sentry by cage, lamps and ramp. Heights from zone 1227 terrain. Model 1922, spawn animation, death dust, 10 m activation after Chef, one finite brood per surviving nest and 50% small-heart chance on a pest are inferred. Keep the four owner pest spots, move ten estimated spots to the upper swarms. No extra kill objective. The soldier pool includes adjacent 91629; exact speech timers not recorded."},
-    {"kind": "reconstructed", "evidence": "(R) Three 727 rollers follow sampled terrain at 8 m/s staggered four seconds; exact stream, collision and animation not recovered. 727 ADR and manifest known, mesh and motion not confirmed in installed packs. Health, coin drop rates and job bonus pools reconstructed; item IDs from the matching release sets. No general grant of the members-only coins."}
+    {"kind": "video", "evidence": "4yBJN2HL04o 72–80s and kzQwygvZGos 126–134s: four unlabelled orange fireballs with smoky tails at 74s. The player runs beside the palisade, not down the lower dirt road. Both radars trace approximately X404/Z453 to X449/Z424. The magenta Nibbler Nests are separate."},
+    {"kind": "reconstructed", "evidence": "(R) Model 271 carries PRJ_fireball_orange_5 (5483) along the 53.5 m upper lane beside the bw_palisade_01 placements in bw_tanglewood_fort_4_4.gcnk. Allow 0.6 m for the fire and smoke spheres in particle 5703. Speed 8 m/s, quarter-pass spacing and contact radius inferred. 727 is an unrenderable rock, not the filmed flame. Health, coin drop rates and job bonus pools reconstructed; item IDs from the matching release sets. No general grant of the members-only coins."}
   ]
 }

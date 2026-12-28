@@ -16,6 +16,21 @@
     "collin": {"definition_id": 930046, "name": "Collin", "name_id": 38372, "model_id": 476, "rank": "elite", "boss": false, "behaviour": {"notice": 16, "chase_limit": 28}},
     "mac": {"definition_id": 920002, "name": "Mac", "name_id": 15368, "model_id": 3897, "rank": "dungeon_boss", "boss": true, "behaviour": {"notice": 16, "chase_limit": 28}, "nameplate": "prominent"},
     "rack": {"definition_id": 1307502, "name": "Hooligan Weapon Rack", "name_id": 130607, "model_id": 322, "rank": "object", "side": "ally", "interact": {"goal": "bonus", "cursor": 17, "single_use": true}, "death_effect_id": 5386},
+    "hooligan_tent": {
+      "definition_id": 1307504, "name": "Hooligan Tent", "name_id": 423091, "model_id": 1913,
+      "rank": "object", "nameplate": "normal", "target_radius": 2.5, "max_health": 2500,
+      "death_effect_id": 16296,
+      "behaviour": {
+        "mode": "stationary", "notice": 18, "stance": {"move": "hold", "attack": null},
+        "summon_outlet": {"animation": 2001, "effect": 16332, "forward_m": 2.75},
+        "rules": [{
+          "id": "reinforce", "when": {"every": {"ms": 10000, "first_ms": 400}},
+          "if": [{"target_within": 18}],
+          "do": [{"summon": {"kind": "tent_guard", "count": 1, "at": "self", "radius": 0.05}}]
+        }]
+      }
+    },
+    "guard": {"definition_id": 1307505, "name": "Hooligan", "name_id": 20483, "model_id": 203, "rank": "minion", "behaviour": {"notice": 16, "chase_limit": 28}},
     "chest": {
       "definition_id": 1307503,
       "name": "Treasure Chest",
@@ -54,9 +69,10 @@
     "boulder_1": {"definition": "hooligan", "at": [182, 45.4, 61], "tags": ["boulder"]},
     "boulder_2": {"definition": "archer", "at": [174, 45.4, 54], "tags": ["boulder"]},
     "boulder_3": {"definition": "arms", "at": [167, 45.4, 54], "tags": ["boulder"]},
-    "tent_1": {"definition": "archer", "at": [151, 45.2, 50], "tags": ["tent"]},
-    "tent_2": {"definition": "hooligan", "at": [148, 45.1, 52], "tags": ["tent"]},
-    "tent_3": {"definition": "hooligan", "at": [147, 45.3, 48], "tags": ["tent"]},
+    "lower_tent": {"definition": "hooligan_tent", "at": [146, 45.172, 50.5], "heading": 1.571},
+    "tent_1": {"definition": "archer", "at": [153, 45.332, 47], "tags": ["tent"]},
+    "tent_2": {"definition": "arms", "at": [151, 44.984, 54], "tags": ["tent"]},
+    "tent_guard": {"definition": "guard", "at": [149, 45.143, 50.5], "heading": 1.571, "dormant": true, "tags": ["brood", "tent_guard", "replenishing"]},
     "side_1": {"definition": "hooligan", "at": [167, 49.8, 33], "tags": ["side"]},
     "side_2": {"definition": "archer", "at": [171, 50.0, 29], "tags": ["side"]},
     "hill_1": {"definition": "archer", "at": [99, 59.0, 58], "tags": ["hill"]},
@@ -137,6 +153,10 @@
     {"kind": "video", "evidence": "7TGb7TmbrqQ, level 10 Warrior: 0 s five on badge, Defeat Mac and 0/4. Racks at 34–42, 80, 114 and 180–182 s. Collin 68–78 s; guarded treasure chest 146–160 s, 24 coins. Basic Attack Warrior Tunic appears at rack four BEFORE Mac dies. Exit at 196–222 s."},
     {"kind": "client", "evidence": "Global.Text 5710, 15236, 15241, 15368, 38372, 38426–27, 38431, 38436, 130607–611, 424596; panel 674. Models 322 sg_weapon_rack, 151 sg_treasure_chest_01 (com_cast_01 open, com_stand open pose), 476 Collin. Item 76324 is the recorded tunic."},
     {"kind": "wiki", "evidence": "Highroad Hijinx guide: difficulty 2, 118 stars or less, 26-coin slot and named job equipment. Two bonus sets per job."},
+    {"kind": "video", "evidence": "7TGb7TmbrqQ 44, 48–56 s: bright doorway with a fighter, Hooligan-At-Arms and separate damaged Hooligan Tent bar, another flash at 54 s. 6_-DEC6iido 70–72 s: the same lower tent between blue rocks by barrels; 466 hits reduce its bar, not a weapon rack."},
+    {"kind": "client", "evidence": "Global.Text 423091 Hooligan Tent. Models.txt 1913 sg_spawner_human_01.adr, the peaked human spawner also seen in lvJ-3qHxVNg at 82 and 124 s. Upper-camp sg_tents scenery is distinct."},
+    {"kind": "capture", "evidence": "client-baseline-20261226T173923Z: despite its Highroad catalog note, 264 bw_tent_02.adr renders as a wide green shelter, not the red peaked tent seen in both Highroad recordings."},
+    {"kind": "reconstructed", "evidence": "(R) Lower camp centre and facing from fallen trees and barrels; 2500 HP estimated from the nearly empty bar after 776 hits. Single replenishing minion, ten-second interval, outlet offset and human spawn/despawn effects 16332/16296 inferred; guard identity and exact timing unconfirmed."},
     {"kind": "reconstructed", "evidence": "(R) L1409: manual scripts/dungeon_fights.py mapping. Approximate formations from visible fighters and red clusters registered to client map (93/98 archived frames); dots overlap and move. Subtypes, offsets, headings, camp radii, Mac timing, damage and FX (5386 rack sparkle, 5596 chest gold) are inferred. Coin award to opener. Use 118 XP pending score scaling; omit unbound Mystery Pack and gender-only bonus variants. No proof yet for member payout. The scene sg_highroad_hijinx needs one native load with this roster."}
   ]
 }

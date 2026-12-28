@@ -142,7 +142,7 @@
     "summit_flank_2": {"definition": "lower_wraith", "at": [447, 9.0, 683], "tint_alias": "black", "behaviour": {"preset": "crypt_wraith", "notice": 30}},
     "summit_flank_3": {"definition": "lower_wraith", "at": [461, 8.7, 685], "tint_alias": "black", "behaviour": {"preset": "crypt_wraith", "notice": 29}},
     "summit_flank_4": {"definition": "lower_wraith", "at": [459, 8.7, 687], "tint_alias": "black", "behaviour": {"preset": "crypt_wraith", "notice": 28}},
-    "summit_side_1": {"definition": "lower_wraith", "at": [433, 8.7, 705], "tint_alias": "black", "behaviour": {"preset": "crypt_wraith", "notice": 21}},
+    "summit_side_1": {"definition": "lower_wraith", "at": [434.25, 8.7, 705], "tint_alias": "black", "behaviour": {"preset": "crypt_wraith", "notice": 21}},
     "summit_side_2": {"definition": "lower_wraith", "at": [430, 8.7, 702], "tint_alias": "purple", "behaviour": {"preset": "crypt_wraith", "notice": 24}},
     "summit_rear_1": {"definition": "lower_wraith", "at": [450, 9.1, 674], "tint_alias": "royalblue", "behaviour": {"preset": "crypt_wraith", "notice": 21}},
     "summit_rear_2": {"definition": "lower_wraith", "at": [454, 9.2, 673], "tint_alias": "purple", "behaviour": {"preset": "crypt_wraith", "notice": 21}},
@@ -166,7 +166,7 @@
     {"id": "east_flock", "when": {"player_within": {"point": "east_turn", "m": 22}}, "spawn": [
       {"definition": "ridge_raven", "at": [541, -2.9, 778]},
       {"definition": "ridge_raven", "at": [538, -2.8, 773]},
-      {"definition": "ridge_raven", "at": [538, -2.8, 782]},
+      {"definition": "ridge_raven", "at": [537, -2.75, 782]},
       {"definition": "ridge_raven", "at": [536, -3.1, 777]},
       {"definition": "ridge_raven", "at": [536, -2.9, 773]},
       {"definition": "ridge_raven", "at": [535, -3.1, 775]},
@@ -235,6 +235,7 @@
     }
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Move one summit Wraith 1.25 m out of the stone toward the road, preserving its approach at 280–285 s. Move the eastern flock’s third Raven 1 m toward its group. Walkable offsets use the client bs_bone_bog_cemetery mesh, not captured transforms."},
     {"kind": "client", "evidence": "Start panel: Images.txt 11413 (icon_ui_combatstart_panelgraphic_hauntedbythepast.dds); CombatPanels activity 339, not the Games thumbnail or marker."},
     {"kind": "video", "evidence": "TjpDl22Lwpk 345.5–348.5 s: Exit name and press-X prompt before results. PYhpPJQbdXs 344.6–345.5 s: the same prompt appears, but the player runs on past the door and continues in the cemetery."},
     {"kind": "capture", "evidence": "client-baseline-20261218T214907Z: fight 13072 loaded bs_bone_bog_cemetery. Seven road Wraiths on the Studio approach, mist and three cloak colours, quit under attack and reopened the Atlas. Ninja inspection, not a boss clear or a match for the Archer loadout."},

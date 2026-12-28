@@ -447,6 +447,45 @@ fn a_shared_field_kill_moves_the_killers_and_the_contributors_pin() {
     assert!(pins(&idle).is_empty());
 }
 
+#[test]
+fn greenwood_archer_hunts_pin_the_filmed_starters_not_distant_field_enemies() {
+    use osfr_tools::quest_journal::{Pin, Places, tracked_pin};
+
+    let content = content_dir();
+    let mut world = EncounterEngine::load(&content, None).unwrap();
+    world.load_field_enemies(&content.join("field_enemies.json")).unwrap();
+    world.load_field_camps(&content).unwrap();
+    world.load_field_battles(&content.join("field_battles.json")).unwrap();
+    let places = Places {
+        npc: &|_| None,
+        poi: &|_| None,
+        enemy: &|kind, starter| world.field_enemy_site(kind, starter),
+        battle: &|fight| world.battle_marker(fight),
+        battle_enemy: &|kind| world.battle_marker_for_enemy(kind),
+    };
+    let eligibility = CharacterEligibility { nonmember_quest_limit: 30, ..Default::default() };
+    let mut quests = QuestEngine::from_split_content(&content, CHARACTER, eligibility, None).unwrap();
+    let starter = |site: &str| {
+        let entrance = world.entrances().unwrap().entrances.iter().find(|e| e.id == site).unwrap();
+        (entrance.guid, entrance.at)
+    };
+    let lake = starter("robgoblin_pondblasters_greenwood");
+    for (quest, (guid, at)) in [
+        (3_010_005, starter("thugawug_bumbler")),
+        (3_010_007, lake),
+        (3_010_008, lake),
+        // The later ability tutorial still targets a field enemy.
+        (3_010_011, world.field_enemy_site(1_294, None).unwrap()),
+    ] {
+        assert!(quests.dev_mark_offered(quest));
+        assert!(quests.accept(quest).changed);
+        let open = quests.current_objectives(quest);
+        let pin = tracked_pin(Some(quest), &open, 0, &places).unwrap();
+        assert_eq!(Pin::encode(Some(&pin)), active_pin(quest, 1, guid, at), "{quest}");
+        assert!(tracked_pin(Some(quest), &open, ARENA_ZONE, &places).is_none());
+    }
+}
+
 /// The battle-kind fallback's (R) tie-break: the lowest battle id wins, not file order.
 #[test]
 fn the_battle_kind_fallback_takes_the_lowest_battle_id() {

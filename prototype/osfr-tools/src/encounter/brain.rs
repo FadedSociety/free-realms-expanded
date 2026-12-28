@@ -13,9 +13,10 @@ mod program;
 mod step;
 
 pub use program::{
-    Attack, AttackKind, Cond, Limits, Program, Rider, Rule, Special, Trigger, parse_attacks,
+    Attack, AttackKind, Cond, Limits, Program, Rider, Rule, Special, Timing, Trigger, parse_attacks,
 };
 pub use step::Memory;
+pub(super) use step::run as react;
 
 /// What a step may read about its enemy and the fight around it.
 #[derive(Clone, Copy, Debug)]
@@ -175,5 +176,5 @@ pub fn presets(path: &std::path::Path) -> std::io::Result<BTreeMap<String, Progr
 
 /// One decision: read the view, update the memory, push what the enemy does now.
 pub fn step(p: &Program, m: &mut Memory, v: &View, out: &mut Vec<Act>) {
-    step::run(p, m, v, out);
+    step::run(p, m, v, false, f32::INFINITY, out);
 }

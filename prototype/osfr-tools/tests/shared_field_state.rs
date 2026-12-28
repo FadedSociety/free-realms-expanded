@@ -1007,6 +1007,8 @@ fn hp_values(messages: &[Vec<u8>]) -> Vec<u32> {
 #[ignore = "requires private OSFR_PLAY_PACKAGE; all actors/accounts/requests are synthetic"]
 fn two_bot_socket_shared_hp_route() {
     let f = Fixture::new();
+    // Packages with fight 96 load its scripted arena instead of the synthetic clearing.
+    let battle_zone = if f.root.join("content/fights/96.json").is_file() { 1242 } else { 9600 };
     let mut a = f.bot(101, 10801);
     let mut b = f.bot(202, 10802);
     let store = AccountStore::load(&f.accounts).unwrap();
@@ -1152,7 +1154,7 @@ fn two_bot_socket_shared_hp_route() {
             collect(&mut a, &mut b, Duration::from_millis(10));
             if f.host(move |s| {
                 s.test_location(guid)
-                    .is_some_and(|row| row.0.zone_id == 9600)
+                    .is_some_and(|row| row.0.zone_id == battle_zone)
             }) {
                 break;
             }
@@ -1178,10 +1180,9 @@ fn two_bot_socket_shared_hp_route() {
             &fs::read(f.root.join(format!("characters/{guid}.json"))).unwrap(),
         )
         .unwrap();
-        assert_eq!(
-            saved["gameplay"]["encounter"]["active"]["instance_id"],
-            json!(canonical)
-        );
+        let active = &saved["gameplay"]["encounter"]["active"];
+        assert_eq!(active["encounter_id"], json!(96));
+        assert_eq!(active["instance_id"], json!(canonical));
         assert!(
             packets[who].iter().any(|p| is_sub(p, 41, 114)
                 && i32::from_le_bytes(p[8..12].try_into().unwrap()) == canonical)

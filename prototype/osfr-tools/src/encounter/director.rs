@@ -150,14 +150,17 @@ fn load_file(path: &Path, catalogue: &Catalogue, pacing: &pacing::PacingTable) -
     Ok(fight)
 }
 
-/// Personal display totals, never an instruction to grant more coins.
+/// Personal display totals. Never grant them again at the exit.
 #[derive(Clone, Copy, Debug, Default, Deserialize, Serialize, PartialEq, Eq)]
-pub(super) struct PaidCoins {
-    pub(super) piles: u32,
+pub(super) struct PaidRewards {
+    #[serde(rename = "piles")]
+    pub(super) coins: u32,
+    #[serde(default)]
+    pub(super) stars: u32,
     pub(super) member: u32,
 }
 
-impl PaidCoins {
+impl PaidRewards {
     fn empty(&self) -> bool {
         *self == Self::default()
     }
@@ -167,10 +170,9 @@ impl PaidCoins {
 /// gets their own goal rows, facts and results.
 #[derive(Clone, Debug, Default)]
 pub(super) struct Seen {
-    pub(super) paid: PaidCoins,
+    pub(super) paid: PaidRewards,
     goals: Vec<(fight::GoalState, u32, u32)>,
-    knockouts: u32,
-    settings: bool,
+    knockouts: Option<u32>,
 }
 
 /// The engine's own slot for the run in progress (session only, like the arena clocks). A
@@ -190,8 +192,16 @@ pub struct RunSave {
     // Keep the director's existing save keys at the top level for older builds.
     #[serde(flatten)]
     run: serde_json::Value,
-    #[serde(default, skip_serializing_if = "PaidCoins::empty")]
-    paid: PaidCoins,
+    #[serde(default, skip_serializing_if = "PaidRewards::empty")]
+    paid: PaidRewards,
+}
+
+/// Per viewer, never saved or lent to another member of a shared fight.
+#[derive(Clone, Debug)]
+pub(super) struct Briefing {
+    speaker: u64,
+    page: usize,
+    close_echo: bool,
 }
 
 /// The engine field `fight_state`: the loaded fights and what this player alone holds of a
@@ -218,6 +228,7 @@ pub struct FightState {
     pub(super) card_instance_floor: i32,
     /// Reconfigure Atlas after a refused Go's 39/7 confirms hub removal.
     pub(super) dismissed_battle: Option<u32>,
+    pub(super) briefing: Option<Briefing>,
     /// Where the player stood when a linked enemy's click opened the waiting card: Go is
     /// measured from here, since the enemy wanders while the card is read.
     pub(super) card_from: Option<[f32; 3]>,

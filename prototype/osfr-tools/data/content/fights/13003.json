@@ -17,6 +17,7 @@
       84.69,
       233.94
     ],
+    "heading": [-0.42, 0, 0.908],
     "exit_door": [
       134.42,
       79.34,
@@ -138,7 +139,8 @@
       "model_id": 218,
       "rank": "dungeon_boss",
       "max_health": 5320,
-      "boss": true
+      "boss": true,
+      "boss_bar_hit_to_results": true
     },
     "bixie_queen": {
       "definition_id": 1300350,
@@ -162,6 +164,7 @@
       "name_id": 16346,
       "model_id": 218,
       "rank": "elite",
+      "power_up_table": "hive_elite",
       "scale": 1.3,
       "behaviour": {
         "rules": [
@@ -223,7 +226,7 @@
       "model_id": 1906,
       "rank": "object",
       "death_effect_id": 16302,
-      "overhead_effect_id": 16391,
+      "overhead_effect_id": 16392,
       "target_radius": 2.5,
       "max_health": 3600
     },
@@ -724,7 +727,7 @@
               {
                 "say": {
                   "text_id": 421148,
-                  "how": "system"
+                  "how": "notice_green"
                 }
               }
             ],
@@ -845,7 +848,7 @@
               {
                 "say": {
                   "text_id": 421148,
-                  "how": "system"
+                  "how": "notice_green"
                 }
               }
             ],
@@ -1046,6 +1049,17 @@
         "effect": 2,
         "rise_animation": 1403
       }
+    },
+    "captive_5": {
+      "definition": "frightened_bixie_worker",
+      "at": [149.5, 80.09, 430.5],
+      "heading": -1.345,
+      "tags": ["captive", "captive_5"],
+      "pose": {
+        "animation": 1152,
+        "effect": 2,
+        "rise_animation": 1403
+      }
     }
   },
   "points": {
@@ -1230,6 +1244,14 @@
       ]
     },
     {
+      "id": "thanks_5",
+      "when": {"talked": {"tag": "captive_5"}},
+      "once": true,
+      "do": [
+        {"say": {"text_id": 130474}, "on": "captive_5", "wait_ms": 1000}
+      ]
+    },
+    {
       "id": "meet",
       "when": {
         "player_within": {
@@ -1338,8 +1360,8 @@
     }
   ],
   "rewards": {
-    "coins": 68,
-    "job_xp": 50,
+    "coins": 0,
+    "job_xp": 228,
     "wheel": [
       {"item_id": 75091, "name_id": 131975, "icon_id": 3229, "job": 2},
       {"item_id": 76211, "name_id": 133219, "icon_id": 2497, "job": 2},
@@ -1379,15 +1401,27 @@
   "source": [
     {
       "kind": "video",
+      "evidence": "PkDgb0sfUD8 112: 112 collected coins, 228 stars, separate 68 wheel coins and 126 member bonus. NxCRMj7CYrM 848–1146: two 56 pickups total 112, then +126 at clear; 342 stars with the star buff. 5_U-uAzDuR4 58 and 122 shows two 28s instead. Do not pay those piles again or add the wheel slot to every win."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) 5_U-uAzDuR4 0–4 s and PkDgb0sfUD8 4–8 s: honeycomb left, rail right, advance along +Z before rounding the bend toward -X. Face the first bend from this landing rather than inheriting the outside gate direction."
+    },
+    {
+      "kind": "video",
       "evidence": "5_U-uAzDuR4: stationary red peaks near X/Z 239/349 (40-58 s) and 195/294 (81-100 s). Brawler stands at 240/348.5 and 196/297 at contact (64-66 and 105-108 s). YiiSNx4cjZw 58/86 s, PkDgb0sfUD8 36/50 s and wlFOW5TbYSI 84/112 s show approaches from the same passages. The other peaks near 255/343 and 204/306 are out of melee range at contact."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Tunnel mouths face the filmed approaches. First floor from client-baseline-20261129T220328Z near 240.8/348.4 (Y 80.23); second Y estimated from nearby ledge at 201.25/298.11 in client-baseline-20261129T224422Z. Verify both bases and mouth directions in the client. Dormant drones retain their offsets from the tunnels."
+      "evidence": "(R) Tunnel mouths face the filmed approaches. First floor from client-baseline-20261129T220328Z near 240.8/348.4 (Y 80.23). The second static pivot at Y 81.74 is below the slope. At the filmed approach X/Z 195.83/297.31 the sg_bixie_hive floor is Y 82.338; the live pair emerges at the lip, not at the dormant anchors."
     },
     {
       "kind": "video",
       "evidence": "5_U-uAzDuR4 frames 5567, 5570, 5645, 5688, 5708 at 30 fps: Drone Fauzz's bar steps through about 85%, 70%, 34%, 16%, empty. Level 9 Brawler, 776 basics, 1955 super, then 931. YiiSNx4cjZw at 204/206 s also shows roughly 73% to 64% across a 466 hit."
+    },
+    {
+      "kind": "video",
+      "evidence": "wlFOW5TbYSI 216–220 s: betrayal line without a full bar, then a damaged bar; empty at 226–230 s. YiiSNx4cjZw 202–204 s and 212–216 s show the same transition. 5_U-uAzDuR4 190–196 s keeps the empty bar after the goal completes."
     },
     {
       "kind": "reconstructed",
@@ -1399,7 +1433,7 @@
     },
     {
       "kind": "video",
-      "evidence": "5_U-uAzDuR4 64-66/106 s, YiiSNx4cjZw 58-62/84-96 s and PkDgb0sfUD8 38-40 s: marked Bixie Tunnels have a red down arrow above their bar. (R) Composite 16391, emitter 22220, arrow_combat_overhead_red.xml at 6 m for model 1906. Wall decoration is not a combat target."
+      "evidence": "YiiSNx4cjZw 58/86 s: the red arrow points down from above the tunnel's health bar. The green warning has no speaker prefix or bubble. Guest 20261228T081958Z-443ad2aa frames 140/238: the 6 m arrow crosses the name. Guest 20261228T090927Z-ec84cd1a frames 17-46: the 10 m arrow disappears above the camera on approach. (R) Use the 8 m variant (16392, emitter 22219) for model 1906. Wall decoration is not a combat target."
     },
     {
       "kind": "video",
@@ -1450,12 +1484,12 @@
       "evidence": "(R) Reaching the Queen starts the defense. Four seconds after her rescue line the Queen supplies two personal hearts, then two on the way back with the next attack. Exact positions, number, attribution and 15% healing are reconstructed; the videos show the promise and pickups, not the original drop rolls."
     },
     {
-      "kind": "reconstructed",
-      "evidence": "(R) Frightened Bixie Worker: Global.Text 130479; body (R) the client model table's 'Bixie Male Gatherer' (bixie_m_gatherer.adr), the hive's worker bixie; no client or reference row names the worker's body"
+      "kind": "video",
+      "evidence": "5_U-uAzDuR4: worker counter advances at 40/76/82 s. Fourth prompt at 164 s (player X/Z 140.8/350.0), green bonus check at 166 s. Another Frightened Bixie Worker X prompt at 190 s near Fauzz (147.7/432.3, minimap match 0.937) while the bonus remains checked."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Bonus: 4 Frightened Bixie Workers, each mirrored inside one of the fork's guard groups along the way; a talk frees one, it says its line and runs."
+      "evidence": "(R) Four rescues required, five reachable. Place the last worker to camera right within prompt range at 190 s, on the exposed 80.09 m floor. Same pose, rise and thanks as the earlier workers. The exact spot and availability as an alternate fourth are inferred."
     },
     {
       "kind": "reconstructed",

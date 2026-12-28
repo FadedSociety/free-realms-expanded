@@ -52,7 +52,7 @@ pub struct Rider {
     pub ms: u32,
     #[serde(default)]
     pub tick_hit: f32,
-    /// Opt into periodic poison damage. Older attacks only specify a marker and strength.
+    /// Opt into periodic damage. Older attacks only specify a marker and strength.
     #[serde(default)]
     pub tick_ms: u32,
     /// Horizontal metres away from the attacker; zero is a fall in place.
@@ -72,7 +72,7 @@ pub struct Attack {
     pub interval_ms: u64,
     pub windup_ms: u64,
     pub travel_ms: u64,
-    /// A landed projectile remains dangerous at the impact site, not on its target.
+    /// A landed projectile or caster-centred burst stays dangerous at its impact site.
     pub ground_ms: u64,
     pub animation: i32,
     pub effect: i32,
@@ -159,10 +159,15 @@ impl Attack {
         {
             return Err(format!("attack {id}: windup_effect needs a positive id and a timed melee swing"));
         }
-        if self.ground_ms > 0 && (self.kind != AttackKind::Lob || self.travel_ms == 0
-            || !(1000..=60_000).contains(&self.ground_ms))
-        {
-            return Err(format!("attack {id}: a ground zone needs a timed lob and 1..60 seconds"));
+        if self.ground_ms > 0 {
+            let timed = match self.kind {
+                AttackKind::Lob => self.travel_ms > 0,
+                AttackKind::Burst => !self.at_target() && self.windup_ms > 0,
+                AttackKind::Melee => false,
+            };
+            if !timed || !(1000..=60_000).contains(&self.ground_ms) {
+                return Err(format!("attack {id}: a ground zone needs a timed lob or self burst and 1..60 seconds"));
+            }
         }
         if self.windup_ms > 60_000 || self.travel_ms > 60_000 {
             return Err(format!("attack {id}: wind-up or travel is over a minute"));
@@ -179,10 +184,10 @@ impl Attack {
             return Err(format!("attack {id}: at most 4 riders, each with a status"));
         }
         if self.riders.iter().any(|r| r.tick_ms != 0
-            && (r.status != "poison" || u64::from(r.tick_ms) < Limits::TIMER_MS
+            && (!matches!(r.status.as_str(), "poison" | "drowning") || u64::from(r.tick_ms) < Limits::TIMER_MS
                 || r.tick_ms >= r.ms || r.ms > 60_000 || !(r.tick_hit > 0. && r.tick_hit <= 1.)))
         {
-            return Err(format!("attack {id}: ticking poison needs 250 ms <= tick_ms < ms <= 60000 and 0 < tick_hit <= 1"));
+            return Err(format!("attack {id}: ticking poison or drowning needs 250 ms <= tick_ms < ms <= 60000 and 0 < tick_hit <= 1"));
         }
         if self.riders.iter().any(|r| !(0.0..=20.0).contains(&r.knockback)
             || (r.knockback > 0. && r.status != "knock_down"))
@@ -288,8 +293,19 @@ pub enum Cond {
     Chance(f32),
     Phase(u8),
     TargetWithin(f32),
+    /// At least two attackable players within this radius of the actor.
+    PairWithin(f32),
     TargetBeyond(f32),
     Night(bool),
+}
+
+/// Timing belongs to the brain's queue, not the resolved act shared with the director.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Timing {
+    /// Relative wait in the program; absolute deadline once queued.
+    pub ms: u64,
+    /// Only delayed summons can opt into cancellation by a stun or death.
+    pub interruptible: bool,
 }
 
 /// One rule: when the trigger fires and every condition holds, do the acts in order, each
@@ -299,7 +315,7 @@ pub struct Rule {
     pub id: String,
     pub when: Trigger,
     pub conds: Vec<Cond>,
-    pub acts: Vec<(u64, Act)>,
+    pub acts: Vec<(Timing, Act)>,
     pub once: bool,
     pub cooldown_ms: u64,
     pub max: u32,
@@ -548,7 +564,7 @@ fn line(value: &Value, what: &str) -> Result<Line, String> {
 
 /// One `do` entry: `"yield"`, or an object with exactly one action key. Returns its wait
 /// and the act.
-fn action(value: &Value, what: &str) -> Result<(u64, Act), String> {
+fn action(value: &Value, what: &str) -> Result<(Timing, Act), String> {
     let (name, mut body) = match value {
         Value::String(name) => (name.clone(), Value::Null),
         Value::Object(map) if map.len() == 1 => {
@@ -566,6 +582,7 @@ fn action(value: &Value, what: &str) -> Result<(u64, Act), String> {
             None => return Err(format!("{what}: wait_ms must be a whole number")),
         },
     };
+    let mut timing = Timing { ms: wait, interruptible: false };
     let text = |key: &str| need::<String>(&body, key, what);
     let act = match name.as_str() {
         "stance" => Act::Stance(stance(&body, what)?),
@@ -583,7 +600,11 @@ fn action(value: &Value, what: &str) -> Result<(u64, Act), String> {
             }
         }
         "summon" => {
-            only(&body, &["kind", "count", "at", "radius", "tag", "visual"], what)?;
+            only(&body, &["kind", "count", "at", "radius", "tag", "visual", "interruptible"], what)?;
+            if let Some(value) = body.get("interruptible") {
+                timing.interruptible = value.as_bool()
+                    .ok_or_else(|| format!("{what}: interruptible must be a boolean"))?;
+            }
             let count = field::<u8>(&body, "count", what)?.unwrap_or(1);
             if count == 0 || count > Limits::SUMMONS {
                 return Err(format!("{what}: count must be 1..{}", Limits::SUMMONS));
@@ -704,7 +725,7 @@ fn action(value: &Value, what: &str) -> Result<(u64, Act), String> {
         }
         other => return Err(format!("{what}: unknown action '{other}'")),
     };
-    Ok((wait, act))
+    Ok((timing, act))
 }
 
 fn check_trigger(when: &Trigger, what: &str) -> Result<(), String> {
@@ -727,7 +748,7 @@ fn check_cond(cond: &Cond, what: &str) -> Result<(), String> {
             Err(format!("{what}: health percent {pct} is over 100"))
         }
         Cond::Chance(p) if !(0.0..=1.0).contains(p) => Err(format!("{what}: chance {p} must be 0..1")),
-        Cond::TargetWithin(m) | Cond::TargetBeyond(m) => distance(*m, what).map(drop),
+        Cond::TargetWithin(m) | Cond::TargetBeyond(m) | Cond::PairWithin(m) => distance(*m, what).map(drop),
         Cond::TagAlive { tag, min, max } if tag.is_empty() || min > max => {
             Err(format!("{what}: tag_alive needs a tag and min at most max"))
         }
@@ -805,6 +826,9 @@ impl Program {
                 .iter()
                 .map(|a| action(a, what))
                 .collect::<Result<Vec<_>, _>>()?;
+            if acts.iter().take_while(|(t, _)| t.ms == 0).any(|(t, _)| t.interruptible) {
+                return Err(format!("{what}: an interruptible summon needs a wait_ms delay"));
+            }
             built.push(Rule {
                 id,
                 when: rule.when,

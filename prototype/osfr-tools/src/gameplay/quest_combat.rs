@@ -98,10 +98,15 @@ impl Gameplay {
                     let coins = self.achievement_bindings.member_coins_for_fight(fight);
                     if coins > 0 && self.game_rules.membership.is_active_at(current_unix_seconds()) {
                         let bonus = crate::encounter::EncounterReward { coins, ..Default::default() };
-                        if let Some((paid, _)) = self.apply_encounter_reward(bonus, out)?
+                        if let Some(paid) = self.apply_encounter_reward(bonus, out)?
                             && let Some(engine) = self.encounter.as_mut()
                         {
-                            engine.record_paid_coins(0, paid);
+                            engine.record_paid_rewards(0, 0, paid.coins);
+                            // 8aY9ZoM9MeQ 242 s: the member receipt appears at clear.
+                            // It belongs only in the member bundle, never in collected piles.
+                            out.replies.push(crate::kart_rewards::reward_bundle_toast(
+                                engine.me(), engine.me(), paid.coins, 0,
+                            )?);
                         }
                     }
                     let events = self.achievement_events_for(&QuestEvent::CompleteDungeon {
@@ -354,7 +359,7 @@ mod tests {
             let before = game.inventory.state().coins;
             for pile in 0..piles {
                 let pickup = EncounterReward {
-                    coins: 21, coin_pickup: Some((900 + u64::from(pile), 77)), ..Default::default()
+                    coins: 21, reward_toast: Some((900 + u64::from(pile), 77)), ..Default::default()
                 };
                 game.apply_encounter(EncounterOutcome {
                     rewards: vec![pickup], ..Default::default()
@@ -390,6 +395,94 @@ mod tests {
             assert!(cards.next().is_none());
             game.encounter.as_mut().unwrap().exit().unwrap();
         }
+    }
+
+    #[test]
+    fn hive_clear_receipt_stays_out_of_collected_coins_and_the_wheel() {
+        use crate::consumable_effects::{Boosted, Kind, Spec};
+        use crate::encounter::EncounterReward;
+        let mut game = game();
+        game.game_rules.membership = crate::game_rules::MembershipState::new(true, None);
+        let content = crate::content::bundled_content();
+        let mut engine = EncounterEngine::load(&content, None).unwrap();
+        engine.load_field_battles(&content.join("field_battles.json")).unwrap();
+        engine.set_player_guid(77);
+        engine.set_player_job(43, 20);
+        let home = CharacterState { guid: 77, zone_id: 0, position: [0.; 3], rotation: [0., 0., 1.] };
+        engine.begin(13003, home, 43).unwrap();
+        engine.on_zone_ready(43, 2000).unwrap();
+        game.encounter = Some(engine);
+        game.profiles_mut().unwrap().activate(43).unwrap();
+        let before = game.inventory.state().coins;
+        // A temporary coin boost on two pickups. After expiry the member purse
+        // must show only its own grant; the wheel pays only its chosen slot.
+        game.consumable_effects.apply(77, [0.; 3], Spec {
+            kind: Kind::Boost { raises: Boosted::Coins, percent: 100 },
+            duration_ms: 1000, icon_id: 0, name_id: 0,
+        }, 2000).unwrap();
+        for source in [801, 802] {
+            game.apply_encounter(EncounterOutcome {
+                rewards: vec![EncounterReward { coins: 28, reward_toast: Some((source, 77)), ..Default::default() }],
+                ..Default::default()
+            }, &mut Outcome::default()).unwrap();
+        }
+        assert_eq!(game.inventory.state().coins, before + 112);
+        game.consumable_effects.tick(77, 3001);
+        let mut clear = Outcome::default();
+        game.apply_encounter(EncounterOutcome {
+            facts: vec![FightFact::Cleared { fight: 13003 }], ..Default::default()
+        }, &mut clear).unwrap();
+        let receipt = crate::kart_rewards::reward_bundle_toast(77, 77, 126, 0).unwrap();
+        assert_eq!(clear.replies.iter().filter(|p| **p == receipt).count(), 1);
+        assert_eq!(game.inventory.state().coins, before + 112 + 126);
+        let mut exit = Outcome::default();
+        game.apply_encounter(EncounterOutcome {
+            rewards: vec![EncounterReward {
+                coins: 68, job_xp: 228, victory_wheel_coins: Some(68), ..Default::default()
+            }], ..Default::default()
+        }, &mut exit).unwrap();
+        assert!(!exit.replies.contains(&receipt));
+        let card = exit.replies.iter().find(|p| p.starts_with(&[39, 0, 68])).unwrap();
+        let word = |offset: usize| u32::from_le_bytes(card[offset..offset+4].try_into().unwrap());
+        assert_eq!((word(41), word(45), word(110), word(179)), (112, 228, 126, 68));
+        assert_eq!(game.inventory.state().coins, before + 112 + 126 + 68);
+    }
+    #[test]
+    fn rescue_toast_and_result_show_the_same_award_without_paying_it_twice() {
+        use crate::encounter::EncounterReward;
+        let mut game = game();
+        let content = crate::content::bundled_content();
+        let mut engine = EncounterEngine::load(&content, None).unwrap();
+        engine.load_field_battles(&content.join("field_battles.json")).unwrap();
+        engine.set_player_guid(77);
+        engine.set_player_job(43, 20);
+        let home = CharacterState { guid: 77, zone_id: 0, position: [0.; 3], rotation: [0., 0., 1.] };
+        engine.begin(14050, home, 43).unwrap();
+        engine.on_zone_ready(43, 2000).unwrap();
+        game.encounter = Some(engine);
+        game.profiles_mut().unwrap().activate(43).unwrap();
+        let xp = |g: &Gameplay| g.profiles.as_ref().unwrap().state().experience.get(&43).copied().unwrap_or(0);
+        let before = (game.inventory.state().coins, xp(&game));
+        let mut rescue = Outcome::default();
+        game.apply_encounter(EncounterOutcome {
+            rewards: vec![EncounterReward {
+                coins: 65, job_xp: 13, reward_toast: Some((901, 77)), ..Default::default()
+            }], ..Default::default()
+        }, &mut rescue).unwrap();
+        assert_eq!((game.inventory.state().coins, xp(&game)), (before.0 + 65, before.1 + 13));
+        let toast = crate::kart_rewards::reward_bundle_toast(901, 77, 65, 13).unwrap();
+        assert_eq!(rescue.replies.iter().filter(|p| **p == toast).count(), 1);
+        let mut exit = Outcome::default();
+        game.apply_encounter(EncounterOutcome {
+            rewards: vec![EncounterReward {
+                job_xp: 251, victory_wheel_coins: Some(0), ..Default::default()
+            }], ..Default::default()
+        }, &mut exit).unwrap();
+        let card = exit.replies.iter().find(|p| p.starts_with(&[39, 0, 68])).unwrap();
+        assert_eq!(u32::from_le_bytes(card[41..45].try_into().unwrap()), 65);
+        assert_eq!(u32::from_le_bytes(card[45..49].try_into().unwrap()), 264);
+        assert_eq!((game.inventory.state().coins, xp(&game)), (before.0 + 65, before.1 + 264));
+        assert!(!exit.replies.contains(&toast));
     }
 
     #[test]
@@ -439,6 +532,8 @@ mod tests {
         // Sheep Watch clears under the dungeon id, not its legacy credit id.
         deliver(member, FightFact::Cleared { fight: 13041 }, 51);
         deliver(member, FightFact::Cleared { fight: 12350 }, 0);
+        deliver(member, FightFact::Cleared { fight: 13003 }, 126);
+        deliver(member, FightFact::Won { fight: 12370 }, 0);
     }
 
     #[test]
@@ -453,6 +548,7 @@ mod tests {
         }, &mut out).unwrap();
         assert_eq!(game.inventory.state().coins, cap);
         assert!(!out.replies.iter().any(|p| p.starts_with(&[38, 0, 19, 0])));
+        assert!(!out.replies.iter().any(|p| p.starts_with(&[50, 0, 1, 1])));
         assert!(out.replies.iter().any(|p| p.starts_with(&[150, 0, 3, 0, 0, 0])));
     }
 

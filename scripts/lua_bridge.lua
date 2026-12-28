@@ -593,6 +593,25 @@ local function buildState()
   if #windows > 0 then
     state.windows = windows
   end
+  -- Read the same row as MinigameStartScreen:ParseMinigameStartData. The
+  -- data source can retain the previous offer after the window closes.
+  for _, window in ipairs(windows) do
+    if window == "Main.wndMinigameStartScreen" then
+      local ok, offer = pcall(function()
+        local ds = tables.Find("BaseClient.MiniGame")
+        return {
+          name = text(ds:GetData(0, 0)),
+          icon = tonumber(ds:GetData(0, 1)),
+          difficulty = tonumber(ds:GetData(0, 3)),
+          gameType = tonumber(ds:GetData(0, 4)),
+          profileType = tonumber(ds:GetData(0, 8)),
+          gameId = tonumber(ds:GetData(0, 11)),
+        }
+      end)
+      if ok then state.offer = offer end
+      break
+    end
+  end
   return state
 end
 

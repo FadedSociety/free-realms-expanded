@@ -1,7 +1,7 @@
 //! One decision of one enemy: what it remembers between decisions and the pure function that
 //! turns a view into acts (combat design 8.3). No packets and no engine types.
-use super::program::{Cond, Rule, Trigger};
-use super::{Act, Flags, Program, Stance, TargetRule, View};
+use super::program::{Cond, Rule, Timing, Trigger};
+use super::{Act, Flags, Move, Program, Stance, TargetRule, View};
 
 #[derive(Clone, Debug, Default, PartialEq)]
 struct RuleMemory {
@@ -29,7 +29,7 @@ pub struct Memory {
     stance: Option<Stance>,
     phase: u8,
     /// Acts waiting for their time (`wait_ms`, the attack of a telegraph).
-    pending: Vec<(u64, Act)>,
+    pending: Vec<(Timing, Act)>,
     seed: u64,
     spawned_at: Option<u64>,
     engaged_at: Option<u64>,
@@ -112,7 +112,13 @@ impl Memory {
 
     /// It reached zero health.
     pub fn died(&mut self) {
+        // The death decision drains due acts before it runs explicit `died` rules.
+        self.interrupt_summons();
         self.now_died = true;
+    }
+
+    pub(in crate::encounter) fn interrupt_summons(&mut self) {
+        self.pending.retain(|(timing, _)| !timing.interruptible);
     }
 
     /// A player interacted with it.
@@ -144,6 +150,9 @@ impl Memory {
     pub fn set_stance(&mut self, stance: Stance) {
         if self.stance.as_ref().is_none_or(|old| old.movement != stance.movement) {
             self.route_leg = None;
+            if self.stance.as_ref().is_some_and(|old| matches!(old.movement, Move::Perch(_))) {
+                self.ordered = None;
+            }
         }
         self.stance = Some(stance);
     }
@@ -158,8 +167,12 @@ impl Memory {
 
     /// Queue an act for `due_ms` (the fight's telegraphs use this).
     pub fn defer(&mut self, due_ms: u64, act: Act) {
+        self.queue(Timing { ms: due_ms, interruptible: false }, act);
+    }
+
+    fn queue(&mut self, due: Timing, act: Act) {
         if self.pending.len() < 64 {
-            self.pending.push((due_ms, act));
+            self.pending.push((due, act));
         }
     }
 
@@ -277,7 +290,7 @@ fn triggered(rule: &Rule, memory: &mut RuleMemory, e: &Events, v: &View) -> bool
     }
 }
 
-fn holds(cond: &Cond, m: &mut Memory, v: &View) -> bool {
+fn holds(cond: &Cond, m: &mut Memory, v: &View, second_nearest: f32) -> bool {
     match cond {
         Cond::HealthBelow(pct) => v.health_pct < *pct,
         Cond::HealthAbove(pct) => v.health_pct > *pct,
@@ -288,23 +301,26 @@ fn holds(cond: &Cond, m: &mut Memory, v: &View) -> bool {
         Cond::Chance(p) => m.roll() < *p,
         Cond::Phase(n) => v.phase == *n,
         Cond::TargetWithin(metres) => v.target_distance.is_some_and(|d| d <= *metres),
+        Cond::PairWithin(metres) => second_nearest <= *metres,
         Cond::TargetBeyond(metres) => v.target_distance.is_some_and(|d| d > *metres),
         Cond::Night(night) => v.night == *night,
     }
 }
 
-pub(super) fn run(p: &Program, m: &mut Memory, v: &View, out: &mut Vec<Act>) {
+pub(in crate::encounter) fn run(
+    p: &Program, m: &mut Memory, v: &View, stunned: bool, second_nearest: f32, out: &mut Vec<Act>,
+) {
     let now = v.now_ms;
     let spawned_at = *m.spawned_at.get_or_insert(now);
     if m.rules.len() != p.rules.len() {
         m.rules.resize(p.rules.len(), RuleMemory::default());
     }
     // Acts whose wait is over, oldest first.
-    if m.pending.iter().any(|(due, _)| *due <= now) {
+    if m.pending.iter().any(|(due, _)| due.ms <= now) {
         let (mut due, later): (Vec<_>, Vec<_>) =
-            m.pending.drain(..).partition(|(due, _)| *due <= now);
+            m.pending.drain(..).partition(|(due, _)| due.ms <= now);
         m.pending = later;
-        due.sort_by_key(|(due, _)| *due);
+        due.sort_by_key(|(due, _)| due.ms);
         for (_, act) in due {
             emit(m, act, now, out);
         }
@@ -326,6 +342,13 @@ pub(super) fn run(p: &Program, m: &mut Memory, v: &View, out: &mut Vec<Act>) {
         if !triggered(rule, &mut m.rules[index], &events, v) {
             continue;
         }
+        // A hit can force a decision while normal AI turns are disabled. Spend the
+        // trigger without starting another warning/cast, but leave other rules alone.
+        if (stunned || events.died) && !matches!(rule.when, Trigger::Died {})
+            && rule.acts.iter().any(|(t, _)| t.interruptible)
+        {
+            continue;
+        }
         let memory = &m.rules[index];
         if rule.once && memory.fired > 0
             || rule.max > 0 && memory.fired >= rule.max
@@ -333,19 +356,19 @@ pub(super) fn run(p: &Program, m: &mut Memory, v: &View, out: &mut Vec<Act>) {
         {
             continue;
         }
-        if !rule.conds.iter().all(|cond| holds(cond, m, v)) {
+        if !rule.conds.iter().all(|cond| holds(cond, m, v, second_nearest)) {
             continue;
         }
         let memory = &mut m.rules[index];
         memory.fired = memory.fired.saturating_add(1);
         memory.ready_at = now.saturating_add(rule.cooldown_ms);
         let mut wait = 0_u64;
-        for (after, act) in &rule.acts {
-            wait = wait.saturating_add(*after);
+        for (timing, act) in &rule.acts {
+            wait = wait.saturating_add(timing.ms);
             if wait == 0 {
                 emit(m, act.clone(), now, out);
             } else {
-                m.defer(now.saturating_add(wait), act.clone());
+                m.queue(Timing { ms: now.saturating_add(wait), ..*timing }, act.clone());
             }
         }
     }

@@ -223,7 +223,7 @@
       "definition": "nordy",
       "at": [
         230.79,
-        1.21,
+        0.824,
         246.72
       ],
       "heading": 0.0,
@@ -241,7 +241,7 @@
       "definition": "awful_pop_music",
       "at": [
         232.59,
-        1.21,
+        0.342,
         246.72
       ],
       "tags": [
@@ -253,7 +253,7 @@
       "definition": "molli",
       "at": [
         246.79,
-        1.21,
+        2.145,
         230.72
       ],
       "heading": 0.0,
@@ -271,7 +271,7 @@
       "definition": "awful_pop_music",
       "at": [
         248.59,
-        1.21,
+        2.068,
         230.72
       ],
       "tags": [
@@ -283,7 +283,7 @@
       "definition": "seelia",
       "at": [
         242.1,
-        1.21,
+        2.297,
         219.41
       ],
       "heading": 0.0,
@@ -301,7 +301,7 @@
       "definition": "awful_pop_music",
       "at": [
         243.9,
-        1.21,
+        2.219,
         219.41
       ],
       "tags": [
@@ -313,7 +313,7 @@
       "definition": "teli",
       "at": [
         219.48,
-        1.21,
+        0.623,
         219.41
       ],
       "heading": 0.0,
@@ -331,7 +331,7 @@
       "definition": "awful_pop_music",
       "at": [
         221.28,
-        1.21,
+        0.752,
         219.41
       ],
       "tags": [
@@ -344,82 +344,82 @@
     "w1_cruel_fairy_cultist": [
       [
         227.79,
-        1.21,
+        1.35,
         248.72
       ],
       [
         233.79,
-        1.21,
+        -0.324,
         244.72
       ],
       [
         228.79,
-        1.21,
+        0.781,
         243.72
       ]
     ],
     "w1_shambler_enforcer": [
       [
         230.79,
-        1.21,
+        0.115,
         243.22
       ]
     ],
     "w2_cruel_fairy_cultist": [
       [
         243.79,
-        1.21,
+        1.887,
         232.72
       ],
       [
         249.79,
-        1.21,
+        1.883,
         228.72
       ],
       [
         244.79,
-        1.21,
+        2.055,
         227.72
       ]
     ],
     "w3_cruel_fairy_cultist": [
       [
         239.1,
-        1.21,
+        2.318,
         221.41
       ],
       [
         245.1,
-        1.21,
+        2.064,
         217.41
       ],
       [
         240.1,
-        1.21,
+        2.516,
         216.41
       ]
     ],
     "w3_shambler_enforcer": [
       [
         242.1,
-        1.21,
+        2.334,
         215.91
       ]
     ],
     "w4_cruel_fairy_cultist": [
       [
         216.48,
-        1.21,
+        -0.023,
         221.41
       ],
       [
         222.48,
-        1.21,
+        0.801,
         217.41
       ],
       [
         217.48,
-        1.21,
+        0.309,
         216.41
       ]
     ]
@@ -903,6 +903,7 @@
     "wheel_coins": 8
   },
   "source": [
+    {"kind": "client", "evidence": "sg_random_encounter_01 mesh: ground each dancing fairy, music box and wave at its own X/Z rather than copying Macannis's elevation. At (243.9,219.41) and (217.48,216.41) use the continuous terrain under the foliage."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 9554 (icon_ui_minigamestart_panelgraphic_denofsecrets.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",

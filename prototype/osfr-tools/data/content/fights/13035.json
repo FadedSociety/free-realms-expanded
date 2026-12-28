@@ -12,16 +12,9 @@
   "place": {
     "zone": 1240,
     "arena": "sh_random_encounter_01",
-    "arrive": [
-      127.55,
-      0.31,
-      142.14
-    ],
-    "exit_door": [
-      131.53,
-      1.63,
-      151.78
-    ]
+    "arrive": [134, -1.082, 208],
+    "heading": [-0.81, 0, -0.586],
+    "exit_door": [141, -0.564, 165]
   },
   "rules": {
     "knockouts": 10,
@@ -37,206 +30,65 @@
     }
   },
   "kinds": {
-    "petty_yeti": {
-      "definition_id": 1303501,
-      "name": "Petty Yeti",
-      "name_id": 116756,
-      "model_id": 51,
-      "rank": "normal"
+    "frosty": {
+      "definition_id": 930073, "name": "Frosty Yeti", "name_id": 116212,
+      "model_id": 51, "texture_alias": "_sasquatch_01", "rank": "normal",
+      "power_up_table": "petty_yetis",
+      "behaviour": {"notice": 26, "rules": [
+        {"id": "growl", "when": {"engaged": {}}, "once": true,
+         "do": [{"say": {"text_ids": [37525, 36407, 384073], "how": "bubble"}}]}
+      ]}
     },
-    "yeti": {
-      "definition_id": 930073,
-      "name": "Yeti",
-      "name_id": 2245,
-      "model_id": 51,
-      "rank": "normal",
-      "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    78160,
-                    78161,
-                    78162
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    78160,
-                    78161,
-                    78162
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
+    "icy": {
+      "definition_id": 1303501, "name": "Icy Yeti", "name_id": 116239,
+      "model_id": 51, "texture_alias": "_sasquatch_02", "rank": "tough",
+      "power_up_table": "petty_yetis",
+      "behaviour": {"notice": 19}
     }
   },
-  "actors": {},
+  "actors": {
+    "front_frosty": {"definition": "frosty", "at": [121, 0.328, 200], "heading": 1.019, "tags": ["opening"]},
+    "near_frosty": {"definition": "frosty", "at": [111, 0.539, 189], "heading": 0.88, "tags": ["opening"]},
+    "tree_1": {"definition": "icy", "at": [134, -0.906, 175], "heading": 0, "tags": ["opening"], "behaviour": {"notice": 35}},
+    "tree_2": {"definition": "frosty", "at": [143, -0.346, 176], "heading": -0.274, "tags": ["opening"]},
+    "tree_3": {"definition": "frosty", "at": [152, -0.373, 176], "heading": -0.512, "tags": ["opening"]},
+    "far_1": {"definition": "frosty", "at": [151, 0.279, 141], "heading": -0.249, "tags": ["opening"]},
+    "far_2": {"definition": "icy", "at": [123, 0.635, 140], "heading": 0.16, "tags": ["opening"]}
+  },
   "points": {
-    "w1": [
-      [
-        129.46,
-        1.05,
-        112.22
-      ],
-      [
-        113.9,
-        1.88,
-        137.14
-      ],
-      [
-        124.17,
-        2.4,
-        117.88
-      ]
-    ],
-    "w2": [
-      [
-        116.21,
-        0.07,
-        174.44
-      ],
-      [
-        142.39,
-        -0.3,
-        173.95
-      ],
-      [
-        120.46,
-        -0.73,
-        179.87
-      ],
-      [
-        98.52,
-        1.46,
-        152.97
-      ]
-    ],
-    "w3": [
-      [
-        170.31,
-        0.7,
-        141.59
-      ],
-      [
-        149.51,
-        -0.89,
-        178.75
-      ],
-      [
-        152.77,
-        -0.25,
-        175.41
-      ],
-      [
-        147.49,
-        -0.14,
-        164.54
-      ]
-    ]
+    "snowbank": [[134, -1.246, 197], [128, -1.352, 201], [121, 0.328, 200]]
   },
   "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
-      "spawn": [
-        {
-          "definition": "petty_yeti",
-          "count": 3,
-          "at": "w1"
-        }
-      ]
-    },
-    {
-      "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "petty_yeti",
-          "count": 2,
-          "at": "w2"
-        },
-        {
-          "definition": "yeti",
-          "count": 2,
-          "at": "w2"
-        }
-      ],
-      "or_after_ms": 16000
-    },
-    {
-      "id": "w3",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "petty_yeti",
-          "count": 4,
-          "at": "w3"
-        }
-      ],
-      "or_after_ms": 16000
-    }
+    {"id": "second", "when": {"tag_dead": {"tag": "opening"}}, "spawn": [
+      {"definition": "icy", "at": "snowbank", "tags": ["second_caller"]},
+      {"definition": "frosty", "at": "snowbank", "count": 2}
+    ]},
+    {"id": "last", "when": {"wave_left": {"wave": "second", "left": 0}}, "spawn": [
+      {"definition": "icy", "at": "snowbank", "tags": ["last_caller"]},
+      {"definition": "frosty", "at": "snowbank", "count": 2}
+    ]}
   ],
   "objectives": [
     {
       "id": "main",
       "kind": "defeat",
       "text_id": 116824,
+      "completion_only": true,
       "target": {
-        "all_waves": true
+        "all": true
       },
       "primary": true
     }
   ],
-  "script": [],
+  "script": [
+    {"id": "second_call", "when": {"wave_left": {"wave": "second", "left": 3}}, "once": true,
+     "do": [{"on": "second_caller", "say": {"text_id": 116840, "how": "red"}}]},
+    {"id": "last_call", "when": {"wave_left": {"wave": "last", "left": 3}}, "once": true,
+     "do": [{"on": "last_caller", "say": {"text_id": 91395, "how": "red"}}]}
+  ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "coins": 92,
+    "job_xp": 92,
     "wheel": [
       {"item_id": 75094, "name_id": 131978, "icon_id": 3153, "job": 2},
       {"item_id": 75409, "name_id": 131153, "icon_id": 3717, "job": 2},
@@ -269,31 +121,20 @@
     "wheel_coins": 1
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261227T100223Z: fight 13035 loaded sh_random_encounter_01. Active run and world_ready at zone 1240 (server-stdout.log:16,17); client requested sh_random_encounter_01 resources. Arrival only, not a roster or clear check."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 316 (icon_ui_combatstart_panelgraphicyeti.dds), shared by encounter family; original binding unconfirmed."},
     {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 82: scene sh_random_encounter_01, 0 groups standing at the start, 3 coming later, no boss; every spot is the fork's."
+      "kind": "video",
+      "evidence": "5BMpDnHeRYg 0–74s: seven opening contacts. A blue Frosty first at 2s, two Frosty and one Icy in melee at 6s, another Icy beside a Frosty at 70s. At 78s and 100s an Icy Yeti calls in red; two Frosty Yetis accompany it each time. No fraction on the battle goal at 0, 44, 92 or 122s. Harassing the Harassers reaches 12/12 at 122s while the last Frosty is alive; battle checkmark at 128s, door at 140s, 92 coins and 92 stars at 148s."
     },
     {
       "kind": "client",
-      "evidence": "Card: Global.Text 93274, 116757, icon -1 (the field_battles.json row 12310 this entrance ran before); rewards: its 25 coins and prize rows."
+      "evidence": "Global.Text 116212 Frosty Yeti, 116239 Icy Yeti, 116840 and 91395 reinforcement calls, 37525, 36407 and 384073 bubbles. Models.txt 51 sasquatch_01 with blue and mint skins. BJX battle 82 and minimap tiles agree on sh_random_encounter_01."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: the scene sh_random_encounter_01 needs one native load with this roster. The fork's scene layout, not a captured one; local kinds take ids 13035*100+n; knockouts, score, coins and the level gate are the fork fights' (fights/14xxx.json); job XP is the battles' 50."
+      "evidence": "(R) Entry, seven contacts and door from minimap alignment and scene floors. Exact spots, notice ranges, headings, bark choices and incoming bearings approximate. Icy uses the tougher same-damage curve: it outlasts both first Frosties and the counter rises 10 to 19 by 24s, versus 5 per Frosty. Exact HP unknown. Local Icy definition 1303501; battle counts as 12310. Use the recorded results sample, not a proven score formula."
     },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) 3 later group(s) of the fork come as waves at their own spots: the first 1.5 s in, each next one when the one before is down or 16 s after it (the captured Frostfang battle's gap)."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) The guide's main goal is the one goal shown from the start and is done when the last waves are down. The results follow the exit door, which opens with the main goal."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Built by scripts/dungeon_fights.py from data/content/dungeons/petty_yetis.json, its notes page and the fork battle; the entrance counts as battle 12310 for quests."
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Petty Yetis! (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Petty_Yetis_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {"kind": "wiki", "evidence": "fanbyte-battles-20261112/Petty_Yetis_FR_Battle.html: retain the job-specific wheel plus the General Purpose prizes. For the separate victory coins and stars use 5BMpDnHeRYg 148s."}
   ]
 }

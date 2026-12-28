@@ -107,8 +107,14 @@ fn a_pack_can_hit_together_without_bypassing_individual_cooldowns() {
     for id in [14021, 14038, 12311] {
         let mut fight = engine.clone();
         fight.set_player_job(BRAWLER, 13);
-        let center = fight.begin(id, home(), BRAWLER).unwrap().zoning.unwrap().position;
+        let entry = fight.begin(id, home(), BRAWLER).unwrap().zoning.unwrap().position;
         fight.on_zone_ready(BRAWLER, 0).unwrap();
+        let center = if id == 14021 {
+            // Walk into the stationary group rather than waiting at the safe entrance.
+            fight.standing_enemies()[0].1
+        } else {
+            entry
+        };
         let mut hits = std::collections::BTreeMap::new();
         let mut first = None;
         let mut repeated = false;
@@ -139,7 +145,7 @@ fn incoming_groups_follow_the_current_player_not_the_door_or_previous_kill() {
     let settings = json("instance_pacing.json");
     let radius = settings["groups"]["radius_m"].as_f64().unwrap() as f32;
     let gap = settings["groups"]["max_gap_ms"].as_u64().unwrap();
-    for id in [14021, 14038, 12311] {
+    for id in [14022, 14038, 12311] {
         let mut fight = e.clone();
         fight.set_player_job(BRAWLER, 13);
         let entry = fight.begin(id, home(), BRAWLER).unwrap().zoning.unwrap().position;
@@ -194,37 +200,255 @@ fn pixie_hunters_keeps_its_solo_clear_budget_with_independent_attackers() {
 }
 
 #[test]
+fn mudshell_cages_only_the_player_and_the_turtle_mouth_ends_drowning() {
+    let mut e = engine();
+    e.set_player_job(BRAWLER, 13);
+    let zone = e.begin(14074, home(), BRAWLER).unwrap().zoning.unwrap();
+    assert_eq!(zone.zone_id, 1249);
+    e.on_zone_ready(BRAWLER, 1000).unwrap();
+    let [(boss, at, false)] = e.standing_enemies()[..] else {
+        panic!("Mudshell alone must be attackable on entry");
+    };
+    let run = e.fight_run().unwrap();
+    let def = run.definition();
+    assert_eq!(def.objectives.len(), 1);
+    assert_eq!(def.objectives[0].text_id, 91294);
+    let turtle = def.roster.iter().find(|s| s.key == "shore").unwrap();
+    let [x, y, z] = turtle.spot;
+    let back = [x + 1.4, y, z];
+    let mouth = [x - 1.4, y, z];
+    let notices = |packets: &[Vec<u8>]| packets.iter().filter(|p| p.starts_with(&[103, 0]))
+        .map(|p| i32::from_le_bytes(p[2..6].try_into().unwrap())).collect::<Vec<_>>();
+    // The filmed approach passes a turtle before combat. A wave pacing row
+    // makes the boss ignore its chase limit and cast during zone loading.
+    let full = e.player_health();
+    for t in (1250..=15000).step_by(250) {
+        e.tick(zone.position, BRAWLER, t).unwrap();
+    }
+    assert_eq!(e.player_health(), full);
+    assert_eq!(e.standing_enemies()[0].1, at);
+    assert!(!e.has_status(1, "drowning", 15000));
+    let mut trapped = None;
+    for t in (15250..=36000).step_by(250) {
+        let out = e.tick(at, BRAWLER, t).unwrap();
+        if e.has_status(1, "drowning", t) {
+            assert_eq!(notices(&out.replies), [91837, 91836, 282]);
+            trapped = Some(t);
+            break;
+        }
+    }
+    let t = trapped.expect("the engaged boss must actually cast");
+    assert!(!e.has_status(boss, "drowning", t));
+    assert!(!e.attack(boss, at, BRAWLER, 0, t + 50).unwrap().changed);
+    let mut ko = e.clone();
+    ko.receive_arena_damage(u32::MAX, t + 100);
+    assert!(!ko.has_status(1, "drowning", t + 100));
+    let hp = e.player_health().0;
+    e.tick(back, BRAWLER, t + 1000).unwrap();
+    assert!(e.has_status(1, "drowning", t + 1000));
+    assert!(e.player_health().0 < hp, "the bubble must deal periodic damage");
+    let out = e.tick(mouth, BRAWLER, t + 1250).unwrap();
+    assert_eq!(notices(&out.replies), [91831]);
+    assert!(!e.has_status(1, "drowning", t + 1250));
+    let after = e.tick(mouth, BRAWLER, t + 1500).unwrap();
+    assert!(!notices(&after.replies).contains(&91831));
+    let (_, near_boss, _) = e.standing_enemies()[0];
+    assert!(e.attack(boss, near_boss, BRAWLER, 0, t + 1600).unwrap().changed);
+}
+
+#[test]
+fn grave_danger_requires_the_three_approaches_before_the_bones_can_be_broken() {
+    let mut e = engine();
+    e.set_player_guid(77);
+    e.set_player_job(BRAWLER, 16);
+    e.begin(14026, home(), BRAWLER).unwrap();
+    e.on_zone_ready(BRAWLER, 1000).unwrap();
+    let at = |key: &str| e.fight_run().unwrap().definition().roster.iter()
+        .find(|s| s.key == key).unwrap().spot;
+    let [first, second, third, pool] = ["first", "second", "third", "pool_south"].map(at);
+    let mut now = 1000;
+    for pos in [third, second, first, first, third, second, second, third] {
+        now += 2500;
+        e.tick(pos, BRAWLER, now).unwrap();
+        assert!(e.standing_enemies().is_empty(), "premature reveal at {now}");
+    }
+    now += 2500;
+    e.tick(third, BRAWLER, now).unwrap();
+    let run = e.fight_run().unwrap();
+    assert_eq!(run.alive("bone_cluster"), 9);
+    assert_eq!(run.alive("actor:lord"), 1);
+    assert!(!run.exit_is_open());
+    let arena = e.open_arena(77).unwrap();
+    assert!(e.enter_arena(&arena, 77));
+    let mut players = [77, 78].map(|id| e.arena_participant(id, first).unwrap());
+    players[0].position = pool;
+    for p in &mut players { p.dodge = 0; p.absorb = 0; p.mitigation = 1.; }
+    for _ in 0..2 {
+        now += 1000;
+        e.tick_shared_run(&players, now);
+        let hits = e.tick_arena_enemies(&players, now, 100);
+        assert_eq!([77, 78].map(|id| hits.iter().filter(|h| h.0 == id).map(|h| h.1).sum::<u32>()), [34, 0]);
+    }
+}
+
+#[test]
+fn mudshell_can_be_cleared_solo_after_rescuing_the_player() {
+    let e = engine();
+    let mut abilities = OpeningAbilities::load(&content()).unwrap();
+    abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
+    let sim = e.simulate_clear(14074, 13, BRAWLER, &bar(&abilities, BRAWLER, 13), home()).unwrap();
+    println!("Mudshell: {:?} in {} s, {} knockouts", sim.end, sim.seconds, sim.knockouts);
+    assert_eq!(sim.end, SimEnd::Won);
+    assert!((BAND.0..=BAND.1).contains(&sim.seconds));
+}
+
+#[test]
+fn chugawump_fights_alone_and_trades_defense_for_damage() {
+    let mut engine = engine();
+    let mut abilities = OpeningAbilities::load(&content()).unwrap();
+    abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
+    let sim = engine.simulate_clear(14081, 13, BRAWLER, &bar(&abilities, BRAWLER, 13), home()).unwrap();
+    println!("Chugawump: {:?} in {} s, {} knockouts", sim.end, sim.seconds, sim.knockouts);
+    // Observe a full cycle without a knockout interrupting the boss's clock.
+    engine.set_player_job(BRAWLER, 13);
+    engine.toggle_god();
+    engine.begin(14081, home(), BRAWLER).unwrap();
+    engine.on_zone_ready(BRAWLER, 1000).unwrap();
+    let [(boss, at, false)] = engine.standing_enemies()[..] else {
+        panic!("single combat must start with one attackable opponent");
+    };
+    let mut notices = Vec::new();
+    for now in (1250..=47000).step_by(250) {
+        for p in engine.tick(at, BRAWLER, now).unwrap().replies {
+            if p.starts_with(&[103, 0]) {
+                let id = i32::from_le_bytes(p[2..6].try_into().unwrap());
+                if matches!(id, 423162 | 423163) {
+                    notices.push(id);
+                    assert_eq!(engine.has_status(boss, "damage_reduction", now), id == 423162);
+                    assert!(!engine.has_status(1, "damage_reduction", now));
+                    assert!(!engine.has_status(1, "damage_up", now));
+                    assert_eq!(engine.enemy_dealt_factor(boss) > 1.0, id == 423163);
+                }
+            }
+        }
+    }
+    assert_eq!(notices, [423162, 423163, 423162]);
+    assert_eq!(sim.end, SimEnd::Won);
+    assert!((BAND.0..=BAND.1).contains(&sim.seconds));
+}
+
+#[test]
+fn bigfoot_defender_four_one_hp_hits_survive_a_zone_reload() {
+    let mut engine = engine();
+    engine.set_player_job(BRAWLER, 5);
+    let zone = engine.begin(14115, home(), BRAWLER).unwrap().zoning.unwrap();
+    assert_eq!(zone.zone_id, 1239);
+    engine.on_zone_ready(BRAWLER, 1000).unwrap();
+    let def = engine.fight_run().unwrap().definition();
+    let slot = def.roster.iter().position(|s| s.key == "bigfoot").unwrap();
+    let bigfoot = def.guid(Some(slot));
+    let ward = def.roster[slot].spot;
+    let [x, _, z] = def.exit_spot();
+    assert!((x - ward[0]).hypot(z - ward[2]) < 8., "exit must be at the rescue, not the start");
+    let idle = engine.player_health().0;
+    for now in (1250..=5000).step_by(250) {
+        engine.tick(zone.position, BRAWLER, now).unwrap();
+    }
+    assert_eq!(engine.player_health().0, idle);
+    assert_eq!(engine.fight_run().unwrap().alive("counselors"), 0);
+    let mut health = Vec::new();
+    for now in (5250..=13250).step_by(250) {
+        if now == 10000 {
+            engine.on_zone_ready(BRAWLER, now).unwrap();
+        }
+        for p in engine.tick(ward, BRAWLER, now).unwrap().replies {
+            if p.starts_with(&[35, 0, 5, 0]) && p[4..12] == bigfoot.to_le_bytes() {
+                health.push(u32::from_le_bytes(p[20..24].try_into().unwrap()));
+            }
+        }
+    }
+    // The four arrive at different times. Once all are in reach, the reload
+    // must not reset the ally's HP or multiply the damage from any counselor.
+    assert!(health.len() >= 6, "{health:?}");
+    assert!(health.windows(2).rev().take(4).all(|pair| pair[0] == pair[1] + 4), "{health:?}");
+}
+
+#[test]
 fn birthday_eaters_finish_their_meals_unless_pulled_from_the_table() {
     for (id, level, actor, status, table) in [
-        (14113, 1, "batch_1_1", "super_size", [137., 0., 126.]),
-        (14114, 13, "monster", "cake_power", [141., 0., 122.]),
+        (14113, 1, "batch_1_1", "super_size", "cake_1"),
+        (14114, 13, "monster", "cake_power", "log_cake"),
     ] {
         for pull in [false, true] {
             let mut engine = engine();
             engine.set_player_job(BRAWLER, level);
-            engine.begin(id, home(), BRAWLER).unwrap();
+            let arrival = engine.begin(id, home(), BRAWLER).unwrap().zoning.unwrap().position;
             engine.on_zone_ready(BRAWLER, 1000).unwrap();
             let def = engine.fight_run().unwrap().definition();
             let eater = def.guid(def.roster.iter().position(|s| s.key == actor));
-            let arrival = [137., -0.1, 144.];
+            let table = def.roster.iter().find(|s| s.key == table).unwrap().spot;
             // Approach without striking, then retreat. Only count hits after returning.
             if pull {
                 engine.tick(table, BRAWLER, 1250).unwrap();
             }
             let before = engine.state().player_health;
-            let until = if pull { 12_000 } else { 42_000 };
+            let until = if pull { 18_000 } else { 120_000 };
+            let mut followed = false;
+            let mut fed = false;
             for ms in (1500..=until).step_by(250) {
                 engine.tick(arrival, BRAWLER, ms).unwrap();
-                if engine.state().player_health < before {
-                    break;
+                fed = engine.has_status(eater, status, ms);
+                if id == 14114 {
+                    let run = engine.fight_run().unwrap();
+                    if ms == 1500 {
+                        assert!(run.alive("helpers") > 4, "helpers cannot wait for boss damage");
+                    }
+                    if run.alive("cakes") > 0 {
+                        assert!(!fed, "boss powered up before the last cake");
+                    }
+                }
+                if fed { break; }
+                if pull && engine.state().player_health < before {
+                    followed = engine.standing_enemies().iter().any(|&(guid, at, _)| {
+                        guid == eater && (arrival[0] - at[0]).hypot(arrival[2] - at[2]) < 5.
+                    });
+                    if followed { break; }
                 }
             }
             if pull {
-                assert!(engine.state().player_health < before, "{actor} did not follow");
+                assert!(followed && !fed, "{actor} did not follow");
             } else {
-                assert!(engine.has_status(eater, status, until), "{actor} abandoned its meal");
+                assert!(fed, "{actor} abandoned its meal");
             }
         }
+    }
+}
+
+#[test]
+fn pondblasters_clear_both_bridges_without_cycling_the_first_pack() {
+    let engine = engine();
+    let mut abilities = OpeningAbilities::load(&content()).unwrap();
+    abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
+    for (job, level) in [(35, 2), (BRAWLER, 1)] {
+        let sim = engine.simulate_clear(14010, level, job, &bar(&abilities, job, level), home()).unwrap();
+        eprintln!("Pondblasters job {job}: {:?} in {}s", sim.end, sim.seconds);
+        assert_eq!(sim.end, SimEnd::Won, "job {job}");
+        if job == BRAWLER {
+            assert!((60.0..=150.0).contains(&sim.seconds), "{}s", sim.seconds);
+        }
+    }
+}
+
+#[test]
+fn thugawug_bumbler_taking_aim_archer_can_clear_both_calls() {
+    let engine = engine();
+    let mut abilities = OpeningAbilities::load(&content()).unwrap();
+    abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
+    for (job, low, high) in [(35, 40., 75.), (BRAWLER, 60., 150.)] {
+        let sim = engine.simulate_clear(14076, 1, job, &bar(&abilities, job, 1), home()).unwrap();
+        eprintln!("Bumbler job {job}: {:?} in {}s", sim.end, sim.seconds);
+        assert_eq!(sim.end, SimEnd::Won, "job {job}");
+        assert!((low..=high).contains(&sim.seconds), "job {job}: {}s", sim.seconds);
     }
 }
 

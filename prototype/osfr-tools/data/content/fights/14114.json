@@ -10,27 +10,16 @@
     "min_combat_level": 13,
     "starter": {
       "definition": "cakenstein",
-      "at": [
-        -1491.21,
-        -35.024,
-        412.76
-      ],
+      "at": [-1483, -36.676, 323.3],
       "roam": 0
     }
   },
   "place": {
-    "zone": 9600,
-    "arena": "sg_random_encounter_clearing",
-    "arrive": [
-      137,
-      -0.1,
-      144
-    ],
-    "exit_door": [
-      133,
-      -0.2,
-      154
-    ]
+    "zone": 1242,
+    "arena": "sg_random_encounter_02",
+    "arrive": [105, 1.32, 181],
+    "heading": [0.92, 0, -0.392],
+    "exit_door": [113, 0.19, 184]
   },
   "rules": {
     "knockouts": 5,
@@ -51,17 +40,22 @@
       "name": "Cakeling",
       "name_id": 6215,
       "model_id": 152,
-      "rank": "normal"
+      "rank": "minion",
+      "nameplate": "hidden",
+      "behaviour": {"notice": 18},
+      "tags": ["helpers"]
     },
     "cake": {
       "definition_id": 1411401,
-      "name": "Big Birthday Cake",
-      "name_id": 428028,
-      "model_id": 2090,
-      "rank": "object",
-      "side": "ally",
-      "max_health": 100,
-      "scale": 0.68
+      "name": "Birthday Cake", "name_id": 427853, "model_id": 407,
+      "rank": "object", "side": "ally", "max_health": 100, "scale": 2.0,
+      "tags": ["cakes"]
+    },
+    "big_cake": {
+      "definition_id": 1411402,
+      "name": "Big Birthday Cake", "name_id": 428028, "model_id": 407,
+      "rank": "object", "side": "ally", "max_health": 100, "scale": 3.0,
+      "tags": ["cakes"]
     },
     "cakenstein": {
       "definition_id": 930030,
@@ -70,6 +64,7 @@
       "model_id": 22,
       "rank": "dungeon_boss",
       "behaviour": {
+        "notice": 50,
         "stance": {"move": "hold", "attack": "melee"},
         "rules": [
           {"id": "approach", "when": {"player_within": {"m": 9}}, "do": [{"stance": {"move": "chase", "attack": "melee"}}], "once": true},
@@ -77,84 +72,25 @@
         ]
       },
       "boss": true,
-      "scale": 1.8
+      "scale": 1.0
     }
   },
   "actors": {
-    "monster": {
-      "definition": "cakenstein",
-      "at": [
-        137,
-        0.9,
-        122
-      ],
-      "boss": true
-    },
-    "last_cake": {
-      "definition": "cake",
-      "at": [
-        141,
-        1.05,
-        122
-      ],
-      "consume": {
-        "pressure": {
-          "within": 6.0,
-          "damage": 4,
-          "every_ms": 1000
-        },
-        "status": "cake_power",
-        "by": "monster"
-      }
-    },
-    "helper_1": {
-      "definition": "cakeling",
-      "at": [
-        134,
-        0.9,
-        124
-      ],
-      "dormant": true,
-      "tags": [
-        "first"
-      ]
-    },
-    "helper_2": {
-      "definition": "cakeling",
-      "at": [
-        140,
-        0.8,
-        125
-      ],
-      "dormant": true,
-      "tags": [
-        "first"
-      ]
-    },
-    "helper_3": {
-      "definition": "cakeling",
-      "at": [
-        133,
-        1.0,
-        120
-      ],
-      "dormant": true,
-      "tags": [
-        "second"
-      ]
-    },
-    "helper_4": {
-      "definition": "cakeling",
-      "at": [
-        139,
-        1.25,
-        118
-      ],
-      "dormant": true,
-      "tags": [
-        "second"
-      ]
-    }
+    "monster": {"definition": "cakenstein", "at": [135, 0.4, 161], "heading": -1.0, "boss": true},
+    "log_cake": {"definition": "cake", "at": [137, -0.1, 162], "consume": {"by": "monster", "pressure": {"within": 4, "damage": 10, "every_ms": 1000}, "status": "cake_power", "shrink": true}},
+    "middle_cake": {"definition": "cake", "at": [134, -0.81, 172], "consume": {"by": "monster", "pressure": {"within": 4, "damage": 10, "every_ms": 1000}, "status": "cake_power", "shrink": true}},
+    "far_cake": {"definition": "cake", "at": [145, -1.5, 181], "consume": {"by": "monster", "pressure": {"within": 4, "damage": 10, "every_ms": 1000}, "status": "cake_power", "shrink": true}},
+    "hill_cake": {"definition": "cake", "at": [118, -0.25, 178], "consume": {"by": "monster", "pressure": {"within": 4, "damage": 10, "every_ms": 1000}, "status": "cake_power", "shrink": true}},
+    "edge_cake": {"definition": "cake", "at": [121, -0.72, 185], "consume": {"by": "monster", "pressure": {"within": 4, "damage": 10, "every_ms": 1000}, "status": "cake_power", "shrink": true}},
+    "last_cake": {"definition": "big_cake", "at": [115, -0.07, 170], "consume": {"by": "monster", "pressure": {"within": 4, "damage": 10, "every_ms": 1000}, "status": "cake_power", "shrink": true}},
+    "helper_1": {"definition": "cakeling", "at": [133, 0.09, 163]},
+    "helper_2": {"definition": "cakeling", "at": [137, -0.85, 167]},
+    "helper_3": {"definition": "cakeling", "at": [139, -0.89, 165]},
+    "helper_4": {"definition": "cakeling", "at": [134, -0.96, 169]},
+    "helper_5": {"definition": "cakeling", "at": [131, -1.21, 171]},
+    "helper_6": {"definition": "cakeling", "at": [140, -0.6, 174]},
+    "helper_7": {"definition": "cakeling", "at": [143, -0.24, 167], "dormant": true, "tags": ["second"]},
+    "helper_8": {"definition": "cakeling", "at": [138, -0.46, 163], "dormant": true, "tags": ["second"]}
   },
   "objectives": [
     {
@@ -168,6 +104,9 @@
     }
   ],
   "script": [
+    {"id": "fed", "when": {"tag_dead": {"tag": "cakes", "left": 0}}, "once": true, "do": [
+      {"on": "actor:monster", "stance": {"move": "chase", "attack": "melee"}}
+    ]},
     {
       "id": "hungry",
       "when": {
@@ -179,14 +118,15 @@
       "do": [
         {
           "say": {
-            "text_id": 428132
+            "text_id": 4763, "how": "red"
           },
           "on": "actor:monster"
         }
       ]
     },
     {
-      "id": "helpers",
+      "id": "return_to_cakes",
+      "if": [{"tag_alive": {"tag": "cakes", "min": 1}}],
       "when": {
         "health_below": {
           "tag": "actor:monster",
@@ -202,9 +142,8 @@
           "on": "actor:monster"
         },
         {
-          "wake": {
-            "tag": "first"
-          }
+          "on": "actor:monster",
+          "stance": {"move": "hold", "attack": "melee"}
         }
       ]
     },
@@ -466,10 +405,11 @@
     "wheel_coins": 1
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T172147Z: fight 14114 loaded sg_random_encounter_02. Active run and world_ready at zone 1242 (server-stdout.log:17,18); client requested sg_random_encounter_02 resources. Arrival only, not a roster or clear check."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 94 (icon_ui_combatstart_panelgraphic_cakeling.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
-      "evidence": "Global.Text 4917/4918/4948, 2286 (5 knockouts), 9043, 6215, 428028, 428131-3, 428191-4 (10% more damage after the last cake). Models.txt 22 cakenstein, 152 cakeling_m_basic, 2090 mkt_cakes_boss_birthday_01."
+      "evidence": "Global.Text 4917/4918/4948, 2286 (5 knockouts), 9043, 6215, 427853, 428028, 4763 (red line at pJzcZTI1Pgk 0:44), 428131-3, 428191-4 (10% more damage after the last cake). Models.txt 22 cakenstein, 152 cakeling_m_basic, 407 mkt_cakes_glerga_01: pink tiers and gold stand, unlike 2090's pumpkin."
     },
     {
       "kind": "reference",
@@ -477,7 +417,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Only the final cake is modeled: 4 damage/s while the boss is within 6 m. Pull him away to interrupt. Two pairs of adds at 75/40 percent; no invented player credit for the adds. No self-damage amount or fire susceptibility assumed. The six prize versions are 77444-77449 (Global.Text 17878), not the five recolors of each."
+      "evidence": "(R) pJzcZTI1Pgk 0:36-44, 1:02: big cake near entry, smaller cakes, two logs, blue stones, red callout and attackers before boss damage. bkDNJr5rt9k 0:24 shows more than four. Estimate six opening helpers, later pair at 40%, five small cakes, 10 s per cake within 4 m and renewed feeding at 75%. Exact route, text, toss and shield timing unconfirmed. Six prize versions 77444-77449 (Global.Text 17878)."
     },
     {
       "kind": "reference",
@@ -485,7 +425,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Arena, tier tuning, combat job XP, coins, Birthday Gift icon, one coin on the unnumbered wheel slot, nearest-matching cake prop and scales. Y from the client zone 9600 terrain raster. World placement and season in entrances.json."
+      "evidence": "(R) Scene 1242 inferred from fallen trunks and blue rocks near (135,158) and (139,190), ground from client mesh. Scales, tier tuning, combat job XP, coins, Birthday Gift icon and one coin on the unnumbered slot inferred. World placement and season in entrances.json."
     }
   ]
 }

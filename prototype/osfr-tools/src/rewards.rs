@@ -39,6 +39,33 @@ pub struct RewardBundleRow {
     pub body: Vec<u8>,
 }
 
+/// Type-1 Item (0103c460): hidden, icon, tint, name, quantity, definition,
+/// parameter, empty string, text colour, members-only. A negative tint means no dye.
+pub(crate) fn item_row(
+    item_id: i32, name_id: i32, icon_id: i32, icon_tint: i32, quantity: u32,
+) -> RewardBundleRow {
+    let mut body = Vec::with_capacity(34);
+    body.push(0);
+    let quantity = i32::try_from(quantity).unwrap_or(1);
+    for value in [icon_id, icon_tint.max(0), name_id, quantity, item_id, 0, 0, 0] {
+        body.extend(value.to_le_bytes());
+    }
+    body.push(0);
+    RewardBundleRow { type_id: 1, body }
+}
+
+/// A success=1 bundle appends the credited stack's instance id to each Item (0103c5c0).
+pub(crate) fn granted_item(
+    item_id: i32,
+    item: crate::inventory::ItemPresentation,
+    instance: i32,
+    quantity: u32,
+) -> RewardBundleRow {
+    let mut row = item_row(item_id, item.name_id, item.icon_id, item.icon_tint, quantity);
+    row.body.extend(instance.to_le_bytes());
+    row
+}
+
 /// Display-only fields for family 50/subtype 1. Rows never mutate inventory or progression.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -390,7 +417,7 @@ pub(crate) fn experience_packets(
     packets
 }
 
-fn encode_display_bundle(
+pub(crate) fn encode_display_bundle(
     coins: i32,
     stars: i32,
     row_count: i32,

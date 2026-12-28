@@ -11,6 +11,8 @@ use std::time::{SystemTime, UNIX_EPOCH};
 
 #[path = "common/gateway_reference.rs"]
 mod gateway_reference;
+#[path = "common/content_copy.rs"]
+mod content_copy;
 
 const VERSION: &str = "synthetic.1";
 
@@ -380,6 +382,115 @@ fn an_application_child_after_a_jump_drops_the_staged_relay() {
         gateway.take_jump_relay().is_none(),
         "a later application child must drop the jump relay body"
     );
+}
+
+#[test]
+fn raven_lift_requires_a_live_whirl_and_a_valid_jump_through_landing() {
+    use osfr_tools::{gateway::GatewayOutcome, movement::StaffMotion};
+
+    let content = std::env::temp_dir().join(format!("osfr-raven-lift-{}", std::process::id()));
+    let _ = fs::remove_dir_all(&content);
+    content_copy::copy_release(&content);
+    let manifest: Value = serde_json::from_slice(
+        &fs::read(content.join("startup/manifest.json")).unwrap(),
+    ).unwrap();
+    let guid = 71;
+    let center = [-665., 2.405, 251.];
+    let mut character = Gateway::content_state(&content).unwrap();
+    character.guid = guid;
+    character.position = center;
+    let mut g = Gateway::load_gameplay_from_content(character, &content, None).unwrap();
+    g.handle(&login(guid, manifest["client_version"].as_str().unwrap(), "local-ticket")).unwrap();
+    g.handle(&packet(13, &[])).unwrap();
+
+    let at = |p| position(guid, p, [0., 0., 1.]);
+    let upward = jump(guid, center, 7.);
+    let falling = at([center[0], center[1] + 1., center[2]]);
+    let mut settled = at(center);
+    settled[7 + 34] = 1; // 00934a20: stopped, no longer falling
+    let back = bundle(&[falling.clone(), settled.clone()]);
+    let step = |g: &mut Gateway, msg: &[u8], now| {
+        g.handle_at_with_raven_lift(msg, now, Some(center)).unwrap()
+    };
+    let popup = |out: &GatewayOutcome| {
+        assert!(!out.nearby.iter().any(|p| p.starts_with(&[35, 0, 70, 0])));
+        let mut packets = out.replies.iter().filter(|p| p.get(7..11) == Some(&[35, 0, 70, 0][..]));
+        let packet = packets.next()?;
+        assert!(packets.next().is_none());
+        assert_eq!(packet.len(), 7 + 16);
+        assert_eq!(&packet[11..19], &guid.to_le_bytes());
+        Some(f32::from_le_bytes(packet[19..23].try_into().unwrap()))
+    };
+
+    // Unloaded, walking, downward, overhead, beyond the radius and rejected
+    // poses must not authorize an otherwise plausible return to the whirl.
+    assert_eq!(popup(&step(&mut g, &upward, 50)), None);
+    g.handle_at(&packet(10, &[]), 100).unwrap();
+    assert_eq!(popup(&step(&mut g, &back, 900)), None);
+    for input in [
+        settled.clone(), jump(guid, center, -3.),
+        jump(guid, [center[0], center[1] + 3., center[2]], 7.),
+        jump(guid, [center[0] + 5., center[1], center[2]], 7.),
+        jump(guid, [10_000., center[1], center[2]], 7.),
+    ] {
+        let mut other = g.clone();
+        assert_eq!(popup(&step(&mut other, &input, 1_000)), None);
+        assert_eq!(popup(&step(&mut other, &back, 1_900)), None);
+    }
+    // At the 50 ms floor a 25 m step is clamped to 20 m, inside
+    // the whirl. A correction must not arm it.
+    let mut clamped = g.clone();
+    step(&mut clamped, &at([center[0] - 20., center[1], center[2]]), 1_000);
+    let beyond = jump(guid, [center[0] + 5., center[1], center[2]], 7.);
+    let correction = step(&mut clamped, &beyond, 1_000);
+    assert_eq!(clamped.state().position, center);
+    assert!(correction.replies.iter().any(|p| p.get(7..11) == Some(&[38, 0, 12, 0][..])));
+    assert_eq!(popup(&step(&mut clamped, &back, 1_900)), None);
+
+    let mut staff = g.clone();
+    assert!(staff.set_staff_motion(Some(StaffMotion::Flight)));
+    step(&mut staff, &upward, 1_000);
+    assert!(staff.set_staff_motion(None));
+    assert_eq!(popup(&step(&mut staff, &back, 1_900)), None);
+
+    let start = bundle(&[upward.clone(), upward.clone(), settled.clone()]);
+    let mut inactive = g.clone();
+    inactive.handle_at(&start, 1_000).unwrap();
+    assert_eq!(popup(&step(&mut inactive, &back, 1_900)), None);
+    assert_eq!(popup(&step(&mut g, &start, 1_000)), None);
+    let relay = g.take_jump_relay().unwrap();
+    assert_eq!(relay[34], 4);
+    assert_eq!(&relay[36..40], &7f32.to_le_bytes());
+
+    let mut expired = g.clone();
+    assert_eq!(popup(&step(&mut expired, &back, 5_000)), None);
+    let mut transfer = g.clone();
+    let scene = osfr_tools::encounter::ZoneTransition {
+        zone_id: 0, name: "test zone".into(), sky: "sky".into(), geometry_id: 5,
+        position: center, rotation: [0., 0., 1.], tutorial: false,
+    };
+    let target = osfr_tools::players::ZoneInstance::from_world(0, 1).unwrap();
+    transfer.stage_instance_transfer(target, scene, 1_100).unwrap();
+    transfer.handle_at(&packet(13, &[]), 1_200).unwrap();
+    transfer.handle_at(&packet(10, &[]), 1_300).unwrap();
+    step(&mut transfer, &settled, 1_400);
+    assert_eq!(popup(&step(&mut transfer, &back, 1_900)), None);
+    let mut defeated = g.clone();
+    defeated.handle_at(&falling, 1_500).unwrap();
+    assert_eq!(popup(&step(&mut defeated, &back, 1_900)), None);
+    let mut leaving = g.clone();
+    let exit = at([center[0] + 5., center[1], center[2]]);
+    let exit = bundle(&[falling.clone(), settled.clone(), exit]);
+    assert_eq!(popup(&step(&mut leaving, &exit, 1_800)), None);
+    assert_eq!(popup(&step(&mut leaving, &back, 1_900)), None);
+
+    assert_eq!(popup(&step(&mut g, &falling, 1_500)), None);
+    let height = popup(&step(&mut g, &settled, 1_900)).unwrap();
+    assert!(height > 0. && height.is_finite());
+    // The popup's own jump update and retransmitted ground poses are not a second launch.
+    assert_eq!(popup(&step(&mut g, &jump(guid, center, 37.), 1_950)), None);
+    assert_eq!(popup(&step(&mut g, &back, 2_000)), None);
+    fs::remove_dir_all(content).unwrap();
 }
 
 #[test]

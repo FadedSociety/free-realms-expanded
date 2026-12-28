@@ -227,14 +227,16 @@ impl Default for Score {
     }
 }
 
-/// Packets no native run has proven yet; each stays off until one has.
+/// Optional packet and HUD presentation choices, off by default.
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
 #[serde(default, deny_unknown_fields)]
 pub struct WireSwitches {
     /// Send packet 62 with this fight's score values (captured layout, C16).
     pub settings: bool,
-    /// Send 35/18 with the knockouts used and allowed (R: the badge's source).
+    /// Also send the optional 35/18 player update, distinct from the 39/23 combat HUD.
     pub lives: bool,
+    /// Show bonus rows first without reordering scripted goals or their saved slots.
+    pub bonus_first: bool,
 }
 
 #[derive(Clone, Debug, Deserialize, PartialEq)]
@@ -291,6 +293,8 @@ pub struct ActorInteract {
     pub single_use: bool,
     /// Open the localized close-up with an Exit row on the first accepted Talk.
     pub dialogue_text_id: Option<u32>,
+    /// Localized More... pages. Only answering the last page fires Talked.
+    pub dialogue_pages: Vec<u32>,
     /// One-shot guarded chest. The open pose survives a scene reload, the payout does not repeat.
     pub chest: Option<Chest>,
     /// Tap to send an ally straight to safety, without escorting it or advancing a goal.
@@ -313,11 +317,36 @@ pub struct Chest {
     pub coins: u32,
 }
 
+impl ActorInteract {
+    /// The editor and the director accept the same Talk/More contracts.
+    pub fn validate_dialogue(&self, ally: bool) -> Result<(), &'static str> {
+        let pages = &self.dialogue_pages;
+        if self.dialogue_text_id.is_none() && pages.is_empty() {
+            return Ok(());
+        }
+        if self.dialogue_text_id == Some(0) || !ally || !self.enabled || !self.single_use
+            || self.cursor != 5 || self.goal.is_none() || self.chest.is_some()
+        {
+            return Err("dialogue needs a one-shot allied Talk, a goal and a positive text id");
+        }
+        if !pages.is_empty() && self.dialogue_text_id.is_some() {
+            return Err("use either More pages or an Exit dialogue, not both");
+        }
+        // The body id also identifies the response; no stale page may answer a later one.
+        if pages.len() > crate::quest_dialogue::MAX_LINES
+            || pages.iter().enumerate().any(|(i, &id)| id == 0 || id > i32::MAX as u32 || pages[..i].contains(&id))
+        {
+            return Err("More needs at most 16 distinct positive signed text ids");
+        }
+        Ok(())
+    }
+}
+
 impl Default for ActorInteract {
     fn default() -> Self {
         Self {
             enabled: true, cursor: 5, goal: None, single_use: false, dialogue_text_id: None,
-            chest: None, gather_at: None, cure_poison: false,
+            dialogue_pages: Vec::new(), chest: None, gather_at: None, cure_poison: false,
         }
     }
 }
@@ -407,6 +436,8 @@ pub struct ActorRow {
     pub max_health: Option<u32>,
     /// A captive cannot be freed, or an enemy join combat, until all tagged guards fall.
     pub guarded_by: Option<String>,
+    /// One command post per phase. Past the last post the leader can join combat.
+    pub guard_posts: Vec<String>,
     pub side: Option<Side>,
     pub interact: Option<ActorInteract>,
     /// An ally's held pose until it goes free (the Bixie Hive's stunned workers).
@@ -436,6 +467,11 @@ pub struct Protection {
 #[serde(deny_unknown_fields)]
 pub struct Assist {
     pub target: String,
+    /// Join a nearby rescuer after any guards fall, instead of fighting from a fixed post.
+    pub join_within: Option<f32>,
+    /// Throw once beside a named enemy. After interval_ms the enemy strikes
+    /// back with `animation`, knocking out this non-targetable actor.
+    pub countered_lob: Option<String>,
     pub interval_ms: u64,
     pub reach: f32,
     pub animation: i32,
@@ -536,6 +572,9 @@ pub enum Trigger {
     HealthBelow {
         tag: String,
         pct: u32,
+        /// Stop a burst at this transition until the director has acted.
+        #[serde(default)]
+        stop: bool,
     },
     Died {
         tag: String,
@@ -683,7 +722,7 @@ fn place(v: Option<&Value>) -> ActPlace {
         Some("points") => ActPlace::Points,
         Some("ring") => ActPlace::Ring,
         Some("behind_allies") => ActPlace::BehindAllies,
-        Some(point) => ActPlace::Point(point.to_owned()),
+        Some(point) => ActPlace::Point(point.strip_prefix("point:").unwrap_or(point).to_owned()),
     }
 }
 
@@ -859,6 +898,9 @@ pub struct Wave {
     /// Aim through this point until the wave crosses the rail, then pursue normally.
     #[serde(default)]
     pub rail_entry: Option<[f32; 3]>,
+    /// Show the waiting enemies at their authored positions before they turn hostile.
+    #[serde(default)]
+    pub staged: bool,
     pub spawn: Vec<SpawnRow>,
 }
 
@@ -954,6 +996,19 @@ pub struct Consume {
     pub by: Option<String>,
     pub status: String,
     pub scale: Option<f32>,
+    /// Three visible portions, with an optional line from a nearby eater at each reduction.
+    #[serde(default)]
+    pub shrink: bool,
+    pub bite_text_id: Option<i32>,
+}
+
+/// A finite enemy pool. Only members that enter the fight must be cleared.
+#[derive(Clone, Debug, Deserialize, PartialEq)]
+#[serde(deny_unknown_fields)]
+pub struct Reinforcements {
+    pub tag: String,
+    /// A bonus tolerates this many arrivals over the whole fight, including fallen ones.
+    pub limit: Option<u32>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -965,7 +1020,10 @@ pub struct Objective {
     pub text_id: i32,
     pub text: String,
     pub target: Target,
+    pub reinforcements: Option<Reinforcements>,
     pub count: Option<u32>,
+    /// Show a checkmark without a fraction. The director still tracks each target.
+    pub completion_only: bool,
     pub primary: bool,
     /// This required goal opens alongside the primary chain, not after it.
     pub concurrent: bool,
@@ -1023,14 +1081,28 @@ pub struct Rewards {
     /// The wheel's coin slot (the wiki's "N Coins").
     pub wheel_coins: u32,
     pub drops: Vec<Value>,
-    /// Paid on top when every bonus goal is done.
+    /// Additional purse for completing every bonus goal.
     pub bonus: Purse,
+    /// Grant the purse's coins and stars on the bonus transition, not on victory.
+    pub bonus_currency_on_completion: bool,
     /// One additional item for the recipient's current combat profile on bonus completion.
     pub bonus_by_job: BTreeMap<i32, Vec<i32>>,
     /// Pay the job item as soon as the bonus completes, rather than at the exit.
     pub bonus_item_on_completion: bool,
     /// Once per player for taking part in an open-world boss.
     pub participation_chest: Option<Purse>,
+}
+
+impl Rewards {
+    pub fn check_bonus_currency(&self, bonuses: usize) -> Result<(), &'static str> {
+        if self.bonus_currency_on_completion
+            && (bonuses != 1 || (self.bonus.coins == 0 && self.bonus.job_xp == 0)
+                || self.bonus.coins > 100_000 || self.bonus.job_xp > 100_000)
+        {
+            return Err("needs one bonus goal and a positive award (up to 100000 coins and 100000 stars)");
+        }
+        Ok(())
+    }
 }
 
 /// A seasonal world boss's timetable and announcement.
@@ -1106,12 +1178,21 @@ pub struct Fight {
     /// Fleeing ally slot and horizontal distance around its loop.
     #[serde(skip)]
     pub(super) flights: Vec<(usize, f32)>,
+    /// Command point to roster slot, for the player/leader proximity check.
+    #[serde(skip)]
+    pub(super) post_leaders: BTreeMap<String, usize>,
+    /// (actor slot, one-shot rule, threshold) for mandatory phase changes.
+    #[serde(skip)]
+    pub(super) stops: Vec<(usize, usize, u32)>,
     /// Only fights with player-dependent script conditions need a resource sample.
     #[serde(skip)]
     pub(super) checks_player: bool,
     /// (effect owner, source, beam) slots to bind once both actors have appeared.
     #[serde(skip)]
     pub(super) links: Vec<(usize, usize, i32)>,
+    /// (boss, guard) slots sharing a full ward and a retained boss strip.
+    #[serde(skip)]
+    pub(super) ward_bars: Vec<(usize, usize)>,
     /// (Ally slot, optional exclusive consumer slot). Most fights have no consumables.
     #[serde(skip)]
     pub consumables: Vec<(usize, Option<usize>)>,
@@ -1481,8 +1562,11 @@ impl Fight {
                 return Err(format!("/kinds/{key}/death_effect_id: expected a positive id"));
             }
         }
+        let bonuses = self.objectives.iter().filter(|o| o.bonus).count();
+        self.rewards.check_bonus_currency(bonuses)
+            .map_err(|e| format!("/rewards/bonus_currency_on_completion: {e}"))?;
         if self.rewards.bonus_item_on_completion
-            && (self.rewards.bonus_by_job.is_empty() || self.objectives.iter().filter(|o| o.bonus).count() != 1)
+            && (self.rewards.bonus_by_job.is_empty() || bonuses != 1)
         {
             return Err("/rewards/bonus_item_on_completion: needs one bonus and job items".into());
         }
@@ -1498,6 +1582,17 @@ impl Fight {
         self.check_waves()?;
         self.check_objectives()?;
         self.check_script()?;
+        self.stops.clear();
+        for (r, rule) in self.script.iter().enumerate() {
+            let Trigger::HealthBelow { tag, pct, stop: true } = &rule.when else { continue };
+            let mut actors = self.roster.iter().enumerate().filter(|(_, s)| s.tags.contains(tag));
+            let Some((i, _)) = actors.next().filter(|(_, s)| s.side == Side::Enemy && actors.next().is_none())
+            else { return Err(format!("/script/{r}/when: stop requires one enemy")); };
+            if !rule.once || !rule.conditions.is_empty() || !(2..=100).contains(pct) {
+                return Err(format!("/script/{r}/when: stop requires an unconditional one-shot at 2..100 percent"));
+            }
+            self.stops.push((i, r, *pct));
+        }
         self.checks_player = self.script.iter().flat_map(|rule| &rule.conditions)
             .any(|c| matches!(c, Cond::PlayerHealthBelow(_) | Cond::FullEnergy(_)));
         Ok(())
@@ -1638,6 +1733,9 @@ impl Fight {
             if wave.rail_entry.is_some_and(|p| self.place.jump_rail.is_none() || !spot_ok(p)) {
                 return Err(format!("{at}/rail_entry: needs a jump rail and a finite position"));
             }
+            if wave.staged && (wave.repeat.is_some() || wave.spawn.iter().any(|s| s.actor.is_some())) {
+                return Err(format!("{at}/staged: needs a single group of unnamed enemies"));
+            }
             let firings = match &wave.repeat {
                 None => 1,
                 Some(r) if (1..=32).contains(&r.times) && r.every_ms >= MIN_TIMER_MS => r.times,
@@ -1663,6 +1761,9 @@ impl Fight {
                         }
                         (Some(definition), None) => {
                             let kind = resolve(definition, &at)?;
+                            if wave.staged && kind.side != Side::Enemy {
+                                return Err(format!("{at}: only enemies can be staged"));
+                            }
                             if !(1..=32).contains(&row.count) {
                                 return Err(format!("{at}/count: 1..32"));
                             }
@@ -1736,13 +1837,31 @@ impl Fight {
         let mut assists = Vec::new();
         let mut flights = Vec::new();
         self.consumables.clear();
+        self.ward_bars.clear();
+        self.post_leaders.clear();
         for (key, row) in &self.actors {
+            if !row.guard_posts.is_empty() {
+                let slot = &roster[named[key]];
+                if slot.side != Side::Enemy || !slot.start || row.guarded_by.is_none()
+                    || row.guard_posts.len() > u8::MAX as usize
+                {
+                    return Err(format!("/actors/{key}/guard_posts: needs a starting guarded enemy and at most 255 posts"));
+                }
+                for post in &row.guard_posts {
+                    if self.points.get(post).is_none_or(|p| p.len() != 1)
+                        || self.post_leaders.insert(post.clone(), named[key]).is_some()
+                    {
+                        return Err(format!("/actors/{key}/guard_posts: '{post}' must be a unique single point"));
+                    }
+                }
+            }
             if let Some(food) = &row.consume {
                 let at = format!("/actors/{key}/consume");
                 let slot = named[key];
                 if roster[slot].side != Side::Ally || !food.pressure.valid()
                     || !name_ok(&food.status)
                     || food.scale.is_some_and(|s| !(0.01..=20.0).contains(&s))
+                    || food.bite_text_id.is_some_and(|id| !food.shrink || id <= 0)
                 {
                     return Err(format!("{at}: needs an ally, valid pressure, status and appearance"));
                 }
@@ -1790,6 +1909,13 @@ impl Fight {
                 {
                     return Err(format!("/actors/{key}/protection: expected a separate enemy tag and 0..99 percent damage, or 100 with a beam"));
                 }
+                if link.damage_percent == 0 && roster[i].boss && resolved[&roster[i].kind].boss_bar_hit_to_results {
+                    for (j, slot) in roster.iter().enumerate() {
+                        if supplies(slot) {
+                            self.ward_bars.push((i, j));
+                        }
+                    }
+                }
                 if let Some(effect) = link.effect {
                     if effect <= 0 {
                         return Err(format!("/actors/{key}/protection/effect: expected a positive effect"));
@@ -1803,7 +1929,18 @@ impl Fight {
             }
             let Some(hit) = &row.assist else { continue };
             let i = named[key];
+            if let Some(radius) = hit.join_within
+                && (!(0.1..=30.0).contains(&radius) || row.flee.is_some() || roster[i].interact.is_some())
+            {
+                return Err(format!("/actors/{key}/assist/join_within: expected 0.1..30 m and no other movement or interaction"));
+            }
             let j = named.get(&hit.target).copied();
+            if let Some(attack) = &hit.countered_lob
+                && (!name_ok(attack) || j.is_none() || hit.join_within.is_some() || row.flee.is_some()
+                    || row.consume.is_some() || roster[i].interact.is_some() || !row.dormant)
+            {
+                return Err(format!("/actors/{key}/assist/countered_lob: needs a dormant non-interactive ally, attack and named enemy"));
+            }
             if j.is_none() && !known.contains(hit.target.as_str()) {
                 return Err(format!("/actors/{key}/assist: unknown target '{}'", hit.target));
             }
@@ -1898,6 +2035,9 @@ impl Fight {
     /// Every wave must be able to fire: its trigger names real things, and a chain of
     /// `wave_left` leads back to a wave something starts.
     fn check_waves(&self) -> Result<(), String> {
+        if let Some(w) = self.waves.iter().position(|w| matches!(w.when, Trigger::HealthBelow { stop: true, .. })) {
+            return Err(format!("/waves/{w}/when: stop belongs on a one-shot script rule"));
+        }
         let spawned: BTreeSet<&str> = self
             .script
             .iter()
@@ -2013,6 +2153,35 @@ impl Fight {
                 }
             }
             let set = self.targets(&goal.target);
+            if let Some(pool) = &goal.reinforcements {
+                let path = format!("{at}/reinforcements");
+                if goal.kind != GoalKind::Defeat {
+                    return Err(format!("{path}: only defeat goals can have reinforcements"));
+                }
+                if pool.limit.is_some() && !goal.bonus {
+                    return Err(format!("{path}/limit: only a bonus can limit arrivals"));
+                }
+                if pool.tag.trim().is_empty() || !self.tag_known(&pool.tag) {
+                    return Err(format!("{path}/tag: expected a known enemy tag"));
+                }
+                for (s, slot) in self.roster.iter().enumerate() {
+                    if !slot.tags.contains(&pool.tag) {
+                        continue;
+                    }
+                    if slot.side != Side::Enemy || set.contains(&s) {
+                        return Err(format!("{path}/tag: expected enemies outside the defeat target"));
+                    }
+                    // Withdrawal puts a slot back in Waiting, erasing its arrival.
+                    if slot.tags.iter().any(|tag| tag == "replenishing")
+                        || self.script.iter().flat_map(|r| &r.steps).any(|step| {
+                            matches!(step.action, Action::Withdraw)
+                                && step.on.as_ref().is_some_and(|tag| slot.tags.contains(tag))
+                        })
+                    {
+                        return Err(format!("{path}/tag: '{}' can be reused", slot.key));
+                    }
+                }
+            }
             match goal.kind {
                 GoalKind::Defeat | GoalKind::Destroy | GoalKind::Free => {
                     let want = goal.kind == GoalKind::Free;
@@ -2143,12 +2312,8 @@ impl Fight {
             {
                 return Err(format!("{}: cure_poison needs an enabled, reusable ally with no other interaction", slot.key));
             }
-            if let Some(text) = interact.dialogue_text_id
-                && (text == 0 || slot.side != Side::Ally || !interact.enabled || !interact.single_use
-                    || interact.cursor != 5 || interact.goal.is_none() || interact.chest.is_some())
-            {
-                return Err(format!("{}: dialogue needs a one-shot allied Talk, a goal and a positive text id", slot.key));
-            }
+            interact.validate_dialogue(slot.side == Side::Ally)
+                .map_err(|e| format!("{}: {e}", slot.key))?;
             if interact.cursor > 127 {
                 return Err(format!("{}: interact cursor above the client's 127", slot.key));
             }
@@ -2160,6 +2325,11 @@ impl Fight {
     }
 
     fn check_route(&self, movement: &Move, idle_patrol: bool) -> Result<(), String> {
+        if let Move::Perch(id) = movement
+            && self.points.get(id).is_none_or(Vec::is_empty)
+        {
+            return Err(format!("unknown or empty perch '{id}'"));
+        }
         let Move::Route(id) = movement else { return Ok(()) };
         let path = self.points.get(id).ok_or_else(|| format!("unknown route '{id}'"))?;
         // Idle patrols may repeat the first waypoint to close a circuit instead of retracing.
@@ -2174,14 +2344,23 @@ impl Fight {
         Ok(())
     }
 
+    fn check_destination(&self, act: &Act) -> Result<(), String> {
+        match act {
+            Act::Stance(stance) => self.check_route(&stance.movement, false),
+            Act::Relocate { to: ActPlace::Point(name), .. }
+            | Act::Summon { at: ActPlace::Point(name), .. } if !self.points.contains_key(name) => {
+                Err(format!("unknown point '{name}'"))
+            }
+            _ => Ok(()),
+        }
+    }
+
     pub(in crate::encounter) fn check_actor_routes(&self, actor: &Actor, b: &Behaviour) -> io::Result<()> {
         let program = b.program();
-        let changes = program.rules.iter().flat_map(|r| &r.acts).filter_map(|(_, act)| {
-            if let Act::Stance(stance) = act { Some(stance) } else { None }
-        });
-        for (i, stance) in std::iter::once(&program.stance).chain(changes).enumerate() {
-            self.check_route(&stance.movement, i == 0 && self.kind == Kind::Dungeon)
-                .map_err(|e| invalid(&format!("fight {} {}: {e}", self.id, actor.name)))?;
+        let error = |e: String| invalid(&format!("fight {} {}: {e}", self.id, actor.name));
+        self.check_route(&program.stance.movement, self.kind == Kind::Dungeon).map_err(error)?;
+        for (_, act) in program.rules.iter().flat_map(|r| &r.acts) {
+            self.check_destination(act).map_err(error)?;
         }
         Ok(())
     }
@@ -2239,6 +2418,11 @@ impl Fight {
                     Action::SpawnWave(id) if !self.waves.iter().any(|w| w.id == *id) => {
                         return Err(format!("{at}: unknown wave '{id}'"));
                     }
+                    Action::SetObjective { id, state: GoalState::Done } | Action::Credit { id, .. }
+                        if self.objectives.iter().any(|o| o.id == *id && o.reinforcements.is_some()) =>
+                    {
+                        return Err(format!("{at}: cannot bypass the defeat target or reinforcements of '{id}'"));
+                    }
                     Action::SetObjective { id, .. } | Action::Credit { id, .. } => goal(id)?,
                     Action::DropPowerUps {
                         at: Some(point), ..
@@ -2268,8 +2452,8 @@ impl Fight {
                     {
                         return Err(format!("{at}/on: speaker announcement needs a speaker tag"));
                     }
-                    Action::Brain(Act::Stance(stance)) => self.check_route(&stance.movement, false)
-                        .map_err(|e| format!("{at}: {e}"))?,
+                    Action::Brain(act @ (Act::Stance(_) | Act::Relocate { .. } | Act::Summon { .. })) =>
+                        self.check_destination(act).map_err(|e| format!("{at}: {e}"))?,
                     Action::Brain(Act::Wake(tag)) if !self.tag_known(tag) => {
                         return Err(format!("{at}: unknown tag '{tag}'"));
                     }

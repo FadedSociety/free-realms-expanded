@@ -230,6 +230,7 @@
     "wheel_coins": 97
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14027 in sh_frostfang_cavern needs one native load at the current arrival. client-baseline-20261220T061951Z landed 203.9 m away from the current entry; do not count it as a match."},
     {"kind": "client", "evidence": "Global.Text 5698 (Frostfang Caverns), 7071 (card), 6590 and 139544 (goals); icon 670. Door and job wheel from the existing encounter."},
     {"kind": "video", "evidence": "dEZ9xaerhXg 0–42s: ledge, wolves, two goals and white Teek lines; 39–96s: three Bat Holes, guarded chest, 82 coins with bonus still incomplete; 108–248s: Mammoth Crawlers, tunnels, wolves; 294–316s: warning, freeze, snowflakes, exit and 440 coins."},
     {"kind": "video", "evidence": "dEZ9xaerhXg 54.7s: teal with violet wings matches bat_02.dds (bat2), not the orange default. 109s: pale small crawlers, larger teal Mammoth. qiQ0G64UQts 194–197s: Chillblaine stays put through the first icicles before closing."},

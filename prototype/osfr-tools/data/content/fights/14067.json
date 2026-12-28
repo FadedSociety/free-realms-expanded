@@ -11,7 +11,7 @@
     "zone": 1220,
     "arena": "bw_treeleaf_retreat",
     "arrive": [182, -0.1, 55],
-    "heading": [1, 0, 0],
+    "heading": [0, 0, 1],
     "exit_door": [175, -22, 411],
     "exit_requires_use": true,
     "fall_below": -31
@@ -49,7 +49,7 @@
       "scale": 0.6,
       "behaviour": {"notice": 13, "chase_limit": 28, "stance": {"move": "keep_away", "min": 0, "max": 11, "attack": "treeleaf_spit"}}
     },
-    "arboreant": {"definition_id": 1406703, "name": "Arboreant", "name_id": 72158, "model_id": 70, "rank": "tough", "nameplate": "prominent", "max_health": 9800, "target_radius": 1.5},
+    "arboreant": {"definition_id": 1406703, "name": "Arboreant", "name_id": 72158, "model_id": 74, "rank": "tough", "nameplate": "prominent", "max_health": 9800, "target_radius": 1.5},
     "spikey_seedling": {
       "definition_id": 1406704,
       "name": "Spikey Seedling",
@@ -101,7 +101,7 @@
       "definition_id": 1406723,
       "name": "Treeleaf Hedge",
       "name_id": 5739,
-      "model_id": 75,
+      "model_id": 74,
       "rank": "dungeon_boss",
       "boss": true,
       "boss_bar_hit_to_results": true,
@@ -117,9 +117,7 @@
             "when": {"engaged": {}},
             "once": true,
             "do": [
-              {"say": {"text_id": 101852, "how": "bubble"}},
               {"say": {"text_id": 101852, "how": "red"}},
-              {"say": {"text_id": 101853, "how": "bubble", "wait_ms": 2000}},
               {"say": {"text_id": 101853, "how": "red", "wait_ms": 2000}}
             ]
           },
@@ -488,17 +486,19 @@
     }
   },
   "source": [
+    {"kind": "capture", "evidence": "Combat guest 20261228T073227Z-2f0cb75f: walked the first bend, then invulnerable Archer with checkpoint travel and real attacks. Seedling 50 awarded one pair of Bobtailed Archer Boots; 51 did not repeat it. Staff and canopy at the rune, two red taunts, 232 defeats, X Exit and return. Later two-goal rules, not a reproduction of the filmed one-goal score."},
+    {"kind": "capture", "evidence": "client-baseline-20261228T050443Z: fight 14067 loaded bw_treeleaf_retreat (server-stdout.log:814–815,981–984, zone 1220). Archer 20, invulnerable, checkpoint travel, real hotbar, X exit, wheel and return. Before correction: +X blocked by hedge at X186.15, nearby opponents blocked the chest, three flowers and a bare-fisted pink giant; exit worked without the bonus."},
     {"kind": "client", "evidence": "Card: Global.Text 5133, 5599, icon 906 (the fork battle's own ids)."},
     {"kind": "video", "evidence": "fU5DUPYeUGk 32–46 s: iron gate beside Jenny Greenteeth, entry card and first maze passage. 46–222 s: pink melee and purple ranged plants; Arboreants at 74, 124, 182, 198 s. Treasure Chest blocked at 152–154 s, opens after clearing a chasing plant, coins at 168 s."},
     {"kind": "video", "evidence": "fU5DUPYeUGk 224–242 s: first bridge, Vineclaw pack, Arboreant. 254–306 s: slope, pool detour and sixth tree. 316–422 s: logs, ridge, crystal, stream and seventh tree. 424–488 s: second maze, flowers on both bridgeheads."},
     {"kind": "video", "evidence": "fU5DUPYeUGk 494 s: Treeleaf Hedge at the lit rune with three flowers. 498–500 s: boss bar, taunts and brief ability lockout. 518–524 s: defeat, empty boss bar and exit interaction; 526 s results, 552 s back at Thistlerow gate."},
-    {"kind": "client", "evidence": "Global.Text 5601 and 5603, bonus group 140156, Spikey Seedling 422859. 101654 Plant Spit, 422860 Entangle, 422862 Staff Slam; 101852–3 Treeleaf speech. Models.txt 70 forestgiant, 75 forestgiantboss, 88 maneatingplant, 142 wolf_vinegolum."},
-    {"kind": "wiki", "evidence": "Fanbyte FR_Place_Treeleaf_s_Retreat_f2607d2f.html: the path to Treeleaf can be run without clearing the packs. Fifty summoned seedlings are the bonus, not a condition for reaching him."},
+    {"kind": "client", "evidence": "Global.Text 5601 and 5603, bonus group 140156, Spikey Seedling 422859. 101654 Plant Spit, 422860 Entangle, 422862 Staff Slam; 101852–3 Treeleaf speech. Models.txt 74 treesoldier (also Arboreant 72158 in 13007), 88 maneatingplant, 142 wolf_vinegolum. fU5DUPYeUGk 74/76/126/198s and 494/498s show the staff and leafy canopy on both trees, not the 70/75 giant pair."},
+    {"kind": "wiki", "evidence": "Fanbyte FR_Place_Treeleaf_s_Retreat_f2607d2f.html: the path to Treeleaf can be run without clearing the packs. Its older tips distinguish mobile Man-Eating Plants from ranged Spiked Plants. The count of 50 summoned seedlings comes from client text 5603, not the filmed goal panel."},
     {
       "kind": "reconstructed",
       "evidence": "(R) The March 2010 run shows only the main goal. The later bonus counts unique Arboreant spawns only. Three on contact and five more if still fighting at 9 s per grove; batch sizes and timing not filmed. Seedling body, tints, scales, stats and attack pacing inferred. The small enemies have no floating labels; Arboreant and Vineclaw keep theirs."
     },
-    {"kind": "reconstructed", "evidence": "(R) Radar registered to the packed bw_treeleaf_retreat map tiles. Entry, encounters, chest and exit are estimated from the route, using L1612 zone_1220.hgt and .obs floor and clearance. Bridge decks left clear. Fall threshold and stage spacing reconstructed; native side-by-side comparison outstanding."},
+    {"kind": "reconstructed", "evidence": "(R) Radar registered to the packed bw_treeleaf_retreat map tiles. Entry, encounters, chest and exit are estimated from the route, using L1612 zone_1220.hgt and .obs floor and clearance. The initial passage runs toward +Z, then turns toward +X near Z65 in the tile and radar at 44–48s. Bridge decks left clear. Fall threshold, tree scale and stage spacing inferred."},
     {"kind": "video", "evidence": "fU5DUPYeUGk 524–546 s: Power Hour; Ninja’s Ring of Energy IV, 340 Stars, 480 coins, 608 member coins. Score 1,599,250: 198 defeats × 3,000, 645,250 at 7:54, 250,000 for 15/15 lives and 110,000 for one goal."},
     {"kind": "reconstructed", "evidence": "(R) Later guide: 336 Stars or less, 304 member coins, six class wheels, one matching class clothing item for the bonus. Halved boosted 480 and 96 for the base payout, chest and Vineclaw purse. Time curve and knockout deduction inferred from the full-life score."},
     {"kind": "wiki", "evidence": "L1197: knockouts 15, the page's own \"Don't get knocked out 15 times\" (fr_place_treeleaf_s_retreat_5e14cc.html); the generator's default was 15"},

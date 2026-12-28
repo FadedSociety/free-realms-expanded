@@ -31,10 +31,8 @@
 //! disc plus 24 ring points at 15 degree steps) is terrain-covered with a
 //! finite y; maximum sampled slope 0.00 degrees; nearest field-enemy home
 //! 27.17 m (Bixie Soldier `131000102009` at `[-651.667,2.4,231.947]`); nearest
-//! other battle marker 114.6 m (battle 12301). The nearest visible actor from
-//! `npc_spawns_extra.json` is the Bixie Queen prop `100000002913` at
-//! `[-635.7705,2.445,247.195]`, 34.57 m away; the nearest regional
-//! `legacy_data` NPC is 183.72 m (id `9000000019`). Both clear the 15 m gate.
+//! other battle marker 114.6 m (battle 12301). Check both regional actors and
+//! loose props. The Bugawug Queen now draws from her regional row, not a prop.
 //! Water, object collision and a native walkable route remain unverified, as
 //! in battles 12301/12310/12350/12340.
 
@@ -452,9 +450,6 @@ fn the_marker_is_terrain_safe_and_clear_of_the_bixie_camp() {
         npc >= 15.0,
         "nearest regional NPC {npc_id} is {npc:.2} m away"
     );
-    // The second visible-actor source is npc_spawns_extra.json. The authored
-    // nearest is the Bixie Queen prop 100000002913 at 34.57 m; the regional
-    // scan above alone (183.72 m) would miss it.
     let (extra, extra_id) = nearest_extra_spawn(marker);
     assert!(
         extra >= 15.0,

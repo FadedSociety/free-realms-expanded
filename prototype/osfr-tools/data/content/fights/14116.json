@@ -19,18 +19,12 @@
     }
   },
   "place": {
-    "zone": 9600,
-    "arena": "sg_random_encounter_clearing",
-    "arrive": [
-      137,
-      0.15,
-      146
-    ],
-    "exit_door": [
-      133,
-      -0.2,
-      154
-    ]
+    "zone": 1239,
+    "arena": "sg_random_encounter_01",
+    "arrive": [239.42, 3.31, 186.49],
+    "heading": [-0.947, 0, 0.321],
+    "exit_door": [324, 9.738, 197],
+    "exit_requires_use": true
   },
   "rules": {
     "knockouts": 10,
@@ -53,44 +47,14 @@
       "model_id": 3001,
       "rank": "dungeon_boss",
       "boss": true,
+      "boss_bar_hit_to_results": true,
       "behaviour": {
-        "stance": {
-          "move": "hold",
-          "attack": "melee"
-        },
+        "notice": 15, "chase_limit": 15,
         "rules": [
-          {
-            "id": "approach",
-            "when": {
-              "player_within": {
-                "m": 9
-              }
-            },
-            "do": [
-              {
-                "stance": {
-                  "move": "chase",
-                  "attack": "melee"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "provoke",
-            "when": {
-              "hit": {}
-            },
-            "do": [
-              {
-                "stance": {
-                  "move": "chase",
-                  "attack": "melee"
-                }
-              }
-            ],
-            "once": true
-          }
+          {"id": "roar", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 429005, "how": "red"}}]},
+          {"id": "stagger", "when": {"every": {"ms": 38000, "first_ms": 2000}}, "if": [{"target_within": 18}], "do": [{"status": {"id": "stun", "to": "target", "ms": 2500}}]},
+          {"id": "growl", "when": {"every": {"ms": 60000, "first_ms": 20000}}, "once": true, "do": [{"say": {"text_id": 429002, "how": "red"}}]},
+          {"id": "blerg", "when": {"every": {"ms": 60000, "first_ms": 42000}}, "once": true, "do": [{"say": {"text_id": 429004, "how": "red"}}]}
         ]
       }
     },
@@ -100,46 +64,10 @@
       "name_id": 428929,
       "model_id": 91,
       "rank": "normal",
-      "behaviour": {
-        "stance": {
-          "move": "hold",
-          "attack": "melee"
-        },
-        "rules": [
-          {
-            "id": "approach",
-            "when": {
-              "player_within": {
-                "m": 9
-              }
-            },
-            "do": [
-              {
-                "stance": {
-                  "move": "chase",
-                  "attack": "melee"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "provoke",
-            "when": {
-              "hit": {}
-            },
-            "do": [
-              {
-                "stance": {
-                  "move": "chase",
-                  "attack": "melee"
-                }
-              }
-            ],
-            "once": true
-          }
-        ]
-      }
+      "nameplate": "hidden",
+      "max_health": 1100,
+      "damage": 25,
+      "behaviour": {"notice": 9, "chase_limit": 9, "move_speed": 5.6, "reach": 2.5}
     },
     "edmond": {
       "definition_id": 930004,
@@ -167,137 +95,53 @@
     }
   },
   "actors": {
-    "bigfoot": {
-      "definition": "bigfoot",
-      "at": [
-        137,
-        1.0,
-        120
-      ]
-    },
-    "bear_1": {
-      "definition": "greenwood_bear",
-      "at": [
-        137,
-        0.7,
-        131
-      ],
-      "tags": [
-        "bears"
-      ]
-    },
-    "bear_2": {
-      "definition": "greenwood_bear",
-      "at": [
-        122,
-        0.3,
-        142
-      ],
-      "tags": [
-        "bears"
-      ]
-    },
-    "bear_3": {
-      "definition": "greenwood_bear",
-      "at": [
-        152,
-        0.9,
-        135
-      ],
-      "tags": [
-        "bears"
-      ]
-    },
-    "bear_4": {
-      "definition": "greenwood_bear",
-      "at": [
-        149,
-        4.05,
-        112
-      ],
-      "tags": [
-        "bears"
-      ]
-    },
-    "bear_5": {
-      "definition": "greenwood_bear",
-      "at": [
-        131,
-        0.6,
-        133
-      ],
-      "tags": [
-        "bears"
-      ]
-    },
-    "bear_6": {
-      "definition": "greenwood_bear",
-      "at": [
-        144,
-        0.8,
-        128
-      ],
-      "tags": [
-        "bears"
-      ]
-    },
-    "bear_7": {
-      "definition": "greenwood_bear",
-      "at": [
-        119,
-        0.6,
-        114
-      ],
-      "tags": [
-        "bears"
-      ]
-    },
-    "bear_8": {
-      "definition": "greenwood_bear",
-      "at": [
-        153,
-        0.025,
-        145
-      ],
-      "tags": [
-        "bears"
-      ]
-    },
-    "edmond": {
-      "definition": "edmond",
-      "at": [
-        134,
-        0.3,
-        146
-      ]
-    },
-    "tyra": {
-      "definition": "tyra",
-      "at": [
-        142,
-        0.7,
-        136
-      ]
-    },
-    "robbie": {
-      "definition": "robbie",
-      "at": [
-        136,
-        0.9,
-        121
-      ],
-      "dormant": true
-    }
+    "bigfoot": {"definition": "bigfoot", "at": [319, 10.01, 198], "heading": -1.25, "tags": ["opponents"]},
+    "edmond": {"definition": "edmond", "at": [230, 2.545, 188], "heading": 1.73, "assist": {"target": "opponents", "join_within": 8, "interval_ms": 2300, "reach": 5, "animation": 1001}},
+    "tyra": {"definition": "tyra", "at": [183, 1.322, 220], "heading": 2.1, "guarded_by": "tyra_guards", "assist": {"target": "opponents", "join_within": 15, "interval_ms": 2300, "reach": 5, "animation": 1001}},
+    "robbie": {"definition": "robbie", "at": [309, 10.611, 201], "dormant": true},
+    "fire_1": {"definition": "greenwood_bear", "at": [216, 1.166, 191], "tags": ["opponents"]},
+    "fire_2": {"definition": "greenwood_bear", "at": [211, 0.328, 195], "tags": ["opponents"]},
+    "fire_3": {"definition": "greenwood_bear", "at": [219, 1.699, 199], "tags": ["opponents"]},
+    "fire_4": {"definition": "greenwood_bear", "at": [208, 1.578, 205], "tags": ["opponents"]},
+    "fire_5": {"definition": "greenwood_bear", "at": [201, 1.324, 192], "tags": ["opponents"]},
+    "fire_6": {"definition": "greenwood_bear", "at": [199, 2.191, 200], "tags": ["opponents"]},
+    "fire_7": {"definition": "greenwood_bear", "at": [192, 2.504, 190], "tags": ["opponents"]},
+    "fire_8": {"definition": "greenwood_bear", "at": [186, 2.721, 200], "tags": ["opponents"]},
+    "tyra_left": {"definition": "greenwood_bear", "at": [188, 2.498, 218], "tags": ["tyra_guards", "opponents"]},
+    "tyra_right": {"definition": "greenwood_bear", "at": [195, 3.277, 216], "tags": ["tyra_guards", "opponents"]},
+    "path_1": {"definition": "greenwood_bear", "at": [200, 2.939, 225], "tags": ["opponents"]},
+    "path_2": {"definition": "greenwood_bear", "at": [209, 0.332, 227], "tags": ["opponents"]},
+    "path_3": {"definition": "greenwood_bear", "at": [213, 2.854, 242], "tags": ["opponents"]},
+    "path_4": {"definition": "greenwood_bear", "at": [221, 0.785, 239], "tags": ["opponents"]},
+    "path_5": {"definition": "greenwood_bear", "at": [229, 1.066, 246], "tags": ["opponents"]},
+    "grove_1": {"definition": "greenwood_bear", "at": [234, 0.305, 251], "tags": ["opponents"]},
+    "grove_2": {"definition": "greenwood_bear", "at": [238, -1.279, 242], "tags": ["opponents"]},
+    "grove_3": {"definition": "greenwood_bear", "at": [238, 1.566, 230], "tags": ["opponents"]},
+    "grove_4": {"definition": "greenwood_bear", "at": [249, 1.908, 228], "tags": ["opponents"]},
+    "grove_5": {"definition": "greenwood_bear", "at": [246, -0.178, 249], "tags": ["opponents"]},
+    "grove_6": {"definition": "greenwood_bear", "at": [251, 1.799, 239], "tags": ["opponents"]},
+    "grove_7": {"definition": "greenwood_bear", "at": [255, 1.318, 253], "tags": ["opponents"]},
+    "grove_8": {"definition": "greenwood_bear", "at": [260, 1.756, 250], "tags": ["opponents"]},
+    "slope_1": {"definition": "greenwood_bear", "at": [253, 0.84, 259], "tags": ["opponents"]},
+    "slope_2": {"definition": "greenwood_bear", "at": [250, -0.127, 266], "tags": ["opponents"]},
+    "slope_3": {"definition": "greenwood_bear", "at": [241, -0.471, 271], "tags": ["opponents"]},
+    "slope_4": {"definition": "greenwood_bear", "at": [246, -0.5, 280], "tags": ["opponents"]},
+    "slope_5": {"definition": "greenwood_bear", "at": [237, -0.164, 290], "tags": ["opponents"]},
+    "camp_1": {"definition": "greenwood_bear", "at": [231, -0.24, 295], "tags": ["opponents"]},
+    "camp_2": {"definition": "greenwood_bear", "at": [225, 0.375, 286], "tags": ["opponents"]},
+    "camp_3": {"definition": "greenwood_bear", "at": [216, -0.217, 290], "tags": ["opponents"]},
+    "camp_4": {"definition": "greenwood_bear", "at": [215, 0.02, 300], "tags": ["opponents"]},
+    "rocks_1": {"definition": "greenwood_bear", "at": [253, 0.977, 283], "tags": ["opponents"]},
+    "rocks_2": {"definition": "greenwood_bear", "at": [264, 0.17, 281], "tags": ["opponents"]},
+    "rocks_3": {"definition": "greenwood_bear", "at": [264, 1.117, 272], "tags": ["opponents"]},
+    "rocks_4": {"definition": "greenwood_bear", "at": [276, 0.607, 272], "tags": ["opponents"]},
+    "logs_1": {"definition": "greenwood_bear", "at": [279, 0.252, 251], "tags": ["opponents"]},
+    "logs_2": {"definition": "greenwood_bear", "at": [278, 1.115, 244], "tags": ["opponents"]},
+    "logs_3": {"definition": "greenwood_bear", "at": [266, 1.285, 233], "tags": ["opponents"]},
+    "logs_4": {"definition": "greenwood_bear", "at": [269, 2.213, 219], "tags": ["opponents"]},
+    "logs_5": {"definition": "greenwood_bear", "at": [280, 1.533, 220], "tags": ["opponents"]}
   },
-  "points": {
-    "guard": [
-      [
-        137,
-        1.0,
-        120
-      ]
-    ]
-  },
+  "points": {"start": [[230, 2.545, 188]], "rescue": [[183, 1.322, 220]]},
   "objectives": [
     {
       "id": "unmask",
@@ -310,88 +154,36 @@
     }
   ],
   "script": [
-    {
-      "id": "greeting",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "say": {
-            "text_id": 428938
-          },
-          "on": "actor:edmond"
-        }
-      ]
-    },
-    {
-      "id": "saved",
-      "when": {
-        "tag_dead": {
-          "tag": "bears",
-          "left": 6
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "say": {
-            "text_id": 429142
-          },
-          "on": "actor:tyra"
-        }
-      ]
-    },
-    {
-      "id": "roar",
-      "when": {
-        "player_within": {
-          "point": "guard",
-          "m": 10
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "say": {
-            "text_id": 429003
-          },
-          "on": "actor:bigfoot"
-        }
-      ]
-    },
-    {
-      "id": "reveal",
-      "when": {
-        "tag_dead": {
-          "tag": "actor:bigfoot",
-          "left": 0
-        }
-      },
-      "once": true,
-      "do": [
-        {
-          "wake": {
-            "tag": "actor:robbie"
-          }
-        },
-        {
-          "say": {
-            "text_id": 429240
-          },
-          "on": "actor:robbie"
-        },
-        {
-          "say": {
-            "text_id": 429246
-          },
-          "on": "actor:edmond"
-        }
-      ]
-    }
+    {"id": "greeting", "when": {"player_within": {"point": "start", "m": 8}}, "once": true, "do": [
+      {"on": "actor:edmond", "say": {"text_id": 428938, "how": "white"}},
+      {"on": "actor:edmond", "say": {"text_id": 428939, "how": "white"}, "wait_ms": 2000},
+      {"on": "actor:edmond", "say": {"text_id": 429144, "how": "white"}, "wait_ms": 3000},
+      {"on": "actor:edmond", "say": {"text_id": 428940, "how": "white"}, "wait_ms": 4000},
+      {"on": "actor:edmond", "say": {"text_id": 428941, "how": "white"}, "wait_ms": 4000}
+    ]},
+    {"id": "help", "when": {"player_within": {"point": "rescue", "m": 15}}, "if": [{"tag_alive": {"tag": "tyra_guards", "min": 1}}], "once": true, "do": [
+      {"on": "actor:tyra", "say": {"text_id": 428975, "how": "white"}}
+    ]},
+    {"id": "saved", "when": {"player_within": {"point": "rescue", "m": 15}}, "if": [{"tag_alive": {"tag": "tyra_guards", "max": 0}}], "once": true, "do": [
+      {"on": "actor:tyra", "say": {"text_id": 429142, "how": "white"}},
+      {"on": "actor:tyra", "say": {"text_id": 429143, "how": "white"}, "wait_ms": 3000}
+    ]},
+    {"id": "reveal", "when": {"tag_dead": {"tag": "actor:bigfoot", "left": 0}}, "once": true, "do": [
+      {"wake": {"tag": "actor:robbie"}},
+      {"on": "actor:robbie", "say": {"text_id": 429240, "how": "white"}},
+      {"on": "actor:edmond", "say": {"text_id": 429246, "how": "white"}, "wait_ms": 2500},
+      {"on": "actor:robbie", "say": {"text_id": 429241, "how": "white"}, "wait_ms": 3500},
+      {"on": "actor:robbie", "say": {"text_id": 429242, "how": "white"}, "wait_ms": 3000},
+      {"on": "actor:robbie", "say": {"text_id": 429243, "how": "white"}, "wait_ms": 3000},
+      {"signal": {"name": "treasure"}}
+    ]},
+    {"id": "farewell", "when": {"signal": {"name": "treasure"}}, "once": true, "do": [
+      {"on": "actor:edmond", "say": {"text_id": 429248, "how": "white"}, "wait_ms": 3500},
+      {"on": "actor:robbie", "say": {"text_id": 429244, "how": "white"}, "wait_ms": 4500},
+      {"on": "actor:robbie", "say": {"text_id": 429245, "how": "white"}, "wait_ms": 2000},
+      {"on": "actor:edmond", "say": {"text_id": 429249, "how": "white"}, "wait_ms": 2500},
+      {"on": "actor:edmond", "say": {"text_id": 429250, "how": "white"}, "wait_ms": 3000}
+    ]}
   ],
   "rewards": {
     "coins": 0,
@@ -563,10 +355,11 @@
     "wheel_coins": 990
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T160157Z: fight 14116 loaded sg_random_encounter_01. Active run and world_ready at zone 1239 (server-stdout.log:15,16); client requested sg_random_encounter_01 resources. Arrival only, not a roster or clear check."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 31481 (icon_ui_combatstart_panelgraphic_bigfoot.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
-      "evidence": "Global.Text 6756/6757, 428981, 428938, 429142, 429003, 429240, 429246, 429024; 428929-32/34/35. Models.txt 3001, 91, 3017, 3019, 3020, 3022; enemies.json w58 camp rows. Regional starter 9500000287."
+      "evidence": "Global.Text 6756/6757, 428981, 428938–941, 428975, 429142–144, 429002/004/005, 429240–246, 429248–250, 429024; 428929-32/34/35. Models.txt 3001, 91, 3017, 3019, 3020, 3022; enemies.json w58 camp rows. Regional starter 9500000287."
     },
     {
       "kind": "reference",
@@ -574,7 +367,15 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Eight optional bears; two defeated cue Tyra. Robbie appears on the boss KO. The allies speak, not extra victory conditions. Scene, positions (zone 9600 terrain), timing, ranks, health, dialogue cues, icon, and knockout budget reconstructed; no unverified fixed stars. Only the wheel awards coins. Model 91 is the client bear_normal, not a recovered brown texture."
+      "evidence": "(R) Infer sg_random_encounter_01 from three log/fire groups and cave lamps in prop_placements_2014.tsv. Floor probes constrain but do not prove the offsets. Optional bear count, colour, stats, companion skills, stun length and dialogue delays estimated. Robbie appears at the recorded fight area, not a measured death transform. Missing 429247 not substituted. No fixed stars. Only the wheel awards coins."
+    },
+    {
+      "kind": "video",
+      "evidence": "L27vxozHOls 0:38–54 Edmond, 0:58–1:12 bears by log and fire, 1:18–30 paired guards and Tyra, 1:34–2:42 clustered bears and following counselors, 2:52–3:12 uphill boss, 3:12–48 reveal and door at cave. Ten KOs visible at 0:40; s4q4D_xmPoU shows five on a different build."
+    },
+    {
+      "kind": "video",
+      "evidence": "s4q4D_xmPoU 0:24–38 greeting, 1:54/2:16/2:38 red boss calls, stun warnings 1:56 and 2:34, 3:12–42 Robbie/Edmond exchange and exit 15–17 m away between lamps. No secondary bear quota."
     }
   ]
 }

@@ -86,7 +86,7 @@ fn public_reply(inner: &[u8]) -> bool {
         Some([125, 0, ..]) => (2, true),
         Some([35, 0, 3, 0]) => (6, true),
         Some([35, 0, 12, 0]) => (8, true), // after the i32 count
-        Some([35, 0, 2 | 5 | 8 | 16, 0] | [32, 0, 9, 0]) => (4, true),
+        Some([35, 0, 2 | 5 | 8 | 16 | 28, 0] | [32, 0, 9, 0]) => (4, true),
         Some([45, 0, 1 | 2, _]) => return true,
         _ => (0, false),
     };
@@ -471,6 +471,8 @@ mod public_reply_tests {
 
     #[test]
     fn relevance_is_judged_by_its_first_guid_not_its_count() {
+        assert!(public_reply(&packet([35, 0, 28, 0], 0, 0x4f50_454e_0000_0007)));
+        assert!(!public_reply(&packet([35, 0, 28, 0], 0, 1)));
         let mut relevance = vec![35, 0, 12, 0, 1, 0, 0, 0];
         relevance.extend(0x4f50_454e_0000_0007_u64.to_le_bytes());
         assert!(public_reply(&relevance));

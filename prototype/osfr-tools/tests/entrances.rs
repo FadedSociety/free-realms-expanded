@@ -247,6 +247,22 @@ fn an_open_entrance_zones_into_its_scene_and_a_closed_one_never_starts() {
         let scene = table.scene(row.scene.as_deref().unwrap()).unwrap();
         assert_eq!((zone.name.as_str(), zone.zone_id), (scene.scene.as_str(), scene.zone_id),
             "{} enters the instance its marker names", row.id);
+        // An all-zero rotation leaves the avatar facing the previous zone's gate.
+        let approach = match row.id.as_str() {
+            "bixie_hive" => Some((354.6, 242.6)),
+            "bristlewood_glade" => Some((185.66, 217.86)),
+            "sheep_watch" => Some((379., 584.2)),
+            "trail_of_betrayal" => Some((274., 228.)),
+            "sweetwater_climb" => Some((320., 215.)),
+            "misty_mountain" => Some((172.7, 360.)),
+            _ => None,
+        };
+        if let Some((x, z)) = approach {
+            let dx = x - zone.position[0];
+            let dz = z - zone.position[2];
+            assert!(dx * zone.rotation[0] + dz * zone.rotation[2] > 0.9 * dx.hypot(dz),
+                "{} should face the opening approach", row.id);
+        }
         if row.enter_scene {
             assert_eq!(
                 (
@@ -326,8 +342,6 @@ fn an_open_entrance_zones_into_its_scene_and_a_closed_one_never_starts() {
 fn doors_stand_still_and_only_open_entrances_carry_the_marker() {
     let (table, mut engine) = (table(), engine());
     let marked: BTreeSet<u64> = engine.battle_markers().iter().map(|m| m.0).collect();
-    let closed = (table.entrances.iter()).filter(|row| !engine.entrance(row.guid).unwrap().1);
-    assert!(closed.count() > 0, "a closed entrance to check");
     for row in &table.entrances {
         assert!(marked.contains(&row.guid), "{} has no marker", row.id);
     }
@@ -411,28 +425,37 @@ fn shipped_json() -> Value {
 /// Floren Forest's minimum combat rank is independent of its displayed difficulty.
 #[test]
 fn floren_forest_gate_and_games_require_combat_level_five() {
+    check_combat_gate("floren_forest", 40, 14037, 5, "sg_floren_forest");
+}
+
+#[test]
+fn cray_caves_gate_and_games_require_combat_level_thirteen() {
+    check_combat_gate("cray_caves", 115, 14064, 13, "ss_cray_caves");
+}
+
+fn check_combat_gate(door: &str, activity: u32, id: u32, minimum: u32, scene: &str) {
     use osfr_tools::activity_portal::{Catalogue, Refusal, Viewer, load_live};
 
     let mut engine = engine();
     let table = table();
-    let gate = row(&table, "floren_forest");
+    let gate = row(&table, door);
     let portal = Catalogue::new(engine.portal_battles())
         .unwrap()
         .with_live(load_live(&content_dir()).unwrap(), None, vec![])
         .unwrap();
     let viewer = Viewer {
         combat_job: true,
-        level: 4,
+        level: minimum - 1,
         crafts: [0; 3],
         postman: 0,
         jobs: &BTreeSet::new(),
         learned: &BTreeSet::new(),
     };
-    assert_eq!(portal.admit(40, viewer, false), Err(Refusal::LevelTooLow(5)));
-    let allowed = portal.admit(40, Viewer { level: 5, ..viewer }, false).unwrap();
-    assert_eq!(allowed.id, 14037);
+    assert_eq!(portal.admit(activity, viewer, false), Err(Refusal::LevelTooLow(minimum)));
+    let allowed = portal.admit(activity, Viewer { level: minimum, ..viewer }, false).unwrap();
+    assert_eq!(allowed.id, id);
 
-    for level in [4, 5] {
+    for level in [minimum - 1, minimum] {
         engine.set_player_job(BRAWLER, level);
         engine
             .handle(&click(gate.guid), 77, gate.at, BRAWLER, 1_000 * u64::from(level))
@@ -440,12 +463,12 @@ fn floren_forest_gate_and_games_require_combat_level_five() {
         let fight = engine.take_pending_battle(gate.at).unwrap();
         assert_eq!(fight, allowed.id);
         let start = engine.begin(fight, at(gate.at), BRAWLER);
-        if level == 4 {
-            assert!(start.unwrap_err().to_string().contains("combat level 5 required"));
+        if level < minimum {
+            assert!(start.unwrap_err().to_string().contains(&format!("combat level {minimum} required")));
             assert!(!engine.active());
             assert_eq!(engine.pending_battle_id(), None);
         } else {
-            assert_eq!(start.unwrap().zoning.unwrap().name, "sg_floren_forest");
+            assert_eq!(start.unwrap().zoning.unwrap().name, scene);
         }
     }
 }
@@ -615,6 +638,56 @@ fn fixture_with_fights() -> Fixture {
     content_copy::copy_with_fights(&fixture.content, &content);
     fixture.content = content;
     fixture
+}
+
+#[test]
+fn trail_of_betrayal_more_belongs_to_the_live_page_and_only_finishing_releases_the_captains() {
+    use osfr_tools::npc_interaction::decode_dialogue_26_3;
+    if !available() {
+        eprintln!("skipped: the private fixture is missing");
+        return;
+    }
+    let fixture = fixture_with_fights();
+    let table = table();
+    let door = table.entrances.iter().find(|e| e.fight == Some(13050)).unwrap();
+    let (mut player, loaded) = fixture.session(door.at, 2904);
+    assert!(loaded.entered_world);
+    send(&mut player, &field_battle_fixture::switch_job(BRAWLER), 210);
+    send(&mut player, &chat("realm level 20"), 220);
+    let offer = send(&mut player, &interact(door.guid), 400);
+    assert!(send(&mut player, &client_go(details(&offer).unwrap()), 500).began_zoning);
+    let ready = arena_spawned(&mut player, 600);
+    let sentry = packets(&ready.replies, [35, 0, 2, 0]).into_iter()
+        .map(|p| parse_add_npc(p).unwrap()).find(|npc| npc.name_string_id == 15523).unwrap();
+    let guid = sentry.actor_id;
+    let mut now = 1000;
+    walk_to(&mut player, sentry.position[..3].try_into().unwrap(), &mut now);
+    let page = |out: &GatewayOutcome, text: u32| {
+        let packet = packets(&out.replies, [26, 0, 3, 0])[0];
+        assert_eq!(&packet[12..20], &guid.to_le_bytes());
+        let dialog = decode_dialogue_26_3(packet).unwrap();
+        assert_eq!(dialog.initial_dwords[0], text);
+        assert_eq!(dialog.choices, [[text, 17, 40, 303, 18]], "More... with the orange plus");
+    };
+    let more = |text: u32| [vec![26, 0, 6, 0], text.to_le_bytes().to_vec()].concat();
+    let mut act = |packet: &[u8]| {
+        now += 250;
+        send(&mut player, packet, now)
+    };
+    page(&act(&interact(guid)), 15637);
+    act(&[26, 0, 4, 0]);
+    assert!(!said(&act(&more(15637)).replies, guid, 78535));
+    page(&act(&interact(guid)), 15637);
+    page(&act(&more(15637)), 15709);
+    act(&[26, 0, 4, 0]);
+    assert!(!said(&act(&more(15637)).replies, guid, 78535), "stale click");
+    page(&act(&interact(guid)), 15637);
+    page(&act(&more(15637)), 15709);
+    act(&[26, 0, 4, 0]);
+    let done = act(&more(15709));
+    assert!(said(&done.replies, guid, 78535));
+    assert!(!packets(&done.replies, [26, 0, 4, 0]).is_empty());
+    assert!(packets(&act(&interact(guid)).replies, [26, 0, 3, 0]).is_empty());
 }
 
 #[test]
@@ -828,7 +901,7 @@ fn the_bixie_hive_door_runs_the_whole_route() {
     );
 
     // Fix F5: the door runs the hive's own script (fights/13003.json), not the clearing battle.
-    // 18 guards in the tunnels, the Queen and four workers stand; Drone Fauzz does not.
+    // The Queen is present from the start; Drone Fauzz is not.
     let fight = (director::load_dir(&content_dir()).unwrap().into_iter())
         .find(|f| Some(f.id) == hive.fight)
         .expect("the hive's fight ships");
@@ -847,8 +920,8 @@ fn the_bixie_hive_door_runs_the_whole_route() {
     // level-1 Brawler is knocked out in the hive's waves, so it walks the route in god mode.
     send(&mut gateway, &chat("realm god"), now);
 
-    // The bonus: each worker goes free with a talk (26/8) and says its thanks.
-    for n in 1..=4 {
+    // Skip the worker near the Queen and finish the bonus with the one near Fauzz.
+    for n in [1, 2, 3, 5] {
         let worker = format!("captive_{n}");
         let at = spot(&worker);
         walk_to(&mut gateway, [at[0] + 1.0, at[1], at[2]], &mut now);
@@ -885,12 +958,8 @@ fn the_bixie_hive_door_runs_the_whole_route() {
         heard.extend(send(&mut gateway, &melee(target), now).replies);
     }
     assert!(said(&heard, guid("speaker"), 38625), "the Queen calls for help");
-    assert!(
-        packets(&heard, [32, 0, 9, 0])
-            .iter()
-            .any(|p| p[4..12] == guid("boss").to_le_bytes()),
-        "Drone Fauzz arrives after the waves, with his boss bar"
-    );
+    let fauzz_bar = |p: &&[u8]| p[4..12] == guid("boss").to_le_bytes();
+    assert!(!packets(&heard, [32, 0, 9, 0]).iter().any(fauzz_bar));
     // Drone Fauzz falls: Royal Honey counts now, and the exit opens.
     let mut replies = Vec::new();
     for _ in 0..400 {
@@ -901,6 +970,7 @@ fn the_bixie_hive_door_runs_the_whole_route() {
         now += 700;
         replies.extend(send(&mut gateway, &melee(guid("boss")), now).replies);
     }
+    assert!(packets(&replies, [32, 0, 9, 0]).into_iter().filter(fauzz_bar).map(|p| p[12]).eq([1]));
     assert_eq!(quest_counts(&gateway, ROYAL_HONEY), [1, 0], "Fauzz's honey, at the end");
     assert_eq!(won_flag(&replies), None, "no results before the exit");
     // Drone Fauzz's fall meets the main goal on the card's record and on the Goals panel.
@@ -956,17 +1026,31 @@ fn a_battle_starter_enters_its_scene_and_a_closed_one_refuses() {
         "a combat job is not switched, so there is no notice"
     );
     assert_eq!(gateway.state().zone_id, scene.zone_id);
-    // Fix F5: the fork's battle, whose first yetis come 1.5 s in.
-    let mut ready = arena_spawned(&mut gateway, 600).replies;
-    ready.extend(gateway.tick_at(2_600).unwrap().replies);
+    let ready = arena_spawned(&mut gateway, 600).replies;
+    assert_eq!(standing(&gateway).len(), 7, "the clearing is populated on arrival");
     assert!(
         !packets(&ready, [35, 0, 2, 0]).is_empty(),
         "the yetis stand in the arena"
     );
 
-    // "Mushroom Mania" has no fight: its starter stands closed.
+    // Exercise an unassigned starter without keeping a real battle closed.
     let pest = row(&table, "mushroom_mania");
-    assert_eq!(pest.fight, None);
+    let mut closed = shipped_json();
+    let starter = closed["entrances"].as_array_mut().unwrap().iter_mut()
+        .find(|r| r["id"] == pest.id).unwrap();
+    starter["fight"] = Value::Null;
+    fs::write(fixture.content.join("entrances.json"), closed.to_string()).unwrap();
+    // The gateway otherwise takes its NPCs and entrances from the bundled world.
+    content_copy::copy_missing(&content_dir(), &fixture.content);
+    let mut engine = engine_in(&fixture.content);
+    let hive = row(&table, "bixie_hive");
+    assert!(engine.battle_markers().iter().any(|m| m.0 == pest.guid));
+    engine.handle(&click(hive.guid), 77, hive.at, BRAWLER, 2000).unwrap();
+    assert!(engine.pending_battle_id().is_some());
+    engine.handle(&click(pest.guid), 77, pest.at, BRAWLER, 3000).unwrap();
+    assert_eq!(engine.take_pending_battle(hive.at), None);
+    assert!(engine.begin(pest.encounter_id, at(pest.at), BRAWLER).is_err());
+    assert!(!engine.active());
     let (mut gateway, loaded) = fixture.session(pest.at, 2903);
     assert!(
         (packets(&loaded.replies, [35, 0, 2, 0]).iter())
@@ -1084,9 +1168,17 @@ fn camp_starters_follow_the_viewers_open_step_and_recheck_the_card_and_invite() 
     let robbie = fight.roster.iter().position(|slot| slot.key == "robbie").unwrap();
     assert!(said(&revealed, fight.guid(Some(robbie)), 429240));
     assert_eq!(quest_counts(&b, CONFRONT), [0, 0, 0, 0], "the exit is not a win yet");
-    assert_eq!(won_flag(&walk_to(&mut b, fight.exit_spot(), &mut now)), Some(1));
+    assert_eq!(won_flag(&walk_to(&mut b, fight.exit_spot(), &mut now)), None);
+    assert_eq!(won_flag(&send(&mut b, &interact(fight.guid(None)), now + 500).replies), Some(1));
     assert_eq!(quest_counts(&b, CONFRONT), [1, 0, 0, 0], "only the Lair step advances");
     assert_eq!(quest_counts(&b, FRIEND), [1, 0, 0, 0], "not the other camp");
+
+    let (mut friend, _) = camp(310106, both, Some(FRIEND));
+    let screen = send(&mut friend, &interact(defender.guid), 400);
+    assert!(send(&mut friend, &go(details(&screen).unwrap()), 500).began_zoning);
+    let ready = arena_spawned(&mut friend, 600);
+    let goals: Vec<_> = rows(&ready.replies, 47, 1).iter().map(|row| i32_at(row, 11)).collect();
+    assert_eq!(goals, [429404, 429406, 429408, 429410], "all four counselors, no fifth progress row");
 
     for (guid, daily, entry) in [(310104, 3_958_536, defender), (310105, 3_958_537, lair)] {
         let (mut day, shown) = camp(guid, &[(daily, &[0, 0])], None);
@@ -1108,7 +1200,8 @@ fn birthday_starters_require_the_event_even_after_the_card_opens() {
     }
     let fixture = fixture_with_fights();
     let table = table();
-    for name in ["cake_eating_cakelings", "cakenstein_attacks"] {
+    for name in ["cake_eating_cakelings", "cake_eating_cakelings_flowers",
+        "cake_eating_cakelings_edge", "cakenstein_attacks"] {
         let e = row(&table, name);
         let (mut gateway, _) = fixture.login_session(e.at, e.guid - 100_000_000_000);
         gateway.gameplay_mut().unwrap().set_event_clock(Some(BIRTHDAY_MS));
@@ -1326,7 +1419,8 @@ fn briar_patch_vortex_rejects_a_whole_step_until_nettalie_falls() {
     let mut fought = false;
     for _ in 0..700 {
         now += 700;
-        let Some((target, pos)) = standing(&gateway).into_iter().next() else {
+        let Some((target, pos)) = standing(&gateway).into_iter()
+            .find(|(id, pos)| *id != nettalie || pos[2] < 283.) else {
             if fought { break; }
             gateway.stage_staff_pose(near, direction, None, now).unwrap();
             gateway.tick_at(now + 100).unwrap();
@@ -1955,9 +2049,8 @@ fn the_old_petty_yetis_marker_runs_in_snow_hill_with_its_yetis_apart() {
     assert!(apart[0] > 7.5 && apart[2] > 25.0, "the yetis stand apart: {apart:?}");
 }
 
-/// rc-0137 recheck: in Hooligan Bullies the owner saw no Goals panel and no count; the trace
-/// has only the record's total (45/1 `2d000105240100 09000000`, key 74757, 9). The panel row and
-/// every knockout reach the Goals panel too now.
+/// Both recordings show one "Stand up to the bullies!" row. The side panel and
+/// the encounter card must count the same opponents, including the Rowdies.
 #[test]
 fn the_hooligan_goal_shows_on_the_side_panel_with_its_count() {
     if !available() {
@@ -1972,16 +2065,18 @@ fn the_hooligan_goal_shows_on_the_side_panel_with_its_count() {
     let card = details(&send(&mut gateway, &interact(hut.guid), 400))
         .expect("the click opens 41/114")
         .to_vec();
-    assert_eq!(encounter_card::read_card(&card).goals[0].counters, [0, 0, 9, 0]);
+    let count = encounter_card::read_card(&card).goals[0].counters[2];
     assert!(send(&mut gateway, &client_go(&card), 500).began_zoning);
     let ready = arena_spawned(&mut gateway, 600);
     let panel = rows(&ready.replies, 47, 1);
     assert_eq!(panel.len(), 1, "one goal row on the panel");
+    let opponents = standing(&gateway).len();
     assert_eq!(
         (i32_at(panel[0], 3), i32_at(panel[0], 11), i32_at(panel[0], 22)),
-        (74757, 74757, 9),
+        (74758, 74758, opponents as i32),
         "its key, its name and how many to defeat"
     );
+    assert_eq!(count as usize, opponents);
     assert_eq!(panel_twins(&ready.replies), 2, "the row and its count, on both lists");
     // The first knockout counts on both lists.
     let mut now = 1_000;
@@ -2449,6 +2544,24 @@ fn highroad_tent_archers_back_away_and_shoot_in_the_roaming_encounter() {
 }
 
 #[test]
+fn pondblasters_at_hilforns_lake_and_stillwater_open_the_same_creek_locally() {
+    let world = engine();
+    let sites: Vec<_> = table().entrances.into_iter().filter(|e| e.fight == Some(14010)).collect();
+    let greenwood = &sites[0];
+    assert!((greenwood.at[0] + 1407.).hypot(greenwood.at[2] + 709.) < 4.);
+    assert_eq!(greenwood.model_id, 4, "the filmed red marker is a male Robgoblin, not a hut");
+    let hut = sites.iter().find(|e| e.guid == 100000004499).unwrap();
+    assert_eq!(hut.model_id, 1914);
+    for (near, far) in [(greenwood, hut), (hut, greenwood)] {
+        let mut client = world.clone();
+        client.handle(&click(near.guid), 77, near.at, BRAWLER, 1000).unwrap();
+        assert_eq!(client.take_pending_battle(far.at), None);
+        client.handle(&click(near.guid), 77, near.at, BRAWLER, 2000).unwrap();
+        assert_eq!(client.take_pending_battle(near.at), Some(14010));
+    }
+}
+
+#[test]
 fn thistlerow_asps_patrol_independently_and_start_the_same_maze_from_either_end() {
     let mut world = engine();
     let sites = table().entrances.into_iter().filter(|e| e.fight == Some(14038)).collect::<Vec<_>>();
@@ -2603,8 +2716,8 @@ fn only_sunstone_draws_field_health_and_every_other_body_opens_a_playable_arena(
 }
 
 /// A52: the map's arrival at a dungeon stood on the gate's own spot, inside the gate model, and a
-/// player who then entered came back to that spot. A solid gate (the barricade, model 111, and the
-/// web, 413) keeps its arrival clear; a cave mouth or portal may keep its own spot (Going Batty's
+/// player who then entered came back to that spot. Keep clear of barricades and the world's own
+/// webs, even when only the click target is spawned. A portal may keep its own spot (Going Batty's
 /// bat stands just ahead of Forgotten Caves' arrival, as the wiki says).
 #[test]
 fn a_dungeon_map_arrival_stands_in_front_of_its_gate() {
@@ -2612,14 +2725,26 @@ fn a_dungeon_map_arrival_stands_in_front_of_its_gate() {
     let travel: Value = serde_json::from_slice(&fs::read(content_dir().join("travel.json")).unwrap()).unwrap();
     let points = travel["points"].as_array().unwrap();
     let mut checked = 0;
-    let solid = |row: &&osfr_tools::encounter::director::entrances::Entrance| [111, 413].contains(&row.model_id);
-    for row in (table.entrances.iter()).filter(|row| row.kind == EntranceKind::Door).filter(solid) {
+    for row in table.entrances.iter().filter(|row| row.kind == EntranceKind::Door) {
+        let web = matches!(row.id.as_str(), "arachnia_s_lair" | "grexan_s_camp");
+        if !web && ![111, 413].contains(&row.model_id) { continue; }
         let Some(point) = points.iter().find(|p| p["name"].as_str() == Some(row.title.as_str())) else {
             continue;
         };
         let spot = &point["spawn"];
         let (x, z) = (spot[0].as_f64().unwrap() as f32 - row.at[0], spot[2].as_f64().unwrap() as f32 - row.at[2]);
         assert!(x.hypot(z) >= 2.0, "{}: the arrival is {:.1} m from the gate", row.id, x.hypot(z));
+        if web {
+            // The player must see the existing web head-on, not a second edge-on mesh.
+            assert_eq!(row.model_id, 271, "{}: duplicate web", row.id);
+            if row.id == "arachnia_s_lair" {
+                assert!(x.hypot(z) < 4.0, "Drixi takes focus after cancelling the card");
+            }
+            let dx = point["facing"][0].as_f64().unwrap() as f32;
+            let dz = point["facing"][2].as_f64().unwrap() as f32;
+            assert!(x * dx + z * dz < -0.99 * x.hypot(z), "{}: not facing the web", row.id);
+            assert!(x * row.heading.sin() + z * row.heading.cos() < -2.0, "{}: behind the web", row.id);
+        }
         checked += 1;
     }
     assert!(checked > 0, "no solid gate has a travel point");
@@ -2633,35 +2758,49 @@ fn cave_arrivals_face_the_barricade_from_the_walk_up_side() {
     let mut game = osfr_tools::gameplay::Gameplay::load(&content_dir(), None).unwrap();
     let mut world = engine();
     world.set_player_job(BRAWLER, 20);
-    for (point, door, zone) in [
-        (80_i32, "darvon_s_descent", 1234),
-        (85, "cracked_claw_caverns", 1204),
+    let mut now = 0;
+    for (point, door, zone, edge) in [
+        (54_i32, "bandit_hideout", 1201, [-1699.00, -573.50]),
+        // Road-height intersection with bw_thornygate_01.cdt, FabledRealms_32_-8.
+        (71, "briar_patch", 1219, [-409.43, 2093.93]),
+        (74, "dark_spore_depths", 1232, [-649.93, 2507.06]),
+        (80, "darvon_s_descent", 1234, [-903.31, 238.97]),
+        (84, "cray_caves", 1209, [-46.21, -1168.14]),
+        (85, "cracked_claw_caverns", 1204, [-2267.70, 896.02]),
+        // The captured map point is already inside the solid palisade.
+        (86, "tanglewood_fort", 1227, [-360.28, 2403.68]),
     ] {
         let gate = row(&table, door);
         let request = [&[90, 0][..], &point.to_le_bytes()].concat();
-        let now = point as u64 * 2_000;
+        now += 6_000; // Allow the five-second Atlas cooldown between trips.
         let from = if point == 85 {
             // A character saved on the old, interior landing can select the same marker to escape.
             at([-2270.319, -28.35, 891.184])
         } else {
             at([-1904.0, -42.0, 420.0])
         };
-        let to = game.handle_in_world(&request, &from, now).unwrap().relocation.unwrap();
+        let to = game.handle_in_world(&request, &from, now).unwrap().relocation.expect(door);
         let [x, y, z] = to.position;
         let (dx, dz) = (gate.at[0] - x, gate.at[2] - z);
         let range = dx.hypot(dz);
         assert!((2.0..=7.0).contains(&range.hypot(gate.at[1] - y)), "{door}");
         assert!(dx * to.rotation[0] + dz * to.rotation[2] > 0.99 * range, "{door}");
-        // The map already has a solid fence. A prompt at or behind its lower
-        // collision edge can take a synthetic click but cannot be reached with X.
-        let edge = if point == 85 { [-2267.70, 896.02] } else { [-903.31, 238.97] };
+        // Keep the target in front of the mapped fence, even when a synthetic
+        // click from the other side would still pass the server's range check.
         let outside = (gate.at[0] - edge[0]) * to.rotation[0]
             + (gate.at[2] - edge[1]) * to.rotation[2];
         assert!(outside < -1.0 && gate.model_id != 251, "{door}: target hidden by the fence");
-        if point == 85 {
+        if matches!(point, 71 | 86) {
+            // A valid click by GUID is not enough: X otherwise opens dialogue.
+            let npcs: Value = serde_json::from_slice(&fs::read(content_dir().join("npcs/briarwood.json")).unwrap()).unwrap();
+            let name = if point == 71 { "Sven" } else { "Lieutenant Snibug" };
+            let speaker = npcs["records"].as_array().unwrap().iter().find(|n| n["name"] == name).unwrap();
+            let [sx, _, sz]: [f32; 3] = serde_json::from_value(speaker["position"].clone()).unwrap();
+            assert!(range < (sx - x).hypot(sz - z), "{name} is closer than {door}");
+        } else if point == 85 {
             // The boardwalk starts outside the gate; the four Crays are behind it.
             assert!((x + 2262.5).hypot(z - 903.69) < 4.0 && z > gate.at[2]);
-        } else {
+        } else if point == 80 {
             // The Memorial Caverns approach and the last plank beside the road.
             assert!(z > gate.at[2]);
             for pos in [[-898.44, -48.784, 243.78], [-907.52, -48.49, 242.98]] {

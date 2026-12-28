@@ -13,7 +13,7 @@
   },
   "place": {"zone": 1204, "arena": "bs_cracked_claw_caverns", "arrive": [234, 43.05, 205], "exit_door": [139.43, 40.04, 245.3], "heading": [0.78, 0.0, 0.626], "fall_below": 28.0, "exit_requires_use": true},
   "rules": {
-    "knockouts": 15,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -1676,6 +1676,7 @@
     }
   },
   "source": [
+    {"kind": "video", "evidence": "NtXTmB-wPW0 0:02 and 0:34: five knockouts on the entrance road and at the first Lost Explorer. The Cracked Claw Caverns guide also lists five."},
     {"kind": "client", "evidence": "Start panel: Images.txt 9551 (icon_ui_minigamestart_panelgraphic_crackedclawcave.dds); CombatPanels activity 118, not the Games thumbnail or marker."},
     {"kind": "video", "evidence": "8-n-7P6VAHQ 02:06–02:09: pink-white shells, moving beam and charge. 02:11–02:18: boss down with shells intact, hits, pale splats, white puffs, small red cray and an orange pickup; 02:22 door back up the corridor. kwlcBo-8dQw 04:19–04:39 shows the travelling beam on an earlier layout."},
     {"kind": "reference", "evidence": "Dungeons_Battles Doc p.106: eight eggs around Cracked Claw, one consumable instead of a hatchling. NtXTmB-wPW0 02:14 minimap includes a central mark, not nine adult escorts. Keep the filmed near-side sixth pile: at 02:14 its prompt is already in reach upon entering."},

@@ -11,7 +11,7 @@ use super::*;
 #[path = "field_camps.rs"]
 mod field_camps;
 #[path = "field_content.rs"]
-mod field_content;
+pub(super) mod field_content;
 
 /// A battle marker's walk (R): four points WANDER_RADIUS around its home at
 /// walking pace, pausing at each (The owner: the Troll Summoner "just walks
@@ -80,7 +80,7 @@ impl FieldEnemy {
         if self.is_starter() { 2 } else { 3 }
     }
 
-    fn reset_motion(&mut self) {
+    pub(super) fn reset_motion(&mut self) {
         self.motion = FieldMotion::Idle;
         self.roam_goal = None;
         self.pause_until = 0;
@@ -172,15 +172,16 @@ impl EncounterEngine {
             .enemies
             .iter()
             .filter(|f| f.present && f.state.health > 0)
-            .map(|f| crate::dev_teleport::Target {
-                guid: f.actor.guid,
-                name: f.actor.name.clone(),
+            .map(|f| (&f.actor, f.state.position))
+            .chain(self.field_sim.homes.iter().map(|actor| (actor, actor.position)))
+            .map(|(actor, position)| crate::dev_teleport::Target {
+                guid: actor.guid,
+                name: actor.name.clone(),
                 zone_id: self.content.world.zone_id,
-                position: f.state.position,
+                position,
                 heading: None,
                 kind: "enemy".into(),
             })
-            .chain(self.field_sim.homes.iter().cloned())
             // An entrance arrives on its own heading's side: without one the arrival followed the
             // player's facing, and from the north it put him in the Bixie Hive (rc-0137).
             .chain(self.drawn_battles().map(|b| crate::dev_teleport::Target {
@@ -299,7 +300,7 @@ impl EncounterEngine {
             ),
             encounter_header(107, b.id, instance),
         ];
-        self.pending_battle = Some((b.id, instance));
+        self.pending_battle = Some((b.id, instance, b.spawner.guid));
         packets
     }
 
@@ -350,23 +351,23 @@ impl EncounterEngine {
     /// where the click opened the card): an out-of-reach Go starts nothing, and the
     /// caller reports the refusal (A33). `None` covers both cases.
     pub fn take_pending_battle(&mut self, position: [f32; 3]) -> Option<u32> {
-        let (id, _) = self.pending_battle.take()?;
+        let (id, _, starter) = self.pending_battle.take()?;
         // Owner 2026-11-13: Go from a hooligan's card "didn't send me into an instance": the
         // hooligan had wandered off while the card was read. Go counts from the click's spot.
         let from = self.fight_state.card_from.take();
         let clicked_near = from.is_some_and(|from| distance(position, from) <= LINKED_CLICK_REACH);
         let near = clicked_near
-            || self.battles.iter().filter(|b| b.id == id && !b.field_only).any(|b| {
+            || self.battles.iter().find(|b| b.spawner.guid == starter && !b.field_only).is_some_and(|b| {
                 let marker = self.marker_position(b);
                 distance(position, marker) <= BATTLE_SCREEN_RADIUS
-                    || self.linked_actor_near(b.spawner.guid, marker, position)
+                    || self.linked_actor_near(starter, marker, position)
             });
         near.then_some(id)
     }
 
     /// The battle whose waiting card is open, without consuming it.
     pub fn pending_battle_id(&self) -> Option<u32> {
-        self.pending_battle.map(|(id, _)| id)
+        self.pending_battle.map(|(id, _, _)| id)
     }
 
     /// L1191: whether `position` is within reach of an actor whose click opens `starter`'s card
@@ -502,7 +503,7 @@ impl EncounterEngine {
         );
         // A marker cannot inherit the previous linked actor's click location.
         self.fight_state.card_from = None;
-        self.pending_battle = Some((id, instance));
+        self.pending_battle = Some((id, instance, guid));
         EncounterOutcome {
             replies: vec![
                 details_packet(
@@ -794,7 +795,15 @@ impl EncounterEngine {
                         || threat.holds(p.guid)
                             && horizontal_distance(p.position, f.state.position) <= leash)
             };
-            let targets: Vec<&FieldParticipant> = players.iter().filter(valid).collect();
+            let mut targets: Vec<&FieldParticipant> = players.iter().filter(valid).collect();
+            // Forget anyone who left, fell, or got past the leash. A player
+            // temporarily outside the preferred attack band still owns threat.
+            f.threat.retain(|player| targets.iter().any(|p| p.guid == player));
+            // Raven uses Barrage only if no opponent is in reach of another skill
+            // (5102146), even if a distant player has built up more threat.
+            if guid == raven::GUID && targets.iter().any(|p| distance(p.position, f.state.position) <= 20.) {
+                targets.retain(|p| distance(p.position, f.state.position) <= 20.);
+            }
             let player = self.skills.kit.book.taunter(guid, now_ms)
                 .filter(|id| targets.iter().any(|p| p.guid == *id))
                 .or_else(|| threat.pick(targets.iter().map(|p| p.guid), f.target))
@@ -807,9 +816,13 @@ impl EncounterEngine {
                             .then(a.guid.cmp(&b.guid))
                     })
                 });
-            // Forget anyone who left, fell, or got past the leash: it would never catch them.
-            f.threat
-                .retain(|player| targets.iter().any(|p| p.guid == player));
+            // A flying boss holds its current perch between targets. Its own
+            // abandonment clock resets the whole scene, not a ground path home.
+            if guid == raven::GUID && player.is_none() {
+                f.motion = FieldMotion::Idle;
+                f.target = None;
+                continue;
+            }
             let position = player.map_or(home, |p| p.position);
             let delta = player.map_or(f32::MAX, |_| distance(position, f.state.position));
             f.target = player.map(|p| p.guid);
@@ -1066,7 +1079,15 @@ impl EncounterEngine {
                     continue;
                 }
                 self.field_sim.attacks.insert(guid, now_ms);
-                out.replies.push(animation(guid, attack.animation, false));
+                if let Some((ability, launch)) = attack.wire.as_deref().and_then(|key| {
+                    self.wire_state.data.projectile(key, guid, std::iter::once(victim.guid),
+                        attack.animation, attack.projectile_effect, 0)
+                }) {
+                    out.replies.push(wire::cast(guid, victim.guid, ability));
+                    out.replies.push(launch);
+                } else {
+                    out.replies.push(animation(guid, attack.animation, false));
+                }
                 let special = match &attack.special {
                     Some(special) if f.random() < special.chance => Some(special),
                     _ => None,
@@ -1087,15 +1108,27 @@ impl EncounterEngine {
                 let attack_damage = f.attack_damage(hit * self.skills.kit.book.dealt(guid), mitigation)
                     .saturating_sub(victim.absorb);
                 let damage = attack_damage.min(left);
-                if damage > 0 && self.skills.kit.table.is_some() {
-                    if shared {
-                        self.field_sim.incoming.entry(victim.guid).or_default().push((guid, damage));
-                    } else {
-                        self.arena.incoming.push(arena_ai::IncomingHit {
+                if damage > 0 && damage < left {
+                    // Field hits carry stat debuffs only. Don't turn arena control,
+                    // displacement or periodic attacks into instant field effects.
+                    let riders: Vec<_> = attack.riders.iter().filter(|r| {
+                        r.tick_ms == 0 && r.knockback == 0. && self.skills.kit.statuses
+                            .row(&r.status)
+                            .is_some_and(|row| row.speed.is_some() || row.dealt.is_some())
+                    }).cloned().collect();
+                    if self.skills.kit.table.is_some() || !riders.is_empty() {
+                        let queue = if shared {
+                            self.field_sim.incoming.entry(victim.guid).or_default()
+                        } else {
+                            // Opening starters can skip the solo arena tick that records this.
+                            self.arena.seen.insert(victim.guid, victim.position);
+                            &mut self.arena.incoming
+                        };
+                        queue.push(arena_ai::IncomingHit {
                             victim: victim.guid,
                             attacker: guid,
                             damage,
-                            riders: Vec::new(),
+                            riders,
                         });
                     }
                 }

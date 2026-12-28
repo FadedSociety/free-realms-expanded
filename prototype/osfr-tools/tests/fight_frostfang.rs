@@ -72,7 +72,6 @@ fn the_roster_is_the_captured_pack() {
         let far = (dx * dx + dz * dz).sqrt();
         assert!((27.0..=75.0).contains(&far), "{} at {far} m", slot.key);
     }
-    assert_eq!(fight.knockouts(), 10);
     let score = &fight.rules.score;
     assert_eq!(
         (
@@ -335,7 +334,7 @@ fn the_battle_plays_in_the_engine_to_the_door_and_the_score() {
     let card = engine.fight_run().unwrap().score(now + 5_000);
     let rows = score_rows(&won.replies);
     assert_eq!(rows["scoreEnemiesDefeated"], (37, -1, 37 * 300));
-    assert_eq!(rows["scorePlayerKnockouts"], (10, 10, 25_000));
+    assert_eq!(rows["scorePlayerKnockouts"], (5, 5, 25_000));
     assert!(!rows.contains_key("scoreObjectives"), "client adds its goal row");
     assert_eq!(rows["scoreTimeBonus"].2, card.time_bonus as i32);
     assert_eq!(

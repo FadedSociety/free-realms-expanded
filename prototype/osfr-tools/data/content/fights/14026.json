@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "id": 14026,
+  "kind": "battle",
+  "title_id": 141037,
+  "description_id": 385616,
+  "icon_id": 11413,
+  "difficulty": 4,
+  "entry": {"min_combat_level": 9, "starter": {"definition": "elemental", "at": [-2337.7, -32.4, 1253.7], "roam": 5}},
+  "place": {
+    "zone": 1249, "arena": "bs_random_encounter_01",
+    "arrive": [140, 6.412, 114], "heading": [0.426, 0, 0.905], "exit_door": [138, 3.822, 154]
+  },
+  "rules": {"knockouts": 5, "score": {"per_enemy": 200}},
+  "kinds": {
+    "apparition": {"name": "Ghost", "name_id": 18243, "model_id": 10, "side": "ally", "rank": "object"},
+    "vortex": {"name": "Event Cube", "name_id": 141636, "model_id": 271, "side": "ally", "rank": "object", "nameplate": "hidden", "damage": 34},
+    "bones": {
+      "definition_id": 1402601, "name": "Bones", "name_id": 141416, "model_id": 725, "rank": "object",
+      "nameplate": "normal", "max_health": 650, "overhead_effect_id": 5568,
+      "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}
+    },
+    "elemental": {
+      "definition_id": 930011, "name": "Grave Elemental", "name_id": 115851, "model_id": 767,
+      "rank": "boss", "nameplate": "normal", "overhead_effect_id": 5486, "max_health": 33000, "damage": 165,
+      "behaviour": {
+        "notice": 24, "chase_limit": 110, "leash": 110, "move_speed": 4,
+        "stance": {"move": "keep_away", "min": 0, "max": 10, "attack": "grave_bolt"},
+        "rules": [
+          {"id": "feed", "when": {"every": {"ms": 4000}}, "if": [{"tag_alive": {"tag": "bone_cluster", "min": 1}}], "do": [{"heal": {"who": "self", "pct": 6}}]},
+          {"id": "hunger", "when": {"every": {"ms": 24000, "first_ms": 6000}}, "if": [{"tag_alive": {"tag": "bone_cluster", "min": 1}}], "do": [{"say": {"text_id": 141641, "how": "bubble"}}]},
+          {"id": "hungry", "when": {"every": {"ms": 24000, "first_ms": 18000}}, "if": [{"tag_alive": {"tag": "bone_cluster", "min": 1}}], "do": [{"say": {"text_id": 141642, "how": "bubble"}}]}
+        ]
+      }
+    }
+  },
+  "actors": {
+    "first": {"definition": "apparition", "at": [148, 2.787, 131], "pose": {"effect": 5486}, "heading": -2.702},
+    "second": {"definition": "apparition", "at": [150, 3.5, 183], "pose": {"effect": 5486}, "heading": -3.1, "dormant": true},
+    "third": {"definition": "apparition", "at": [106, 5.025, 198], "pose": {"effect": 5486}, "heading": 1.9, "dormant": true},
+    "lord": {"definition": "elemental", "at": [104, 7.275, 202], "heading": 2.55, "dormant": true, "tags": ["reveal"], "protection": {"tag": "bone_cluster", "damage_percent": 1, "effect": 15223}},
+    "hill": {"definition": "bones", "at": [108, 4.025, 193], "tags": ["bone_cluster", "reveal"], "dormant": true},
+    "bank": {"definition": "bones", "at": [129, 2.771, 170], "tags": ["bone_cluster", "reveal"], "dormant": true},
+    "fork": {"definition": "bones", "at": [125, 3.1, 150], "tags": ["bone_cluster", "reveal"], "dormant": true},
+    "island": {"definition": "bones", "at": [147, 3.457, 157], "tags": ["bone_cluster", "reveal"], "dormant": true},
+    "north": {"definition": "bones", "at": [172, 3.449, 154], "tags": ["bone_cluster", "reveal"], "dormant": true},
+    "west": {"definition": "bones", "at": [158, 3.988, 132], "tags": ["bone_cluster", "reveal"], "dormant": true},
+    "south": {"definition": "bones", "at": [108, 4.111, 140], "tags": ["bone_cluster", "reveal"], "dormant": true},
+    "east": {"definition": "bones", "at": [154, 3.494, 203], "tags": ["bone_cluster", "reveal"], "dormant": true},
+    "bend": {"definition": "bones", "at": [162, 2.756, 195], "tags": ["bone_cluster", "reveal"], "dormant": true},
+    "pool_south": {"definition": "vortex", "at": [120, 2.424, 173], "tags": ["water", "reveal"], "dormant": true, "pose": {"effect": 15170}},
+    "pool_middle": {"definition": "vortex", "at": [136, 2.424, 162], "tags": ["water", "reveal"], "dormant": true, "pose": {"effect": 15170}},
+    "pool_west": {"definition": "vortex", "at": [151, 2.424, 139], "tags": ["water", "reveal"], "dormant": true, "pose": {"effect": 15170}},
+    "pool_north": {"definition": "vortex", "at": [154, 2.424, 168], "tags": ["water", "reveal"], "dormant": true, "pose": {"effect": 15170}},
+    "pool_east": {"definition": "vortex", "at": [158, 2.424, 194], "tags": ["water", "reveal"], "dormant": true, "pose": {"effect": 15170}}
+  },
+  "points": {"first": [[148, 2.787, 131]], "second": [[150, 3.5, 183]], "third": [[106, 5.025, 198]]},
+  "script": [
+    {"id": "leave", "when": {"player_within": {"point": "first", "m": 5}}, "if": [{"tag_alive": {"tag": "actor:first", "min": 1}}], "once": true,
+      "do": [{"on": "actor:first", "say": {"text_id": 141634, "how": "bubble"}}, {"on": "actor:first", "effect": {"id": 5332, "attach": true}, "wait_ms": 1800}, {"on": "actor:first", "leave": {}, "wait_ms": 400}, {"wake": {"tag": "actor:second"}}]},
+    {"id": "graves", "when": {"player_within": {"point": "second", "m": 5}}, "if": [{"tag_alive": {"tag": "actor:second", "min": 1}}], "once": true,
+      "do": [{"on": "actor:second", "say": {"text_id": 141635, "how": "bubble"}}, {"on": "actor:second", "effect": {"id": 5332, "attach": true}, "wait_ms": 1800}, {"on": "actor:second", "leave": {}, "wait_ms": 400}, {"wake": {"tag": "actor:third"}}]},
+    {"id": "warning", "when": {"player_within": {"point": "third", "m": 5}}, "if": [{"tag_alive": {"tag": "actor:third", "min": 1}}], "once": true,
+      "do": [{"on": "actor:third", "say": {"text_id": 141639, "how": "bubble"}}, {"on": "actor:third", "effect": {"id": 5388, "attach": true}, "wait_ms": 1400}, {"on": "actor:third", "leave": {}, "wait_ms": 400}, {"wake": {"tag": "reveal"}}, {"on": "actor:lord", "say": {"text_id": 141640, "how": "bubble"}, "wait_ms": 300}]},
+    {"id": "swirls", "when": {"every": {"ms": 1000}}, "if": [{"tag_alive": {"tag": "water", "min": 1}}], "do": [{"on": "water", "attack": {"id": "grave_swirl"}}]}
+  ],
+  "objectives": [{"id": "lord", "kind": "defeat", "text_id": 141569, "target": {"actor": "lord"}, "primary": true}],
+  "rewards": {
+    "coins": 25, "job_xp": 32, "wheel_coins": 1,
+    "wheel": [
+      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 2},
+      {"item_id": 75422, "name_id": 131166, "icon_id": 3721, "job": 2},
+      {"item_id": 75393, "name_id": 131137, "icon_id": 555, "job": 2},
+      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 11},
+      {"item_id": 75075, "name_id": 131959, "icon_id": 3149, "job": 11},
+      {"item_id": 75357, "name_id": 131101, "icon_id": 3721, "job": 11},
+      {"item_id": 75328, "name_id": 131072, "icon_id": 555, "job": 11},
+      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 12},
+      {"item_id": 75552, "name_id": 131296, "icon_id": 3721, "job": 12},
+      {"item_id": 75523, "name_id": 131267, "icon_id": 555, "job": 12},
+      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 32},
+      {"item_id": 75135, "name_id": 132019, "icon_id": 3127, "job": 32},
+      {"item_id": 75487, "name_id": 131231, "icon_id": 3721, "job": 32},
+      {"item_id": 75458, "name_id": 131202, "icon_id": 555, "job": 32},
+      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 35},
+      {"item_id": 75227, "name_id": 130971, "icon_id": 3721, "job": 35},
+      {"item_id": 75198, "name_id": 130942, "icon_id": 555, "job": 35},
+      {"item_id": 3082, "name_id": 422912, "icon_id": 731, "quantity": 3, "job": 43},
+      {"item_id": 75884, "name_id": 132892, "icon_id": 4973, "job": 43},
+      {"item_id": 75045, "name_id": 131929, "icon_id": 3128, "job": 43},
+      {"item_id": 75292, "name_id": 131036, "icon_id": 3721, "job": 43},
+      {"item_id": 75263, "name_id": 131007, "icon_id": 555, "job": 43}
+    ]
+  },
+  "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T191637Z: fight 14026 loaded bs_random_encounter_01. Active run and world_ready at zone 1249 (server-stdout.log:18,19); client requested bs_random_encounter_01 resources. Arrival only, not a roster or clear check."},
+    {"kind": "video", "evidence": "Gwiz8NCIyjE 0–34 s: empty radar, spirits in columns at three graves, speech and purple flash, falling rocks. 36–44 s Bones on hill, elemental over last stones, 50–70 s purple projectile, beam to Bones, feeding speech and violet water pillars. 82–124 s clustered contacts split at east end. 178–186 s return to central door. 190 s older three-KO results, 200 per enemy."},
+    {"kind": "wiki", "evidence": "Grave Danger! (FR Battle), 2013-03-09: Blackspore Grave Elemental, tier 4, defeat the Grave Lord, five KOs, 32 stars, job wheel and three potions. Later rules over the earlier recording. Ghosts triggered on approach, 32–35 per second in swirls, destroy the piles to stop feeding."},
+    {"kind": "client", "evidence": "Global.Text 141037, 385616, 141569, 141416, 141421–22, 141634–35, 141639–42. Grave Elemental 115851, not the objective 388854. Models 767, 10, 725. Class item rows from the release catalogue."},
+    {"kind": "reconstructed", "evidence": "(R) 14 and 32 s show a luminous figure with a lamp above the head. Use the nearby ghost miner, not the pair of floating eyes from model 1026. The three appearances need not all have identical bodies."},
+    {"kind": "reconstructed", "evidence": "(R) Water-outline fit to bs_random_encounter_01 at 0.625/0.5625 px per metre; nearest supported spots. Nine piles including two overlapping eastern dots and the pile under the player, five pool positions, apparitions, composites, beam, timing, damage, protection, health and pacing estimated. Tier gate and coins by convention. Shared haunted panel 11413 is not confirmed specific art."}
+  ]
+}

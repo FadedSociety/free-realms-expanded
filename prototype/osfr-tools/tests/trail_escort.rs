@@ -68,8 +68,37 @@ fn hp(packets: &[Vec<u8>], guid: u64) -> Option<u32> {
 }
 
 #[test]
+fn a_waiting_column_keeps_its_gaps_and_restarts_around_the_bend() {
+    let mut fight = trail();
+    fight["objectives"][0].as_object_mut().unwrap().remove("pressure");
+    fight["objectives"][0]["follow_m"] = json!(7);
+    fight["points"]["road_1"] = json!([[0,0,7], [10,0,7]]);
+    let mut engine = enter_trail(fight);
+    let ids = [1, 2, 3, 4].map(|n| guid(&engine, &format!("captain_{n}")));
+    let mut positions = [[0.; 3]; 4];
+    let mut advance = |player, ticks: std::ops::RangeInclusive<u64>| {
+        for tick in ticks {
+            let out = engine.tick(player, BRAWLER, 1000 + 250 * tick).unwrap();
+            for (i, id) in ids.iter().enumerate() {
+                if let Some(at) = moved(&out.replies, *id) { positions[i] = at; }
+            }
+        }
+        positions
+    };
+    let waiting = advance([0.; 3], 1..=24);
+    assert_eq!(waiting, [[1.,0.,7.], [0.,0.,6.], [0.,0.,4.], [0.,0.,2.]]);
+    let resumed = advance([3.,0.,7.], 25..=28);
+    assert_eq!(resumed, [[5.,0.,7.], [3.,0.,7.], [1.,0.,7.], [0.,0.,6.]]);
+}
+
+#[test]
 fn first_arrival_heals_survivors_and_the_rear_still_rounds_the_bend_after_reload() {
-    let mut engine = enter_trail(trail());
+    let mut fight = trail();
+    fight["script"] = json!([{
+        "id":"hearts", "when":{"objective_done":{"id":"tower_1"}}, "once":true,
+        "do":[{"on":"captains", "effect":{"id":55}, "wait_ms":250}]
+    }]);
+    let mut engine = enter_trail(fight);
     let lead = guid(&engine, "captain_1");
     let rear = guid(&engine, "captain_2");
     let fallen = guid(&engine, "captain_3");
@@ -102,11 +131,45 @@ fn first_arrival_heals_survivors_and_the_rear_still_rounds_the_bend_after_reload
     assert_eq!(hp(&reload, rear), Some(85));
     assert!(!spawned(&reload).contains(&fallen));
     let step = engine.tick([0.; 3], BRAWLER, 2750).unwrap().replies;
+    let mut hearts: Vec<_> = step.iter()
+        .filter(|p| p.starts_with(&[35, 0, 16, 0]) && p[20..24] == 55_i32.to_le_bytes())
+        .map(|p| u64::from_le_bytes(p[4..12].try_into().unwrap())).collect();
+    hearts.sort_unstable();
+    assert_eq!(hearts, [lead, rear, guid(&engine, "captain_4")], "only survivors get the delayed pulse");
     assert_eq!(moved(&step, lead), Some([1., 0., 6.]));
     assert_eq!(moved(&step, rear), Some([0., 0., 5.]));
     for t in (3000..=6000).step_by(250) {
         engine.tick([0.; 3], BRAWLER, t).unwrap();
     }
+    assert!(engine.fight_run().unwrap().exit_is_open());
+}
+
+#[test]
+fn captured_tower_stays_secure_when_the_remaining_captains_fall_during_the_boss_fight() {
+    let mut fight = trail();
+    let goals = fight["objectives"].as_array_mut().unwrap();
+    goals.truncate(1);
+    goals.push(json!({"id":"boss", "kind":"defeat", "target":{"actor":"guard"}, "primary":true}));
+    let mut engine = enter_trail(fight);
+    let lead = guid(&engine, "captain_1");
+    let guard = guid(&engine, "guard");
+    let tick = |e: &mut EncounterEngine, t| e.tick([0.; 3], BRAWLER, t).unwrap().replies;
+    for t in (1250..=2500).step_by(250) {
+        tick(&mut engine, t);
+    }
+    assert_eq!(engine.fight_run().unwrap().goal("tower_1"), Some((GoalState::Done, 1, 1)));
+    // 100 - 40 + 25 at the tower, then one 40 HP hit per second, no more healing.
+    assert_eq!(hp(&tick(&mut engine, 3250), lead), Some(45));
+    assert_eq!(hp(&engine.on_zone_ready(BRAWLER, 3500).unwrap().replies, lead), Some(45));
+    for t in (3750..=6000).step_by(250) {
+        tick(&mut engine, t);
+    }
+    let run = engine.fight_run().unwrap();
+    assert_eq!(run.life(lead), Some(Life::Dead));
+    assert_eq!(run.goal("tower_1"), Some((GoalState::Done, 1, 1)));
+    assert_eq!(run.goal("boss").unwrap().0, GoalState::Active);
+    assert!(!run.exit_is_open());
+    engine.attack(guard, [0., 0., 2.], BRAWLER, 0, 6750).unwrap();
     assert!(engine.fight_run().unwrap().exit_is_open());
 }
 

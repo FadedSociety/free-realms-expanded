@@ -559,7 +559,7 @@ fn a_save_in_a_zone_nothing_claims_still_logs_in() {
 }
 
 /// A88: a table teleport must not drop the player inside the chess / Spot-the-Difference /
-/// cooking table, and the three dungeon-gate battle mouths must not land at the gate's own spot.
+/// cooking table, and dungeon arrivals must clear the gate itself.
 #[test]
 fn no_table_or_gate_teleport_lands_inside() {
     let points = points();
@@ -585,7 +585,7 @@ fn no_table_or_gate_teleport_lands_inside() {
         );
     }
 
-    for id in [60i64, 84, 90] {
+    for id in [60i64, 62, 64, 71, 78, 84, 90] {
         let point = points
             .iter()
             .find(|p| p["id"].as_i64().unwrap() == id)
@@ -595,5 +595,20 @@ fn no_table_or_gate_teleport_lands_inside() {
         let pos = vec3(&point["position"]);
         let d = ((spawn[0] - pos[0]).powi(2) + (spawn[2] - pos[2]).powi(2)).sqrt();
         assert!(d >= 2.0, "{id} {name}: lands {d:.2} m from its own gate");
+        if id == 64 {
+            // The guard stands on the south side. A landing behind the fence can
+            // pass the server's range test but traps the player on the wrong side.
+            assert!(spawn[2] < pos[2]);
+        }
+        if id == 62 {
+            // The path is on the +Z side of the hive steps.
+            assert!(spawn[2] > pos[2]);
+        }
+        if matches!(id, 62 | 64 | 71 | 78) {
+            // Facing away can leave the player in range but without an X prompt.
+            assert!(d <= 7.0, "{name}: beyond interaction range");
+            let facing = vec3(&point["facing"]);
+            assert!((pos[0] - spawn[0]) * facing[0] + (pos[2] - spawn[2]) * facing[2] > 0.99 * d);
+        }
     }
 }

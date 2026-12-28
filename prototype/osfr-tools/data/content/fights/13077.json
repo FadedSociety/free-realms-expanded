@@ -24,6 +24,7 @@
   },
   "actors": {
     "survivor": {"definition": "thirst_crazed", "at": [1049.7, 85.67, 1268.3], "heading": 0.06},
+    "fallen": {"definition": "thirst_crazed", "at": [1049.7, 85.67, 1268.3], "heading": 0.06, "dormant": true, "pose": {"animation": 1152}},
     "descent_1": {"definition": "scavenger", "at": [1033, 86.58, 1227], "heading": 0.278, "tags": ["descent", "descent_scavenger"]},
     "descent_2": {"definition": "scavenger", "at": [1044, 85.71, 1229], "heading": -0.447, "tags": ["descent", "descent_scavenger"]},
     "descent_3": {"definition": "scavenger", "at": [1056, 85.0, 1226], "heading": -1.451, "tags": ["descent", "descent_scavenger"]},
@@ -87,7 +88,7 @@
     {"id": "bonus", "kind": "defeat", "text_id": 408295, "target": {"tag": "bandits"}, "count": 10, "bonus": true}
   ],
   "script": [
-    {"id": "last_words", "when": {"fight_started": {"after_ms": 1350}}, "once": true, "do": [{"on": "actor:survivor", "say": {"text_id": 435972}}, {"on": "actor:survivor", "animation": {"id": 1151}, "wait_ms": 1450}, {"on": "actor:survivor", "animation": {"id": 1152}, "wait_ms": 1200}]},
+    {"id": "last_words", "when": {"fight_started": {"after_ms": 1350}}, "once": true, "do": [{"on": "actor:survivor", "say": {"text_id": 435972}}, {"on": "actor:survivor", "animation": {"id": 1151}, "wait_ms": 1450}, {"on": "actor:survivor", "leave": {}, "wait_ms": 1200}, {"wake": {"tag": "actor:fallen"}}]},
     {"id": "bridge_hunter_hurt", "when": {"signal": {"name": "bridge_hunter_hurt"}}, "do": [{"on": "bridge_water_seeker", "animation": {"id": 1111}}]},
     {"id": "bridge_empower", "when": {"signal": {"name": "bridge_empower"}}, "do": [{"on": "bridge_water_seeker", "animation": {"id": 1112}}]},
     {"id": "bridge_revive", "when": {"signal": {"name": "bridge_revive"}}, "do": [{"on": "bridge_water_seeker", "animation": {"id": 1113}}]},
@@ -100,8 +101,8 @@
     {"id": "rim_hunter_hurt", "when": {"signal": {"name": "rim_hunter_hurt"}}, "do": [{"on": "rim_water_seeker", "animation": {"id": 1111}}]},
     {"id": "rim_empower", "when": {"signal": {"name": "rim_empower"}}, "do": [{"on": "rim_water_seeker", "animation": {"id": 1112}}]},
     {"id": "rim_revive", "when": {"signal": {"name": "rim_revive"}}, "do": [{"on": "rim_water_seeker", "animation": {"id": 1113}}]},
-    {"id": "challenge", "when": {"player_within": {"point": "approach", "m": 16}}, "once": true, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "do": [{"on": "actor:boss", "say": {"text_id": 437020, "how": "white"}}]},
-    {"id": "rampant_growth", "when": {"every": {"ms": 44000, "first_ms": 13000}}, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "do": [{"on": "actor:boss", "say": {"text_id": 436143, "how": "white"}}, {"on": "actor:boss", "animation": {"id": 1133}}, {"wake": {"tag": "thorn_guard"}}, {"wait_ms": 12000, "on": "thorn_guard", "withdraw": {}}]},
+    {"id": "challenge", "when": {"player_within": {"point": "approach", "m": 16}}, "once": true, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "do": [{"on": "actor:boss", "say": {"text_id": 437020, "how": "white"}}, {"signal": {"name": "grow_thorns"}, "wait_ms": 6000}]},
+    {"id": "rampant_growth", "when": {"signal": {"name": "grow_thorns"}}, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "do": [{"on": "actor:boss", "say": {"text_id": 436143, "how": "white"}}, {"on": "actor:boss", "animation": {"id": 1133}}, {"wake": {"tag": "thorn_guard"}}, {"wait_ms": 12000, "on": "thorn_guard", "withdraw": {}}, {"signal": {"name": "grow_thorns"}, "wait_ms": 32000}]},
     {"id": "end_growth", "when": {"died": {"tag": "actor:boss"}}, "once": true, "do": [{"on": "thorn_guard", "withdraw": {}}]}
   ],
   "rewards": {
@@ -111,6 +112,7 @@
     "bonus_by_job": {"35": [75738, 75739, 75740, 75741, 75742, 75743, 75744, 75745, 75746, 75747, 75748, 75749], "43": [75859, 75860, 75861, 75862, 75863, 75864, 75865, 75866, 75867, 75868, 75869, 75870], "11": [76084, 76085, 76086, 76087, 76088, 76089, 76090, 76091, 76092, 76093, 76094, 76095], "2": [76214, 76215, 76216, 76217, 76218, 76219, 76220, 76221, 76222, 76223, 76224, 76225], "32": [76324, 76325, 76326, 76327, 76328, 76329, 76330, 76331, 76332, 76333, 76334, 76335], "12": [76394, 76397, 76398, 76401, 76402, 76405, 76406, 76409]}
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261228T023821Z: fight 13077 loaded gw_monster_mesa (server-stdout.log:1082–1083, zone 256671), arrival (1050,85.62,1273). Survivor recovered after a one-shot 1152 and Jake spoke while the player was still at the entrance. (R) Hold com_death_static_01 after the fall. rWTxDOHv-eY 170–176 s: the summit challenge precedes the shield by about six seconds, not a timer from zone entry."},
     {"kind": "video", "evidence": "rWTxDOHv-eY 2–212 s: entry, three rock bridges, two watering holes and the summit exit registered to gw_monster_mesa minimap tiles."},
     {"kind": "client", "evidence": "gw_monster_mesa.gzne, gw_monster_mesaAreas.xml 6023 and sv_bridge_rock_large_01.adr at (1152,1202), (1308,1016) and (1049,824)."},
     {"kind": "video", "evidence": "rWTxDOHv-eY 0–6s: white Thirst-crazed Sandscale pleads and falls. 12–54s: Scavengers, first rock crossing, Jumping Cactus and Coyote Juice Bottle. 64–80s: lower spring, 436132 and 408147. 88–96s green Bandits; 108–172s flowers, 4/10 and 6 coins. 172–212s: challenge, Jake shield bark, white shock rings, 584 and 167 hits, zero bar and exit with unfinished bonus."},

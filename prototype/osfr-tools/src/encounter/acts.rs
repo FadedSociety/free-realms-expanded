@@ -23,7 +23,7 @@ use super::brain::{Act, Flags, Memory, Place, TargetRule, View, Who};
 use super::*;
 
 /// (R) The disposition of an enemy that gave up: the talk-to value the cave guide spawns with.
-const YIELDED_DISPOSITION: i32 = 2;
+pub(super) const YIELDED_DISPOSITION: i32 = 2;
 
 
 /// The engine field `brain_state`: what `behaviours.json` and `attacks.json` hold besides
@@ -193,17 +193,42 @@ impl EncounterEngine {
         }
     }
 
-    /// A player hit landed on enemy `guid` for `dealt`, leaving it `hp` of `max_health`.
+    /// A player or ally removed `dealt` health from enemy `guid`, leaving `hp` of `max_health`.
     /// The brain answers at once (a summon ladder shows in the same reply as the hit).
     pub(super) fn enemy_hit_taken(
         &mut self,
         guid: u64,
-        _dealt: u32,
+        dealt: u32,
         hp: u32,
-        _max_health: u32,
+        max_health: u32,
         now_ms: u64,
         out: &mut EncounterOutcome,
     ) {
+        // Vale n5B-UbM6Rco 52–64s: full strip while the hound protects the
+        // Stranger. Toolbar casts prefer the guard; explicit hits can deal zero.
+        if self.arena.lead_boss.is_none()
+            && let Some(boss) = self.fight_run().and_then(|r| r.ward_bar(guid))
+            && self.enemy(boss).is_some_and(|(a, s)| s.health == a.max_health)
+        {
+            self.arena.lead_boss = Some(boss);
+            out.replies.push(boss_display(boss, true));
+        }
+        // A rescued ally can also be the first to damage an unguarded boss.
+        if dealt > 0 && hp + dealt == max_health && self.arena.lead_boss != Some(guid)
+            && let Some((actor, _)) = self.enemy(guid)
+            && actor.boss && !actor.shows_boss_bar(max_health)
+        {
+            out.replies.push(boss_display(guid, true));
+            // ScriptsBase.lua:5868 displays Bosses[0]. BJy3sgpdqpw 512–516:
+            // let the second boss take focus, keeping the first as a fallback.
+            if actor.boss_bar_hit_to_results && self.state.active.is_some()
+                && let Some(peer) = self.arena.lead_boss.replace(guid)
+                && peer != guid && self.enemy(peer).is_some_and(|(_, s)| s.health > 0)
+            {
+                out.replies.push(boss_display(peer, false));
+                out.replies.push(boss_display(peer, true));
+            }
+        }
         let field = self.brain_in_field(guid);
         let memory = self.memory(guid, field);
         memory.hit();
@@ -236,8 +261,13 @@ impl EncounterEngine {
             self.think(guid, now_ms, out);
         }
         let death = self.arena.verdict.take().unwrap_or(Death::Die);
+        // Keep the standing NPC visible to late joiners and on a scene reload.
+        if death == Death::Yield && let Some(run) = self.run.run.as_mut() {
+            run.bind.shown.insert(guid);
+        }
         if death != Death::Survive {
             self.arena.fallen.insert(guid, now_ms);
+            self.arena.stop_floor(Some(guid), out);
             self.arena.tagged.remove(&guid);
         }
         death
@@ -320,6 +350,7 @@ impl EncounterEngine {
     /// Start of an arena tick: turn the signals over, and carry out the departures that
     /// are due.
     pub(super) fn arena_upkeep(&mut self, now_ms: u64, out: &mut EncounterOutcome) {
+        self.arena.enemy_tick_ms = now_ms;
         self.arena.turn_signals();
         let (due, later): (Vec<_>, Vec<_>) = std::mem::take(&mut self.arena.leaving)
             .into_iter()
@@ -395,7 +426,7 @@ impl EncounterEngine {
             night: false,
         };
         let mut acts = Vec::new();
-        brain::step(&program, memory, &view, &mut acts);
+        brain::react(&program, memory, &view, self.skills.stunned(guid, now_ms), f32::INFINITY, &mut acts);
         for act in acts {
             self.apply_act(guid, &act, now_ms, out);
         }
@@ -488,6 +519,10 @@ impl EncounterEngine {
         }
     }
 
+    fn encounter_point(&self, name: &str) -> Option<[f32; 3]> {
+        self.fight_run()?.definition().points.get(name)?.first().copied()
+    }
+
     /// `relocate`: be somewhere else at once, facing the target. The spot stays within the
     /// enemy's leash of its home so it cannot leave the arena floor (or its camp).
     #[allow(clippy::too_many_arguments)]
@@ -556,8 +591,13 @@ impl EncounterEngine {
                     home[2] + leash * angle.sin(),
                 ]
             }
-            // Named points belong to the fight file (the director); without one it stays.
-            Place::Point(_) => from,
+            Place::Point(name) => {
+                if field {
+                    return;
+                }
+                let Some(point) = self.encounter_point(name) else { return };
+                point
+            }
         };
         let spot = if inside(spot) {
             spot
@@ -654,6 +694,12 @@ impl EncounterEngine {
                     .push(composite_effect(a.guid, visuals.mound_effect, *position));
             }
             out.replies.push(self.spawn(a, *position, 0));
+            // Mounds and outlets already supply the emergence visual.
+            if !mound && outlet.is_none()
+                && let Some(packet) = self.fight_run().and_then(|run| run.wake_effect(a.guid))
+            {
+                out.replies.push(packet);
+            }
             out.replies
                 .extend(enemy_health(a.guid, a.max_health, a.max_health));
             out.replies
@@ -722,6 +768,10 @@ impl EncounterEngine {
         let mut centre = match at {
             Place::Target => target.unwrap_or(from),
             Place::Ring | Place::Points => home,
+            Place::Point(name) => {
+                let Some(point) = self.encounter_point(name) else { return };
+                point
+            }
             _ => from,
         };
         let spread = match at {
@@ -931,8 +981,8 @@ impl EncounterEngine {
         }
     }
 
-    /// `status`: a stun on enemies uses the engine's stun. Anything on a player waits for
-    /// the shared status table (P2) and is written to the fight log so it can be seen.
+    /// Enemy self-buffs use the same status book as attacks. Stuns retain the arena's
+    /// movement and attack lock; player-directed actions are logged here.
     #[allow(clippy::too_many_arguments)]
     fn status(
         &mut self,
@@ -944,6 +994,13 @@ impl EncounterEngine {
         field: bool,
         out: &mut EncounterOutcome,
     ) {
+        if matches!(to, Who::Own) && !field && id != "stun" {
+            // apply_status treats a missing or dormant guid as the player.
+            if self.enemy(guid).is_some() {
+                self.apply_status(guid, id, ms, now_ms, out);
+            }
+            return;
+        }
         let name = self
             .enemy(guid)
             .map(|(a, _)| a.name.clone())

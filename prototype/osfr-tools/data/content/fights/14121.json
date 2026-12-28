@@ -1,0 +1,100 @@
+{
+  "schema_version": 1,
+  "id": 14121,
+  "kind": "battle",
+  "title_id": 73989,
+  "description_id": 74047,
+  "icon_id": 898,
+  "difficulty": 5,
+  "entry": {"min_combat_level": 13, "starter": {"definition": "pest", "at": [-404.6, -90.33, 2433], "roam": 5}},
+  "place": {
+    "zone": 1247, "arena": "bw_random_encounter_03",
+    "arrive": [140.78, 0.74, 140.22], "heading": [-0.03, 0, 0.99955], "exit_door": [145.97, 0.6, 150.95]
+  },
+  "rules": {"knockouts": 10, "score": {"per_enemy": 300}},
+  "kinds": {
+    "pest": {
+      "definition_id": 930016, "name": "Nettleseed Pest", "name_id": 73988, "model_id": 160, "texture_alias": "man eating fungus",
+      "rank": "normal", "max_health": 7500, "damage": 110, "behaviour": "nettleseed_split"
+    },
+    "offspring": {
+      "definition_id": 1412101, "name": "Nettleseed Pest Spawn", "name_id": 74001, "model_id": 160, "texture_alias": "man eating fungus",
+      "rank": "minion", "scale": 0.65, "max_health": 2450, "damage": 55,
+      "behaviour": {"notice": 11, "move_speed": 4, "stance": {"move": "chase", "attack": "pest_bite"}}
+    }
+  },
+  "actors": {
+    "path": {"definition": "pest", "at": [140, 1.215, 155], "heading": 3.089, "behaviour": {"preset": "nettleseed_split", "patrol_to": [144, 0.768, 155]}},
+    "west": {"definition": "pest", "at": [110, 1.107, 144], "heading": 1.693, "behaviour": {"preset": "nettleseed_split", "patrol_to": [117, 1.039, 144]}},
+    "bank_1": {"definition": "pest", "at": [114.92, 0.064, 172.05], "heading": 2.459},
+    "bank_2": {"definition": "pest", "at": [115.61, 0.191, 168.1], "heading": 2.407},
+    "hollow_1": {"definition": "pest", "at": [138, -1.672, 180], "heading": 3.072},
+    "hollow_2": {"definition": "pest", "at": [142, -1.336, 179], "heading": -3.11},
+    "east_1": {"definition": "pest", "at": [157, 0.881, 165], "heading": -2.562},
+    "east_2": {"definition": "pest", "at": [160, 0.506, 167], "heading": -2.519},
+    "east_3": {"definition": "pest", "at": [159, 1.09, 162], "heading": -2.445},
+    "spawn_1": {"definition": "offspring", "at": [140, 1.215, 155], "dormant": true, "tags": ["offspring", "brood"]},
+    "spawn_2": {"definition": "offspring", "at": [110, 1.107, 144], "dormant": true, "tags": ["offspring", "brood"]},
+    "spawn_3": {"definition": "offspring", "at": [114.92, 0.064, 172.05], "dormant": true, "tags": ["offspring", "brood"]},
+    "spawn_4": {"definition": "offspring", "at": [115.61, 0.191, 168.1], "dormant": true, "tags": ["offspring", "brood"]},
+    "spawn_5": {"definition": "offspring", "at": [138, -1.672, 180], "dormant": true, "tags": ["offspring", "brood"]},
+    "spawn_6": {"definition": "offspring", "at": [142, -1.336, 179], "dormant": true, "tags": ["offspring", "brood"]},
+    "spawn_7": {"definition": "offspring", "at": [157, 0.881, 165], "dormant": true, "tags": ["offspring", "brood"]},
+    "spawn_8": {"definition": "offspring", "at": [160, 0.506, 167], "dormant": true, "tags": ["offspring", "brood"]},
+    "spawn_9": {"definition": "offspring", "at": [159, 1.09, 162], "dormant": true, "tags": ["offspring", "brood"]}
+  },
+  "script": [],
+  "objectives": [
+    {"id": "main", "kind": "defeat", "text_id": 74039, "target": {"definition": "pest"}, "reinforcements": {"tag": "offspring"}, "primary": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 74058, "target": {"definition": "pest"}, "reinforcements": {"tag": "offspring", "limit": 5}, "bonus": true}
+  ],
+  "rewards": {
+    "coins": 0, "job_xp": 40, "wheel_coins": 77,
+    "wheel": [
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
+      {"item_id": 76252, "name_id": 133260, "icon_id": 2491, "job": 2},
+      {"item_id": 75389, "name_id": 131133, "icon_id": 1202, "job": 2},
+      {"item_id": 75417, "name_id": 131161, "icon_id": 3720, "job": 2},
+      {"item_id": 75423, "name_id": 131167, "icon_id": 3721, "job": 2},
+      {"item_id": 75110, "name_id": 131994, "icon_id": 3152, "job": 2},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
+      {"item_id": 76122, "name_id": 133130, "icon_id": 2354, "job": 11},
+      {"item_id": 75324, "name_id": 131068, "icon_id": 1202, "job": 11},
+      {"item_id": 75352, "name_id": 131096, "icon_id": 3720, "job": 11},
+      {"item_id": 75358, "name_id": 131102, "icon_id": 3721, "job": 11},
+      {"item_id": 75080, "name_id": 131964, "icon_id": 3122, "job": 11},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
+      {"item_id": 76437, "name_id": 133445, "icon_id": 5665, "job": 12},
+      {"item_id": 75170, "name_id": 132054, "icon_id": 3160, "job": 12},
+      {"item_id": 75519, "name_id": 131263, "icon_id": 1202, "job": 12},
+      {"item_id": 75547, "name_id": 131291, "icon_id": 3720, "job": 12},
+      {"item_id": 75553, "name_id": 131297, "icon_id": 3721, "job": 12},
+      {"item_id": 76362, "name_id": 133370, "icon_id": 2516, "job": 32},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
+      {"item_id": 75454, "name_id": 131198, "icon_id": 1202, "job": 32},
+      {"item_id": 75482, "name_id": 131226, "icon_id": 3720, "job": 32},
+      {"item_id": 75488, "name_id": 131232, "icon_id": 3721, "job": 32},
+      {"item_id": 75140, "name_id": 132024, "icon_id": 3219, "job": 32},
+      {"item_id": 75194, "name_id": 130938, "icon_id": 1202, "job": 35},
+      {"item_id": 75222, "name_id": 130966, "icon_id": 3720, "job": 35},
+      {"item_id": 75228, "name_id": 130972, "icon_id": 3721, "job": 35},
+      {"item_id": 75020, "name_id": 131904, "icon_id": 3106, "job": 35},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
+      {"item_id": 75776, "name_id": 132784, "icon_id": 2387, "job": 35},
+      {"item_id": 75897, "name_id": 132905, "icon_id": 4983, "job": 43},
+      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
+      {"item_id": 75050, "name_id": 131934, "icon_id": 3126, "job": 43},
+      {"item_id": 75259, "name_id": 131003, "icon_id": 1202, "job": 43},
+      {"item_id": 75287, "name_id": 131031, "icon_id": 3720, "job": 43},
+      {"item_id": 75293, "name_id": 131037, "icon_id": 3721, "job": 43}
+    ],
+    "drops": []
+  },
+  "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T200653Z: fight 14121 loaded bw_random_encounter_03. Active run and world_ready at zone 1247 (server-stdout.log:18,19); client requested bw_random_encounter_03 resources. Arrival only, not a roster or clear check."},
+    {"kind": "client", "evidence": "Global.Text 73988-9, 74001, 74039-40, 74047-49, 74051, 74058 and 74062: warn before a split, interrupt or knock out; no more than five successful splits. The parent uses the local 930016 projection, model 160."},
+    {"kind": "wiki", "evidence": "Mushroom Mania (FR Battle), Fanbyte 2010-02-02: solitary wanderers, pairs and trios, stun/freeze prevention and ten knockouts. Build Guides/Content/Dungeons/Mushroom Mania.md: level 13, 40 stars, 77 coin slot and six prizes per class. Later guide lists Mystery Pack instead of the earlier potion. 108 coins are members only, not a general payout."},
+    {"kind": "reference", "evidence": "Entrance 13033 and BJX Battles.json 56 agree on zone 1247, entry and exit. The latter supplies the icon and heading; its Gigas waves do not match the recorded pest names or split mechanic."},
+    {"kind": "reconstructed", "evidence": "(R) No interior footage identified. Two singles, two pairs and a trio, patrols and positions on the 1247 floor, stats and warning interval estimated. One child per parent; smaller model 160 with local child id. The nine parents set the HUD denominator; live spawn must also be cleared. No separate bonus payout established."}
+  ]
+}

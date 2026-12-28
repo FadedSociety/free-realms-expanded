@@ -41,6 +41,7 @@ pub mod kits;
 pub mod pacing;
 mod pickups;
 mod power_up_use;
+pub(crate) mod raven;
 mod restore;
 mod revive;
 pub mod scale;
@@ -261,9 +262,12 @@ struct Actor {
     #[serde(default)]
     #[allow(dead_code)]
     tags: Vec<String>,
-    /// Absent when the fight starts, until woken; unlike `summon_below_percent` it counts to goals.
+    /// Inactive until woken; unlike `summon_below_percent` it counts to goals.
     #[serde(default)]
     dormant: bool,
+    /// While dormant, visible but neutral, without combat relevance or a health bar.
+    #[serde(default)]
+    staged: bool,
 }
 
 impl Actor {
@@ -531,8 +535,10 @@ pub struct EncounterReward {
     pub coins: u32,
     /// Only a victory carries a results card. The wheel displays this part of `coins` itself.
     pub victory_wheel_coins: Option<u32>,
-    /// (Pile, collector) for the private coin notification after a successful grant.
-    pub coin_pickup: Option<(u64, u64)>,
+    /// Index in `items` already displayed by the wheel landing (39/45), if any.
+    pub victory_wheel_item: Option<usize>,
+    /// (Source, recipient) for a private mid-run grant shown again in the results total.
+    pub reward_toast: Option<(u64, u64)>,
     pub items: Vec<(i32, u32)>,
     /// Chance drops: granted only if the bag has room; a full bag loses the drop silently and never the rest. The developer `realm win` (debug_win) clears them, so the dev route never grants one.
     pub bonus_items: Vec<(i32, u32)>,
@@ -664,10 +670,11 @@ pub struct EncounterEngine {
     paid_revive_cost: u32,
     battles: Arc<Vec<FieldBattle>>,
     skirmishes: Option<Arc<skirmish::Policy>>,
-    /// Start screen shown for (battle id, instance id); Go (41/108) starts it.
+    /// Start screen shown for (battle id, instance id, starter GUID). Two
+    /// distant starters may share a fight, but never each other's Go radius.
     /// Session-local: cleared by a successful `begin`, by a close/leave
     /// packet, and by Go once the player has left the marker; never saved.
-    pending_battle: Option<(u32, i32)>,
+    pending_battle: Option<(u32, i32, u64)>,
     // Ground heights (osfr-terrain grids); without them enemies keep the
     // heights they interpolate.
     terrain: Option<Arc<Terrain>>,
@@ -1013,7 +1020,7 @@ impl EncounterEngine {
             crate::abilities::build_energy(self.energy, self.energy),
         ];
         if was_down {
-            out.push(respawn_hide());
+            out.push(respawn_hide(self.state.active.as_ref()));
             out.push(self.knockout_state(false));
         }
         out
@@ -1107,7 +1114,7 @@ impl EncounterEngine {
     }
     pub(crate) fn pending_battle_matches(&self, inner: &[u8]) -> bool {
         self.pending_battle
-            .is_some_and(|(battle, instance)| matches_battle_request(inner, battle, instance))
+            .is_some_and(|(battle, instance, _)| matches_battle_request(inner, battle, instance))
     }
 
     fn next_battle_instance(&self) -> i32 {
@@ -1120,11 +1127,25 @@ impl EncounterEngine {
     }
 
     pub(crate) fn cancel_battle_card(&mut self) {
-        if let Some((_, instance)) = self.pending_battle.take() {
+        if let Some((_, instance, _)) = self.pending_battle.take() {
             self.retire_battle_instance(instance);
             self.fight_state.dismissed_battle = None;
         }
         self.fight_state.card_from = None;
+    }
+
+    /// A canceled preview can leave the native hub holding the old game. The
+    /// next portal launch has no intervening Go card to replace that game.
+    fn close_battle_preview(&mut self) -> EncounterOutcome {
+        let Some((battle, instance, _)) = self.pending_battle else {
+            return EncounterOutcome::default();
+        };
+        self.cancel_battle_card();
+        self.fight_state.dismissed_battle = Some(battle);
+        EncounterOutcome {
+            replies: vec![wire::terminate(battle, instance)],
+            ..Default::default()
+        }
     }
 
     pub fn reset_session(&mut self) {
@@ -1133,6 +1154,7 @@ impl EncounterEngine {
         self.armed = false;
         self.results_presented = false;
         self.fight_state.dismissed_battle = None;
+        self.fight_state.briefing = None;
         self.last_attack = None;
         self.last_tick = None;
         self.field_sim.attacks.clear();
@@ -1313,11 +1335,13 @@ impl EncounterEngine {
         }
         let mut deferred_bars = false;
         for (a, s) in d.enemies.iter().zip(&active.enemies) {
-            if s.health > 0 && !s.dormant {
+            if a.staged && s.dormant && s.health > 0 {
+                out.replies.push(self.spawn(a, self.ground().snapped(a.position), 1));
+            } else if s.health > 0 && !s.dormant {
                 out.replies.push(self.spawn(a, s.position, 0));
                 out.replies.extend(enemy_health(a.guid, s.health, a.max_health));
                 guids.push(a.guid);
-                if a.shows_boss_bar(s.health) {
+                if self.arena.lead_boss == Some(a.guid) || a.shows_boss_bar(s.health) {
                     if a.boss_bar_hit_to_results && self.arena.lead_boss.is_some_and(|lead| lead != a.guid) {
                         deferred_bars = true;
                     } else {
@@ -1338,6 +1362,7 @@ impl EncounterEngine {
         // L1213: the talk cursor only when a guide leads the list; without one, the first enemy
         // took the talk cursor.
         out.replies.extend(instance_relevance(&guids, d.guide.is_some()));
+        self.arena.show_floor(&self.content.template, now_ms, &mut out);
         let directed = self.run_goals(&mut out);
         if !directed {
             let (count, goal) = if d.completion_only {
@@ -1394,6 +1419,9 @@ impl EncounterEngine {
         if !valid_position(position) {
             return Err(invalid("invalid encounter player position"));
         }
+        if op == 26 && let Some(out) = self.briefing_packet(inner, position, now_ms)? {
+            return Ok(out);
+        }
         if op == 39 {
             if inner.len() < 3 {
                 return Err(invalid("truncated minigame request"));
@@ -1442,9 +1470,7 @@ impl EncounterEngine {
                 {
                     self.exit()
                 } else {
-                    // Closing the start screen releases its pending Go.
-                    self.cancel_battle_card();
-                    Ok(EncounterOutcome::default())
+                    Ok(self.close_battle_preview())
                 }
             }
 
@@ -1459,7 +1485,7 @@ impl EncounterEngine {
                         return self.leave(now_ms);
                     }
                 } else if self.pending_battle_matches(inner) {
-                    self.cancel_battle_card();
+                    return Ok(self.close_battle_preview());
                 }
                 Ok(EncounterOutcome::default())
             }
@@ -1722,8 +1748,8 @@ impl EncounterEngine {
                 &mut out,
             );
         }
-        // Enemy swings can be shared, but each member owns their poison and its clock.
-        total_damage = total_damage.saturating_add(self.skills.kit.book.poison_damage(now_ms));
+        // Enemy swings can be shared, but each member owns their status clocks.
+        total_damage = total_damage.saturating_add(self.periodic_damage(position, now_ms, &mut out));
         self.take_enemy_damage(total_damage, now_ms, &mut out);
         if self.arena.acting.is_none() {
             self.react_to_arena_hits(now_ms, &mut out)?;
@@ -1764,7 +1790,7 @@ impl EncounterEngine {
     fn close_fight_bars(&self, active: &ActiveEncounter, replies: &mut Vec<Vec<u8>>) {
         let Some(d) = self.dungeon_for(active.encounter_id) else { return };
         for (actor, state) in d.enemies.iter().zip(&active.enemies) {
-            if !state.dormant && actor.shows_boss_bar(state.health)
+            if !state.dormant && (self.arena.lead_boss == Some(actor.guid) || actor.shows_boss_bar(state.health))
                 && (actor.boss_bar_hit_to_results || (active.phase == EncounterPhase::Lost && state.health > 0))
             {
                 replies.push(boss_display(actor.guid, false));

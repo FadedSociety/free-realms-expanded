@@ -30,6 +30,129 @@ fn state(replay: &Replay, goal: &str) -> (GoalState, u32, u32) {
         .unwrap_or_else(|| panic!("no goal {goal}"))
 }
 
+fn reinforcement_fight() -> Value {
+    let mut file = fight(
+        600,
+        json!({
+            "actors": {
+                "one": {"definition": "mage", "at": [0, 0, 10]},
+                "two": {"definition": "mage", "at": [1, 0, 10]},
+                "sixth": {"definition": "grunt", "at": [6, 0, 5], "dormant": true, "tags": ["adds"]},
+                "reserve": {"definition": "grunt", "at": [7, 0, 5], "dormant": true, "tags": ["adds"]}
+            },
+            "objectives": [
+                {"id": "clear", "kind": "defeat", "target": {"definition": "mage"},
+                 "reinforcements": {"tag": "adds"}},
+                {"id": "bonus", "kind": "defeat", "bonus": true, "target": {"definition": "mage"},
+                 "reinforcements": {"tag": "adds", "limit": 5}}
+            ],
+            "script": [
+                {"id": "first", "when": {"signal": {"name": "five"}}, "do": [{"wake": {"tag": "first"}}]},
+                {"id": "next", "when": {"signal": {"name": "six"}}, "do": [{"wake": {"tag": "actor:sixth"}}]}
+            ]
+        }),
+    );
+    for i in 1..=5 {
+        file["actors"][format!("add_{i}")] = json!({
+            "definition": "grunt", "at": [i, 0, 5], "dormant": true, "tags": ["adds", "first"]
+        });
+    }
+    file
+}
+
+#[test]
+fn reinforcements_hold_the_last_goal_point_and_exit_across_a_rejoin() {
+    let fight = parse(&reinforcement_fight());
+    let mut run = Replay::start(&fight, 2);
+    run.fact(Signal::Named("five".into()));
+    assert_eq!(run.run.alive("adds"), 5);
+    run.clear("kind:mage");
+    assert_eq!(state(&run, "clear"), (GoalState::Active, 1, 2));
+    assert_eq!(state(&run, "bonus"), (GoalState::Active, 1, 2));
+    assert!(!run.run.exit_is_open());
+    assert!(run.goal_facts().iter().all(|(_, done, of)| done < of));
+
+    run.run = osfr_tools::encounter::director::Run::restore(&fight, &run.run.save(), run.now).unwrap();
+    assert_eq!(state(&run, "clear"), (GoalState::Active, 1, 2));
+    for i in 1..=4 {
+        run.kill(run.guid(&format!("add_{i}")));
+    }
+    assert!(!run.run.exit_is_open());
+    run.kill(run.guid("add_5"));
+    assert_eq!(run.count(&DirectorAct::OpenExit), 1);
+    assert_eq!(state(&run, "clear"), (GoalState::Done, 2, 2));
+    assert_eq!(state(&run, "bonus"), (GoalState::Done, 2, 2));
+    run.leave();
+    assert_eq!(run.run.score(run.now).bonus_goals, 1);
+}
+
+#[test]
+fn reinforcements_never_replace_required_kills_or_require_unused_reserves() {
+    let fight = parse(&reinforcement_fight());
+    for summon in [false, true] {
+        let mut run = Replay::start(&fight, 1);
+        if summon {
+            run.fact(Signal::Named("five".into()));
+            assert_eq!(run.clear("adds"), 5);
+        }
+        run.kill(run.guid("one"));
+        assert_eq!(state(&run, "clear"), (GoalState::Active, 1, 2));
+        assert!(!run.run.exit_is_open());
+        run.kill(run.guid("two"));
+        assert!(run.run.exit_is_open());
+        assert_eq!(state(&run, "bonus").0, GoalState::Done);
+    }
+}
+
+#[test]
+fn a_sixth_reinforcement_costs_only_the_bonus_even_if_killed_immediately() {
+    use osfr_tools::encounter::director::Run;
+    let fight = parse(&reinforcement_fight());
+    let mut run = Replay::start(&fight, 1);
+    run.fact(Signal::Named("five".into()));
+    assert_eq!(run.clear("adds"), 5);
+    assert_eq!(state(&run, "bonus").0, GoalState::Active);
+    run.run = Run::restore(&fight, &run.run.save(), run.now).unwrap();
+    run.fact(Signal::Named("six".into()));
+    assert_eq!(state(&run, "bonus").0, GoalState::Failed);
+    run.kill(run.guid("sixth"));
+    run.run = Run::restore(&fight, &run.run.save(), run.now).unwrap();
+    run.clear("kind:mage");
+    assert_eq!(state(&run, "bonus").0, GoalState::Failed);
+    assert!(run.run.exit_is_open());
+    run.leave();
+    assert_eq!(run.run.outcome(), Some(true));
+    assert_eq!(run.run.score(run.now).bonus_goals, 0);
+}
+
+#[test]
+fn reinforcements_require_a_separate_finite_enemy_pool_and_only_bonuses_allow_limits() {
+    for tag in ["", "   ", "missing", "kind:mage"] {
+        let mut file = reinforcement_fight();
+        file["objectives"][0]["reinforcements"]["tag"] = json!(tag);
+        assert!(refusal(&file).contains("/reinforcements/tag"));
+    }
+    let mut file = reinforcement_fight();
+    file["objectives"][0]["kind"] = json!("destroy");
+    assert!(refusal(&file).contains("/reinforcements"));
+    let mut file = reinforcement_fight();
+    file["objectives"][0]["reinforcements"]["limit"] = json!(0);
+    assert!(refusal(&file).contains("/reinforcements/limit"));
+    let mut file = reinforcement_fight();
+    file["actors"]["reserve"]["side"] = json!("ally");
+    assert!(refusal(&file).contains("/reinforcements/tag"));
+    let mut file = reinforcement_fight();
+    file["actors"]["reserve"]["tags"] = json!(["adds", "replenishing"]);
+    assert!(refusal(&file).contains("/reinforcements/tag"));
+    let mut file = reinforcement_fight();
+    file["script"][0]["do"][0] = json!({"withdraw": {}, "on": "actor:add_1"});
+    assert!(refusal(&file).contains("/reinforcements/tag"));
+    file["script"][0]["do"][0] = json!({"set_objective": {"id": "bonus", "state": "done"}});
+    assert!(refusal(&file).contains("reinforcements"));
+    file["script"][0]["do"][0] = json!({"credit": {"id": "clear", "n": 2}});
+    assert!(refusal(&file).contains("reinforcements"));
+}
+
 /// The design's dungeon excerpt: two rooms, a chain of three goals in order, a bonus goal.
 #[test]
 fn a_dungeon_chain_completes_in_order_with_its_bonus_goal() {
@@ -448,7 +571,16 @@ fn knockouts_in_the_engine_stand_the_player_up_until_the_allowance_is_gone() {
             "objectives": [{"id": "boss", "kind": "defeat", "text_id": 14, "target": {"actor": "boss"}}]
         }),
     )]);
-    enter(&mut engine, 620, 1_000);
+    let badge = |replies: &[Vec<u8>]| {
+        let mut packets = replies.iter().filter(|p| p.starts_with(&[39, 0, 23]));
+        let p = packets.next().expect("knockout HUD");
+        assert!(packets.next().is_none(), "duplicate counter update");
+        assert_eq!(&p[3..15], &[0xff; 12]);
+        let used = i32::from_le_bytes(p[15..19].try_into().unwrap());
+        let max = i32::from_le_bytes(p[19..].try_into().unwrap());
+        max - used
+    };
+    assert_eq!(badge(&enter(&mut engine, 620, 1_000)), 10);
     let mut now = 1_000;
     // Each knockout lands after the last stand-up's fight grace (at most a minute) is over.
     for taken in 1..=10_u32 {
@@ -476,6 +608,7 @@ fn knockouts_in_the_engine_stand_the_player_up_until_the_allowance_is_gone() {
             "and no price inside a fight"
         );
         assert_eq!(engine.fight_run().unwrap().knockouts_left(), 10 - taken);
+        assert_eq!(badge(&down.replies), 10 - taken as i32);
         // L1236: the knocked-out state (35/20) goes ahead of the window, live's 0x81 (knocked out,
         // still alive), so the client shows the player down.
         let state_at = |replies: &[Vec<u8>]| -> Option<(usize, u32)> {
@@ -591,6 +724,40 @@ fn a_lost_run_returns_to_the_world_when_its_card_is_never_closed() {
     let back = engine.tick([0.0; 3], BRAWLER, 70_001 + 600_001).unwrap();
     assert!(back.zoning.is_some(), "back to the world");
     assert_eq!(engine.run_phase(), None, "the run is closed");
+    let _ = std::fs::remove_dir_all(dir);
+}
+
+#[test]
+fn leave_after_reviving_uses_the_instance_remembered_by_the_client() {
+    let (dir, mut engine) = engine_with(&[fight(
+        621,
+        json!({
+            "actors": {"boss": {"definition": "chief", "at": [0, 0, 10]}},
+            "objectives": [{"id": "boss", "kind": "defeat", "target": {"actor": "boss"}}]
+        }),
+    )]);
+    enter(&mut engine, 621, 1_000);
+    let instance = engine.state().active.as_ref().unwrap().instance_id;
+    let down = engine.receive_arena_damage(u32::MAX, 2_000);
+    let show = down.replies.iter().find(|p| p.starts_with(&[41, 0, 125, 0])).unwrap();
+    assert_eq!(show[4..8], 621_u32.to_le_bytes());
+    assert_eq!(show[8..12], instance.to_le_bytes());
+    let mut resume = stand_up();
+    resume[4..12].copy_from_slice(&show[4..12]);
+    let up = engine.handle(&resume, 1, [0.; 3], BRAWLER, 12_000).unwrap();
+    let hide = up.replies.iter().find(|p| p.starts_with(&[41, 0, 126, 0])).unwrap();
+    assert_eq!(hide[4..12], show[4..12]);
+    // Real Leave omits the encounter id but echoes the last instance.
+    let mut leave = [41, 0, 109, 0, 0, 0, 0, 0, 0, 0, 0, 0];
+    for stale in [0, instance + 1] {
+        leave[8..].copy_from_slice(&stale.to_le_bytes());
+        let ignored = engine.handle(&leave, 1, [0.; 3], BRAWLER, 12_100).unwrap();
+        assert!(ignored.zoning.is_none() && engine.active());
+    }
+    leave[8..].copy_from_slice(&hide[8..12]);
+    let left = engine.handle(&leave, 1, [0.; 3], BRAWLER, 12_200).unwrap();
+    assert_eq!(left.zoning.unwrap().position, home().position);
+    assert!(!engine.active() && left.rewards.is_empty() && left.completed.is_none());
     let _ = std::fs::remove_dir_all(dir);
 }
 

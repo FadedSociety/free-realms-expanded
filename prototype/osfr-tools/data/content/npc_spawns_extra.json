@@ -26216,28 +26216,6 @@
       "position_w": null
     },
     {
-      "spawn_guid": 100000002913,
-      "legacy_npc_id": 2913,
-      "model_id": 4472,
-      "model_file_name": "bixie_f_bugawugqueen.adr",
-      "name": null,
-      "name_string_id": null,
-      "position": [
-        -635.7705,
-        2.445744,
-        247.195
-      ],
-      "heading": 1.501029,
-      "capture_match": null,
-      "source": [
-        {
-          "kind": "legacy-data",
-          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1656; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2913 (ModelId=4472, ModelFileName=bixie_f_bugawugqueen.adr, NameId=None)."
-        }
-      ],
-      "position_w": null
-    },
-    {
       "spawn_guid": 100000002937,
       "legacy_npc_id": 2937,
       "model_id": 9,
@@ -39294,11 +39272,12 @@
         },
         {
           "kind": "legacy-data",
-          "evidence": "FreeRealms-Legacy@9e08202 src/Resources/Npcs.json Id=3753 TextureAlias=hewey"
+          "evidence": "FreeRealms-Legacy@9e08202 src/Resources/Npcs.json Id=3753 TextureAlias=hewey rejected by client-baseline-20261228T023821Z. bear_normal.adr supports normal, not hewey. (R) Use its brownbear tint as in the indoor encounter."
         }
       ],
       "position_w": null,
-      "texture_alias": "hewey"
+      "texture_alias": "normal",
+      "tint_alias": "brownbear"
     },
     {
       "spawn_guid": 100000003754,

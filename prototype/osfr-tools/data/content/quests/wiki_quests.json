@@ -36063,10 +36063,10 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) lab/tools/quest_wire.py: enemy 'yeti' is definition [930073]"
+              "evidence": "(R) 5BMpDnHeRYg 0–122s: both Frosty and Icy kills count. Limit credit to Petty Yetis! (the Snowhill entrance counts as battle 12310), not Yetis at the resort."
             }
           ],
-          "model_id": 930073,
+          "in_fight": 12310,
           "count": 12
         },
         {

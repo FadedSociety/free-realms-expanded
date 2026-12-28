@@ -12,19 +12,12 @@
   "place": {
     "zone": 1285,
     "arena": "sg_newbiezone_showdown",
-    "arrive": [
-      454,
-      -27.66,
-      131
-    ],
-    "exit_door": [
-      386,
-      -28.89,
-      221
-    ]
+    "arrive": [422, -27.045, 243],
+    "heading": [0.8085, 0, -0.5885],
+    "exit_door": [406, -29.283, 188]
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -133,6 +126,17 @@
         ]
       }
     },
+    "gloamling": {
+      "definition_id": 920100,
+      "name": "Gloamling",
+      "name_id": 441457,
+      "model_id": 4201,
+      "rank": "normal",
+      "nameplate": "normal",
+      "max_health": 150,
+      "damage": 20,
+      "behaviour": {"notice": 14, "move_speed": 3.0}
+    },
     "mac": {
       "definition_id": 920002,
       "name": "Mac",
@@ -140,6 +144,8 @@
       "model_id": 3897,
       "rank": "boss",
       "boss": true,
+      "boss_bar_on_hit": true,
+      "overhead_effect_id": 5486,
       "behaviour": {
         "stance": {
           "move": "hold",
@@ -183,22 +189,14 @@
     }
   },
   "actors": {
-    "crate_left": {
-      "definition": "lookout",
-      "at": [
-        452,
-        -28.35,
-        143
-      ]
-    },
-    "crate_right": {
-      "definition": "lookout",
-      "at": [
-        457,
-        -27.87,
-        140
-      ]
-    },
+    "cage_near": {"definition": "lookout", "at": [443, -24.875, 228], "heading": -0.95},
+    "cage_left": {"definition": "lookout", "at": [445, -24.91, 217], "heading": -0.73},
+    "cage_right": {"definition": "lookout", "at": [449, -24.721, 215], "heading": -0.77},
+    "arch_left": {"definition": "lookout", "at": [445, -27.344, 177]},
+    "arch_right": {"definition": "lookout", "at": [454, -27.152, 169]},
+    "crate_left": {"definition": "lookout", "at": [456, -28.1, 146]},
+    "crate_front": {"definition": "lookout", "at": [460, -27.477, 150]},
+    "crate_right": {"definition": "lookout", "at": [463, -27.455, 145]},
     "bend": {
       "definition": "lookout",
       "at": [
@@ -248,6 +246,13 @@
       ]
     }
   },
+  "waves": [
+    {
+      "id": "return_pack",
+      "when": {"died": {"tag": "actor:mac"}},
+      "spawn": [{"definition": "gloamling", "count": 5, "at": "causeway"}]
+    }
+  ],
   "objectives": [
     {
       "id": "defeat_mac",
@@ -256,7 +261,8 @@
       "target": {
         "actor": "mac"
       },
-      "primary": true
+      "primary": true,
+      "delay_ms": 3000
     }
   ],
   "script": [
@@ -272,9 +278,18 @@
       "do": [
         {
           "say": {
-            "text_id": 38431
+            "text_id": 38431,
+            "how": "red"
           },
           "on": "actor:mac"
+        },
+        {
+          "say": {
+            "text_id": 38436,
+            "how": "red"
+          },
+          "on": "actor:mac",
+          "wait_ms": 2000
         }
       ]
     }
@@ -472,6 +487,12 @@
     "wheel_coins": 26
   },
   "source": [
+    {"kind": "capture", "evidence": "client-baseline-20261226T183029Z: fight 14117 loaded sg_newbiezone_showdown. Active run and world_ready at zone 1285 (server-stdout.log:17,18); client requested sg_newbiezone_showdown resources. Arrival only, not a roster or clear check."},
+    {"kind": "video", "evidence": "JrQj6bJmXhE 386 s and tL5gtHPAa5g 390-398 s: five on the knockout badge and one Defeat Mac goal. Three guards beyond the sacks by the tilted cage. tL5gtHPAa5g 414-426 s: turn right to the torch arch, two guards staggered across the opening. 432-434 s: three more at the crates around the fire."},
+    {"kind": "video", "evidence": "tL5gtHPAa5g 494-500 s: green pillar over Mac but no boss bar. 502 s: damaged bar. 506-508 s: empty bar. 510 s: gone and Exit visible. JrQj6bJmXhE 408-412 s has a gold pillar instead. (R) Effect 5486 matches the gold version; three-second defeat delay."},
+    {"kind": "video", "evidence": "JrQj6bJmXhE 422-428 s and tL5gtHPAa5g 510-516 s: Gloamlings on the return crossing. The Exit is already visible beside the web and torch rocks while the pack is still fighting, not by the cages."},
+    {"kind": "reconstructed", "evidence": "(R) Five overlapping Gloamlings estimated from bodies and hits at 510-514 s. Trigger once on Mac's defeat and intercept the return path; exact spawn time and spacing uncertain. Use the captured Gloamling model 4201 and name 441457 and the local opening encounter's stats."},
+    {"kind": "video", "evidence": "tL5gtHPAa5g at 494 s: Mac by the cages, no warning yet. At 498 s Mac's first red line and speech bubble; at 500 s the second red line beneath it with its own bubble. (R) Two-second gap estimated from those samples."},
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 674 (icon_ui_combatstart_panelgraphic_highroadhijinx.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
@@ -483,10 +504,11 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) This integrated roster needs one native load of sg_newbiezone_showdown. Positions sampled from scene mesh. Guard counts, identities along the route, detection, ranks and XP reconstructed. Collin inferred from Mac’s line and the NewbieZone Collin flag (5100334). The side packs are not extra objectives. Opening reward stays with Bartle."
+      "evidence": "(R) Native camera near (421,242), yaw 2.196, faces the tilted cage at (454.7,217.3) with torn sacks on the left and flowers on the right. Positions estimated from sightlines and scene mesh. Lower tunnel counts, guard identities, detection, ranks and XP reconstructed. Collin inferred from Mac’s line and the NewbieZone Collin flag (5100334). The side packs are not extra objectives. Opening reward stays with Bartle."
     }
   ],
   "points": {
+    "causeway": [[400, -28.867, 203], [401, -28.871, 201], [401, -28.891, 199], [402, -28.893, 197], [402, -28.895, 195]],
     "campfire": [
       [
         385.55,

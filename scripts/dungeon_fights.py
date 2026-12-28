@@ -244,6 +244,41 @@ def spread(n, groups):
     return [round(i * (groups - 1) / (n - 1)) % groups for i in range(n)]
 
 
+def roster(fight):
+    """Fight::build_roster, before runtime pacing. A named wave entrant already has a slot."""
+    waves = fight.get("waves", [])
+    entering = {s["actor"]: w["id"] for w in waves for s in w["spawn"] if "actor" in s}
+    for key, actor in fight.get("actors", {}).items():
+        yield key, entering.get(key), actor
+    for wave in waves:
+        for firing in range(wave.get("repeat", {}).get("times", 1)):
+            for index, spawn in enumerate(wave["spawn"]):
+                if "actor" not in spawn:
+                    for n in range(spawn.get("count", 1)):
+                        yield f"{wave['id']}.{firing}.{index}.{n}", wave["id"], spawn
+
+
+def target_count(fight, target):
+    """Fight::targets takes the union of selectors, not a sum of overlapping matches."""
+    kinds = fight.get("kinds", {})
+    tag = target.get("tag")
+    count = 0
+    for key, wave, row in roster(fight):
+        definition = row["definition"]
+        kind = kinds.get(definition, {})
+        if (target.get("all") and row.get("side", kind.get("side", "enemy")) == "enemy"
+                or wave is not None and (target.get("all_waves") or wave in target.get("waves", []))
+                or target.get("actor") == key or target.get("definition") == definition):
+            count += 1
+        elif tag and (tag in row.get("tags", []) or tag in kind.get("tags", [])
+                      or tag == f"kind:{definition}" or wave is not None and tag == f"wave:{wave}"
+                      or tag == "boss" and (row.get("boss") or kind.get("boss"))
+                      or key in fight.get("actors", {}) and tag == f"actor:{key}"
+                      or "room" in row and tag == f"room:{row['room']}"):
+            count += 1
+    return count
+
+
 class Mapper:
     def __init__(self, lab):
         self.lab = lab
@@ -572,19 +607,24 @@ class Mapper:
         if entrance is None:
             out["reasons"].append("no entrance is placed for it (entrances.json lists it held, parked or not at all)")
             return guide, crlf, out
-        fid = entrance.get("counts_as") or entrance.get("fight")
+        # An existing guide maps the entrance's actual fight, not its counts_as quest alias.
+        encounter = record["record"]["encounters"][0]
+        fid = entrance.get("fight")
+        mapped = any(g.get("fight_id") == fid for g in encounter["goals"])
+        if not mapped:
+            fid = entrance.get("counts_as") or fid
         built = fid in self.fights and any(f"Built by {TOOL}" in s.get("evidence", "")
                                            for s in self.fights[fid][0].get("source", []))
         if fid in self.fights and not built and not self.fights[fid][0].get("entry", {}).get("battle_row"):
-            fight = copy.deepcopy(self.fights[fid][0])
-            if any(TOOL in item.get("evidence", "") for item in fight.get("source", [])):
-                # Mapped by an earlier run: the file stands; the record keeps what it said.
-                note = record["record"]["encounters"][0]["source"][-1]["evidence"]
+            fight = self.fights[fid][0]
+            if mapped or any(TOOL in item.get("evidence", "") for item in fight.get("source", [])):
+                note = encounter["source"][-1]["evidence"]
                 found = re.search(r"not mapped: (.*)\.$", note)
                 out.update(fight=fid, reasons=found.group(1).split("; ") if found else [],
-                           goals=self.goals(fight))
+                           goals=self.goals(fight), mapped=mapped)
                 out["status"] = "partial" if found else "full"
                 return guide, crlf, out
+            fight = copy.deepcopy(fight)
             reasons, ok, bonus = self.retarget(fight, record, notes)
             out["fight"] = fid
             if ok:
@@ -594,6 +634,7 @@ class Mapper:
             out["reasons"] += reasons
             out["goals"] = self.goals(fight) if ok else []
             return guide, crlf, out
+        fid = entrance.get("counts_as") or fid
         if not fid:
             out["reasons"].append("its entrance names no fight, and no fork battle stands behind it")
             return guide, crlf, out
@@ -644,24 +685,24 @@ class Mapper:
         """(goal id, count) of the goals a fight shows, as the record lists them."""
         rows = []
         for goal in fight["objectives"]:
-            target = goal["target"]
-            if goal.get("count"):
+            if goal.get("kind") == "escort" and goal.get("route") is not None:
+                count = 1  # One group arrival, even with several surviving escorts.
+            elif goal.get("count") is not None:
                 count = goal["count"]
-            elif target.get("actor"):
-                count = 1
-            elif target.get("waves") or target.get("all_waves"):
-                count = sum(s.get("count", 1) for w in fight["waves"]
-                            if target.get("all_waves") or w["id"] in target["waves"] for s in w["spawn"])
-            elif target.get("tag"):
-                count = sum(1 for a in fight["actors"].values() if target["tag"] in a.get("tags", []))
             else:
-                count = 1
+                count = target_count(fight, goal.get("target", {}))
             rows.append((goal["id"], count))
         return rows
 
 
 def record_goals(record, out):
     encounter = record["record"]["encounters"][0]
+    if out.get("mapped"):
+        # Keep authored evidence and goal selection (e.g. hidden intermediate steps).
+        counts = dict(out["goals"])
+        for goal in encounter["goals"]:
+            goal["count"] = counts[goal["goal"]]
+        return
     keep = [s for s in encounter["source"] if TOOL not in s["evidence"] and "Page goals remain" not in s["evidence"]]
     if out["status"] == "fallback":
         encounter["goals"] = []

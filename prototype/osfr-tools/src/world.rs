@@ -564,8 +564,10 @@ impl NpcVisibility {
             return Err(invalid("NPC visibility position is not finite"));
         }
         let now_ms = self.season_now_ms();
+        let transformed = shared.iter().any(|npc| npc.guid == crate::encounter::raven::GUID);
         let passive = self.by_zone.get(&zone).into_iter().flatten().filter(|npc| {
-            self.passive_shown(npc, now_ms)
+            !(transformed && npc.spawn.actor_id == crate::encounter::raven::QUEEN)
+                && self.passive_shown(npc, now_ms)
         });
         let mut candidates: Vec<_> = passive
             .clone()
@@ -598,7 +600,14 @@ impl NpcVisibility {
             }
         }
         let mut packets = Vec::new();
+        let withdrawing = transformed && next.contains(&crate::encounter::raven::GUID)
+            && !shared.iter().any(|npc| crate::encounter::raven::is_guard(npc.guid));
         for guid in known.difference(&next) {
+            if withdrawing && crate::encounter::raven::is_guard(*guid)
+            {
+                crate::encounter::raven::withdraw_guard(*guid, &mut packets);
+                continue;
+            }
             packets.push(crate::encounter::SharedFieldState::removal(*guid));
         }
         for npc in passive {
@@ -639,6 +648,7 @@ impl NpcVisibility {
     ) -> io::Result<Self> {
         let regions = crate::world_regions::RegionTable::load(content_dir)?.map(Arc::new);
         let zones: Rows<ZoneName> = read_rows(&content_dir.join("zones.json"))?;
+        let highroad = content_dir.join("highroad_raven.json").try_exists()?;
         let zone_ids: HashMap<_, _> = zones
             .records
             .into_iter()
@@ -711,7 +721,8 @@ impl NpcVisibility {
             if npc.house_zone_id.is_none() {
                 anchors.push((zone_id, position));
             }
-            if !npc.drawn() {
+            // In the Highroad scene these two regional stand-ins have real combat bodies.
+            if !npc.drawn() || highroad && matches!(npc.npc_id, 9500000326 | 9500000327) {
                 continue;
             }
             // L924: a bound extra replaces a reconstructed body, never a recovered spawn.
@@ -749,7 +760,8 @@ impl NpcVisibility {
             spawn.scale = npc.scale.unwrap_or(1.0);
             let name = npc.name.as_deref();
             named.mark(&mut spawn, npc.npc_id, name, npc.hide_nameplate);
-            if Arc::make_mut(&mut result.content_keys).insert(npc.npc_id, npc.npc_id).is_some() {
+            let approach_only = highroad && npc.npc_id == crate::encounter::raven::QUEEN;
+            if !approach_only && Arc::make_mut(&mut result.content_keys).insert(npc.npc_id, npc.npc_id).is_some() {
                 return Err(invalid(format!("duplicate NPC actor {}", npc.npc_id)));
             }
             if let Some(gate) = npc.quest_gate {
@@ -762,6 +774,11 @@ impl NpcVisibility {
             }
             // L1238: press-X as well as the click on any NPC the presentation table leaves out.
             cursor = cursor.or_else(|| presentation.talk_cursor_if_uncovered(spawn.name_string_id));
+            if approach_only {
+                spawn.is_interactable = 0;
+                spawn.interact_range = 0;
+                cursor = None;
+            }
             result.push(
                 draw_zone,
                 VisibleNpc {

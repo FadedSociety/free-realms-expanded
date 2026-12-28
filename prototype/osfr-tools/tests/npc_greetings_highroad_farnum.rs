@@ -189,8 +189,11 @@ const W126_GREETINGS: [(&str, u64, u32); 19] = [
 /// exact speaker proof: the client locale holds only the name for the vendors,
 /// and the Trading Card Game Riley is named only in third-person objectives
 /// (the first-person "Riley" line is the lazy cat pet, a different actor).
-/// The note lists this set and why each row stays blank.
-const UNBOUND: [(&str, u64); 10] = [
+/// In tS0B1efkBss the player uses Quick Chat; it isn't Queen or Bixie dialogue.
+const UNBOUND: [(&str, u64); 13] = [
+    ("highroad_junction.json", 9500000326), // Bixie Guardian
+    ("highroad_junction.json", 9500000327), // Bixie Magus
+    ("highroad_junction.json", 9500000329), // Bugawug Queen
     ("highroad_junction.json", 9500000328), // Bowawow, vendor
     ("highroad_junction.json", 9500000331), // Cillian, vendor
     ("highroad_junction.json", 9500000333), // Gaston, vendor

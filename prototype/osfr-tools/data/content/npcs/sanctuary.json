@@ -1367,18 +1367,18 @@
         "model_id": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) body from lab/references/Sanctuary-BubbaJoeX-20261031/src/Resources/Npcs.json Id=46108 (same name)"
+            "evidence": "(R) fr_mob_Amoranth_c987f836: Treant. 9PaDndxPGb0 250–252s shows a broad tree silhouette by the brazier. Exact bark and size unconfirmed."
           }
         ],
         "model_file_name": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) body from lab/references/Sanctuary-BubbaJoeX-20261031/src/Resources/Npcs.json Id=46108 (same name)"
+            "evidence": "(R) fr_mob_Amoranth_c987f836: Treant. 9PaDndxPGb0 250–252s shows a broad tree silhouette by the brazier. Exact bark and size unconfirmed."
           }
         ]
       },
-      "model_id": 254,
-      "model_file_name": "changeling_elder_m_01.adr"
+      "model_id": 74,
+      "model_file_name": "treesoldier.adr"
     },
     {
       "npc_id": 9500000438,

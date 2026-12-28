@@ -32,7 +32,7 @@
     ]
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -260,7 +260,7 @@
     },
     {
       "kind": "video",
-      "evidence": "rFtZwsqnERo 0:12-1:00: 20 kills, builders in groups of 5-7, repeated Evil Snowman roars in the second half, then the exit door."
+      "evidence": "rFtZwsqnERo 0:12-1:00: five knockouts on the badge at 0:20, 20 kills, builders in groups of 5-7, repeated Evil Snowman roars in the second half, then the exit door."
     },
     {
       "kind": "capture",

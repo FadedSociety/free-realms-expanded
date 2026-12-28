@@ -976,7 +976,7 @@
               "evidence": "wiki:fr_quest_contract_trouble_in_snowhill_d00590 dated 2009-12-28 says 36 Yetis, superseded by two retail recordings."
             }
           ],
-          "model_id": 930073,
+          "kinds": [930073, 1303501],
           "count": 25
         }
       ],

@@ -329,7 +329,7 @@ fn lead_with(hit: &mut Vec<&Body>, first: Option<u64>) {
 /// 286 cannot be used, 288 no target in reach. (287, not ready, is the engine's: it owns the
 /// clock.)
 pub fn resolve(kit: &Kit, slot: u8, caster: &Caster, targets: &Targets) -> Result<Strike, i32> {
-    resolve_with_radius(kit, slot, caster, targets, |_| 0.0).map(|(strike, _)| strike)
+    resolve_with_radius(kit, slot, caster, targets, |_| 0.0, |_, _| true).map(|(strike, _)| strike)
 }
 
 // Keep the resolved bodies for launch packets: a multi-hit attack has one target per
@@ -340,6 +340,7 @@ fn resolve_with_radius<'a>(
     caster: &Caster,
     targets: &Targets<'a>,
     target_radius: impl Fn(u64) -> f32,
+    visible: impl Fn([f32; 3], [f32; 3]) -> bool,
 ) -> Result<(Strike, Vec<&'a Body>), i32> {
     let ability = kit.slot(slot).ok_or(286)?;
     if caster.energy < ability.cost {
@@ -349,15 +350,17 @@ fn resolve_with_radius<'a>(
     let id = ability.ability_id;
     let mut alive: Vec<&Body> = targets.enemies.iter().filter(|b| b.health > 0).collect();
     alive.sort_by(by_distance(caster.position));
+    let lone = alive.len() == 1;
     // Only caster reach uses the footprint. Aim, ordering, jumps and splash keep the real positions.
     let within = |b: &Body, reach: f32| flat(caster.position, b.position) <= reach + target_radius(b.guid);
     // The aimed-at enemy: the selected one if it is in reach (a selected enemy out of reach
     // fails instead of silently hitting another), else the nearest in reach.
-    let aimed = |reach: f32| -> Result<&Body, i32> {
+    let aimed = |reach: f32| -> Result<&'a Body, i32> {
         alive
             .iter()
             .copied()
-            .find(|b| targets.selected.is_none_or(|guid| b.guid == guid) && within(b, reach))
+            .find(|b| targets.selected.is_none_or(|guid| b.guid == guid)
+                && within(b, reach) && visible(caster.position, b.position))
             .ok_or(288)
     };
     let mut primary = None;
@@ -376,15 +379,17 @@ fn resolve_with_radius<'a>(
             vec![b]
         }
         Shape::Circle { radius, targets: cap } => {
-            let mut hit: Vec<&Body> = alive.iter().copied().filter(|b| within(b, radius)).collect();
-            lead_with(&mut hit, targets.selected);
-            hit.truncate(cap);
-            primary = hit.first().map(|b| b.guid);
-            // A hostile circle must not spend the bar on bystanders when the
-            // requested enemy is out of reach. Self and group support need no victim.
-            if !helps && targets.selected.is_some() && primary != targets.selected {
-                return Err(288);
+            // Refuse a blocked hostile aim before tracing bystanders. Self and
+            // group support need no victim.
+            if !helps && targets.selected.is_some() {
+                primary = Some(aimed(radius)?.guid);
             }
+            lead_with(&mut alive, targets.selected);
+            let hit: Vec<_> = alive.into_iter()
+                .filter(|b| primary == Some(b.guid) || within(b, radius) && visible(caster.position, b.position))
+                .take(cap)
+                .collect();
+            primary = hit.first().map(|b| b.guid);
             hit
         }
         Shape::Front { cone_deg, targets: cap } => {
@@ -396,14 +401,12 @@ fn resolve_with_radius<'a>(
                 [b.position[0] - caster.position[0], 0.0, b.position[2] - caster.position[2]]
             };
             let limit = (cone_deg.to_radians() / 2.0).cos();
-            let mut hit: Vec<&Body> = alive
-                .iter()
-                .copied()
-                .filter(|b| within(b, ability.range))
-                .filter(|b| in_cone(b, facing, limit))
+            lead_with(&mut alive, primary);
+            let hit: Vec<_> = alive.into_iter()
+                .filter(|b| within(b, ability.range) && in_cone(b, facing, limit))
+                .filter(|b| primary == Some(b.guid) || visible(caster.position, b.position))
+                .take(cap)
                 .collect();
-            lead_with(&mut hit, primary);
-            hit.truncate(cap);
             primary = primary.or(hit.first().map(|b| b.guid));
             hit
         }
@@ -417,6 +420,7 @@ fn resolve_with_radius<'a>(
                     .iter()
                     .copied()
                     .filter(|b| !hit.iter().any(|h| h.guid == b.guid) && flat(last, b.position) <= jump_range)
+                    .filter(|b| visible(last, b.position))
                     .min_by(by_distance(last));
                 match next {
                     Some(b) => {
@@ -431,15 +435,13 @@ fn resolve_with_radius<'a>(
         Shape::AtTarget { radius, targets: cap } => {
             let first = aimed(ability.range)?;
             primary = Some(first.guid);
-            let mut hit: Vec<&Body> = alive
-                .iter()
-                .copied()
-                .filter(|b| flat(first.position, b.position) <= radius)
-                .collect();
-            hit.sort_by(by_distance(first.position));
-            lead_with(&mut hit, primary);
-            hit.truncate(cap);
-            hit
+            alive.retain(|b| flat(first.position, b.position) <= radius);
+            alive.sort_by(by_distance(first.position));
+            lead_with(&mut alive, primary);
+            alive.into_iter()
+                .filter(|b| b.guid == first.guid || visible(first.position, b.position))
+                .take(cap)
+                .collect()
         }
     };
     if hit.is_empty() && !helps {
@@ -458,7 +460,6 @@ fn resolve_with_radius<'a>(
             .collect(),
         ..Default::default()
     };
-    let lone = alive.len() == 1;
     for (index, b) in hit.iter().enumerate() {
         let salt = (index as u64) << 8;
         if ability.damage[tier] > 0 {
@@ -650,6 +651,7 @@ impl EncounterEngine {
                     self.enemy(s.guid).is_some()
                         && s.health > 0
                         && distance(position, s.position) <= range + self.target_radius(s.guid)
+                        && self.target_visible(position, s.position)
                 })
                 // An unshielded enemy in reach first, then the nearest.
                 .min_by(|a, b| {
@@ -677,6 +679,9 @@ impl EncounterEngine {
     ) -> io::Result<EncounterOutcome> {
         if slot == 0 && self.kit_applies(profile_id) {
             return self.kit_cast(0, guid, position, profile_id, now_ms);
+        }
+        if self.skills.kit.book.blocked(status::ME, "act", now_ms) {
+            return Ok(EncounterOutcome::default());
         }
         let (range, damage) = self.scale.profile_stats(profile_id, slot);
         let damage = (damage as f32 * self.damage_scale).round() as u32;

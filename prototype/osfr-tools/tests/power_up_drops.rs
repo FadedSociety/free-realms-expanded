@@ -451,7 +451,9 @@ fn only_the_landed_coin_pile_answers_a_nearby_click() {
     assert_eq!(pile.position[..3], SPOT, "the enemy is the burst origin");
     assert_ne!(heart.position[..3], pile.position[..3]);
     assert_eq!(pile.is_interactable, 1);
-    assert!(pile.interact_range > 1);
+    assert_eq!(pile.unknown_float_51, pile.interact_range as f32);
+    assert!(pile.unknown_float_51 >= 3.36, "the native Frostfang X prompt");
+    assert!(heart.interact_range < pile.interact_range);
     assert_eq!(pile.name_string_id, 139649, "Coin Drop");
     let guid = pile.actor_id;
     let click = fight_kit::click(guid);
@@ -481,6 +483,7 @@ fn only_the_landed_coin_pile_answers_a_nearby_click() {
 
     for (target, at) in [
         (guid, FAR),
+        (guid, [pile.unknown_float_51 + 0.01, 0.0, 0.0]),
         (guid, [0.0, 10.0, 0.0]),
         (guid + 1, SPOT),
         (heart.actor_id, SPOT),
@@ -500,6 +503,22 @@ fn only_the_landed_coin_pile_answers_a_nearby_click() {
     assert_eq!(removed(&walk), [heart.actor_id]);
     assert!(walk.rewards.is_empty());
     assert_eq!(e.pile_coins(), tier_one_coins("coins_big"));
+}
+
+#[test]
+fn frostfang_coin_prompt_pays_once_before_but_not_at_expiry() {
+    let f = Fixture::new(&[Some("chillblaine")]);
+    let ttl = u64::from(PowerUps::load(f.path()).unwrap().pickup.ttl_ms);
+    for (elapsed, expected) in [(ttl - 1, 440), (ttl, 0)] {
+        let mut e = f.load();
+        let guid = pickups(&kill(&mut e, FIRST, 1_000))[0];
+        let at = [0.0, 0.0, 3.36];
+        let click = fight_kit::click(guid);
+        let out = e.handle(&click, 8, at, 11, 1_000 + elapsed).unwrap();
+        assert_eq!(out.rewards.iter().map(|r| r.coins).sum::<u32>(), expected);
+        assert!(e.handle(&click, 8, at, 11, 1_000 + elapsed).unwrap().rewards.is_empty());
+        assert_eq!(e.pile_coins(), expected);
+    }
 }
 
 #[test]

@@ -6,241 +6,83 @@
   "description_id": 95048,
   "icon_id": 11209,
   "difficulty": 1,
-  "entry": {
-    "starter": {
-      "definition": "robgoblin_pondblaster",
-      "at": [
-        -1038.8,
-        -55.87,
-        1089.62
-      ],
-      "roam": 5
-    }
-  },
+  "entry": {"starter": {"definition": "robgoblin_pondblaster", "at": [-1406.8, -39.68, -709.3], "roam": 0}},
   "place": {
     "zone": 1243,
     "arena": "sg_random_encounter_creek",
-    "arrive": [
-      136.35,
-      0.04,
-      145.72
-    ],
-    "exit_door": [
-      127.36,
-      -0.07,
-      153.69
-    ]
+    "sky": "sky_wilds24.xml",
+    "geometry_id": 214,
+    "arrive": [163, 0.283, 163],
+    "heading": [-0.33, 0, 0.944],
+    "exit_door": [137, 0.016, 143],
+    "exit_requires_use": true
   },
   "rules": {
-    "knockouts": 10,
+    "knockouts": 5,
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
-    "score": {
-      "per_enemy": 300,
-      "per_knockout_left": 25000,
-      "knockout_penalty": 5000,
-      "quick_value": 100000,
-      "quick_loss_per_s": 500
-    }
+    "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500, "quick_time_s": 1}
   },
   "kinds": {
-    "robgoblin_boomer": {
-      "definition_id": 950022,
-      "name": "Robgoblin Boomer",
-      "name_id": 42034,
-      "model_id": 4,
-      "rank": "normal",
-      "behaviour": {
-        "rules": [
-          {
-            "id": "l1189_bark",
-            "when": {
-              "engaged": {}
-            },
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    42049,
-                    42050,
-                    42051
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "once": true
-          },
-          {
-            "id": "l1189_taunt",
-            "when": {
-              "every": {
-                "ms": 9000,
-                "first_ms": 7000
-              }
-            },
-            "if": [
-              {
-                "chance": 0.35
-              }
-            ],
-            "do": [
-              {
-                "say": {
-                  "text_ids": [
-                    42049,
-                    42050,
-                    42051
-                  ],
-                  "how": "bubble"
-                }
-              }
-            ],
-            "cooldown_ms": 15000
-          }
-        ]
-      }
-    },
     "robgoblin_pondblaster": {
       "definition_id": 1294,
       "name": "Robgoblin Pondblasters",
       "name_id": 95047,
       "model_id": 4,
-      "rank": "normal"
+      "rank": "normal",
+      "nameplate": "hidden",
+      "max_health": 275,
+      "damage": 25,
+      "behaviour": {"notice": 13, "chase_limit": 23, "stance": {"move": "chase", "attack": "pondblaster_dynamite"}}
+    },
+    "rock_head": {
+      "definition_id": 1401001,
+      "name": "Robgoblin Rock Head",
+      "name_id": 423053,
+      "model_id": 189,
+      "rank": "normal",
+      "nameplate": "prominent",
+      "max_health": 2150,
+      "damage": 45,
+      "behaviour": {"notice": 16, "chase_limit": 25}
     }
   },
-  "actors": {},
-  "points": {
-    "w1_robgoblin_pondblaster": [
-      [
-        126.32,
-        2.41,
-        117.25
-      ],
-      [
-        130.78,
-        2.16,
-        127.35
-      ],
-      [
-        130.37,
-        1.84,
-        116.61
-      ]
-    ],
-    "w2_robgoblin_pondblaster": [
-      [
-        121.8,
-        0.74,
-        160.67
-      ],
-      [
-        116.54,
-        -0.31,
-        171.66
-      ]
-    ],
-    "w2_robgoblin_boomer": [
-      [
-        144.73,
-        -1.79,
-        191.41
-      ]
-    ],
-    "w3_robgoblin_pondblaster": [
-      [
-        166.15,
-        0.55,
-        150.32
-      ],
-      [
-        161.81,
-        0.71,
-        157.0
-      ],
-      [
-        157.52,
-        0.7,
-        153.29
-      ],
-      [
-        176.71,
-        1.5,
-        168.27
-      ]
-    ]
+  "actors": {
+    "near_1": {"definition": "robgoblin_pondblaster", "at": [151, -0.434, 192], "heading": -1.1, "tags": ["near"]},
+    "near_2": {"definition": "robgoblin_pondblaster", "at": [149, -1.533, 195], "heading": -1.1, "tags": ["near"]},
+    "near_3": {"definition": "robgoblin_pondblaster", "at": [146, -0.707, 189], "heading": -1.1, "tags": ["near"]},
+    "near_4": {"definition": "robgoblin_pondblaster", "at": [146, -1.232, 199], "heading": -1.1, "tags": ["near"]},
+    "near_5": {"definition": "robgoblin_pondblaster", "at": [140, -1.521, 192], "heading": -1.1, "tags": ["near"]},
+    "near_6": {"definition": "robgoblin_pondblaster", "at": [136, -1.494, 192], "heading": -1.1, "tags": ["near"]},
+    "bank_1": {"definition": "robgoblin_pondblaster", "at": [151, 0.361, 214], "heading": -1.7, "tags": ["bank"]},
+    "bank_2": {"definition": "robgoblin_pondblaster", "at": [148, 1.438, 218], "heading": -1.7, "tags": ["bank"]},
+    "bank_3": {"definition": "robgoblin_pondblaster", "at": [145, 1.232, 218], "heading": -1.7, "tags": ["bank"]},
+    "bank_4": {"definition": "robgoblin_pondblaster", "at": [138, 1.018, 220], "heading": -1.7, "tags": ["bank"]},
+    "bank_5": {"definition": "robgoblin_pondblaster", "at": [135, 0.914, 218], "heading": -1.7, "tags": ["bank"]},
+    "bank_6": {"definition": "robgoblin_pondblaster", "at": [132, 0.627, 217], "heading": -1.7, "tags": ["bank"]},
+    "ridge_1": {"definition": "robgoblin_pondblaster", "at": [113, 0.676, 196], "heading": 0.62, "tags": ["ridge"]},
+    "ridge_2": {"definition": "robgoblin_pondblaster", "at": [110, 0.129, 192], "heading": 0.62, "tags": ["ridge"]},
+    "ridge_3": {"definition": "robgoblin_pondblaster", "at": [110, 1.229, 214], "heading": 0.62, "tags": ["ridge"]},
+    "ridge_4": {"definition": "robgoblin_pondblaster", "at": [110, 0.973, 206], "heading": 0.62, "tags": ["ridge"]},
+    "ridge_5": {"definition": "robgoblin_pondblaster", "at": [107, 0.654, 194], "heading": 0.62, "tags": ["ridge"]},
+    "ridge_6": {"definition": "robgoblin_pondblaster", "at": [107, 1.168, 203], "heading": 0.62, "tags": ["ridge"]},
+    "ridge_7": {"definition": "robgoblin_pondblaster", "at": [105, 0.975, 209], "heading": 0.62, "tags": ["ridge"]},
+    "ridge_8": {"definition": "robgoblin_pondblaster", "at": [100, 1.398, 204], "heading": 0.62, "tags": ["ridge"]},
+    "far_1": {"definition": "robgoblin_pondblaster", "at": [120, -0.17, 165], "heading": 1.36, "tags": ["far"]},
+    "far_2": {"definition": "robgoblin_pondblaster", "at": [121, -0.596, 179], "heading": 1.36, "tags": ["far"]},
+    "far_3": {"definition": "robgoblin_pondblaster", "at": [120, -0.65, 175], "heading": 1.36, "tags": ["far"]},
+    "far_4": {"definition": "robgoblin_pondblaster", "at": [118, -0.936, 169], "heading": 1.36, "tags": ["far"]},
+    "far_5": {"definition": "robgoblin_pondblaster", "at": [112, -0.963, 166], "heading": 1.36, "tags": ["far"]},
+    "far_6": {"definition": "robgoblin_pondblaster", "at": [112, 0.402, 174], "heading": 1.36, "tags": ["far"]},
+    "far_7": {"definition": "robgoblin_pondblaster", "at": [111, 0.031, 170], "heading": 1.36, "tags": ["far"]},
+    "far_8": {"definition": "robgoblin_pondblaster", "at": [108, 0.514, 165], "heading": 1.36, "tags": ["far"]},
+    "rock_head": {"definition": "rock_head", "at": [124, -0.287, 203], "heading": 0.8}
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
-      "spawn": [
-        {
-          "definition": "robgoblin_pondblaster",
-          "count": 3,
-          "at": "w1_robgoblin_pondblaster"
-        }
-      ]
-    },
-    {
-      "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "robgoblin_pondblaster",
-          "count": 2,
-          "at": "w2_robgoblin_pondblaster"
-        },
-        {
-          "definition": "robgoblin_boomer",
-          "count": 1,
-          "at": "w2_robgoblin_boomer"
-        }
-      ]
-    },
-    {
-      "id": "w3",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "robgoblin_pondblaster",
-          "count": 4,
-          "at": "w3_robgoblin_pondblaster"
-        }
-      ]
-    }
+  "objectives": [{"id": "robgoblins", "kind": "defeat", "text_id": 95068, "target": {"all": true}, "primary": true, "completion_only": true}],
+  "script": [
+    {"id": "fishin", "when": {"fight_started": {"after_ms": 1000}}, "once": true, "do": [{"on": "actor:near_1", "say": {"text_id": 100570, "how": "red"}}]}
   ],
-  "objectives": [
-    {
-      "id": "waves",
-      "kind": "defeat",
-      "text_id": 103235,
-      "target": {
-        "waves": [
-          "w1",
-          "w2",
-          "w3"
-        ]
-      },
-      "primary": true
-    }
-  ],
-  "script": [],
   "rewards": {
     "coins": 25,
     "job_xp": 50,
@@ -261,9 +103,10 @@
       {"item_id": 75484, "name_id": 131228, "icon_id": 3721, "job": 32},
       {"item_id": 75455, "name_id": 131199, "icon_id": 552, "job": 32},
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
+      {"item_id": 75195, "name_id": 130939, "icon_id": 552, "job": 35},
       {"item_id": 75001, "name_id": 131885, "icon_id": 3104, "job": 35},
       {"item_id": 75224, "name_id": 130968, "icon_id": 3721, "job": 35},
-      {"item_id": 75195, "name_id": 130939, "icon_id": 552, "job": 35},
+      {"item_id": 75734, "name_id": 132742, "icon_id": 4946, "job": 35},
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
       {"item_id": 75855, "name_id": 132863, "icon_id": 4988, "job": 43},
       {"item_id": 75031, "name_id": 131915, "icon_id": 3131, "job": 43},
@@ -276,26 +119,13 @@
     "wheel_coins": 8
   },
   "source": [
-    {
-      "kind": "client",
-      "evidence": "Global.Text 94365 'Robgoblin Pondblasters!' (title), 95048 (card), objective 103235; icon 11209."
-    },
-    {
-      "kind": "reference",
-      "evidence": "Starter: reference Npcs.json Id 4499 drawn at [-1038.8, -55.87, 1089.62] (npc_spawns_extra.json spawn_guid 100000004499, FreeRealms-Legacy FabledRealms.lua). Region The Wilds, place Stillwater Crossing."
-    },
-    {
-      "kind": "reference",
-      "evidence": "BJX fork Resources/Battles.json Id 84: scene sg_random_encounter_creek, entry, exit, 3 waves, 10 spawns ({'Robgoblin Pondblaster': 9, 'Robgoblin Boomer': 1})."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Every spot inside the scene is the fork's generated layout, not an original one. Zone number 1243 is the fork's; ours must be assigned and the scene sg_random_encounter_creek has not been loaded by our server yet (the eleven shipped battles all use sg_random_encounter_clearing). Triggers: at-start spawns are actors, later waves follow the one before (the fork's 1.5 s delay is dropped). Knockouts and score are the design's defaults; coins and XP are the shipped battles' values, not the fork's 15 coins / 100 stars."
-    },
-    {
-      "kind": "reconstructed",
-      "evidence": "(R) Not proven in the client: this scene needs one native load, and the starter or door of `entry` is drawn by the entrances work, not by this file. Each kind's rank here decides its health and hit at the fight's tier."
-    },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Robgoblin Pondblasters! (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Robgoblin_Pondblasters_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {"kind": "video", "evidence": "D2kwVKfYErU 1042–1096 and 1208–1252: no running total on the goal panel. Red Robgoblin Pondblasters: Time for more fishin’! at 1044 and 1208; journal progress is separate."},
+    {"kind": "capture", "evidence": "client-baseline-20261228T010810Z: fight 14010 loaded sg_random_encounter_creek. Active run and world_ready at zone 1243 (server-stdout.log:460,461); client requested sg_random_encounter_creek resources. Greenwood X, bridge crossing, shore dynamite, Leave and Atlas reopened. Not a full native clear."},
+    {"kind": "client", "evidence": "Global.Text 94365, 95047–48, 95068 (Defeat all the robgoblins.), 100059–60, 100162–63, 100569–71 and 423053–55. Model 4 robgoblin_m_basic.adr maps com_range_attack_01 to robgoblin_com_throw.gr2."},
+    {"kind": "video", "evidence": "D2kwVKfYErU 1034/1128–30: male starter beside the Greenwood lake; terrain matches 0.924/0.934 at player X -1406 Z -706. 1042–1098 and 1206–1256: creek from X163 Z163 across wooden bridge, clockwise to second bridge, exit at X137 Z143, five knockouts, red fishing call. No Boomer boss."},
+    {"kind": "video", "evidence": "D2kwVKfYErU 1084, 1092: 16 then quest cap 20. Explosive Expedition overlay reaches 12/30 at 1226, 20 at 1246 and 28 at 1252–54. Separate Robgoblin Rock Head name and health bar at 1068–74 and 1232–34. 1198 Archer preview ring, bow, shard. 1114 win: Hen Feather Archer Gloves, 159 stars, 120900 score. 1262 shows gloves on wheel again."},
+    {"kind": "wiki", "evidence": "Fanbyte Robgoblin_Pondblasters_FR_Battle and fr_mob_Robgoblin_Pondblaster: male battle starter, five knockouts, other location SE of Stillwater Crossing. Legacy 4499 hut retained as a separate site."},
+    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'Robgoblin Pondblasters! (FR Battle)' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/Robgoblin_Pondblasters_FR_Battle.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."},
+    {"kind": "reconstructed", "evidence": "(R) Group sizes 6+6+8+8 from goal deltas and radar clusters; individual positions, headings, HP and throw timing estimated. Red marks overlap. Rock Head uses model 189 and a distinct local id; he counts for clearing the battle, not the Pondblaster hunt. Terrain heights sampled on the walkable surface. Wheel gloves override the incomplete guide list."}
   ]
 }

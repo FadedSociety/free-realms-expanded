@@ -154,7 +154,7 @@ fn a_grouped_start_invites_the_member_and_only_accept_enters_the_run() {
     );
     let at_a = rig.host(|s| s.test_location(A).unwrap());
     let at_b = rig.host(|s| s.test_location(B).unwrap());
-    assert_eq!((at_b.0.zone_id, at_b.1), (9600, run));
+    assert_eq!((at_b.0.zone_id, at_b.1), (group_battle_rig::ZONE, run));
     assert_eq!(at_a.1, at_b.1, "B shares A's instance id");
     assert_eq!(at_b.3, BTreeSet::from([A, B]));
     // The battle itself began for B: the same battle, in A's run, live (not just a transfer).

@@ -144,7 +144,7 @@ pub struct Saved {
     wounded_allies: BTreeMap<usize, u32>,
 }
 
-/// Absent until clicked. A delivered follower stays with its destination, with no leader.
+/// Bound on click or companion recruitment. A delivered follower has no leader.
 #[derive(Clone, Debug, Deserialize, Serialize, PartialEq)]
 pub(super) struct Follower {
     pub leader: Option<u64>,
@@ -185,11 +185,16 @@ impl PartialEq for Saved {
 pub(in crate::encounter) struct Bind {
     /// The door and the allies clients have been sent.
     pub shown: BTreeSet<u64>,
+    /// One-shot effects for allies woken by this step, never by a save or scene redraw.
+    pub(super) ally_wakes: Vec<(usize, i32)>,
     /// The shared door is visible before its minimap indicator arrives.
     pub(super) exit_marker_due: Option<u64>,
     /// One-shot props whose visible response has finished, not just whose click was accepted.
     pub(super) spent: BTreeSet<usize>,
     pub(super) assist_due: BTreeMap<usize, u64>,
+    /// A shared arena ticks independently of any player's quest journal.
+    /// The next member step delivers these through ordinary group credit once.
+    pub(super) counter_kills: Vec<usize>,
     /// Last pressure tick per ward slot, separate from named script clocks.
     pub pressure: BTreeMap<usize, u64>,
     /// Named clocks (escort pressure per goal or group, the last drive).
@@ -509,10 +514,28 @@ impl Run {
             .collect()
     }
 
+    /// An unclaimed companion is a useful way point even before its guards fall.
+    pub(in crate::encounter) fn nearest_companion(&self, from: [f32; 3]) -> Option<[f32; 3]> {
+        self.def.assists.iter().filter_map(|&(i, _)| {
+            let slot = &self.def.roster[i];
+            self.def.actors[&slot.key].assist.as_ref()?.join_within?;
+            (self.lives[i] == Life::Alive && !self.bind.followers.contains_key(&i)).then_some(slot.spot)
+        }).min_by(|a, b| distance(from, *a).total_cmp(&distance(from, *b)))
+    }
+
     /// A guard with `tag` stands or is still to come (a wave not yet sent): its captive stays.
     pub(super) fn guarded(&self, tag: &str) -> bool {
         self.tagged(tag)
             .any(|i| matches!(self.lives[i], Life::Alive | Life::Waiting))
+    }
+
+    pub(in crate::encounter) fn ward_bar(&self, hit: u64) -> Option<u64> {
+        self.def.ward_bars.iter().find_map(|&(boss, guard)| {
+            let guid = self.def.guid(Some(boss));
+            (self.lives[boss] == Life::Alive && self.lives[guard] == Life::Alive
+                && (hit == guid || hit == self.def.guid(Some(guard))))
+                .then_some(guid)
+        })
     }
 
     pub(in crate::encounter) fn protection(&self, guid: u64) -> Option<&Protection> {
@@ -520,11 +543,37 @@ impl Run {
         self.def.actors.get(&slot.key)?.protection.as_ref()
     }
 
+    /// The first hit below a mandatory threshold may not skip a second
+    /// phase or kill the actor before the next director tick.
+    pub(in crate::encounter) fn health_stop(&self, guid: u64) -> Option<u32> {
+        if self.def.stops.is_empty() { return None; }
+        let i = self.slot_of(guid)?;
+        self.def.stops.iter().filter_map(|&(slot, r, pct)| {
+            (i == slot && (self.rules[r].fired == 0 || self.queue.iter().any(|&(_, rule, _)| rule == r)))
+                .then_some(pct)
+        }).max()
+    }
+    /// The phase and the leader's current position both survive a mid-retreat relog.
+    pub(in crate::encounter) fn guard_post(&self, guid: u64) -> Option<[f32; 3]> {
+        let slot = &self.def.roster[self.slot_of(guid)?];
+        slot.guarded_by.as_ref()?;
+        let post = self.def.actors.get(&slot.key)?.guard_posts.get(self.phase as usize)?;
+        Some(self.def.points[post][0])
+    }
+
     /// A visible pack leader waits through gaps between waves, including after a rejoin.
     pub(in crate::encounter) fn held_back(&self, guid: u64) -> bool {
         self.slot_of(guid)
             .and_then(|i| self.def.roster[i].guarded_by.as_deref())
-            .is_some_and(|tag| self.guarded(tag))
+            .is_some_and(|tag| self.guarded(tag) || self.guard_post(guid).is_some())
+    }
+
+    pub(in crate::encounter) fn counter_pending(&self, guid: u64) -> bool {
+        self.def.assists.iter().any(|&(ally, target)| {
+            target.is_some_and(|i| self.def.guid(Some(i)) == guid) && self.lives[ally] == Life::Alive
+                && self.def.actors[&self.def.roster[ally].key].assist.as_ref()
+                    .is_some_and(|hit| hit.countered_lob.is_some())
+        })
     }
 
     /// Living actors per tag, as an enemy's rules read them (`brain::View::tags_alive`).
@@ -616,7 +665,7 @@ impl Run {
                 Some(&self.def.roster[s].key) == key.as_ref() && self.lives[s] == Life::Dead
             })
         };
-        let (done, of, failed) = match goal.kind {
+        let (done, of, mut failed) = match goal.kind {
             GoalKind::Defeat | GoalKind::Destroy => {
                 let gone = set
                     .iter()
@@ -693,7 +742,20 @@ impl Run {
                 (u32::from(arrived), 1, failed)
             }
         };
-        ((done + state.credited).min(of), of, failed)
+        let mut done = done.saturating_add(state.credited).min(of);
+        if let Some(pool) = &goal.reinforcements {
+            // A one-use slot records its arrival even if it fell before this update or a rejoin.
+            failed = pool.limit.is_some_and(|limit| {
+                self.tagged(&pool.tag)
+                    .filter(|&s| self.lives[s] != Life::Waiting)
+                    .count() > limit as usize
+            });
+            // The HUD opens with a fixed total. Hold its last point until the field is clear.
+            if done == of && (failed || self.alive(&pool.tag) > 0) {
+                done = of.saturating_sub(1);
+            }
+        }
+        (done, of, failed)
     }
 
     fn fact(&self, i: usize) -> FightFact {
@@ -838,7 +900,7 @@ impl Run {
                 // Counted only once every actor with the tag has had its chance to appear.
                 self.tagged(tag).all(|i| self.lives[i] != Life::Waiting) && self.alive(tag) <= *left
             }
-            Trigger::HealthBelow { tag, pct } => self
+            Trigger::HealthBelow { tag, pct, .. } => self
                 .tagged(tag)
                 .any(|i| self.lives[i] == Life::Alive && u32::from(self.health[i]) < *pct),
             Trigger::RoomEntered { id } => self.events.contains(&Event::Room(id.clone())),
@@ -1081,6 +1143,12 @@ impl Run {
                                 .collect();
                             for s in woken {
                                 self.lives[s] = Life::Alive;
+                                let slot = &self.def.roster[s];
+                                if slot.side == Side::Ally
+                                    && let Some(effect) = self.def.resolved[&slot.kind].wake_effect_id
+                                {
+                                    self.bind.ally_wakes.push((s, effect));
+                                }
                             }
                         }
                         _ => {}

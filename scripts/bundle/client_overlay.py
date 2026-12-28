@@ -1,6 +1,6 @@
 """Build the client overlay a realm serves as its launcher patch manifest (W121).
 
-It holds the community character-creator tables and the custom/ dressing-room scene,
+It holds the community character-creator tables, dressing room, activity card and gate terrain,
 at the paths the client opens. The native harness installs the same files through
 install() (scripts/run-local-baseline.py). Provenance and the pending distribution
 decision: the launcher repo's README (github.com/FadedSociety/free-realms-launcher).
@@ -11,13 +11,36 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import struct
 import sys
+import zlib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bundle_common import LAB, make_manifest, require_regular_source, sha256_file  # noqa: E402
+from bundle_common import CLIENT_RESOURCES, LAB, make_manifest, require_regular_source, sha256_file  # noqa: E402
 
 CACHE = LAB / "references" / "asset-cache"
+START_CARD = "custom/MinigameStartScreen.gfx"
+
+# GCNK v6: row = floor(Z/64), column = floor(X/64). Environment 0 has
+# no ObjectTerrainData.xml row, so Ui.GetAtlasName() returns an empty page.
+# Only fill the web/tunnel (Briarwood, client text 2364232962) and the fort
+# entrances/bridges (Wilds). Other scenes rely on zero; don't define it globally.
+# Original pack, offset, community Assets_011 offset, length, digest,
+# environment, (row, column, tile id) from the supplied world chunks.
+GATE_TERRAIN = {
+    "custom/FabledRealms_20_-12.gcnk": (
+        "AssetsW_006.pack", 50843127, 461372942, 537042,
+        "9090c23281588face1c137817f16662860cbf7766b9ce8ee77cd8de923137d0a",
+        2, ((22, -12, 5713), (22, -11, 9293), (23, -12, 31098), (23, -11, 1825), (23, -10, 884)),
+    ),
+    "custom/FabledRealms_20_-8.gcnk": (
+        "AssetsW_005.pack", 137025422, 470466452, 583527,
+        "668af7ff48ee2c68987d89aa93c406d716f70fdf3c32829602341ab7534bacd2",
+        3, ((20, -6, 29319), (20, -5, 10963), (21, -8, 26575), (21, -7, 18597),
+            (21, -6, 11879), (22, -8, 5390), (22, -7, 27056)),
+    ),
+}
 
 # (cached file, client path, SHA-256). The three table pins are the harness's.
 # Client paths are read from FreeRealms.exe:
@@ -68,6 +91,66 @@ OVERLAY = (
 )
 
 
+def _start_card(source: Path) -> bytes:
+    """Bind the flyout to MiniGame.Icon ID without changing the original pack."""
+    # Catalog entry 5942: only this exact movie has the placement and tag lengths below.
+    with require_regular_source(source / "Assets_008.pack", source).open("rb") as pack:
+        pack.seek(38699164)
+        movie = pack.read(40141)
+    if hashlib.sha256(movie).hexdigest() != "c9a55a24d21f39871327342fd87d38c54da8363274a2d8dce9b7751fc615f684":
+        raise ValueError("MinigameStartScreen.gfx does not match its pin")
+
+    # MinigameWindowFlyout.setIcon addresses `icon`, but sprite 184 names
+    # its three-shield placeholder `m_icon_up`. Replace only that placement's
+    # MATRIX and name. Fit the 128px holder above Switch Jobs (y=153):
+    # scale 1.25 x 1.125 at (111,76), no rotation. Net change: -4 bytes.
+    body = bytearray(zlib.decompress(movie[8:]))
+    body[9121:9140] = bytes.fromhex("c9400048000d45617c00") + b"icon\0"
+    struct.pack_into("<I", body, 9112, 20)  # PlaceObject2, depth 19
+    struct.pack_into("<I", body, 8962, 174)  # enclosing DefineSprite
+    return movie[:4] + struct.pack("<I", len(body) + 8) + zlib.compress(body, 9)
+
+
+def _gate_terrain(source: Path, path: str) -> bytes:
+    pack, offset, repacked_offset, size, pin, environment, tiles = GATE_TERRAIN[path]
+    if not (source / pack).exists():
+        pack, offset = "Assets_011.pack", repacked_offset
+    with require_regular_source(source / pack, source).open("rb") as archive:
+        archive.seek(offset)
+        chunk = archive.read(size)
+    if hashlib.sha256(chunk).hexdigest() != pin:
+        raise ValueError(f"{path} does not match its pin")
+
+    # The collision stream after the compressed render block is independent.
+    end = 16 + struct.unpack_from("<I", chunk, 12)[0]
+    body = bytearray(zlib.decompress(chunk[16:end]))
+    for row, col, tile_id in tiles:
+        header = struct.pack("<4ifi", row, col, tile_id, 0, -1000.0, 1)
+        at = body.index(header)
+        struct.pack_into("<i", body, at + 12, environment)
+    compressed = zlib.compress(body)
+    return chunk[:12] + struct.pack("<I", len(compressed)) + compressed + chunk[end:]
+
+
+def install_generated(root: Path) -> None:
+    """Check all source pins and existing loose overrides before writing any file."""
+    source = root if (root / "Assets_008.pack").exists() else CLIENT_RESOURCES.parent
+    files = {START_CARD: _start_card(source)}
+    for path in GATE_TERRAIN:
+        files[path] = _gate_terrain(source, path)
+    pending = []
+    for path, data in files.items():
+        target = root / path
+        if not target.exists():
+            pending.append((target, data))
+        elif require_regular_source(target, root).read_bytes() != data:
+            raise ValueError(f"refusing to replace a different {target.name}")
+    for target, data in pending:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        with target.open("xb") as output:
+            output.write(data)
+
+
 def install(root: Path, cache: Path = CACHE) -> None:
     """Pin-check every source first, so a refusal writes nothing; then copy each under root."""
     checked = []
@@ -76,6 +159,7 @@ def install(root: Path, cache: Path = CACHE) -> None:
         if hashlib.sha256(data).hexdigest() != pin:
             raise ValueError(f"client overlay source does not match its pin: {name}")
         checked.append((root / path, data))
+    install_generated(root)
     for target, data in checked:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
@@ -95,8 +179,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True, help="new folder to serve at the patch URL")
     out = parser.parse_args().out
-    build(out)
-    print(f"Client overlay: {out} ({len(OVERLAY)} files)")
+    manifest = build(out)
+    print(f"Client overlay: {out} ({len(manifest['files'])} files)")
     print(f"Manifest SHA-256 pin: {sha256_file(out / 'manifest.json')}")
     return 0
 

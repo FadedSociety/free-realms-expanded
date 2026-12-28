@@ -47,6 +47,30 @@
     }
    ]
   },
+  "verda_stun": {
+   "native_player": {"state_ms": 150, "effect_ms": 300},
+   "bit": 6,
+   "effect_id": 2,
+   "blocks": ["move", "act", "cast"],
+   "default_ms": 1500,
+   "source": [
+    {"kind": "video", "evidence": "kBOfdJeeSu4 34/46/64s: Stunned over players, circling stars."},
+    {"kind": "reconstructed", "evidence": "(R) Use the client stun bit and stun-stars loop 2; visual offsets and duration approximate."}
+   ]
+  },
+  "umari_ice": {
+   "native_player": {"state_ms": 150, "effect_ms": 350},
+   "bit": 16,
+   "effect_id": 5338,
+   "blocks": ["move", "act", "cast"],
+   "default_ms": 1200,
+   "immune_ms": 3000,
+   "source": [
+    {"kind": "video", "evidence": "EXX51paXSY4 304/320s: Frozen! with a cyan block up to the waist, gone by 306/322s."},
+    {"kind": "client", "evidence": "Bit 16 rising edge at 00932a89 selects CharacterStatusFrozen; NoCastFrozen checks the same bit. ActorCompositeEffectDefinitions 5338 PFX_ice-cube_blue_leg-freeze_loop includes particle 5238 and sound."},
+    {"kind": "reconstructed", "evidence": "(R) Leg rather than whole-body variant, impact delays and 1.2 s hold; keep other freeze abilities independent."}
+   ]
+  },
   "freeze": {
    "bit": 16,
    "effect_id": 5337,
@@ -137,6 +161,17 @@
     }
    ]
   },
+  "bugawug_honey": {
+   "name_id": 5101236,
+   "icon_id": 3846,
+   "speed": 0.7,
+   "dealt": 0.8,
+   "default_ms": 3000,
+   "source": [
+    {"kind": "client", "evidence": "Global.Text 5101236–37: the Bixie Magus slows movement and weakens attacks. Images.txt 3846 icon_status_slow_32."},
+    {"kind": "reconstructed", "evidence": "(R) One three-second debuff with the existing slow and attack_down strengths and the slow icon."}
+   ]
+  },
   "slow": {
    "effect_id": 1104,
    "speed": 0.7,
@@ -203,6 +238,14 @@
      "kind": "reconstructed",
      "evidence": "(R) bit 1 from the design's table, unproven; 5 s"
     }
+   ]
+  },
+  "drowning": {
+   "blocks": ["act", "cast"],
+   "default_ms": 60000,
+   "source": [
+    {"kind": "wiki", "evidence": "Mudshell (FR Battle): the water bubble prevents attacks and abilities but movement to a Snapping Turtle's mouth pops it."},
+    {"kind": "reconstructed", "evidence": "(R) Duration cap and contact distance. No proven client bit or sustained attachment."}
    ]
   },
   "silence": {

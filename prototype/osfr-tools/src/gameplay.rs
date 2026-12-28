@@ -334,7 +334,7 @@ pub struct Gameplay {
     mitch: Option<Box<mitch::Disguise>>,
     quest_escort: Option<Box<quest_pickups::QuestEscort>>,
     grexan: Option<Box<quest_pickups::grexan::Rescues>>,
-    noggle_flight: Option<noggle_pads::Flight>,
+    pad_flight: Option<noggle_pads::PadFlight>,
     /// (R) World-model station rules. Opening actors and current placements are
     /// resolved at use so a placement reload cannot leave stale coordinates.
     world_station_rules: Vec<crate::recipe_book::WorldStationRule>,
@@ -1021,6 +1021,7 @@ impl Gameplay {
             if path.is_file() {
                 engine.load_field_enemies(&path)?;
                 engine.load_field_camps(npc_content)?;
+                engine.load_highroad(npc_content)?;
                 if let Some(visibility) = npc_visibility.as_mut() {
                     visibility.exclude_actor_guids(engine.field_guids());
                 }
@@ -1044,6 +1045,7 @@ impl Gameplay {
                     visibility.add_battle_spawners(engine);
                 }
             }
+            engine.bind_prize_tints(&inventory);
         }
         let ambient_actors: Vec<_> = npc_visibility
             .as_ref()
@@ -1425,7 +1427,7 @@ impl Gameplay {
             mitch: None,
             quest_escort: None,
             grexan: None,
-            noggle_flight: None,
+            pad_flight: None,
             world_station_rules,
             game_clock: crate::game_clock::GameClock::load(npc_content)?,
             group_credit: None,
@@ -1724,7 +1726,7 @@ impl Gameplay {
         }
         self.quest_escort = None;
         self.grexan = None;
-        self.noggle_flight = None;
+        self.pad_flight = None;
         self.pending_chest = None;
         self.forging_tick_ms = None;
         self.type8_tick_ms = None;
@@ -1898,7 +1900,7 @@ impl Gameplay {
         if let Some(encounter) = &mut self.encounter {
             encounter.set_player_guid(character.guid);
         }
-        self.noggle_flight = None;
+        self.pad_flight = None;
         self.harley = None;
         // Login catch-up is not a new in-world celebration.
         self.achievement_session.player = None;
@@ -2007,15 +2009,10 @@ impl Gameplay {
         self.sync_field_quests(&mut out)?;
         self.sync_player_level(&mut out);
         let mut result = self.encounter_mut()?.on_zone_ready(profile, now_ms)?;
-        if !self.in_rehearsal() {
-            for (id, required) in [(3958551, 1), (3958563, 4), (3958644, 1)] {
-                if self.npc_quests.as_ref().and_then(|q| q.progress(id)).is_some_and(|p| {
-                    p.status == crate::quest_engine::QuestStatus::Active
-                        && p.counts.iter().take(required).any(|&n| n == 0)
-                }) {
-                    self.encounter_mut()?.enter_quest_fight(id, now_ms, &mut result);
-                }
-            }
+        if !self.in_rehearsal()
+            && let (Some(encounter), Some(journal)) = (&mut self.encounter, &self.npc_quests)
+        {
+            encounter.enter_quest_fight(journal, now_ms, &mut result);
         }
         self.apply_encounter(result, &mut out)?;
         self.tick_quest_escort(character, now_ms, &mut out)?;
@@ -4344,11 +4341,12 @@ impl Gameplay {
         let mut victory = None;
         for reward in result.rewards {
             let wheel = reward.victory_wheel_coins;
-            if let Some((coins, stars)) = self.apply_encounter_reward(reward, out)?
+            if let Some(mut paid) = self.apply_encounter_reward(reward, out)?
                 && let Some(wheel) = wheel
             {
                 // The wheel displays its own landing, not a second base award.
-                victory = Some((coins - wheel, stars));
+                paid.coins -= wheel;
+                victory = Some(paid);
             }
         }
         self.credit_combat(
@@ -4361,9 +4359,9 @@ impl Gameplay {
         )?;
         // Clear and win can arrive together. Build the card after personal credit,
         // but send it before GameOver. Leave can already have closed the battle.
-        if let Some((coins, stars)) = victory
+        if let Some(paid) = victory
             && let Some(battle) = self.encounter.as_ref().filter(|e| e.active())
-            && let Some(update) = battle.victory_display(coins, stars)?
+            && let Some(update) = battle.victory_display(paid.coins, paid.stars, &paid.items)?
         {
             out.replies.insert(before_results, update);
         }

@@ -416,6 +416,34 @@ fn guardian_fight(percent: u32) -> Value {
 }
 
 #[test]
+fn compulsory_health_stops_cannot_wait_on_conditions_or_gate_a_whole_wave() {
+    let mut f = battle();
+    f["script"] = json!([{"id":"call","once":true,
+        "when":{"health_below":{"tag":"actor:chief","pct":65,"stop":true}},
+        "do":[{"say":{"text_id":15,"how":"notice_red"}}]}]);
+    parse(&f);
+    f["script"][0]["once"] = json!(false);
+    assert!(refusal(&f).contains("one-shot"));
+    f["script"][0]["once"] = json!(true);
+    f["script"][0]["when"]["health_below"]["tag"] = json!("wave:w1");
+    assert!(refusal(&f).contains("one enemy"));
+}
+
+#[test]
+fn countered_lob_requires_a_dormant_ally_and_one_named_target() {
+    let mut f = battle();
+    f["actors"]["thrower"] = json!({"definition":"grunt","side":"ally","dormant":true,
+        "at":[2,0,30],"assist":{"target":"chief","interval_ms":3000,"animation":1002,
+        "reach":2.5,"countered_lob":"rock"}});
+    parse(&f);
+    f["actors"]["thrower"]["dormant"] = json!(false);
+    assert!(refusal(&f).contains("countered_lob"));
+    f["actors"]["thrower"]["dormant"] = json!(true);
+    f["actors"]["thrower"]["assist"]["target"] = json!("leaders");
+    assert!(refusal(&f).contains("countered_lob"));
+}
+
+#[test]
 fn a_guardian_ward_needs_a_distinct_enemy_and_less_than_full_damage() {
     for file in [
         guardian_fight(100),
@@ -662,7 +690,7 @@ fn hive_bars_belong_to_enemies_and_only_the_tunnels_get_the_red_arrow() {
         let scale = if hp { engine.wire_data().enemy_name_scale } else { 0.0 };
         assert_eq!(spawn.name_scale, scale, "{}", spawn.npc_name);
         let arrows = packets.iter().filter(|p| p.starts_with(&[35, 0, 41, 0])
-            && p[4..12] == packet[4..12] && p[16..20] == 16391_i32.to_le_bytes()).count();
+            && p[4..12] == packet[4..12] && p[16..20] == 16392_i32.to_le_bytes()).count();
         if spawn.model_id == 1906 {
             assert!(hp);
             assert_eq!(arrows, 1);
@@ -692,8 +720,14 @@ fn each_bixie_pair_emerges_with_one_spray_from_the_mouth_not_the_back_wall() {
         let honey = |p: &&Vec<u8>| p.starts_with(&[35, 0, 16, 0]) && p[20..24] == 16303_i32.to_le_bytes();
         assert!(!arrival.iter().any(|p| honey(&p)));
         let mut batches = 0;
+        let mut warnings = 0;
         for step in 1..=40 {
             let packets = engine.tick(at, BRAWLER, 1000 + 500 * step).unwrap().replies;
+            for p in packets.iter().filter(|p| p.starts_with(&[103, 0]) && p[2..6] == 421148_i32.to_le_bytes()) {
+                assert_eq!(p[6..10], [0; 4], "{key}: no icon");
+                assert_eq!(p[10..14], 1_i32.to_le_bytes(), "{key}: green HUD warning");
+                warnings += 1;
+            }
             let drones: Vec<_> = packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0])
                 && p[16..20] == 220_i32.to_le_bytes()).collect();
             let mut sprays = packets.iter().filter(honey);
@@ -723,6 +757,7 @@ fn each_bixie_pair_emerges_with_one_spray_from_the_mouth_not_the_back_wall() {
             }
             assert!(sides[0] * sides[1] < 0.0 && sides.iter().all(|s| s.abs() < 0.8));
         }
+        assert_eq!(warnings, 1, "{key}: warn once on approach, not every brood tick");
         assert_eq!(batches, 1, "{key}: both live so no second pair");
         let reload = engine.on_zone_ready(BRAWLER, 21500).unwrap();
         assert!(!reload.replies.iter().any(|p| honey(&p)), "no cast on rejoin");
@@ -791,7 +826,7 @@ fn bixie_tunnels_survive_the_filmed_opening_hits_before_the_dirt_burst() {
     // 5_U-uAzDuR4 at 63–66 s and 105–108 s. Compare the overhead bar, not an inferred HP constant.
     for (key, at, opening) in [
         ("tunnel_1", [239.94, 80.23, 348.51], &[(0, 79_u32), (1, 25)][..]),
-        ("tunnel_2", [195.83, 81.74, 297.31], &[(1, 44)][..]),
+        ("tunnel_2", [195.83, 82.338, 297.31], &[(1, 44)][..]),
     ] {
         let mut engine = EncounterEngine::load(&content(), None).unwrap();
         engine.set_player_guid(77);
@@ -891,6 +926,76 @@ fn check_spawner_bursts(id: u32, keys: &[&str], effect: i32) {
 }
 
 #[test]
+fn only_landed_stuns_interrupt_a_warned_summon() {
+    use osfr_tools::{chat::string_say, item_bar::Strike};
+    let mut fight = battle();
+    fight["waves"] = json!([]);
+    fight["objectives"][0]["target"] = json!({"actor":"chief"});
+    fight["actors"] = json!({
+        "chief": {"definition":"chief", "at":[0,0,2], "max_health":10000,
+            "behaviour":{"stance":{"move":"hold"}, "rules":[
+                {"when":{"every":{"ms":4000,"first_ms":0}}, "do":[
+                    {"say":{"text_id":123}},
+                    {"summon":{"kind":"grunt", "count":1, "wait_ms":2800, "interruptible":true}}
+                ]},
+                {"when":{"hit":{}}, "do":[{"set":{"invulnerable":true}}]}
+            ]}},
+        "helper": {"definition":"grunt", "at":[0,0,2], "dormant":true}
+    });
+    let (dir, _) = engine_with(&[fight]);
+    std::fs::copy(content().join("status_effects.json"), dir.join("status_effects.json")).unwrap();
+    let mut base = EncounterEngine::load(&dir, None).unwrap();
+    enter(&mut base, 500, 1000);
+    base.set_player_guid(8);
+    let chief = base.standing_enemies()[0].0;
+    let helper = base.fight_run().unwrap().definition().guid(Some(1));
+    let warning = string_say(chief, 123);
+    let tick = |e: &mut EncounterEngine, now| e.tick([0.; 3], BRAWLER, now).unwrap().replies;
+    let warn = |e: &mut EncounterEngine| {
+        let replies = tick(e, 1500);
+        assert!(replies.contains(&warning) && spawned(&replies).is_empty());
+    };
+    let mut out = Default::default();
+    let mut immune = base.clone();
+    assert!(immune.apply_status(chief, "stun", 250, 1000, &mut out));
+    warn(&mut immune);
+    assert!(!immune.apply_status(chief, "stun", 500, 2000, &mut out));
+    assert_eq!(spawned(&tick(&mut immune, 4300)), [helper]);
+
+    warn(&mut base);
+    for id in ["stun", "freeze", "freeze_long"] {
+        let mut e = base.clone();
+        assert!(e.apply_status(chief, id, 500, 2000, &mut out));
+        assert!(spawned(&tick(&mut e, 4300)).is_empty(), "{id} expired before release");
+        assert!(tick(&mut e, 5500).contains(&warning));
+        assert_eq!(spawned(&tick(&mut e, 8300)), [helper], "a fresh cast after {id}");
+    }
+    let mut item = base.clone();
+    let strike = Strike { stun_ms: 500, ..Default::default() };
+    item.use_battle_item(strike, Some(chief), [0.; 3], 2000).unwrap();
+    assert!(spawned(&tick(&mut item, 4300)).is_empty());
+
+    let mut rooted = base.clone();
+    assert!(rooted.apply_status(chief, "root", 5000, 2000, &mut out));
+    assert!(spawned(&tick(&mut rooted, 4000)).is_empty());
+    assert_eq!(spawned(&tick(&mut rooted, 4300)), [helper]);
+
+    let mut shielded = base.clone();
+    shielded.attack(chief, [0.; 3], BRAWLER, 0, 2000).unwrap();
+    assert!(!shielded.apply_status(chief, "freeze", 500, 2100, &mut out));
+    assert_eq!(spawned(&tick(&mut shielded, 4300)), [helper]);
+
+    // A hit can force both the overdue release and the next periodic warning.
+    assert!(base.apply_status(chief, "stun", 5000, 2000, &mut out));
+    let before = enemy_hp(&base, chief);
+    let hit = base.attack(chief, [0.; 3], BRAWLER, 0, 5500).unwrap();
+    assert!(enemy_hp(&base, chief) < before);
+    assert!(spawned(&hit.replies).is_empty() && !hit.replies.contains(&warning));
+    assert!(spawned(&tick(&mut base, 8300)).is_empty());
+    std::fs::remove_dir_all(dir).unwrap();
+}
+
+#[test]
 fn a_lethal_hit_on_the_spawn_deadline_only_releases_the_explicit_death_wave() {
     let mut fight = battle();
     fight["waves"] = json!([]);
@@ -902,12 +1007,17 @@ fn a_lethal_hit_on_the_spawn_deadline_only_releases_the_explicit_death_wave() {
         "box": {
             "definition": "crate", "at": [0, 0, 2], "max_health": 10,
             "behaviour": {"mode": "stationary", "rules": [
+                {"id": "queued", "when": {"engaged": {}}, "do": [
+                    {"say": {"text_id": 123}},
+                    {"summon": {"kind": "queued", "wait_ms": 1000, "interruptible": true}}
+                ]},
                 {"id": "regular", "when": {"every": {"ms": 1000}},
                  "do": [{"summon": {"kind": "grunt"}}]},
                 {"id": "last", "when": {"died": {}},
                  "do": [{"summon": {"kind": "mage"}}]}
             ]}
         },
+        "queued": {"definition": "grunt", "tags": ["queued"], "at": [0, 0, 2], "dormant": true},
         "regular": {"definition": "grunt", "at": [0, 0, 2], "dormant": true},
         "last": {"definition": "mage", "at": [0, 0, 2], "dormant": true}
     });
@@ -915,10 +1025,10 @@ fn a_lethal_hit_on_the_spawn_deadline_only_releases_the_explicit_death_wave() {
     let guid = spawned(&enter(&mut engine, 500, 1_000))[0];
     let fight = engine.fight_run().unwrap().definition();
     let by_key = |key: &str| fight.guid(Some(fight.roster.iter().position(|s| s.key == key).unwrap()));
-    let (regular, last) = (by_key("regular"), by_key("last"));
+    let (queued, regular, last) = (by_key("queued"), by_key("regular"), by_key("last"));
     engine.tick([0.; 3], BRAWLER, 1_500).unwrap();
     let live = engine.clone().tick([0.; 3], BRAWLER, 2_500).unwrap();
-    assert_eq!(spawned(&live.replies), [regular]);
+    assert_eq!(spawned(&live.replies), [queued, regular]);
     let lethal = engine.attack(guid, [0.; 3], BRAWLER, 0, 2_500).unwrap();
     assert_death_burst(&lethal.replies, guid, 11, true);
     assert_eq!(spawned(&lethal.replies), [last]);
@@ -1086,19 +1196,13 @@ fn defend_the_camp() -> Value {
 fn the_shipped_fights_load() {
     let fights = director::load_dir(&content()).unwrap_or_else(|e| panic!("{e}"));
     let ids: Vec<(u32, bool)> = fights.iter().map(|f| (f.id, f.is_enabled())).collect();
-    // File order: the names sort as text. 12365 is the captured battle, 96 the conversion that
-    // waits for its native run; the 14xxx files are the fights the combat quests stand on. Fix
-    // F5: the 13xxx files are dungeon doors' own fights (they ran clearing battles before), and
-    // 14008, 14029, 14037, 14043 and 14045 are dungeons built from their fork battles.
-    assert_eq!(ids.first(), Some(&(12365, true)));
-    assert_eq!(ids.last(), Some(&(96, false)));
+    assert!(ids.iter().all(|(_, enabled)| *enabled));
     // Every file in fights/ loads (no id list to keep in step: L1197 added thirteen doors).
     let files: std::collections::BTreeSet<u32> = (std::fs::read_dir(content().join("fights")).unwrap())
         .filter_map(|e| e.ok()?.path().file_stem()?.to_str()?.parse().ok())
         .collect();
     let loaded: std::collections::BTreeSet<u32> = ids.iter().map(|(id, _)| *id).collect();
     assert_eq!(loaded, files, "every fight file loads");
-    assert!(ids[1..ids.len() - 1].iter().all(|(_, enabled)| *enabled));
     for fight in &fights {
         assert!(fight.roster.len() <= director::fight::MAX_ACTORS);
         // A fight that takes over a battle row has that row.
@@ -1115,19 +1219,6 @@ fn the_shipped_fights_load() {
             );
         }
     }
-    // Battle 96 as a fight: the same seven actors, the helpers asleep until the ladder.
-    let troll = fights.iter().find(|f| f.id == 96).unwrap();
-    assert_eq!(troll.roster.iter().filter(|slot| slot.start).count(), 1);
-    assert_eq!(troll.roster.len(), 7);
-    let mut replay = Replay::start(troll, 1);
-    let summoner = replay.guid("summoner");
-    for (pct, standing) in [(80, 0), (74, 2), (49, 4), (24, 6)] {
-        replay.run.set_health(summoner, pct);
-        replay.step(100);
-        assert_eq!(replay.living("helpers").len(), standing, "at {pct}%");
-    }
-    replay.kill(summoner);
-    assert!(replay.run.exit_is_open(), "the goal is the summoner alone");
 }
 
 /// A directory with a bad fight refuses the engine load and names the file.
@@ -1223,6 +1314,20 @@ fn wave_patrol_joins_locally_loops_and_releases_on_a_chase_order() {
         assert_eq!(repeat[i][2], 10.0, "chased before the order");
     }
     assert!(until(7800).iter().all(|p| p[2] < 9.0), "chase never started");
+}
+
+#[test]
+fn named_battle_destinations_must_exist() {
+    for step in [
+        json!({"on":"leaders","relocate":{"to":"point:rocks"}}),
+        json!({"on":"leaders","summon":{"kind":"grunt","at":"point:rocks","count":2}}),
+    ] {
+        let mut file = battle();
+        file["script"] = json!([{"id":"call","when":{"fight_started":{}},"once":true,"do":[step]}]);
+        assert!(refusal(&file).contains("unknown point 'rocks'"));
+        file["points"]["rocks"] = json!([[3,0,12]]);
+        parse(&file);
+    }
 }
 
 #[test]
@@ -1346,7 +1451,8 @@ fn only_nearby_eaters_gain_the_cake_and_consuming_it_does_not_finish_the_fight()
     let actors = fight["actors"].as_object_mut().unwrap();
     actors.retain(|name, _| matches!(name.as_str(), "batch_1_1" | "batch_1_2" | "batch_2_1" | "cake_1"));
     let cake = &mut actors["cake_1"];
-    cake["consume"]["pressure"]["damage"] = json!(50);
+    cake["scale"] = json!(1.5);
+    cake["consume"]["pressure"] = json!({"within":4, "damage":50, "every_ms":1500});
     cake["consume"]["by"] = json!("batch_1_1");
     let (dir, _) = engine_with(&[]);
     std::fs::copy(content().join("status_effects.json"), dir.join("status_effects.json")).unwrap();
@@ -1356,20 +1462,29 @@ fn only_nearby_eaters_gain_the_cake_and_consuming_it_does_not_finish_the_fight()
     let def = engine.fight_run().unwrap().definition();
     let guid = |key| def.guid(def.roster.iter().position(|s| s.key == key));
     let (eater, other, far) = (guid("batch_1_1"), guid("batch_1_2"), guid("batch_2_1"));
+    let cake = guid("cake_1");
     let mut growth = Vec::new();
     for now in (1000..=4500).step_by(100) {
         for packet in engine.tick([0.0; 3], BRAWLER, now).unwrap().replies {
+            assert_ne!(packet, osfr_tools::chat::string_say(eater, 427874), "distant meal in chat");
             if packet.starts_with(&[35, 0, 13, 0]) {
                 growth.push(packet);
             } else if packet.starts_with(&[35, 0, 3, 0]) {
                 assert_ne!(packet[6..14], eater.to_le_bytes(), "do not despawn the eater");
             }
         }
+        if now == 3000 {
+            let reload = engine.on_zone_ready(BRAWLER, now).unwrap();
+            let spawn = reload.replies.iter().find(|p| p.starts_with(&[35, 0, 2, 0])
+                && p[4..12] == cake.to_le_bytes()).unwrap();
+            assert_eq!(spawn[33..37], 1.0_f32.to_le_bytes());
+        }
         if now < 4000 {
             assert!(!engine.has_status(eater, "super_size", now));
         }
     }
-    assert_eq!(growth, [osfr_tools::consumable_effects::encode_update_scale(eater, 1.65)]);
+    use osfr_tools::consumable_effects::encode_update_scale;
+    assert_eq!(growth, [encode_update_scale(cake, 1.0), encode_update_scale(eater, 1.65)]);
     assert!(engine.has_status(eater, "super_size", 4500));
     assert_eq!(engine.enemy_dealt_factor(eater), 1.2);
     assert_eq!(engine.enemy_dealt_factor(other), 1.0, "not the designated eater");

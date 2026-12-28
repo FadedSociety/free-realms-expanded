@@ -123,7 +123,7 @@ impl EncounterEngine {
         for f in &mut self.field_sim.enemies {
             let [x, _, z] = f.actor.position;
             let region = policy.regions.as_ref().and_then(|r| r.region_at(content.world.zone_id, x, z));
-            if region == Some(rules.open_combat_region) {
+            if region == Some(rules.open_combat_region) || self.field_sim.grove.is_some() && raven::combatant(f.actor.guid) {
                 f.starter = None;
                 continue;
             }

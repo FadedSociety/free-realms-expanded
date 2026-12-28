@@ -119,6 +119,15 @@ impl EncounterEngine {
                     u64::from(burn.interval_ms),
                     now_ms,
                 );
+                // Global.Text 419615: Flame Wave lowers run speed while burning.
+                // A despawned victim must not fall through to the caster.
+                if kind_id == "flame_wave" {
+                    for &guid in &targets {
+                        if self.enemy(guid).is_some() {
+                            self.apply_status(guid, "slow", burn.duration_ms, now_ms, &mut out);
+                        }
+                    }
+                }
             }
             if let Some(stun_ms) = kind.stun_ms {
                 self.apply_stun(&targets, u64::from(stun_ms), now_ms, &mut out);

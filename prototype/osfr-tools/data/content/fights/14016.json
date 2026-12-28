@@ -59,15 +59,17 @@
       "name": "Ice Wolf Trainer",
       "name_id": 92194,
       "model_id": 100,
-      "rank": "normal"
+      "rank": "normal",
+      "nameplate": "hidden"
     },
     "snognosh": {
       "definition_id": 950037,
       "name": "Snognosh",
-      "name_id": 5044,
-      "model_id": 100,
-      "rank": "dungeon_boss",
-      "boss": true,
+       "name_id": 5044,
+       "model_id": 100,
+       "rank": "dungeon_boss",
+       "nameplate": "normal",
+       "boss": true,
       "boss_bar_on_hit": true,
       "max_health": 32000,
       "behaviour": {"preset": "snognosh", "notice": 11, "move_speed": 5.9}
@@ -383,6 +385,7 @@
       "kind": "video",
       "evidence": "l9KGu6gpmC4 56.5/58.7: Snognosh in the road, charges alone. kpRQm2dl3Ac 148-153: small trolls and dark wolves by the hut and the fire. kXeF2h7Xsoo 113.8-117.5: at least four dark wolves close in, including arrivals from behind the first pair."
     },
+     {"kind": "video", "evidence": "kpRQm2dl3Ac 146–152s and kXeF2h7Xsoo 104–108s: small name over Snognosh, no overhead health strip; the separate boss bar appears on damage. The small camp trolls have no visible plates, unlike the Big Mean Ice Troll and Wolf House at kpRQm2dl3Ac 132–134s."},
     {
       "kind": "reconstructed",
       "evidence": "(R) Camera fits from the two buckets, shovel, tree, mailbox and fire. Guard positions, trainer identities, notice, speed, release on call and a second pair one second after crossing 60% estimated; exact count and release trigger unresolved. Solo health 32000 fits kpRQm2dl3Ac 151-157 (8302, 2372 basics, 4744 critical) and l9KGu6gpmC4 61-67 (2490 basics) within two bar percentage points."

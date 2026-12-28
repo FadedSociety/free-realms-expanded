@@ -23,6 +23,26 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+class BundleTerrainTest(unittest.TestCase):
+    def test_room_only_collision_and_bridge_decks_ship_without_private_bake_inputs(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            terrain = root / "terrain"
+            terrain.mkdir()
+            expected = {"zone_0.hgt": b"ground", "zone_0.obs": b"bridge", "zone_1234.obs": b"gallery"}
+            for name, data in expected.items():
+                (terrain / name).write_bytes(data)
+            (terrain / "zone_1234.obs.json").write_bytes(b"local input paths")
+            (terrain / "zone_backup.obs").write_bytes(b"stale")
+            for name in ("LICENSE", "LICENSE-Apache-2.0.txt", "NOTICE"):
+                (root / name).write_text(name)
+            with mock.patch.multiple(make_bundle, PROJECT=root, TERRAIN=terrain,
+                                     LOGIN_RESOURCE_FILES=(), LOCALE_FILES=()):
+                make_bundle.copy_fixed_inputs(root / "bundle")
+            files = (root / "bundle" / "terrain").iterdir()
+            self.assertEqual({p.name: p.read_bytes() for p in files}, expected)
+
+
 @unittest.skipUnless(client_overlay.CACHE.is_dir(), "needs the lab asset cache")
 class BundleClientOverlayTest(unittest.TestCase):
     def setUp(self):
@@ -36,15 +56,14 @@ class BundleClientOverlayTest(unittest.TestCase):
         make_bundle.copy_fixed_inputs(self.bundle)
         return make_bundle.copy_client_overlay(self.bundle)
 
-    def test_bundle_serves_the_22_pinned_files_and_records_the_patch_pin(self):
+    def test_bundle_serves_the_creator_and_activity_card_and_records_the_patch_pin(self):
         pin = self.build()
         overlay = self.bundle / "client-overlay"
-        manifest, count = bundle_common.verify_manifest(overlay)  # what W121 accepts
-        self.assertEqual(count, 22)
-        self.assertEqual(
-            {entry["path"]: entry["sha256"] for entry in manifest["files"]},
-            {path: file_pin for _, path, file_pin in client_overlay.OVERLAY},
-        )
+        manifest, _ = bundle_common.verify_manifest(overlay)  # what W121 accepts
+        files = {entry["path"]: entry["sha256"] for entry in manifest["files"]}
+        for path in (client_overlay.START_CARD, *client_overlay.GATE_TERRAIN):
+            self.assertEqual(files.pop(path), sha256(overlay / path))
+        self.assertEqual(files, {path: file_pin for _, path, file_pin in client_overlay.OVERLAY})
         for _, path, file_pin in client_overlay.OVERLAY:
             self.assertEqual(sha256(overlay / path), file_pin, path)
         self.assertEqual(pin, sha256(overlay / "manifest.json"))

@@ -196,7 +196,12 @@ impl EncounterEngine {
                     if self.apply_status_with_push(victim, &rider.status, rider.ms, now_ms, out, push)
                         && rider.tick_ms > 0 && hit.damage > 0
                     {
-                        self.skills.kit.book.start_poison(rider, hit.damage, now_ms);
+                        self.skills.kit.book.start_periodic(rider, hit.damage, now_ms);
+                        if rider.status == "drowning" {
+                            for id in [91837, 91836, 282] {
+                                out.replies.push(crate::chat::notice(id, 3));
+                            }
+                        }
                     }
                 }
                 if hit.damage > 0 {
@@ -271,6 +276,7 @@ impl EncounterEngine {
             d.objective_id,
             EncounterReward {
                 victory_wheel_coins: Some(wheel_coins),
+                victory_wheel_item: prize.as_ref().map(|_| d.reward_items.len()),
                 // (R) 50 job XP per battle win (half a rank on the
                 // local 100-XP curve); the cave's XP stays with the
                 // opening's own rewards.

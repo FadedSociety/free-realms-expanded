@@ -15,12 +15,18 @@ const COIN_PICKUP_EFFECT: i32 = 15094;
 const PICKUP_TAG: i32 = 2; // One tag per actor, as for a fight ally's pose.
 const USE_CURSOR: u8 = 17; // Cursors.txt: cursor_interaction_default_use
 
+// (R) Grove landing beside the lift, not the airborne death pose. Neither
+// the filmed open chest (tS0B1efkBss, 128–132 s) nor the wiki gives a TTL.
+const RAVEN_CHEST_AT: [f32; 3] = [-665., 2.405, 254.];
+const RAVEN_CHEST_MS: u64 = 120_000;
+
 /// One personal actor namespace and scene lifetime. Quest items don't occupy
 /// power-up slots, expire on a timer, or grant anything on walk-over.
 #[derive(Clone)]
 pub(super) enum GroundDrop {
     PowerUp(PowerUpDrop),
     Quest { guid: u64, position: [f32; 3], quest: u32, item: i32 },
+    RavenChest { guid: u64, owner: u64, expires_ms: u64, used: bool },
 }
 
 #[derive(Clone)]
@@ -117,13 +123,97 @@ impl EncounterEngine {
     fn power_up_drops(&self) -> impl Iterator<Item = &PowerUpDrop> {
         self.pickups.iter().filter_map(|drop| match drop {
             GroundDrop::PowerUp(power) => Some(power),
-            GroundDrop::Quest { .. } => None,
+            GroundDrop::Quest { .. } | GroundDrop::RavenChest { .. } => None,
         })
     }
 
     fn power_up_slots_full(&self, power_ups: &PowerUps) -> bool {
         let max = power_ups.pickup.max_alive_per_instance as usize;
         self.pickups.len() >= max && self.power_up_drops().count() >= max
+    }
+
+    pub(crate) const RAVEN_CHEST_NAME: i32 = 156_971;
+
+    /// tS0B1efkBss 124–140: open gold chest with blue bands. Model 151's
+    /// Default2 is sg_treasure_chest_02.dds; Default1 is the brown chest.
+    /// The prop and the use cursor belong only to this participant.
+    pub(crate) fn place_raven_chest(&mut self, death_ms: u64, out: &mut EncounterOutcome) {
+        let owner = self.me();
+        if owner == 0 || self.active() || self.in_rehearsal() {
+            return;
+        }
+        self.enter_zone(crate::world::OPEN_WORLD_ZONE);
+        let guid = self.next_pickup_guid();
+        let [x, y, z] = RAVEN_CHEST_AT;
+        let chest = crate::startup_world::NpcSpawn {
+            actor_id: guid,
+            name_string_id: Self::RAVEN_CHEST_NAME,
+            model_id: 151,
+            texture_alias: "Default2".into(),
+            position: [x, y, z, 1.],
+            rotation: [0., 0., 1., 0.],
+            animation_id: 1301,
+            stand_animation_id: 1301,
+            hide_nameplate: 1,
+            interact_range: wire::OBJECT_REACH,
+            unknown_float_51: wire::OBJECT_REACH as f32,
+            ..crate::world::content_spawn_template()
+        };
+        let packet = crate::startup_world::build_add_npc(&chest);
+        let Ok(add) = crate::world::unframe_tunnel(&packet) else {
+            return;
+        };
+        out.replies.push(add);
+        out.replies.push(wire::hover(guid, USE_CURSOR));
+        self.pickups.push(GroundDrop::RavenChest {
+            guid, owner, expires_ms: death_ms.saturating_add(RAVEN_CHEST_MS), used: false,
+        });
+    }
+
+    pub(crate) fn raven_chest(
+        &self,
+        target: u64,
+        character: &CharacterState,
+        now_ms: u64,
+    ) -> Option<Result<(), Vec<u8>>> {
+        use crate::{chat, pets::TreasureRefusal};
+        self.pickups.iter().find_map(|drop| {
+            let GroundDrop::RavenChest { guid, owner, expires_ms, used } = *drop else {
+                return None;
+            };
+            if guid != target {
+                return None;
+            }
+            Some(if owner != character.guid {
+                Err(chat::system(TreasureRefusal::NotYours.message()))
+            } else if now_ms >= expires_ms || character.zone_id != crate::world::OPEN_WORLD_ZONE
+                || !self.supports_location(character)
+            {
+                Err(chat::system(TreasureRefusal::Gone.message()))
+            } else if self.in_rehearsal() || self.active() || self.state.player_health == 0 {
+                Err(chat::system("You cannot open that treasure right now."))
+            } else if distance(RAVEN_CHEST_AT, character.position) > wire::OBJECT_REACH as f32 {
+                Err(chat::system(TreasureRefusal::TooFar.message()))
+            } else if used {
+                Err(chat::notice(715, 3))
+            } else {
+                Ok(())
+            })
+        })
+    }
+
+    /// Keep the actor for the filmed duplicate-use notice. Only the staged
+    /// session whose whole grant succeeded spends the entitlement.
+    pub(crate) fn spend_raven_chest(&mut self, target: u64) -> io::Result<Vec<u8>> {
+        for drop in &mut self.pickups {
+            if let GroundDrop::RavenChest { guid, used, .. } = drop
+                && *guid == target && !*used
+            {
+                *used = true;
+                return Ok(composite_effect(target, 5596, RAVEN_CHEST_AT));
+            }
+        }
+        Err(invalid("Raven chest unavailable during grant"))
     }
 
     /// A shared credit can arrive before this member's local roster has seen
@@ -382,7 +472,11 @@ impl EncounterEngine {
             ..Default::default()
         };
         // Disposition 1 (neutral): 0 is hostile and would be Tab-targeted.
-        out.replies.push(self.spawn(&actor, position, 1));
+        out.replies.push(if coin {
+            wire::spawn_coin(&self.content.template, &actor)
+        } else {
+            self.spawn(&actor, position, 1)
+        });
         let burst_until_ms = coin.then(|| {
             out.replies
                 .push(wire::attach(guid, PICKUP_TAG, COIN_DROP_EFFECT, kill.0));
@@ -414,12 +508,19 @@ impl EncounterEngine {
         if self.pickups.is_empty() {
             return;
         }
-        let Some(power_ups) = self.power_ups.clone() else {
-            return;
-        };
+        let power_ups = self.power_ups.clone();
         let mut pickups = std::mem::take(&mut self.pickups);
         pickups.retain_mut(|drop| {
-            let GroundDrop::PowerUp(drop) = drop else { return true };
+            if let GroundDrop::RavenChest { guid, expires_ms, .. } = *drop {
+                if now_ms >= expires_ms {
+                    out.replies.push(remove(guid));
+                    return false;
+                }
+                return true;
+            }
+            let (GroundDrop::PowerUp(drop), Some(power_ups)) = (drop, power_ups.as_ref()) else {
+                return true;
+            };
             if clicked.is_some_and(|guid| guid != drop.guid) {
                 return true;
             }
@@ -433,14 +534,14 @@ impl EncounterEngine {
             }
             let landed = drop.stop_burst(&mut out.replies);
             let in_reach = if clicked.is_some() {
-                distance(position, drop.position) <= wire::OBJECT_REACH as f32
+                distance(position, drop.position) <= wire::COIN_REACH as f32
                     && power_ups.kind(&drop.kind).is_some_and(|k| k.coins_by_tier.is_some())
             } else {
                 horizontal_distance(position, drop.position) <= power_ups.pickup.radius as f32
             };
             if in_reach
                 && self.state.player_health > 0
-                && let Some(effect) = self.collect_power_up(drop, &power_ups, now_ms, out)
+                && let Some(effect) = self.collect_power_up(drop, power_ups, now_ms, out)
             {
                 out.replies.push(crate::abilities::effect_packets::encode_remove_gracefully(
                     drop.guid, effect,
@@ -522,7 +623,7 @@ impl EncounterEngine {
             }
             out.rewards.push(EncounterReward {
                 coins,
-                coin_pickup: Some((drop.guid, self.me())),
+                reward_toast: Some((drop.guid, self.me())),
                 ..Default::default()
             });
             self.fight_state.pile_coins = self.fight_state.pile_coins.saturating_add(coins);
@@ -573,6 +674,7 @@ impl EncounterEngine {
                     replies.push(wire::detach(guid, PICKUP_TAG));
                     guid
                 }
+                GroundDrop::RavenChest { guid, .. } => guid,
             };
             replies.push(remove(guid));
         }

@@ -7,6 +7,9 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 
+#[path = "support/scratch.rs"]
+mod scratch;
+
 static SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
 fn item(id: i32, definition_id: i32) -> InventoryItem {
@@ -701,6 +704,41 @@ fn spending_from_an_unvalidated_oversized_wallet_is_refused() {
     );
 }
 
+#[test]
+fn raven_loot_equips_on_its_own_jobs_even_when_the_recipient_is_an_archer() {
+    use osfr_tools::inventory::ITEM_ABILITY_BASE;
+    let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data");
+    let scratch = scratch::Scratch::new("raven-equipment");
+    for name in ["inventory.json", "item-table.json", "item-table-supplement.json"] {
+        fs::copy(root.join("release").join(name), scratch.path().join(name)).unwrap();
+    }
+    for name in ["opening-abilities.json", "weapon_kits.json", "status_effects.json"] {
+        fs::copy(root.join("content").join(name), scratch.path().join(name)).unwrap();
+    }
+    let mut inventory = Inventory::load(scratch.path(), None).unwrap();
+    let feathered = inventory.definition_record(910231).unwrap();
+    assert_eq!(inventory.weapon_ability(0, ITEM_ABILITY_BASE + 2 * 910231), Some((910231, 0)));
+    assert_eq!(&feathered[feathered.len() - 20..feathered.len() - 16], &45320_i32.to_le_bytes());
+    inventory.grant_bundle(0, &[(910231, 1), (910232, 1), (910233, 1)]).unwrap();
+    // Slot 13 is shared, but the effect-only shard is Wizard gear, not an all-job rune.
+    for (id, profile, slot, name, model, texture, effect) in [
+        (910231, 32, 7, 442921, "axe_ar_ag_weapon_harpieaxe.adr", "harpie", 0),
+        (910232, 2, 2, 442529, "herooflight_<race>_<gender>_hands_holgloves.adr", "hero-ninja-P", 0),
+        (910233, 12, 13, 442940, "", "", 17009),
+    ] {
+        let card = inventory.presentation(id).unwrap();
+        assert_eq!(card.name_id, name);
+        assert!(card.icon_id > 0 && card.description_id > 0);
+        assert!(inventory.equip_owned_definition(id, 35).is_err());
+        assert!(inventory.equip_owned_definition(id, profile).unwrap().changed);
+        let worn = inventory.state().equipment.iter()
+            .find(|e| e.profile_id == profile && e.slot == slot).unwrap();
+        let art = inventory.attachment(worn.item_id, slot).unwrap();
+        assert_eq!(art.model_name, model);
+        assert_eq!(art.texture_alias, texture);
+        assert_eq!(art.composite_effect_id, effect);
+    }
+}
 #[test]
 fn sandscale_freestyle_loot_equips_with_its_client_art() {
     let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");

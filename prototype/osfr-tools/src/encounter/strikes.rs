@@ -2,6 +2,10 @@
 
 use super::*;
 
+fn percent_of_hit(damage: u32, percent: u32) -> u32 {
+    ((u64::from(damage) * u64::from(percent) / 100) as u32).max(1)
+}
+
 impl EncounterEngine {
     /// One hit on `guid` within `range` for `damage`: the basic attack and the
     /// job abilities share it (summon, shield, defeat and win handling).
@@ -30,12 +34,42 @@ impl EncounterEngine {
 
     pub(super) fn protected_damage(&self, guid: u64, damage: u32) -> u32 {
         let Some(run) = self.fight_run() else { return damage };
-        let Some(link) = run.protection(guid) else { return damage };
         // Full wards already went through shielded() before bonuses and critical hits.
-        if damage == 0 || link.damage_percent == 0 || run.alive(&link.tag) == 0 {
-            return damage;
+        if damage == 0 { return 0; }
+        let mut damage = damage;
+        if let Some(link) = run.protection(guid)
+            && link.damage_percent > 0 && run.alive(&link.tag) > 0
+        {
+            damage = percent_of_hit(damage, link.damage_percent);
         }
-        ((u64::from(damage) * u64::from(link.damage_percent) / 100) as u32).max(1)
+        if let Some(pct) = run.health_stop(guid)
+            && let Some((actor, state)) = self.enemy(guid)
+        {
+            // HealthBelow is strictly less than pct, even for exact multiples.
+            let floor = ((u64::from(actor.max_health) * u64::from(pct) - 1) / 100) as u32;
+            damage = damage.min(state.health.saturating_sub(floor));
+        }
+        damage
+    }
+
+    // Global.Text 5101238–39: Defender of the Hive protects non-Guardian allies.
+    // (R) 8 m covers the close Legacy pairs (4.49–6.05 m), not the next group (10.51 m).
+    fn hive_defends(&self, target: &FieldEnemy) -> bool {
+        if target.actor.definition_id != raven::MAGUS
+            || self.field_sim.grove.as_ref().is_some_and(|g| g.transformed())
+        {
+            return false;
+        }
+        // restrict_to masks even living Guardians outside the attacker's interest.
+        // In the shared grove the transformation, not that mask, removes the guards.
+        let shared_grove = self.shared_sender.is_some() && self.field_sim.grove.is_some();
+        self.field_sim.enemies.iter().any(|guard| {
+            guard.actor.definition_id == raven::GUARDIAN
+                && (guard.present || shared_grove)
+                && guard.state.health > 0
+                && guard.motion != FieldMotion::Returning
+                && distance(guard.state.position, target.state.position) <= 8.0
+        })
     }
 
     pub(super) fn strike_landed(
@@ -53,12 +87,15 @@ impl EncounterEngine {
         }
         // (R) Evading field actors cannot be damaged or re-aggroed by attacks
         // (including an old DoT); return-home healing must finish first.
-        if self
-            .field_sim
-            .enemies
-            .iter()
-            .any(|f| f.actor.guid == guid && f.motion == FieldMotion::Returning)
-        {
+        let field_index = if self.state.active.is_none() {
+            self.field_sim
+                .enemies
+                .iter()
+                .position(|f| f.present && f.actor.guid == guid)
+        } else {
+            None
+        };
+        if field_index.is_some_and(|i| self.field_sim.enemies[i].motion == FieldMotion::Returning) {
             return Ok((EncounterOutcome::default(), false));
         }
         let Some((a, s)) = self.enemy(guid) else {
@@ -70,6 +107,7 @@ impl EncounterEngine {
                 && self
                     .last_attack
                     .is_some_and(|last| now_ms.saturating_sub(last) < self.rules.basic_gate_ms)
+            || swing && !self.target_visible(position, s.position)
         {
             return Ok((EncounterOutcome::default(), false));
         }
@@ -83,8 +121,6 @@ impl EncounterEngine {
         }
         let (max_health, health) = (a.max_health, s.health);
         let target_name = a.name.clone();
-        let waiting_for_damage = a.boss && !a.shows_boss_bar(health);
-        let retained = a.boss_bar_hit_to_results;
         // A summoner is shielded while its minions stand: clear them first.
         let damage = if self.shielded(guid) {
             0.0
@@ -98,7 +134,14 @@ impl EncounterEngine {
         } else {
             f64::from(damage)
         } as u32;
-        let damage = self.protected_damage(guid, damage);
+        let damage = if damage > 0
+            && field_index.is_some_and(|i| self.hive_defends(&self.field_sim.enemies[i]))
+        {
+            // (R) As for damage_reduction in status_effects.json: 20% less, once per hit.
+            percent_of_hit(damage, 80)
+        } else {
+            self.protected_damage(guid, damage)
+        };
         let dealt = damage.min(health);
         let hp = health - dealt;
         if let (Some(member), true) = (self.arena.acting, dealt > 0) {
@@ -123,14 +166,6 @@ impl EncounterEngine {
         if swing {
             self.last_attack = Some(now_ms);
         }
-        let field_index = if self.state.active.is_none() {
-            self.field_sim
-                .enemies
-                .iter()
-                .position(|f| f.present && f.actor.guid == guid)
-        } else {
-            None
-        };
         if let Some(i) = field_index {
             self.field_sim.enemies[i].state.health = hp;
             self.field_sim.enemies[i].motion = FieldMotion::Chasing;
@@ -169,19 +204,6 @@ impl EncounterEngine {
             }),
             ..Default::default()
         };
-        if waiting_for_damage && dealt > 0 {
-            out.replies.push(boss_display(guid, true));
-            // ScriptsBase.lua:5868 displays Bosses[0]. (R) BJy3sgpdqpw
-            // 512–516: the second boss takes focus. Requeue the living peer
-            // once, after registering the new boss, so it remains a fallback.
-            if retained && self.state.active.is_some()
-                && let Some(peer) = self.arena.lead_boss.replace(guid)
-                && peer != guid && self.enemy(peer).is_some_and(|(_, s)| s.health > 0)
-            {
-                out.replies.push(boss_display(peer, false));
-                out.replies.push(boss_display(peer, true));
-            }
-        }
         self.enemy_hit_taken(guid, dealt, hp, max_health, now_ms, &mut out);
         if hp == 0 {
             self.settle_enemy_death(guid, field_index, now_ms, "you", &mut out);
@@ -275,5 +297,57 @@ impl EncounterEngine {
                 out,
             );
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn defender_of_the_hive_follows_live_guards_not_attacker_interest() {
+        const MAGUS: u64 = 100000002916;
+        const GUARD: u64 = 100000002914;
+        let (mut e, mut field, player) = raven::tests::grove();
+        e.crit_percent = 0;
+        e.skills = SkillEffects::default();
+        let at = field.position(MAGUS).unwrap();
+        let hp = field.health(MAGUS).unwrap();
+        let guard_hp = field.health(GUARD).unwrap();
+        let [first, second] = [GUARD, 100000002915].map(|guid| {
+            field.field_sim.enemies.iter().position(|f| f.actor.guid == guid).unwrap()
+        });
+        for f in &mut field.field_sim.enemies {
+            if f.actor.definition_id == raven::GUARDIAN {
+                f.state.position = [at[0] + 9., at[1], at[2]];
+            }
+        }
+        field.field_sim.enemies[first].state.position = [at[0] + 8., at[1], at[2]];
+        field.field_sim.enemies[second].state.position = at;
+
+        let presence = field.restrict_to(&BTreeSet::from([MAGUS]));
+        e.with_shared_fields(&mut field, player.guid, |e| {
+            e.strike(MAGUS, at, 1., 10, 1000)?;
+            e.strike_landed(MAGUS, at, 1., (5, 5), 1100, false)?;
+            e.apply_dot(&[MAGUS], 0, 10, 3000, 1000, 1100);
+            Ok(())
+        }).unwrap();
+        field.restore_presence(presence);
+        assert_eq!(field.health(MAGUS), Some(hp - 16), "one reduction per swing and skill");
+
+        e.with_shared_fields(&mut field, player.guid, |e| {
+            e.strike_damage(GUARD, at, 10., 10, 1200, false)
+        }).unwrap();
+        assert_eq!(field.health(GUARD), Some(guard_hp - 10), "no Guardian protects another");
+
+        field.field_sim.enemies[second].state.health = 0;
+        e.shared_effects(&mut field, player.guid, 2100).unwrap();
+        assert_eq!(field.health(MAGUS), Some(hp - 24), "live Guardian at the boundary");
+        field.field_sim.enemies[first].motion = FieldMotion::Returning;
+        e.shared_effects(&mut field, player.guid, 3100).unwrap();
+        assert_eq!(field.health(MAGUS), Some(hp - 34), "dead, evading or out of range");
+        field.field_sim.enemies[first].reset_motion();
+        e.shared_effects(&mut field, player.guid, 4100).unwrap();
+        assert_eq!(field.health(MAGUS), Some(hp - 42), "aura resumes after reset");
     }
 }

@@ -84,15 +84,34 @@ impl EncounterEngine {
             e.power_up_rng = Some(Rng::seeded(u64::from(id) << 8 | u64::from(level)));
         }
         e.set_player_job(profile, level);
+        // A live field launch binds the authored roster before entering the arena.
+        if e.fight_state.fights.get(&id).is_some_and(|fight| fight.entry.battle_row) {
+            e.prepare_fights()?;
+        }
         e.begin(id, home.clone(), profile)?;
         e.on_zone_ready(profile, 0)?;
         let heal = (slots.iter()).find(|a| a.heal > 0 && a.damage_multiplier == 0.0);
         let strike = slots.iter().find(|a| a.damage_multiplier > 0.0);
         let mut me = e.dungeon().map_or(home.position, |d| d.zone.position);
-        // Keep the existing close-combat benchmark for waves and rounds.
-        // A fixed roster spread around a map also measures travel between packs.
-        let walk = e.pacing().is_none() && e.fight_run().is_some_and(|run| run.definition().waves.is_empty());
+        // Local packs require travel even if later reinforcements arrive in waves.
+        // Keep the close-combat benchmark for unplaced waves and legacy rounds.
+        let walk = e.fight_run().is_some_and(|run| {
+            e.pacing().map_or_else(|| run.definition().waves.is_empty(), |p| p.local_aggro)
+        });
         let mut heading = e.dungeon().map_or(0.0, |d| d.zone.rotation[0].atan2(d.zone.rotation[2]));
+        // Meet recruitable allies, then approach the objective. An optional
+        // pack across the map shouldn't draw us away from a rescue or boss.
+        let recruit = walk && e.fight_run().is_some_and(|run| run.nearest_companion(me).is_some());
+        let objective = e.fight_run().and_then(|run| {
+            use director::fight::{GoalKind, GoalState};
+            let def = run.definition();
+            let goal = def.objectives.iter().find(|g| {
+                (g.kind == GoalKind::Defend || (recruit && g.primary && g.kind == GoalKind::Defeat))
+                    && run.goal(&g.id).is_some_and(|v| v.0 == GoalState::Active)
+            })?;
+            let key = goal.target.actor.as_ref()?;
+            def.roster.iter().find(|slot| &slot.key == key).map(|slot| slot.spot)
+        });
         let mut selected = None;
         let (mut t, mut lowest, mut hearts) = (0_u64, e.player_health().0, 0_u32);
         let (mut knockouts, mut down, mut clear_of_door) = (0_u32, false, false);
@@ -109,18 +128,62 @@ impl EncounterEngine {
                 break;
             }
             let (hp, max) = e.player_health();
-            // A shielded enemy takes no hit, so the player strikes none: it frees a captive whose
-            // guards are down, takes an open exit, or waits for what comes next (A75, Pixie
-            // Hunters' Macannis, whom no player can hurt).
             let captive = e.fight_run().and_then(|run| run.freeable().into_iter().next());
             let exit = e.open_exit();
-            let mut enemies = e.standing_enemies().into_iter().filter(|e| !e.2);
+            // A duel can begin with the opponent invulnerable until we enter
+            // their challenge circle. Walk in, but don't strike during the count.
+            let standing = e.standing_enemies();
+            let challenge = match standing.as_slice() {
+                // An unarmed speaker may be the only live actor until approached.
+                // Follow its actual wake sequence, not dormant or vanished speakers.
+                [] if walk && exit.is_none() => e.fight_run().and_then(|run| {
+                    use director::fight::{Action, Trigger};
+                    let def = run.definition();
+                    def.script.iter().find_map(|rule| {
+                        let Trigger::PlayerWithin { point, m } = &rule.when else { return None };
+                        let speaker = rule.steps.first()?.on.as_deref()?;
+                        if !rule.once || run.alive(speaker) == 0
+                            || !rule.steps.iter().any(|s| matches!(s.action, Action::Brain(brain::Act::Wake(_))))
+                        {
+                            return None;
+                        }
+                        Some((*def.points.get(point)?.first()?, m * 0.5))
+                    })
+                }),
+                [(guid, at, true)] if walk => e.fight_run().and_then(|run| {
+                    if let Some(post) = run.guard_post(*guid) {
+                        return Some((post, 6.0));
+                    }
+                    let def = run.definition();
+                    def.script.iter().find_map(|rule| {
+                        let director::fight::Trigger::PlayerWithin { point, m } = &rule.when else { return None };
+                        let center = *def.points.get(point)?.first()?;
+                        (distance(*at, center) <= *m).then_some((center, m * 0.5))
+                    })
+                }),
+                _ => None,
+            };
+            let mut enemies = standing.into_iter().filter(|&(guid, at, shielded)| {
+                if shielded || (objective.is_some() && exit.is_some()) {
+                    return false;
+                }
+                objective.is_none() || Some(guid) == selected || if recruit {
+                    e.arena.brains.get(&guid).is_some_and(|brain| brain.is_engaged())
+                } else {
+                    distance(me, at) <= 15.
+                }
+            });
             // Keep the selected enemy until it falls or becomes shielded.
             // Two circling attackers can swap nearest every tick, leaving
             // the bot turning back and forth without finishing either turn.
             let target = if walk {
+                // Break a protective link instead of attacking into its damage reduction.
+                let protected = |guid| e.fight_run().is_some_and(|run| {
+                    run.protection(guid).is_some_and(|link| link.damage_percent < 100 && run.alive(&link.tag) > 0)
+                });
                 enemies.min_by(|a, b| {
-                    (Some(b.0) == selected).cmp(&(Some(a.0) == selected))
+                    protected(a.0).cmp(&protected(b.0))
+                        .then_with(|| (Some(b.0) == selected).cmp(&(Some(a.0) == selected)))
                         .then_with(|| distance(me, a.1).total_cmp(&distance(me, b.1)))
                 })
             } else {
@@ -138,7 +201,13 @@ impl EncounterEngine {
                 .flatten();
             // In the filmed runs the player crosses the slain enemy to loot
             // before heading to the next pack. Let the normal landing tick pay.
-            let loot = heart.or_else(|| {
+            // While silenced the player can still move to a turtle to free themselves.
+            let rescue = if e.skills.kit.book.blocked(kits::status::ME, "act", t) {
+                e.bubble_rescue_point(me)
+            } else {
+                None
+            };
+            let loot = rescue.or(heart).or_else(|| {
                 if !walk || e.pickups.is_empty() {
                     return None;
                 }
@@ -155,7 +224,9 @@ impl EncounterEngine {
                     clear_of_door = true;
                     (me, 0.0)
                 }
-                (None, None, None) => captive.map_or((me, 0.0), |(_, at)| (at, 1.5)),
+                (None, None, None) => captive.map(|(_, at)| (at, 1.5))
+                    .or_else(|| e.fight_run().filter(|_| recruit).and_then(|run| run.nearest_companion(me)).map(|at| (at, 0.0)))
+                    .or_else(|| objective.map(|at| (at, 1.5))).or(challenge).unwrap_or((me, 0.0)),
             };
             let arrived = if walk {
                 !down && approach(&mut me, &mut heading, destination, stop)

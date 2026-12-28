@@ -5,8 +5,8 @@
   "title_id": 71694,
   "description_id": 76456,
   "icon_id": 9555,
-  "difficulty": 2,
-  "entry": {"min_combat_level": 3, "interact": {"npc_guid": 100003000009}},
+  "difficulty": 5,
+  "entry": {"min_combat_level": 13, "interact": {"npc_guid": 100003000009}},
   "place": {
     "zone": 1209,
     "arena": "ss_cray_caves",
@@ -25,10 +25,10 @@
     "score": {"per_enemy": 300, "per_knockout_left": 25000, "knockout_penalty": 5000, "quick_value": 100000, "quick_loss_per_s": 500}
   },
   "kinds": {
-    "scavenger": {"definition_id": 1406401, "name": "Ocean Cray Scavenger", "name_id": 76156, "model_id": 470, "scale": 1, "rank": "normal", "nameplate": "prominent", "behaviour": {"notice": 13, "move_speed": 4.6}},
-    "defender": {"definition_id": 1406402, "name": "Ocean Cray Defender", "name_id": 76159, "model_id": 470, "scale": 1.08, "rank": "normal", "nameplate": "prominent", "behaviour": {"notice": 13, "move_speed": 4.6}},
-    "brood_mother": {"definition_id": 1406403, "name": "Ocean Cray Brood Mother", "name_id": 419788, "model_id": 470, "scale": 1.65, "rank": "tough", "nameplate": "prominent", "behaviour": {"notice": 13, "move_speed": 4.6}, "max_health": 14800, "target_radius": 1.4},
-    "broodling": {"definition_id": 1406404, "name": "Ocean Cray Broodling", "name_id": 419789, "model_id": 470, "scale": 0.55, "rank": "minion", "nameplate": "prominent", "behaviour": {"notice": 13, "move_speed": 4.6}},
+    "scavenger": {"definition_id": 1406401, "name": "Ocean Cray Scavenger", "name_id": 76156, "model_id": 470, "scale": 1, "rank": "normal", "behaviour": {"notice": 13, "move_speed": 4.6}},
+    "defender": {"definition_id": 1406402, "name": "Ocean Cray Defender", "name_id": 76159, "model_id": 470, "scale": 1.08, "rank": "normal", "behaviour": {"notice": 13, "move_speed": 4.6}},
+    "brood_mother": {"definition_id": 1406403, "name": "Ocean Cray Brood Mother", "name_id": 419788, "model_id": 470, "scale": 1.65, "rank": "tough", "behaviour": {"notice": 13, "move_speed": 4.6}, "max_health": 14800, "target_radius": 1.4},
+    "broodling": {"definition_id": 1406404, "name": "Ocean Cray Broodling", "name_id": 419789, "model_id": 470, "scale": 0.55, "rank": "minion", "behaviour": {"notice": 13, "move_speed": 4.6}},
     "shaft_marker": {"definition_id": 1406405, "name": "Cave pit", "name_id": 0, "model_id": 271, "rank": "object", "side": "ally", "nameplate": "hidden"},
     "kelp_knight_oseidon": {"definition_id": 1406420, "name": "Kelp Knight Oseidon", "name_id": 76369, "model_id": 4446, "rank": "dungeon_boss", "boss": true, "boss_bar_hit_to_results": true, "nameplate": "prominent", "scale": 1.38, "target_radius": 1.5, "max_health": 33000, "behaviour": {"notice": 20, "move_speed": 5}},
     "tideweaver_oceana": {"definition_id": 1406419, "name": "Tideweaver Oceana", "name_id": 76366, "model_id": 676, "rank": "dungeon_boss", "boss": true, "boss_bar_hit_to_results": true, "nameplate": "prominent", "scale": 1.38, "target_radius": 1.5, "max_health": 33000, "behaviour": {"notice": 20, "move_speed": 5, "rules": [{"id": "gather", "when": {"every": {"ms": 500}}, "if": [{"health_below": 51}, {"target_within": 16}], "cooldown_ms": 17000, "do": [{"say": {"text_id": 431704, "how": "red"}}, {"stance": {"move": "hold", "attack": null}}, {"attack": {"id": "oceana_surge", "wait_ms": 6000}}, {"stance": {"move": "chase", "attack": "melee", "wait_ms": 1400}}]}]}}
@@ -84,7 +84,7 @@
     "lip_young_8": {"definition": "broodling", "at": [407, 79.39, 359], "heading": 3.14},
     "drop_1": {"definition": "defender", "at": [245, 78.19, 348], "heading": 0.51},
     "drop_2": {"definition": "defender", "at": [237, 78.29, 341], "heading": 0.51},
-    "drop_3": {"definition": "defender", "at": [232, 78.26, 359], "heading": 0.51},
+    "drop_3": {"definition": "defender", "at": [231, 78.172, 359.75], "heading": 0.51},
     "drop_4": {"definition": "defender", "at": [228, 77.97, 364], "heading": 0.51},
     "drop_5": {"definition": "defender", "at": [254, 78.41, 347], "heading": 0.51},
     "spur_1": {"definition": "brood_mother", "at": [182.3, 75.26, 352], "heading": -0.36},
@@ -111,7 +111,7 @@
   "objectives": [
     {"id": "main", "kind": "defeat", "text_id": 76459, "target": {"actor": "boss"}, "primary": true},
     {"id": "oceana", "kind": "defeat", "text_id": 76857, "target": {"actor": "oceana"}, "primary": true},
-    {"id": "bonus", "kind": "defeat", "text_id": 76355, "target": {"all": true}, "bonus": true},
+    {"id": "bonus", "kind": "defeat", "text_id": 76355, "target": {"all": true}, "bonus": true, "completion_only": true},
     {"id": "descent", "kind": "reach", "text_id": 130277, "target": {"point": "lower"}, "count": 1, "primary": true}
   ],
   "script": [
@@ -137,6 +137,8 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Move the third Defender 1.25 m toward its neighbor, out of collision on the descent. Keep the airborne shaft markers unchanged. Walkable offsets use the client ss_cray_caves mesh, not captured transforms."},
+    {"kind": "capture", "evidence": "client-baseline-20261227T013303Z: fight 14064 loaded ss_cray_caves. Active run and world_ready at zone 1209 (server-stdout.log:21,22); client requested ss_cray_caves resources. Arrival only, not a roster or clear check."},
     {"kind": "reconstructed", "evidence": "(R) Kelp Knight Oseidon: the fork's model 11122 is its own id for cray_king_lowtide.adr; the 2014 client's Models.txt names that file 4446"},
     {"kind": "client", "evidence": "Card: Global.Text 71694, 76456, icon 9555 (the fork battle's own ids)."},
     {"kind": "video", "evidence": "7rR9RjQFISA 2–36s: two Scavenger packs, then the upper pools. The Surfer Kid objective in this version is not shown in the two complete runs."},
@@ -145,9 +147,11 @@
     {"kind": "client", "evidence": "Global.Text 76156, 76159, 419788–9, 76366, 76369, 76459, 76857, 130277, 422893, 431704; composite 15393 cray-cave-pit. Zone 1209 tileinfo and terrain: upper pit bottom near Y27; second area landing near X251 Y78 Z374."},
     {"kind": "video", "evidence": "BJy3sgpdqpw 246–268s: Ocean Cray Defender by shaft. 276–280 and 316–320s: Brood Mothers by coral. 606–612 and 622–630s gather; 642s Oceana and full-clear checks coincide with Soke Ninja Wristguards. Empty strip to 650s, gone by 652s (Mystery Chest); Exit still ahead at 658s."},
     {"kind": "video", "evidence": "ZU7vyBXtrrA 194–202s: Brood Mother with Defender in lower passage. Warnings 276 and 294s; empty Oceana strip through 316s, empty Knight 318–324s. Exit without bonus."},
+    {"kind": "reconstructed", "evidence": "(R) ZU7vyBXtrrA 168s and 194–198s: Defender and Brood Mother names fit below their bars at close range. Use the shared combat scale for the packs; prominent labels clipped across the screen, while normal removed the bars."},
     {"kind": "wiki", "evidence": "FR_Place_Cray_Caves.html:53–54: defeat all enemies, one random piece, Soke Ninja gear. Separate from the prize wheel."},
     {"kind": "reconstructed", "evidence": "(R) Exact actor slots inferred from mapped player paths. First warning near half health (observed after ~26 s solo versus ~90 s grouped), 17 s repeat at close range. Death strip uses the existing delayed removal. Soke 76256–61 includes filmed 76258. Other jobs inferred from same-tier Forest Troll Fort sets; weights and dye not recovered."},
-    {"kind": "reconstructed", "evidence": "(R) Radar registration and ground samples estimate each arrangement. Overlapping dots, individual variants, facings, pack counts, shaft cutoff, arrow and effects, ability cadence, balance and loot not exact. Use the full-run bonus with client 76355 (opponents rather than enemies) and a live count. Entry gate, score and reward wheel retained."},
+    {"kind": "video", "evidence": "txeDpeLEVAw 2s: Cray Caves start card shows five red skulls and requires a level 13 combat job, matching FR_Place_Cray_Caves.html and client 1323029355. Distinct from the Games listing (activity 115). No kill fraction on the bonus before or after descent (14s, 48s, BJy3sgpdqpw 472s). 76–78s: Exit with bonus unfinished. 90s: 1,379,750 score, Power Punch Brawler Jacket, separate member coins."},
+    {"kind": "reconstructed", "evidence": "(R) Radar registration and ground samples estimate each arrangement. Overlapping dots, individual variants, facings, pack counts, shaft cutoff, arrow and effects, ability cadence, balance and loot not exact. Use the full-run bonus with client 76355 (opponents rather than enemies). One end screen does not establish the score or reward formula."},
     {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Cray Caves' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Cray_Caves.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Pinhole Archer Hoodie' as 'Pin Hole Archer Hoodie'; 'Wizard Power Shard of Vitality V' as 'Wizard's Power Shard of Vitality V'."}
   ]
 }

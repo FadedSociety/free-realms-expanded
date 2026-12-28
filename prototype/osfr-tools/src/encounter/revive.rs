@@ -162,7 +162,7 @@ impl EncounterEngine {
             changed: true,
             replies: vec![
                 player_hp(self.max_health, self.max_health),
-                respawn_hide(),
+                respawn_hide(self.state.active.as_ref()),
                 self.knockout_state(false),
             ],
             ..Default::default()
@@ -172,7 +172,11 @@ impl EncounterEngine {
     /// The knockout as the client sees it: the knocked-out state (L1236), then the window
     /// (41/125) with this engine's timer and price.
     pub(super) fn respawn_window(&self) -> Vec<Vec<u8>> {
-        let window = wire::respawn_window(self.rules.revive.timer_ms, self.paid_revive_cost);
+        let window = wire::respawn_window(
+            self.state.active.as_ref(),
+            self.rules.revive.timer_ms,
+            self.paid_revive_cost,
+        );
         vec![self.knockout_state(true), window]
     }
 }

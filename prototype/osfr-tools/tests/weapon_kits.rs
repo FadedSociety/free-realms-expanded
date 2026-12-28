@@ -8,6 +8,8 @@ use osfr_tools::encounter::{
 use serde_json::Value;
 use std::sync::Arc;
 
+#[path = "support/fight_kit.rs"]
+mod fight_kit;
 #[path = "common/kit_fixture.rs"]
 mod kit_fixture;
 use kit_fixture::{Fixture, dealt, energy, refusal, shipped};
@@ -690,6 +692,83 @@ fn self_addressed_basic_honours_a_click_over_a_nearer_enemy_until_defeat() {
     }
 }
 
+#[test]
+fn dungeon_casts_hit_the_visible_slope_not_the_deck_overhead() {
+    use osfr_tools::{obstacles::ZoneObstacles, terrain::Terrain};
+    use serde_json::json;
+    use std::fs;
+
+    const ME: u64 = 77;
+    const ARCHER: i32 = 35;
+    let f = Fixture::new(100_000, 0, false);
+    let fight = json!({
+        "schema_version": 1, "id": 610, "kind": "dungeon", "place": fight_kit::arena(),
+        "kinds": fight_kit::kinds(), "source": fight_kit::source(),
+        "actors": {
+            "upper": {"definition": "grunt", "at": [0, 10, 1]},
+            "deck": {"definition": "grunt", "at": [0, 4, 2]},
+            "floor": {"definition": "grunt", "at": [0, 0, 3]},
+            "slope": {"definition": "grunt", "at": [0, 1, 4]}
+        },
+        "objectives": [{"id": "clear", "kind": "defeat", "text_id": 14,
+                        "target": {"definition": "grunt"}, "primary": true}]
+    });
+    fs::create_dir_all(f.0.join("fights")).unwrap();
+    fs::write(f.0.join("fights/610.json"), fight.to_string()).unwrap();
+    let mut e = f.load(ARCHER, 20);
+    e.set_player_guid(ME);
+    let mut home = fight_kit::home();
+    home.guid = ME;
+    let at = home.position;
+    e.begin(610, home, ARCHER).unwrap();
+    e.on_zone_ready(ARCHER, 1000).unwrap();
+    let def = e.fight_run().unwrap().definition();
+    let guid = |key: &str| def.guid(Some(def.roster.iter().position(|s| s.key == key).unwrap()));
+    let [upper, deck, floor, slope] = ["upper", "deck", "floor", "slope"].map(guid);
+
+    // The upper room is out of reach even without a mesh. A nearer, overlapping
+    // deck fits the floor budget but blocks sight from both the caster and the blast.
+    let blocked = e.cast_slot(1, upper, at, ARCHER, 1100).unwrap();
+    assert_eq!(refusal(&blocked), Some(288));
+    assert!(blocked.abilities_used.is_empty() && energy(&blocked).is_none());
+    let a = [-3., 4., -1.];
+    let b = [3., 4., -1.];
+    let c = [3., 4., 5.];
+    let d = [-3., 4., 5.];
+    let mesh = ZoneObstacles::from_world_triangles(vec![[a, b, c], [a, c, d]], 8.).unwrap();
+    fs::write(f.0.join("zone_9600.obs"), mesh.to_bytes()).unwrap();
+    e.set_terrain(Some(Arc::new(Terrain::load(&f.0).unwrap())));
+    assert_eq!(e.battle_item_target(at, Some(deck)), None);
+    assert_eq!(e.battle_item_target(at, None), Some(floor));
+    e.handle(&fight_kit::click(deck), ME, at, ARCHER, 1200).unwrap();
+    let both: &[u64] = &[floor, slope];
+    for (name, slot, target, expected) in [
+        ("archer/barrage+volley", 0, ME, both),
+        ("archer/barrage+volley", 1, 0, both),
+        ("archer/charged_shot+explosive_shot", 0, floor, &both[..1]),
+        ("archer/charged_shot+explosive_shot", 1, floor, both),
+        ("archer/cover_fire+ricochet", 1, floor, both),
+    ] {
+        let mut run = e.clone();
+        let (item_id, _) = item_of(name);
+        run.equip_weapon(ARCHER, WeaponFacts { item_id, ..Default::default() });
+        let refused = run.cast_slot(slot, deck, at, ARCHER, 1300).unwrap();
+        assert!(refused.abilities_used.is_empty() && kit_fixture::hits(&refused).is_empty());
+        let out = run.cast_slot(slot, target, at, ARCHER, 1300).unwrap();
+        let victims: std::collections::BTreeSet<_> = kit_fixture::hits(&out).iter().map(|h| h.1).collect();
+        assert_eq!(victims, expected.iter().copied().collect(), "{name} slot {slot}");
+    }
+}
+
+#[test]
+fn field_archer_keeps_horizontal_reach_against_airborne_enemies() {
+    let f = Fixture::new(100_000, 0, false);
+    f.patch("field_enemies.json", |data| data["enemies"][0]["position"][1] = 20.into());
+    let mut e = f.load(35, 20);
+    let out = e.cast_slot(0, 100, [0.; 3], 35, 1000).unwrap();
+    assert!(kit_fixture::hits(&out).iter().any(|&(_, guid, damage)| guid == 100 && damage > 0));
+}
+
 /// The engine's hit path: slot 0 lands the kit's basic on the tier ladder, once per 650 ms.
 #[test]
 fn the_basic_lands_the_ladder_once_per_650_ms() {
@@ -848,6 +927,25 @@ fn firebomb_triples_damage_not_rings_energy_or_kill_credit() {
     let out = e.cast_slot(1, 101, [0.; 3], 35, 1000).unwrap();
     assert_eq!(out.kills.len(), 3);
     assert_eq!(kit_fixture::hits(&out).len(), 3, "no repeat hit on a fallen target");
+}
+
+#[test]
+fn archer_rain_uses_one_finite_effect_for_the_whole_pack() {
+    let f = Fixture::new(100_000, 0, false);
+    for (item_id, ability) in [(2220, 62526), (13655, 62651), (7628, 62739)] {
+        let mut e = f.load(35, 20);
+        e.equip_weapon(35, WeaponFacts { item_id, power: 5, ..Default::default() });
+        let out = e.cast_slot(1, 101, [0.; 3], 35, 1000).unwrap();
+        assert_eq!(out.abilities_used[0].0, ability);
+        assert_eq!(kit_fixture::hits(&out).len(), 9, "three hits on each enemy");
+        // 35/16 has no stop handle. A looping rain here follows the Archer indefinitely.
+        let mut rain = out.replies.iter().filter(|p| p.starts_with(&[35, 0, 16, 0])
+            && matches!(i32::from_le_bytes(p[20..24].try_into().unwrap()), 1111 | 16204));
+        let effect = rain.next().expect("one falling-arrow burst");
+        assert_eq!(effect[4..12], 1_u64.to_le_bytes());
+        assert_eq!(effect[20..24], 1111_i32.to_le_bytes());
+        assert!(rain.next().is_none());
+    }
 }
 
 #[test]

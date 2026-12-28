@@ -810,7 +810,7 @@ fn hello_fernando_needs_real_brawler_hunts_not_the_gate_or_generic_snakes() {
     const ID: u32 = 3030022;
     let mut q = shipped_engine_at(ID, 0);
     for (kind, fight, job) in [
-        (950022, 14010, 43), (1294, 14010, 35), (4419, 14038, 43), (950100, 14038, 43),
+        (1401001, 14010, 43), (1294, 14010, 35), (4419, 14038, 43), (950100, 14038, 43),
         (950101, 14038, 43), (1403801, 14042, 43), (1403802, 14038, 32),
     ] {
         assert!(!q.on_event(hunt_kill(kind, fight, job)).unwrap().changed);

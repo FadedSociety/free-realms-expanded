@@ -26,7 +26,8 @@ impl EncounterEngine {
         (enemy.health > 0
             && !enemy.dormant
             && distance(position, enemy.position) <= BATTLE_ITEM_REACH
-            && !self.battle_item_evading(guid))
+            && !self.battle_item_evading(guid)
+            && self.target_visible(position, enemy.position))
             .then_some(guid)
     }
 

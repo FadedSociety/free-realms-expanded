@@ -1,0 +1,74 @@
+{
+  "schema_version": 1,
+  "guardian": {
+    "first": {
+      "guid": 100000002914, "definition_id": 930337, "name_id": 442610, "name": "Bixie Guardian",
+      "model_id": 4474, "texture_alias": "", "position": [-636.2331, 2.502077, 260.9699], "heading": 0.738397,
+      "max_health": 180, "damage": 15, "level": 10, "boss": false,
+      "respawn_seconds": 120, "aggro_range": 9, "leash_radius": 16,
+      "behaviour": {"reach": 3, "stance": {"move": "chase", "attack": "highroad_pike"}}
+    },
+    "others": [
+      [100000002915, [-633.0662, 3.111485, 268.7455], 2.832572],
+      [100000002920, [-671.2, 2.445, 284.7], -3.080756],
+      [100000002921, [-690, 2.87, 282.4], 2.115529],
+      [100000002923, [-693, 2.79, 275.5], 1.715717],
+      [100000002927, [-699.7, 2.445, 247.6], 1.529741],
+      [100000002928, [-671.2, 2.445, 278.5], -0.88239],
+      [100000002929, [-690.8, 2.445, 242.7], 1.777988],
+      [100000002930, [-646.4, 2.445, 215.8], 0.074231],
+      [100000002931, [-681.6, 2.445, 220.4], 0.839599],
+      [100000002932, [-696.1415, 2.447089, 216.3727], 0.704315],
+      [100000002933, [-646.9, 2.445, 225.2], 2.705463]
+    ]
+  },
+  "magus": {
+    "first": {
+      "guid": 100000002916, "definition_id": 930338, "name_id": 442609, "name": "Bixie Magus",
+      "model_id": 4473, "texture_alias": "", "position": [-638.3171, 2.662244, 265.7742], "heading": 1.498136,
+      "max_health": 180, "damage": 15, "level": 9, "boss": false,
+      "respawn_seconds": 120, "aggro_range": 9, "leash_radius": 16,
+      "behaviour": {"reach": 8, "stance": {"move": "chase", "attack": "highroad_honey"}}
+    },
+    "others": [
+      [100000002917, [-640.6, 2.56, 266.1], -3.050156],
+      [100000002918, [-659.1, 2.445, 283.3], -0.956169],
+      [100000002919, [-661.2, 2.445, 276.1], -0.03879],
+      [100000002922, [-699.3, 3.75, 281.7], -2.924533],
+      [100000002924, [-655, 2.445, 252.8], -2.053536],
+      [100000002925, [-656, 2.445, 244.3], 0.587134],
+      [100000002926, [-663.8, 2.445, 249.5], 1.280542],
+      [100000002934, [-656.8, 2.445, 220.8], 1.81915],
+      [100000002935, [-689.7, 2.445, 228.1], 1.605454],
+      [100000002936, [-687.1235, 2.445084, 256.1985], 2.641173]
+    ]
+  },
+  "raven": {
+    "guid": 131000950336, "definition_id": 930336, "name_id": 5159, "name": "Raven",
+    "model_id": 4510, "texture_alias": "", "nameplate": "prominent",
+    "position": [-635.7705, 2.445744, 247.195], "heading": 1.501029,
+    "max_health": 5376, "damage": 298, "boss": false,
+    "combat_marker": {"kind": 3, "image_id": 24, "name_id": 0, "subtext_id": -1, "hide_overhead": true},
+    "respawn_seconds": 120, "aggro_range": 40, "leash_radius": 76,
+    "behaviour": {
+      "mode": "stationary", "stance": {"move": "hold", "attack": null},
+      "rules": [
+        {"id": "rake", "when": {"every": {"ms": 2000}}, "if": [{"target_within": 4}], "do": [{"attack": {"id": "raven_rake"}}]},
+        {"id": "volley", "when": {"every": {"ms": 2000}}, "if": [{"target_beyond": 4}, {"target_within": 20}], "do": [{"attack": {"id": "raven_volley"}}]},
+        {"id": "barrage", "when": {"every": {"ms": 2000}}, "if": [{"target_beyond": 20}], "do": [{"attack": {"id": "raven_barrage"}}]}
+      ]
+    }
+  },
+  "approach_m": 11,
+  "lift": [-665, 2.405, 251],
+  "perches": [[-645.7, 11.7, 256.8], [-686.8, 10.9, 255.8], [-675.3, 11.7, 271.5], [-682.9, 13.2, 232.6]],
+  "flight_ms": [[3000, 1], [4050, 2], [13200, 1], [18400, 3], [23400, 1], [24600, 0], [43500, 1], [44300, 2], [51200, 1], [52200, 0], [63700, 1], [65700, 2], [83700, 1], [85200, 0]],
+  "source": [
+    {"kind": "reference", "evidence": "FreeRealms-Legacy FabledRealms.lua:1657–1679 and Npcs.json 2914–2936: GUIDs, facing and Guardian/Magus identities. The two first rows and 2915, 2932, 2936 retain the reference XYZ. These replace the two regional stand-ins and the three W102 starter substitutes in this version of the grove."},
+    {"kind": "video", "evidence": "tS0B1efkBss 0–26.5s, 124–140s: seven groups of overlapping hostile diamonds, no X on the Queen, guards disappear during the fight and return by the chest. Towers descend over roughly 8 seconds. Purple Magus shot 127–134s; one 2490 hit drops a caster. Global.Text 5101236–39 names Bugawug Honey and Defender of the Hive."},
+    {"kind": "reconstructed", "evidence": "(R) The filmed seven cluster centres take priority over the spread-out Legacy positions. 23 individual assignments and offsets, heights, HP, level and behavior are estimates, not a headcount from the obscured dots. Level 9–10 Bixie Soldier baseline 180/15, 9 m aggro, 16 m leash. Non-Guardian allies get one 20% mitigation within 8 m, never during flight."},
+    {"kind": "video", "evidence": "tS0B1efkBss (2013-08-15) 12.25–26.4: approach, three Queen lines, guard, dark smoke, Raven. 26.4s Raven speaks with guards still visible; their radar clears at 27.2s, bodies fade around 28.3–28.8s. 27–29 overhead HP before flight. 30–45 logs rise. 48–60 and 98–106 central green lift. 122–132 Queen's entourage returns and chest grants three items."},
+    {"kind": "client", "evidence": "Highroad 9500000329 model 4472, Guardian 9500000326, Magus 9500000327. Models 4510 harpy_f_raven.adr and 4471 sg_tree_mega_stump_01.adr. Global.Text 5102141–46 selects Rake, moderate Volley or long Barrage. No Mugwort or Awakened variant."},
+    {"kind": "reconstructed", "evidence": "(R) Local IDs. Approach radius, perch centres and departure times estimated from the quarter-second radar trace; brief stops could be waypoints. The 1200 ms nonlethal removal delay, heights, scale, ascent, flight interpolation, 120 s reset, lift size and damage policy unmeasured. Approx. 20k HP from 3735 damage removing about a fifth of the bar. 149 damage seen before mitigation is not proven; no fixed hit against all players."}
+  ]
+}

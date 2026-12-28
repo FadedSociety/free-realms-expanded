@@ -23313,7 +23313,8 @@
       ],
       "enemy_kind": "Wandering elder cray boss",
       "location_evidence": [
-        "North shoreline and Sinking Graveyard"
+        "North shoreline and Sinking Graveyard",
+        "Mudshell battle (14074), gP2U_B7h3DU 96 s. The exterior starter is supplied by entrances.json."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -23338,8 +23339,8 @@
         0.0,
         0.9372984296888399
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "low",
       "placement_candidates": [
         {
@@ -23349,7 +23350,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 16. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row stood about 3.7 m under the terrain at the Mire's Edge hub. Moved onto the nearest open flat terrain; moved 2.5 m south-west from [-2147.710171, -33.5252, 1045.09466] to [-2149.2, -29.548, 1043.1], world editor /api/probe: stand.y -29.548 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Legacy zone-centre coordinates, not an additional spawn. The outdoor battle starter is 100003100005; the attackable boss is 930048 inside fight 14074.",
       "source": [
         {
           "kind": "client",
