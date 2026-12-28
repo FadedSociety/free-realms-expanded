@@ -1697,7 +1697,6 @@ impl EncounterEngine {
                 }
                 let follower = run.bind.followers.get(&i);
                 let at = run.bind.spots.get(&i).map(|s| s.0)
-                    .or_else(|| run.bind.rolling.get(&i).map(|s| s.0))
                     .or_else(|| follower.map(|f| f.at)).unwrap_or(ally.position);
                 // A countered throw is staged beside the actual opponent,
                 // not at the opponent's original spawn after a long chase.
@@ -1716,8 +1715,11 @@ impl EncounterEngine {
                 let show_health = ally.nameplate == Some(EnemyPlate::Prominent)
                     || (interaction.is_some() && ally.nameplate == Some(EnemyPlate::Normal))
                     || def.objectives.iter().any(|o| o.escort_tag().is_some() && o.wards(&def.roster[i]));
-                // The height grid contains the terrain under props, not the tent roof.
-                let at = if def.roster[i].tags.iter().any(|tag| tag == "on_prop") {
+                // A moving hazard's path tracks its center, not its feet. Spawn and
+                // rejoin at the same height as movement, without a jump from the floor.
+                let at = if let Some(&(center, _)) = run.bind.rolling.get(&i) {
+                    center
+                } else if def.roster[i].tags.iter().any(|tag| tag == "on_prop") {
                     at
                 } else {
                     ground.snapped(at)

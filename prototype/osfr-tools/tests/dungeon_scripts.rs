@@ -2433,7 +2433,16 @@ fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
     let rollers = ["boulder_1", "boulder_2", "boulder_3", "boulder_4"];
     assert!(rollers.windows(2).all(|pair| y(pair[0]) > y(pair[1])));
     // 4yBJN2HL04o 74s: four moving orange fireballs, not four stacked spawn points.
+    // Put a floor under the first emitter. Rejoining must not bury half the flame.
+    let [x, _, z] = actor(&fight, rollers[0]).1;
+    let road_y = y(rollers[0]) - 0.6;
+    let road = terrain::surface([x - 8., z - 8.], [x + 8., z + 8.], 1., |_, _| road_y);
+    let dir = scratch::Scratch::new("tanglewood-road");
+    fs::write(dir.path().join(format!("zone_{}.hgt", fight.place.zone)), road.to_bytes()).unwrap();
+    let terrain = osfr_tools::terrain::Terrain::load(dir.path()).unwrap();
+    engine.set_terrain(Some(std::sync::Arc::new(terrain)));
     let rejoined = engine.on_zone_ready(WARRIOR, now + 400).unwrap();
+    engine.set_terrain(None);
     for key in rollers {
         let guid = actor(&fight, key).0;
         let spawn = quest_marker_packets::spawn_index(&rejoined.replies, guid).unwrap();
@@ -2441,6 +2450,7 @@ fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
         assert_eq!((npc.model_id, npc.hide_nameplate, npc.unknown_flag_41), (271, 1, 0));
         let movement = packets.iter().find(|p| p.starts_with(&[125, 0]) && p[2..10] == guid.to_le_bytes()).unwrap();
         assert_eq!(npc.position[0], f32::from_le_bytes(movement[10..14].try_into().unwrap()));
+        assert_eq!(npc.position[1], y(key), "fireball jumped on rejoin");
         assert!(rejoined.replies[spawn + 1..].iter().any(|p| p.starts_with(&[35, 0, 41, 0])
             && p[4..12] == guid.to_le_bytes() && p[16..20] == 5483_i32.to_le_bytes()));
     }
