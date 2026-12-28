@@ -2115,14 +2115,34 @@ fn sandscale_jake_dies_with_four_bandits_and_stops_the_thorn_cycle() {
     now += 1500;
     assert!(said(&engine.tick(start, WARRIOR, now).unwrap().replies, survivor, 435972));
     assert_eq!(engine.fight_run().unwrap().alive("thorn_guard"), 0);
-    now += 12000;
-    let shield = engine.tick(start, WARRIOR, now).unwrap();
+    now += 3000;
+    let down = engine.tick(start, WARRIOR, now).unwrap();
+    let fallen = actor(&fight, "fallen").0;
+    let body = down.replies.iter().find(|p| p.starts_with(&[35, 0, 2, 0])
+        && p[4..12] == fallen.to_le_bytes()).unwrap();
+    assert_eq!(osfr_tools::startup_world::parse_add_npc(body).unwrap().stand_animation_id, 1152);
     let boss = actor(&fight, "boss").0;
+    now += 60000;
+    let waiting = engine.tick(start, WARRIOR, now).unwrap();
+    assert!(!said(&waiting.replies, boss, 436143));
+    assert_eq!(engine.fight_run().unwrap().alive("thorn_guard"), 0);
+    // rWTxDOHv-eY 170–176: Jake challenges the approaching party first.
+    let bridge = [1068., 108.9, 818.];
+    now += 1000;
+    let challenge = engine.tick(bridge, WARRIOR, now).unwrap();
+    assert!(said(&challenge.replies, boss, 437020));
+    assert!(!said(&challenge.replies, boss, 436143));
+    now += 6000;
+    let shield = engine.tick(bridge, WARRIOR, now).unwrap();
     assert!(said(&shield.replies, boss, 436143));
     assert_eq!(engine.fight_run().unwrap().alive("thorn_guard"), 2);
     now += 12500;
-    engine.tick(start, WARRIOR, now).unwrap();
+    engine.tick(bridge, WARRIOR, now).unwrap();
     assert_eq!(engine.fight_run().unwrap().alive("thorn_guard"), 0);
+    now += 31500;
+    let repeat = engine.tick(bridge, WARRIOR, now).unwrap();
+    assert!(said(&repeat.replies, boss, 436143));
+    assert_eq!(engine.fight_run().unwrap().alive("thorn_guard"), 2);
     for name in ["descent_1", "bandit_5", "bandit_6", "bandit_11", "bandit_12"] {
         warrior_kill(&mut engine, actor(&fight, name).0, &mut now);
     }
