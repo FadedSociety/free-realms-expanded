@@ -1092,6 +1092,57 @@
         }
       ],
       "source": "B1 halloween: fandom Toxic Barrel 'Place the barrel and then click it to acquire some toxic effects!', 'a green fire effect appears around the player's head'; prop 4592 mkt_toxic_barrel_01.adr; effect 15974 PFX_fire_green_head_pumpkin-prince_loop (R) for 30 minutes (R); cursor 5 cursor_talk, spawn poof 21, the 60 s lifetime, 5 s click window and 60 s recast are the regional birthday cakes' (R)"
+    },
+    {
+      "item_id": 910374,
+      "name_id": 436261,
+      "model_id": 3833,
+      "cursor_id": 0,
+      "animation_id": 2001,
+      "spawn_effect_ids": [],
+      "lifetime_ms": 10000,
+      "item_cooldown_ms": 30000,
+      "click_window_ms": 0,
+      "click_range_m": 0.0,
+      "spawn_offset_m": 1.5,
+      "icon_id": 0,
+      "outcomes": [],
+      "swarm": { "animals": { "model_id": 3694, "name_id": 436330, "count": 5, "height_m": 0.0 } },
+      "source": "PC Models 3833 mkt_crate_of_creatures_01.adr, flash on amb_oneshot_01 (AnimationGroups 2001); 3694 rabbit_farming.adr, PC 436329/436330 Box of Bunnies/Bunny. (R) Farm rabbit, count, path, offset, lifetime and recast."
+    },
+    {
+      "item_id": 910375,
+      "name_id": 436265,
+      "model_id": 3832,
+      "cursor_id": 0,
+      "animation_id": 2001,
+      "spawn_effect_ids": [],
+      "lifetime_ms": 10000,
+      "item_cooldown_ms": 30000,
+      "click_window_ms": 0,
+      "click_range_m": 0.0,
+      "spawn_offset_m": 1.5,
+      "icon_id": 0,
+      "outcomes": [],
+      "swarm": { "insects": { "composite_effect_id": 16755 } },
+      "source": "PC Models 3832 mkt_jar_of_jitterbugs_01.adr, jitterbugs on amb_oneshot_01 (AnimationGroups 2001). ActorCompositeEffectDefinitions 16755 PCX_insects_orange_skel_jitterbug-swarm_loop. (R) Swarm attached to the jar, offset, lifetime and recast."
+    },
+    {
+      "item_id": 910376,
+      "name_id": 436268,
+      "model_id": 3834,
+      "cursor_id": 0,
+      "animation_id": 2001,
+      "spawn_effect_ids": [],
+      "lifetime_ms": 10000,
+      "item_cooldown_ms": 30000,
+      "click_window_ms": 0,
+      "click_range_m": 0.0,
+      "spawn_offset_m": 1.5,
+      "icon_id": 0,
+      "outcomes": [],
+      "swarm": { "animals": { "model_id": 3693, "name_id": 432865, "count": 5, "height_m": 2.0 } },
+      "source": "PC Models 3834 mkt_cage_of_birds_01.adr, amb_oneshot_01 (AnimationGroups 2001); 3693 birds_crow_farming.adr, PC 432865 Crow. (R) Farm crow, count, flight height, path, offset, lifetime and recast."
     }
   ]
 }

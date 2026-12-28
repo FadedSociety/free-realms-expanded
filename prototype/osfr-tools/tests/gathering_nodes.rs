@@ -907,10 +907,10 @@ fn chat_text(outcome: &GatewayOutcome) -> String {
     text
 }
 
-fn fill_inventory(state: &mut GameplayState) {
+fn fill_inventory(state: &mut GameplayState, records: usize) {
     let items = &mut state.inventory.items;
     let mut next = items.iter().map(|item| item.id).max().unwrap_or(0) + 1;
-    while items.len() < 4096 {
+    while items.len() < records {
         items.push(osfr_tools::inventory::InventoryItem {
             id: next,
             definition_id: FILLER,
@@ -1196,7 +1196,7 @@ fn a_full_bag_refuses_the_start_instead_of_stranding_the_win() {
     for game in GAMES {
         let fixture = Fixture::new(game);
         let mut state = fixture.state(true, true);
-        fill_inventory(&mut state);
+        fill_inventory(&mut state, osfr_tools::inventory::MAX_ITEMS);
         let mut gateway = fixture.near(state);
         let before = gateway.snapshot();
         let before_bytes = serde_json::to_vec(&before).unwrap();
@@ -1424,90 +1424,63 @@ fn an_unclosed_mining_run_refuses_recipe_start_without_a_save() {
     assert!(active(&gateway, MINING).is_some());
 }
 
-/// The first T550 harvest plant that is still pure decoration: its actor guid and position. The
-/// row is content data, so the test follows a shipped row rather than hard-coding one region's
-/// coordinates. rc-0136 F4 gave most wild plants a harvest (`npc_presentation.json` `click`,
-/// `f4_world_dressing` in the gateway's tests); a plant whose row has no `click` (Wildroot)
-/// still answers nothing.
-fn t550_plant() -> (u64, [f32; 3]) {
-    let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
-    let extras: Value =
-        serde_json::from_slice(&fs::read(content.join("npc_spawns_extra.json")).unwrap()).unwrap();
-    let presentation: Value =
-        serde_json::from_slice(&fs::read(content.join("npc_presentation.json")).unwrap()).unwrap();
-    // rc-0136 F4 gather 2: every wild plant answers a click now; the plant this suite clicks is
-    // one whose kind has no served item (an empty `click`), which gives nothing.
-    let empty: Vec<u64> = (presentation["records"].as_array().unwrap().iter())
-        .filter(|row| row.get("click").is_some_and(|click| click == &json!({})))
-        .filter_map(|row| row["name_string_id"].as_u64())
-        .collect();
-    let row = extras["records"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter(|row| {
-            row["name_string_id"]
-                .as_u64()
-                .is_some_and(|id| empty.contains(&id))
-        })
-        .find(|row| {
-            row["model_file_name"]
-                .as_str()
-                .is_some_and(|model| model.to_ascii_lowercase().contains("harvestable"))
-                && row["source"].as_array().is_some_and(|sources| {
-                    sources.iter().any(|source| {
-                        source["evidence"]
-                            .as_str()
-                            .is_some_and(|evidence| evidence.starts_with("(R) T550:"))
-                    })
-                })
-        })
-        .expect("a T550 plant row");
-    let position: [f32; 3] = serde_json::from_value(row["position"].clone()).unwrap();
-    (row["spawn_guid"].as_u64().unwrap(), position)
+#[test]
+fn patch_plants_pay_one_sample_without_starting_a_chef_game() {
+    let (dir, base) = shipped_world();
+    for (target, sample) in [
+        (100_000_004_145, 38_734),
+        (100_000_095_500, 38_735),
+        (100_000_095_510, 38_736),
+    ] {
+        let mut game = base.clone();
+        let who = CharacterState {
+            guid: 1,
+            zone_id: 0,
+            position: game.npc_table().unwrap().actor_position(target).unwrap(),
+            rotation: [1.0, 0.0, 0.0],
+        };
+        game.initialize_world(&who, 1_000).unwrap();
+        let samples = |g: &Gameplay| g.inventory_state().items.iter()
+            .filter(|row| row.definition_id == sample).map(|row| row.spendable()).sum::<u32>();
+        let before = samples(&game);
+        let request = NpcInteractRequest { target, trailing_flag: false }.encode();
+        let picked = game.handle_in_world(&request, &who, 2_100).unwrap();
+        assert!(picked.changed && pickup_packets::said(&picked.replies, "You gathered"));
+        assert!(!picked.replies.iter().any(|packet| packet.starts_with(&[39, 0, 16])));
+        assert_eq!(samples(&game), before + 1);
+        let spent = game.handle_in_world(&request, &who, 2_101).unwrap();
+        assert!(!spent.changed && pickup_packets::said(&spent.replies, "grow back soon"));
+        assert!(!spent.replies.iter().any(|p| p.starts_with(&[50, 0, 1, 1])));
+        assert_eq!(samples(&game), before + 1);
+    }
+    let _ = fs::remove_dir_all(dir);
 }
 
 #[test]
-fn a_plant_click_opens_nothing_and_changes_nothing() {
-    let (guid, at) = t550_plant();
-    let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
-    let nodes = GatheringNodes::load(&content).unwrap().unwrap();
-    assert!(!nodes.is_node(guid), "a harvest plant became a gather node");
-
-    let fixture = Fixture::new(MINING);
-    // Log in standing on the plant (gather 2: the plant now checks reach); the click is the same
-    // 26/8 an ordinary player sends (client constructor 0x008b6bc0 stores the u64 target and one
-    // trailing byte).
-    let spot = NodeActor {
-        guid,
+fn a_bundle_and_sample_need_room_for_both_or_the_plant_stays() {
+    let (dir, base) = shipped_world();
+    let target = 100_000_095_500;
+    let who = CharacterState {
+        guid: 1,
         zone_id: 0,
-        name: String::new(),
-        model_id: 0,
-        position: at,
-        presentation: Default::default(),
+        position: base.npc_table().unwrap().actor_position(target).unwrap(),
+        rotation: [1.0, 0.0, 0.0],
     };
-    let mut gateway = fixture.gateway_at(fixture.state(true, true), &spot, 0.0);
-    let before = gateway.snapshot();
-    let before_bytes = serde_json::to_vec(&before).unwrap();
-    let clicked = click(&mut gateway, guid, 2_100);
-    assert_eq!(
-        chat_text(&clicked),
-        "There is nothing to gather from the Wildroot Plant right now.\n",
-        "the click answers one line"
-    );
-    assert!(
-        inners(&clicked).iter().all(|p| p.starts_with(&[15, 0, 3, 0])),
-        "and opens nothing"
-    );
-    assert!(!clicked.gameplay_changed, "a decoration click persisted");
-    assert_eq!(gateway.snapshot(), before, "a plant click changed state");
-    assert_eq!(
-        serde_json::to_vec(&gateway.snapshot()).unwrap(),
-        before_bytes,
-        "a plant click changed the save bytes"
-    );
-    assert!(active(&gateway, MINING).is_none());
-    assert!(active(&gateway, HARVEST).is_none());
+    let mut saved = base.state();
+    let room = osfr_tools::inventory::BAG_STACKS - saved.inventory.bag_stacks();
+    let keep = saved.inventory.items.len() + room - 1;
+    fill_inventory(&mut saved, keep);
+    let mut game = Gameplay::load(&dir, Some(saved)).unwrap();
+    game.initialize_world(&who, 1_000).unwrap();
+    let before = game.state();
+    let request = NpcInteractRequest { target, trailing_flag: false }.encode();
+    let denied = game.handle_in_world(&request, &who, 2_000).unwrap();
+    assert!(!denied.changed && pickup_packets::said(&denied.replies, "Your bag is full"));
+    assert!(!denied.replies.iter().any(|p| p.starts_with(&[50, 0, 1, 1])));
+    assert_eq!(game.inventory_state(), &before.inventory);
+    assert_eq!(game.state().plant_regrowth_ms, before.plant_regrowth_ms);
+    assert!(game.npc_model(target).is_some());
+    let _ = fs::remove_dir_all(dir);
 }
 
 #[test]
@@ -1654,6 +1627,11 @@ fn a_gummyfruit_pick_retires_one_plant_and_its_tutorial_twin_for_one_viewer() {
     assert!(!pickup_packets::added(&login.replies, 5_715_144_128_442_925_069));
     let drawn = game.update_npc_visibility(&who).unwrap();
     assert!(pickup_packets::added(&drawn, plant));
+    let plant_icons = |packets: &[Vec<u8>]| {
+        quest_marker_packets::markers(packets).0.into_iter()
+            .filter(|m| m.guid == plant).map(|m| (m.image, m.name)).collect::<Vec<_>>()
+    };
+    assert_eq!(plant_icons(&drawn), [(321, 434_163)]);
     let other = game.clone();
     let request = NpcInteractRequest { target: plant, trailing_flag: false }.encode();
     let picked = game.handle_in_world(&request, &who, 2_000).unwrap();
@@ -1668,8 +1646,10 @@ fn a_gummyfruit_pick_retires_one_plant_and_its_tutorial_twin_for_one_viewer() {
     assert!(!again.changed && !again.replies.contains(&motion));
     let early = game.tick(&who, 301_999).unwrap();
     assert!(!pickup_packets::added(&early.replies, plant));
+    assert!(plant_icons(&early.replies).is_empty());
     let due = game.tick(&who, 302_000).unwrap();
     assert!(pickup_packets::added(&due.replies, plant));
+    assert_eq!(plant_icons(&due.replies), [(321, 434_163)]);
     assert!(quest_marker_packets::cursors(&due.replies).iter()
         .any(|(id, cursor, _)| *id == plant && cursor.is_some()));
     assert!(!pickup_packets::added(&game.tick(&who, 302_001).unwrap().replies, plant));
@@ -1733,7 +1713,7 @@ fn gummyfruit_relog_keeps_individual_deadlines_without_repaying_or_restarting() 
 }
 
 #[test]
-fn gummyfruit_relog_bounds_a_future_deadline_and_leaves_unserved_plants_visible() {
+fn relog_bounds_future_deadlines_for_both_bundle_and_sample_only_plants() {
     let (dir, base) = shipped_world();
     let plant = 100_000_002_546;
     let briarapple = 100_000_002_601;
@@ -1748,12 +1728,13 @@ fn gummyfruit_relog_bounds_a_future_deadline_and_leaves_unserved_plants_visible(
     let mut game = Gameplay::load(&dir, Some(saved)).unwrap();
     game.set_event_clock(Some(1_798_200_000_000));
     game.initialize_world(&who, 100).unwrap();
-    assert!(game.npc_model(briarapple).is_some());
+    assert!(game.npc_model(briarapple).is_none());
     assert!(game.npc_model(plant).is_none());
     game.tick(&who, 300_099).unwrap();
     assert!(game.npc_model(plant).is_none());
     game.tick(&who, 300_100).unwrap();
     assert!(game.npc_model(plant).is_some());
+    assert!(game.npc_model(briarapple).is_some());
     let _ = fs::remove_dir_all(dir);
 }
 
@@ -1814,7 +1795,7 @@ fn pickup_worlds(
 /// placed gathering node and every wild plant, in every zone, on the shipped content: drawn with
 /// a 35/12 cursor, without which the client never offers an actor as a click
 /// (`SetCharacterStateFlags` 00962f30), and a click is answered with a game, an item or a chat
-/// line; a job gate names the job. A wild plant gives its bundle or says it has nothing.
+/// line; a job gate names the job. A wild plant gives its bundle, samples or both.
 #[test]
 fn every_placed_plant_and_node_is_clickable_and_answers() {
     let data = Path::new(env!("CARGO_MANIFEST_DIR")).join("data");
@@ -1929,11 +1910,20 @@ fn every_placed_plant_and_node_is_clickable_and_answers() {
         } else if said("Your bag is full") || said("You cannot gather that right now") {
             faults.push(format!("{guid} {name}: an empty bag is refused"));
         } else if *wild && said("You gathered from the") {
-            if held(&game) != before + 1 {
-                faults.push(format!("{guid} {name}: says it gave a bundle, the bag disagrees"));
+            let expected = match name.as_str() {
+                "Punkin Plant" | "Choychoy Plant" | "Tumtumnip Plant"
+                | "Stainberry Plant" | "Honeytwig Plant" => 1,
+                "Wildroot Plant" if (100_000_095_510..=100_000_095_519).contains(guid) => 1,
+                "Wildroot Plant" | "Briarapple Plant" => 3,
+                _ if matches!(*guid, 100_000_004_145..=100_000_004_151
+                    | 100_000_004_867..=100_000_004_869 | 100_000_095_500..=100_000_095_509) => 2,
+                _ => 4,
+            };
+            if held(&game) != before + expected {
+                faults.push(format!("{guid} {name}: expected {expected} harvested items"));
             }
-        } else if *wild && !said("There is nothing to gather") {
-            faults.push(format!("{guid} {name}: the plant neither gives nor explains"));
+        } else if *wild {
+            faults.push(format!("{guid} {name}: the plant gave no harvest"));
         }
     }
     let _ = fs::remove_dir_all(&dir);

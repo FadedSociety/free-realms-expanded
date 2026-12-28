@@ -634,10 +634,29 @@ fn live_outfit_fanout_respects_directed_visibility_cap() {
     title.extend([0; 16]); // clear
     title.extend(101u64.to_le_bytes());
     let nearby = pet_removal_packet(900);
+    let icon = osfr_tools::npc_notifications::Notification {
+        kind: 194, image_id: 258, state: 1, name_id: 31035, subtext_id: 0,
+        hide_overhead: false, enabled: true,
+    };
+    let tool = osfr_tools::npc_notifications::encode_add(&[(101, icon)]).unwrap();
+    let clear = osfr_tools::quest_markers::encode_remove_notifications(&[(101, 258)]).unwrap();
     let deliveries = world.ride_fanout(
         SessionId(1),
-        &[outfit.clone(), slot.clone(), title.clone(), nearby.clone()],
+        &[outfit.clone(), slot.clone(), title.clone(), nearby.clone(), tool.clone(), clear.clone()],
     );
+    for update in [&tool, &clear] {
+        let recipients: Vec<_> = deliveries.iter().filter(|d| d.bytes.ends_with(update))
+            .map(|d| d.recipient).collect();
+        assert_eq!(recipients, [SessionId(2)]);
+    }
+    // Same terrain and coordinates, different lot: no carried-over overhead marker.
+    world.players.set_farm_tool(SessionId(1), Some(icon));
+    let other = ZoneInstance { instance_id: 2, ..zone };
+    world.players.update_pose(SessionId(2), other, [0.; 3], 0.).unwrap();
+    let introduced = world.players.update_pose(SessionId(1), other, [0.; 3], 0.).unwrap();
+    assert!(introduced.iter().any(|m| m.recipient == SessionId(2)
+        && m.kind == osfr_tools::players::MessageKind::Spawn));
+    assert!(!introduced.iter().any(|m| m.bytes.ends_with(&tool)));
     let recipients: Vec<_> = deliveries.iter()
         .filter(|delivery| delivery.bytes.ends_with(&title))
         .map(|delivery| delivery.recipient)

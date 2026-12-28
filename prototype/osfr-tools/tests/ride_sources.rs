@@ -1,4 +1,4 @@
-//! T230: every ride is sourced from the Station Cash Marketplace, not a coin vendor.
+//! T230: the Marketplace carries ordinary rides. The rank-20 Wilds Tractor is farm-only.
 //!
 //! The two test names below are historical and deliberately retained for the protected-pass
 //! list: before T230 the rides were sold by Delvin and the Mysterious Merchant for coins. T230
@@ -129,6 +129,14 @@ fn every_ride_is_sold_by_a_vendor_inside_the_price_bounds() {
             .find_map(|&item| store_row(&stores, item).map(|row| (item, row)))
             .unwrap_or_else(|| panic!("{} has no Station Cash store row", ride.name));
         let (item, row) = row;
+        if ride.id == 14_001 {
+            assert_eq!(item, 910_380);
+            assert_eq!(row["purchase_price_coins"], 250_000);
+            assert_eq!(row["member_price_coins"], 225_000);
+            assert!(row["sc_price"].is_null() && row["no_sale"] == true);
+            assert!(sc.listing(item as u32).is_none());
+            continue;
+        }
         let sc_price = row["sc_price"]
             .as_u64()
             .unwrap_or_else(|| panic!("{} has no sc_price", ride.name));

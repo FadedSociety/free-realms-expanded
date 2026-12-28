@@ -880,7 +880,7 @@ pub struct HousePermissionRecord {
 
 /// S2C 127/28 client `00ac9dd0` housing instance record. The reader fixes this complete field order.
 /// The zero/empty values selected by the service, and the six-to-eight-float bounds conversion,
-/// are reconstructed policy (R); the optional factory payload is deliberately fail-closed.
+/// are reconstructed policy (R). Farm lots carry the same Properties as 188/1.
 ///
 /// Each fixture is a `u32` key then a bare `FixtureInstance` (`00ab8c50` -> `00ab6f40`, 133 bytes
 /// with empty strings), not a whole 127/40 record: the 127/28 in the community-preserved `p2.pcap`
@@ -916,6 +916,7 @@ pub struct InstanceData {
     pub unknown22: String,
     pub unknown23: String,
     pub unknown24: bool,
+    pub factory: Option<Vec<u8>>,
 }
 
 impl InstanceData {
@@ -962,7 +963,13 @@ impl InstanceData {
         writer.string(&self.unknown22)?;
         writer.string(&self.unknown23)?;
         writer.bool(self.unknown24);
-        writer.bool(false); // R: no factory instance data is available in this model.
+        writer.bool(self.factory.is_some());
+        if let Some(properties) = &self.factory {
+            if crate::farming::plot::properties_len(properties) != Some(properties.len()) {
+                return Err(invalid("invalid farm properties"));
+            }
+            writer.out.extend_from_slice(properties);
+        }
         Ok(writer.finish())
     }
 
@@ -1033,10 +1040,14 @@ impl InstanceData {
             unknown22: reader.string()?,
             unknown23: reader.string()?,
             unknown24: reader.bool()?,
+            factory: if reader.bool()? {
+                let n = crate::farming::plot::properties_len(&reader.data[reader.offset..])
+                    .ok_or_else(|| invalid("invalid farm properties"))?;
+                Some(reader.take(n)?.to_vec())
+            } else {
+                None
+            },
         };
-        if reader.bool()? {
-            return Err(invalid("127/28 factory instance payload is unsupported"));
-        }
         reader.finish()?;
         Ok(value)
     }

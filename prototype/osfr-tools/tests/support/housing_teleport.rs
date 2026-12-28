@@ -112,7 +112,7 @@ fn one_way_visit_uses_the_live_lot_only_and_drops_a_picked_up_exit() {
     assert_eq!(guest.house_return(), Some(visitor()));
     assert!(guest.state().housing.is_none());
     let removed = owner.handle_in_world(&pickup(exit.fixture_guid), &character(), 9_000).unwrap();
-    let update = guest.visit_update(removed.house_broadcast.as_ref().unwrap(), VISITOR);
+    let update = guest.visit_update(removed.house_broadcast.as_ref().unwrap(), VISITOR).unwrap();
     assert!(update.contains(&removal(fixture_actor_guid(exit.fixture_guid))));
     let unpaired = guest.handle_in_world(&click(entry), &here, 9_100).unwrap();
     assert!(unpaired.relocation.is_none());

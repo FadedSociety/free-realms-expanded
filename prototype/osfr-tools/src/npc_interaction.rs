@@ -209,6 +209,8 @@ pub(crate) struct DialoguePage {
 
 #[derive(Clone, Debug, Default, Eq, PartialEq)]
 pub struct DialogueContext {
+    /// A title row can require a final Talk. Plain Talk has no selected quest.
+    pub turnin_quest_id: Option<u32>,
     pub body_string_id: Option<u32>,
     /// Content-backed quest title IDs the client can resolve; no generic dialogue body was found.
     pub quest_title_string_ids: Vec<u32>,
@@ -909,6 +911,12 @@ impl NpcInteraction {
         Some((npc.zone_id.unwrap_or(OPEN_WORLD_ZONE), npc.position?))
     }
 
+    /// A house actor can only be a journal destination inside its own scene.
+    pub(crate) fn lot_position(&self, npc_id: u64, zone: u32) -> Option<[f32; 3]> {
+        let npc = self.content.npcs.get(&npc_id)?;
+        if self.in_house && npc.house_zone_id == Some(zone) { npc.position } else { None }
+    }
+
     pub(crate) fn close_visiting_menu(&mut self) {
         if self.active.as_ref().is_some_and(|a| Self::is_traveller(a.npc_id)) {
             self.active = None;
@@ -1046,7 +1054,7 @@ impl NpcInteraction {
             .clone();
 
         match action {
-            NpcAction::Talk => Ok(NpcSelection::Talk(self.dialogue_context(npc))),
+            NpcAction::Talk => Ok(NpcSelection::Talk(self.dialogue_context(npc, None))),
             NpcAction::Shop => {
                 let window = self.merchant_window(npc, quests.as_deref());
                 if window.items.is_empty() {
@@ -1086,6 +1094,14 @@ impl NpcInteraction {
                 let engine = quests
                     .as_deref_mut()
                     .ok_or(NpcInteractionError::NeedsQuestEngine)?;
+                // Farming titles also speak the current line. A generic turn-in
+                // checks completeness before that Talk event can be credited.
+                if matches!(quest_id, 3_960_001..=3_960_018 | 3_960_101..=3_960_110)
+                    && engine.state().pending_turnin.is_none()
+                    && engine.current_objectives(quest_id).iter().any(|o| o.kind.talks_to(npc_id))
+                {
+                    return Ok(NpcSelection::Talk(self.dialogue_context(npc, Some(quest_id))));
+                }
                 Ok(NpcSelection::Quest(engine.begin_turnin(quest_id, npc_id)))
             }
         }
@@ -1648,7 +1664,7 @@ impl NpcInteraction {
             .collect())
     }
 
-    fn dialogue_context(&self, npc: &NpcRecord) -> DialogueContext {
+    fn dialogue_context(&self, npc: &NpcRecord, turnin_quest_id: Option<u32>) -> DialogueContext {
         // (R) Prefer the first UCDT name ID; the native ShowDialog payload is not serialized here.
         let mut title_ids: Vec<u32> = npc
             .quests_given
@@ -1658,6 +1674,7 @@ impl NpcInteraction {
         title_ids.sort_unstable();
         title_ids.dedup();
         DialogueContext {
+            turnin_quest_id,
             // The native ShowDialog field is a dialogue body, not an NPC-name field.
             // NPCs without a recovered greeting stay empty.
             body_string_id: npc.greeting_string_id,
@@ -1677,7 +1694,7 @@ impl NpcInteraction {
     }
 
     // The menu only needs the first eligible item. Build the full list on selection.
-    fn merchant_items<'a>(
+    pub(crate) fn merchant_items<'a>(
         &'a self,
         npc_id: u64,
         quests: Option<&'a QuestEngine>,

@@ -66,9 +66,17 @@ pub(super) fn tick(world: &mut SharedWorld, sessions: &mut SessionMap, now_ms: u
         let running = |key: &str| areas.calendar().is_running(key, areas, unix_ms);
         world.boomboxes.follow_events(&running);
         // T537: the summoned pets ride along, so a dancer's pet dances too.
-        let sends = world
-            .boomboxes
-            .tick_with_pets(now_ms, &mut world.players, &world.pets);
+        let sends = world.boomboxes.tick_with_actors(
+            now_ms,
+            &mut world.players,
+            &world.pets,
+            |viewer, center, radius| {
+                world.session_keys.get(&viewer)
+                    .and_then(|key| sessions.get(key))
+                    .filter(|session| session.id == viewer && session.gateway.is_world_loaded())
+                    .map_or_else(Vec::new, |session| session.gateway.dancing_plants(center, radius))
+            },
+        );
         deliver(sends, None, sessions, world);
         Ok(())
     });
@@ -499,6 +507,43 @@ mod tests {
         let idle = inners.filter(|inner| inner.starts_with(&[35, 0, 8, 0]));
         idle.map(|p| u64::from_le_bytes(p[4..12].try_into().unwrap()))
             .collect()
+    }
+
+    #[test]
+    fn plants_dance_places_on_the_loaded_farm_but_not_while_planning() {
+        let files = [
+            "boomboxes.json",
+            "houses.json",
+            "housing_fixtures.json",
+            "../release/item-table.json",
+            "../release/item-table-supplement.json",
+        ];
+        let Some(mut rig) = Rig::with_files("plants-dance", 78_075, &files) else {
+            return;
+        };
+        rig.exchange(&[127, 0, 23, 0], 3_000);
+        let house = rig.scene.session.gateway.gameplay().unwrap().own_house_lots()
+            .into_iter().find(|lot| lot.property_id == 34).unwrap().lot_guid;
+        let mut enter = vec![127, 0, 19, 0];
+        enter.extend(house.to_le_bytes());
+        enter.extend([0; 5]);
+        rig.exchange(&enter, 3_100);
+        rig.exchange(&[13, 0], 3_200);
+        rig.exchange(&[10, 0], 3_300);
+        assert_eq!(rig.scene.session.gateway.visiting_house(), Some(house));
+
+        rig.exchange(&[127, 0, 6, 0, 1], 3_400);
+        let before = rig.saved();
+        let denied = rig.press(3_500);
+        assert_eq!(failed(&denied), 1);
+        assert!(about_box(&denied).is_empty());
+        assert_eq!(rig.saved(), before);
+        rig.exchange(&[127, 0, 6, 0, 0], 3_600);
+        let placed = about_box(&rig.press(3_700));
+        assert_eq!(subs(&placed), [2, 16], "a denial must not start recast");
+        assert_eq!(osfr_tools::startup_world::parse_add_npc(&placed[0]).unwrap().model_id, 3794);
+        assert_eq!(failed(&rig.press(3_800)), 1);
+        assert_eq!(rig.count(78_075), Some(1));
     }
 
     #[test]

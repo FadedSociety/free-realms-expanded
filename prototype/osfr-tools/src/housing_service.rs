@@ -703,6 +703,7 @@ impl FurnitureStock for Inventory {
                 operation: StockOperation::Consume,
                 instance_id,
             })?;
+        self.reserve_through(instance_id);
         Ok(())
     }
 
@@ -904,6 +905,11 @@ pub struct HouseBroadcast {
     pub house_guid: u64,
     pub lot: LotSnapshot,
     pub packets: Vec<Vec<u8>>,
+    // UTC seconds of the rendered farm edit, independent of gateway tick order.
+    pub(crate) farm_at: Option<u64>,
+    // Launch only. Each visitor advances and removes the transient actor
+    // locally, even if the owner leaves or disconnects mid-flight.
+    pub(crate) farm_flight: Option<crate::farming::Flight>,
 }
 
 impl HouseBroadcast {
@@ -913,6 +919,8 @@ impl HouseBroadcast {
             (Some(mut first), Some(second)) if first.house_guid == second.house_guid => {
                 first.packets.extend(second.packets);
                 first.lot = second.lot;
+                first.farm_at = second.farm_at.or(first.farm_at);
+                first.farm_flight = second.farm_flight.or(first.farm_flight);
                 Some(first)
             }
             (first, second) => second.or(first),
@@ -1371,7 +1379,7 @@ pub struct HousingService {
     /// The fixture table is shared by every session clone. `HousingSession` clones its whole
     /// service per family-127 packet, so the table must not be copied with it.
     config: Arc<FixtureConfig>,
-    housing: Housing,
+    pub(crate) housing: Housing,
     /// Session state: the lot each actor last entered, and its last edit-mode request. Neither is
     /// persisted, because a reconnect re-enters.
     entered: BTreeMap<u64, u64>,
@@ -1585,11 +1593,12 @@ impl HousingService {
     ) -> Result<Self, StateError> {
         config.validate().map_err(StateError::Config)?;
         let mut service = Self::new(config);
-        service.housing = Self::restore_housing(state, inventory)?;
+        service.housing = service.restore_housing(state, inventory)?;
         Ok(service)
     }
 
     fn restore_housing(
+        &self,
         state: &HousingServiceState,
         inventory: &InventoryState,
     ) -> Result<Housing, StateError> {
@@ -1607,17 +1616,13 @@ impl HousingService {
         if fixtures > MAX_STATE_FIXTURES {
             return Err(StateError::TooManyFixtures { count: fixtures });
         }
-        let mut housing = Housing::new();
-        housing
-            .restore_lots(state.lots.iter().cloned().map(migrated_lot).collect())
-            .map_err(StateError::Housing)?;
-        let owned: BTreeSet<u32> = inventory
-            .items
-            .iter()
-            .filter_map(|item| u32::try_from(item.id).ok())
+        let owned: BTreeMap<u32, i32> = inventory.items.iter()
+            .filter_map(|item| Some((u32::try_from(item.id).ok()?, item.definition_id)))
             .collect();
+        let mut lots: Vec<_> = state.lots.iter().cloned().map(migrated_lot).collect();
         let mut placed = BTreeSet::new();
-        for lot in &state.lots {
+        let mut next = None;
+        for lot in &mut lots {
             if lot
                 .surfaces
                 .iter()
@@ -1625,19 +1630,39 @@ impl HousingService {
             {
                 return Err(StateError::Housing(HousingError::CorruptSnapshot));
             }
-            for fixture in &lot.fixtures {
+            for fixture in &mut lot.fixtures {
                 if !placed.insert(fixture.item_instance_id) {
                     return Err(StateError::PlacedInstanceDuplicated {
                         instance_id: fixture.item_instance_id,
                     });
                 }
-                if owned.contains(&fixture.item_instance_id) {
-                    return Err(StateError::PlacedInstanceStillOwned {
-                        instance_id: fixture.item_instance_id,
-                    });
+                let id = fixture.item_instance_id;
+                let Some(&item) = owned.get(&id) else { continue };
+                // Older saves could allocate an unrelated bag item over a standing
+                // fixture. Keep the bag ID (equipment, shortcuts) and fixture GUID.
+                // Never repair a possible double-spend or a catalog decoration.
+                let conflict = StateError::PlacedInstanceStillOwned { instance_id: id };
+                if id >= creative::SELECTOR_BASE
+                    || self.config.row_for_fixture_definition(fixture.fixture_definition_id).is_err()
+                    || self.config.rows.iter().any(|row| row.item_definition_id == item)
+                {
+                    return Err(conflict);
                 }
+                let free = next.get_or_insert_with(|| {
+                    let highest = state.lots.iter().flat_map(|lot| &lot.fixtures)
+                        .map(|f| f.item_instance_id).filter(|&id| id < creative::SELECTOR_BASE)
+                        .chain(owned.keys().copied()).max().unwrap_or(0);
+                    inventory.next_instance_id.unwrap_or(1).max(i64::from(highest) + 1)
+                });
+                if *free >= i64::from(creative::SELECTOR_BASE) {
+                    return Err(conflict);
+                }
+                fixture.item_instance_id = *free as u32;
+                *free += 1;
             }
         }
+        let mut housing = Housing::new();
+        housing.restore_lots(lots).map_err(StateError::Housing)?;
         Ok(housing)
     }
 
@@ -1683,7 +1708,7 @@ impl HousingService {
         inventory: &InventoryState,
         house: Option<u64>,
     ) -> Option<Vec<LotSnapshot>> {
-        let housing = Self::restore_housing(state, inventory).ok()?;
+        let housing = self.restore_housing(state, inventory).ok()?;
         self.validate_surface_targets(state).ok()?;
         let mut lots = Vec::new();
         for lot in &state.lots {
@@ -2097,12 +2122,8 @@ impl HousingService {
         kit: &StarterKit,
         stock: &dyn FurnitureStock,
     ) -> Result<Vec<u32>, ServiceError> {
-        let lots = self.state().lots;
-        let held = lots.iter().flat_map(|lot| &lot.fixtures);
-        let held = held
-            .map(|fixture| fixture.item_instance_id)
-            .max()
-            .unwrap_or(0);
+        let held = self.housing.placed_instance_ids()
+            .filter(|&id| id < creative::SELECTOR_BASE).max().unwrap_or(0);
         let first = stock.first_free_instance_id()?.max(held.saturating_add(1));
         let ids = (0..=kit.placed_positions.len())
             .map(|offset| first.checked_add(u32::try_from(offset).ok()?))
@@ -2467,14 +2488,14 @@ impl HousingService {
         ledger
     }
 
-    fn house_info(&self, actor_guid: u64, lot: &LotSnapshot) -> HouseInfo {
+    pub(crate) fn house_info(&self, actor_guid: u64, lot: &LotSnapshot) -> HouseInfo {
         HouseInfo {
             in_edit_mode: self.edit_mode.contains_key(&actor_guid),
             unused: RECONSTRUCTED_HOUSE_UNUSED,
             is_locked: lot.locked,
             is_flora_allowed: RECONSTRUCTED_FLORA_ALLOWED,
             pet_autospawn: false,
-            cur_fixture_count: lot.count.min(i32::MAX as u32) as i32,
+            cur_fixture_count: crate::farming::count(lot).min(i32::MAX as u32) as i32,
             cur_landmark_count: 0,
             furniture_score: 0,
         }
@@ -2506,7 +2527,7 @@ impl HousingService {
             house_name: String::new(),
             owner_name: String::new(),
             icon_id: definition.icon_id,
-            fixture_count: lot.count.min(i32::MAX as u32) as i32,
+            fixture_count: crate::farming::count(lot).min(i32::MAX as u32) as i32,
             furniture_score: 0,
             last_visited: [0; 2],
             is_locked: lot.locked,
@@ -2518,7 +2539,8 @@ impl HousingService {
             votes: 0,
             has_rating: false,
             can_vote: false,
-            factory_plot_id: 0,
+            // 00ac36c0 -> 009d9c10 -> 01032950 looks up FactoryPlots column THREE.
+            factory_plot_id: crate::farming::housing_id(lot.property_id),
             directory_snapshot: String::new(),
             when_created: [0; 2],
         }
@@ -2573,13 +2595,14 @@ impl HousingService {
             name_id: lot.name_id as u32,
             name: String::new(),
             unknown7: 0,
-            max_fixtures: lot.max_fixtures,
+            // 00aa6140 adds the rank's item-cap modifier to this base.
+            max_fixtures: if crate::farming::plot_id(lot.property_id).is_some() { 0 } else { lot.max_fixtures },
             max_landmarks: lot.max_landmarks,
             fixtures,
             permissions,
             is_locked: lot.locked,
             is_flora_allowed: RECONSTRUCTED_FLORA_ALLOWED,
-            cur_fixture_count: lot.count,
+            cur_fixture_count: crate::farming::count(lot),
             cur_landmark_count: 0,
             unknown14: false,
             unknown15: 0,
@@ -2593,6 +2616,7 @@ impl HousingService {
             unknown22: String::new(),
             unknown23: String::new(),
             unknown24: false,
+            factory: None,
         })
     }
 
@@ -2717,7 +2741,7 @@ impl HousingService {
     /// The list carries only this instance; the 127/40 carries the definition, info and tail, and
     /// the model, aliases and tint ride the fixture's actor (T806), so no configuration row is read
     /// here. That keeps the 127/28 list decoupled from a definition lookup it does not need.
-    fn fixture_instance(placed: &PlacedFixture) -> WireFixtureInstance {
+    pub(crate) fn fixture_instance(placed: &PlacedFixture) -> WireFixtureInstance {
         let [x, y, z] = placed.transform.position;
         WireFixtureInstance {
             guid: placed.fixture_guid,
@@ -2820,7 +2844,7 @@ impl HousingService {
 }
 
 /// A 127/40 or 127/43 fixture record with no coupling effect (the capture sends none).
-fn fixture_info(fixture_guid: u64, item_definition_id: i32) -> FixtureInstanceInfo {
+pub(crate) fn fixture_info(fixture_guid: u64, item_definition_id: i32) -> FixtureInstanceInfo {
     FixtureInstanceInfo {
         fixture_guid,
         item_definition_id,
@@ -2873,6 +2897,9 @@ fn placed_from_saved(saved: &SavedFixture) -> PlacedFixture {
 ///   stored for a fixture the client placed unrotated. As Euler lanes it is a one radian yaw, and
 ///   no placement made since can have it (the tilt is always the facing of the rotation).
 fn migrated_lot(mut lot: LotSnapshot) -> LotSnapshot {
+    if let Some(field) = lot.farm.as_mut() {
+        field.install_vendor();
+    }
     for fixture in &mut lot.fixtures {
         fixture.fixture_guid &= !(1 << 63);
         let transform = &mut fixture.transform;

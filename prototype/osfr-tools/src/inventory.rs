@@ -316,6 +316,65 @@ struct Catalogue {
     definitions: BTreeMap<i32, Definition>,
 }
 
+/// Farmer rev. 45266 and Adventurer rev. 46030 list these wearable farm prizes;
+/// E9qtViJ6DdA shows Grappling Hook Pants. No job accepts old Treasure Hunter
+/// class 11. The PC catalogue already gives 208, 219 and 233 Freestyle class 1.
+/// (R) Apply that correction to matching farm outfits, not to the entire class.
+fn prepare_farm_clothing(
+    definitions: &mut BTreeMap<i32, Definition>,
+    captured: &BTreeSet<i32>,
+) {
+    // Legacy PC rows 7305, 58047 and 58048 use 430 for this exact hat.
+    // R: apply the same mask to its other Vaultberry shades instead of
+    // ImageSets 526 (item_placeholder_race_gender_head-hat). Keep each tint.
+    for id in 58047..=58081 {
+        if let Some(row) = definitions.get_mut(&id)
+            && !captured.contains(&id)
+            && row.model == "freestyle_<race>_f_head_cowboyhat.adr"
+            && row.texture == "freestyle-brownband-L1"
+            && le::i32(&row.bytes, 4) == Some(396867)
+            && le::i32(&row.bytes, 12) == Some(526)
+        {
+            row.bytes[12..16].copy_from_slice(&430_i32.to_le_bytes());
+        }
+    }
+    for &(id, slot, gender, model, texture) in &[
+        (206, 1, 2, "freestyle_<race>_f_head_aussiehat.adr", "treasurehunter-orangestrap-L1"),
+        (208, 5, 2, "freestyle_<race>_f_feet_kneehighbootswstraps.adr", "treasurehunter-orange-L1"),
+        (216, 3, 2, "freestyle_<race>_f_chest_vestoverlongslvblouse.adr", "treasurehunter-whiteblouse-L3"),
+        (217, 1, 2, "freestyle_<race>_f_head_aussiehat.adr", "treasurehunter-whitedesigns-L3"),
+        (219, 5, 2, "freestyle_<race>_f_feet_kneehighbootswstraps.adr", "treasurehunter-goldbuckles-L3"),
+        (220, 2, 2, "freestyle_<race>_f_hands_cuffedgloves.adr", "treasurehunter-noflaps-L3"),
+        (221, 4, 1, "freestyle_<race>_m_legs_bootcutpants.adr", "treasurehunter-whitestitches-L1"),
+        (222, 1, 1, "freestyle_<race>_m_head_fedora.adr", "treasurehunter-brownrope-L1"),
+        (224, 5, 1, "freestyle_<race>_m_feet_workboots.adr", "treasurehunter-whitestitches-L1"),
+        (230, 1, 1, "freestyle_<race>_m_head_fedora.adr", "treasurehunter-beigestrap-L3"),
+        (231, 5, 1, "freestyle_<race>_m_feet_workboots.adr", "treasurehunter-goldtip-L3"),
+        (232, 4, 1, "freestyle_<race>_m_legs_bootcutwrope.adr", "treasurehunter-grapplinghook-L3"),
+        (233, 3, 1, "freestyle_<race>_m_chest_bomberjacketopen.adr", "treasurehunter-blackundershirt-L3"),
+        (14298, 2, 0, "freestyle_<race>_<gender>_hands_fingerlessgloves.adr", "treasurehunter-whitestitches-L1"),
+        (15496, 3, 2, "freestyle_<race>_f_chest_rolledmidriffwkerchief.adr", "treasurehunter-orangekerchief-L1"),
+        (16824, 4, 2, "freestyle_<race>_f_legs_riderpants.adr", "treasurehunter-orangebelt-L1"),
+        (17181, 3, 1, "freestyle_<race>_m_chest_tuckedrolledshortslv.adr", "treasurehunter-brownrope-L1"),
+    ] {
+        if let Some(row) = definitions.get_mut(&id)
+            && !captured.contains(&id)
+            && row.class_id == 11
+            && row.slot == slot
+            && row.requirement.gender == gender
+            && row.model == model
+            && row.texture == texture
+            && le::i32(&row.bytes, 32) == Some(11)
+            && le::i32(&row.bytes, 40) == Some(slot)
+            && let Some(at) = past_model_strings(&row.bytes)
+            && le::i32(&row.bytes, at + 4) == Some(1)
+        {
+            row.class_id = 1;
+            row.bytes[32..36].copy_from_slice(&row.class_id.to_le_bytes());
+        }
+    }
+}
+
 fn catalogue_definitions<'de, D: serde::Deserializer<'de>>(
     deserializer: D,
 ) -> Result<BTreeMap<i32, Definition>, D::Error> {
@@ -648,8 +707,9 @@ impl Inventory {
                 definitions.entry(id).or_insert(definition);
             }
             // Apply PC art to the lab catalogue or the supplemented release, never
-            // to a capture, a populated icon, or the standalone original table.
+            // to a capture or the standalone original table.
             if name != "item-table.json" {
+                prepare_farm_clothing(&mut definitions, &captured_definition_ids);
                 for &(id, expected_name, image) in crate::pets::PC_PET_IMAGES {
                     if let Some(row) = definitions.get_mut(&id)
                         && !captured_definition_ids.contains(&id)
@@ -783,6 +843,14 @@ impl Inventory {
 
     pub fn state(&self) -> &InventoryState {
         &self.state
+    }
+
+    // A placed item still owns its instance ID even though it left the bag.
+    pub(crate) fn reserve_through(&mut self, id: u32) {
+        let next = self.state.next_instance_id.unwrap_or_else(|| {
+            self.state.items.iter().map(|item| i64::from(item.id) + 1).max().unwrap_or(1)
+        });
+        self.state.next_instance_id = Some(next.max(i64::from(id) + 1));
     }
 
     /// Whether the loaded catalogue defines this item id. Read-only helper for
@@ -2233,7 +2301,9 @@ fn prepare_weapons(
         }
         let class = definition.class_id;
         let weapon = weapon_identity(definition.id, &definition.bytes);
-        let Some(mut entries) = abilities.weapon_entries(&weapon, |required| same_family(wield, class, required)) else {
+        let Some(mut entries) = osfr_tools::gameplay::farm_spray::weapon_entries(definition.id)
+            .or_else(|| abilities.weapon_entries(&weapon, |required| same_family(wield, class, required)))
+        else {
             continue;
         };
         if let Some(icon) = read(&definition.bytes, 12).ok().and_then(weapon_image) {

@@ -317,6 +317,9 @@ pub struct LotSnapshot {
     pub fixtures: Vec<SavedFixture>,
     #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
     pub surfaces: BTreeMap<Surface, SurfaceFinish>,
+    /// Farm state belongs to this lot, including on a read-only visit. Pre-farm saves start empty.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub farm: Option<Box<crate::farming::Farm>>,
     #[serde(default)]
     pub permissions: Vec<LotPermission>,
     #[serde(default)]
@@ -626,6 +629,7 @@ struct Lot {
     build_areas: Vec<[f32; 6]>,
     fixtures: BTreeMap<u64, SavedFixture>,
     surfaces: BTreeMap<Surface, SurfaceFinish>,
+    farm: Option<Box<crate::farming::Farm>>,
     permissions: BTreeMap<u64, i32>,
 }
 
@@ -643,6 +647,7 @@ impl Lot {
             build_areas: self.build_areas.clone(),
             fixtures: self.fixtures.values().cloned().collect(),
             surfaces: self.surfaces.clone(),
+            farm: self.farm.clone(),
             permissions: self
                 .permissions
                 .iter()
@@ -759,10 +764,15 @@ impl Housing {
                 build_areas,
                 fixtures: BTreeMap::new(),
                 surfaces: BTreeMap::new(),
+                farm: None,
                 permissions: BTreeMap::new(),
             },
         );
         Ok(())
+    }
+
+    pub(crate) fn farms(&self) -> impl Iterator<Item = (u64, &crate::farming::Farm)> {
+        self.lots.iter().filter_map(|(&id, lot)| Some((id, lot.farm.as_deref()?)))
     }
 
     pub fn has_lot(&self, house_guid: u64) -> bool {
@@ -785,6 +795,7 @@ impl Housing {
         house_guid: u64,
         snapshot: LotSnapshot,
     ) -> Result<(), HousingError> {
+        crate::farming::validate(&snapshot)?;
         if snapshot.fixtures.len() != snapshot.count as usize {
             return Err(HousingError::CorruptSnapshot);
         }
@@ -831,6 +842,7 @@ impl Housing {
             .collect();
         lot.locked = snapshot.locked;
         lot.surfaces = snapshot.surfaces;
+        lot.farm = snapshot.farm;
         Ok(())
     }
 
@@ -943,6 +955,29 @@ impl Housing {
             Some(level) if *level >= PERMISSION_CAN_EDIT => Ok(()),
             _ => Err(HousingError::NotPropertyOwner),
         }
+    }
+
+    pub(crate) fn farm(&self, house: u64) -> Option<&crate::farming::Farm> {
+        self.lots.get(&house)?.farm.as_deref()
+    }
+
+    pub(crate) fn set_farm(&mut self, house: u64, actor: u64, farm: crate::farming::Farm) -> Result<(), HousingError> {
+        let lot = self.lots.get_mut(&house).ok_or(HousingError::LotNotFound)?;
+        if actor != lot.owner_guid || crate::farming::plot_id(lot.property_id) != Some(farm.plot) {
+            return Err(HousingError::NotPropertyOwner);
+        }
+        lot.farm = Some(Box::new(farm));
+        Ok(())
+    }
+
+    pub(crate) fn claim_farm_drop(&mut self, house: u64, actor: u64, id: u64) -> Result<(), HousingError> {
+        let lot = self.lots.get_mut(&house).ok_or(HousingError::LotNotFound)?;
+        if actor != lot.owner_guid {
+            return Err(HousingError::NotPropertyOwner);
+        }
+        lot.farm.as_mut().and_then(|f| f.drops.remove(&id))
+            .ok_or(HousingError::CorruptSnapshot)?;
+        Ok(())
     }
 
     /// The owner's finishes are independent of furniture editing permissions.
@@ -1294,6 +1329,10 @@ impl Housing {
         Ok(())
     }
 
+    pub(crate) fn placed_instance_ids(&self) -> impl Iterator<Item = u32> + '_ {
+        self.lots.values().flat_map(|lot| lot.fixtures.values()).map(|f| f.item_instance_id)
+    }
+
     /// Path-free snapshot rows. This is the seam the lead serializes into the single canonical
     /// save document; it never chooses a file, so housing cannot write a second ledger.
     pub fn snapshot_lots(&self) -> Vec<LotSnapshot> {
@@ -1392,6 +1431,7 @@ impl Housing {
     fn rebuild(&self, document: SnapshotDocument) -> Result<BTreeMap<u64, Lot>, HousingError> {
         let mut lots = BTreeMap::new();
         for snapshot in document.properties {
+            crate::farming::validate(&snapshot)?;
             let expected = snapshot.count as usize;
             let mut fixtures = BTreeMap::new();
             for fixture in &snapshot.fixtures {
@@ -1426,6 +1466,7 @@ impl Housing {
                 build_areas: snapshot.build_areas,
                 fixtures,
                 surfaces: snapshot.surfaces,
+                farm: snapshot.farm,
                 permissions: snapshot
                     .permissions
                     .into_iter()
@@ -1455,6 +1496,7 @@ impl Clone for Lot {
             build_areas: self.build_areas.clone(),
             fixtures: self.fixtures.clone(),
             surfaces: self.surfaces.clone(),
+            farm: self.farm.clone(),
             permissions: self.permissions.clone(),
         }
     }

@@ -313,6 +313,10 @@ impl StoreCatalogue {
         }
         (catalogue.seasonal, catalogue.limits) = event_index(&catalogue.items)?;
         let config = &catalogue.station_cash;
+        // Stock reservations debit a single unit. Never advertise multi-buy on a limited row.
+        if config.max_per_order.iter().any(|(id, &max)| max > 1 && catalogue.limits.contains_key(id)) {
+            return Err(invalid("limited station cash pack must sell singly"));
+        }
         if (catalogue.items.iter()).any(|item| {
             (item.family.as_deref()).is_some_and(|key| config.family_index(key).is_none())
                 || (item.variant.as_deref())
@@ -550,6 +554,20 @@ impl CoinShop {
         })
     }
 
+    /// The capture includes the topsoil bags but not the individual tile sold
+    /// in the Coin Shop (ljDRabG8Akk 76s, PC 435260). As for an event row,
+    /// the second word is its item category, not the Planning Mode group.
+    pub(crate) fn topsoil_listing(&self) -> Option<crate::startup_snapshot::CoinStoreEntrySnapshot> {
+        let id = crate::farming::SOIL;
+        let row = self.catalogue.item(id)?;
+        row.purchase_price_coins?;
+        self.inventory.has_definition(id).then_some(crate::startup_snapshot::CoinStoreEntrySnapshot {
+            id,
+            unknown_words: [id.cast_unsigned(), row.category_id?, 0],
+            unknown_flags: [0; 3],
+        })
+    }
+
     /// F3: the login 165/1 lists this session's client was sent (the gateway's startup snapshot).
     pub fn set_store_lists(&mut self, lists: StoreLists) {
         self.store_lists = Arc::new(lists);
@@ -695,7 +713,7 @@ impl CoinShop {
 
     /// B2: one Station Cash order (66/3, or a display window's 66/43) under its bundle's stock
     /// limit; `Err` is the spent stock or share, with nothing placed. Every listing's bundle id is
-    /// its item id (`station_cash::Catalogue::build`), and an order holds one unit.
+    /// its item id (`station_cash::Catalogue::build`); limited rows always sell singly.
     fn limited_order(
         &mut self,
         order: &station_cash::OrderRequest,
@@ -842,6 +860,15 @@ impl CoinShop {
         reply
     }
 
+    pub(crate) fn merchant_item(&self, item_id: i32) -> Option<crate::npc_interaction::MerchantItem> {
+        let row = self.catalogue.item(item_id)?;
+        Some(crate::npc_interaction::MerchantItem {
+            item_id,
+            purchase_price_coins: row.purchase_price_coins,
+            tint_group_id: row.tint_group_id.unwrap_or(0),
+        })
+    }
+
     pub(crate) fn quote_override(&self, id: i32) -> Option<crate::inventory::CoinQuote> {
         self.catalogue.quote_overrides.get(&id).copied()
     }
@@ -906,7 +933,7 @@ impl CoinShop {
 
     /// Whether a standalone 165/4 names a row visible in the gamedock store.
     pub fn window_lists(&self, item_id: i32) -> bool {
-        if quest_stock(item_id) || !self.in_season(item_id) {
+        if quest_stock(item_id) || crate::farming::gear_rank(item_id).is_some() || !self.in_season(item_id) {
             return false;
         }
         self.listed_at_login(item_id) || self.window_event_rows().any(|record| record.0 == item_id)
@@ -1143,7 +1170,7 @@ impl CoinShop {
             2 => (!self.catalogue.pet_items.contains_key(&item_id))
                 .then_some("pet item has no pets.json species binding"),
             station_cash::DEED_ITEM_TYPE => Some("house lot (housing preview soft-lock)"),
-            19 => Some("rides are Station Cash or earned only"),
+            19 if item_id != crate::farming::WILDS_TRACTOR => Some("rides are Station Cash or earned only"),
             _ => None,
         }
     }
@@ -1205,6 +1232,9 @@ impl CoinShop {
         if !self.inventory.has_definition(item_id)
             || self.sale_block(item_id).is_some()
             || (quest_stock(item_id) && !self.open_stock.contains(&item_id))
+            || (crate::farming::gear_rank(item_id).is_some()
+                && (merchant_id != crate::housing_service::fixture_actor_guid(crate::farming::VENDING)
+                    || !self.open_stock.contains(&item_id)))
         {
             return Ok(self.failure(
                 1,
@@ -1218,7 +1248,9 @@ impl CoinShop {
         }
         // A quest purchase fills one outstanding slot, not a permanent stock
         // ledger entry: losing the item must allow buying a replacement.
-        if quantity == 0 || quantity > i32::MAX as u32 || (quest_stock(item_id) && quantity != 1) {
+        if quantity == 0 || quantity > i32::MAX as u32
+            || ((quest_stock(item_id) || item_id == crate::farming::WILDS_TRACTOR) && quantity != 1)
+        {
             return Ok(self.failure(
                 1,
                 RESULT_INVALID_QUANTITY,

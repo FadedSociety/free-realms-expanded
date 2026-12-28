@@ -87,7 +87,7 @@ impl Gameplay {
     /// counts as open only until the client's Go or leave (`Watch::inbound`) or the game's own
     /// closing packet, and only while the game that made it is the one occupation holding the
     /// start gate: a house, a fight, the wheel or any other activity keeps the T230 busy refusal.
-    pub(super) fn buys_at_offer(&self, inner: &[u8]) -> bool {
+    pub(super) fn buys_at_offer(&self, inner: &[u8], at: &CharacterState, ms: u64) -> bool {
         let preview = match inner.get(..4) {
             Some([66, 0, 1, 0]) => true,
             Some([66, 0, 3, 0]) => false,
@@ -98,6 +98,10 @@ impl Gameplay {
         let held_by_the_game_alone = if let Some(id) = self.offer_extras.boosts.pending_battle() {
             !self.activity_busy()
                 && self.encounter.as_ref().and_then(EncounterEngine::pending_battle_id) == Some(id)
+        } else if let Some(instance) = self.offer_extras.boosts.pending_farm() {
+            // Housing outlives the cart and barrel. A purchase needs the
+            // live offer, not merely a player still standing in a house.
+            self.can_buy_at_market(at, instance) || self.can_buy_at_florens(at, instance, ms)
         } else if let Some(game) = self.offer_extras.offered_by {
             self.is_occupied(game) && Occupation::ALL.iter()
                 .all(|other| *other == game || !other.gates().start || !self.is_occupied(*other))

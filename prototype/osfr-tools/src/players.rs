@@ -232,6 +232,8 @@ pub struct PlayerRegistry {
     // list the client reader `0091aa10` drains into +328; the name tag asks 129/14 for the
     // name). Session-only: the guild store owns membership, the gateway mirrors it here.
     guilds: BTreeMap<SessionId, u64>,
+    // Only equipped farmers have a public overhead marker. Never saved across lots.
+    farm_tools: BTreeMap<SessionId, crate::npc_notifications::Notification>,
     // G5: staff characters no other viewer may select (`gm_powers` invisible and spectate).
     // Keyed by character, not session, so it survives zoning (leave then join); the host
     // clears it when the session ends.
@@ -250,6 +252,7 @@ impl PlayerRegistry {
             mounts: BTreeMap::new(),
             temporary_models: BTreeMap::new(),
             guilds: BTreeMap::new(),
+            farm_tools: BTreeMap::new(),
             hidden: BTreeSet::new(),
         }
     }
@@ -450,6 +453,7 @@ impl PlayerRegistry {
         self.mounts.remove(&session_id);
         self.temporary_models.remove(&session_id);
         self.guilds.remove(&session_id);
+        self.farm_tools.remove(&session_id);
         for (owners, guid) in [
             (&mut self.account_owners, removed.account_guid),
             (&mut self.character_owners, removed.character_guid),
@@ -480,6 +484,16 @@ impl PlayerRegistry {
         self.mounts.contains_key(&session_id)
     }
 
+    pub fn has_temporary_model(&self, session_id: SessionId) -> bool {
+        self.temporary_models.contains_key(&session_id)
+    }
+
+    /// Update the timed appearance for viewers arriving after this cast.
+    pub fn set_consumable_visual(&mut self, session_id: SessionId, visual: crate::consumable_effects::Visual) {
+        if let Some(player) = self.sessions.get_mut(&session_id) {
+            player.presentation.set_visual(visual);
+        }
+    }
     /// T492: set the temporary model later AddPc frames carry for this session (client writer
     /// `0091adcf` writes it at +0x144). `0` (or less) clears it. Session-only and idempotent; an
     /// unknown session is ignored. Current viewers are sent 35/14 or 35/15 by the caller instead.
@@ -492,6 +506,17 @@ impl PlayerRegistry {
             self.temporary_models.remove(&session_id);
         } else {
             self.temporary_models.insert(session_id, model);
+        }
+    }
+
+    /// Current viewers get the live 35/10 or 35/11; later viewers need only the active icon.
+    pub fn set_farm_tool(&mut self, session: SessionId, icon: Option<crate::npc_notifications::Notification>) {
+        if let Some(icon) = icon {
+            if self.sessions.contains_key(&session) {
+                self.farm_tools.insert(session, icon);
+            }
+        } else {
+            self.farm_tools.remove(&session);
         }
     }
 
@@ -591,6 +616,7 @@ impl PlayerRegistry {
             // A boombox transform ends with its scene. Clear the AddPc layer now: a viewer in
             // the new zone must not see the old model before the next box tick notices.
             self.temporary_models.remove(&session_id);
+            self.farm_tools.remove(&session_id);
         }
         let changed = self.sessions.get_mut(&session_id).unwrap();
         changed.zone = zone;
@@ -807,6 +833,15 @@ impl PlayerRegistry {
                     kind: MessageKind::Spawn,
                     bytes: build_add_pc(player, mount, temporary, guild),
                 });
+                if let Some(&icon) = self.farm_tools.get(subject)
+                    && let Some(bytes) = crate::npc_notifications::encode_add(&[(player.character_guid, icon)])
+                {
+                    messages.push(OutboundMessage {
+                        recipient: viewer,
+                        kind: MessageKind::Visual,
+                        bytes: tunnel(&bytes),
+                    });
+                }
                 messages.extend(build_visual_followups(player).into_iter().map(|bytes| {
                     OutboundMessage {
                         recipient: viewer,

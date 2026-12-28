@@ -247,7 +247,7 @@ fn visiting_another_wilds_farm_does_not_replace_the_owned_farm_on_reconnect() {
     let content = Content::with_houses();
     let mut game = content.game();
     let home = farm(&grant(&mut game));
-    let owned = game.state().housing;
+
     let mut host = content.game();
     let other = CharacterState { guid: 2, ..in_world() };
     let granted = host.handle_in_world(&GRANT, &other, 1_000).unwrap();
@@ -260,11 +260,19 @@ fn visiting_another_wilds_farm_does_not_replace_the_owned_farm_on_reconnect() {
     game.initialize_world(&on_farm, 3_000).unwrap();
     let allowed = game.handle_in_world(&edit, &on_farm, 4_000).unwrap();
     assert!(has(&allowed.replies, 127, 44), "the owner may decorate");
+    // Entering for the first time creates the permanent farm layout. Visiting
+    // another copy must preserve that layout, not roll us back to an empty deed.
+    let owned = game.state().housing;
+    assert!(game.own_house_lot(home.instance_guid).unwrap().farm.is_some());
 
     assert!(game.admit_foreign_lot(host.own_house_lot(away.instance_guid).unwrap(), OWNER));
     game.handle_in_world(&enter(away.instance_guid), &on_farm, 5_000).unwrap();
-    game.initialize_world(&on_farm, 6_000).unwrap();
+    let loaded = game.initialize_world(&on_farm, 6_000).unwrap();
     assert_eq!(game.visiting_house(), Some(away.instance_guid));
+    let machine = drawn(&loaded.replies).into_iter().find(|n| n.model_id == 3412).unwrap();
+    let denied = game.handle_in_world(&interact(machine.actor_id), &on_farm, 6_500).unwrap();
+    assert!(says(&denied.replies, "Only the owner can work this farm."));
+    assert!(host.own_house_lot(away.instance_guid).unwrap().farm.is_none());
     let denied = game.handle_in_world(&edit, &on_farm, 7_000).unwrap();
     assert!(has(&denied.replies, 127, 53), "the guest cannot decorate");
     assert_eq!(game.state().housing, owned, "a mid-visit save keeps only our lots");
@@ -309,12 +317,18 @@ fn check_lot_guide(shared: bool) {
 
     let on_farm = on_farm_near_chug();
     let loaded = game.initialize_world(&on_farm, 3_000).unwrap();
-    let order: Vec<_> = loaded.replies.iter().map(|r| subtype(r)).collect();
+    let order: Vec<_> = loaded.replies.iter().filter_map(|r| subtype(r)).collect();
     assert_eq!(
-        order,
-        vec![Some(45), Some(28), Some(44), Some(43)],
-        "zone data, the house record, house info, the item list; no fixture stands yet"
+        &order[..4],
+        &[45, 28, 44, 43],
+        "farm equipment follows the lot and its item list"
     );
+    assert_eq!(farm.factory_plot_id, 58);
+    assert!(loaded.replies.iter().any(|p| p.starts_with(&[188, 0, 1, 0])));
+    let field = drawn(&loaded.replies);
+    for model in [3410, 3412, 3415, 3519, 3924] {
+        assert_eq!(field.iter().filter(|n| n.model_id == model).count(), 1);
+    }
     let visible = game.update_npc_visibility(&on_farm).unwrap();
     let actors = drawn(&visible);
     let chug_actor = (actors.iter())
@@ -322,7 +336,15 @@ fn check_lot_guide(shared: bool) {
         .unwrap_or_else(|| panic!("Farmer Chug is drawn on the farm: {actors:?}"));
     assert_eq!(chug_actor.name_string_id, FARMER_CHUG_NAME);
     assert_eq!(chug_actor.model_id, FARMER_CHUG_MODEL);
-    assert_eq!(actors.len(), 1, "he is the only actor the farm draws");
+    assert_eq!(actors.len(), 1, "only Chug comes from regional NPC visibility");
+    assert!(drawn(&game.update_npc_visibility(&on_farm).unwrap()).is_empty());
+
+    let reload = game.handle_in_world(&enter(farm.instance_guid), &on_farm, 3_400).unwrap();
+    assert_eq!(reload.scene_zoning.unwrap().id, FARM_PROPERTY);
+    game.initialize_world(&on_farm, 3_500).unwrap();
+    let fresh = drawn(&game.update_npc_visibility(&on_farm).unwrap());
+    assert_eq!(fresh.iter().map(|npc| npc.actor_id).collect::<Vec<_>>(), [chug_guid]);
+    game.initialize_world(&on_farm, 3_600).unwrap();
     assert!(drawn(&game.update_npc_visibility(&on_farm).unwrap()).is_empty());
 
     let clicked = game
@@ -347,6 +369,12 @@ fn check_lot_guide(shared: bool) {
     game.initialize_world(&on_farm, 5_300).unwrap();
     let again = game.update_npc_visibility(&on_farm).unwrap();
     assert!(drawn(&again).iter().any(|a| a.actor_id == chug_guid));
+    let welcome = osfr_tools::chat::string_say(chug_guid, 436232);
+    // Both previous visits have elapsed, but neither may speak into a new one.
+    assert!(!game.tick(&on_farm, 8_000).unwrap().replies.contains(&welcome));
+    game.handle_in_world(&interact(chug_guid), &on_farm, 8_100).unwrap();
+    assert!(!game.tick(&on_farm, 9_300).unwrap().replies.contains(&welcome));
+    assert!(!game.tick(&on_farm, 9_500).unwrap().replies.contains(&welcome));
 
     // The continent at the same spot: the farm's NPC is neither drawn nor reachable.
     let mut world = content.game();

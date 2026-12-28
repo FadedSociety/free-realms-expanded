@@ -14,6 +14,8 @@ use crate::housing_service::{
 /// Base opcode of the housing family, as the first two bytes of every inner packet.
 const FAMILY: [u8; 2] = [127, 0];
 
+mod farm;
+
 #[derive(Clone, Debug)]
 pub(super) struct HousingSession {
     service: HousingService,
@@ -29,6 +31,7 @@ pub(super) struct HousingSession {
     /// actually listed, never the lot or its permissions, for the subsequent enter.
     listed_owner: Option<u64>,
     teleporters: Teleporters,
+    farm: Option<farm::Visit>,
 }
 
 impl HousingSession {
@@ -64,6 +67,7 @@ impl HousingSession {
         };
         Ok(Some(Self {
             teleporters: Teleporters::new(service.config()),
+            farm: None,
             service: service.with_creative_catalog(creative),
             return_to: None,
             pending: Vec::new(),
@@ -71,6 +75,10 @@ impl HousingSession {
             house: None,
             listed_owner: None,
         }))
+    }
+
+    pub(super) fn placed_instance_ids(&self) -> impl Iterator<Item = u32> + '_ {
+        self.service.housing.placed_instance_ids()
     }
 
     pub(super) fn state(&self) -> Option<HousingServiceState> {
@@ -83,6 +91,10 @@ impl HousingSession {
 
     pub(super) fn visiting_foreign_lot(&self) -> bool {
         self.in_house() && self.house.is_some_and(|id| self.service.has_foreign_lot(id))
+    }
+
+    fn loading(&self) -> bool {
+        !self.pending.is_empty() || self.farm.as_ref().is_some_and(|v| !v.ready())
     }
 
     /// Decorating a lot (edit mode), where the client allows no ride.
@@ -165,6 +177,8 @@ fn house_broadcast(
             house_guid,
             lot,
             packets,
+            farm_at: None,
+            farm_flight: None,
         }),
     )
 }
@@ -179,7 +193,7 @@ impl Gameplay {
     ) -> Option<dev_teleport::Relocation> {
         let session = self.housing.as_mut()?;
         let house = session.house?;
-        if !session.pending.is_empty()
+        if session.loading()
             || session.scene.as_ref()?.id != i32::try_from(character.zone_id).ok()?
         {
             return None;
@@ -253,7 +267,7 @@ impl Gameplay {
         let mut inventory = self.inventory.clone();
         // Entry resets edit mode. Do not reopen it until the client has received
         // the lot snapshot; otherwise an edit can overtake its own scene load.
-        let result = if !session.pending.is_empty()
+        let result = if session.loading()
             && matches!(request, Ok(Request::SetEditMode { .. }))
         {
             Err(crate::housing_service::ServiceError::NotInHouse {
@@ -262,7 +276,7 @@ impl Gameplay {
         } else {
             session.service.handle(character.guid, inner, &mut inventory)
         };
-        let outcome = match result {
+        let mut outcome = match result {
             Ok(outcome) => outcome,
             Err(error) => {
                 let mut replies = vec![chat::system(&error.denial_message())];
@@ -288,7 +302,11 @@ impl Gameplay {
             changed: outcome.changed,
             ..Outcome::default()
         };
-        match &outcome.zone_change {
+        let from_farm = session.farm.is_some();
+        if outcome.zone_change.is_some() {
+            session.end_farm(&mut inventory, &mut out)?;
+        }
+        match &outcome.zone_change.take() {
             Some(HousingZoneChange::EnterHouse {
                 house_guid,
                 scene,
@@ -300,12 +318,24 @@ impl Gameplay {
                 session.return_to.get_or_insert_with(|| character.clone());
                 session.house = Some(*house_guid);
                 session.teleporters.clear_landing();
-                session.pending = encode_replies(&outcome)?;
+                session.pending = session.begin_lot(*house_guid, character.guid, outcome,
+                    &mut inventory, self.farm_time(), &mut out)?;
+                // MoveMiniMap:Update retains its last x/z across scene loads.
+                // At the identical gate it never requests the new terrain. Use
+                // a 1 cm offset, below a visible step, only on coincident
+                // farm transfers; the real spawn and camera stay in sync (R).
+                let mut position = *spawn_position;
+                if from_farm && session.farm.is_some()
+                    && character.position[0] == position[0] && character.position[2] == position[2]
+                {
+                    position[0] += 0.01 * spawn_rotation[0];
+                    position[2] += 0.01 * spawn_rotation[2];
+                }
                 let lot_scene = crate::zone_transition::ZoneTransition {
                     envelope_flag: 1,
                     scene: scene.name.clone(),
                     type_id: i32::from(scene.zone_type),
-                    position: *spawn_position,
+                    position,
                     rotation: *spawn_rotation,
                     sky: scene.sky.clone(),
                     tutorial: scene.tutorial,
@@ -330,12 +360,17 @@ impl Gameplay {
                 session.house = None;
                 session.teleporters.clear_landing();
                 // The fixtures' 35/3s go out before the zone change, so no actor outlives the visit.
-                out.replies = encode_replies(&outcome)?;
+                out.replies.extend(encode_replies(&outcome)?);
                 out.scene_zoning = Some(self.world_zoning(&back)?);
             }
             None => {
                 out.replies = encode_replies(&outcome)?;
                 out.house_broadcast = house_broadcast(&session, &outcome)?;
+                if let Some(visit) = session.farm.as_mut()
+                    && matches!(request, Ok(Request::SetEditMode { .. }))
+                {
+                    visit.change_mode(&mut inventory, session.service.editing(), &mut out)?;
+                }
             }
         }
         // 38/4 for a placed item, 38/2 for a returned or granted one. `adopt_state` commits the
@@ -344,9 +379,31 @@ impl Gameplay {
             out.replies
                 .extend(self.inventory.adopt_state(inventory.state().clone())?);
         }
+        // A Talk row, help page or unsigned offer cannot follow the player
+        // to another copy of the same farmer. Keep earned turn-ins for home.
+        if out.scene_zoning.is_some() && self.housing.as_ref().is_some_and(|s| s.farm.is_some()) {
+            if let Some(menu) = &mut self.npc_interaction {
+                menu.close_dialogue();
+            }
+            self.pending_quest_choice = None;
+            self.pending_choice_packets.clear();
+            self.quest_conversation = None;
+            self.last_npc_dialogue = None;
+            if let Some(book) = &mut self.npc_quests
+                && matches!(book.state().pending_offer.and_then(|id| book.giver_npc_id(id)),
+                    Some(crate::quest_engine::FARMER_CHUG | crate::quest_engine::FARM_REGINALD))
+            {
+                book.drop_open_offer();
+                out.changed = true;
+            }
+        }
+
         // P-housing: inside a lot only the lot's own NPCs are in reach (`check_range`).
         let in_house = session.in_house();
         self.housing = Some(session);
+        if matches!(request, Ok(Request::SetEditMode { .. })) {
+            self.sync_farm_pests(&mut out)?;
+        }
         if let Some(interaction) = self.npc_interaction.as_mut() {
             interaction.set_in_house(in_house);
         }
@@ -357,6 +414,11 @@ impl Gameplay {
     /// saved fixtures, in the order the client requires (127/28 before any 127/4x).
     pub(super) fn housing_loaded(&mut self) -> Option<Vec<Vec<u8>>> {
         let session = self.housing.as_mut().filter(|s| s.in_house())?;
+        // A direct lot-to-lot transfer can reload the very same property
+        // scene without a continent visibility pass in between.
+        if session.loading() && let Some(view) = &mut self.npc_visibility {
+            view.forget_scene();
+        }
         Some(std::mem::take(&mut session.pending))
     }
 
@@ -370,6 +432,7 @@ impl Gameplay {
     pub fn abandon_house_for_reconnect(&mut self) -> Option<CharacterState> {
         let session = self.housing.as_mut()?;
         session.listed_owner = None;
+        session.farm = None;
         session.pending.clear();
         session.scene = None;
         session.house = None;
@@ -447,7 +510,12 @@ impl Gameplay {
     /// T872: serve another character's lot to a visitor the gateway let in
     /// (`HousingService::admit_foreign_lot`). False when this session has no housing or the copy is
     /// refused.
-    pub fn admit_foreign_lot(&mut self, lot: crate::housing::LotSnapshot, visitor: u64) -> bool {
+    pub fn admit_foreign_lot(&mut self, mut lot: crate::housing::LotSnapshot, visitor: u64) -> bool {
+        // A deed can be visited before its owner's first trip. Keep the same
+        // deterministic layout in the read-only copy for clicks and teardown.
+        if lot.farm.is_none() && let Some(plot) = crate::farming::plot_id(lot.property_id) {
+            lot.farm = Some(Box::new(crate::farming::Farm::start(plot, lot.lot_guid, self.farm_time())));
+        }
         (self.housing.as_mut()).is_some_and(|s| s.service.admit_foreign_lot(lot, visitor).is_ok())
     }
 
@@ -467,24 +535,33 @@ impl Gameplay {
         &mut self,
         broadcast: &crate::housing_service::HouseBroadcast,
         visitor: u64,
-    ) -> Vec<Vec<u8>> {
+    ) -> io::Result<Vec<Vec<u8>>> {
         let house = broadcast.house_guid;
         let Some(session) = (self.housing.as_mut())
             .filter(|s| s.in_house() && s.house == Some(house) && s.service.has_foreign_lot(house))
         else {
-            return Vec::new();
+            return Ok(Vec::new());
         };
-        if (session.service)
-            .admit_foreign_lot(broadcast.lot.clone(), visitor)
-            .is_err()
+        // Loading farms render the latest copy at scene ready, without old
+        // transitions. Live viewers catch up against their own prior snapshot.
+        let loading = session.farm.as_ref().is_some_and(|v| !v.ready());
+        let mut packets = if loading { Vec::new() } else { broadcast.packets.clone() };
+        if let Some(visit) = session.farm.as_ref().filter(|v| v.ready())
+            && let Some(previous) = session.service.housing.farm(house)
         {
-            return Vec::new();
+            visit.catch_up(previous, broadcast, &mut packets)?;
+        }
+        if session.service.admit_foreign_lot(broadcast.lot.clone(), visitor).is_err() || loading {
+            return Ok(Vec::new());
+        }
+        if let Some(visit) = &mut session.farm {
+            visit.observe(broadcast);
         }
         if session.pending.is_empty() {
-            return broadcast.packets.clone();
+            return Ok(packets);
         }
-        session.pending.extend(broadcast.packets.iter().cloned());
-        Vec::new()
+        session.pending.extend(packets);
+        Ok(Vec::new())
     }
 
     /// While inside, the lot is the player's scene (like a soccer arena), so the server's

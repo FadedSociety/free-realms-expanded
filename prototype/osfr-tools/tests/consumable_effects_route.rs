@@ -161,6 +161,29 @@ fn a_malformed_cancel_is_an_error_that_changes_nothing() {
 }
 
 #[test]
+fn enchanted_bumbleberry_is_a_one_use_thirty_minute_transformation_not_a_crop() {
+    let dir = content_copy::opening_with_release_items("enchanted-bumbleberry");
+    let supplement = "item-table-supplement.json";
+    std::fs::copy(PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release").join(supplement),
+        dir.join(supplement)).unwrap();
+    let mut saved = Gameplay::load(&dir, None).unwrap().state();
+    let mut bag = Inventory::load(&dir, Some(saved.inventory)).unwrap();
+    let id = bag.grant(0, 910300, 1).unwrap().granted[0].0;
+    saved.inventory = bag.state().clone();
+    let mut game = Gameplay::load(&dir, Some(saved)).unwrap();
+    game.initialize_world(&who(), 0).unwrap();
+    let check = encode_immediate_activation(ImmediateActivation::Check, id);
+    let use_item = encode_immediate_activation(ImmediateActivation::Use, id);
+    game.handle_in_world(&check, &who(), 100).unwrap();
+    let used = game.handle_in_world(&use_item, &who(), 101).unwrap();
+    assert!(effect_heads(&used).contains(&(35, 14)), "no creature transformation");
+    assert!(!game.inventory_state().items.iter().any(|i| i.id == id && i.spendable() > i.consumed_count));
+    let replay = game.handle_in_world(&use_item, &who(), 102).unwrap();
+    assert!(!effect_heads(&replay).contains(&(35, 14)));
+    assert!(effect_heads(&game.tick(&who(), 100 + 30 * MIN).unwrap()).is_empty());
+    assert!(effect_heads(&game.tick(&who(), 101 + 30 * MIN).unwrap()).contains(&(35, 15)));
+}
+#[test]
 fn briarmelon_surprise_spends_once_and_reloads_only_while_live() {
     let dir = content_copy::opening_with_release_items("briarmelon-surprise");
     let mut saved = Gameplay::load(&dir, None).unwrap().state();

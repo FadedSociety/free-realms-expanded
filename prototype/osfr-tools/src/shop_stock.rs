@@ -135,7 +135,7 @@ pub(crate) fn publish_sales(before: Option<&Wallet>, after: &Wallet) -> io::Resu
     for order in orders {
         let store = sales.entry(order.store_id).or_default();
         let count = store.entry(order.bundle_id).or_default();
-        *count = count.saturating_add(1);
+        *count = count.saturating_add(u64::from(order.quantity));
     }
     let bytes = serde_json::to_vec(&sales).map_err(io::Error::other)?;
     if bytes.len() as u64 > MAX_FILE_BYTES {
@@ -144,7 +144,7 @@ pub(crate) fn publish_sales(before: Option<&Wallet>, after: &Wallet) -> io::Resu
     crate::character_store::replace_bytes(&path, &bytes)
 }
 
-/// Each accepted order buys exactly one bundle, even when the bundle delivers many pieces.
+/// Rank by paid bundles, not the number of orders or the pieces each bundle delivers.
 pub(crate) fn ranked_bundles(store: u32, wallet: &Wallet) -> io::Result<Vec<(u32, u64)>> {
     let counts = if let Some(path) = sales_path() {
         read_counters::<MarketplaceSales>(&path)?.remove(&store).unwrap_or_default()
@@ -152,7 +152,7 @@ pub(crate) fn ranked_bundles(store: u32, wallet: &Wallet) -> io::Result<Vec<(u32
         // Solo (no account store) has only the local character's retained paid receipts.
         let mut counts = BTreeMap::new();
         for order in paid_orders(&[], &wallet.orders).filter(|order| order.store_id == store) {
-            *counts.entry(order.bundle_id).or_default() += 1;
+            *counts.entry(order.bundle_id).or_default() += u64::from(order.quantity);
         }
         counts
     };
@@ -268,7 +268,7 @@ mod tests {
             receipt(3),
             receipt(3),
             OrderRecord { total: 0, ..receipt(4) },
-            OrderRecord { quantity: 2, ..receipt(5) },
+            OrderRecord { quantity: 3, ..receipt(5) }, // 50 cannot pay for three identical packs
         ];
         let fresh: Vec<_> = paid_orders(&before, &after).map(|r| r.tracking_id).collect();
         assert_eq!(fresh, [3]);

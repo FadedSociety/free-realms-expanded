@@ -280,7 +280,8 @@ impl Gameplay {
     ///
     /// T461: a boombox press is never spent. It is refused (36/1, nothing changed) while the
     /// player is mounted (the Mounts guide's wiki rule), busy (the start gate of the occupation
-    /// table) or outside the open world (R), and otherwise leaves the definition in
+    /// table) or outside the open world (R), except for Plants Dance and the three
+    /// vending-machine swarms on one's own active farm. A valid box press leaves the definition in
     /// `Outcome::boombox` for the host to place the box after the commit.
     ///
     /// L088: a battle item flies at the clicked enemy, else the nearest in reach; with none in reach
@@ -379,9 +380,13 @@ impl Gameplay {
                 .encounter
                 .as_ref()
                 .is_none_or(|engine| engine.state().player_health > 0),
-            can_place_box: character.zone_id == crate::world::OPEN_WORLD_ZONE
-                && !self.is_mounted()
-                && !self.blocks(|gates| gates.start),
+            can_place_box: !self.is_mounted()
+                && if character.zone_id == crate::world::OPEN_WORLD_ZONE {
+                    !self.activity_busy()
+                } else {
+                    matches!(definition, Some(crate::boombox::PLANTS_DANCE | 910_374..=910_376))
+                        && self.idle_farm_owner(character)
+                },
             can_heal: self.encounter.is_some(),
             transformed: self.consumable_effects.has_transform(),
             can_strike: target.is_some(),
@@ -727,6 +732,65 @@ mod tests {
         game.tick_consumable_effects(1, 2_001 + length, &mut out);
         assert_eq!(game.fishing.lure_key(1), None, "off the line when the buff ends");
         let _ = std::fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn farm_swarms_require_an_owned_self_cast_and_share_the_bag_and_bar_recast() {
+        use crate::placed_cakes::Action;
+        use use_wire::{ImmediateActivation, decode_slot_update, encode_immediate_activation};
+
+        let release = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+        let mut game = Gameplay::load(&release, None).unwrap();
+        let at = who();
+        let slot = |out: &Outcome| {
+            out.replies.iter().filter_map(|p| decode_slot_update(p))
+                .find(|s| s.bar == 2 && s.slot == 0).unwrap()
+        };
+        let mut other = press();
+        other[16..].copy_from_slice(&2_u64.to_le_bytes());
+        for (item, icon, name, desc) in [
+            (910374, 7602, 436261, 436286),
+            (910375, 7604, 436265, 436290),
+            (910376, 7603, 436268, 436293),
+        ] {
+            let now = (item as u64 - 910_373) * 60_000;
+            game.handle_in_world(&[42, 0, 6, 0, 0, 0, 0, 0, 0, 0, 0, 0], &at, now).unwrap();
+            let mut bind = vec![42, 0, 9, 0, 0, 0, 0, 0];
+            bind.extend(i32::to_le_bytes(item));
+            bind.extend(0_i32.to_le_bytes());
+            game.handle_in_world(&bind, &at, now).unwrap();
+            assert!(game.handle_in_world(&press(), &at, now).unwrap().shared_cake.is_none());
+
+            let id = game.inventory.grant(0, item, 1).unwrap().granted[0].0;
+            let owned = game.inventory.state().clone();
+            let assign = game.handle_in_world(&bind, &at, now).unwrap();
+            assert_eq!((slot(&assign).icon, slot(&assign).name), (icon, name));
+            assert!(game.handle_in_world(&other, &at, now).unwrap().shared_cake.is_none());
+            let away = CharacterState { zone_id: 5, ..who() };
+            assert!(game.handle_in_world(&press(), &away, now).unwrap().shared_cake.is_none());
+
+            let check = encode_immediate_activation(ImmediateActivation::Check, id);
+            let use_it = encode_immediate_activation(ImmediateActivation::Use, id);
+            assert!(game.handle_in_world(&use_it, &at, now).unwrap().shared_cake.is_none());
+            let prompt = game.handle_in_world(&check, &at, now).unwrap();
+            assert!(prompt.shared_cake.is_none());
+            assert!(prompt.replies.contains(
+                &use_wire::encode_immediate_activation_check(id, 0, 0, name, desc, true)
+            ));
+            let placed = game.handle_in_world(&use_it, &at, now).unwrap();
+            assert_eq!(placed.shared_cake, Some(Action::Place { row: item }));
+            assert!(!placed.changed && placed.nearby.is_empty());
+            let cooldown = slot(&placed).recast_remaining_ms(0);
+            assert_eq!(cooldown, 30_000);
+            let ready = now + cooldown as u64;
+            assert!(game.handle_in_world(&press(), &at, ready - 1).unwrap().shared_cake.is_none());
+            assert!(game.handle_in_world(&use_it, &at, ready).unwrap().shared_cake.is_none());
+            let again = game.handle_in_world(&press(), &at, ready).unwrap();
+            assert_eq!(again.shared_cake, Some(Action::Place { row: item }));
+            assert!(!again.changed && again.nearby.is_empty());
+            assert_eq!(game.inventory.state(), &owned);
+            assert_eq!(game.consumable_effects(), &consumable_effects::EffectStack::default());
+        }
     }
 
     /// F690: the host's row is the catalogue's shared pointer, not a fresh copy of the clip table.

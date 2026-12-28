@@ -173,6 +173,11 @@ impl Gameplay {
     /// for each seasonal row, even when its event is closed at login.
     pub fn adopt_coin_store_lists(&mut self, lists: &mut crate::startup_snapshot::CoinStoreSnapshot) {
         if let Some(shop) = self.npc_coin_shop.as_mut() {
+            if let Some(soil) = shop.topsoil_listing()
+                && !lists.static_items.iter().chain(&lists.dynamic_items).any(|row| row.id == soil.id)
+            {
+                lists.static_items.push(soil);
+            }
             lists.dynamic_items.extend(lists.static_items.extract_if(.., |row| {
                 shop.seasonal(row.id) || crate::coin_shop::quest_stock(row.id)
             }));
@@ -218,6 +223,11 @@ impl Gameplay {
         // T772: every NPC path that can add a pet adoption item (a coin or vendor buy, a
         // buy-back) settles it into the roster here, once, before the collect events: an adopted
         // item never sits in the bag, so it counts for nothing.
+        // settle_granted_pets drains the receipt even for non-pet items.
+        // Read the validated merchant grant before converting adoption tokens.
+        if out.changed && !out.granted_items.is_empty() {
+            self.wug_purchase(inner, character, &mut out)?;
+        }
         self.settle_granted_pets(now_ms, &mut out)?;
         if !crate::npc_interaction::is_coin_store_buy_back(inner) {
             self.npc_inventory_events(&before, &mut out)?;
@@ -527,7 +537,9 @@ impl Gameplay {
                     "objective_id": open.objective_id,
                     "outcome": "finished"
                 }));
-                if open.complete_after_dialogue {
+                if let Some(trip) = self.visit_cousin(&open, character)? {
+                    out = trip;
+                } else if open.complete_after_dialogue {
                     self.npc_quest_event(
                         crate::quest_engine::QuestEvent::DialogueFinished {
                             quest_id: open.quest_id,
@@ -764,6 +776,9 @@ impl Gameplay {
             let Some(engine) = &self.npc_quests else {
                 return Ok(Some(Outcome::default()));
             };
+            if engine.pending_turnin_actor().is_some_and(|actor| self.needs_own_farm(actor)) {
+                return Ok(Some(Outcome::default()));
+            }
             let profile_state = self
                 .profiles
                 .as_ref()
@@ -974,6 +989,7 @@ impl Gameplay {
                 "guid": request.target,
                 "content_key": key
             }));
+            let visiting = self.needs_own_farm(key);
             let Some(interaction) = &mut self.npc_interaction else {
                 npc_event(serde_json::json!({
                     "event": "npc_menu",
@@ -992,7 +1008,7 @@ impl Gameplay {
                 Some((request.target, at)),
                 character.zone_id,
                 character.position,
-                self.npc_quests.as_ref(),
+                self.npc_quests.as_ref().filter(|_| !visiting),
                 self.npc_coin_shop.as_ref(),
             ) {
                 Ok(menu) => menu,
@@ -1064,12 +1080,12 @@ impl Gameplay {
             packet[4..12].copy_from_slice(&request.target.to_le_bytes());
             let mut out = Outcome::default();
             // An accepted menu interaction is distinct from the Talk action selected by 26/10.
-            self.npc_quest_event(
-                crate::quest_engine::QuestEvent::InteractNpc {
-                    npc_id: request.target,
-                },
-                &mut out,
-            )?;
+            if !visiting {
+                self.npc_quest_event(
+                    crate::quest_engine::QuestEvent::InteractNpc { npc_id: request.target },
+                    &mut out,
+                )?;
+            }
             out.replies.push(packet);
             return Ok(Some(out));
         }
@@ -1395,7 +1411,13 @@ impl Gameplay {
 
     /// (R) Check the same unlocked job for both class and minimum rank, even if another
     /// job is active. Content without progression follows the permissive equip route.
-    fn vendor_rank_eligible(&self, item: i32) -> bool {
+    pub(super) fn vendor_rank_eligible(&self, item: i32) -> bool {
+        if let Some(rank) = crate::farming::gear_rank(item) {
+            return self.farm_rank(3).max(self.farm_rank(5)) >= rank
+                && self.inventory.reward_fits_gender(item, self.gender)
+                && !(item == crate::farming::WILDS_TRACTOR
+                    && self.inventory.state().items.iter().any(|i| i.definition_id == item));
+        }
         let Some(profiles) = &self.profiles else {
             return true;
         };
@@ -1499,6 +1521,21 @@ impl Gameplay {
         Ok(None)
     }
 
+    // FarmingBrowser opens Seeds (236), Supplies (238) or the Farming tree
+    // (235) on the lot. Exempt only purchases from that tree, not the store.
+    fn buys_on_farm(&self, inner: &[u8], character: &CharacterState) -> bool {
+        if !inner.starts_with(&[66, 0, 3, 0]) || !self.idle_farm_owner(character) {
+            return false;
+        }
+        let Some(shop) = &self.npc_coin_shop else { return false };
+        let Ok(order) = crate::station_cash::decode_order(inner, false) else { return false };
+        let [detail] = order.details.as_slice() else { return false };
+        let catalogue = shop.sc_catalogue();
+        let Some(listing) = catalogue.listing(detail.bundle_id) else { return false };
+        listing.group == 235 || catalogue.config().item_shelves.iter()
+            .any(|s| s.parent_id == 235 && s.category_id == listing.group)
+    }
+
     /// Marketplace siblings (W172): wallet, status, SKU and code lists, account info, and the
     /// Station Cash order rows. The shop answers; a paid order is one staged commit.
     fn npc_merchant_66(
@@ -1519,8 +1556,8 @@ impl Gameplay {
         ) {
             // T230: the shared busy table gates a Station Cash order exactly like an activity.
             // P-games-window: an open offer's own advertised bundles may be bought before Go.
-            let at_offer = self.buys_at_offer(inner);
-            let busy = self.activity_busy() && !at_offer;
+            let at_offer = self.buys_at_offer(inner, character, now_ms);
+            let busy = self.activity_busy() && !at_offer && !self.buys_on_farm(inner, character);
             let Some(shop) = &mut self.npc_coin_shop else {
                 return Ok(None);
             };
@@ -1815,6 +1852,18 @@ impl Gameplay {
         out: &mut Outcome,
     ) -> io::Result<()> {
         let zone_id = character.zone_id;
+        if self.needs_own_farm(key) {
+            // PC 435974 explicitly sends the visitor back to Chug at home.
+            // (R) Reginald's general organic farming line, not an errand.
+            let line = if key == crate::quest_engine::FARMER_CHUG { 435974 } else { 435685 };
+            let mut dialogue = dialogue_packet_rows(line, vec![npc_interaction::goodbye_dialogue_choice()])
+                .map_err(|_| invalid("farm guest greeting could not be encoded"))?;
+            patch_npc_actor(&mut dialogue, runtime_guid);
+            self.pending_quest_choice = None;
+            self.pending_choice_packets.clear();
+            out.replies.push(dialogue);
+            return Ok(());
+        }
         self.open_big_present(key, out);
         if self.direct_quests
             && let Some(engine) = &mut self.npc_quests
@@ -1837,8 +1886,10 @@ impl Gameplay {
             context.body_string_id = Some(line);
         }
         if let Some(engine) = &mut self.npc_quests {
-            let quest =
-                engine.on_event(crate::quest_engine::QuestEvent::TalkToNpc { npc_id: key })?;
+            let quest = match context.turnin_quest_id {
+                Some(id) => engine.talk_for_quest(id, key)?,
+                None => engine.on_event(crate::quest_engine::QuestEvent::TalkToNpc { npc_id: key })?,
+            };
             // A completed talk step speaks its own line (Shakey's bubble was
             // blank in native run 215840), never another quest's offer (A51).
             if let Some(line) = engine.step_dialogue_for(&quest, context.body_string_id) {
@@ -1989,7 +2040,7 @@ impl Gameplay {
         // so their windows are unchanged.
         let mut started_conversation = false;
         if offer_outcome == "dialogue" {
-            if let Some(talk) = conversation {
+            if let Some(talk) = conversation.or_else(|| self.farm_lesson(key)) {
                 let packet = self.start_quest_conversation(talk, runtime_guid, key, zone_id)?;
                 out.replies.push(packet);
                 started_conversation = true;
@@ -2247,7 +2298,7 @@ pub(super) fn dialogue_packet_rows(
 /// definition's ResellValue (`00cf08d0`, `00a6e5f0` case 27), so an owned definition that shows
 /// something other than what 165/5 pays is pushed with `CoinShop::sell_worth_override`. One
 /// record per id carries both patches: the batch refuses two different rows for one id.
-fn coin_merchant_packets(
+pub(super) fn coin_merchant_packets(
     window: &MerchantWindow,
     game: &Gameplay,
     now_ms: u64,

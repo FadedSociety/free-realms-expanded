@@ -1,0 +1,1131 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": 3960001,
+      "title_string_id": 435264,
+      "intro_text_string_id": 134934,
+      "description_string_id": 435268,
+      "end_text_string_id": 435283,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 435269,
+          "dialogue_string_id": 435283,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435269, 435283." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_meet_farmer_chug_bfa814." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 435264, 134934, 435268, 435283." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_meet_farmer_chug_bfa814." },
+        { "kind": "video", "evidence": "V3xStzxf-IU 0:26: journal outside housing." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and intro series linkage. Automatic on first login, or first farm entry if it was not offered at login. No reward." }
+      ]
+    },
+    {
+      "id": 3960002,
+      "title_string_id": 434709,
+      "intro_text_string_id": 434708,
+      "description_string_id": 434399,
+      "end_text_string_id": 434711,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960001
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "weed",
+          "text_string_id": 434400,
+          "quantity": 10,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434400." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 434546,
+          "dialogue_string_id": 434711,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434546, 434711." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 90,
+          "items": [
+            {
+              "definition_id": 38715,
+              "count": 2,
+              "source": [
+                { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_away_with_weeds_19976e." }
+              ]
+            },
+            {
+              "definition_id": 77745,
+              "count": 2,
+              "source": [
+                { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_away_with_weeds_19976e." }
+              ]
+            }
+          ],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_farming_away_with_weeds_19976e." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 434709, 434708, 434399, 434711." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_away_with_weeds_19976e." },
+        { "kind": "video", "evidence": "T1s0WqwpUJM 1:26: 8/10 weeds." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and intro series linkage. Credit successful pulls only." }
+      ]
+    },
+    {
+      "id": 3960003,
+      "title_string_id": 434717,
+      "intro_text_string_id": 434716,
+      "description_string_id": 434733,
+      "end_text_string_id": 434719,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960002
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "soil",
+          "text_string_id": 434736,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434736." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "farm_action",
+          "action": "plant",
+          "text_string_id": 436174,
+          "item_id": 38715,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436174." }
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 434738,
+          "dialogue_string_id": 434719,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434738, 434719." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 90,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_farming_toil_over_soil_a27263." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 434717, 434716, 434733, 434719." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_toil_over_soil_a27263." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and intro series linkage. Planting is the second step, not a second errand. See also Global.Text 435127, 435129, 435131." }
+      ]
+    },
+    {
+      "id": 3960004,
+      "title_string_id": 434725,
+      "intro_text_string_id": 434724,
+      "description_string_id": 434749,
+      "end_text_string_id": 434727,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960003
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "can",
+          "text_string_id": 436175,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436175." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "farm_action",
+          "action": "fill",
+          "text_string_id": 436176,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436176." }
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "farm_action",
+          "action": "water",
+          "text_string_id": 434752,
+          "item_id": 38715,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434752." }
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 434754,
+          "dialogue_string_id": 434727,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434754, 434727." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 90,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_farming_it_s_what_plants_crave_090f72." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 434725, 434724, 434749, 434727." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_it_s_what_plants_crave_090f72." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and intro series linkage. Equip, fill at the well, then water the planted Bumbleberry." }
+      ]
+    },
+    {
+      "id": 3960005,
+      "title_string_id": 436177,
+      "intro_text_string_id": 436179,
+      "description_string_id": 436181,
+      "end_text_string_id": 436180,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960004
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "talk_to_npc",
+          "npc_id": 9500000475,
+          "text_string_id": 436182,
+          "dialogue_string_id": 436188,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436182, 436188." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "farm_action",
+          "action": "buy_soil",
+          "text_string_id": 436183,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436183." }
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "talk_to_npc",
+          "npc_id": 9500000475,
+          "text_string_id": 436184,
+          "dialogue_string_id": 436189,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436184, 436189." }
+          ],
+          "lines": [
+            {
+              "text_id": 436189,
+              "response_text_id": 434647
+            },
+            {
+              "text_id": 434651,
+              "choices": [
+                {
+                  "response_text_id": 434653,
+                  "then": [
+                    {
+                      "text_id": 434655
+                    },
+                    {
+                      "text_id": 434656
+                    }
+                  ]
+                },
+                {
+                  "response_text_id": 434652,
+                  "then": [
+                    {
+                      "text_id": 434656
+                    },
+                    {
+                      "text_id": 434655
+                    }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "farm_action",
+          "action": "sample",
+          "text_string_id": 436185,
+          "item_id": 38734,
+          "quantity": 10,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436185." }
+          ]
+        },
+        {
+          "id": 5,
+          "kind": "farm_action",
+          "action": "sample",
+          "text_string_id": 436186,
+          "item_id": 38735,
+          "quantity": 10,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436186." }
+          ]
+        },
+        {
+          "id": 6,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 436187,
+          "dialogue_string_id": 436180,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436187, 436180." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 90,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_farming_my_cousin_wug_ac4001." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 436177, 436179, 436181, 436180." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_my_cousin_wug_ac4001." },
+        { "kind": "video", "evidence": "hDGrs8WcdBU 128-188: Spiralmint replaces the earlier Wildroot; Global.Text 436186." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and intro series linkage. Credit Wug checkout only. Both patch directions in the chosen order, then gather samples in either order." }
+      ]
+    },
+    {
+      "id": 3960006,
+      "title_string_id": 434729,
+      "intro_text_string_id": 434728,
+      "description_string_id": 434759,
+      "end_text_string_id": 434731,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960005
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "harvest",
+          "text_string_id": 434762,
+          "item_id": 38715,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434762." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "farm_action",
+          "action": "clear",
+          "text_string_id": 436191,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436191." }
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 434764,
+          "dialogue_string_id": 434731,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434764, 434731." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 90,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_farming_the_first_harvest_c5c509." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 434729, 434728, 434759, 434731." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_the_first_harvest_c5c509." },
+        { "kind": "video", "evidence": "hDGrs8WcdBU 214-306: one harvest, then remove fallow soil." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and intro series linkage. Removing or tilling the fallow tile clears the spent soil." }
+      ]
+    },
+    {
+      "id": 3960007,
+      "title_string_id": 436192,
+      "intro_text_string_id": 436194,
+      "description_string_id": 436196,
+      "end_text_string_id": 436195,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960006
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "machine",
+          "text_string_id": 436197,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436197." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "farm_action",
+          "action": "seed",
+          "text_string_id": 436198,
+          "item_id": 38715,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436198." }
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "farm_action",
+          "action": "seed",
+          "text_string_id": 436199,
+          "item_id": 38716,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436199." }
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 436200,
+          "dialogue_string_id": 436195,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436200, 436195." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 90,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_farming_samples_to_seeds_874cff." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 436192, 436194, 436196, 436195." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_samples_to_seeds_874cff." },
+        { "kind": "video", "evidence": "hDGrs8WcdBU 326-396: both recipes demonstrated." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and intro series linkage. One conversion per variety. Later Spiralmint goal supersedes Wildroot." }
+      ]
+    },
+    {
+      "id": 3960008,
+      "title_string_id": 436202,
+      "intro_text_string_id": 436204,
+      "description_string_id": 436206,
+      "end_text_string_id": 436205,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960007
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "harvest",
+          "text_string_id": 436207,
+          "item_id": 38715,
+          "quantity": 25,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436207." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "farm_action",
+          "action": "harvest",
+          "text_string_id": 436208,
+          "item_id": 38716,
+          "quantity": 25,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436208." }
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 436209,
+          "dialogue_string_id": 436205,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 436209, 436205." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 90,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_farming_the_big_harvest_f15e44." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 436202, 436204, 436206, 436205." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_the_big_harvest_f15e44." },
+        { "kind": "video", "evidence": "wN68a2bo3kc 0,96-102: Bumbleberry counter 5/25 to 10/25, Spiralmint 0/25." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and intro series linkage. Count produce units, not plants; later Spiralmint goal supersedes Wildroot." }
+      ]
+    },
+    {
+      "id": 3960009,
+      "title_string_id": 434314,
+      "intro_text_string_id": 134962,
+      "description_string_id": 436211,
+      "end_text_string_id": 134964,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960008
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "wagon",
+          "text_string_id": 435362,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435362." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "farm_action",
+          "action": "market",
+          "text_string_id": 434448,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434448." }
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 434548,
+          "dialogue_string_id": 134964,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434548, 134964." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 90,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_farming_the_farmer_s_market_ad406b." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 434314, 134962, 436211, 134964." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_the_farmer_s_market_ad406b." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and intro series linkage. Assistant Chef Edward's order is a Farmer's Market list, not a Chef board." }
+      ]
+    },
+    {
+      "id": 3960010,
+      "title_string_id": 434269,
+      "intro_text_string_id": 134950,
+      "description_string_id": 434270,
+      "end_text_string_id": 134952,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960009
+      ],
+      "min_level": 3,
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "sample",
+          "text_string_id": 434408,
+          "item_id": 38737,
+          "quantity": 8,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434408." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 434550,
+          "dialogue_string_id": 134952,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434550, 134952." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_farming_snowberry_harvest_2d15f4." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 434269, 134950, 434270, 134952." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_snowberry_harvest_2d15f4." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and independent post-market offer. Snowberry becomes plantable at farm rank 3." }
+      ]
+    },
+    {
+      "id": 3960011,
+      "title_string_id": 434273,
+      "intro_text_string_id": 134953,
+      "description_string_id": 434274,
+      "end_text_string_id": 134954,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960009
+      ],
+      "min_level": 4,
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "bird",
+          "text_string_id": 434412,
+          "quantity": 8,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434412." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 434552,
+          "dialogue_string_id": 134954,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434552, 134954." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_birds_of_a_feather_21342a." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 434273, 134953, 434274, 134954." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_birds_of_a_feather_21342a." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and independent post-market offer. Eight birds at rank 4." }
+      ]
+    },
+    {
+      "id": 3960012,
+      "title_string_id": 434293,
+      "intro_text_string_id": 134956,
+      "description_string_id": 434294,
+      "end_text_string_id": 134959,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960009
+      ],
+      "min_level": 5,
+      "members_only": true,
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "wild_mix",
+          "text_string_id": 434416,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434416." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 434554,
+          "dialogue_string_id": 134959,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434554, 134959." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_wild_mixtures_ed518f." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 434293, 134956, 434294, 134959." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_wild_mixtures_ed518f." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and independent post-market offer. Second chute, Wildroot plus a different sample; Global.Text 134957-58, 435133." }
+      ]
+    },
+    {
+      "id": 3960013,
+      "title_string_id": 434301,
+      "intro_text_string_id": 134960,
+      "description_string_id": 434302,
+      "end_text_string_id": 134961,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960009
+      ],
+      "min_level": 7,
+      "members_only": true,
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "bug",
+          "text_string_id": 434444,
+          "quantity": 8,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434444." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 434556,
+          "dialogue_string_id": 134961,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434556, 134961." }
+          ]
+        }
+      ],
+      "acceptance": {
+        "items": [
+          {
+            "definition_id": 15963,
+            "count": 8,
+            "source": [
+              { "kind": "reconstructed", "evidence": "(R) Bug Sprayer at rank 7. Global.Text 134960 provides repellent; one charge per swarm." }
+            ]
+          }
+        ]
+      },
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_ya_know_what_bugs_me_e025ee." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 434301, 134960, 434302, 134961." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_ya_know_what_bugs_me_e025ee." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and independent post-market offer. Bug Sprayer at rank 7. Global.Text 134960 provides repellent; one charge per swarm." }
+      ]
+    },
+    {
+      "id": 3960014,
+      "title_string_id": 434318,
+      "intro_text_string_id": 134965,
+      "description_string_id": 434319,
+      "end_text_string_id": 134967,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960009
+      ],
+      "min_level": 8,
+      "members_only": true,
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "mix",
+          "text_string_id": 434452,
+          "item_id": 38721,
+          "quantity": 3,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434452." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 434558,
+          "dialogue_string_id": 134967,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434558, 134967." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_goody_goody_gumdrops_9dd054." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 434318, 134965, 434319, 134967." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_goody_goody_gumdrops_9dd054." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and independent post-market offer. Use Gumdrop planting rank for the offer. Count seeds made." }
+      ]
+    },
+    {
+      "id": 3960015,
+      "title_string_id": 434322,
+      "intro_text_string_id": 134971,
+      "description_string_id": 434323,
+      "end_text_string_id": 134973,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960009
+      ],
+      "min_level": 10,
+      "members_only": true,
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "harvest",
+          "text_string_id": 434460,
+          "item_id": 38723,
+          "quantity": 25,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434460." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 434560,
+          "dialogue_string_id": 134973,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434560, 134973." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_be_a_star_and_make_a_mint_6fa7cb." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 434322, 134971, 434323, 134973." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_be_a_star_and_make_a_mint_6fa7cb." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and independent post-market offer. Use Starmint planting rank. One Kung-Fu Shirt color from 79361-79366 (Global.Text 435140), drawn per character." }
+      ]
+    },
+    {
+      "id": 3960016,
+      "title_string_id": 434329,
+      "intro_text_string_id": 134968,
+      "description_string_id": 434330,
+      "end_text_string_id": 134970,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960009
+      ],
+      "min_level": 12,
+      "members_only": true,
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "till",
+          "text_string_id": 434456,
+          "quantity": 3,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434456." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 434562,
+          "dialogue_string_id": 134970,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434562, 134970." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "L926: job XP 20 = the fanbyte wiki star reward. Fanbyte fr_quest_till_next_time_a5c3b9." },
+            { "kind": "reconstructed", "evidence": "(R) Adventurer receives errand stars; no job switch." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 434329, 134968, 434330, 134970." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_till_next_time_a5c3b9." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and independent post-market offer. Tiller rank from Global.Text 435260." }
+      ]
+    },
+    {
+      "id": 3960017,
+      "title_string_id": 434332,
+      "intro_text_string_id": 134974,
+      "description_string_id": 434333,
+      "end_text_string_id": 134975,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960009
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "fertilize",
+          "text_string_id": 434464,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434464." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 434564,
+          "dialogue_string_id": 134975,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434564, 134975." }
+          ]
+        }
+      ],
+      "acceptance": {
+        "items": [
+          {
+            "definition_id": 15968,
+            "count": 1,
+            "source": [
+              { "kind": "reconstructed", "evidence": "(R) Client-only optional lesson; one sample from Chug and a small coin reward." }
+            ]
+          }
+        ]
+      },
+      "rewards": [
+        {
+          "coins": 1,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            { "kind": "reconstructed", "evidence": "(R) Client-only optional lesson; one sample from Chug and a small coin reward." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 434332, 134974, 434333, 134975." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and independent post-market offer. Client-only optional lesson; one sample from Chug and a small coin reward." }
+      ]
+    },
+    {
+      "id": 3960018,
+      "title_string_id": 434338,
+      "intro_text_string_id": 134976,
+      "description_string_id": 434339,
+      "end_text_string_id": 134978,
+      "giver_npc_id": 9500004355,
+      "prerequisite_quest_ids": [
+        3960009
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "miracle",
+          "text_string_id": 434468,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434468." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004355,
+          "text_string_id": 434546,
+          "dialogue_string_id": 134978,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 434546, 134978." }
+          ]
+        }
+      ],
+      "acceptance": {
+        "items": [
+          {
+            "definition_id": 15967,
+            "count": 1,
+            "source": [
+              { "kind": "reconstructed", "evidence": "(R) Client-only optional lesson; one sample from Chug and a small coin reward. Revival requires an already withered crop." }
+            ]
+          }
+        ]
+      },
+      "rewards": [
+        {
+          "coins": 1,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            { "kind": "reconstructed", "evidence": "(R) Client-only optional lesson; one sample from Chug and a small coin reward. Revival requires an already withered crop." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 434338, 134976, 434339, 134978." },
+        { "kind": "reconstructed", "evidence": "(R) Local quest key and independent post-market offer. Client-only optional lesson; one sample from Chug and a small coin reward. Revival requires an already withered crop." }
+      ]
+    }
+  ]
+}

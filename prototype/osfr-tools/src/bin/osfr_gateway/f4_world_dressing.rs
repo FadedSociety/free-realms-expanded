@@ -25,6 +25,7 @@ const BUMBLEBERRY: u64 = 100_000_033_110;
 const BUMBLEBERRY_AT: [f32; 3] = [-1383.2769, -29.53867, 214.16885];
 /// Bundle of Bumbleberry, the plant's `npc_presentation.json` harvest.
 const BUNDLE: i32 = 2889;
+const SAMPLE: i32 = 38_734;
 const PUMPKIN_PRINCE: u64 = 100_000_031_334;
 const PUMPKIN_PRINCE_AT: [f32; 3] = [-2392.853, -33.08391, 1155.678];
 /// "Foolish mortals! I can't be beaten; I am the Pumpkin Prince!"
@@ -76,6 +77,7 @@ fn a_wild_plant_gives_its_harvest_once_per_regrow() {
         return;
     };
     let before = held(&table, BUNDLE);
+    let samples = held(&table, SAMPLE);
     let visible = |table: &Table| {
         table.server.sessions[&table.keys[0]].known_npcs.contains(&BUMBLEBERRY)
     };
@@ -87,12 +89,14 @@ fn a_wild_plant_gives_its_harvest_once_per_regrow() {
         "the click is answered with the harvest"
     );
     assert_eq!(held(&table, BUNDLE), before + 1, "a Bundle of Bumbleberry is in the bag");
+    assert_eq!(held(&table, SAMPLE), samples + 3, "a field plant gives three samples");
     assert!(picked.contains(&osfr_tools::encounter::animation(1, 3_900_011, false)));
     table.tick(2_001);
     assert!(!visible(&table), "the plant and its prompt leave shared interest");
     let spent = table.send(0, &click, 3_000);
     assert!(said(&spent, "grow back soon"), "a picked plant waits for its regrow");
     assert_eq!(held(&table, BUNDLE), before + 1, "and pays nothing meanwhile");
+    assert_eq!(held(&table, SAMPLE), samples + 3);
     // Session timers change the passive table; the shared writer then diffs it.
     super::t889_shared_gateway::tick_client(&mut table, 0, 301_999);
     table.tick(301_999);
@@ -103,6 +107,7 @@ fn a_wild_plant_gives_its_harvest_once_per_regrow() {
     let regrown = table.send(0, &click, 2_000 + 300_000);
     assert!(said(&regrown, "You gathered"), "after 300 s it gives again");
     assert_eq!(held(&table, BUNDLE), before + 2);
+    assert_eq!(held(&table, SAMPLE), samples + 6);
 }
 
 #[test]
@@ -112,9 +117,11 @@ fn a_plant_out_of_reach_answers_without_paying() {
         return;
     };
     let before = held(&table, BUNDLE);
+    let samples = held(&table, SAMPLE);
     let refused = table.send(0, &npc(8, BUMBLEBERRY, None), 2_000);
     assert!(said(&refused, "Move closer"), "30 m is out of reach");
     assert_eq!(held(&table, BUNDLE), before);
+    assert_eq!(held(&table, SAMPLE), samples);
 }
 
 /// The Pumpkin Prince figure (Halloween only, so the clock is pinned): its line, a 15/4 from

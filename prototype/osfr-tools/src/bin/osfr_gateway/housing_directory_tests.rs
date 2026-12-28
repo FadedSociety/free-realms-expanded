@@ -142,6 +142,7 @@ fn published_permission_is_bound_to_the_current_lot_and_fails_closed_on_corrupti
         build_areas: Vec::new(),
         fixtures: Vec::new(),
         surfaces: Default::default(),
+        farm: None,
         permissions: Vec::new(),
         locked: false,
     };

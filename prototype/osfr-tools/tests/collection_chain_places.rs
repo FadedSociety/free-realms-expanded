@@ -173,6 +173,33 @@ fn walking_into_a_spot_records_it_once_and_a_finished_set_chains_on() {
 }
 
 #[test]
+fn arriving_at_each_crop_farm_discovers_its_journal_entry_once() {
+    let fixture = PickupFixture::new("crop-farm-discovery");
+    let travel = json::read(&bundled().join("travel.json"));
+    let mut game = fixture.load(None);
+    for (point, entry) in [(21, 1919), (25, 1844)] {
+        let farm = travel["points"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|row| row["id"] == point)
+            .unwrap();
+        let [x, y, z] = serde_json::from_value::<[f32; 3]>(farm["spawn"].clone()).unwrap();
+        let outside = at([x + 50.0, y, z]);
+        game.on_location(&outside, 0).unwrap();
+        assert!(!collected(&game, entry));
+        let arrival = at([x, y, z]);
+        let out = game.on_location(&arrival, 1_000).unwrap();
+        assert!(collected(&game, entry));
+        assert!(out.replies.iter().any(|p| p.starts_with(&[38, 0, 10, 0])));
+        game.on_location(&outside, 2_000).unwrap();
+        game = fixture.load(Some(game.state()));
+        assert!(collected(&game, entry));
+        let again = game.on_location(&arrival, 3_000).unwrap();
+        assert!(!again.replies.iter().any(|p| p.starts_with(&[38, 0, 10, 0])));
+    }
+}
+#[test]
 fn every_spot_names_a_catalogue_entry_on_the_exploration_tab() {
     let catalogue = catalogue();
     let file = json::read(&bundled().join("collection_places.json"));

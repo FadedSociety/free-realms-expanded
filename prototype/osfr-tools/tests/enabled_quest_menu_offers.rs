@@ -69,6 +69,8 @@ mod forging_movie;
 mod forge;
 #[path = "enabled_quest_menu_offers/gates.rs"]
 mod gates;
+#[path = "enabled_quest_menu_offers/farming.rs"]
+mod farming;
 #[path = "enabled_quest_menu_offers/gathering.rs"]
 mod gathering;
 #[path = "enabled_quest_menu_offers/music.rs"]
@@ -101,6 +103,7 @@ use osfr_tools::{
     content::{Job, VersionedFile},
     game_store,
     gameplay::{Gameplay, GameplayState, Outcome},
+    housing_service::{FixtureConfig, HousingContent, HousingService, HousingServiceState},
     npc_interaction::{
         NpcInteraction, QuestOfferPacket49_1, decode_dialogue_26_3, decode_quest_offer_49_1,
         goodbye_dialogue_choice, quest_dialogue_choice,
@@ -146,7 +149,7 @@ struct Shipped {
     npcs: NpcInteraction,
     /// Content NPC key -> the runtime actor the client clicks, from every zone's
     /// draw set (regional rows are all drawn in the open world, zone 0).
-    actors: BTreeMap<u64, u64>,
+    actors: BTreeMap<u64, (u64, u32, [f32; 3])>,
 }
 
 fn shipped() -> &'static Shipped {
@@ -161,7 +164,7 @@ fn shipped() -> &'static Shipped {
             .flat_map(|zone| visibility.teleport_targets(zone))
         {
             if let Some(key) = visibility.content_key(target.guid) {
-                actors.entry(key).or_insert(target.guid);
+                actors.entry(key).or_insert((target.guid, target.zone_id, target.position));
             }
         }
         Shipped {
@@ -212,11 +215,10 @@ impl Shipped {
     /// Where `character_id` stands to click `npc` (its content row), and the
     /// runtime actor it clicks.
     fn giver(&self, character_id: u64, npc: u64) -> Option<(CharacterState, u64)> {
-        let (zone, position) = self.npcs.location(npc)?;
-        Some((
-            character_at_for(character_id, zone, position),
-            *self.actors.get(&npc)?,
-        ))
+        let &(actor, zone, position) = self.actors.get(&npc)?;
+        // A lot actor has no continent location; stand in its drawn scene.
+        let (zone, position) = self.npcs.location(npc).unwrap_or((zone, position));
+        Some((character_at_for(character_id, zone, position), actor))
     }
 
     /// The authored title id the 26/3 row and the 49/1 card carry.
@@ -285,6 +287,7 @@ impl Shipped {
         }
         if let Some(level) = quests
             .iter()
+            .filter(|&&quest| !matches!(self.records[&quest].giver_npc_id, CHUG | REGINALD))
             .filter_map(|quest| self.records[quest].min_level)
             .max()
         {
@@ -362,8 +365,18 @@ impl Shipped {
             layers.entry(key).or_default().push(quest);
         }
         let mut history = BTreeMap::new();
+        let farms = std::cell::OnceCell::new();
         for ((job, _, _, learned), layer) in &layers {
             let (mut state, historical) = self.eligible(&base, layer);
+            if layer.iter().any(|id| {
+                let quest = &self.records[id];
+                matches!(quest.giver_npc_id, CHUG | REGINALD) && quest.min_level.is_some()
+            }) {
+                // Rank belongs to each lot, not to the active job.
+                let owner = farms.get_or_init(|| ranked_farms(fixture, &base));
+                state.housing.clone_from(&owner.housing);
+                state.inventory.clone_from(&owner.inventory);
+            }
             state.profiles.as_mut().unwrap().unlocked.extend(learned);
             if through_payout {
                 gathering::train(&mut state, layer.iter().map(|id| &self.records[id]), fixture);
@@ -621,6 +634,169 @@ impl Client {
         assert_eq!(self.game.state(), before.0, "{label} changed the state");
         assert_eq!(saved(&self.game), before.1, "{label} changed the save");
     }
+}
+
+const CHUG: u64 = 9_500_004_355;
+const REGINALD: u64 = 9_500_004_356;
+
+fn with_briarwood_deed(mut state: GameplayState) -> GameplayState {
+    let mut service = HousingService::with_content(
+        FixtureConfig::capture_defaults(), HousingContent::bundled().unwrap(),
+    ).unwrap();
+    service.grant_deed(CHARACTER, 11_524).unwrap();
+    state.housing = Some(service.state());
+    state
+}
+
+fn ranked_farms(fixture: &Fixture, base: &GameplayState) -> GameplayState {
+    let (mut owner, at, _) = wilds_farm(fixture, Some(with_briarwood_deed(base.clone())));
+    owner.handle_in_world(&[127, 0, 10, 0], &at, 4_000).unwrap();
+    enter_farm(&mut owner, REGINALD, 5_000);
+    // The lot, granted supplies and fixture instance allocator are one save.
+    let mut saved = owner.state();
+    for lot in &mut saved.housing.as_mut().unwrap().lots {
+        if matches!(lot.property_id, 33 | 34) {
+            lot.farm.as_mut().unwrap().xp = 90_000;
+        }
+    }
+    saved
+}
+
+fn wilds_farm(fixture: &Fixture, saved: Option<GameplayState>) -> (Gameplay, CharacterState, u64) {
+    fixture.copy_content("houses.json");
+    std::fs::copy(
+        content_dir().with_file_name("release").join("item-table-supplement.json"),
+        fixture.path().join("item-table-supplement.json"),
+    ).unwrap();
+    let mut owner = fixture.game(saved);
+    let at = character_at_for(CHARACTER, 0, [0.; 3]);
+    owner.handle_in_world(&[127, 0, 23, 0], &at, 1_000).unwrap();
+    let (at, actor) = enter_farm(&mut owner, CHUG, 2_000);
+    (owner, at, actor)
+}
+
+fn enter_farm(owner: &mut Gameplay, giver: u64, now: u64) -> (CharacterState, u64) {
+    let (at, actor) = shipped().giver(CHARACTER, giver).unwrap();
+    let lot = owner.own_house_lots().into_iter()
+        .find(|l| l.property_id == at.zone_id as i32).unwrap();
+    let mut enter = vec![127, 0, 19, 0];
+    enter.extend(lot.lot_guid.to_le_bytes());
+    enter.extend([0; 5]);
+    let outside = character_at_for(CHARACTER, 0, [0.; 3]);
+    let entry = owner.handle_in_world(&enter, &outside, now).unwrap();
+    assert_eq!(entry.scene_zoning.unwrap().id, lot.property_id);
+    owner.initialize_world(&at, now + 1_000).unwrap();
+    (at, actor)
+}
+
+#[test]
+fn briarwood_farm_sends_the_owner_to_landon_and_back_to_reginald() {
+    use npc_quest_chain::{dialogue_body, pending_turnin, release_end_screen, talk};
+    const DRIVEN_MAD: u32 = 3_960_105;
+    const POTION: u32 = 3_960_106;
+    const LANDON: u64 = 9_500_000_037;
+    let fixture = Fixture::new().with_bulk_quests();
+    fixture.copy_content("houses.json");
+    let book = shipped();
+    let (mut state, _) = book.eligible(&fixture.game(None).state(), &[DRIVEN_MAD]);
+    state.profiles.as_mut().unwrap().unlocked.insert(npc_quest_chain::ADVENTURER);
+    let mut owner = fixture.game(Some(with_briarwood_deed(state)));
+    let (farm, reginald) = enter_farm(&mut owner, REGINALD, 1_000);
+    owner.update_npc_visibility(&farm).unwrap();
+    let mut client = Client::new(owner, farm);
+    client.now = 3_000;
+    assert!(matches!(client.step(reginald).unwrap(), Step::Offer((_, card)) if card.quest_id == DRIVEN_MAD));
+    assert!(client.send(quest_reply(DRIVEN_MAD, true)).unwrap().changed);
+    assert!(client.send(vec![127, 0, 10, 0]).unwrap().scene_zoning.is_some());
+    let (mut at, landon) = book.giver(CHARACTER, LANDON).unwrap();
+    at.zone_id = 0;
+    client.at = at;
+    client.game.initialize_world(&client.at, 4_000).unwrap();
+    client.game.update_npc_visibility(&client.at).unwrap();
+    let closing = talk(&mut client.game, &client.at, landon, 4_100);
+    assert_eq!(dialogue_body(&closing), 435_581);
+    assert_eq!(pending_turnin(&client.game), Some(DRIVEN_MAD));
+    release_end_screen(&mut client.game, &client.at, DRIVEN_MAD, landon, 435_581, 4_200);
+    client.now = 4_300;
+    assert!(client.send(quest_end_reply(DRIVEN_MAD)).unwrap().changed);
+    assert!(matches!(client.step(landon).unwrap(), Step::Offer((_, card)) if card.quest_id == POTION));
+    assert!(client.send(quest_reply(POTION, true)).unwrap().changed);
+
+    let (at, _) = enter_farm(&mut client.game, REGINALD, 5_000);
+    client.at = at;
+    client.game.update_npc_visibility(&client.at).unwrap();
+    client.now = 7_000;
+    let menu = client.send(npc_interact(reginald)).unwrap();
+    let title = menu_option(&menu, book.title(POTION));
+    let answer = client.send(npc_select(reginald, title)).unwrap();
+    assert_eq!(dialogue_body(&answer), 435_585);
+    assert_eq!(pending_turnin(&client.game), Some(POTION));
+    release_end_screen(&mut client.game, &client.at, POTION, reginald, 435_585, 7_100);
+    client.now = 7_200;
+    assert!(client.send(quest_end_reply(POTION)).unwrap().changed);
+    assert!(matches!(client.step(reginald).unwrap(), Step::Offer((_, card)) if card.quest_id == 3_960_107));
+}
+
+#[test]
+fn farm_entry_turns_in_the_free_referral_and_opens_weeding_inside_housing() {
+    const MEET: u32 = 3_960_001;
+    let fixture = Fixture::new().with_bulk_quests();
+    let (mut owner, at, actor) = wilds_farm(&fixture, None);
+    assert_eq!(quest_status(&owner, MEET), QuestStatus::Active);
+    owner.update_npc_visibility(&at).unwrap();
+    let before = npc_quest_chain::coins(&owner);
+    let mut client = Client::new(owner, at);
+    client.now = 4_000;
+    assert!(matches!(client.step(actor).unwrap(), Step::TurnIn(MEET)));
+    assert!(client.send(quest_end_reply(MEET)).unwrap().changed);
+    assert_eq!(quest_status(&client.game, MEET), QuestStatus::Completed);
+    assert_eq!(npc_quest_chain::coins(&client.game), before);
+    assert!(matches!(client.step(actor).unwrap(), Step::Offer((_, card)) if card.quest_id == 3_960_002));
+}
+
+#[test]
+fn wugs_two_talks_are_separated_by_a_paid_topsoil_purchase() {
+    use npc_quest_chain::{counts, dialogue_body, seed_quest, talk};
+    use osfr_tools::npc_interaction::decode_coin_merchant_list_165_10;
+    const WUG: u64 = 9_500_000_475;
+    const COUSIN: u32 = 3_960_005;
+    let fixture = gathering::fixture().with_bulk_quests();
+    let (mut state, _) = shipped().eligible(&fixture.game(None).state(), &[COUSIN]);
+    seed_quest(&mut state, COUSIN, QuestStatus::Active, &[0; 6]);
+    state.inventory.coins = 6;
+    let (mut owner, farm, chug) = wilds_farm(&fixture, Some(state));
+    owner.update_npc_visibility(&farm).unwrap();
+    let invitation = talk(&mut owner, &farm, chug, 4_000);
+    assert_eq!(dialogue_body(&invitation), 436_190);
+    let trip = owner.handle_in_world(&dialogue_choice(1), &farm, 4_100).unwrap();
+    let scene = trip.scene_zoning.expect("Chug sends the player to Sanctuary");
+    assert!(owner.visiting_house().is_none());
+    assert_eq!(counts(&owner, COUSIN), [0; 6]);
+    let at = character_at_for(CHARACTER, scene.id as u32, scene.position[..3].try_into().unwrap());
+    owner.initialize_world(&at, 5_000).unwrap();
+    owner.update_npc_visibility(&at).unwrap();
+    let actor = shipped().giver(CHARACTER, WUG).unwrap().1;
+    let first = talk(&mut owner, &at, actor, 5_100);
+    let mut client = Client::new(owner, at);
+    client.now = 5_200;
+    assert_eq!(dialogue_body(&first), 436_188);
+    let menu = client.send(npc_interact(actor)).unwrap();
+    let open = client.send(npc_select(actor, menu_option(&menu, 30139))).unwrap();
+    let list = open.replies.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
+    let window = decode_coin_merchant_list_165_10(list).unwrap();
+    client.send(vec![165, 0, 8, 0]).unwrap();
+    let buy = |item| gateway_vendor::coin_buy_packet(actor, window.fields[0], item, 1);
+    let before = client.game.inventory_state().clone();
+    client.send(buy(78_661)).unwrap(); // Not enough coins for the larger sack.
+    assert_eq!(client.game.inventory_state(), &before);
+    assert_eq!(counts(&client.game, COUSIN), [1, 0, 0, 0, 0, 0]);
+    client.send(buy(78_660)).unwrap();
+    assert!(client.game.inventory_state().coins < before.coins);
+    assert!(client.game.inventory_state().items.iter().any(|i| i.definition_id == 78_660 && i.spendable() == 1));
+    assert_eq!(counts(&client.game, COUSIN), [1, 1, 0, 0, 0, 0]);
+    let second = talk(&mut client.game, &client.at, actor, 6_000);
+    assert_eq!(dialogue_body(&second), 436_189);
+    assert_eq!(counts(&client.game, COUSIN), [1, 1, 1, 0, 0, 0]);
 }
 
 #[test]

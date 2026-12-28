@@ -1,0 +1,616 @@
+{
+  "schema_version": 1,
+  "records": [
+    {
+      "id": 3960101,
+      "title_string_id": 435563,
+      "intro_text_string_id": 435562,
+      "description_string_id": 435603,
+      "end_text_string_id": 435565,
+      "giver_npc_id": 9500004356,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "sample",
+          "item_id": 38734,
+          "text_string_id": 435604,
+          "quantity": 3,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435604." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "farm_action",
+          "action": "sample",
+          "item_id": 38736,
+          "text_string_id": 435606,
+          "quantity": 3,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435606." }
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "farm_action",
+          "action": "sample",
+          "item_id": 38747,
+          "text_string_id": 435608,
+          "quantity": 3,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435608." }
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004356,
+          "text_string_id": 435618,
+          "dialogue_string_id": 435565,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435618, 435565." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "reconstructed", "evidence": "(R) 20 Adventurer stars as for the next eight Briarwood Farm errands. No individual reward page for this opening step." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 435562–435565, 435603." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_place_Briarwood_Farm_740cb8ca." },
+        { "kind": "reconstructed", "evidence": "(R) Local key and series order. The place page calls the opening Fresh Ingredients. The PC splits it into sampling and growing. Three per type follows a full wild plant pick (FR Item:Moonbean Sample); no journal count recovered." }
+      ]
+    },
+    {
+      "id": 3960102,
+      "title_string_id": 435567,
+      "intro_text_string_id": 435566,
+      "description_string_id": 435611,
+      "end_text_string_id": 435569,
+      "giver_npc_id": 9500004356,
+      "min_level": 15,
+      "members_only": true,
+      "prerequisite_quest_ids": [
+        3960101
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "harvest",
+          "item_id": 38715,
+          "text_string_id": 435612,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435612." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "farm_action",
+          "action": "harvest",
+          "item_id": 38717,
+          "text_string_id": 435614,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435614." }
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "farm_action",
+          "action": "harvest",
+          "item_id": 38728,
+          "text_string_id": 435616,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435616." }
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004356,
+          "text_string_id": 435620,
+          "dialogue_string_id": 435569,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435620, 435569." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "reconstructed", "evidence": "(R) 20 Adventurer stars as for the next eight Briarwood Farm errands. No individual reward page for this opening step." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 435566–435569, 435611." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_place_Briarwood_Farm_740cb8ca." },
+        { "kind": "reconstructed", "evidence": "(R) Local key and series order. One successful harvest per species, as in The First Harvest. Moonbean requires farm rank 15 (FR Item:Moonbean Seed); ranks 5+ require membership." }
+      ]
+    },
+    {
+      "id": 3960103,
+      "title_string_id": 435571,
+      "intro_text_string_id": 435570,
+      "description_string_id": 435623,
+      "end_text_string_id": 435573,
+      "giver_npc_id": 9500004356,
+      "prerequisite_quest_ids": [
+        3960102
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "douse",
+          "text_string_id": 435624,
+          "quantity": 3,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435624." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004356,
+          "text_string_id": 435626,
+          "dialogue_string_id": 435573,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435626, 435573." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "Fanbyte fr_quest_Farming_Shambler_Madness_d9c2989e." },
+            { "kind": "reconstructed", "evidence": "(R) Errand stars go to Adventurer as on the Wilds Farm." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 435570–435573, 435623." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_Farming_Shambler_Madness_d9c2989e." },
+        { "kind": "reconstructed", "evidence": "(R) Local key and series order. Three successful dousings of Reginald, not watering crops." }
+      ]
+    },
+    {
+      "id": 3960104,
+      "title_string_id": 435575,
+      "intro_text_string_id": 435574,
+      "description_string_id": 435629,
+      "end_text_string_id": 435577,
+      "giver_npc_id": 9500004356,
+      "prerequisite_quest_ids": [
+        3960103
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "simone",
+          "text_string_id": 435630,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435630." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004356,
+          "text_string_id": 435632,
+          "dialogue_string_id": 435577,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435632, 435577." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "Fanbyte fr_quest_Farming_Convert_the_Heathens_4abd69af." },
+            { "kind": "reconstructed", "evidence": "(R) Errand stars go to Adventurer as on the Wilds Farm." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 435574–435577, 435629." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_Farming_Convert_the_Heathens_4abd69af." },
+        { "kind": "reconstructed", "evidence": "(R) Local key and series order. Only Simone’s completed market order (770) qualifies." }
+      ]
+    },
+    {
+      "id": 3960105,
+      "title_string_id": 435579,
+      "intro_text_string_id": 435578,
+      "description_string_id": 435635,
+      "end_text_string_id": 435581,
+      "giver_npc_id": 9500004356,
+      "prerequisite_quest_ids": [
+        3960104
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "talk_to_npc",
+          "npc_id": 9500000037,
+          "text_string_id": 435636,
+          "dialogue_string_id": 435581,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435636, 435581." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "Fanbyte fr_quest_Farming_Driven_Mad_Enough_62ccfe5f." },
+            { "kind": "reconstructed", "evidence": "(R) Errand stars go to Adventurer as on the Wilds Farm." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 435578–435581, 435635." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_Farming_Driven_Mad_Enough_62ccfe5f." },
+        { "kind": "reconstructed", "evidence": "(R) Local key and series order. Blackspore potion maker, not Manager Landon in Snowhill." }
+      ]
+    },
+    {
+      "id": 3960106,
+      "title_string_id": 435583,
+      "intro_text_string_id": 435582,
+      "description_string_id": 435639,
+      "end_text_string_id": 435585,
+      "giver_npc_id": 9500000037,
+      "prerequisite_quest_ids": [
+        3960105
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004356,
+          "text_string_id": 435640,
+          "dialogue_string_id": 435585,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435640, 435585." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "Fanbyte fr_quest_Farming_Be_Careful_What_You_Wish_For_37c1bfbc." },
+            { "kind": "reconstructed", "evidence": "(R) Errand stars go to Adventurer as on the Wilds Farm." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 435582–435585, 435639." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_Farming_Be_Careful_What_You_Wish_For_37c1bfbc." },
+        { "kind": "reconstructed", "evidence": "(R) Local key and series order. The delivery is the conversation with Reginald on the lot. No separate bag item is shown." }
+      ]
+    },
+    {
+      "id": 3960107,
+      "title_string_id": 435587,
+      "intro_text_string_id": 435586,
+      "description_string_id": 435645,
+      "end_text_string_id": 435589,
+      "giver_npc_id": 9500004356,
+      "prerequisite_quest_ids": [
+        3960106
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "douse",
+          "text_string_id": 435646,
+          "quantity": 8,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435646." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004356,
+          "text_string_id": 435648,
+          "dialogue_string_id": 435589,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435648, 435589." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_you_ll_need_a_cold_shower_99781f." },
+            { "kind": "reconstructed", "evidence": "(R) Errand stars go to Adventurer as on the Wilds Farm." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 435586–435589, 435645." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_farming_you_ll_need_a_cold_shower_99781f." },
+        { "kind": "reconstructed", "evidence": "(R) Local key and series order. One credit for each of the eight Raging Shamblers." }
+      ]
+    },
+    {
+      "id": 3960108,
+      "title_string_id": 435591,
+      "intro_text_string_id": 435590,
+      "description_string_id": 435651,
+      "end_text_string_id": 435593,
+      "giver_npc_id": 9500004356,
+      "prerequisite_quest_ids": [
+        3960107
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "talk_to_npc",
+          "npc_id": 9500000037,
+          "text_string_id": 435652,
+          "dialogue_string_id": 435834,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435652, 435834." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "collect_node",
+          "node_type": "quest-strangleroot-q3960108",
+          "text_string_id": 435654,
+          "quantity": 3,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435654." }
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "collect_node",
+          "node_type": "quest-bogwart-q3960108",
+          "text_string_id": 435656,
+          "quantity": 3,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435656." }
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "collect_node",
+          "node_type": "quest-blossom-q3960108",
+          "text_string_id": 435658,
+          "quantity": 3,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435658." }
+          ]
+        },
+        {
+          "id": 5,
+          "kind": "talk_to_npc",
+          "npc_id": 9500000037,
+          "text_string_id": 435660,
+          "dialogue_string_id": 435593,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435660, 435593." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "Fanbyte fr_quest_Farming_He_Told_You_So_38f05c10." },
+            { "kind": "reconstructed", "evidence": "(R) Errand stars go to Adventurer as on the Wilds Farm." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 435590–435593, 435651." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_Farming_He_Told_You_So_38f05c10." },
+        { "kind": "reconstructed", "evidence": "(R) Local key and series order. Landon gives the ingredient list before gathering. His three personal pickups can be gathered in any order." }
+      ]
+    },
+    {
+      "id": 3960109,
+      "title_string_id": 435595,
+      "intro_text_string_id": 435594,
+      "description_string_id": 435663,
+      "end_text_string_id": 435597,
+      "giver_npc_id": 9500000037,
+      "prerequisite_quest_ids": [
+        3960108
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004356,
+          "text_string_id": 435664,
+          "dialogue_string_id": 435897,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435664, 435897." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "farm_action",
+          "action": "barrel",
+          "text_string_id": 435666,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435666." }
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "farm_action",
+          "action": "cure",
+          "text_string_id": 435668,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435668." }
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004356,
+          "text_string_id": 435670,
+          "dialogue_string_id": 435597,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435670, 435597." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "Fanbyte fr_quest_Farming_Do_Florens_Count_as_Vegetables_db7bf7cd." },
+            { "kind": "reconstructed", "evidence": "(R) Errand stars go to Adventurer as on the Wilds Farm." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 435594–435597, 435663." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_Farming_Do_Florens_Count_as_Vegetables_db7bf7cd." },
+        { "kind": "reconstructed", "evidence": "(R) Local key and series order. The barrel starts the game; the primary wave win cures the shamblers (Fanbyte fr_minigame_do_florens_count_as_vegetables_7bfee1)." }
+      ]
+    },
+    {
+      "id": 3960110,
+      "title_string_id": 435599,
+      "intro_text_string_id": 435598,
+      "description_string_id": 435673,
+      "end_text_string_id": 435601,
+      "giver_npc_id": 9500004356,
+      "min_level": 19,
+      "members_only": true,
+      "prerequisite_quest_ids": [
+        3960109
+      ],
+      "objectives": [
+        {
+          "id": 1,
+          "kind": "farm_action",
+          "action": "harvest",
+          "item_id": 38732,
+          "text_string_id": 435674,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435674." }
+          ]
+        },
+        {
+          "id": 2,
+          "kind": "farm_action",
+          "action": "harvest",
+          "item_id": 14261,
+          "text_string_id": 435676,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435676." }
+          ]
+        },
+        {
+          "id": 3,
+          "kind": "farm_action",
+          "action": "harvest",
+          "item_id": 38730,
+          "text_string_id": 435678,
+          "quantity": 1,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435678." }
+          ]
+        },
+        {
+          "id": 4,
+          "kind": "talk_to_npc",
+          "npc_id": 9500004356,
+          "text_string_id": 435680,
+          "dialogue_string_id": 435601,
+          "source": [
+            { "kind": "client", "evidence": "Global.Text 435680, 435601." }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [],
+          "job_xp": {
+            "1": 20
+          },
+          "source": [
+            { "kind": "wiki", "evidence": "Fanbyte fr_quest_Farming_Turn_Over_a_New_Leafy_Vegetable_7e69df16." },
+            { "kind": "reconstructed", "evidence": "(R) Errand stars go to Adventurer as on the Wilds Farm." },
+            { "kind": "legacy-data", "evidence": "FreeRealms-Legacy ClientItemDefinitions 79424–79426: Orange Kerchief Midriff, name 29323, GenderUsage 2." },
+            { "kind": "reconstructed", "evidence": "(R) The quest cards and grant draw one stable tint for girls. No boys’ prize identified." }
+          ]
+        }
+      ],
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 435598–435601, 435673." },
+        { "kind": "wiki", "evidence": "Fanbyte fr_quest_Farming_Turn_Over_a_New_Leafy_Vegetable_7e69df16." },
+        { "kind": "reconstructed", "evidence": "(R) Local key and series order. One successful harvest each; no larger count on the quest page. Sunleaf needs farm rank 19 (FR Item:Sunleaf Seed); ranks 5+ require membership." }
+      ]
+    }
+  ]
+}

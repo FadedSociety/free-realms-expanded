@@ -52,13 +52,7 @@ use std::{
 
 use serde::{Deserialize, Serialize};
 
-#[path = "../housing.rs"]
-#[allow(dead_code)]
-mod housing;
-
-// INTEGRATION: when the lead registers `pub mod housing;` in `src/lib.rs`, replace the `#[path]`
-// include above with `use crate::housing;` and drop this re-export block. Until then the owned test
-// target includes the module by path exactly as `tests/housing.rs` and `tests/piece_026.rs` do.
+use osfr_tools::housing;
 pub use housing::{
     FixtureItemLedger, FixtureTransform, Housing, HousingError, PERMISSION_CAN_EDIT,
     PropertyDefinition, PropertyGrant,

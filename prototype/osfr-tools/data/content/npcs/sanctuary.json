@@ -19941,6 +19941,8 @@
       "name": "Farmer Wug",
       "name_reason": null,
       "name_string_id": 434638,
+      "greeting_string_id": 434642,
+      "greeting_reason": "Global.Text 434642 introduces his two services; his quest-specific replies are 436188-89.",
       "name_string_ids": [
         {
           "table": "unspecified",
@@ -20008,6 +20010,13 @@
         }
       ],
       "field_sources": {
+        "greeting_string_id": [
+          { "kind": "client", "evidence": "Global.Text 434642 beside Farmer Wug 434638, offering sample information and supplies." },
+          { "kind": "reconstructed", "evidence": "(R) Speaker binding by his services and the adjacent responses 434643-45." }
+        ],
+        "greeting_reason": [
+          { "kind": "client", "evidence": "Global.Text 434642-45, 436188-89: general greeting versus quest instructions." }
+        ],
         "npc_id": [
           {
             "kind": "client",
