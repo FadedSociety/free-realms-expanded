@@ -3832,6 +3832,36 @@ fn dark_spore_pulses_overlap_per_player_and_end_on_removal() {
 }
 
 #[test]
+fn forgotten_caves_amoranth_warns_then_leaves_the_sleeper_for_the_brazier() {
+    let (mut engine, fight, now) = enter_dungeon(13019);
+    let (boss, home) = actor(&fight, "boss");
+    let fire = actor(&fight, "brazier_6").1;
+    let player = [home[0] + 9., home[1], home[2] + 2.];
+    let mut lines = Vec::new();
+    let mut powder = Vec::new();
+    let mut path = Vec::new();
+    // No player damage to Amoranth: this is an engagement clock, not a half-HP phase.
+    for ms in (100..=20_000).step_by(100) {
+        let tick = engine.tick(player, WARRIOR, now + ms).unwrap();
+        for id in [41205, 40181, 40182] {
+            lines.extend(captions(&tick.replies, boss, id).map(|hud| (ms, id, hud)));
+        }
+        if tick.replies.iter().any(|p| dome_effect(p, 16572)) {
+            powder.push(ms);
+        }
+        let (_, at, _) = engine.standing_enemies().into_iter().find(|e| e.0 == boss).unwrap();
+        path.push((ms, (at[0] - fire[0]).hypot(at[2] - fire[2])));
+    }
+    let start = lines.first().expect("missing challenge").0;
+    assert_eq!(lines, [(start, 41205, false), (start + 9000, 40181, false), (start + 16700, 40182, false)]);
+    assert_eq!(powder, [start + 9700]);
+    let gap = |ms| path.iter().find(|p| p.0 == start + ms).unwrap().1;
+    assert!(gap(9000) > 5., "must approach before charging");
+    assert!(gap(15000) < 2.5, "must leave melee and return to the last fire");
+    assert!(gap(19000) > 5., "must resume pursuit after charging");
+}
+
+#[test]
 fn forgotten_caves_the_escort_is_optional() {
     let (mut engine, fight, mut now) = enter_dungeon(13019);
     warrior_kill(&mut engine, actor(&fight, "boss").0, &mut now);

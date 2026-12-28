@@ -14,13 +14,30 @@
     "changeling_marauder": {"definition_id": 950009, "name": "Changeling Marauder", "name_id": 15996, "model_id": 239, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 12}},
     "changeling_arcanus": {"definition_id": 1301901, "name": "Changeling Arcanus", "name_id": 16181, "model_id": 234, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 14, "stance": {"move": "hold", "attack": "adept_firebolt"}}},
     "bat": {"definition_id": 930027, "name": "Bat", "name_id": 372, "model_id": 28, "rank": "minion", "nameplate": "normal", "behaviour": {"notice": 12}},
-    "amoranth": {"definition_id": 1301913, "name": "Amoranth", "name_id": 40154, "model_id": 74, "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "boss_bar_hit_to_results": true, "behaviour": {"notice": 13, "rules": [{"id": "charge", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 40181, "how": "red"}}]}, {"id": "swing", "when": {"every": {"ms": 9000, "first_ms": 4800}}, "if": [{"target_within": 5}], "do": [{"attack": {"id": "amoranth_swing"}}]}, {"id": "blast", "when": {"every": {"ms": 12000, "first_ms": 8000}}, "if": [{"target_within": 15}], "do": [{"attack": {"id": "amoranth_blast"}}]}, {"id": "sleep", "when": {"health_below": {"pct": 50}}, "once": true, "do": [{"say": {"text_id": 40182, "how": "red"}}, {"attack": {"id": "amoranth_sleep"}}]}]}},
+    "amoranth": {"definition_id": 1301913, "name": "Amoranth", "name_id": 40154, "model_id": 74, "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "boss_bar_hit_to_results": true, "behaviour": {
+      "notice": 13,
+      "rules": [
+        {"id": "challenge", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 41205, "how": "bubble"}}]},
+        {"id": "charge", "when": {"every": {"ms": 9000}}, "once": true, "do": [
+          {"phase": {"n": 1}},
+          {"say": {"text_id": 40181, "how": "bubble"}},
+          {"stance": {"move": "hold", "attack": null}},
+          {"attack": {"id": "amoranth_sleep"}},
+          {"stance": {"move": "home", "attack": null, "wait_ms": 700}},
+          {"say": {"text_id": 40182, "how": "bubble", "wait_ms": 7000}},
+          {"phase": {"n": 0}},
+          {"stance": {"move": "chase", "attack": "melee"}}
+        ]},
+        {"id": "swing", "when": {"every": {"ms": 9000, "first_ms": 4800}}, "if": [{"phase": 0}, {"target_within": 5}], "do": [{"attack": {"id": "amoranth_swing"}}]},
+        {"id": "blast", "when": {"every": {"ms": 12000, "first_ms": 8000}}, "if": [{"phase": 0}, {"target_within": 15}], "do": [{"attack": {"id": "amoranth_blast"}}]}
+      ]
+    }},
     "petulia": {"definition_id": 1301914, "name": "Archmage Petulia", "name_id": 16244, "model_id": 485, "rank": "normal", "side": "ally", "max_health": 5200, "nameplate": "normal"},
     "brazier": {"definition_id": 1301915, "name": "Changeling Brazier", "name_id": 16106, "model_id": 258, "side": "ally", "rank": "object", "nameplate": "hidden"}
   },
   "actors": {
     "petulia": {"definition": "petulia", "at": [424, 21.377, 402], "heading": 0.64},
-    "boss": {"definition": "amoranth", "at": [237, 20.543, 336], "heading": 1.06, "boss": true},
+    "boss": {"definition": "amoranth", "at": [235.5, 20.645, 342.8], "heading": 1.06, "boss": true},
     "pack_1_1": {"definition": "changeling_marauder", "at": [447.7, 20.0, 362.0], "heading": -1.571},
     "pack_1_2": {"definition": "changeling_berserker", "at": [444.0, 20.007, 366.4], "heading": 3.142},
     "pack_1_3": {"definition": "changeling_berserker", "at": [440.3, 19.961, 362.0], "heading": 1.571},
@@ -105,7 +122,8 @@
     {"kind": "capture", "evidence": "client-baseline-20261226T131913Z: fight 13019 loaded sg_changeling_caverns. Active run and world_ready at zone 1213 (server-stdout.log:183,184); client requested sg_changeling_caverns resources. Arrival only, not a roster or clear check."},
     {"kind": "client", "evidence": "Start panel: Images.txt 664 (icon_ui_combatstart_panelgraphic_chcaverns.dds); CombatPanels activity 38, not the Games thumbnail or marker."},
     {"kind": "client", "evidence": "Card: Global.Text 5703, 16114, icon 683 (the fork battle's own ids)."},
-    {"kind": "wiki", "evidence": "fr_mob_Amoranth_c987f836: Treant, not a Changeling. (R) Broad tree silhouette by the brazier in 9PaDndxPGb0 250–252s; exact bark and size unconfirmed."},
+    {"kind": "wiki", "evidence": "fr_mob_Amoranth_c987f836: Treant, no portrait. The large leaf fan is also visible in forgotten_caves_detail.dds behind the fire without the boss. (R) Exact body and scale unresolved."},
+    {"kind": "video", "evidence": "2elKljhtDSk 136s and 9PaDndxPGb0 254s: bubble 41205. At 146s and 262s respectively, bubble 40181, then back to the final brazier. The Ninja cannot use abilities at 262–268s and attacks again at 270s. (R) One cast 9s after engagement, seven seconds at home including travel, then the localized 40182; exact trigger, home and last line timing inferred."},
     {"kind": "video", "evidence": "9PaDndxPGb0: radar matches sg_changeling_caverns from eastern spur through western loop to south chamber. Petulia greets at 6/16 s. Samples at 44/74/124/184/212/274 s. Amoranth falls at 272 s; Shinobi Ninja Tabi Boots at 278 s as she thanks the player."},
     {"kind": "video", "evidence": "2elKljhtDSk 170–186 s: exit by the lit fire, 52 defeats, 5/5 knockouts remaining and 1/2 goals: the escort is optional."},
     {"kind": "client", "evidence": "Global.Text 16115–16, 16244, 17173, 40181–92, 40296, 40300, 40343 and 384074. Models 485 fairy_petulia_f, 258 purple fire, 74 treesoldier. Guide ties Berserkers, Arcanus, bats and Marauders to the cave."},
