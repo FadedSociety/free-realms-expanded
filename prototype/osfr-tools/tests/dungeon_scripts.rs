@@ -2420,6 +2420,33 @@ fn tanglewood_fifth_lookout_can_give_soke_wristguards_before_the_trials_finish()
 }
 
 #[test]
+fn tanglewood_fireballs_hit_on_the_palisade_ramp_not_the_dirt_road() {
+    let (mut engine, fight, now) = enter_dungeon(14039);
+    engine.toggle_god();
+    let rollers = ["boulder_1", "boulder_2", "boulder_3", "boulder_4"]
+        .map(|key| actor(&fight, key).0);
+    // Independent player locations from the two filmed approaches and the lower nest road.
+    for (pos, exposed) in [
+        ([424.7, -53.4, 437.1], true),
+        ([437.8, -53.3, 428.8], true),
+        ([420., -71.5, 419.], false),
+    ] {
+        let mut run = engine.clone();
+        let mut hits = 0;
+        for ms in (100..=2200).step_by(100) {
+            let tick = run.tick(pos, WARRIOR, now + ms).unwrap();
+            for p in &tick.replies {
+                if p.starts_with(&[32, 0, 7, 0]) && rollers.contains(&u64::from_le_bytes(p[4..12].try_into().unwrap())) {
+                    assert!(u32::from_le_bytes(p[28..32].try_into().unwrap()) > 0);
+                    hits += 1;
+                }
+            }
+        }
+        assert_eq!(hits > 0, exposed, "fireball contact at {pos:?}");
+    }
+}
+
+#[test]
 fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
     let (mut engine, fight, mut now) = enter_dungeon(14039);
     let at = fight.place.arrive;
@@ -3580,6 +3607,43 @@ fn briar_patch_azure_engages_before_the_last_two_bonus_targets_die() {
         burst |= tick.replies.iter().any(|p| dome_effect(p, 15972));
     }
     assert!(burst, "Azure's close-range lightning");
+    let mut skip = engine.clone();
+    let mut early = now;
+    warrior_kill(&mut skip, boss, &mut early);
+    take_dungeon_exit(&mut skip, &fight, early);
+
+    // aqvZX0lVUhY 360–404s: ninth Shepard, cauldron broken, tenth Shepard grants gear.
+    let mut last = fight.roster.iter().enumerate()
+        .filter(|(_, row)| row.tags.iter().any(|s| s == "final_shepards"))
+        .map(|(idx, _)| fight.guid(Some(idx)))
+        .filter(|guid| engine.standing_enemies().iter().any(|e| e.0 == *guid));
+    let ninth = last.next().unwrap();
+    let tenth = last.next().unwrap();
+    let hit = finishing_blow(&mut engine, ninth, WARRIOR, &mut now);
+    assert!(hit.rewards.iter().all(|r| r.items.is_empty()));
+
+    let wound = |engine: &mut EncounterEngine, now: &mut u64| {
+        let (_, at, _) = engine.standing_enemies().into_iter().find(|e| e.0 == boss).unwrap();
+        let before = remaining_health(engine, boss);
+        *now += 1000;
+        engine.attack(boss, at, WARRIOR, 0, *now).unwrap();
+        let hurt = remaining_health(engine, boss);
+        assert!(hurt < before);
+        for _ in 0..25 {
+            *now += 100;
+            engine.tick(at, WARRIOR, *now).unwrap();
+        }
+        remaining_health(engine, boss) > hurt
+    };
+    assert!(wound(&mut engine, &mut now), "live cauldron must heal Azure");
+    let broken = warrior_kill_packets(&mut engine, actor(&fight, "cauldron").0, &mut now);
+    assert!(captions(&broken, boss, 3275).eq([true]));
+    assert!(!wound(&mut engine, &mut now), "destroyed cauldron must stop healing");
+    let reward = finishing_blow(&mut engine, tenth, WARRIOR, &mut now);
+    let items: Vec<_> = reward.rewards.iter().flat_map(|r| &r.items).collect();
+    assert_eq!(items.len(), 1);
+    assert!(fight.rewards.bonus_by_job[&WARRIOR].contains(&items[0].0));
+    assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 10);
     warrior_kill(&mut engine, boss, &mut now);
     take_dungeon_exit(&mut engine, &fight, now);
 }
