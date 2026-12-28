@@ -12,6 +12,8 @@ const LAST: u64 = 100000002936;
 const LIFT: u64 = GUID + 1;
 const LOG: u64 = GUID + 2;
 const REVEAL: u64 = 14_150;
+// tS0B1efkBss 26.4: first wingbeat. Diamonds last through 27.1, bodies through 28.3.
+const WITHDRAW: u64 = REVEAL + 800;
 const SPOKEN: [(u64, u64, i32); 4] = [
     (0, QUEEN, 424338),
     (4450, QUEEN, 5101975),
@@ -21,6 +23,17 @@ const SPOKEN: [(u64, u64, i32); 4] = [
 
 pub(super) fn combatant(guid: u64) -> bool {
     matches!(guid, GUID | GUARD..=LAST)
+}
+
+pub(crate) fn is_guard(guid: u64) -> bool {
+    (GUARD..=LAST).contains(&guid)
+}
+
+/// Hide the combat marker before the model fades, without a death pose or loot burst.
+pub(crate) fn withdraw_guard(guid: u64, packets: &mut Vec<Vec<u8>>) {
+    packets.extend(crate::quest_markers::encode_remove_notifications(&[(guid, 24)]));
+    let quiet = wire::templates::Death { animate: false, effect_id: 0, duration_ms: 0 };
+    packets.push(wire::death_with(&quiet, guid, 1200));
 }
 
 #[derive(Deserialize)]
@@ -44,12 +57,20 @@ struct Scene {
     source: Vec<serde_json::Value>,
 }
 
+#[derive(Clone, Copy, Default, PartialEq)]
+enum Reveal {
+    #[default]
+    Disguised,
+    Greeting,
+    Alone,
+}
+
 #[derive(Clone, Default)]
 struct Clock {
     started: Option<u64>,
     last_present: u64,
     next_line: usize,
-    greeted: bool,
+    reveal: Reveal,
     rise: f32,
     lowering: Option<(u64, f32)>,
 }
@@ -63,7 +84,7 @@ pub(super) struct Grove {
 
 impl Grove {
     pub(super) fn transformed(&self) -> bool {
-        self.clock.greeted
+        self.clock.reveal == Reveal::Alone
     }
 
     fn move_stumps(&self, out: &mut EncounterOutcome) {
@@ -245,7 +266,7 @@ impl EncounterEngine {
                 for guard in guards {
                     guard.present = true;
                 }
-                clock.greeted = false;
+                clock.reveal = Reveal::Disguised;
                 clock.lowering = Some((now, clock.rise));
                 out.changed = true;
             }
@@ -318,10 +339,14 @@ impl EncounterEngine {
             out.changed = true;
             return; // Publish AddNpc before any speech from the new GUID.
         }
-        if !clock.greeted {
+        if clock.reveal == Reveal::Disguised {
             out.replies.push(animation(GUID, 1404, false));
             out.replies.push(crate::chat::string_say(GUID, 423710));
-            clock.greeted = true;
+            clock.reveal = Reveal::Greeting;
+        }
+        if elapsed >= WITHDRAW && clock.reveal == Reveal::Greeting {
+            clock.reveal = Reveal::Alone;
+            out.changed = true;
             // Remove the whole formation, including engaged actors: no invisible
             // attacks, stale effects or carry-over damage credit after the swap.
             for guard in guards {
@@ -548,14 +573,28 @@ pub(super) mod tests {
         assert!(other.initialization(GUID).unwrap().is_empty());
         p.known_npcs = Some(after);
         assert_eq!(speech(&step(&mut e, &mut f, &p, 15_250)), [(GUID, 423710)]);
-        assert!(
-            !view(&f, p.position)
-                .iter()
-                .any(|i| (GUARD..=LAST).contains(i))
-        );
-        assert!(f.initialization(GUARD).unwrap().is_empty());
         assert!(speech(&step(&mut e, &mut f, &p, 15_350)).is_empty());
-        e.shared_attack(&mut f, 77, GUID, p.position, 35, 15_500)
+        step(&mut e, &mut f, &p, 15_949);
+        let known = view(&f, p.position);
+        assert!((GUARD..=LAST).all(|id| known.contains(&id)), "first wingbeat");
+        let withdrawn = step(&mut e, &mut f, &p, 15_950);
+        assert!(withdrawn.changed && speech(&withdrawn).is_empty());
+        let (remaining, packets) = table
+            .shared_view(0, p.position, &f.interest_candidates(false), &known)
+            .unwrap();
+        assert!(remaining.contains(&GUID));
+        for id in GUARD..=LAST {
+            assert!(!remaining.contains(&id) && f.initialization(id).unwrap().is_empty());
+            let clear = packets.iter().position(|r| r.starts_with(&[35, 0, 11, 0])
+                && r[8..16] == id.to_le_bytes()).unwrap();
+            let removal = &packets[clear + 1];
+            assert!(removal.starts_with(&[35, 0, 3, 0, 1, 0]) && removal[6..14] == id.to_le_bytes());
+            assert_eq!(removal[14], 0, "no death animation");
+            assert_eq!(removal[15..19], 1200_i32.to_le_bytes());
+            assert_eq!(removal[19..], [0; 12]);
+        }
+        p.known_npcs = Some(remaining);
+        e.shared_attack(&mut f, 77, GUID, p.position, 35, 16_000)
             .unwrap();
         assert!(
             f.health(GUID) < hp,

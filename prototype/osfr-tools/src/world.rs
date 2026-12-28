@@ -600,7 +600,14 @@ impl NpcVisibility {
             }
         }
         let mut packets = Vec::new();
+        let withdrawing = transformed && next.contains(&crate::encounter::raven::GUID)
+            && !shared.iter().any(|npc| crate::encounter::raven::is_guard(npc.guid));
         for guid in known.difference(&next) {
+            if withdrawing && crate::encounter::raven::is_guard(*guid)
+            {
+                crate::encounter::raven::withdraw_guard(*guid, &mut packets);
+                continue;
+            }
             packets.push(crate::encounter::SharedFieldState::removal(*guid));
         }
         for npc in passive {
