@@ -120,9 +120,9 @@
     "hedge_guardian_2": {"definition": "hedge_guardian", "at": [671, 0.14, 693]},
     "hedge_guardian_3": {"definition": "hedge_guardian", "at": [658, -1.21, 546]},
     "hedge_guardian_4": {"definition": "hedge_guardian", "at": [670, -1.99, 443]},
-    "hedge_knight_1": {"definition": "hedge_knight", "at": [456, 7.07, 583], "heading": 1.571, "scale": 1.25},
+    "hedge_knight_1": {"definition": "hedge_knight", "at": [455, 7.075, 581], "heading": 1.571, "scale": 1.25},
     "hedge_knight_2": {"definition": "hedge_knight", "at": [458, 7.07, 609], "heading": 1.571, "scale": 1.25},
-    "hedge_knight_3": {"definition": "hedge_knight", "at": [450, 7.07, 615], "heading": 1.571, "scale": 1.25},
+    "hedge_knight_3": {"definition": "hedge_knight", "at": [449, 7.075, 616], "heading": 1.571, "scale": 1.25},
     "statue_1": {
       "definition": "snake_statue",
       "at": [730, 0.0, 894],
@@ -315,6 +315,10 @@
     }
   },
   "source": [
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Keep three Knights on the optional island. Place the first and third on the adjacent open ground, 2.24 m and 1.41 m from the estimated markers inside solid scenery. Walkable offsets use the client bw_snarling_hedges mesh, not captured transforms."
+    },
     {
       "kind": "client",
       "evidence": "Global.Text 21188 / 100827, 4788, 430643, 21376 and 18088. Models.txt 62 bear_vinegolem, 74 treesoldier, 75 forestgiantboss, 180 snake and 1937 sg_spawner_snake_01. ActorCompositeEffectDefinitions.xml 16366 snake-despawn / 16367 snake-spawn."
