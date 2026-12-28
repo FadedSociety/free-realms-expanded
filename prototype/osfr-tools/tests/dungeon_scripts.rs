@@ -3741,22 +3741,42 @@ fn darvon_announces_one_start_and_end_per_eight_second_storm() {
     let (boss, at) = actor(&fight, "boss");
     engine.attack(boss, at, WARRIOR, 0, now + 700).unwrap();
     let mut lines = Vec::new();
-    let mut pulses = Vec::new();
-    for ms in (800..=23_000).step_by(100) {
+    let mut hits = Vec::new();
+    let mut casts = Vec::new();
+    let mut funnel = None;
+    let mut stopped = None;
+    // Include the recovery: the recorded end call is not immediately covered by another start.
+    for ms in (800..=29_000).step_by(100) {
         let tick = engine.tick(at, WARRIOR, now + ms).unwrap();
-        if tick.replies.iter().any(|p| dome_effect(p, 16159)) {
-            pulses.push(ms);
+        for p in &tick.replies {
+            if p.starts_with(&[32, 0, 7, 0]) && p[4..12] == boss.to_le_bytes() {
+                hits.push((ms, u32::from_le_bytes(p[28..32].try_into().unwrap())));
+            }
+            if p.starts_with(&[35, 0, 41, 0]) && p[4..12] == boss.to_le_bytes() {
+                let id = i32::from_le_bytes(p[16..20].try_into().unwrap());
+                if id == 15678 {
+                    funnel = Some(p[4..16].to_vec());
+                }
+                casts.push((ms, id));
+            }
+            if p.starts_with(&[35, 0, 42, 0]) && funnel.as_deref() == Some(&p[4..16]) {
+                stopped = Some(ms);
+            }
         }
         for id in [94171, 94218] {
             lines.extend(captions(&tick.replies, boss, id).map(|hud| (ms, id, hud)));
         }
-        if lines.iter().any(|&(_, id, _)| id == 94218) { break; }
     }
-    // The brain starts the spell; the director delivers its signal on the next frame.
-    // The end is measured from the first pulse, not from that later delivery.
-    let first = *pulses.first().expect("missing Bladestorm");
-    assert_eq!(pulses, [first, first + 2000, first + 4000, first + 6000]);
-    assert_eq!(lines, [(first + 100, 94171, true), (first + 8000, 94218, true)]);
+    let start = lines.first().expect("missing Bladestorm").0;
+    // The signal and the first 100 ms wind-up land on the tick after the cast begins.
+    let end = start + 7900;
+    assert_eq!(lines, [(start, 94171, true), (end, 94218, true)]);
+    assert_eq!(casts, [(start, 15678), (end, 16159)]);
+    assert_eq!(stopped, Some(end));
+    let normal = hits.iter().find(|(ms, _)| *ms < start).expect("melee before storm").1;
+    let pulse = (normal * 3 + 1) / 2;
+    hits.retain(|(ms, _)| (start..end).contains(ms));
+    assert_eq!(hits, [(start, pulse), (start + 2000, pulse), (start + 4000, pulse), (start + 6000, pulse)]);
 }
 #[test]
 fn darvon_cages_can_be_skipped_or_finished_after_the_boss() {

@@ -224,7 +224,7 @@
     "wheel_coins": 77
   },
   "source": [
-    {"kind": "reconstructed", "evidence": "(R) Fight 14072 in sg_haunted_mines_150 needs one native load at the current arrival. client-baseline-20261220T065936Z landed 137.3 m away from the current entry; do not count it as a match."},
+    {"kind": "capture", "evidence": "client-baseline-20261228T050443Z: fight 14072 loaded sg_haunted_mines_150 (server-stdout.log:546–547,807–810, zone 1214). Archer 20, invulnerable, checkpoint travel, real hotbar, X exit, wheel and return. Arrival (29.6,10.807,78.1), lower eggs, upper Necrosis objective then Ironfist and three miners. The older 20261220T065936Z arrival was 137.3 m away."},
     {"kind": "client", "evidence": "Start panel: Images.txt 315 (icon_ui_combatstart_panelgraphicspider.dds); CombatPanels activity 91, not the Games thumbnail or marker."},
     {"kind": "client", "evidence": "Global.Text 5700, 71726, 76349, 139310, 70792 and 70922. Scene sg_haunted_mines_150, zone 1214. Models 52/743/53 (widows and queen), 10 (ghost miner), 71/73 (shamblers), 1918 (undead spawner)."},
     {"kind": "wiki", "evidence": "data/content/dungeons/haunted_mines.json: difficulty 5, zone 'Blackspore Swamp', enemies ['Foreman Ironfist', 'Necrosis', 'Black Widows', 'Ghost Dwarves', 'Necrowart Zombies', 'Hulking Shamblers', 'Ghost Dwarf', 'Hulking Shambler', 'Shambler Miner', 'Ghost Miner', 'Foreman Ironfist', 'Necrosis']."},
