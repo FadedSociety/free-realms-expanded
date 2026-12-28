@@ -98,14 +98,14 @@ impl Gameplay {
                     let coins = self.achievement_bindings.member_coins_for_fight(fight);
                     if coins > 0 && self.game_rules.membership.is_active_at(current_unix_seconds()) {
                         let bonus = crate::encounter::EncounterReward { coins, ..Default::default() };
-                        if let Some((paid, _)) = self.apply_encounter_reward(bonus, out)?
+                        if let Some(paid) = self.apply_encounter_reward(bonus, out)?
                             && let Some(engine) = self.encounter.as_mut()
                         {
-                            engine.record_paid_rewards(0, 0, paid);
+                            engine.record_paid_rewards(0, 0, paid.coins);
                             // 8aY9ZoM9MeQ 242 s: the member receipt appears at clear.
                             // It belongs only in the member bundle, never in collected piles.
                             out.replies.push(crate::kart_rewards::reward_bundle_toast(
-                                engine.me(), engine.me(), paid, 0,
+                                engine.me(), engine.me(), paid.coins, 0,
                             )?);
                         }
                     }

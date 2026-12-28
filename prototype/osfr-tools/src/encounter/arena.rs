@@ -276,6 +276,7 @@ impl EncounterEngine {
             d.objective_id,
             EncounterReward {
                 victory_wheel_coins: Some(wheel_coins),
+                victory_wheel_item: prize.as_ref().map(|_| d.reward_items.len()),
                 // (R) 50 job XP per battle win (half a rank on the
                 // local 100-XP curve); the cave's XP stays with the
                 // opening's own rewards.

@@ -7397,6 +7397,8 @@ fn check_hive_party_wheels(mut leader: EncounterEngine, fight: &Fight, now: u64)
         let prize = fight.rewards.wheel.iter().find(|p| p["job"] == job).unwrap();
         let item = prize["item_id"].as_i64().unwrap() as i32;
         assert_eq!(reward.items, [(item, 1)]);
+        assert_eq!(reward.victory_wheel_item, Some(0));
+        assert_eq!(coins.victory_wheel_item, None);
         assert!(reward.bonus_items.is_empty(), "the Hive has no extra drop roll");
         assert_eq!((reward.coins, reward.job_xp), (0, 228), "no wheel coins on item landings");
         let mut landings = win.replies.iter().filter(|p| p.starts_with(&[39, 0, 45]));

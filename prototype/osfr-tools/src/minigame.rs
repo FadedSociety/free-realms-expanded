@@ -153,16 +153,9 @@ impl Wheel {
 }
 
 impl WheelSlice {
-    /// The slot as a type-1 Item entry; its body is the base reader's (`0103c460`): hidden,
-    /// icon, tint, name, quantity, item id, parameter, empty string, text colour, members-only.
+    /// The slot as a type-1 Item entry.
     pub fn row(&self) -> RewardBundleRow {
-        let mut body = vec![0];
-        let quantity = i32::try_from(self.quantity).unwrap_or(1);
-        for value in [self.icon_id, 0, self.name_id, quantity, self.item_id, 0, 0, 0] {
-            body.extend(value.to_le_bytes());
-        }
-        body.push(0);
-        RewardBundleRow { type_id: 1, body }
+        crate::rewards::item_row(self.item_id, self.name_id, self.icon_id, 0, self.quantity)
     }
 }
 
@@ -173,9 +166,19 @@ impl WheelSlice {
 /// guids, icon and name; the entry count, each entry's type and body; a trailing word. Empty, it
 /// is the 69 bytes the reader needs before any entry.
 pub(crate) fn reward_bundle(coins: u32, rows: &[RewardBundleRow]) -> Vec<u8> {
-    let mut bytes = vec![0];
-    let coins = i32::try_from(coins.min(MAX_REWARD_AMOUNT)).unwrap_or(0);
-    for value in [coins, 0, 0, 0, 0, 0] {
+    bundle_body(false, coins.min(MAX_REWARD_AMOUNT), 0, rows)
+}
+
+/// The same body holds already-paid score-screen rows, with success set and
+/// the extra instance word on each Item. Only wheel previews cap the coins.
+pub(crate) fn bundle_body(
+    success: bool,
+    coins: u32,
+    stars: u32,
+    rows: &[RewardBundleRow],
+) -> Vec<u8> {
+    let mut bytes = vec![u8::from(success)];
+    for value in [coins, stars, 0, 0, 0, 0] {
         bytes.extend(value.to_le_bytes());
     }
     bytes.extend(1.0f32.to_le_bytes());

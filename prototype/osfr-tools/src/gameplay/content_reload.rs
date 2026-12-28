@@ -92,6 +92,7 @@ impl Gameplay {
             if path.is_file() {
                 if let Some(encounter) = self.encounter.as_mut() {
                     encounter.reload_field_battles(&path)?;
+                    encounter.bind_prize_tints(&self.inventory);
                     if let Some(visibility) = self.npc_visibility.as_mut() {
                         visibility.add_battle_spawners(encounter);
                         visibility.sync_quest_actors(self.npc_quests.as_ref(), Some(encounter));

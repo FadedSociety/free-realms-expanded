@@ -532,6 +532,8 @@ pub struct EncounterReward {
     pub coins: u32,
     /// Only a victory carries a results card. The wheel displays this part of `coins` itself.
     pub victory_wheel_coins: Option<u32>,
+    /// Index in `items` already displayed by the wheel landing (39/45), if any.
+    pub victory_wheel_item: Option<usize>,
     /// (Source, recipient) for a private mid-run grant shown again in the results total.
     pub reward_toast: Option<(u64, u64)>,
     pub items: Vec<(i32, u32)>,

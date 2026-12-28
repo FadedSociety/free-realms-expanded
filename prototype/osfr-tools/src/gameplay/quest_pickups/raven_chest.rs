@@ -70,16 +70,7 @@ impl Gameplay {
         };
         for ((item_id, _), &(instance, quantity)) in ITEMS.into_iter().zip(&grant.granted) {
             let item = inventory.presentation(item_id)?;
-            let mut row = crate::minigame::WheelSlice {
-                item_id,
-                name_id: item.name_id,
-                icon_id: item.icon_id,
-                quantity,
-                gender: 0,
-            }
-            .row();
-            row.body.extend(instance.to_le_bytes());
-            display.rows.push(row);
+            display.rows.push(crate::rewards::granted_item(item_id, item, instance, quantity));
         }
         let mut staged = self.clone();
         staged.inventory = inventory;

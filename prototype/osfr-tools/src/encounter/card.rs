@@ -34,6 +34,19 @@ impl FieldBattle {
 }
 
 impl EncounterEngine {
+    /// Field cards and their instanced dungeons own separate copies of the wheel.
+    /// Resolve both after loading entrances, but don't dye an authored substitute icon.
+    pub(crate) fn bind_prize_tints(&mut self, inventory: &crate::inventory::Inventory) {
+        let dungeons = Arc::make_mut(&mut self.content).dungeons.iter_mut();
+        let battles = Arc::make_mut(&mut self.battles).iter_mut();
+        for prize in dungeons.flat_map(|d| &mut d.prizes).chain(battles.flat_map(|b| &mut b.prizes)) {
+            prize.icon_tint = match inventory.presentation(prize.item_id) {
+                Ok(item) if item.icon_id == prize.icon_id => item.icon_tint,
+                _ => 0,
+            };
+        }
+    }
+
     /// The rows a card lists: every goal of the encounter's fight file that shows a row, each
     /// with the total the fight starts it at, else the encounter's one goal, named by its own
     /// text, with `total` (one completion or the roster).
@@ -55,19 +68,24 @@ impl EncounterEngine {
 
     /// ScoreScreen:ParseRewards reads the first bundle; SpinLootWheel adds the
     /// selected preview slot separately. 39/68 replaces all three bundles.
-    pub(crate) fn victory_display(&self, coins: u32, stars: u32) -> io::Result<Option<Vec<u8>>> {
+    pub(crate) fn victory_display(
+        &self,
+        coins: u32,
+        stars: u32,
+        items: &[crate::rewards::RewardBundleRow],
+    ) -> io::Result<Option<Vec<u8>>> {
         use crate::minigame::{RunMode, RunSpec, reward_update_packet};
         let paid = self.fight_state.seen.paid;
         let coins = coins.saturating_add(paid.coins);
         let stars = stars.saturating_add(paid.stars);
-        if coins == 0 && stars == 0 && paid.member == 0 {
+        if coins == 0 && stars == 0 && paid.member == 0 && items.is_empty() {
             return Ok(None);
         }
         let active = self.state.active.as_ref().ok_or_else(|| invalid("no active battle"))?;
         let d = self.dungeon().ok_or_else(|| invalid("no battle for results"))?;
         let id = d.id as i32;
         let mut spec = RunSpec::empty(id, 4, RunMode::Encounter { encounter_id: id, player_guid: self.me() });
-        spec.reward_bundles = crate::world_challenge::wire::bundle(true, coins, stars);
+        spec.reward_bundles = crate::minigame::bundle_body(true, coins, stars, items);
         spec.reward_bundles.extend(prize_bundle(&[], paid.member));
         spec.reward_bundles.extend(prize_bundle(&wheel_rows(&d.prizes, self.player_profile), d.wheel_coins));
         reward_update_packet(active.instance_id, &spec).map(Some)
@@ -235,6 +253,8 @@ pub(super) struct Prize {
     pub item_id: i32,
     pub name_id: i32,
     pub icon_id: i32,
+    #[serde(skip)]
+    icon_tint: i32,
     #[serde(default = "one")]
     pub quantity: u32,
     #[serde(default)]
@@ -300,14 +320,49 @@ pub(super) fn landing_bundle(landing: &Landing) -> Vec<u8> {
 /// quantity, item id, param, empty string, text colour, members-only. Empty, it is 69 bytes.
 pub(super) fn prize_bundle(prizes: &[Prize], coins: u32) -> Vec<u8> {
     let rows: Vec<crate::rewards::RewardBundleRow> = (prizes.iter())
-        .map(|p| {
-            let mut body = vec![0]; // hidden
-            for v in [p.icon_id, 0, p.name_id, p.quantity as i32, p.item_id, 0, 0, 0] {
-                body.extend(v.to_le_bytes());
-            }
-            body.push(0); // members only
-            crate::rewards::RewardBundleRow { type_id: 1, body }
-        })
+        .map(|p| crate::rewards::item_row(p.item_id, p.name_id, p.icon_id, p.icon_tint, p.quantity))
         .collect();
     crate::minigame::reward_bundle(coins, &rows)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::le::i32 as int;
+
+    #[test]
+    fn trove_wheel_matches_the_medic_shirt_from_door_to_landing() {
+        let content = crate::content::bundled_content();
+        let release = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+        let inventory = crate::inventory::Inventory::load(&release, None).unwrap();
+        let mut engine = EncounterEngine::load(&content, None).unwrap();
+        engine.load_field_battles(&content.join("field_battles.json")).unwrap();
+        engine.bind_prize_tints(&inventory);
+        engine.set_player_guid(77);
+        engine.set_player_job(11, 20);
+
+        // The preview follows two empty bundles; each item occupies 38 bytes.
+        let check = |packet: &[u8], at: usize, id, icon, tint| {
+            assert_eq!(int(packet, at + 21), Some(id));
+            assert_eq!(int(packet, at + 5), Some(icon));
+            assert_eq!(int(packet, at + 9), Some(tint));
+        };
+        let first = 72 + 2 * 69 + 65;
+        let door = engine.reopen_battle_screen(14041, 11);
+        check(&door[0], first, 76090, 5786, 235);
+        check(&door[0], first + 4 * 38, 3082, 731, 0);
+        // Negative tint on the mystery pack; substitute art on the mallet.
+        check(&engine.reopen_battle_screen(14044, 11)[0], first + 3 * 38, 10482, 973, 0);
+        check(&engine.reopen_battle_screen(12303, 11)[0], first, 76471, 3955, 0);
+
+        let home = CharacterState { guid: 77, zone_id: 0, position: [0.; 3], rotation: [0., 0., 1.] };
+        engine.begin(14041, home, 11).unwrap();
+        let d = engine.dungeon().unwrap();
+        let ready = engine.details(d, engine.state.active.as_ref().unwrap(), true);
+        check(&ready, first, 76090, 5786, 235);
+        let victory = engine.victory_display(1, 0, &[]).unwrap().unwrap();
+        check(&victory, 40 + 2 * 69 + 65, 76090, 5786, 235);
+        let slot = spin(&d.prizes, 11, d.wheel_coins, 0).unwrap();
+        check(&landing_bundle(&slot), 65, 76090, 5786, 235);
+    }
 }

@@ -1045,6 +1045,7 @@ impl Gameplay {
                     visibility.add_battle_spawners(engine);
                 }
             }
+            engine.bind_prize_tints(&inventory);
         }
         let ambient_actors: Vec<_> = npc_visibility
             .as_ref()
@@ -4336,11 +4337,12 @@ impl Gameplay {
         let mut victory = None;
         for reward in result.rewards {
             let wheel = reward.victory_wheel_coins;
-            if let Some((coins, stars)) = self.apply_encounter_reward(reward, out)?
+            if let Some(mut paid) = self.apply_encounter_reward(reward, out)?
                 && let Some(wheel) = wheel
             {
                 // The wheel displays its own landing, not a second base award.
-                victory = Some((coins - wheel, stars));
+                paid.coins -= wheel;
+                victory = Some(paid);
             }
         }
         self.credit_combat(
@@ -4353,9 +4355,9 @@ impl Gameplay {
         )?;
         // Clear and win can arrive together. Build the card after personal credit,
         // but send it before GameOver. Leave can already have closed the battle.
-        if let Some((coins, stars)) = victory
+        if let Some(paid) = victory
             && let Some(battle) = self.encounter.as_ref().filter(|e| e.active())
-            && let Some(update) = battle.victory_display(coins, stars)?
+            && let Some(update) = battle.victory_display(paid.coins, paid.stars, &paid.items)?
         {
             out.replies.insert(before_results, update);
         }
