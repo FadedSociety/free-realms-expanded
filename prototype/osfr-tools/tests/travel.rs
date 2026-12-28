@@ -570,7 +570,7 @@ fn no_table_or_gate_teleport_lands_inside() {
         );
     }
 
-    for id in [60i64, 64, 71, 78, 84, 90] {
+    for id in [60i64, 62, 64, 71, 78, 84, 90] {
         let point = points
             .iter()
             .find(|p| p["id"].as_i64().unwrap() == id)
@@ -585,8 +585,12 @@ fn no_table_or_gate_teleport_lands_inside() {
             // pass the server's range test but traps the player on the wrong side.
             assert!(spawn[2] < pos[2]);
         }
-        if matches!(id, 64 | 71 | 78) {
-            // A sideways arrival leaves the hedge in view and no X prompt.
+        if id == 62 {
+            // The path is on the +Z side of the hive steps.
+            assert!(spawn[2] > pos[2]);
+        }
+        if matches!(id, 62 | 64 | 71 | 78) {
+            // Facing away can leave the player in range but without an X prompt.
             assert!(d <= 7.0, "{name}: beyond interaction range");
             let facing = vec3(&point["facing"]);
             assert!((pos[0] - spawn[0]) * facing[0] + (pos[2] - spawn[2]) * facing[2] > 0.99 * d);
