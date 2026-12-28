@@ -308,10 +308,15 @@ pub fn locate(quest_id: u32, objective: &QuestObjective, places: &Places) -> Opt
             (*npc_id, OPEN_WORLD_ZONE, (places.npc)(*npc_id)?)
         }
         ObjectiveKind::KillActorKind { actor_kind_id } => {
-            // A field enemy of the kind wins; a kind that only fights inside a battle
-            // points at that battle's marker (R: the lowest battle id that fields it).
-            let (guid, position) =
-                (places.enemy)(*actor_kind_id, None).or_else(|| (places.battle_enemy)(*actor_kind_id))?;
+            // Lugabow sends the Archer to the Greenwood clearing, Hilforn to the lake
+            // (D2kwVKfYErU 494, 1034, 1198). The same kinds have remote field spawns;
+            // this is a direction, not a restriction on which kills count.
+            let (guid, position) = match (quest_id, *actor_kind_id) {
+                (3_010_005, 1_638) => (places.battle)(14_076),
+                (3_010_007 | 3_010_008, 1_294) => (places.battle)(14_010),
+                _ => (places.enemy)(*actor_kind_id, None)
+                    .or_else(|| (places.battle_enemy)(*actor_kind_id)),
+            }?;
             (guid, OPEN_WORLD_ZONE, position)
         }
         ObjectiveKind::Kill { rule } => {
