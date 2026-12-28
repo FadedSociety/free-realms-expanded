@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import secrets
 import shutil
 import subprocess
@@ -238,8 +239,10 @@ def copy_fixed_inputs(target: Path) -> tuple[int, int, int]:
         source = JOURNAL_PACKAGE / "locale" / name
         copy_file(source, JOURNAL_PACKAGE / "locale", target / "client-locale" / name)
 
-    terrain_files = sorted(TERRAIN.glob("zone_*.hgt"))
-    if not terrain_files:
+    # Multi-level rooms have collision but no height grid. Keep the bake's
+    # private input manifests out of the bundle.
+    terrain_files = sorted(p for p in TERRAIN.iterdir() if re.fullmatch(r"zone_[0-9]+\.(hgt|obs)", p.name))
+    if not any(p.suffix == ".hgt" for p in terrain_files):
         raise ValueError("no terrain height grids were found")
     for source in terrain_files:
         copy_file(source, TERRAIN, target / "terrain" / source.name)
