@@ -5969,6 +5969,48 @@ fn lost_explorer_hovers_through_the_shimmer_before_its_first_swing() {
 }
 
 #[test]
+fn a_cave_chaser_rounds_a_short_gap_on_either_side_without_leaving_the_floor() {
+    use osfr_tools::{obstacles::ZoneObstacles, terrain::Terrain};
+    let mut base = shipped_engine();
+    base.set_player_guid(77);
+    base.set_player_job(BRAWLER, 20);
+    base.begin(14007, at([0.; 3]), BRAWLER).unwrap();
+    base.on_zone_ready(BRAWLER, 1000).unwrap();
+    base.toggle_god();
+    let (cray, [x, y, z]) = actor(base.fight_run().unwrap().definition(), "west_1");
+    for side in [-1., 1.] {
+        let mut engine = base.clone();
+        let mut faces = Vec::new();
+        // Only one narrow strip connects the two platforms. A straight chase stalls.
+        for (start, end, inner) in [(-1., 2., -0.1), (2., 4., 0.2), (4., 9., -0.1)] {
+            let a = [x + start, y, z + side * inner];
+            let b = [x + end, y, z + side * inner];
+            let c = [x + end, y, z + side * 3.];
+            let d = [x + start, y, z + side * 3.];
+            faces.extend([[a, b, c], [a, c, d]]);
+        }
+        let dir = scratch::Scratch::new("cave-bend");
+        let mesh = ZoneObstacles::from_world_triangles(faces, 8.).unwrap();
+        fs::write(dir.path().join("zone_1204.obs"), mesh.to_bytes()).unwrap();
+        engine.set_terrain(Some(std::sync::Arc::new(Terrain::load(dir.path()).unwrap())));
+        let player = [x + 7., y, z];
+        let mut crossed = false;
+        let mut gap = 7.;
+        for now in (1100..=4000).step_by(100) {
+            engine.tick(player, BRAWLER, now).unwrap();
+            let (_, p, _) = engine.standing_enemies().into_iter().find(|e| e.0 == cray).unwrap();
+            assert!((p[1] - y).abs() < 0.01);
+            if p[0] > x + 2. && p[0] < x + 4. {
+                assert!((p[2] - z) * side >= 0.199, "unsupported step: {p:?}");
+                crossed = true;
+            }
+            gap = (p[0] - player[0]).hypot(p[2] - player[2]);
+        }
+        assert!(crossed && gap <= 2.6, "chaser stalled {gap} m away on side {side}");
+    }
+}
+
+#[test]
 fn a_model_only_cave_chase_stops_at_the_end_of_its_deck() {
     use osfr_tools::{obstacles::ZoneObstacles, terrain::Terrain};
     let mut engine = shipped_engine();

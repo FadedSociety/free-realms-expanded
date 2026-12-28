@@ -905,14 +905,20 @@ impl ArenaSim {
                             let to_rail = left * side / (side - r.side(goal));
                             raw[1] = from[1] + (goal[1] - from[1]) * (step / to_rail.max(step));
                         }
-                        if let Some(next) = walk_step(t.ground, from, raw) {
+                        let next = walk_step(t.ground, from, raw).or_else(|| {
+                            if !t.dungeon || rail.is_some() || ring.is_some() {
+                                return None;
+                            }
+                            chase_around(t.ground, from, raw, goal)
+                        });
+                        if let Some(next) = next {
                             let face = (melee && distance(next, position) <= reach)
                                 .then(|| facing(next, position)).flatten();
                             if let Some(memory) = self.brains.get_mut(&guid) {
                                 memory.combat_pose = face.map(|dir| (next, dir));
                             }
                             states[i].position = next;
-                            out.replies.push(movement(guid, next, face.or_else(|| facing(from, goal)).unwrap_or_default()));
+                            out.replies.push(movement(guid, next, face.or_else(|| facing(from, next)).unwrap_or_default()));
                             if self.moving.insert(guid) {
                                 out.replies.push(animation(guid, 3, true));
                             }
@@ -1368,6 +1374,27 @@ fn walk_step(ground: &Ground, from: [f32; 3], raw: [f32; 3]) -> Option<[f32; 3]>
         return None;
     }
     supported_position(ground, from, raw).filter(|&to| clear_walk(ground, from, to))
+}
+
+/// Skirt a steep seam without crossing a wall or spending more than this tick's pace.
+fn chase_around(ground: &Ground, from: [f32; 3], raw: [f32; 3], goal: [f32; 3]) -> Option<[f32; 3]> {
+    let (dx, dz) = (raw[0] - from[0], raw[2] - from[2]);
+    let left = horizontal_distance(from, goal);
+    let turn = |ahead: f32, side: f32| {
+        let x = from[0] + ahead * dx + side * dz;
+        let z = from[2] + ahead * dz - side * dx;
+        let candidate = [x, raw[1], z];
+        if horizontal_distance(candidate, goal) >= left {
+            return None;
+        }
+        walk_step(ground, from, candidate)
+    };
+    // Try 70° first. On narrow lips (Fauzz's return lane), a full step can
+    // overshoot the supporting face. Keep the nearly sideways step short.
+    turn(0.34, 0.94).or_else(|| turn(0.34, -0.94)).or_else(|| {
+        let scale = (0.6 / horizontal_distance(from, raw)).min(1.);
+        turn(0.087 * scale, 0.996 * scale).or_else(|| turn(0.087 * scale, -0.996 * scale))
+    })
 }
 
 /// On a descending step off a deck, sweep to the edge before dropping.
