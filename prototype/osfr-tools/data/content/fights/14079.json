@@ -288,6 +288,7 @@
     "wheel_coins": 132
   },
   "source": [
+    {"kind": "capture", "evidence": "Combat guest 20261228T070453Z-70a56fd9: 57 defeats; fourth cage after the boss awarded the Archer quiver. Guest 20261228T073227Z-2f0cb75f with room collision: upper-deck pursuers stayed at Y24.41 when the player fell to Y14.02. Chest paid 13 once. Eight-second storm ends in blue; discharge appears wider than filmed. Assisted checkpoint travel."},
     {"kind": "video", "evidence": "7CQfL2pduVk 40 and 138s: 13 coins after Bruisers. 164–166s: Treasure Chest prompt at the third cage, not the materials below the gallery at 178s. 0zaBCoCATxA 134–162s: a different Mystery Chest near the boss, manual exit, Ninja wheel and Power Shard of Vitality IV."},
     {"kind": "wiki", "evidence": "Darvon's Descent revision 49144 lines 30–92: up to 364 Stars, 229 member coins, 132 on the wheel. Fourth rescue grants one random matching piece from Bobtailed/Bodkin, Barnburner/Stick and Move, Hydrostatic/Pressure Wave, Kanja/Sensei, High Initiative/Threat Range or Adherent/Disciple."},
     {"kind": "reconstructed", "evidence": "(R) Use the Stars ceiling without a historical score curve; no separate flat coin grant. Gender-neutral tier IV slots; color odds unknown. Upper deck radar fit, chest facing, lock and opening follow Mushroom Cavern. Chest payout not visible; estimate one Bruiser purse."},
