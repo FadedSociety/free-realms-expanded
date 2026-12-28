@@ -333,8 +333,18 @@ fn reach(disposition: i32, enemy: bool, instance: bool) -> i32 {
     }
 }
 
-/// The server accepts a pickup click within the same reach it advertises in AddNpc.
 pub(super) const OBJECT_REACH: i32 = 3;
+
+// The native Coin Drop prompt offered X at 3.36 m in Frostfang. Use one
+// explicit range for that prompt, mouse interaction and server validation.
+pub(super) const COIN_REACH: i32 = 4;
+
+pub(super) fn spawn_coin(template: &[u8], actor: &Actor) -> Vec<u8> {
+    let mut packet = spawn_actor(template, actor, actor.position, 1, None, COIN_REACH, STANDING);
+    // Coin actors have no inline strings before AddNpc's prompt distance.
+    packet[237..241].copy_from_slice(&(COIN_REACH as f32).to_le_bytes());
+    packet
+}
 
 /// Live's AddNpc reach for an instance hostile (p12).
 const INSTANCE_ENEMY_REACH: i32 = 100;

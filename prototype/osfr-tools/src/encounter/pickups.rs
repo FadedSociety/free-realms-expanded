@@ -472,7 +472,11 @@ impl EncounterEngine {
             ..Default::default()
         };
         // Disposition 1 (neutral): 0 is hostile and would be Tab-targeted.
-        out.replies.push(self.spawn(&actor, position, 1));
+        out.replies.push(if coin {
+            wire::spawn_coin(&self.content.template, &actor)
+        } else {
+            self.spawn(&actor, position, 1)
+        });
         let burst_until_ms = coin.then(|| {
             out.replies
                 .push(wire::attach(guid, PICKUP_TAG, COIN_DROP_EFFECT, kill.0));
@@ -530,7 +534,7 @@ impl EncounterEngine {
             }
             let landed = drop.stop_burst(&mut out.replies);
             let in_reach = if clicked.is_some() {
-                distance(position, drop.position) <= wire::OBJECT_REACH as f32
+                distance(position, drop.position) <= wire::COIN_REACH as f32
                     && power_ups.kind(&drop.kind).is_some_and(|k| k.coins_by_tier.is_some())
             } else {
                 horizontal_distance(position, drop.position) <= power_ups.pickup.radius as f32
