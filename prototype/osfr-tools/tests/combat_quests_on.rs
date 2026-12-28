@@ -816,8 +816,14 @@ fn play(base: &EncounterEngine, file: &Value) -> (u32, BTreeSet<u32>) {
         assert!(matches!(won.rewards[0].items.last(), Some((75853..=75858, 1))));
     }
     // The file's coins, and the wheel's coin slot when the wheel stops on it (rc-0137).
-    let coins = file["rewards"]["coins"].as_u64().unwrap_or(0)
-        + file["rewards"]["bonus"]["coins"].as_u64().unwrap_or(0);
+    // A bonus purse flagged `bonus_currency_on_completion` is paid as its own reward
+    // when the bonus goal completes, not with the primary win.
+    let bonus_coins = if file["rewards"]["bonus_currency_on_completion"].as_bool().unwrap_or(false) {
+        0
+    } else {
+        file["rewards"]["bonus"]["coins"].as_u64().unwrap_or(0)
+    };
+    let coins = file["rewards"]["coins"].as_u64().unwrap_or(0) + bonus_coins;
     let slot = file["rewards"]["wheel_coins"].as_u64().unwrap_or(0);
     let paid = u64::from(won.rewards[0].coins);
     assert!(

@@ -7914,7 +7914,7 @@ fn the_bixie_hive_plays_waves_bonus_boss_then_results() {
     engine.set_player_guid(77);
     // No intervening tick on the walk from the last worker: the promise is timed from
     // reaching the Queen, not the stale clock at the previous interaction.
-    now += 12_000;
+    now += 8_000;
     let met = engine.tick(queen_at, BRAWLER, now).unwrap();
     assert_eq!(queen_lines(&met.replies), [QUEEN_LINES[0]]);
     let mut all = met.replies;

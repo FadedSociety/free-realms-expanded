@@ -2030,8 +2030,12 @@ fn price<'a>(
         return Err(ORDER_FAILURE);
     }
     let listing = if let Some(row) = offer {
+        // A winter outfit's party offer is the discounted view of its own Marketplace
+        // listing; any other bundle that is already a listing takes the Marketplace path.
+        let same_listing = catalogue.listing(row.bundle_id)
+            .is_some_and(|listed| listed.item_id == row.item_id);
         if detail.quantity != 1 || row.bundle_id != detail.bundle_id
-            || catalogue.listing(row.bundle_id).is_some()
+            || (catalogue.listing(row.bundle_id).is_some() && !same_listing)
             || catalogue.config.pack_contents.contains_key(&row.item_id)
             || row.deed
             || row.ride
