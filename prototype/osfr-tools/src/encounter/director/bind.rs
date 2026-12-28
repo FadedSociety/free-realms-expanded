@@ -871,10 +871,20 @@ impl EncounterEngine {
         self.apply_director(run, acts, now_ms, out);
     }
 
+    fn hide_roller(run: &mut Run, i: usize, out: &mut EncounterOutcome) {
+        let guid = run.def.guid(Some(i));
+        if run.bind.shown.remove(&guid) {
+            if pose_of(&run.def, i).is_some_and(|pose| pose.effect > 0) {
+                out.replies.push(wire::detach(guid, POSE_TAG));
+            }
+            out.replies.push(remove(guid));
+        }
+    }
+
     /// A roll is evaluated against elapsed run time, not integrated once per
     /// viewer. Recreate at the top instead of interpolating back uphill.
     fn roll_hazards(&mut self, run: &mut Run, now_ms: u64, out: &mut EncounterOutcome) {
-        let def = &run.def;
+        let def = run.def.clone();
         let Some(start) = run.started else { return };
         for &(i, length) in &def.rollers {
             let slot = &def.roster[i];
@@ -903,11 +913,14 @@ impl EncounterEngine {
                 let previous = run.bind.rolling.insert(i, (at, pass));
                 if previous.is_some_and(|(_, old)| old != pass) {
                     self.arena.stop_floor(Some(guid), out);
-                    out.replies.push(remove(guid));
-                    self.send_extra(run, guid, out);
+                    Self::hide_roller(run, i, out);
                 }
-                if run.bind.walking.insert(i) {
-                    out.replies.push(animation(guid, 3, true));
+                // Spawn at the staggered position, never drag a trail back up the hill.
+                if run.bind.shown.insert(guid) {
+                    self.send_extra(run, guid, out);
+                    if pose_of(&def, i).is_none() {
+                        out.replies.push(animation(guid, 3, true));
+                    }
                 }
                 let heading = arena_ai::facing(a, b).unwrap_or_default();
                 out.replies.push(movement(guid, at, heading));
@@ -1521,7 +1534,13 @@ impl EncounterEngine {
         for act in acts {
             match act {
                 // `show` spawns the door and starts its marker clock for new and restored runs.
-                DirectorAct::OpenExit => self.arena.stop_floor(None, out),
+                DirectorAct::OpenExit => {
+                    self.arena.stop_floor(None, out);
+                    for &(i, _) in &def.rollers {
+                        Self::hide_roller(run, i, out);
+                    }
+                    run.bind.rolling.clear();
+                }
                 DirectorAct::Animation { slot, id } => {
                     out.replies.push(wire::animation(def.guid(Some(slot)), id, false));
                 }
@@ -1830,6 +1849,10 @@ impl EncounterEngine {
         for i in (0..def.roster.len()).filter(|&i| def.roster[i].side == Side::Ally) {
             let guid = def.guid(Some(i));
             if matches!(run.lives[i], Life::Alive | Life::Used) {
+                // roll_hazards owns their initial position and removal at the exit.
+                if !def.rollers.is_empty() && def.actors.get(&def.roster[i].key).is_some_and(|row| row.rolling.is_some()) {
+                    continue;
+                }
                 if run.bind.shown.insert(guid) {
                     self.send_extra(run, guid, out);
                 }

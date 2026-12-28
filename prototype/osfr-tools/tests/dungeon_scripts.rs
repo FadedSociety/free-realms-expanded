@@ -2415,7 +2415,20 @@ fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
         let p = packets.iter().find(|p| p.starts_with(&[125, 0]) && p[2..10] == id.to_le_bytes()).unwrap();
         f32::from_le_bytes(p[14..18].try_into().unwrap())
     };
-    assert!(y("boulder_1") > y("boulder_2") && y("boulder_2") > y("boulder_3"));
+    let rollers = ["boulder_1", "boulder_2", "boulder_3", "boulder_4"];
+    assert!(rollers.windows(2).all(|pair| y(pair[0]) > y(pair[1])));
+    // 4yBJN2HL04o 74s: four moving orange fireballs, not four stacked spawn points.
+    let rejoined = engine.on_zone_ready(WARRIOR, now + 400).unwrap();
+    for key in rollers {
+        let guid = actor(&fight, key).0;
+        let spawn = quest_marker_packets::spawn_index(&rejoined.replies, guid).unwrap();
+        let npc = osfr_tools::startup_world::parse_add_npc(&rejoined.replies[spawn]).unwrap();
+        assert_eq!((npc.model_id, npc.hide_nameplate, npc.unknown_flag_41), (271, 1, 0));
+        let movement = packets.iter().find(|p| p.starts_with(&[125, 0]) && p[2..10] == guid.to_le_bytes()).unwrap();
+        assert_eq!(npc.position[0], f32::from_le_bytes(movement[10..14].try_into().unwrap()));
+        assert!(rejoined.replies[spawn + 1..].iter().any(|p| p.starts_with(&[35, 0, 41, 0])
+            && p[4..12] == guid.to_le_bytes() && p[16..20] == 5483_i32.to_le_bytes()));
+    }
     assert_eq!(engine.fight_run().unwrap().alive("training"), 0);
     talk_in_run(&mut engine, &fight, "commander", &mut now);
     for i in 1..=5 {
@@ -2439,6 +2452,11 @@ fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
     let boss = actor(&fight, "boss").0;
     let passed = warrior_kill_packets(&mut engine, boss, &mut now);
     assert!(said(&passed, boss, 91781));
+    for key in rollers {
+        let guid = actor(&fight, key).0.to_le_bytes();
+        assert!(passed.iter().any(|p| p.starts_with(&[35, 0, 42, 0]) && p[4..12] == guid));
+        assert!(passed.iter().any(|p| p.starts_with(&[35, 0, 3, 0]) && p[6..14] == guid));
+    }
     assert!(passed.iter().any(|p| p.starts_with(&[35, 0, 28, 0]) && p[4..12] == boss.to_le_bytes()
         && p[12..16] == 2_i32.to_le_bytes()));
     assert!(!passed.iter().any(|p| p.starts_with(&[35, 0, 3, 0]) && p[6..14] == boss.to_le_bytes()));
@@ -2446,6 +2464,9 @@ fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
     let spawn = quest_marker_packets::spawn_index(&reload.replies, boss).unwrap();
     let commander = osfr_tools::startup_world::parse_add_npc(&reload.replies[spawn]).unwrap();
     assert_eq!((commander.name_string_id, commander.disposition), (90308, 2));
+    for key in rollers {
+        assert!(quest_marker_packets::spawn_index(&reload.replies, actor(&fight, key).0).is_none());
+    }
     assert!(!reload.replies.iter().any(|p| p.starts_with(&[35, 0, 5, 0]) && p[4..12] == boss.to_le_bytes()));
     assert!(reload.rewards.is_empty());
     take_dungeon_exit(&mut engine, &fight, now);
