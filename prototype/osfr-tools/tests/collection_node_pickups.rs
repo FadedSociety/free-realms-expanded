@@ -300,6 +300,8 @@ fn dungeon_materials_follow_the_active_job_and_cannot_be_replayed() {
         (14037, 1403701, 32, 716, 76711, 23708, 1583, 0),
         (14037, 1403701, 35, 696, 76715, 0, 1615, 5),
         (14039, 1403901, 35, 696, 76715, 23745, 1620, 4), // kzQwygvZGos 152–156
+        (14075, 1407501, 2, 710, 76703, 23574, 1449, 3), // aqvZX0lVUhY 118s; no roll shown
+        (14075, 1407501, 35, 696, 76715, 23736, 1611, 1),
         (14034, 1403401, 2, 711, 76703, 23590, 1465, 1),
         (14034, 1403402, 11, 707, 76705, 23614, 1489, 1),
         (14034, 1403403, 35, 697, 76715, 23749, 1624, 1),
@@ -331,10 +333,15 @@ fn dungeon_materials_follow_the_active_job_and_cannot_be_replayed() {
         let packets = game.update_npc_visibility(&who).unwrap();
         let spawn = parsed(&packets, node.guid);
         assert_eq!((spawn.model_id, spawn.name_string_id), (model, name));
-        let (subtitle, sparkle) = if matches!(fight, 14012 | 14016 | 14037 | 14039) { (-1, 5742) } else { (RARE_SUBTITLE, 5740) };
+        let (subtitle, sparkle) = if matches!(fight, 14012 | 14016 | 14037 | 14039 | 14075) { (-1, 5742) } else { (RARE_SUBTITLE, 5740) };
         assert_eq!((spawn.hide_nameplate, spawn.sub_text_name_string_id), (0, subtitle));
         assert!(spawn.is_interactable != 0);
         assert_eq!(spawn.composite_effect_id, sparkle);
+        if fight == 14075 {
+            // Interact from the recorded approach, not from inside the crates.
+            who.position = [171.1, -7.85, 265.8];
+            view(&mut game, &who);
+        }
         if fight == 14037 {
             // The boardwalk directly above the crate and the actual chest approach.
             assert!(spawn.unknown_float_51 > 0.0 && spawn.unknown_float_51 < 5.34);
