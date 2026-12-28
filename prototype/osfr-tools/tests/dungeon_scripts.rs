@@ -4136,6 +4136,8 @@ fn check_chest(id: u32, key: &str, coins: u32, pull: Option<&str>) {
         now += 100;
         let attempt = engine.handle(&click(chest), 78, pos, WARRIOR, now).unwrap();
         assert_eq!(attempt.rewards.iter().map(|r| r.coins).sum::<u32>(), expected);
+        let toasts = attempt.rewards.iter().filter_map(|r| r.reward_toast);
+        assert!(toasts.eq((expected > 0).then_some((chest, 78))));
     }
 }
 

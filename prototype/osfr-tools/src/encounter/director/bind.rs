@@ -2132,7 +2132,11 @@ impl EncounterEngine {
                 out.replies.push(wire::animation(guid, chest.open_animation, false));
                 out.replies.push(composite_effect(guid, chest.effect, slot.spot));
                 if !self.in_rehearsal() {
-                    out.rewards.push(EncounterReward { coins: chest.coins, ..Default::default() });
+                    out.rewards.push(EncounterReward {
+                        coins: chest.coins,
+                        reward_toast: Some((guid, member)),
+                        ..Default::default()
+                    });
                 }
             }
             return;
