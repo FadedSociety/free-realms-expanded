@@ -47,7 +47,7 @@
       "area": { "radius": 10.0, "max_targets": 16 },
       "damage_by_tier": [1.0, 1.75, 3.06, 5.36, 9.38],
       "burn": { "multiplier": 0.25, "duration_ms": 4000, "interval_ms": 1000 },
-      "source": "Model 1949 powerup_flame_wave.adr; name 419611, icon 27632 (Images.txt); description 419615 says burn plus slow. (R) radius 10, 16 targets, burn tuning; damage_by_tier is the x1.75 weapon-tier curve (final-era balance); the slow half is not built yet."
+      "source": "Model 1949 powerup_flame_wave.adr; name 419611, icon 27632 (Images.txt); description 419615 says burn plus slow. (R) radius 10, 16 targets, burn tuning and standard slow for the burn duration; damage_by_tier is the x1.75 weapon-tier curve (final-era balance)."
     },
     "earth_shard": {
       "model_id": 1950,

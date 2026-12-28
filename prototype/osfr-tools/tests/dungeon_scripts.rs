@@ -2009,6 +2009,34 @@ fn hewey_pursues_harold_then_fights_the_rescuer_and_opens_the_exit_without_a_wai
 }
 
 #[test]
+fn hewey_flame_wave_burns_and_slows_the_bear_not_the_rescuer() {
+    let (mut e, fight, mut now) = enter_dungeon(13074);
+    e.set_player_job(WARRIOR, 1);
+    let (bear, pos) = actor(&fight, "hewey");
+    let mut flame = None;
+    for _ in 0..55 {
+        now += 200;
+        let out = e.tick(pos, WARRIOR, now).unwrap();
+        flame = out.replies.iter().filter_map(|p| osfr_tools::startup_world::parse_add_npc(p).ok())
+            .find(|a| a.model_id == 1949);
+        if flame.is_some() { break; }
+    }
+    let [x, y, z, _] = flame.expect("Harold's first Flame Wave lesson").position;
+    let at = [x, y, z];
+    e.tick(at, WARRIOR, now + 200).unwrap();
+    assert_eq!(e.held_power_up(), Some("flame_wave"));
+    now += 300;
+    e.use_power_up(at, WARRIOR, now).unwrap().unwrap();
+    let after = remaining_health(&e, bear);
+    assert!(e.enemy_speed_factor(bear) < 1.0 && !e.has_status(77, "slow", now));
+    e.tick(at, WARRIOR, now + 1_000).unwrap();
+    assert!(remaining_health(&e, bear) < after);
+    assert!(e.use_power_up(at, WARRIOR, now + 2_000).unwrap().is_none());
+    e.tick(at, WARRIOR, now + 4_000).unwrap();
+    assert_eq!(e.enemy_speed_factor(bear), 1.0, "a replay must not extend the slow");
+}
+
+#[test]
 fn precursor_tunnels_count_the_holes_not_their_broods_and_garros_blocks_the_queen() {
     use director::fight::GoalState::{Active, Done};
     let (mut engine, fight, mut now) = enter_dungeon(13076);
