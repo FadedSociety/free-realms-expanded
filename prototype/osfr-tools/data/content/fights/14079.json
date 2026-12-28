@@ -39,7 +39,7 @@
       "rank": "minion", "nameplate": "hidden", "behaviour": {"notice": 11}
     },
     "changeling_bruiser": {
-      "definition_id": 950190, "name": "Changeling Bruiser", "name_id": 16785, "model_id": 239,
+      "definition_id": 950190, "name": "Changeling Bruiser", "power_up_table": "darvon_bruiser", "name_id": 16785, "model_id": 239,
       "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 12}
     },
     "changeling_arcanus": {
@@ -49,6 +49,14 @@
     "bat": {
       "definition_id": 1303201, "name": "Bat", "name_id": 2241, "model_id": 28, "texture_alias": "bat3",
       "rank": "minion", "nameplate": "hidden", "behaviour": {"notice": 13, "move_speed": 7.5}
+    },
+    "chest": {
+      "definition_id": 1407905, "name": "Treasure Chest", "name_id": 5091, "model_id": 151,
+      "rank": "object", "side": "ally",
+      "interact": {
+        "cursor": 17, "single_use": true,
+        "chest": {"blocked_text_id": 424598, "open_animation": 1111, "opened_pose": 1301, "effect": 5596, "coins": 13, "announce_blocked": true, "blocked_while_targeted": true}
+      }
     },
     "cage": {
       "definition_id": 1407902, "name": "Pixie Cage", "name_id": 20845, "model_id": 244,
@@ -117,6 +125,7 @@
     "rise_1": {"definition": "changeling_bruiser", "at": [393, 20.732, 288], "heading": -1.57},
     "rise_2": {"definition": "changeling_bruiser", "at": [398, 20.785, 291], "heading": -1.57},
     "gallery_mage_1": {"definition": "changeling_arcanus", "at": [386, 24.871, 310], "heading": 3.14},
+    "gallery_chest": {"definition": "chest", "at": [396, 24.395, 328], "heading": 3.14},
     "gallery_bat": {"definition": "bat", "at": [395, 24.363, 331], "heading": 3.14},
     "gallery_mage_2": {"definition": "changeling_arcanus", "at": [399, 24.397, 329], "heading": 3.14},
     "cage_3": {"definition": "cage", "at": "gallery"},
@@ -232,8 +241,16 @@
     ]}
   ],
   "rewards": {
-    "coins": 25,
-    "job_xp": 50,
+    "job_xp": 364,
+    "bonus_item_on_completion": true,
+    "bonus_by_job": {
+      "35": [75762, 75763, 75764, 75765, 75766, 75767, 75768, 75769, 75770, 75771, 75772, 75773],
+      "43": [75883, 75884, 75885, 75886, 75887, 75888, 75889, 75890, 75891, 75892, 75893, 75894],
+      "11": [76108, 76109, 76110, 76111, 76112, 76113, 76114, 76115, 76116, 76117, 76118, 76119],
+      "2": [76238, 76239, 76240, 76241, 76242, 76243, 76244, 76245, 76246, 76247, 76248, 76249],
+      "32": [76348, 76349, 76350, 76351, 76352, 76353, 76354, 76355, 76356, 76357, 76358, 76359],
+      "12": [76426, 76429, 76430, 76433, 76434, 76437, 76438, 76441]
+    },
     "wheel": [
       {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
       {"item_id": 75103, "name_id": 131987, "icon_id": 3100, "job": 2},
@@ -271,6 +288,9 @@
     "wheel_coins": 132
   },
   "source": [
+    {"kind": "video", "evidence": "7CQfL2pduVk 40 and 138s: 13 coins after Bruisers. 164–166s: Treasure Chest prompt at the third cage, not the materials below the gallery at 178s. 0zaBCoCATxA 134–162s: a different Mystery Chest near the boss, manual exit, Ninja wheel and Power Shard of Vitality IV."},
+    {"kind": "wiki", "evidence": "Darvon's Descent revision 49144 lines 30–92: up to 364 Stars, 229 member coins, 132 on the wheel. Fourth rescue grants one random matching piece from Bobtailed/Bodkin, Barnburner/Stick and Move, Hydrostatic/Pressure Wave, Kanja/Sensei, High Initiative/Threat Range or Adherent/Disciple."},
+    {"kind": "reconstructed", "evidence": "(R) Use the Stars ceiling without a historical score curve; no separate flat coin grant. Gender-neutral tier IV slots; color odds unknown. Upper deck radar fit, chest facing, lock and opening follow Mushroom Cavern. Chest payout not visible; estimate one Bruiser purse."},
     {"kind": "capture", "evidence": "client-baseline-20261228T050443Z: fight 14079 loaded sg_changeling_caverns_return (server-stdout.log:362–363,539–542, zone 1234). Archer 20, invulnerable, checkpoint travel, real hotbar, X exit, wheel and return. Three rescues, Darvon, then the balcony rescue with the exit already open. Before correction a new storm began one second after the end call, with blue arcs but no white column."},
     {"kind": "client", "evidence": "Global.Text 7697, 94598; goals 17033 and 16799; 16798 and 16800 specify destroying cages. Names 76118, 16785, 16181, 2241, 17031, 20845 and 73673. Calls 45229, 385614, 93775, 94176, 94171, 94218, 18172 and 18173. Models.txt 244 sg_changeling_fairy_cage_01, 234 Changeling Male Mage, 240 Changeling ninja male."},
     {"kind": "video", "evidence": "7CQfL2pduVk 0–46s opening contacts, drop, Bruiser and 1/4; 62–72s two Bruisers; 78–100s Arcanus and 2/4. 106–136s small attackers and two Bruisers. 142–162s winged attackers, Arcanus, cage hit and 3/4 while the room is still hostile. 190s Arcanus, 202–210s Darvon warns without a boss bar. 214–230s Bruiser and Arcanus, 250–266s Bruiser, stun and taunt."},

@@ -112,6 +112,7 @@
     "grexan_boss_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [65, 65, 65, 65, 65], "source": "1qqVwVCxjGM 38s: Grexan. (R) Constant across tiers."},
     "vale_fateeater_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [15, 15, 15, 15, 15], "source": "n5B-UbM6Rco 72–74s: Fateeater. (R) Constant across tiers."},
     "treeleaf_vineclaw_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [48, 48, 48, 48, 48], "source": "fU5DUPYeUGk 238–240 and 320–324s: +96 with Power Hour. (R) Constant across tiers."},
+    "darvon_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [13, 13, 13, 13, 13], "source": "7CQfL2pduVk 40 and 138s: 13 coins. (R) Same across tiers."},
     "briar_wolf_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [37, 37, 37, 37, 37], "source": "aqvZX0lVUhY 48 and 80 s: 37 coins for the Briar Patch Wolf. (R) Same across tiers."},
     "vilebloom_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [26, 26, 26, 26, 26], "source": "TrPEXI-fkiU 20 and 138 s: Coin Drop after a Vilebloom dies. FR_Place_Bristlewood_Glade gives 26 coins. (R) Use that value at all tiers."},
     "mushroom_coins": {"model_id": 841, "auto": true, "name_id": 139649, "duration_ms": 500, "coins_by_tier": [47, 47, 47, 47, 47], "source": "Uf9-gNfwEI4 70–72, 94–96 and 212–214 s: 47 coins per Giant Man Eating Fungus. (R) Use that run across tiers; tMgLd0Dxb5w 66 s shows a different payout."},
@@ -237,6 +238,12 @@
     "grexan_boss": {"guaranteed": ["grexan_boss_coins"], "source": "(R) Personal purse on defeat. 1qqVwVCxjGM 38s: Grexan."},
     "vale_fateeater": {"guaranteed": ["vale_fateeater_coins"], "source": "(R) Personal purse on defeat. n5B-UbM6Rco 72–74s: Fateeater."},
     "treeleaf_vineclaw": {"guaranteed": ["treeleaf_vineclaw_coins"], "source": "(R) Personal purse on defeat. fU5DUPYeUGk 238–240 and 320–324s: +96 with Power Hour."},
+    "darvon_bruiser": {
+      "guaranteed": ["darvon_coins"],
+      "health_roll": {"chance": 0.12, "pool": {"health_small": 85, "health_big": 15}},
+      "other_roll": {"chance": 0.1, "pool": {"energy": 30, "flame_wave": 25, "earth_shard": 25, "super_shield": 20}},
+      "source": "(R) Pay one pile per Bruiser. Preserve the standard heart and power-up rolls."
+    },
     "briar_wolf": {"guaranteed": ["briar_wolf_coins"], "source": "(R) Personal drop after each wolf, independent of the members-only clear payment."},
     "vilebloom": {"guaranteed": ["vilebloom_coins"], "source": "(R) One personal pickup for each Vilebloom, not a payment on exit."},
     "mushroom_fungus": {"guaranteed": ["mushroom_coins"], "source": "Uf9-gNfwEI4: each fungus drops its own pile, independent of the chest."},

@@ -3872,6 +3872,22 @@ fn darvon_announces_one_start_and_end_per_eight_second_storm() {
     assert_eq!(hits, [(start, pulse), (start + 2000, pulse), (start + 4000, pulse), (start + 6000, pulse)]);
 }
 #[test]
+fn darvon_gallery_chest_blocks_the_attacked_player_not_the_party() {
+    check_chest(14079, "gallery_chest", 13, None);
+}
+
+#[test]
+fn darvon_bruiser_pays_on_pickup_before_any_rescue() {
+    let (mut engine, fight, mut now) = enter_dungeon(14079);
+    let (guid, at) = actor(&fight, "pit_bruiser");
+    warrior_kill(&mut engine, guid, &mut now);
+    for (delay, expected) in [(1000, 13), (2000, 0)] {
+        let drop = engine.tick(at, WARRIOR, now + delay).unwrap();
+        assert_eq!(drop.rewards.iter().map(|r| r.coins).sum::<u32>(), expected);
+    }
+}
+
+#[test]
 fn darvon_cages_can_be_skipped_or_finished_after_the_boss() {
     for rescued in [0, 3] {
         let (mut engine, fight, mut now) = enter_dungeon(14079);
@@ -3887,7 +3903,10 @@ fn darvon_cages_can_be_skipped_or_finished_after_the_boss() {
         now += 500;
         assert_eq!(engine.tick(fight.exit_spot(), WARRIOR, now).unwrap().win_completed, None);
         if rescued == 3 {
-            warrior_kill(&mut engine, actor(&fight, "cage_4").0, &mut now);
+            let last = finishing_blow(&mut engine, actor(&fight, "cage_4").0, WARRIOR, &mut now);
+            let items: Vec<_> = last.rewards.iter().flat_map(|r| &r.items).collect();
+            assert_eq!(items.len(), 1);
+            assert!((76348..=76359).contains(&items[0].0), "Warrior rescue gear");
             assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 4);
         }
         take_dungeon_exit(&mut engine, &fight, now);
