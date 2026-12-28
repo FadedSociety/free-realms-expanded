@@ -1413,7 +1413,7 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Tunnel mouths face the filmed approaches. First floor from client-baseline-20261129T220328Z near 240.8/348.4 (Y 80.23); second Y estimated from nearby ledge at 201.25/298.11 in client-baseline-20261129T224422Z. Verify both bases and mouth directions in the client. Dormant drones retain their offsets from the tunnels."
+      "evidence": "(R) Tunnel mouths face the filmed approaches. First floor from client-baseline-20261129T220328Z near 240.8/348.4 (Y 80.23). The second static pivot at Y 81.74 is below the slope. At the filmed approach X/Z 195.83/297.31 the sg_bixie_hive floor is Y 82.338; the live pair emerges at the lip, not at the dormant anchors."
     },
     {
       "kind": "video",

@@ -819,7 +819,7 @@ fn bixie_tunnels_survive_the_filmed_opening_hits_before_the_dirt_burst() {
     // 5_U-uAzDuR4 at 63–66 s and 105–108 s. Compare the overhead bar, not an inferred HP constant.
     for (key, at, opening) in [
         ("tunnel_1", [239.94, 80.23, 348.51], &[(0, 79_u32), (1, 25)][..]),
-        ("tunnel_2", [195.83, 81.74, 297.31], &[(1, 44)][..]),
+        ("tunnel_2", [195.83, 82.338, 297.31], &[(1, 44)][..]),
     ] {
         let mut engine = EncounterEngine::load(&content(), None).unwrap();
         engine.set_player_guid(77);
