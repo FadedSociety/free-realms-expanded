@@ -936,7 +936,7 @@
     "5": 5061
    },
    "animation": 1051111,
-   "effect": 16204,
+   "effect": 1111,
    "icon_id": 22802,
    "source": [
     {
@@ -950,6 +950,10 @@
     {
      "kind": "client",
      "evidence": "Images.txt icon_abil_archer_volley_64"
+    },
+    {
+     "kind": "reconstructed",
+     "evidence": "(R) Guest 20261228T081958Z-443ad2aa: 35/16 played 16204 on the Archer; arrows and debris continued between packs and during rescues. For single-play Volley, Old School Volley and Volcanic Rain use 1111 (arrows_brown_fall_circ_med_short_w_land), not the unbounded 21956 loop. Captured launches remain separate."
     },
     {
      "kind": "reconstructed",
@@ -4766,7 +4770,7 @@
    "shape": "near",
    "hits": 3,
    "animation": 1051111,
-   "effect": 16204,
+   "effect": 1111,
    "job": 35,
    "kind": "super",
    "ability_id": 62651,
@@ -7143,7 +7147,7 @@
    "power5": 6143,
    "hits": 3,
    "animation": 1051111,
-   "effect": 16204,
+   "effect": 1111,
    "icon_id": 22802,
    "source": [
     {

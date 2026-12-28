@@ -930,6 +930,25 @@ fn firebomb_triples_damage_not_rings_energy_or_kill_credit() {
 }
 
 #[test]
+fn archer_rain_uses_one_finite_effect_for_the_whole_pack() {
+    let f = Fixture::new(100_000, 0, false);
+    for (item_id, ability) in [(2220, 62526), (13655, 62651), (7628, 62739)] {
+        let mut e = f.load(35, 20);
+        e.equip_weapon(35, WeaponFacts { item_id, power: 5, ..Default::default() });
+        let out = e.cast_slot(1, 101, [0.; 3], 35, 1000).unwrap();
+        assert_eq!(out.abilities_used[0].0, ability);
+        assert_eq!(kit_fixture::hits(&out).len(), 9, "three hits on each enemy");
+        // 35/16 has no stop handle. A looping rain here follows the Archer indefinitely.
+        let mut rain = out.replies.iter().filter(|p| p.starts_with(&[35, 0, 16, 0])
+            && matches!(i32::from_le_bytes(p[20..24].try_into().unwrap()), 1111 | 16204));
+        let effect = rain.next().expect("one falling-arrow burst");
+        assert_eq!(effect[4..12], 1_u64.to_le_bytes());
+        assert_eq!(effect[20..24], 1111_i32.to_le_bytes());
+        assert!(rain.next().is_none());
+    }
+}
+
+#[test]
 fn casts_and_kills_name_the_ability() {
     let f = Fixture::new(1, 0, false);
     let mut e = f.load(35, 1);
