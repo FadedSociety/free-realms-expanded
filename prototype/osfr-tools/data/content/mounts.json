@@ -12440,6 +12440,94 @@
           }
         ]
       }
+    },
+    {
+      "id": 14001,
+      "item_definition_id_candidates": [
+        910380
+      ],
+      "name": "Wilds Tractor",
+      "name_string_id": 436274,
+      "image_set_id": 7605,
+      "model_id": 568,
+      "mount_type_id": 9,
+      "max_movement_speed": 12.5,
+      "members_only": false,
+      "is_upgradable": false,
+      "is_upgraded": false,
+      "tint_id": 0,
+      "tint_alias": "",
+      "seat_count": 1,
+      "source": [
+        {
+          "kind": "wiki",
+          "evidence": "Wilds Tractor rev 50391 and Vending Machine rev 46940: mechanical ride for coins, available to nonmembers. Farming vending machine video 00:01 shows the farm reward icon and Rank 20 purchase requirement."
+        },
+        {
+          "kind": "client",
+          "evidence": "Locale 436274/436299; Models.txt 568 tractor_m_farmreward.adr binds tractor-farmreward to tractor_m_basic_farmreward.dds, distinct from the red Tractor 3776."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Sanctuary-main 10f129e Mounts.json 14001 and ClientItemDefinitions.json 950103 identify the same model, name and icon. Use the local supplement item; no glide or training like Tractor 12907."
+        }
+      ],
+      "field_sources": {
+        "id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Sanctuary-main 10f129e Wilds Tractor mount id and item Param1."
+          }
+        ],
+        "item_definition_id_candidates": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) item-table-supplement.json 910380, Type 19, Unknown36 14001; original item id unknown."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Locale 436274 Wilds Tractor in the farm reward block, not housing item 5102947."
+          }
+        ],
+        "image_set_id": [
+          {
+            "kind": "client",
+            "evidence": "ImageSets.txt 7605 item_mount_tractor_m_farmreward; Images.txt 37638-37640, packed 128, 32 and 64 pixel icons."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 568 tractor_m_farmreward.adr uses tractor_m_basic_LOD0.dme and tractor_m_farmreward.dma."
+          }
+        ],
+        "mount_type_id": [
+          {
+            "kind": "client",
+            "evidence": "AnimationTypes.xml MountType 9 prefix tractor; tractor_m_farmreward.adr binds 52 tractor_loc_* slots."
+          }
+        ],
+        "max_movement_speed": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Sanctuary-main 10f129e Mounts.json 14001 MaxMovementSpeed, same as Tractor 12907."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "client",
+            "evidence": "tractor_m_farmreward.adr uses notint; tractor-farmreward is the item's texture alias, not a dye."
+          }
+        ],
+        "seat_count": [
+          {
+            "kind": "client",
+            "evidence": "tractor.dsk has one seat bone, SEAT0, referenced by tractor_m_farmreward.adr."
+          }
+        ]
+      }
     }
   ]
 }

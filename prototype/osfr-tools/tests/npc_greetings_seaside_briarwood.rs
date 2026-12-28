@@ -302,9 +302,9 @@ const SELF_IDENTIFYING: [u64; 1] = [9500000206];
 const PRE_EXISTING: [(u64, u32); 2] = [(9500000563, 441432), (9500000639, 441037)];
 
 /// T379 (another slice) appended one binding-only repair-guy row to seaside.json;
-/// its own suite pins that row's greeting and transform.
-const APPENDED_BY_OTHER_SLICES: [u64; 1] = [9000001989];
-
+/// its own suite pins that row's greeting and transform. The farm-lot Reginald
+/// is a separate binding.
+const APPENDED_BY_OTHER_SLICES: [u64; 2] = [9000001989, 9500004356];
 const REGIONS: [&str; 2] = [SEASIDE, BRIARWOOD];
 
 /// Alonzo: a drawable Seaside quest giver left blank because the guide only carries
@@ -902,7 +902,7 @@ fn the_content_stays_within_the_loader_bounds() {
             .unwrap_or_else(|| panic!("{file}: records array"))
             .len();
         assert!(
-            rows <= 20_000,
+            (1..=20_000).contains(&rows),
             "{file}: exceeds the 20,000-row loader bound"
         );
     }

@@ -37,8 +37,8 @@
 //! * T557: a `placed_cake` press stamps the prop's own recast
 //!   (`placed_cakes.json` `item_cooldown_ms`, which wins over the row's `cooldown_ms`) and hands the
 //!   cake back in [`Reply::place`] for the host to put in the world, under the same open-world,
-//!   not-mounted, not-busy gate as a boombox. Clickable props are reusable. For a single-use
-//!   display the host stages placement before committing the inventory change.
+//!   not-mounted, not-busy gate as a boombox. Clickable props and farm swarms are reusable.
+//!   For a single-use display the host stages placement before committing the inventory change.
 //! * A use consumes exactly one item when the row is single-use. A refusal changes nothing and
 //!   sends 36/1 (bar use) or a chat line. Using at full health is allowed. A bound stack that
 //!   empties unbinds its slot. A transform row is refused while a transform is live.
@@ -664,8 +664,8 @@ impl Effects {
                 let cake = cakes
                     .get(cake)
                     .ok_or_else(|| invalid("placed_cake names a cake row that does not exist"))?;
-                if row.single_use != cake.outcomes.is_empty() {
-                    return Err(invalid("only self-playing displays are single-use placements"));
+                if row.single_use != (cake.outcomes.is_empty() && cake.swarm.is_none()) {
+                    return Err(invalid("only non-swarm displays are single-use placements"));
                 }
                 row.cooldown_ms = u32::try_from(cake.item_cooldown_ms)
                     .map_err(|_| invalid("cake recast out of range"))?;

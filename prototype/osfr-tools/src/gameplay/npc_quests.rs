@@ -51,6 +51,9 @@ impl Gameplay {
             state,
         )?;
         engine.set_job_referrals(job_browser.referrals);
+        engine.set_farm_rank(self.farm_rank(3));
+        engine.set_briar_rank(self.farm_rank(5));
+        engine.set_farm_gender(self.gender);
         // Restore held-item progress before the login journal is sent.
         engine.sync_inventory_turnins(self.inventory.state(), &mut Vec::new());
         engine.continue_revision(self.quest_marker_revision());
@@ -357,6 +360,9 @@ impl Gameplay {
         }
         // Abandonment and completing the collect step both retire unclaimed
         // personal drops. This also covers credit earned outside a pickup.
+        if quest.changed {
+            self.sync_farm_pests(out)?;
+        }
         if quest.changed && let Some(engine) = &mut self.encounter {
             let quests = self.npc_quests.as_ref();
             engine.retain_quest_pickups(
@@ -651,6 +657,10 @@ impl Gameplay {
         if self.npc_quests_synced {
             return Ok(());
         }
+        if self.housing.is_some() {
+            // The next 49/3 pass includes the automatic introduction exactly once.
+            out.changed |= self.start_farm_intro().is_some();
+        }
         let Some(engine) = self.npc_quests.as_mut() else {
             return Ok(());
         };
@@ -794,6 +804,8 @@ impl Gameplay {
                 } else if Some(guid) == job_target {
                     // The three guild guides are keyless world extras, unlike Sunspark.
                     Some(content.turnin_image_id)
+                } else if key.is_some_and(|npc| self.needs_own_farm(npc)) {
+                    None
                 } else {
                     self.encounter.as_ref()
                         .and_then(|battles| battles.quest_combat_icon(guid, engine))

@@ -187,7 +187,12 @@ impl QuestEngine {
         // These errands require a combat job at the requested level.
         // A high crafting rank alone cannot qualify; switching away from a
         // sufficiently trained fighter must not strand an outstanding offer.
-        let have = if matches!(definition.id, 3957934 | 3958570 | 3958590 | 3958593) {
+        let have = if definition.giver_npc_id == FARMER_CHUG {
+            // Chug's tool lessons gate on the Wilds Farm, not an avatar job.
+            self.farm_rank
+        } else if definition.giver_npc_id == FARM_REGINALD {
+            self.briar_rank
+        } else if matches!(definition.id, 3957934 | 3958570 | 3958590 | 3958593) {
             ["archer", "brawler", "medic", "ninja", "warrior", "wizard"].into_iter()
                 .filter_map(|job| self.eligibility.job_levels.get(job).copied()).max().unwrap_or(0)
         } else {

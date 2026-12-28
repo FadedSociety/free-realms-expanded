@@ -12,7 +12,7 @@
 //!
 //! * The client offers an item for the item bar (`BaseClient.Inventory.Consumables`, row
 //!   predicate `00c31de0`) when its definition's type (+0x6c) is 1, its activatable ability
-//!   (+0x8c) is positive, its gender usage fits (`00bae6a0`) and a unit is left. All 15 boombox
+//!   (+0x8c) is positive, its gender usage fits (`00bae6a0`) and a unit is left. The boombox
 //!   definitions the server loads pass, so the client sends 42/6 for them. That data source also
 //!   fills the equipment window's Consumables tab, whose row click reaches
 //!   `Ui.AssignToItemActionBar(slot - 18, id)` (binding `00c23ed0`, 42/6 ctor `00c14720`); the
@@ -171,6 +171,10 @@ const MAX_TINTS: usize = 16;
 const MAX_ALIAS: usize = 4096;
 /// The animation a dancer returns to: `loc_stand`.
 const IDLE_ANIMATION: i32 = 1;
+/// Legacy StoreBundles 4953: only this box also animates nearby farm crops.
+pub(crate) const PLANTS_DANCE: i32 = 78_075;
+/// `emo_dance_basic` on the crop actors, not the player's `emo_dance_plants_*` slots.
+const CROP_DANCE: i32 = 3201;
 /// A dance step never lasts less than this (R), whatever the blend leaves of the clip.
 const MIN_STEP_MS: u32 = 1_000;
 
@@ -523,6 +527,7 @@ fn release_unowned<T>(
 /// A synchronized box's dance: its steps, who may dance and the clock all dancers share.
 #[derive(Clone, Debug)]
 struct Synchronized {
+    plants: bool,
     sequence: Vec<i32>,
     /// Each step's length, from [`Boombox::step_ms`].
     step_ms: Vec<u32>,
@@ -538,6 +543,7 @@ impl Synchronized {
     fn new(row: &Boombox) -> Self {
         let steps = row.dance_sequence.len();
         Self {
+            plants: row.item_id == PLANTS_DANCE,
             sequence: row.dance_sequence.clone(),
             step_ms: (0..steps).map(|step| row.step_ms(step)).collect(),
             models: row.clip_ms.keys().copied().collect(),
@@ -1026,6 +1032,18 @@ impl Boomboxes {
         players: &mut PlayerRegistry,
         pets: &BTreeMap<u64, PetPresence>,
     ) -> Sends {
+        self.tick_with_actors(now_ms, players, pets, |_, _, _| Vec::new())
+    }
+
+    /// Resolve farm actors from each viewer's loaded lot on a beat, never from the
+    /// box owner's inventory or a cached list: crop guids repeat across houses.
+    pub fn tick_with_actors(
+        &mut self,
+        now_ms: u64,
+        players: &mut PlayerRegistry,
+        pets: &BTreeMap<u64, PetPresence>,
+        plants: impl Fn(SessionId, [f32; 3], f32) -> Vec<u64>,
+    ) -> Sends {
         let mut sends = Sends::new();
         if self.live.is_empty() && self.released.is_empty() {
             return sends;
@@ -1060,7 +1078,7 @@ impl Boomboxes {
             }
             nears.push(near);
         }
-        self.dance(now_ms, players, pets, &nears, &mut sends);
+        self.dance(now_ms, players, pets, &nears, &mut sends, plants);
         sends
     }
 
@@ -1078,6 +1096,7 @@ impl Boomboxes {
         pets: &BTreeMap<u64, PetPresence>,
         nears: &[BTreeSet<SessionId>],
         sends: &mut Sends,
+        plants: impl Fn(SessionId, [f32; 3], f32) -> Vec<u64>,
     ) {
         // A session belongs to one box: the highest priority, then the nearest, then the
         // earliest placed.
@@ -1138,6 +1157,18 @@ impl Boomboxes {
                 match dance {
                     Dance::Synchronized(dance) => {
                         let (step, began) = dance.step(now_ms);
+                        // (R) Play once on each shared beat, even if every player
+                        // has moved away from the beds. 35/63 leaves no base override.
+                        if began && dance.plants {
+                            for &viewer in &nears[index] {
+                                let crops = plants(viewer, placed.position, placed.range_m);
+                                if !crops.is_empty() {
+                                    steps.entry(viewer).or_default().extend(
+                                        crops.into_iter().map(|guid| (guid, CROP_DANCE)),
+                                    );
+                                }
+                            }
+                        }
                         release_unowned(
                             &mut dance.dancing,
                             &owned,
@@ -1554,6 +1585,48 @@ mod tests {
             u64::from_le_bytes(p[4..12].try_into().unwrap())
         })
         .collect()
+    }
+
+    #[test]
+    fn plants_dance_uses_current_crop_actors_on_each_beat_in_one_lot() {
+        use crate::farming::{Farm, Kind, Object, Plant, crop};
+
+        let lot = ZoneInstance { zone_id: 34, instance_id: 17 };
+        let other = ZoneInstance { instance_id: 18, ..lot };
+        let mut players = world(16, &[
+            (1, 1, 1400., 751., lot),
+            (2, 2, 1370., 751., lot), // can see the box, beyond the player's dance range
+            (3, 1, 1400., 751., other),
+        ]);
+        let mut field = Farm::start(3, 17, 0);
+        let mut berry = Plant::new(crop(78_035).unwrap(), 0);
+        berry.water(0);
+        let plant = |x, kind| Object { x, z: 751, yaw: 0., tint: 0, kind };
+        let near = field.insert(plant(1398, Kind::Growing(berry)));
+        field.insert(plant(1362, Kind::Growing(berry)));
+        field.insert(plant(1395, Kind::Growing(Plant::new(berry.spec(), 86_400))));
+        let actor = near | (1 << 54);
+        let mut live = Boomboxes::default();
+        let row = Arc::new(row(PLANTS_DANCE));
+        let next = u64::from(row.step_ms(0));
+        live.spawn(row, 601, lot, [1400., 1., 751.], 0., 0, &players);
+        let mut beat = |ms, farm: &Farm| {
+            live.tick_with_actors(ms, &mut players, &BTreeMap::new(), |viewer, at, radius| {
+                assert_ne!(viewer, SessionId(3), "never query a different lot");
+                farm.dancing_plants(at, radius, 86_400)
+            })
+        };
+        let first = beat(0, &field);
+        for session in [1, 2] {
+            assert_eq!(steps(&first, session), [vec![(actor, 3201), (601, 3564)]]);
+        }
+        assert!(to(&first, 3).is_empty());
+        assert!(beat(next - 1, &field).is_empty());
+        field.objects.remove(&near);
+        let mut bumbleberry = Plant::new(crop(38_715).unwrap(), 86_100);
+        bumbleberry.water(86_100);
+        let other_crop = field.insert(plant(1398, Kind::Growing(bumbleberry)));
+        assert_eq!(steps(&beat(next, &field), 2), [vec![(other_crop | (1 << 54), 3201), (601, 3565)]]);
     }
 
     #[test]

@@ -24,6 +24,8 @@
     }
   },
   "source_tags": {
+    "FARMCOIN": "Farming vending machine video.mp4 (wiki Vending Machine rev 46940, SHA1 860b848dd75d75a2ae49516792b4219fbefc9e8e, 0-12s): membership quotes and tintability. (R) Regular prices reverse the 10% discount; clothing palette 1, Freestyle resale 10%, no resale for reusable toys or the ride.",
+    "FARM": "(R) Farming: Station Cash wiki rev 43382 lines 3-30, using the listed SC amounts where no separate regular price survives. Legacy StoreBundles.json gives the Fertilizer and Vaultberry quantities. PC locale 434858-434881 gives the twelve ordinary seed packs and their counts, superseding older Fanbyte Spiralmint and Rainleaf yields. Type 6 marketing rows deliver the listed units via station_cash.pack_contents, never the wrapper. Single Basic Topsoil: ljDRabG8Akk 76s, Coin Shop 100/90.",
     "L1": "Legacy CoinStoreItems.Id, CategoryId, TintGroupId",
     "L2": "Legacy ClientItemDefinitions.Cost",
     "L3": "Legacy ClientItemDefinitions.NoSale",
@@ -391,8 +393,7 @@
         "display_order": 61,
         "parent_id": 116,
         "item_category_ids": [
-          57,
-          308
+          57
         ],
         "item_ids": [
           18146
@@ -711,6 +712,47 @@
           911679,
           911680
         ]
+      },
+      {
+        "category_id": 235,
+        "category_name_id": 434607,
+        "display_order": 11
+      },
+      {
+        "category_id": 241,
+        "category_name_id": 435713,
+        "display_order": 1,
+        "parent_id": 235,
+        "item_category_ids": [
+          308
+        ]
+      },
+      {
+        "category_id": 238,
+        "category_name_id": 434707,
+        "display_order": 2,
+        "parent_id": 235,
+        "item_category_ids": [
+          307
+        ]
+      },
+      {
+        "category_id": 237,
+        "category_name_id": 434640,
+        "display_order": 3,
+        "parent_id": 235,
+        "item_ids": [
+          11524
+        ]
+      },
+      {
+        "category_id": 236,
+        "category_name_id": 434608,
+        "display_order": 4,
+        "parent_id": 235,
+        "item_category_ids": [
+          302
+        ]
       }
     ],
     "bundle_groups": [
@@ -750,6 +792,102 @@
       79439
     ],
     "pack_contents": {
+      "910247": [
+        [
+          15968,
+          10
+        ]
+      ],
+      "910248": [
+        [
+          78035,
+          4
+        ]
+      ],
+      "910249": [
+        [
+          38715,
+          50
+        ]
+      ],
+      "910250": [
+        [
+          38716,
+          45
+        ]
+      ],
+      "910251": [
+        [
+          38717,
+          32
+        ]
+      ],
+      "910252": [
+        [
+          38718,
+          14
+        ]
+      ],
+      "910253": [
+        [
+          38719,
+          24
+        ]
+      ],
+      "910254": [
+        [
+          38720,
+          29
+        ]
+      ],
+      "910255": [
+        [
+          38722,
+          12
+        ]
+      ],
+      "910256": [
+        [
+          38724,
+          40
+        ]
+      ],
+      "910257": [
+        [
+          38726,
+          17
+        ]
+      ],
+      "910258": [
+        [
+          38728,
+          26
+        ]
+      ],
+      "910259": [
+        [
+          38730,
+          36
+        ]
+      ],
+      "910260": [
+        [
+          38732,
+          15
+        ]
+      ],
+      "910261": [
+        [
+          14261,
+          23
+        ]
+      ],
+      "910262": [
+        [
+          15967,
+          10
+        ]
+      ],
       "911014": [
         [
           51,
@@ -2801,7 +2939,7 @@
     "max_balance": 1000000,
     "order_history": 256,
     "currency_type": 0,
-    "note": "(R) T230: rides are listed in the Marketplace at round(sc_price * sc_price_scale) SC. T380: category_id 139 is the client's own Rides category (ScriptsBase.lua MarketplaceCategoryIds.RIDES, the mount screen's buy-more-rides link and the Rides portal tile in Resources/Marketing/ClientStorePortalCategories.txt all open 139). The wallet is per character and capped by max_balance. order_history is the persisted replay window. Original Station Cash item prices are provenance in each ride row. T495: rows tagged boombox list in the Boombox category (boombox_shelf): category 89, name 151365 'Boombox' and category group 89, the ids Legacy StoreBundleCategories.json and StoreBundles.json give the boombox bundles. L094: 408 Mystery Chests (name 436411; item category 408) sells the Mystery Key. P-shops-marketplace: bundle_groups are the 66/9 store bundle groups the client selects by id (ScriptsBase.lua WelcomeHandler:Show selects group 6 for the welcome splash's Popular Items; groups 1-3 are the client's Miniclip/Bigpoint/Members-Only affiliate groups, so no group uses them). Group 6 is Legacy StoreBundleGroups.json Top Sellers (name 156763); its rows are (R): the pets the live Marketplace videos show (Snowheart 10993, She-Rex 10994, Lovasus 10996 at k0ZtpApTOn8 9:14; Jasper 55842 at T-gxBo8ImE4 2:44; Gummy Bear 17893) and three wiki-priced rides (14316, 10424, 79433). new_item_ids rows carry the bundle IsNewItem flag (+241), which fills the client's own Hot New Items! category; (R) the existing Jasper campaign plus archived seasonal banners. P-games-window: 243 Goods and Services (name 436468; item category 3 Supplies) is the 2014 category Legacy StoreBundles.json gives the Super Star Booster bundle 2194; it sells the two booster scrolls the minigame offer advertises (offer_boosts.json). Boombox rows keep their own shelf. Pack quantities: Fanbyte individual Deadman and furniture bundle articles, and the Snow Days suit and Toy Collector Pack item pages. Late PC shelf layout, icons and seasonal New badges: video 1TNyzyI62nc 1:52, k0ZtpApTOn8 9:14 and 12:04, CRhgVPzBnCg 12:02, pS1xsrK3nJY 1:08. Names and images: FreeRealms-Legacy@9e08202 StoreBundleCategories.json; store 1 from Stores.json. ClientStorePortalCategories.txt addresses 41/45 retained for Supplies and Equipment. Exact StoreBundles.json MarketingItemId placements and tint groups override inferred inventory categories; no merchant-only offers or placeholder prices. Prices use the existing scale. (R) Eyeball: CRhgVPzBnCg 12:02 shows Color it yourself; ball_m_eyeball.adr declares dyetint, palette 2 by Bowling Ball. Use non-black PC palette 24 for third Werewolf variants; Fanbyte reserves black for the Team bundle. (R) Music blocks: ljDRabG8Akk/72 shows the quantity selector. Cap at seven packs locally (M8-kLkHBffo/124 shows seven seed packets, not a retail block limit). PC 4989 Wolf uses image tint 249. (R) 10383 Icy uses the untinted ice portrait like Fiery and Stormy; PS3 tint 109 makes it green.",
+    "note": "(R) T230: rides are listed in the Marketplace at round(sc_price * sc_price_scale) SC. T380: category_id 139 is the client's own Rides category (ScriptsBase.lua MarketplaceCategoryIds.RIDES, the mount screen's buy-more-rides link and the Rides portal tile in Resources/Marketing/ClientStorePortalCategories.txt all open 139). The wallet is per character and capped by max_balance. order_history is the persisted replay window. Original Station Cash item prices are provenance in each ride row. T495: rows tagged boombox list in the Boombox category (boombox_shelf): category 89, name 151365 'Boombox' and category group 89, the ids Legacy StoreBundleCategories.json and StoreBundles.json give the boombox bundles. L094: 408 Mystery Chests (name 436411; item category 408) sells the Mystery Key. P-shops-marketplace: bundle_groups are the 66/9 store bundle groups the client selects by id (ScriptsBase.lua WelcomeHandler:Show selects group 6 for the welcome splash's Popular Items; groups 1-3 are the client's Miniclip/Bigpoint/Members-Only affiliate groups, so no group uses them). Group 6 is Legacy StoreBundleGroups.json Top Sellers (name 156763); its rows are (R): the pets the live Marketplace videos show (Snowheart 10993, She-Rex 10994, Lovasus 10996 at k0ZtpApTOn8 9:14; Jasper 55842 at T-gxBo8ImE4 2:44; Gummy Bear 17893) and three wiki-priced rides (14316, 10424, 79433). new_item_ids rows carry the bundle IsNewItem flag (+241), which fills the client's own Hot New Items! category; (R) the existing Jasper campaign plus archived seasonal banners. P-games-window: 243 Goods and Services (name 436468; item category 3 Supplies) is the 2014 category Legacy StoreBundles.json gives the Super Star Booster bundle 2194; it sells the two booster scrolls the minigame offer advertises (offer_boosts.json). Boombox rows keep their own shelf. Pack quantities: Fanbyte individual Deadman and furniture bundle articles, and the Snow Days suit and Toy Collector Pack item pages. Late PC shelf layout, icons and seasonal New badges: video 1TNyzyI62nc 1:52, k0ZtpApTOn8 9:14 and 12:04, CRhgVPzBnCg 12:02, pS1xsrK3nJY 1:08. Names and images: FreeRealms-Legacy@9e08202 StoreBundleCategories.json; store 1 from Stores.json. ClientStorePortalCategories.txt addresses 41/45 retained for Supplies and Equipment. Exact StoreBundles.json MarketingItemId placements and tint groups override inferred inventory categories; no merchant-only offers or placeholder prices. Prices use the existing scale. (R) Eyeball: CRhgVPzBnCg 12:02 shows Color it yourself; ball_m_eyeball.adr declares dyetint, palette 2 by Bowling Ball. Use non-black PC palette 24 for third Werewolf variants; Fanbyte reserves black for the Team bundle. (R) Music blocks: ljDRabG8Akk/72 shows the quantity selector. Cap at seven packs locally (M8-kLkHBffo/124 shows seven seed packets, not a retail block limit). PC 4989 Wolf uses image tint 249. (R) 10383 Icy uses the untinted ice portrait like Fiery and Stormy; PS3 tint 109 makes it green. Farming: ScriptsBase.lua gotoMarketplaceBanner opens 235. M8-kLkHBffo 124s shows Structures, Supplies, Farms and Seeds in this order; names, parents and icons from StoreBundleCategories.json. Vaultberry: seven packets at 90 SC each before local scaling; seven is an observed order, not a proven retail maximum.",
     "bundle_labels": {
       "2591": [
         4494,
@@ -3536,13 +3674,19 @@
       "247": 4240,
       "103": 4070,
       "248": 4236,
-      "104": 4071
+      "104": 4071,
+      "235": 7158,
+      "241": 7486,
+      "238": 7209,
+      "237": 7168,
+      "236": 7160
     },
     "category_icon_tints": {
       "135": 243,
       "223": 92
     },
     "max_per_order": {
+      "910248": 7,
       "911429": 7,
       "911430": 7,
       "911431": 7,
@@ -3573,6 +3717,775 @@
     }
   },
   "items": [
+    {
+      "item_id": 910350,
+      "category_id": 105,
+      "tint_group_id": 1,
+      "purchase_price_coins": 1000,
+      "member_discount_percent": 10,
+      "member_price_coins": 900,
+      "sell_price_coins": 100,
+      "no_sale": false,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 910351,
+      "category_id": 104,
+      "tint_group_id": 1,
+      "purchase_price_coins": 1000,
+      "member_discount_percent": 10,
+      "member_price_coins": 900,
+      "sell_price_coins": 100,
+      "no_sale": false,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 910352,
+      "category_id": 102,
+      "tint_group_id": 1,
+      "purchase_price_coins": 9000,
+      "member_discount_percent": 10,
+      "member_price_coins": 8100,
+      "sell_price_coins": 900,
+      "no_sale": false,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 910353,
+      "category_id": 101,
+      "tint_group_id": 1,
+      "purchase_price_coins": 16000,
+      "member_discount_percent": 10,
+      "member_price_coins": 14400,
+      "sell_price_coins": 1600,
+      "no_sale": false,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 910354,
+      "category_id": 101,
+      "tint_group_id": 1,
+      "purchase_price_coins": 16000,
+      "member_discount_percent": 10,
+      "member_price_coins": 14400,
+      "sell_price_coins": 1600,
+      "no_sale": false,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 910355,
+      "category_id": 103,
+      "tint_group_id": 1,
+      "purchase_price_coins": 25000,
+      "member_discount_percent": 10,
+      "member_price_coins": 22500,
+      "sell_price_coins": 2500,
+      "no_sale": false,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 910356,
+      "category_id": 106,
+      "tint_group_id": 1,
+      "purchase_price_coins": 25000,
+      "member_discount_percent": 10,
+      "member_price_coins": 22500,
+      "sell_price_coins": 2500,
+      "no_sale": false,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 910370,
+      "category_id": 207,
+      "tint_group_id": 0,
+      "purchase_price_coins": 2000,
+      "member_discount_percent": 10,
+      "member_price_coins": 1800,
+      "sell_price_coins": 200,
+      "no_sale": false,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 910371,
+      "category_id": 207,
+      "tint_group_id": 0,
+      "purchase_price_coins": 2000,
+      "member_discount_percent": 10,
+      "member_price_coins": 1800,
+      "sell_price_coins": 200,
+      "no_sale": false,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 910372,
+      "category_id": 207,
+      "tint_group_id": 0,
+      "purchase_price_coins": 8000,
+      "member_discount_percent": 10,
+      "member_price_coins": 7200,
+      "sell_price_coins": 800,
+      "no_sale": false,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 910373,
+      "category_id": 207,
+      "tint_group_id": 0,
+      "purchase_price_coins": 8000,
+      "member_discount_percent": 10,
+      "member_price_coins": 7200,
+      "sell_price_coins": 800,
+      "no_sale": false,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 910374,
+      "category_id": 9,
+      "tint_group_id": 0,
+      "purchase_price_coins": 9000,
+      "member_discount_percent": 10,
+      "member_price_coins": 8100,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 910375,
+      "category_id": 9,
+      "tint_group_id": 0,
+      "purchase_price_coins": 16000,
+      "member_discount_percent": 10,
+      "member_price_coins": 14400,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 910376,
+      "category_id": 9,
+      "tint_group_id": 0,
+      "purchase_price_coins": 16000,
+      "member_discount_percent": 10,
+      "member_price_coins": 14400,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 910380,
+      "category_id": 3,
+      "tint_group_id": 0,
+      "purchase_price_coins": 250000,
+      "member_discount_percent": 10,
+      "member_price_coins": 225000,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN",
+        "FARMCOIN"
+      ]
+    },
+    {
+      "item_id": 77745,
+      "category_id": 301,
+      "tint_group_id": 0,
+      "purchase_price_coins": 100,
+      "member_discount_percent": 10,
+      "member_price_coins": 90,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "FARM",
+        "FARM",
+        "R1",
+        "FARM"
+      ]
+    },
+    {
+      "item_id": 11524,
+      "category_id": null,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Briarwood Farm: Fanbyte FR Place:Briarwood Farm (fr_place_Briarwood_Farm_740cb8ca) regular 550 SC, not the discounted 495 in wiki rev 43382. Grants property 33, never the deed.",
+        "property_id": 33,
+        "store_bundle_id": 4967,
+        "sc_price": 550,
+        "sc_basis": "W"
+      },
+      "sc_price": 550
+    },
+    {
+      "item_id": 11494,
+      "category_id": 308,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Crop Duster: wiki rev 43382 line 4.",
+        "store_bundle_id": 4952,
+        "sc_price": 810,
+        "sc_basis": "W"
+      },
+      "sc_price": 810
+    },
+    {
+      "item_id": 15971,
+      "category_id": 308,
+      "tint_group_id": 2,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Scarecrow: wiki rev 43382 line 5.",
+        "store_bundle_id": 4947,
+        "sc_price": 180,
+        "sc_basis": "W"
+      },
+      "sc_price": 180
+    },
+    {
+      "item_id": 910247,
+      "category_id": 307,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Fertilizer. Wiki rev 43382.",
+        "store_bundle_id": 4905,
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910248,
+      "category_id": 302,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Vaultberry Seed Packet. Wiki rev 43382; M8-kLkHBffo 124s shows seven packets for 630 SC. Legacy 4945 grants four seeds per packet.",
+        "store_bundle_id": 4945,
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910249,
+      "category_id": 302,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Bumbleberry Seed Pack, PC 434870. Wiki rev 43382.",
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910250,
+      "category_id": 302,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Spiralmint Seed Pack, PC 434871. Wiki rev 43382.",
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910251,
+      "category_id": 302,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Wildroot Seed Pack, PC 434872. Wiki rev 43382.",
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910252,
+      "category_id": 302,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Snowberry Seed Pack, PC 434873. Wiki rev 43382.",
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910253,
+      "category_id": 302,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Rainleaf Seed Pack, PC 434874. Wiki rev 43382.",
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910254,
+      "category_id": 302,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Gummyfruit Seed Pack, PC 434875. Wiki rev 43382.",
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910255,
+      "category_id": 302,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Starnut Seed Pack, PC 434876. Wiki rev 43382.",
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910256,
+      "category_id": 302,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Stickfruit Seed Pack, PC 434877. Wiki rev 43382.",
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910257,
+      "category_id": 302,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Chugaroot Seed Pack, PC 434878. Wiki rev 43382.",
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910258,
+      "category_id": 302,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Moonbean Seed Pack, PC 434879. Wiki rev 43382.",
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910259,
+      "category_id": 302,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Briarmelon Seed Pack, PC 434880. Wiki rev 43382.",
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910260,
+      "category_id": 302,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Sunleaf Seed Pack, PC 434881. Wiki rev 43382.",
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910261,
+      "category_id": 302,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Briarapple Seed: 23 seeds, Fanbyte fr_item_Briarapple_Seed_5242f140. Wiki rev 43382.",
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
+    {
+      "item_id": 910262,
+      "category_id": 307,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": null,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "R1",
+        "R1",
+        "R1",
+        "FARM"
+      ],
+      "price_provenance": {
+        "kind": "reconstructed",
+        "basis": "(R) Miracle Grow: quantity reconstructed by analogy with Fertilizer (Legacy 4905); PC 435252 names the Marketplace. Wiki rev 43382.",
+        "sc_price": 90,
+        "sc_basis": "W"
+      },
+      "sc_price": 90
+    },
     {
       "item_id": 75191,
       "category_id": 108,
@@ -337492,6 +338405,41 @@
         "L3",
         "L3"
       ]
+    },
+    {
+      "item_id": 78075,
+      "category_id": 3,
+      "tint_group_id": null,
+      "purchase_price_coins": null,
+      "member_discount_percent": 10,
+      "member_price_coins": null,
+      "sell_price_coins": null,
+      "no_sale": true,
+      "source_tags": [
+        "FARM",
+        "FARM",
+        "FARM",
+        "R1",
+        "FARM",
+        "FARM",
+        "T495"
+      ],
+      "price_provenance": {
+        "kind": "wiki",
+        "basis": "Plants Dance Boombox, revision 46313: 350 Station Cash for everyone. Legacy StoreBundles 4953: one item, group 89, no tint. Sanctuary ClientItemDefinitions 78075: category 3, 10% member discount, no resale.",
+        "store_bundle_id": 4953,
+        "sc_price": 350,
+        "sc_basis": "W",
+        "wiki_prices": [
+          350
+        ],
+        "wiki_name": "Plants Dance Boombox",
+        "wiki_url": "https://freerealms.fandom.com/wiki/Plants_Dance_Boombox",
+        "wiki_rev_id": 46313
+      },
+      "sc_price": 350,
+      "earn_only": false,
+      "boombox": true
     },
     {
       "item_id": 78103,

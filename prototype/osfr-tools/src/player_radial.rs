@@ -424,7 +424,7 @@ fn menu_packet(guid: u64, name: &str, offer: MenuOffer) -> Vec<u8> {
 }
 
 /// A 26/9 wheel of `(id, icon, label)` rows for `guid`.
-fn rows_packet(guid: u64, name: &str, entries: &[(i32, i32, i32)]) -> Vec<u8> {
+pub(crate) fn rows_packet(guid: u64, name: &str, entries: &[(i32, i32, i32)]) -> Vec<u8> {
     let mut out = vec![26, 0, 9, 0];
     out.extend_from_slice(&guid.to_le_bytes());
     out.push(0);

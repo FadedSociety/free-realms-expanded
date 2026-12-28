@@ -53185,8 +53185,46 @@
         "\"Speak to Farmer Chug in Wilds Farm.\" (wiki start line of Be a Star and Make a Mint, Birds of a Feather, Farming: Away with Weeds, Farming: It's What Plants Crave, Farming: My Cousin Wug, Farming: Toil Over Soil and the other Wilds Farm Quests)",
         "[video: V3xStzxf-IU 'Freerealms with Luke Tomahawk' (2013-06-07), quest card 'Farming: Meet Farmer Chug!' with goal 'Talk to Chug' at 0:00-2:40]"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        { "quest_id": 3960001, "title_string_id": 435264 },
+        { "quest_id": 3960002, "title_string_id": 434709 },
+        { "quest_id": 3960003, "title_string_id": 434717 },
+        { "quest_id": 3960004, "title_string_id": 434725 },
+        { "quest_id": 3960005, "title_string_id": 436177 },
+        { "quest_id": 3960006, "title_string_id": 434729 },
+        { "quest_id": 3960007, "title_string_id": 436192 },
+        { "quest_id": 3960008, "title_string_id": 436202 },
+        { "quest_id": 3960009, "title_string_id": 434314 },
+        { "quest_id": 3960010, "title_string_id": 434269 },
+        { "quest_id": 3960011, "title_string_id": 434273 },
+        { "quest_id": 3960012, "title_string_id": 434293 },
+        { "quest_id": 3960013, "title_string_id": 434301 },
+        { "quest_id": 3960014, "title_string_id": 434318 },
+        { "quest_id": 3960015, "title_string_id": 434322 },
+        { "quest_id": 3960016, "title_string_id": 434329 },
+        { "quest_id": 3960017, "title_string_id": 434332 },
+        { "quest_id": 3960018, "title_string_id": 434338 }
+      ],
+      "quest_ids_given": [
+        3960001,
+        3960002,
+        3960003,
+        3960004,
+        3960005,
+        3960006,
+        3960007,
+        3960008,
+        3960009,
+        3960010,
+        3960011,
+        3960012,
+        3960013,
+        3960014,
+        3960015,
+        3960016,
+        3960017,
+        3960018
+      ],
       "quests_given_text": [
         "Farming: Meet Farmer Chug! (wiki; client 435268 'Click the Wilds Farm option in your Houses Browser to meet Farmer Chug.')",
         "Farming: Away with Weeds (wiki; return 434738)",
@@ -53202,31 +53240,50 @@
         "Birds of a Feather (wiki; return 434546)",
         "Till Next Time (wiki; return 434546)"
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "Every Wilds Farm quest returns to him (client 'Return to Farmer Chug' 434546, 434738, 436187, 436200); the farming steps themselves are the farming piece's.",
+      "quests_accepted": [
+        { "quest_id": 3960001, "title_string_id": 435264 },
+        { "quest_id": 3960002, "title_string_id": 434709 },
+        { "quest_id": 3960003, "title_string_id": 434717 },
+        { "quest_id": 3960004, "title_string_id": 434725 },
+        { "quest_id": 3960005, "title_string_id": 436177 },
+        { "quest_id": 3960006, "title_string_id": 434729 },
+        { "quest_id": 3960007, "title_string_id": 436192 },
+        { "quest_id": 3960008, "title_string_id": 436202 },
+        { "quest_id": 3960009, "title_string_id": 434314 },
+        { "quest_id": 3960010, "title_string_id": 434269 },
+        { "quest_id": 3960011, "title_string_id": 434273 },
+        { "quest_id": 3960012, "title_string_id": 434293 },
+        { "quest_id": 3960013, "title_string_id": 434301 },
+        { "quest_id": 3960014, "title_string_id": 434318 },
+        { "quest_id": 3960015, "title_string_id": 434322 },
+        { "quest_id": 3960016, "title_string_id": 434329 },
+        { "quest_id": 3960017, "title_string_id": 434332 },
+        { "quest_id": 3960018, "title_string_id": 434338 }
+      ],
+      "quests_accepted_reason": "The Wilds Farm errands return to Chug (Global.Text 434546, 434738, 436187, 436200).",
       "vendor_stock": null,
       "vendor_stock_reason": "He sells nothing; the farm's soil and seeds came from the coin shop (wiki Farming: Toil Over Soil).",
       "services": [],
       "services_reason": "Quest giver only.",
       "position": [
-        1397.5,
-        0.0,
-        745.0
+        1404.0,
+        0.07196,
+        755.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        0.7071067811865476,
+        1.0,
         0.0,
-        0.7071067811865476
+        0.0
       ],
-      "heading": 1.5707963267948966,
+      "heading": 3.141592653589793,
       "placement": "house_lot",
       "placement_source": "reconstructed_house_lot_spawn",
       "placement_confidence": "high",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Inside the Wilds Farm lot's build box (houses.json property 34: x 1356..1406, z 723.4..778.2), 11.5 m west of the lot spawn (1409, 0, 750.8) and facing it, so the player sees him on arrival as the tutorial quest says; y 0 is the lot spawn's height (the farm scene's ground is unread).",
+      "position_reason": "(R) E9qtViJ6DdA 16s and nsDhkn9N8K0 38s: Chug stands on the left of the Wilds Farm gate facing across the lane, outside the planting grid. Ground from the 02 terrain chunks.",
       "model_id": 488,
       "model_file_name": "chugawug_farmer_m.adr",
       "greeting_string_id": 134934,
@@ -53389,13 +53446,13 @@
         "quests_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) empty until the quests-dialog piece wires his 13 quests"
+            "evidence": "(R) Local bindings in quests/farming.json; Fanbyte Intro to Farming and Wilds Farm Quests, plus optional sample lessons from Global.Text 134974-78."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) empty until the quests-dialog piece wires his 13 quests"
+            "evidence": "(R) Local bindings in quests/farming.json; Fanbyte Intro to Farming and Wilds Farm Quests, plus optional sample lessons from Global.Text 134974-78."
           }
         ],
         "quests_given_text": [
@@ -53407,7 +53464,7 @@
         "quests_accepted": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) empty until the quests-dialog piece wires his 13 quests"
+            "evidence": "(R) Local bindings in quests/farming.json; Fanbyte Intro to Farming and Wilds Farm Quests, plus optional sample lessons from Global.Text 134974-78."
           }
         ],
         "quests_accepted_reason": [

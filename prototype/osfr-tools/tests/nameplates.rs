@@ -27,7 +27,7 @@ use std::{
     fs,
 };
 
-const SNOWBERRY_PLANT: (u64, [f32; 3]) = (100_000_033_088, [-1548.1401, -31.54154, 354.50082]);
+
 const RABBIT: (u64, [f32; 3]) = (100_000_033_100, [-1430.057, -31.778555, 217.45319]);
 /// Seaside Rare Exploration coin 1946 (`collection_coins.json`).
 const COIN: (u64, [f32; 3]) = (100_000_001_946, [-507.1435, -27.20111, -1201.367]);
@@ -94,21 +94,15 @@ fn the_rules_file_loads_and_every_block_cites_its_source() {
 }
 
 #[test]
-fn plants_butterflies_and_rabbits_are_hidden_but_stay_clickable() {
+fn unmarked_pickups_are_hidden_but_stay_clickable() {
     let table = NpcVisibility::load(&content_dir()).unwrap();
-    for (guid, here) in [SNOWBERRY_PLANT, RABBIT] {
-        let packets = table.clone().update(0, here).unwrap();
-        let spawns: Vec<_> = packets
-            .iter()
-            .filter(|packet| packet.starts_with(&[35, 0, 2, 0]))
-            .map(|packet| parse_add_npc(packet).unwrap())
-            .collect();
-        let npc = spawn_of(&spawns, guid);
-        assert_eq!((npc.hide_nameplate, npc.is_interactable), (1, 1), "{guid}");
-    }
-    // The plant still answers a hover with its use cursor (`npc_presentation.json`, 17).
-    let packets = table.clone().update(0, SNOWBERRY_PLANT.1).unwrap();
-    assert_eq!(cursor_of(&packets, SNOWBERRY_PLANT.0), Some(17));
+    let packets = view(&table, RABBIT.1);
+    let spawns: Vec<_> = packets.iter()
+        .filter(|packet| packet.starts_with(&[35, 0, 2, 0]))
+        .map(|packet| parse_add_npc(packet).unwrap())
+        .collect();
+    let rabbit = spawn_of(&spawns, RABBIT.0);
+    assert_eq!((rabbit.hide_nameplate, rabbit.is_interactable), (1, 1));
 
     // Quest pick-up nodes: the Butterflies and the Snowberry (`quest_nodes.json`).
     let nodes = shipped_nodes();
@@ -365,7 +359,7 @@ fn adoption_collars_belong_to_the_local_displays_not_companions_or_merchants() {
 
 /// rc-0136 F4 (q-mining, the vendor and SC tags): an actor that carries an overhead icon keeps
 /// its nameplate shown, or the client drops the icon with the name. A copper vein shows its
-/// mining activity and is sent shown; a plant with no icon still hides its name. The Striped
+/// mining activity, a wild plant its fruit. The Striped
 /// and Armored T-Rex displays now get the SC tag (171) every other SC display has, and each
 /// vendor icon's NPC is sent shown.
 #[test]
@@ -395,15 +389,23 @@ fn actors_with_an_overhead_icon_keep_their_nameplate() {
         assert!(ore > 0);
         assert_eq!(drawn.name_string_id, ore, "{} shows its ore", vein.guid);
     }
-    // A Snowberry Plant has no icon: its name stays hidden (2014).
+    // Harvestable world plants (not quest-only pickup nodes): the client has
+    // separate minimap-enabled images, unlike the private farm's crop badges.
     let table = NpcVisibility::load(&content_dir()).unwrap();
-    let plant = view(&table, SNOWBERRY_PLANT.1);
-    assert!(icons_of(&plant, SNOWBERRY_PLANT.0).is_empty());
-    let plant_spawns: Vec<_> = (plant.iter())
-        .filter(|packet| packet.starts_with(&[35, 0, 2, 0]))
-        .map(|packet| parse_add_npc(packet).unwrap())
-        .collect();
-    assert_eq!(spawn_of(&plant_spawns, SNOWBERRY_PLANT.0).hide_nameplate, 1);
+    for (guid, image) in [
+        (100_000_004_145, 317), (100_000_095_500, 318), (100_000_033_088, 319),
+        (100_000_001_688, 320), (100_000_001_701, 321), (100_000_033_861, 322),
+        (100_000_003_174, 323), (100_000_001_714, 324), (100_000_002_596, 325),
+        (100_000_002_592, 326), (100_000_033_495, 327), (100_000_095_510, 328),
+        (100_000_002_601, 329),
+    ] {
+        let packets = view(&table, table.actor_position(guid).unwrap());
+        let plant = packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]))
+            .map(|p| parse_add_npc(p).unwrap()).find(|p| p.actor_id == guid).unwrap();
+        assert_eq!((plant.hide_nameplate, plant.is_interactable), (0, 1), "plant {guid}");
+        assert_eq!(icons_of(&packets, guid), [image], "plant {guid}");
+        assert_eq!(cursor_of(&packets, guid), Some(17));
+    }
     // SC displays and the pet shop seller: each has its tag and is sent shown.
     for (guid, at, image) in [
         (100_000_004_661, [-908.5041, -34.22184, -380.331], 171),

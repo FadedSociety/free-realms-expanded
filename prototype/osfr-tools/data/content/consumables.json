@@ -6098,6 +6098,337 @@
       "source": "C3 item_behaviour: item text 'Sure to brighten up your day.'; its ability 1208 is the Mana Potion's: 50% energy at once, cast 16325 (BubbaJoeX fork ItemAbilities.json ability 1208). Client item table: Id 910224 NameId 33964 DescriptionId 33965 ActivatableAbilityId 1208 SingleUse true; Sanctuary-main@10f129e Consumables.json has no row for it; Legacy@9e08202 ClientItemDefinitions has no Id 910224. Recast 30000 ms (R)."
     },
     {
+      "definition": 910300,
+      "name_id": 435051,
+      "description_id": 435070,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3699,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "Fanbyte FR Item Enchanted Bumbleberry Seed Packet: single use, transform 30 minutes. Models.txt 3699 seedpacket_critter_bumbleberry.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910301,
+      "name_id": 435052,
+      "description_id": 435071,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3709,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "Fanbyte FR Item Enchanted Spiralmint Seed Packet: single use, transform 30 minutes. Models.txt 3709 seedpacket_critter_spiralmint.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910302,
+      "name_id": 435053,
+      "description_id": 435072,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3715,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "Fanbyte FR Item Enchanted Wildroot Seed Packet: single use, transform 30 minutes. Models.txt 3715 seedpacket_critter_wildroot.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910303,
+      "name_id": 435054,
+      "description_id": 435073,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3708,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "Fanbyte FR Item Enchanted Snowberry Seed Packet: single use, transform 30 minutes. Models.txt 3708 seedpacket_critter_snowberry.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910304,
+      "name_id": 435055,
+      "description_id": 435074,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3707,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "Fanbyte FR Item Enchanted Rainleaf Seed Packet: single use, transform 30 minutes. Models.txt 3707 seedpacket_critter_rainleaf.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910305,
+      "name_id": 435056,
+      "description_id": 435075,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3702,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "Fanbyte FR Item Enchanted Gummyfruit Seed Packet: single use, transform 30 minutes. Models.txt 3702 seedpacket_critter_gummyfruit.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910306,
+      "name_id": 435057,
+      "description_id": 435076,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3701,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "Fanbyte FR Item Enchanted Gumdrop Seed Packet: single use, transform 30 minutes. Models.txt 3701 seedpacket_critter_gumdrop.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910307,
+      "name_id": 435058,
+      "description_id": 435077,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3712,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "(R) Enchanted Starnut Seed Packet: same PC packet series and critter rigs; single use and 30 minutes as Fanbyte FR Item Enchanted Bumbleberry Seed Packet. Models.txt 3712 seedpacket_critter_starnut.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910308,
+      "name_id": 435059,
+      "description_id": 435078,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3711,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "(R) Enchanted Starmint Seed Packet: same PC packet series and critter rigs; single use and 30 minutes as Fanbyte FR Item Enchanted Bumbleberry Seed Packet. Models.txt 3711 seedpacket_critter_starmint.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910309,
+      "name_id": 435060,
+      "description_id": 435079,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3713,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "(R) Enchanted Stickfruit Seed Packet: same PC packet series and critter rigs; single use and 30 minutes as Fanbyte FR Item Enchanted Bumbleberry Seed Packet. Models.txt 3713 seedpacket_critter_stickfruit.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910310,
+      "name_id": 435061,
+      "description_id": 435080,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3703,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "(R) Enchanted Honeytwig Seed Packet: same PC packet series and critter rigs; single use and 30 minutes as Fanbyte FR Item Enchanted Bumbleberry Seed Packet. Models.txt 3703 seedpacket_critter_honeytwig.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910311,
+      "name_id": 435062,
+      "description_id": 435081,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3700,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "(R) Enchanted Chugaroot Seed Packet: same PC packet series and critter rigs; single use and 30 minutes as Fanbyte FR Item Enchanted Bumbleberry Seed Packet. Models.txt 3700 seedpacket_critter_chugaroot.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910312,
+      "name_id": 435063,
+      "description_id": 435082,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3710,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "(R) Enchanted Stainberry Seed Packet: same PC packet series and critter rigs; single use and 30 minutes as Fanbyte FR Item Enchanted Bumbleberry Seed Packet. Models.txt 3710 seedpacket_critter_stainberry.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910313,
+      "name_id": 435064,
+      "description_id": 435083,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3705,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "(R) Enchanted Moonbean Seed Packet: same PC packet series and critter rigs; single use and 30 minutes as Fanbyte FR Item Enchanted Bumbleberry Seed Packet. Models.txt 3705 seedpacket_critter_moonbean.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910314,
+      "name_id": 435065,
+      "description_id": 435084,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3704,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "(R) Enchanted Jellybean Seed Packet: same PC packet series and critter rigs; single use and 30 minutes as Fanbyte FR Item Enchanted Bumbleberry Seed Packet. Models.txt 3704 seedpacket_critter_jellybean.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910315,
+      "name_id": 435066,
+      "description_id": 435085,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3698,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "(R) Enchanted Briarmelon Seed Packet: same PC packet series and critter rigs; single use and 30 minutes as Fanbyte FR Item Enchanted Bumbleberry Seed Packet. Models.txt 3698 seedpacket_critter_briarmelon.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910316,
+      "name_id": 435067,
+      "description_id": 435086,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3716,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "(R) Enchanted Winter Melon Seed Packet: same PC packet series and critter rigs; single use and 30 minutes as Fanbyte FR Item Enchanted Bumbleberry Seed Packet. Models.txt 3716 seedpacket_critter_wintermelon.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910317,
+      "name_id": 435068,
+      "description_id": 435087,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3714,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "(R) Enchanted Sunleaf Seed Packet: same PC packet series and critter rigs; single use and 30 minutes as Fanbyte FR Item Enchanted Bumbleberry Seed Packet. Models.txt 3714 seedpacket_critter_sunleaf.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910318,
+      "name_id": 435069,
+      "description_id": 435088,
+      "cooldown_ms": 1800000,
+      "single_use": true,
+      "effect": {
+        "transform": {
+          "model_id": 3706,
+          "poof_effect_id": 21,
+          "duration_ms": 1800000,
+          "icon_id": 3843
+        }
+      },
+      "source": "(R) Enchanted Rainbowleaf Seed Packet: same PC packet series and critter rigs; single use and 30 minutes as Fanbyte FR Item Enchanted Bumbleberry Seed Packet. Models.txt 3706 seedpacket_critter_rainbowleaf.adr. (R) Recast, poof and status icon as Bark Berries. No packet row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions."
+    },
+    {
+      "definition": 910374,
+      "name_id": 436261,
+      "description_id": 436286,
+      "cooldown_ms": 30000,
+      "single_use": false,
+      "effect": { "placed_cake": { "row": 910374 } },
+      "source": "Fanbyte FR Item Box of Bunnies: unlimited consumable, place to release bunnies. PC 436261/436286. No matching row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions. (R) 30 s recast."
+    },
+    {
+      "definition": 910375,
+      "name_id": 436265,
+      "description_id": 436290,
+      "cooldown_ms": 30000,
+      "single_use": false,
+      "effect": { "placed_cake": { "row": 910375 } },
+      "source": "Fanbyte FR Item Jar of Jitterbugs: unlimited consumable, place to release jitterbugs. PC 436265/436290. No matching row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions. (R) 30 s recast."
+    },
+    {
+      "definition": 910376,
+      "name_id": 436268,
+      "description_id": 436293,
+      "cooldown_ms": 30000,
+      "single_use": false,
+      "effect": { "placed_cake": { "row": 910376 } },
+      "source": "Fanbyte FR Item Cage of Crows: unlimited consumable, place to release crows. PC 436268/436293. No matching row in Sanctuary-main@10f129e Consumables or Legacy@9e08202 ClientItemDefinitions. (R) 30 s recast."
+    },
+    {
       "definition": 911060,
       "name_id": 5100048,
       "description_id": 5100638,

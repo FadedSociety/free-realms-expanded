@@ -9,6 +9,7 @@
 //! still owns quest dialogue and the named board when that objective is actually open.
 use super::*;
 use crate::{
+    farming::mixing::wild_sample,
     harvest_nodes::Denied,
     inventory::BAG_STACKS,
 };
@@ -89,8 +90,6 @@ impl Gameplay {
             out.replies.push(chat::string_say(target, line));
         }
         let Some(item) = click.item_id else {
-            // (R) rc-0136 F4 gather 2: a kind with no served item (Wildroot, Briarapple) still
-            // answers, so the click is never silent.
             if click.say_string_id.is_none() {
                 out.replies.push(chat::system(&format!(
                     "There is nothing to gather from the {name} right now."
@@ -108,12 +107,13 @@ impl Gameplay {
             // One body, one payout route: the tutorial's menu and job check own this step.
             return Ok(None);
         }
-        // USbT8xq59VY 1156–58 and T6Y-Ag98Oeg 960: the wild pick pays a
-        // Chef bundle first, then three samples. Board and tutorial grants are separate.
-        let grant: &[(i32, u32)] = match item {
-            2880 => &[(item, 1), (38_751, 3)],
-            2884 => &[(item, 1), (38_738, 3)],
-            _ => &[(item, 1)],
+        // (R) Keep the existing Chef bundle for cooking and quest hand-ins.
+        // Wildroot and Briarapple drop only the sample, not a second copy.
+        let sample = wild_sample(item, target);
+        let grant: &[(i32, u32)] = match sample {
+            Some((id, count)) if id != item => &[(item, 1), (id, count)],
+            Some(row) => &[row],
+            None => &[(item, 1)],
         };
         let limit = self.inventory.state().bag_stacks().max(BAG_STACKS);
         let (bag, reward) = match self.inventory.staged_bundle(0, grant.iter().copied()) {
@@ -126,15 +126,6 @@ impl Gameplay {
             }
         };
         out.replies.extend(reward.replies);
-        if grant.len() > 1 {
-            // Send the two receipts before goal updates, using the granted deltas
-            // and actual instance IDs even when both stacks already existed.
-            for (&(definition, _), &(instance, units)) in grant.iter().zip(&reward.granted) {
-                out.replies.push(crate::mystery_chest::item_toast(
-                    target, character.guid, instance, definition, units, 0, bag.presentation(definition)?,
-                )?);
-            }
-        }
         out.granted_items = reward.granted;
         out.changed = reward.changed;
         let mut staged = self.clone();
@@ -148,6 +139,23 @@ impl Gameplay {
                 replies: vec![refused],
                 ..Outcome::default()
             }));
+        }
+        if staged.inventory.state().bag_stacks() > self.inventory.state().bag_stacks().max(BAG_STACKS) {
+            return Ok(Some(Outcome {
+                replies: vec![chat::system("Your bag is full. Make room before gathering.")],
+                ..Outcome::default()
+            }));
+        }
+        if let Some((sample_id, count)) = sample {
+            // hDGrs8WcdBU 188 and 0IaICGnTWWQ 250 show just the sample.
+            // grant_bundle records one stack per input, in order: the sample
+            // follows any Chef bundle and precedes any quest rewards.
+            let index = grant.len() - 1;
+            crate::farming::item_notices(
+                &staged.inventory, &out.granted_items[index..=index], target, character.guid,
+                0, &mut out.replies,
+            )?;
+            staged.farm_event("sample", sample_id, count, &mut out)?;
         }
         staged.plant_picked(character.guid, target, now_ms, Some(click.regrow_seconds), &mut out)?;
         out.replies
@@ -224,20 +232,19 @@ mod tests {
                 let bag = game.inventory.state();
                 assert_eq!(bag.coins, before.coins);
                 assert_eq!(bag.bag_stacks(), BAG_STACKS);
-                let mut receipts = paid.replies.iter().filter(|p| p.starts_with(&[50, 0, 1, 1]));
                 for (id, units) in [(bundle, 1), (sample, 3)] {
                     let stack = bag.items.iter().find(|row| row.definition_id == id).unwrap();
                     assert_eq!(stack.count, picks * units);
-                    let toast = receipts.next().unwrap();
-                    assert_eq!(le::i32(toast, 16), Some(3));
-                    assert_eq!(le::u32(toast, 85), Some(units));
-                    assert_eq!(le::i32(toast, 89), Some(id));
-                    assert_eq!(le::i32(toast, 106), Some(stack.id));
-                    if id == sample {
-                        assert_eq!(le::i32(toast, 73), Some(icon));
-                        assert_eq!(le::i32(toast, 81), Some(sample_name));
-                    }
                 }
+                let mut receipts = paid.replies.iter().filter(|p| p.starts_with(&[50, 0, 1, 1]));
+                let toast = receipts.next().expect("sample receipt");
+                let stack = bag.items.iter().find(|row| row.definition_id == sample).unwrap();
+                assert_eq!(le::i32(toast, 16), Some(3));
+                assert_eq!(le::u32(toast, 85), Some(3));
+                assert_eq!(le::i32(toast, 89), Some(sample));
+                assert_eq!(le::i32(toast, 106), Some(stack.id));
+                assert_eq!(le::i32(toast, 73), Some(icon));
+                assert_eq!(le::i32(toast, 81), Some(sample_name));
                 assert!(receipts.next().is_none());
                 let after = bag.clone();
                 let spent = pick(&mut game, now + 1);

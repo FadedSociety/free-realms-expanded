@@ -105,6 +105,12 @@ fn realm_top_sellers_count_only_committed_orders_across_buyers_and_reconnects() 
     game_store::save(&second, &saved).unwrap();
     assert_eq!(popular(&observer), [78, 81], "two each across the realm");
 
+    // Seven four-seed Vaultberry packets outrank two single purchases.
+    assert!(other.handle(&gateway_packets::marketplace_order(3, 910_248, 7, "0")).unwrap().changed);
+    snapshot(&other, &mut saved);
+    game_store::save(&second, &saved).unwrap();
+    assert_eq!(popular(&observer), [910_248, 78, 81]);
+
     // A broken projection cannot make a committed debit appear retryable or hide all stock.
     std::fs::write(realm.path().join("marketplace-sales.json"), b"bad").unwrap();
     assert!(other.handle(&buy(2, 78)).unwrap().changed);

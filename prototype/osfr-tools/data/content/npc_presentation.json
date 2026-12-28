@@ -96,7 +96,9 @@
     "4pEM5UFXWO4 4:58–5:08 (Stillwater), wxGhR7ypViQ 0:28–0:40 (Blackspore): green adoption collars on both foursomes, Nox interaction prompt; Pavel <Lazy Dog>. Global.Text 436792 Try Pet / Buy Pet; cursor and marker pair from the existing adoption pens.",
     "GJkDDLuU-XM 1:04 Dusti and four mounts; fjZluIfbUIo 2:58–3:00 Sommer and Seaside winged rides; 9rPMuvwc728 3:44 Izzy. Guides carry saddle 246/185, individual sales 171/123 as in Sanctuary-main-20261019 Npcs.json 33321–24,33329,33450,33564–67,33569–70. (R) Apply sale marker to the Bat mount beside the other winged rides, not the quest bat.",
     "CRhgVPzBnCg 1:13:52–1:14:18 shows the five component displays with Station Cash signs and prompts. The completed S.M.A.C.M. has no independent sale marker (WPaeZ9G2ox8 0:12).",
-    "rc-0136 F4: the Striped and Armored T-Rex displays are drawn from Legacy rows whose name ids (5102888, 5102892) are not Sanctuary's (5570, 6403), so the join by name id missed their SC tag (and F3's Station Cash window). The two spawns now carry the ride items' own name ids 5570 and 6403, the ids Sanctuary uses, and their rows copy Sanctuary 33565 and 33322 (cursor 17, kind 1, IconId 123, IconState 171). rc-0136 F4 gather 2: the Choychoy, Briarmelon and Tumtumnip Plants (client names 5100851, 434541, 5100855) give their bundles (2879, 2883, 2890) too; Wildroot and the Briarapple Plant (435448) have no served item, so their empty click answers that there is nothing to gather (R). Dressing clicks (`click`, R): each wild plant gives one Bundle of its ingredient (2875-2889, the Chef items the Harvesting game pays) once per 300 s per player; in 2014 the farming update's wild plants gave '<plant> Sample' items (fanbyte wiki 'Farming: Snowberry Harvest', 'Farming: My Cousin Wug'), which the served item table does not hold. Wildroot has no bundle item and stays silent. The Pumpkin Prince figures say locale 432082 ('Foolish mortals! I can't be beaten; I am the Pumpkin Prince!').",
+    "rc-0136 F4: the Striped and Armored T-Rex displays are drawn from Legacy rows whose name ids (5102888, 5102892) are not Sanctuary's (5570, 6403), so the join by name id missed their SC tag (and F3's Station Cash window). The two spawns now carry the ride items' own name ids 5570 and 6403, the ids Sanctuary uses, and their rows copy Sanctuary 33565 and 33322 (cursor 17, kind 1, IconId 123, IconState 171). The Pumpkin Prince figures say locale 432082 ('Foolish mortals! I can't be beaten; I am the Pumpkin Prince!').",
+    "Farm samples: 0IaICGnTWWQ 246 (Lakeshore), hDGrs8WcdBU 180 (patch), ZAM Category:Farming (FR) Locating the Plant Samples. NotificationImages 317–329 are the minimap-enabled crop graphics. (R) Use these over the generic image 0 in Sanctuary, retaining notification kind 6, state 3 and the plant's name.",
+    "Dressing clicks (R): wild plants regrow after 300 s per player. Keep Chef bundles 2875-2890 for cooking and quest hand-ins. Farming plants also give their samples (Fanbyte FR Item sample pages, PC 148542-560 and 435444); Wildroot and Briarapple have no Chef bundle, so give only the sample.",
     "jIehyPj4RWA 0:34: Wugachug Postbox has the colored scroll and letters (NotificationImages 62, image 7558). (R) Same activity icon for the other five sorting groups; cursor and state follow the existing Sanctuary postbox row."
   ],
   "records": [
@@ -3188,6 +3190,15 @@
       "name_string_id": 434025,
       "name": "Spiralmint Plant",
       "cursor_id": 17,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 318,
+          "state": 3,
+          "name_id": 434025,
+          "subtext_id": 0
+        }
+      ],
       "click": {
         "item_id": 2877,
         "regrow_seconds": 300
@@ -3197,6 +3208,15 @@
       "name_string_id": 434044,
       "name": "Bumbleberry Plant",
       "cursor_id": 17,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 317,
+          "state": 3,
+          "name_id": 434044,
+          "subtext_id": 0
+        }
+      ],
       "click": {
         "item_id": 2889,
         "regrow_seconds": 300
@@ -3206,6 +3226,15 @@
       "name_string_id": 434141,
       "name": "Snowberry Plant",
       "cursor_id": 17,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 319,
+          "state": 3,
+          "name_id": 434141,
+          "subtext_id": 0
+        }
+      ],
       "click": {
         "item_id": 2876,
         "regrow_seconds": 300
@@ -3215,6 +3244,15 @@
       "name_string_id": 434158,
       "name": "Rainleaf Plant",
       "cursor_id": 17,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 320,
+          "state": 3,
+          "name_id": 434158,
+          "subtext_id": 0
+        }
+      ],
       "click": {
         "item_id": 2884,
         "regrow_seconds": 300
@@ -3224,6 +3262,15 @@
       "name_string_id": 434163,
       "name": "Gummyfruit Plant",
       "cursor_id": 17,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 321,
+          "state": 3,
+          "name_id": 434163,
+          "subtext_id": 0
+        }
+      ],
       "click": {
         "item_id": 2875,
         "regrow_seconds": 300
@@ -3233,6 +3280,15 @@
       "name_string_id": 434503,
       "name": "Starnut Plant",
       "cursor_id": 17,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 322,
+          "state": 3,
+          "name_id": 434503,
+          "subtext_id": 0
+        }
+      ],
       "click": {
         "item_id": 2886,
         "regrow_seconds": 300
@@ -3242,6 +3298,15 @@
       "name_string_id": 434504,
       "name": "Stickfruit Plant",
       "cursor_id": 17,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 323,
+          "state": 3,
+          "name_id": 434504,
+          "subtext_id": 0
+        }
+      ],
       "click": {
         "item_id": 2885,
         "regrow_seconds": 300
@@ -3251,6 +3316,15 @@
       "name_string_id": 434506,
       "name": "Chugaroot Plant",
       "cursor_id": 17,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 324,
+          "state": 3,
+          "name_id": 434506,
+          "subtext_id": 0
+        }
+      ],
       "click": {
         "item_id": 2888,
         "regrow_seconds": 300
@@ -3260,6 +3334,15 @@
       "name_string_id": 434507,
       "name": "Moonbean Plant",
       "cursor_id": 17,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 325,
+          "state": 3,
+          "name_id": 434507,
+          "subtext_id": 0
+        }
+      ],
       "click": {
         "item_id": 2878,
         "regrow_seconds": 300
@@ -3269,6 +3352,15 @@
       "name_string_id": 434541,
       "name": "Briarmelon Plant",
       "cursor_id": 17,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 326,
+          "state": 3,
+          "name_id": 434541,
+          "subtext_id": 0
+        }
+      ],
       "click": {
         "item_id": 2883,
         "regrow_seconds": 300
@@ -3278,6 +3370,15 @@
       "name_string_id": 434542,
       "name": "Sunleaf Plant",
       "cursor_id": 17,
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 327,
+          "state": 3,
+          "name_id": 434542,
+          "subtext_id": 0
+        }
+      ],
       "click": {
         "item_id": 2880,
         "regrow_seconds": 300
@@ -3287,7 +3388,19 @@
       "name_string_id": 434545,
       "name": "Wildroot Plant",
       "cursor_id": 17,
-      "click": {}
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 328,
+          "state": 3,
+          "name_id": 434545,
+          "subtext_id": 0
+        }
+      ],
+      "click": {
+        "item_id": 38736,
+        "regrow_seconds": 300
+      }
     },
     {
       "name_string_id": 434638,
@@ -3307,7 +3420,19 @@
       "name_string_id": 435448,
       "name": "Briarapple Plant",
       "cursor_id": 17,
-      "click": {}
+      "notifications": [
+        {
+          "kind": 6,
+          "image_id": 329,
+          "state": 3,
+          "name_id": 435448,
+          "subtext_id": 0
+        }
+      ],
+      "click": {
+        "item_id": 14262,
+        "regrow_seconds": 300
+      }
     },
     {
       "name_string_id": 436152,

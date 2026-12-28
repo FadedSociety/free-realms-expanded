@@ -47,7 +47,7 @@ fn int(row: &Value, column: usize) -> i32 {
 #[test]
 fn every_event_item_is_defined_by_release_content_with_its_own_text_and_icon() {
     let rows = event_rows();
-    assert_eq!(rows.len(), 394);
+    assert_eq!(rows.len(), 423);
     let inventory = Inventory::load(&data("release"), None).unwrap();
     for (&id, row) in &rows {
         let id = i32::try_from(id).unwrap();

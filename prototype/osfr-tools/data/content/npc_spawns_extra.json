@@ -81447,6 +81447,146 @@
       ]
     },
     {
+      "spawn_guid": 100000095500, "legacy_npc_id": null, "model_id": 3628,
+      "model_file_name": "overworld_spiralmint_bush_harvestable_01.adr",
+      "name": "Spiralmint Plant", "name_string_id": 434025,
+      "position": [-574, 1.55, 111], "heading": 1.4, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434656, Atlas 134 Spiralmint Patch. (R) Ten plants around the landing, one per sample for Wug. Terrain heights."}]
+    },
+    {
+      "spawn_guid": 100000095501, "legacy_npc_id": null, "model_id": 3628,
+      "model_file_name": "overworld_spiralmint_bush_harvestable_01.adr",
+      "name": "Spiralmint Plant", "name_string_id": 434025,
+      "position": [-573, 1.7, 116], "heading": 0.7, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434656, Atlas 134 Spiralmint Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095502, "legacy_npc_id": null, "model_id": 3628,
+      "model_file_name": "overworld_spiralmint_bush_harvestable_01.adr",
+      "name": "Spiralmint Plant", "name_string_id": 434025,
+      "position": [-571, 1.65, 120], "heading": -0.6, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434656, Atlas 134 Spiralmint Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095503, "legacy_npc_id": null, "model_id": 3628,
+      "model_file_name": "overworld_spiralmint_bush_harvestable_01.adr",
+      "name": "Spiralmint Plant", "name_string_id": 434025,
+      "position": [-567, 1.35, 122], "heading": 2.9, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434656, Atlas 134 Spiralmint Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095504, "legacy_npc_id": null, "model_id": 3628,
+      "model_file_name": "overworld_spiralmint_bush_harvestable_01.adr",
+      "name": "Spiralmint Plant", "name_string_id": 434025,
+      "position": [-563, 1.23, 121], "heading": 1.8, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434656, Atlas 134 Spiralmint Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095505, "legacy_npc_id": null, "model_id": 3628,
+      "model_file_name": "overworld_spiralmint_bush_harvestable_01.adr",
+      "name": "Spiralmint Plant", "name_string_id": 434025,
+      "position": [-560, 1.3, 118], "heading": -1.4, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434656, Atlas 134 Spiralmint Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095506, "legacy_npc_id": null, "model_id": 3628,
+      "model_file_name": "overworld_spiralmint_bush_harvestable_01.adr",
+      "name": "Spiralmint Plant", "name_string_id": 434025,
+      "position": [-559, 1.4, 114], "heading": -2.8, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434656, Atlas 134 Spiralmint Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095507, "legacy_npc_id": null, "model_id": 3628,
+      "model_file_name": "overworld_spiralmint_bush_harvestable_01.adr",
+      "name": "Spiralmint Plant", "name_string_id": 434025,
+      "position": [-562, 1.8, 110], "heading": 0.2, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434656, Atlas 134 Spiralmint Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095508, "legacy_npc_id": null, "model_id": 3628,
+      "model_file_name": "overworld_spiralmint_bush_harvestable_01.adr",
+      "name": "Spiralmint Plant", "name_string_id": 434025,
+      "position": [-566, 2.0, 108], "heading": 2.1, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434656, Atlas 134 Spiralmint Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095509, "legacy_npc_id": null, "model_id": 3628,
+      "model_file_name": "overworld_spiralmint_bush_harvestable_01.adr",
+      "name": "Spiralmint Plant", "name_string_id": 434025,
+      "position": [-570, 1.75, 109], "heading": -2.2, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434656, Atlas 134 Spiralmint Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095510, "legacy_npc_id": null, "model_id": 3631,
+      "model_file_name": "overworld_root_wildroot_harvestable_01.adr",
+      "name": "Wildroot Plant", "name_string_id": 434545,
+      "position": [-2135, -32.7, 695], "heading": -0.2, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434699, Atlas 136 Wildroot Patch. (R) Ten plants around the landing as at the other patches. Terrain heights."}]
+    },
+    {
+      "spawn_guid": 100000095511, "legacy_npc_id": null, "model_id": 3631,
+      "model_file_name": "overworld_root_wildroot_harvestable_01.adr",
+      "name": "Wildroot Plant", "name_string_id": 434545,
+      "position": [-2134, -32.6, 700], "heading": 0.9, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434699, Atlas 136 Wildroot Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095512, "legacy_npc_id": null, "model_id": 3631,
+      "model_file_name": "overworld_root_wildroot_harvestable_01.adr",
+      "name": "Wildroot Plant", "name_string_id": 434545,
+      "position": [-2132, -32.6, 704], "heading": 1.7, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434699, Atlas 136 Wildroot Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095513, "legacy_npc_id": null, "model_id": 3631,
+      "model_file_name": "overworld_root_wildroot_harvestable_01.adr",
+      "name": "Wildroot Plant", "name_string_id": 434545,
+      "position": [-2128, -31.0, 706], "heading": -2.7, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434699, Atlas 136 Wildroot Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095514, "legacy_npc_id": null, "model_id": 3631,
+      "model_file_name": "overworld_root_wildroot_harvestable_01.adr",
+      "name": "Wildroot Plant", "name_string_id": 434545,
+      "position": [-2124, -30.55, 705], "heading": 2.3, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434699, Atlas 136 Wildroot Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095515, "legacy_npc_id": null, "model_id": 3631,
+      "model_file_name": "overworld_root_wildroot_harvestable_01.adr",
+      "name": "Wildroot Plant", "name_string_id": 434545,
+      "position": [-2121, -30.05, 702], "heading": 1.1, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434699, Atlas 136 Wildroot Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095516, "legacy_npc_id": null, "model_id": 3631,
+      "model_file_name": "overworld_root_wildroot_harvestable_01.adr",
+      "name": "Wildroot Plant", "name_string_id": 434545,
+      "position": [-2120, -29.4, 698], "heading": -1.4, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434699, Atlas 136 Wildroot Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095517, "legacy_npc_id": null, "model_id": 3631,
+      "model_file_name": "overworld_root_wildroot_harvestable_01.adr",
+      "name": "Wildroot Plant", "name_string_id": 434545,
+      "position": [-2123, -30.15, 694], "heading": -2.5, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434699, Atlas 136 Wildroot Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095518, "legacy_npc_id": null, "model_id": 3631,
+      "model_file_name": "overworld_root_wildroot_harvestable_01.adr",
+      "name": "Wildroot Plant", "name_string_id": 434545,
+      "position": [-2127, -31.5, 692], "heading": 0.3, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434699, Atlas 136 Wildroot Patch. (R) Placement on terrain."}]
+    },
+    {
+      "spawn_guid": 100000095519, "legacy_npc_id": null, "model_id": 3631,
+      "model_file_name": "overworld_root_wildroot_harvestable_01.adr",
+      "name": "Wildroot Plant", "name_string_id": 434545,
+      "position": [-2131, -32.25, 693], "heading": 2.8, "capture_match": null,
+      "source": [{"kind": "client", "evidence": "PC 434699, Atlas 136 Wildroot Patch. (R) Placement on terrain."}]
+    },
+    {
       "spawn_guid": 100000095461,
       "live_event": "seaside_summer_splash",
       "legacy_npc_id": null,

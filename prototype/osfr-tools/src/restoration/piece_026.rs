@@ -51,13 +51,7 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 
-#[path = "../housing.rs"]
-#[allow(dead_code)]
-mod housing;
-
-// INTEGRATION: when the lead registers `pub mod housing;` in `src/lib.rs`, replace the `#[path]`
-// include above with `use crate::housing;` and drop this re-export block. Until then the owned test
-// target includes the module by path exactly as `tests/housing.rs` does.
+use osfr_tools::housing;
 pub use housing::{
     FixtureInstance, FixtureItemLedger, FixtureTransform, Housing, HousingError, LotSnapshot,
     PickupOutcome, PlacementOutcome, PropertyDefinition, PropertyGrant,

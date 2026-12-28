@@ -1,7 +1,6 @@
 //! Item 026: housing inventory transactions.
 //!
-//! These vectors run against `src/restoration/piece_026.rs`, which includes `src/housing.rs` by
-//! `#[path]` so the pair compiles before the lead registers either module in `src/lib.rs`.
+//! The restoration vectors use the same housing types as the gateway.
 //!
 //! RED evidence: the first revision of this file used the item 006 module directly and failed with
 //! `assertion left == right failed: a fixture whose snapshot could not be written must not stay

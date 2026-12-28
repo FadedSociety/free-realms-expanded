@@ -96454,7 +96454,7 @@
       "npc_id": 9500000492,
       "npc_name": "Gulsh",
       "npc_content_file": "sanctuary.json",
-      "reason": "(R) Gulsh's Vaultberry seeds have no item row."
+      "reason": "PC 435364 and wiki rev 46030 identify Gulsh's Vaultberry seeds. FreeRealms-Legacy StoreBundles 4945 supplies four 78035 per Marketplace packet (wiki rev 43382, Station Cash); no coin price is documented."
     },
     {
       "npc_id": 9500000529,

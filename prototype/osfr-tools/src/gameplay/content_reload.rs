@@ -239,10 +239,13 @@ mod tests {
                     build_areas: Vec::new(),
                     fixtures: Vec::new(),
                     surfaces: Default::default(),
+                    farm: None,
                     permissions: Vec::new(),
                     locked: false,
                 },
                 packets: vec![vec![5]],
+                farm_at: None,
+                farm_flight: None,
             }),
         }
     }

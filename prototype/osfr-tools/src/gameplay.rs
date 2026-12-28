@@ -70,6 +70,8 @@ mod derby_rows;
 mod derby_room;
 mod derby_session;
 mod encounter_rewards;
+mod farm_quests;
+pub mod farm_spray;
 mod field_battle;
 mod fishing_scene;
 mod group_arena;
@@ -102,6 +104,7 @@ mod pet_quest;
 mod piece_077;
 mod placement_watch;
 mod portal_games;
+mod power_hour;
 mod power_up_use;
 mod profile_outfit;
 mod quest_combat;
@@ -226,6 +229,9 @@ pub struct GameplayState {
     /// Every wheel's spins (day, extra spins, streak); absent until a wheel is spun.
     #[serde(default, skip_serializing_if = "crate::daily_wheel::Ledger::is_empty")]
     pub wheel_spins: crate::daily_wheel::Ledger,
+    /// First hour of online play today, shared between farms and retained on logout.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub power_hour: Option<power_hour::DailyPlay>,
 }
 
 /// Opt-in Harvesting candidate bound by this gateway integration: Farnum's
@@ -328,6 +334,7 @@ pub struct Gameplay {
     earned_cards: crate::card_game::EarnedCards,
     /// T560: the daily wheel (`gameplay/daily_wheel.rs`); only its day stamp is saved.
     daily_wheel: crate::daily_wheel::DailyWheel,
+    power_hour: power_hour::Clock,
     /// Last answered 167/1/4 refresh: a 4-byte request returns up to ~6.7 KB,
     /// so refreshes are answered at most once per `PORTAL_REFRESH_MS` (R).
     portal_refreshed_ms: Option<u64>,
@@ -417,6 +424,7 @@ pub struct Gameplay {
     lent_friend: Option<Box<FriendLend>>,
     zone_rescued: bool,
     item_bar: crate::item_bar::ItemBar,
+    farm_spray: farm_spray::SprayState,
     /// W162: the summoned ride and mount state. Session-only (the ride actor does not survive a
     /// disconnect); absent when the content set has no `mounts.json`.
     mounts: Option<crate::mounts::MountService>,
@@ -736,6 +744,7 @@ impl Gameplay {
         let saved_hunt = state.as_ref().and_then(|s| s.artifact_hunt.clone());
         let saved_chess = state.as_ref().and_then(|s| s.chess);
         let saved_wheel_spins = state.as_ref().map(|s| s.wheel_spins.clone()).unwrap_or_default();
+        let power_hour = power_hour::Clock { saved: state.as_ref().and_then(|s| s.power_hour), last_ms: None };
         let saved_sc_wallet = state.as_ref().and_then(|s| s.sc_wallet.clone());
         let twelve_days = state.as_ref().and_then(|s| s.twelve_days);
         let truffle_batch_ms = state.as_ref().and_then(|s| s.truffle_batch_ms);
@@ -1388,6 +1397,7 @@ impl Gameplay {
             lent_friend: None,
             zone_rescued: false,
             item_bar,
+            farm_spray: Default::default(),
             mounts,
             field_engaged: false,
             pets: crate::pets::PetService::new(pets)?
@@ -1461,6 +1471,7 @@ impl Gameplay {
             card_launches,
             earned_cards,
             daily_wheel,
+            power_hour,
             portal_refreshed_ms: None,
             portal_listed: None,
             kart_entry,
@@ -1650,7 +1661,7 @@ impl Gameplay {
             plant_regrowth_ms.extend(view.plant_regrowth());
         }
         let mut state = GameplayState {
-            inventory: self.inventory.state().clone(),
+            inventory: self.saved_inventory(),
             quests: self.quests.state().clone(),
             combat: self.combat.state(),
             npc_quests: self.npc_quest_state(),
@@ -1689,6 +1700,7 @@ impl Gameplay {
             }),
             last_spin_day: self.daily_wheel.last_spin_day(),
             wheel_spins: self.daily_wheel.ledger().clone(),
+            power_hour: self.power_hour.saved,
             earned_cards: self.earned_cards.clone(),
         };
         content_presence::restore_skipped(&mut state, &self.dormant);
@@ -1770,6 +1782,7 @@ impl Gameplay {
         self.opening_focus = None;
         self.tracked_pin = crate::quest_journal::Tracker::default();
         self.pending_arena_hud = false;
+        self.power_hour.last_ms = None;
         self.harley = None;
         self.reset_invasion_input();
         if self.mitch.is_some() {
@@ -1867,8 +1880,8 @@ impl Gameplay {
             .map(|_| self.inventory.definitions_packet())
     }
 
-    pub(crate) fn needs_personal_tick(&self) -> bool {
-        self.fishing_hole.is_some() || self.mitch.is_some() || self.harley.is_some()
+    pub(crate) fn needs_personal_tick(&self, now_ms: u64) -> bool {
+        self.farm_due(now_ms) || self.fishing_hole.is_some() || self.mitch.is_some() || self.harley.is_some()
             || self.npc_quests.as_ref().is_some_and(|quests| {
                 quests.stale_party().is_some() || [3_958_628, 3_958_631].into_iter().any(|id| quests.progress(id)
                     .is_some_and(|p| p.status == crate::quest_engine::QuestStatus::Active))
@@ -1967,6 +1980,7 @@ impl Gameplay {
         character: &CharacterState,
         now_ms: u64,
     ) -> io::Result<Outcome> {
+        self.advance_playtime(now_ms);
         if self.snow_seat.is_some() { return self.snow_loaded(character, now_ms); }
         self.reset_invasion_input();
         self.bank_target = None;
@@ -1984,7 +1998,12 @@ impl Gameplay {
             return self.fishing_scene_loaded(character, now_ms);
         }
         if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded(now_ms)) {
-            return Ok(Outcome { replies, ..Outcome::default() });
+            let mut out = Outcome { replies, ..Outcome::default() };
+            self.farm_ready(character, now_ms, &mut out)?;
+            if matches!(character.zone_id, 33 | 34) {
+                self.sync_tracked_target(character, &mut out);
+            }
+            return Ok(out);
         }
         if let Some(soccer) = self.soccer.as_mut() {
             let replies = match &self.soccer_room {
@@ -2124,10 +2143,18 @@ impl Gameplay {
         self.clear_treasure_prompt();
         self.check_bank_reach(character);
         self.sample_fishing_walk(character, now_ms);
-        if self.in_rehearsal() || self.blocks(|gates| gates.location) {
-            return Ok(Outcome::default());
-        }
         let mut out = Outcome::default();
+        if self.in_rehearsal() {
+            return Ok(out);
+        }
+        // Housing owns movement on the lot. Its location gate suppresses
+        // continent objectives, not walk-over finds in the current farm.
+        if matches!(character.zone_id, 33 | 34) {
+            self.collect_farm_drop(character, now_ms, None, &mut out)?;
+        }
+        if self.blocks(|gates| gates.location) {
+            return Ok(out);
+        }
         self.achievement_session.player = Some(character.guid);
         self.step_on_noggle_pad(character, now_ms, &mut out);
         self.step_mitch(character, now_ms, &mut out)?;
@@ -2180,6 +2207,7 @@ impl Gameplay {
     }
 
     pub fn tick(&mut self, character: &CharacterState, now_ms: u64) -> io::Result<Outcome> {
+        self.advance_playtime(now_ms);
         if self.snow_seat.is_some() { return self.snow_tick(character, now_ms); }
         let counters_before = self.achievement_counters();
         self.note_achievement_region(character);
@@ -2197,6 +2225,14 @@ impl Gameplay {
         self.tick_explorer_chest(character, now_ms, &mut out)?;
         self.tick_nekark_shore(character, now_ms, &mut out);
         self.tick_gathering_nodes(now_ms, &mut out)?;
+        self.tick_farm(character, now_ms, &mut out)?;
+        if character.zone_id == 33 {
+            self.tick_shamblers(character, now_ms, &mut out)?;
+        }
+        // Timed farm work finishes after tick_world's normal journal sync.
+        if out.changed && matches!(character.zone_id, 33 | 34) {
+            self.sync_tracked_target(character, &mut out);
+        }
         self.tick_live_placements(now_ms, &mut out); // world visibility only, never saved
         self.tick_live_coin_edits(now_ms, &mut out); // T525 coin overlay; never saved
         self.tick_consumable_effects(character.guid, now_ms, &mut out);
@@ -2204,6 +2240,7 @@ impl Gameplay {
         out.scene_zoning = fishing.scene_zoning.or(out.scene_zoning.take());
         out.changed |= fishing.changed; // a match's pay on the clock must save now
         self.settle_achievement_counters(&counters_before, &mut out)?;
+        self.sync_farm_fuel(&mut out);
         Ok(out)
     }
 
@@ -2336,6 +2373,9 @@ impl Gameplay {
         if out.zoning.is_some() || out.scene_zoning.is_some() || out.relocation.is_some() {
             self.end_mitch(&mut out);
             self.end_snowballs(&mut out)?;
+        } else if character.zone_id == 33 && (out.changed || inner.starts_with(&[127, 0, 6, 0])) {
+            // Reconcile private quest actors immediately on accept, abandon or mode change.
+            self.tick_shamblers(character, now_ms, &mut out)?;
         }
         if let Some(quest) = lesson && out.zoning.is_some() && self.active_lesson() != lesson {
             self.clear_training_bar(quest, &mut out)?;
@@ -2345,6 +2385,7 @@ impl Gameplay {
         self.sync_client_objectives(&mut out);
         self.append_quest_markers(&mut out.replies);
         self.settle_achievement_counters(&counters_before, &mut out)?;
+        self.sync_farm_fuel(&mut out);
         Ok(out)
     }
 
@@ -2454,6 +2495,13 @@ impl Gameplay {
                 quest_id, objective_id: goal.id, guid: site.guid, zone_id: site.zone_id, position: site.position,
             });
         }
+        if wanted.is_none() && let Some(id) = selected {
+            wanted = match character.zone_id {
+                crate::world::OPEN_WORLD_ZONE => self.farm_errand_pin(id, &open),
+                33 | 34 => open.first().and_then(|goal| self.farm_lot_pin(character, id, goal)),
+                _ => None,
+            };
+        }
         self.pin_harley(&mut wanted);
         if let Some(pin) = &mut wanted && pin.quest_id == 3_958_628
             && self.mitch_needs_disguise() && let Some((_, _, position)) = npc(mitch::MITCH)
@@ -2485,6 +2533,9 @@ impl Gameplay {
         if let Some(out) = self.handle_card_game(inner, character, now_ms)? {
             return Ok(out);
         }
+        if character.zone_id == 33 && let Some(out) = self.shambler_click(character, now_ms, inner)? {
+            return Ok(out);
+        }
         if let Some(out) = self.handle_open_world_games(inner, character, now_ms)? {
             return Ok(out);
         }
@@ -2507,6 +2558,9 @@ impl Gameplay {
                 replies: vec![chat::system("Finish the chess game before interacting.")],
                 ..Outcome::default()
             });
+        }
+        if let Some(out) = self.handle_farm(inner, character, now_ms)? {
+            return Ok(out);
         }
         if let Some(out) = self.handle_housing(inner, character)? {
             return Ok(out);

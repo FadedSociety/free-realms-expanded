@@ -173,7 +173,7 @@ pub fn item_reward(
     icon_id: i32,
     name_id: i32,
 ) -> io::Result<Vec<u8>> {
-    item_bundle(
+    item_bundle_with_description(
         source_guid, player_guid, item_id, definition_id, quantity, tint, icon_tint, icon_id,
         name_id, REWARD_KIND_MYSTERY_CHEST, 0,
     )
@@ -191,13 +191,24 @@ pub(crate) fn item_toast(
     tint: i32,
     item: crate::inventory::ItemPresentation,
 ) -> io::Result<Vec<u8>> {
-    item_bundle(
+    item_bundle_with_description(
         source_guid, player_guid, item_id, definition_id, quantity, tint, item.icon_tint,
         item.icon_id, item.name_id, 3, item.description_id,
     )
 }
 
-fn item_bundle(
+/// The same 50/1 item entry is used for ordinary world pickups (kind 0).
+pub(crate) fn item_bundle(
+    kind: i32, source_guid: u64, player_guid: u64, item_id: i32, definition_id: i32,
+    quantity: u32, tint: i32, icon_tint: i32, icon_id: i32, name_id: i32,
+) -> io::Result<Vec<u8>> {
+    item_bundle_with_description(
+        source_guid, player_guid, item_id, definition_id, quantity, tint, icon_tint, icon_id,
+        name_id, kind, 0,
+    )
+}
+
+fn item_bundle_with_description(
     source_guid: u64,
     player_guid: u64,
     item_id: i32,

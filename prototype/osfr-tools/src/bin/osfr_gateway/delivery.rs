@@ -458,7 +458,12 @@ impl SharedWorld {
             }
             let knows_character = self.players.knows_character(other, player.character_guid);
             for packet in packets {
-                if knows_character || !live_outfit_packet(packet) {
+                // A farmer's overhead icon refers to that player, not a field NPC.
+                // Other notifications can belong to actors outside the player registry.
+                let player_icon = !knows_character
+                    && matches!(packet.as_slice(), [35, 0, 10 | 11, 0, 1, 0, 0, 0, ..])
+                    && packet.get(8..16) == Some(&player.character_guid.to_le_bytes()[..]);
+                if knows_character || !(live_outfit_packet(packet) || player_icon) {
                     deliveries.push(Delivery {
                         recipient: other,
                         bytes: wrap_application(packet),

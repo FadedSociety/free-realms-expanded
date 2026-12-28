@@ -86,9 +86,19 @@ fn world() -> (Vec<Actor>, Gameplay) {
         .npc_table()
         .expect("the shipped content draws world actors");
     let life = table.life();
+    // Quest-gated extras (the Bixie-B-Gone caravan) only stand while their quest runs.
+    let extras = read(&content_dir().join("npc_spawns_extra.json"));
+    let gated: std::collections::HashSet<u64> = extras["records"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|row| !row["quest_gate"].is_null())
+        .filter_map(|row| row["spawn_guid"].as_u64())
+        .collect();
     let mut actors: Vec<Actor> = table
         .drawn_spawns()
         .filter(|(zone, _)| *zone == 0)
+        .filter(|(_, spawn)| !gated.contains(&spawn.actor_id))
         .map(|(_, spawn)| Actor {
             guid: spawn.actor_id,
             name: spawn.npc_name.clone(),

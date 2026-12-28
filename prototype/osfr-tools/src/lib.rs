@@ -36,6 +36,7 @@ pub mod encounter;
 pub mod encounter_invite;
 pub mod enemies;
 pub mod event_calendar;
+pub mod farming;
 pub mod fishing;
 pub mod fishing_service;
 pub mod forging;

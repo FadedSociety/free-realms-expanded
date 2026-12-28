@@ -103,6 +103,9 @@ impl Gameplay {
         if self.world_challenge.firework_profile() == Some(profile) {
             return Ok(crate::world_challenge::firework_bar(profile));
         }
+        if let Some(sprayer) = self.sprayer(self.inventory.state(), profile) {
+            return Ok(sprayer.bar(profile));
+        }
         let power_up = self.snowball_slot(profile)
             .or_else(|| self.encounter.as_ref().and_then(|e| e.held_power_up_slot()));
         let Some(abilities) = &self.abilities else {
@@ -139,6 +142,9 @@ impl Gameplay {
         let (Some(abilities), Some((weapon, slot))) = (self.abilities.as_ref(), self.inventory.weapon_ability(profile, id)) else {
             return Ok(None);
         };
+        if let Some(sprayer) = farm_spray::weapon(weapon) {
+            return Ok(matches!(slot, 0 | 1).then(|| sprayer.definition(slot as usize)));
+        }
         let Some(job) = abilities.job_of_weapon(&self.inventory, weapon) else {
             return Ok(None);
         };
@@ -154,11 +160,8 @@ impl Gameplay {
         Ok(crate::abilities::slot_definition_as(&bar, slot, id))
     }
 
-    /// T521: after an inventory request commits, resend the job toolbar once
-    /// when the active combat job's slot-7 weapon changed. A no-op replay,
-    /// another slot, a noncombat job or another profile's outfit leaves the
-    /// bar alone. The comparison runs only on the inventory branch, never per
-    /// tick.
+    /// Resend the active job toolbar when its combat weapon changes or a
+    /// Freestyle sprayer enters/leaves slot 7. Ignore other outfits and replays.
     pub(crate) fn resend_bar_after_weapon_change(
         &self,
         before: &InventoryState,
@@ -170,9 +173,11 @@ impl Gameplay {
         let Some(abilities) = self.abilities.as_ref() else {
             return Ok(());
         };
-        if !abilities.supports_basic(profile)
-            || before.equipped_weapon_item(profile)
-                == self.inventory.state().equipped_weapon_item(profile)
+        let after = self.inventory.state();
+        if before.equipped_weapon_item(profile) == after.equipped_weapon_item(profile)
+            || (!abilities.supports_basic(profile)
+                && self.sprayer(before, profile).is_none()
+                && self.sprayer(after, profile).is_none())
         {
             return Ok(());
         }

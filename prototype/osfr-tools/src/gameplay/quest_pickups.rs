@@ -171,6 +171,14 @@ impl QuestEscort {
 const WAND_CHEST: &str = "quest-morgulg-wand-q3160015";
 const TRAVELERS: &str = "quest-shadow-travelers-q3110011";
 const CAPTIVE_SVEN: &str = "quest-sven-q3160033";
+const HE_TOLD_YOU_SO: u32 = 3_960_108;
+// Landon's list is personal. Milford's ordinary samples in the same swamp
+// still regrow and share credit, even with both errands in the journal.
+const LANDON_HERBS: [&str; 3] = [
+    "quest-strangleroot-q3960108",
+    "quest-bogwart-q3960108",
+    "quest-blossom-q3960108",
+];
 pub(super) const FIRST_AID: i32 = 4901;
 pub(super) const FIREBALL: i32 = 62009;
 pub(super) const YAREN_ICE: &str = "quest-yaren-ice-q3160012";
@@ -211,6 +219,7 @@ pub(super) fn tracked_site(node_type: &str) -> bool {
 pub(super) fn personal_node(node_type: &str) -> bool {
     fishing_node(node_type) || tracked_site(node_type)
         || matches!(node_type, "quest-jarvie-mushrooms-q3160014" | "quest-animal-cage-q3010021")
+        || LANDON_HERBS.contains(&node_type)
         || instance_node(node_type)
 }
 
@@ -640,8 +649,17 @@ impl Gameplay {
             "quest-chicory-q3958194" => out.replies.push(chat::string_say(target, 5484)),
             _ => {}
         }
-        if (fishing_node(node_type) || tracked_site(node_type) || matches!(node_type, TRAVELERS | INJURED_BIXIE))
-            && !staged.npc_quests.as_mut().is_some_and(|q| q.claim_pickup(node_type, target))
+        let once_per_quest = match node_type {
+            TRAVELERS => Some(3_110_011),
+            INJURED_BIXIE => Some(3_090_002),
+            herb if LANDON_HERBS.contains(&herb) => Some(HE_TOLD_YOU_SO),
+            _ => None,
+        };
+        if (fishing_node(node_type) || tracked_site(node_type) || once_per_quest.is_some())
+            && !staged.npc_quests.as_mut().is_some_and(|q| {
+                (once_per_quest != Some(HE_TOLD_YOU_SO) || q.state().character_id == character.guid)
+                    && q.claim_pickup(node_type, target)
+            })
         {
             return Ok(Some(out));
         }
@@ -718,6 +736,85 @@ mod tests {
         assert!(acade.can_collect(egg, &[], 62_000).is_ok());
         assert!(!out.changed, "following does not save");
         assert!(out.nearby.is_empty());
+    }
+
+    #[test]
+    fn landons_herbs_are_personal_and_spent_sites_stay_spent_after_relogin() {
+        use crate::quest_engine::QuestEvent;
+
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let login = |state| {
+            let mut game = Gameplay::load(&root, state).unwrap();
+            game.bind_npc_quest_catalogue(&root, 73).unwrap();
+            game
+        };
+        let mut game = login(None);
+        let nodes = game.gathering_nodes.as_ref().unwrap();
+        let sites = LANDON_HERBS.map(|kind| {
+            nodes.actors().filter(|a| nodes.pickup_kind(a.guid) == Some(kind))
+                .map(|a| (a.guid, CharacterState {
+                    guid: 73, zone_id: 0, position: a.position, rotation: [0.; 3],
+                })).collect::<Vec<_>>()
+        });
+        let click = |game: &mut Gameplay, guid: u64, at: &CharacterState, ms| {
+            let mut packet = vec![26, 0, 8, 0];
+            packet.extend(guid.to_le_bytes());
+            packet.push(0);
+            game.handle_in_world(&packet, at, ms).unwrap()
+        };
+        fn counts(game: &Gameplay) -> &[u32] {
+            &game.npc_quests.as_ref().unwrap().progress(HE_TOLD_YOU_SO).unwrap().counts
+        }
+        let book = game.npc_quests.as_mut().unwrap();
+        assert!(book.dev_mark_offered(HE_TOLD_YOU_SO));
+        assert_eq!(book.accept(HE_TOLD_YOU_SO).denial, None);
+        let (first, here) = &sites[2][0];
+        assert!(game.npc_model(*first).is_none());
+        click(&mut game, *first, here, 1);
+        assert_eq!(counts(&game), [0, 0, 0, 0, 0]);
+        game.npc_quest_event(
+            QuestEvent::TalkToNpc { npc_id: 9_500_000_037 }, &mut Outcome::default(),
+        ).unwrap();
+
+        // The graveyard is far from the other two pools. A party member's
+        // collection and a remote 26/8 must not substitute for visiting it.
+        game.receive_group_credit(QuestEvent::CollectNode {
+            node_type: LANDON_HERBS[2].into(),
+        }, None).unwrap();
+        click(&mut game, *first, &sites[0][0].1, 2);
+        click(&mut game, *first, &CharacterState { zone_id: 33, ..*here }, 3);
+        click(&mut game, *first, &CharacterState { guid: 74, ..*here }, 4);
+        assert_eq!(counts(&game), [1, 0, 0, 0, 0]);
+        game.update_npc_visibility(here).unwrap();
+        let picked = click(&mut game, *first, here, 5);
+        assert!(picked.replies.iter().any(|p|
+            p.starts_with(&[35, 0, 3, 0]) && p[6..14] == first.to_le_bytes()
+        ));
+        assert!(!game.take_group_credits().iter().any(|event|
+            matches!(event, QuestEvent::CollectNode { .. })
+        ));
+        assert_eq!(counts(&game), [1, 0, 0, 1, 0]);
+
+        let save = serde_json::to_vec(&game.state()).unwrap();
+        game = login(Some(serde_json::from_slice(&save).unwrap()));
+        assert!(game.npc_model(*first).is_none());
+        click(&mut game, *first, here, 90_000);
+        assert_eq!(counts(&game), [1, 0, 0, 1, 0]);
+        let mut ms = 90_000;
+        for pool in &sites {
+            for (guid, at) in pool {
+                if guid == first {
+                    continue;
+                }
+                assert!(game.npc_model(*guid).is_some());
+                ms += 1;
+                click(&mut game, *guid, at, ms);
+                assert!(game.npc_model(*guid).is_none());
+            }
+        }
+        assert_eq!(counts(&game), [1, 3, 3, 3, 0]);
+        assert!(game.npc_quests.as_ref().unwrap().current_objectives(HE_TOLD_YOU_SO)
+            .iter().any(|goal| goal.id == 5));
     }
 
     #[test]

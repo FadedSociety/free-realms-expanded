@@ -1177,6 +1177,9 @@ impl Config {
         let mut required = PackRequirements::default();
         let variants = self.pack_female_items.get(&pack);
         let tints = self.pack_tints.get(&pack);
+        // Luau display packs are gendered outfit sets sold as one bundle, not a
+        // single piece with a female variant row.
+        let luau_display = crate::world_events::luau::display_sku(pack);
         for &(id, count) in &self.pack_contents[&pack] {
             let piece = inventory.presentation(id).ok()?;
             let valid = |item: i32, p: &crate::inventory::ItemPresentation| {
@@ -1227,7 +1230,7 @@ impl Config {
                 {
                     return None;
                 }
-            } else if inventory.definition_gender(id)? != 0 {
+            } else if !luau_display && inventory.definition_gender(id)? != 0 {
                 return None;
             }
         }

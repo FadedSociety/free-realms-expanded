@@ -755,6 +755,23 @@ fn quote(packets: &[Vec<u8>], id: i32) -> piece_096::ItemDefinition {
     }).unwrap()
 }
 
+#[test]
+fn farm_coin_shop_quotes_single_topsoil_with_the_same_art_as_the_soil_bags() {
+    let mut game = Gameplay::load(&content_dir().with_file_name("release"), None).unwrap();
+    let mut request = vec![165, 0, 2, 0, 4, 0, 0, 0];
+    let offers = [(77_745i32, 8070, 100), (78_660, 5_103_094, 6),
+        (78_661, 5_103_096, 23), (78_662, 5_103_098, 39)];
+    for (id, ..) in offers { request.extend(id.to_le_bytes()); }
+    let player = reference_character_at([0.; 3]);
+    let preview = game.handle_in_world(&request, &player, NOW).unwrap();
+    assert!(!preview.changed);
+    for (id, name, price) in offers {
+        let row = quote(&preview.replies, id);
+        assert_eq!((row.name_id, row.icon_id, row.category_id), (name, 7143, 301));
+        assert_eq!((row.cost, row.member_discount), (price, 10));
+    }
+}
+
 fn check_dynamic_stock(game: &mut Gameplay, player: &CharacterState, now: u64, ids: &[i32], wanted: &[i32]) {
     let out = npc_quest_chain::send(game, player, &[165, 0, 8, 0], now);
     let update = out.replies.iter().find(|p| p.starts_with(&[165, 0, 9, 0])).unwrap();

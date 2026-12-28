@@ -25,6 +25,9 @@ use std::{
 /// G3: the staff quest setter (`character_admin`), kept beside its module.
 #[path = "character_admin/quest_set.rs"]
 mod admin_set;
+#[cfg(test)]
+#[path = "quest_engine_briarwood_tests.rs"]
+mod briarwood_tests;
 #[path = "quest_offer_block.rs"]
 mod offer_block;
 pub use offer_block::OfferBlock;
@@ -44,6 +47,8 @@ pub use repeat::{QuestRepeat, Repeats};
 
 pub(crate) const TRUFFLE_SHUFFLE: u32 = 3_958_181;
 const SMITHY_MERCHANDISE: u32 = 3_020_003;
+pub(crate) const FARMER_CHUG: u64 = 9_500_004_355;
+pub(crate) const FARM_REGINALD: u64 = 9_500_004_356;
 const BAG_HAND_INS: [u32; 4] = [TRUFFLE_SHUFFLE, 3_010_032, 3_150_021, 3_160_034];
 pub(crate) const MEET_CRABCAKE: u32 = 3_000_090;
 pub(crate) const COOK_OFF: u32 = 3_955_364;
@@ -343,8 +348,39 @@ pub struct QuestRequirements {
     pub members_only: bool,
 }
 
+/// Facts earned by the player on a farm, at Wug's shop or at wild plants.
+/// Distinct from inventory changes: buying a seed is not making one.
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq, Serialize)]
+#[serde(rename_all = "snake_case")]
+pub enum FarmAction {
+    Weed, Soil, Plant, Can, Fill, Water, BuySoil, Sample, Harvest, Clear,
+    Machine, Seed, Wagon, Market, Bird, WildMix, Bug, Mix, Till, Fertilize, Miracle,
+    Douse, Barrel, Cure, Simone,
+}
+
+impl FarmAction {
+    pub(crate) fn valid_item(self, item: i32) -> bool {
+        match self {
+            Self::Sample => matches!(item, 14_262 | 38_734..=38_752),
+            Self::Plant | Self::Water | Self::Harvest | Self::Seed | Self::Mix =>
+                crate::farming::crop(item).is_some(),
+            _ => item == 0,
+        }
+    }
+
+    pub(crate) fn valid_target(self, quantity: u32) -> bool {
+        match self {
+            // A quest runs one order or one game. Only individual hose hits accumulate.
+            Self::Barrel | Self::Cure | Self::Simone => quantity == 1,
+            Self::Douse => (1..=8).contains(&quantity),
+            _ => (1..=MAX_COUNT).contains(&quantity),
+        }
+    }
+}
+
 #[derive(Clone, Debug, PartialEq)]
 pub enum ObjectiveKind {
+    FarmAction { action: FarmAction, item_id: i32 },
     TalkToNpc {
         npc_id: u64,
     },
@@ -638,6 +674,14 @@ pub struct QuestDefinition {
 }
 
 impl QuestDefinition {
+    // Landon gives the potion and Floren lessons in Blackspore. The
+    // farmer who receives them still owns their in-lot steps.
+    fn farm_npc_id(&self) -> Option<u64> {
+        [self.giver_npc_id, self.turnin_npc_id]
+            .into_iter()
+            .find(|&id| matches!(id, FARMER_CHUG | FARM_REGINALD))
+    }
+
     // Safety First (ATNDJ0I3sf0 0:44): the same encounter advances distinct
     // species together. The next conversation still waits for the whole hunt.
     fn stage(&self, counts: &[u32]) -> std::ops::Range<usize> {
@@ -706,11 +750,10 @@ impl QuestDefinition {
                 // A grade is an extra condition on the dish, not a prerequisite
                 // for counting servings (72245–47, 72563–64 and 400449–51).
                 end += 1;
-            } else if matches!(self.id, 3_090_024 | 3_090_032 | 3_110_011 | 3_958_661 | 3_958_662)
+            } else if matches!(self.id, 3_090_024 | 3_090_032 | 3_110_011 | 3_958_661 | 3_958_662 | 3_960_108)
                 && matches!(goals[first].kind, ObjectiveKind::CollectNode { .. })
             {
-                // Missing Patrol, Gailug, the Bat Cave and Noggle: distinct
-                // sites in any order, then the report. Never count a respawn twice.
+                // Sites or Landon's three ingredients in any order, then the report.
                 while matches!(goals.get(end).map(|g| &g.kind), Some(ObjectiveKind::CollectNode { .. })) {
                     end += 1;
                 }
@@ -723,6 +766,17 @@ impl QuestDefinition {
                 // 0LCKMQz3zMs 4:58: later catches checked before the first fish.
                 // Like hand-ins and Bruno's supplies, group the items, not the report.
                 while matches!(goals.get(end).map(|g| &g.kind), Some(ObjectiveKind::CollectItem { .. })) {
+                    end += 1;
+                }
+            } else if let ObjectiveKind::FarmAction { action, .. } = goals[first].kind {
+                // Both crops on the same task are live together (The Big Harvest,
+                // wN68a2bo3kc 0:00); a different action starts the next instruction.
+                while let Some(goal) = goals.get(end) {
+                    if !matches!(goal.kind, ObjectiveKind::FarmAction { action: a, .. } if a == action)
+                        || goals[first..end].iter().any(|g| g.kind == goal.kind)
+                    {
+                        break;
+                    }
                     end += 1;
                 }
             } else if matches!(goals[first].kind, ObjectiveKind::GatherResource { .. }) {
@@ -1132,6 +1186,7 @@ pub enum QuestEvent {
     /// One qualifying item is currently worn on the visible job.
     WearingLuauOutfit,
     WearingWinterOutfit,
+    FarmAction { action: FarmAction, item_id: i32, quantity: u32, briarwood: bool },
     TalkToNpc {
         npc_id: u64,
     },
@@ -1358,6 +1413,9 @@ struct EngineOptions {
 #[derive(Clone, Debug)]
 pub struct QuestEngine {
     character_id: u64,
+    farm_rank: u8,
+    briar_rank: u8,
+    farm_gender: i32,
     eligibility: CharacterEligibility,
     definitions: Arc<BTreeMap<u32, QuestDefinition>>,
     split_locale_fields: Arc<BTreeMap<u32, QuestLocaleFields>>,
@@ -1954,6 +2012,9 @@ impl QuestEngine {
             poi_locations: Arc::default(),
             revision: 0,
             quest_npcs: Arc::new(quest_npcs),
+            farm_rank: 1,
+            briar_rank: 1,
+            farm_gender: 0,
             state,
             options: EngineOptions {
                 opening_order: None,
@@ -2004,12 +2065,32 @@ impl QuestEngine {
         }
     }
 
+    pub(crate) fn set_farm_rank(&mut self, rank: u32) {
+        let rank = rank.clamp(1, 20) as u8;
+        if self.farm_rank != rank {
+            self.farm_rank = rank;
+            self.bump();
+        }
+    }
+
     pub(crate) fn needs_bixie_spray(&self) -> bool {
         let Some(p) = self.progress(3_000_067) else { return false };
         p.status == QuestStatus::Active && self.definitions.get(&3_000_067).is_some_and(|q| {
             q.stage(&p.counts).any(|i| matches!(q.objectives[i].kind,
                 ObjectiveKind::UseAbility { ability_id: 441989, .. }))
         })
+    }
+
+    pub(crate) fn set_briar_rank(&mut self, rank: u32) {
+        let rank = rank.clamp(1, 20) as u8;
+        if self.briar_rank != rank {
+            self.briar_rank = rank;
+            self.bump();
+        }
+    }
+
+    pub(crate) fn set_farm_gender(&mut self, gender: i32) {
+        self.farm_gender = gender;
     }
 
     pub fn set_eligibility(&mut self, eligibility: CharacterEligibility) {
@@ -2056,6 +2137,19 @@ impl QuestEngine {
             let grant = reward.to_mut();
             grant.display.name_id = 8609;
             grant.items.push(ItemGrant { definition_id: 911_317 + (self.character_id % 6) as i32, count: 1 });
+        }
+        if quest.id == 3_960_015 {
+            // Be a Star and Make a Mint: a random-color Kung-Fu Shirt.
+            // (R) A stable draw across the offer, end screen and grant retries.
+            let definition_id = 79_361 + (self.state.character_id % 6) as i32;
+            reward.to_mut().items.push(ItemGrant { definition_id, count: 1 });
+        }
+        if quest.id == 3_960_110 && self.farm_gender == 2 {
+            // Fanbyte 7e69df16: girls receive a random-color Orange Kerchief
+            // Midriff. Legacy ClientItemDefinitions 79424–26, GenderUsage 2.
+            // (R) Keep the same color across preview, reconnect and retries.
+            let definition_id = 79_424 + (self.character_id % 3) as i32;
+            reward.to_mut().items.push(ItemGrant { definition_id, count: 1 });
         }
         if quest.id == 3_958_631 {
             // (R) The three reported Sunstone samples, not confirmed Harley odds.
@@ -2643,6 +2737,10 @@ impl QuestEngine {
         self.definitions.get(&quest_id).map(|d| d.giver_npc_id)
     }
 
+    pub(crate) fn farm_npc_id(&self, quest_id: u32) -> Option<u64> {
+        self.definitions.get(&quest_id)?.farm_npc_id()
+    }
+
     /// The NPC that accepts `quest_id`'s completed turn-in.
     pub fn turnin_npc_id(&self, quest_id: u32) -> Option<u64> {
         self.definitions.get(&quest_id).map(|d| d.turnin_npc_id)
@@ -2973,6 +3071,10 @@ impl QuestEngine {
         self.apply_event(event, None)
     }
 
+    pub(crate) fn talk_for_quest(&mut self, id: u32, npc_id: u64) -> io::Result<QuestOutcome> {
+        self.apply_event(QuestEvent::TalkToNpc { npc_id }, Some(id))
+    }
+
     /// (R) Learning from the referral's named trainer counts as speaking to that
     /// trainer. It is not a general Talk: unrelated quests at the same NPC stay put.
     pub(crate) fn trainer_lesson(&mut self, profile: i32, npc_id: u64) -> io::Result<QuestOutcome> {
@@ -2982,7 +3084,7 @@ impl QuestEngine {
         if !self.progress(id).is_some_and(|p| p.status == QuestStatus::Active) {
             return Ok(QuestOutcome::default());
         }
-        self.apply_event(QuestEvent::TalkToNpc { npc_id }, Some(id))
+        self.talk_for_quest(id, npc_id)
     }
 
     pub(crate) fn personal_objectives(&self, id: u32) -> Option<&[QuestObjective]> {
@@ -3044,6 +3146,15 @@ impl QuestEngine {
                 continue;
             };
             if progress.status != QuestStatus::Active {
+                continue;
+            }
+            // Farm XP and lessons belong to the same lot. Only wild samples
+            // and Wug purchases are earned away from the lesson's farm.
+            if let QuestEvent::FarmAction { action, briarwood, .. } = &event
+                && !matches!(action, FarmAction::Sample | FarmAction::BuySoil)
+                && matches!((definition.farm_npc_id(), *briarwood),
+                    (Some(FARMER_CHUG), true) | (Some(FARM_REGINALD), false))
+            {
                 continue;
             }
             let stage = definition.stage(&progress.counts);
@@ -3705,6 +3816,9 @@ fn definition_from_content(
             ContentGoal::VisitPosition { source, .. } if source.is_empty() => {
                 return Err(invalid("visit requires provenance"));
             }
+            ContentGoal::FarmAction { source, .. } if source.is_empty() => {
+                return Err(invalid("farm objective requires provenance"));
+            }
             // T790: both content paths share the authored shape rule
             // (`content::validate_any_of`); an empty source would otherwise slip through
             // here because only the flat loader checks goal provenance.
@@ -3839,6 +3953,12 @@ fn definition_from_content(
                 required: 1,
                 description: format!("Objective {}", id),
                 kind: ObjectiveKind::EnterArea { area_id: *zone_id },
+            },
+            ContentGoal::FarmAction { id, action, item_id, quantity, .. } => QuestObjective {
+                id: *id,
+                required: *quantity,
+                description: format!("Objective {id}"),
+                kind: ObjectiveKind::FarmAction { action: *action, item_id: *item_id },
             },
             // W104 kinds, mapped exactly as `runtime_objective` maps them.
             ContentGoal::GatherResource {
@@ -4166,6 +4286,8 @@ fn validate_definition(definition: &QuestDefinition) -> io::Result<()> {
                 || objective.required > MAX_COUNT
                 || objective.description.len() > 4096
                 || !valid_objective_kind(&objective.kind)
+                || matches!(objective.kind, ObjectiveKind::FarmAction { action, .. }
+                    if !action.valid_target(objective.required))
         })
         // T503: one collect_node count is bounded at load (R; the fork goals are single digits).
         || definition.objectives.iter().any(|objective| {
@@ -4576,6 +4698,7 @@ fn valid_objective_kind(kind: &ObjectiveKind) -> bool {
             require,
         } => *minigame_id != 0 && require.valid(),
         ObjectiveKind::PetTrick { trick_id } => *trick_id != 0,
+        ObjectiveKind::FarmAction { action, item_id } => action.valid_item(*item_id),
         ObjectiveKind::GatherResource { resource_id } => *resource_id != 0,
         ObjectiveKind::CollectNode { node_type } => crate::content::valid_node_type(node_type),
         ObjectiveKind::CraftRecipe { recipe_id } => *recipe_id != 0,
@@ -4680,6 +4803,11 @@ fn validate_event(event: &QuestEvent) -> io::Result<()> {
                 })
         }
         QuestEvent::PetTrick { trick_id } => *trick_id != 0,
+        QuestEvent::FarmAction { action, item_id, quantity, .. } => {
+            action.valid_item(*item_id)
+                && action.valid_target(*quantity)
+                && (*action != FarmAction::Douse || *quantity == 1)
+        }
         QuestEvent::GatherResource { resource_id, quantity, .. } => {
             *resource_id != 0 && (1..=MAX_COUNT).contains(quantity)
         }
@@ -4836,6 +4964,10 @@ fn event_matches(kind: &ObjectiveKind, event: &QuestEvent) -> u32 {
         {
             1
         }
+        (
+            ObjectiveKind::FarmAction { action, item_id },
+            QuestEvent::FarmAction { action: earned, item_id: item, quantity, .. },
+        ) if action == earned && item_id == item => *quantity,
         (
             ObjectiveKind::GatherResource { resource_id: a },
             QuestEvent::GatherResource { resource_id: b, quantity, .. },

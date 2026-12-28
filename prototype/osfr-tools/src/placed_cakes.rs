@@ -132,6 +132,57 @@ pub struct OneShot {
     pub max_interval_ms: u64,
 }
 
+/// A farm display releases only scenery. The jar's loop belongs to the jar actor, while
+/// rabbits and crows have their own 35/2 actors and share the container's audience and expiry.
+#[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
+#[serde(rename_all = "snake_case", deny_unknown_fields)]
+pub enum Swarm {
+    Animals { model_id: i32, name_id: i32, count: u8, height_m: f32 },
+    Insects { composite_effect_id: i32 },
+}
+
+impl Swarm {
+    fn valid(self) -> bool {
+        match self {
+            Self::Animals { model_id, name_id, count, height_m } => {
+                model_id > 0 && name_id > 0 && (2..=8).contains(&count)
+                    && (0.0..=4.0).contains(&height_m)
+            }
+            Self::Insects { composite_effect_id } => composite_effect_id > 0,
+        }
+    }
+}
+
+// 'SWM', one byte of animal index, then the container's unique low word. These are
+// neither clickable CAKE guids nor farm plot pests, even when released on a farm.
+fn animals(parent: u64, swarm: Option<Swarm>) -> impl ExactSizeIterator<Item = (u8, u64)> {
+    let count = match swarm {
+        Some(Swarm::Animals { count, .. }) => count,
+        _ => 0,
+    };
+    (0..count).map(move |i| {
+        (i, 0x5357_4d00_0000_0000 | (u64::from(i) << 32) | (parent & !GUID_TAG_MASK))
+    })
+}
+
+fn removals(parent: u64, swarm: Option<Swarm>) -> impl Iterator<Item = Vec<u8>> {
+    animals(parent, swarm).map(|(_, guid)| guid)
+        .chain(std::iter::once(parent))
+        .map(|guid| encode_remove_gracefully(guid, 0))
+}
+
+// (R) Fan out from the container and circle it at slightly different radii. Derive
+// each pose from elapsed time, so a delayed tick skips frames rather than queuing them.
+fn animal_pose(at: [f32; 3], i: u8, count: u8, height: f32, step: u64) -> ([f32; 3], [f32; 3]) {
+    let phase = std::f32::consts::TAU * f32::from(i) / f32::from(count);
+    let spread = (step as f32 / 5.0).min(1.0);
+    let radius = 0.45 + spread * (1.3 + f32::from(i % 3) * 0.4);
+    let (sin, cos) = (phase + step as f32 * 0.25).sin_cos();
+    let position = [at[0] + sin * radius, at[1] + height * spread, at[2] + cos * radius];
+    let heading = if step < 5 { [sin, 0.0, cos] } else { [cos, 0.0, -sin] };
+    (position, heading)
+}
+
 /// One cake item. `item_cooldown_ms` is part 2's (the item bar); this module only stores it.
 #[derive(Clone, Debug, PartialEq, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -150,6 +201,7 @@ pub struct Row {
     /// The buff-bar icon of the effect a click starts.
     pub icon_id: i32,
     pub one_shot: Option<OneShot>,
+    pub swarm: Option<Swarm>,
     pub outcomes: Vec<Outcome>,
     pub source: String,
 }
@@ -202,12 +254,13 @@ impl Row {
                 && s.min_interval_ms <= s.max_interval_ms
         });
         let interaction_ok = if self.outcomes.is_empty() {
-            // The display's stand animation plays the entire effect without a click.
+            // Displays and farm swarms play without a click or reward.
             self.cursor_id == 0 && self.icon_id == 0 && self.click_window_ms == 0
                 && self.click_range_m == 0.0 && self.spawn_effect_ids.is_empty()
                 && self.one_shot.is_none()
+                && self.swarm.is_none_or(|s| s.valid() && self.item_cooldown_ms >= self.lifetime_ms)
         } else {
-            (1..=127).contains(&self.cursor_id)
+            self.swarm.is_none() && (1..=127).contains(&self.cursor_id)
                 && self.icon_id > 0
                 && self.click_window_ms <= MAX_WINDOW_MS
                 && (0.5..=50.0).contains(&self.click_range_m)
@@ -316,7 +369,7 @@ pub struct Placed {
 /// Only item-bar props track their own viewers. Venue props already travel in the guest snapshot.
 #[derive(Clone, Debug, PartialEq)]
 struct Audience {
-    actor: Arc<(Vec<u8>, Option<Vec<u8>>)>,
+    actors: Arc<Vec<Vec<u8>>>,
     viewers: BTreeSet<SessionId>,
 }
 
@@ -329,6 +382,8 @@ struct Shot {
 #[derive(Clone, Debug, PartialEq)]
 struct Cake {
     guid: u64,
+    placer: u64,
+    swarm_step: u64,
     row: Arc<Row>,
     instance: ZoneInstance,
     position: [f32; 3],
@@ -381,6 +436,21 @@ impl Cake {
     fn interval_ms(&self, shot: &OneShot, who: u64, now_ms: u64) -> u64 {
         let span = shot.max_interval_ms - shot.min_interval_ms + 1;
         shot.min_interval_ms + seed(self.guid, who, now_ms) % span
+    }
+
+    fn move_swarm(&mut self, now_ms: u64) -> Option<Vec<Vec<u8>>> {
+        let Swarm::Animals { count, height_m, .. } = self.row.swarm? else {
+            return None;
+        };
+        let step = self.row.lifetime_ms.saturating_sub(self.ends_ms - now_ms) / 250;
+        if step <= self.swarm_step {
+            return None;
+        }
+        self.swarm_step = step;
+        Some(animals(self.guid, self.row.swarm).map(|(i, guid)| {
+            let (pos, heading) = animal_pose(self.position, i, count, height_m, step);
+            crate::enemies::movement_packet(guid, pos, heading)
+        }).collect())
     }
 
     /// The one-shot packet due at `now_ms`, if any; one step per call.
@@ -478,7 +548,12 @@ impl PlacedCakes {
         if !position.iter().chain([&heading]).all(|v| v.is_finite()) {
             return Err(Refusal::Position);
         }
-        if self.live.len() >= self.max_live {
+        // A reconnect clears session recasts, not a shared display still in the world.
+        if self.live.len() >= self.max_live
+            || (row.swarm.is_some() && self.live.iter().any(|c| {
+                c.placer == placer && c.row.item_id == row.item_id && now_ms < c.ends_ms
+            }))
+        {
             return Err(Refusal::Full);
         }
         let (sin, cos) = heading.sin_cos();
@@ -497,12 +572,37 @@ impl PlacedCakes {
             position: [at[0], at[1], at[2], 1.0],
             rotation: [sin, 0.0, cos, 0.0],
             animation_id: row.animation_id,
+            composite_effect_id: match row.swarm {
+                Some(Swarm::Insects { composite_effect_id }) => composite_effect_id,
+                _ => 0,
+            },
             ..world::content_spawn_template()
         };
-        let add = world::unframe_tunnel(&startup_world::build_add_npc(&npc))
-            .map_err(|_| Refusal::Spawn)?;
-        let mut spawn = Vec::with_capacity(1 + usize::from(interactive) + row.spawn_effect_ids.len());
-        spawn.push(add);
+        let add = |actor: &NpcSpawn| {
+            world::unframe_tunnel(&startup_world::build_add_npc(actor)).map_err(|_| Refusal::Spawn)
+        };
+        let children = animals(guid, row.swarm);
+        let mut spawn = Vec::with_capacity(
+            1 + usize::from(interactive) + row.spawn_effect_ids.len() + children.len(),
+        );
+        spawn.push(add(&npc)?);
+        if let Some(Swarm::Animals { model_id, name_id, count, height_m }) = row.swarm {
+            for (i, actor_id) in children {
+                let ([x, y, z], [dx, _, dz]) = animal_pose(at, i, count, height_m, 0);
+                spawn.push(add(&NpcSpawn {
+                    actor_id,
+                    model_id,
+                    name_string_id: name_id,
+                    is_interactable: 0,
+                    interact_range: 0,
+                    hide_nameplate: 1,
+                    position: [x, y, z, 1.0],
+                    rotation: [dx, 0.0, dz, 0.0],
+                    animation_id: 3, // AnimationGroups loc_run on both farming actors
+                    ..world::content_spawn_template()
+                })?);
+            }
+        }
         if interactive {
             spawn.push(cursor_relevance(guid, row.cursor_id));
         }
@@ -513,6 +613,8 @@ impl PlacedCakes {
         );
         let mut cake = Cake {
             guid,
+            placer,
+            swarm_step: 0,
             row: Arc::clone(row),
             instance,
             position: at,
@@ -536,16 +638,13 @@ impl PlacedCakes {
         placement.placed
     }
 
-    /// Keep the AddNpc and optional cursor, not the one-time placement effects.
+    /// Replay actors and cursor to late viewers, never the one-time placement effects.
     pub fn track(&mut self, placed: Placed, viewers: BTreeSet<SessionId>) {
         if let Some(cake) = self.live.iter_mut().rev().find(|cake| cake.guid == placed.guid) {
-            let mut packets = placed.spawn.into_iter();
-            if let Some(add) = packets.next() {
-                cake.audience = Some(Audience {
-                    actor: Arc::new((add, packets.next())),
-                    viewers,
-                });
-            }
+            let mut packets = placed.spawn;
+            packets.truncate(1 + usize::from(!cake.row.outcomes.is_empty())
+                + animals(cake.guid, cake.row.swarm).len());
+            cake.audience = Some(Audience { actors: Arc::new(packets), viewers });
         }
     }
 
@@ -572,15 +671,18 @@ impl PlacedCakes {
             audience.viewers.retain(|&viewer| {
                 near.contains(&viewer)
                     || (players.get(viewer).is_some_and(|p| p.zone == cake.instance)
-                        && !send(viewer, &encode_remove_gracefully(cake.guid, 0)))
+                        && removals(cake.guid, cake.row.swarm).any(|packet| !send(viewer, &packet)))
             });
             if now_ms >= cake.ends_ms {
                 continue;
             }
             for viewer in near {
-                if !audience.viewers.contains(&viewer) && send(viewer, &audience.actor.0) {
-                    if let Some(cursor) = &audience.actor.1 {
-                        send(viewer, cursor);
+                if !audience.viewers.contains(&viewer)
+                    && let Some((add, rest)) = audience.actors.split_first()
+                    && send(viewer, add)
+                {
+                    for packet in rest {
+                        send(viewer, packet);
                     }
                     audience.viewers.insert(viewer);
                 }
@@ -596,11 +698,13 @@ impl PlacedCakes {
         let mut out = Vec::new();
         self.live.retain_mut(|cake| {
             if now_ms >= cake.ends_ms {
-                let removal = vec![encode_remove_gracefully(cake.guid, 0)];
+                let removal = removals(cake.guid, cake.row.swarm).collect();
                 out.push((cake.instance, cake.position, removal));
                 return false;
             }
-            if let Some(packet) = cake.step_one_shot(now_ms) {
+            if let Some(moves) = cake.move_swarm(now_ms) {
+                out.push((cake.instance, cake.position, moves));
+            } else if let Some(packet) = cake.step_one_shot(now_ms) {
                 out.push((cake.instance, cake.position, vec![packet]));
             }
             true
@@ -654,5 +758,101 @@ impl PlacedCakes {
             cake.last_click_ms = Some(click.at_ms);
             cake.last_outcome = Some(click.pick);
         }
+    }
+}
+
+#[cfg(test)]
+mod swarm_tests {
+    use super::*;
+    use crate::{le, players::InterestPolicy, startup_world::parse_add_npc};
+
+    const ZONE: ZoneInstance = ZoneInstance { zone_id: 0, instance_id: 1 };
+
+    fn removed(packets: &[Vec<u8>]) -> BTreeSet<u64> {
+        packets.iter().map(|p| {
+            assert!(p.starts_with(&[35, 0, 3, 0, 1, 0]));
+            le::u64(p, 6).unwrap()
+        }).collect()
+    }
+
+    #[test]
+    fn farm_swarms_open_at_the_placer_release_only_scenery_and_expire_together() {
+        let catalogue = Catalogue::load(&crate::content::bundled_content()).unwrap();
+        for (item, container, critter, loop_id) in [
+            (910374, 3833, Some(3694), 0),
+            (910375, 3832, None, 16755),
+            (910376, 3834, Some(3693), 0),
+        ] {
+            let row = catalogue.get(item).unwrap();
+            let mut live = PlacedCakes::new(catalogue.max_live());
+            let pos = [20.0, 1.0, -12.0];
+            let placed = live.place(row, 7, ZONE, pos, 0., 100).unwrap();
+            let actors: Vec<_> = placed.spawn.iter().map(|p| parse_add_npc(p).unwrap()).collect();
+            let prop = &actors[0];
+            assert_eq!((prop.model_id, prop.animation_id), (container, 2001));
+            assert_eq!(prop.position, [20.0, 1.0, -10.5, 1.0]);
+            assert_eq!(prop.composite_effect_id, loop_id);
+            assert!(actors.iter().all(|a| a.is_interactable == 0));
+            let ids: BTreeSet<_> = actors.iter().map(|a| a.actor_id).collect();
+            assert_eq!(ids.len(), actors.len());
+            assert_eq!(live.click(placed.guid, 7, ZONE, pos, 101), Err(Refusal::NoOutcome));
+            assert_eq!(live.place(row, 7, ZONE, pos, 0., 102), Err(Refusal::Full));
+
+            let motion = live.tick(2_100);
+            if let Some(model) = critter {
+                assert!(actors.len() >= 3);
+                assert!(actors[1..].iter().all(|a| a.model_id == model && a.hide_nameplate == 1));
+                let moves = &motion[0].2;
+                assert_eq!(moves.len(), actors.len() - 1);
+                for (actor, packet) in actors[1..].iter().zip(moves) {
+                    assert!(packet.starts_with(&125_u16.to_le_bytes()));
+                    assert_eq!(le::u64(packet, 2), Some(actor.actor_id));
+                    let x = le::f32(packet, 10).unwrap() - prop.position[0];
+                    let z = le::f32(packet, 18).unwrap() - prop.position[2];
+                    assert!((1.0..3.0).contains(&x.hypot(z)));
+                    let y = le::f32(packet, 14).unwrap();
+                    assert_eq!(y, if model == 3693 { 3.0 } else { 1.0 });
+                }
+            } else {
+                assert_eq!(actors.len(), 1);
+                assert!(motion.is_empty());
+            }
+            assert!(live.tick(2_100).is_empty());
+            let expires = 100 + row.lifetime_ms;
+            assert!(live.visible_to(placed.guid, SessionId(1), ZONE, expires - 1));
+            let expiry = live.tick(expires);
+            assert_eq!(expiry.len(), 1);
+            assert_eq!(removed(&expiry[0].2), ids);
+            assert!(live.is_empty() && live.tick(expires + 1).is_empty());
+        }
+    }
+
+    #[test]
+    fn a_late_viewer_sees_the_whole_swarm_and_loses_it_on_leaving_range() {
+        let catalogue = Catalogue::load(&crate::content::bundled_content()).unwrap();
+        let mut live = PlacedCakes::new(catalogue.max_live());
+        let placed = live.place(catalogue.get(910374).unwrap(), 7, ZONE, [0.; 3], 0., 100).unwrap();
+        let ids = placed.spawn.iter().map(|p| parse_add_npc(p).unwrap().actor_id)
+            .collect::<BTreeSet<_>>();
+        live.track(placed, BTreeSet::new());
+        let mut players = PlayerRegistry::new(InterestPolicy::new(20., 10).unwrap());
+        let viewer = SessionId(1);
+        players.join(viewer, 1, 1, ZONE, [0.; 3], 0.).unwrap();
+        players.join(SessionId(2), 2, 2, ZoneInstance { instance_id: 2, ..ZONE }, [0.; 3], 0.)
+            .unwrap();
+        let mut arriving = BTreeSet::new();
+        live.sync_views(&players, 800, |who, p| {
+            assert_eq!(who, viewer);
+            arriving.insert(parse_add_npc(p).unwrap().actor_id)
+        });
+        assert_eq!(arriving, ids);
+        players.update_pose(viewer, ZONE, [80., 0., 0.], 0.).unwrap();
+        let mut leaving = Vec::new();
+        live.sync_views(&players, 900, |who, p| {
+            assert_eq!(who, viewer);
+            leaving.push(p.to_vec());
+            true
+        });
+        assert_eq!(removed(&leaving), ids);
     }
 }

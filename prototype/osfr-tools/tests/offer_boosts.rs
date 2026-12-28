@@ -154,6 +154,9 @@ fn the_shipped_ads_are_marketplace_boosters() {
     assert!(table.enabled && table.store_push == StorePush::FirstOffer);
     let ads = table.ads(1040, 2, &[]);
     assert_eq!(ads, [SUPER_STAR, SUPER_COIN]);
+    for game in [753, 764] {
+        assert_eq!(table.ads(game, 1, &[]).first(), Some(&910_247));
+    }
     let stores = json("stores.json");
     let consumables = json("consumables.json");
     let items: Value = serde_json::from_slice(&std::fs::read(content().join("item-table.json")).unwrap()).unwrap();

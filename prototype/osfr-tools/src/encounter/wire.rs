@@ -800,7 +800,7 @@ pub fn death(guid: u64, delay_ms: u32) -> Vec<u8> {
     death_with(&templates::Death::default(), guid, delay_ms)
 }
 
-pub(super) fn death_with(d: &templates::Death, guid: u64, delay_ms: u32) -> Vec<u8> {
+pub(crate) fn death_with(d: &templates::Death, guid: u64, delay_ms: u32) -> Vec<u8> {
     let mut b = header(35, 3);
     b.extend(1_u16.to_le_bytes());
     b.extend(guid.to_le_bytes());

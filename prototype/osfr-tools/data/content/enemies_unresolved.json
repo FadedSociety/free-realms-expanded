@@ -60,12 +60,12 @@
   ],
   "coverage": {
     "dungeon_files": 75,
-    "dungeon_name_occurrences": 367,
-    "unique_dungeon_names": 250,
-    "resolved_dungeon_occurrences": 130,
-    "unresolved_dungeon_occurrences": 237,
-    "resolved_unique_dungeon_names": 82,
-    "unresolved_unique_dungeon_names": 169,
+    "dungeon_name_occurrences": 382,
+    "unique_dungeon_names": 266,
+    "resolved_dungeon_occurrences": 136,
+    "unresolved_dungeon_occurrences": 246,
+    "resolved_unique_dungeon_names": 89,
+    "unresolved_unique_dungeon_names": 178,
     "existing_definitions_preserved": 5,
     "new_definitions_added": 50,
     "new_model_id_to_adr_pairs_checked": 50,
@@ -13532,6 +13532,76 @@
     },
     {
       "dungeon_file": "sweetwater_climb.json",
+      "source_field": "enemies",
+      "row_index": 3,
+      "name": "Aggressive Snow Bear",
+      "definition_id": null,
+      "reason": "Fight-local definition, not a mapped Legacy NPC catalogue entry.",
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Client Models.txt 91; appearance matched to Aggressive Snow Bear. Local combat kind 1402904, not a Legacy NPC catalogue ID."
+        }
+      ]
+    },
+    {
+      "dungeon_file": "sweetwater_climb.json",
+      "source_field": "enemies",
+      "row_index": 4,
+      "name": "Rebel Bixie Warrior",
+      "definition_id": null,
+      "reason": "Fight-local definition, not a mapped Legacy NPC catalogue entry.",
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Client Models.txt 220; appearance matched to Rebel Bixie Warrior. Local combat kind 1402901, not a Legacy NPC catalogue ID."
+        }
+      ]
+    },
+    {
+      "dungeon_file": "sweetwater_climb.json",
+      "source_field": "enemies",
+      "row_index": 5,
+      "name": "Rebel Bixie Mage",
+      "definition_id": null,
+      "reason": "Fight-local definition, not a mapped Legacy NPC catalogue entry.",
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Client Models.txt 211; appearance matched to Rebel Bixie Mage. Local combat kind 1402902, not a Legacy NPC catalogue ID."
+        }
+      ]
+    },
+    {
+      "dungeon_file": "sweetwater_climb.json",
+      "source_field": "enemies",
+      "row_index": 6,
+      "name": "Rebel Bixie Hive",
+      "definition_id": null,
+      "reason": "Fight-local definition, not a mapped Legacy NPC catalogue entry.",
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Client Models.txt 1906; appearance matched to Rebel Bixie Hive. Local combat kind 1402906, not a Legacy NPC catalogue ID."
+        }
+      ]
+    },
+    {
+      "dungeon_file": "sweetwater_climb.json",
+      "source_field": "enemies",
+      "row_index": 7,
+      "name": "Rebel Bixie Drone",
+      "definition_id": null,
+      "reason": "Fight-local definition, not a mapped Legacy NPC catalogue entry.",
+      "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Client Models.txt 220; appearance matched to Rebel Bixie Drone. Local combat kind 1402907, not a Legacy NPC catalogue ID."
+        }
+      ]
+    },
+    {
+      "dungeon_file": "sweetwater_climb.json",
       "source_field": "bosses",
       "row_index": 0,
       "name": "Rebel Mage Pollentine",
@@ -14325,6 +14395,94 @@
         {
           "kind": "wiki",
           "evidence": "notes/Build Guides/Content/Dungeons/Treeleaf's Retreat.md > Enemies and boss > Bonus targets; cited [client] [wiki]"
+        }
+      ]
+    },
+    {
+      "dungeon_file": "treeleaf_s_retreat.json",
+      "source_field": "enemies",
+      "row_index": 2,
+      "name": "Arboreant",
+      "definition_id": null,
+      "reason": "Fight-local definition; no matching Legacy NPC row.",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "fU5DUPYeUGk 74–86, 124–132, 182–188, 198–210, 242–250, 276–286, 404–416 s."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 72158 Arboreant; Models.txt 70."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Horned staff bearers with prominent nameplates. They spawn the bonus targets; defeating the summoners is not the objective."
+        }
+      ]
+    },
+    {
+      "dungeon_file": "treeleaf_s_retreat.json",
+      "source_field": "enemies",
+      "row_index": 4,
+      "name": "Spiked Plant",
+      "definition_id": null,
+      "reason": "Fight-local definition; no matching Legacy NPC row.",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "fU5DUPYeUGk 54–56, 74, 198–202 and 346–350 s."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 4568 Spiked Plant; Models.txt 88."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Purple flowers fire green projectiles from a distance."
+        }
+      ]
+    },
+    {
+      "dungeon_file": "treeleaf_s_retreat.json",
+      "source_field": "enemies",
+      "row_index": 5,
+      "name": "Vineclaw",
+      "definition_id": null,
+      "reason": "Fight-local definition; no matching Legacy NPC row.",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "fU5DUPYeUGk 232–240, 266, 316–320, 348–352, 384–392 s."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 101837 Vineclaw; Models.txt 142."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Large orange and blue frill, with a visible name and health bar."
+        }
+      ]
+    },
+    {
+      "dungeon_file": "treeleaf_s_retreat.json",
+      "source_field": "enemies",
+      "row_index": 6,
+      "name": "Vine Golem Wolf",
+      "definition_id": null,
+      "reason": "Fight-local definition; no matching Legacy NPC row.",
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "fU5DUPYeUGk 232–238, 254–256, 292–294, 324 and 384 s."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5539 Vine Golem Wolf; Models.txt 142."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Smaller frilled wolves accompany Vineclaw and mix with both kinds of flowers."
         }
       ]
     },
@@ -19518,7 +19676,10 @@
       "match_method": "client_locale_plus_model_table",
       "matched_tokens": [],
       "binding_evidence": "(R) Global.Text 440711. Same warrior model as 930053; separate Southern Wilds kill credit.",
-      "adr_closure": {"reader": "not_applicable", "reason": "Existing 930053 model binding; no new closure claim."},
+      "adr_closure": {
+        "reader": "not_applicable",
+        "reason": "Existing 930053 model binding; no new closure claim."
+      },
       "runtime_scale": null,
       "texture_alias": "",
       "capture": null
@@ -19550,7 +19711,10 @@
       "match_method": "client_locale_plus_model_table",
       "matched_tokens": [],
       "binding_evidence": "(R) Global.Text 440712. Same mage model as 930052; separate Southern Wilds spray target.",
-      "adr_closure": {"reader": "not_applicable", "reason": "Existing 930052 model binding; no new closure claim."},
+      "adr_closure": {
+        "reader": "not_applicable",
+        "reason": "Existing 930052 model binding; no new closure claim."
+      },
       "runtime_scale": null,
       "texture_alias": "",
       "capture": null
@@ -19582,7 +19746,10 @@
       "match_method": "client_locale_plus_model_table",
       "matched_tokens": [],
       "binding_evidence": "(R) Global.Text 440713. Elite guard matches the polearm defenders in 0Xb2hC8365Y 526–528; default skin.",
-      "adr_closure": {"reader": "not_applicable", "reason": "Client model table and asset identity only; no native actor tuple."},
+      "adr_closure": {
+        "reader": "not_applicable",
+        "reason": "Client model table and asset identity only; no native actor tuple."
+      },
       "runtime_scale": null,
       "texture_alias": "",
       "capture": null
@@ -19614,7 +19781,10 @@
       "match_method": "client_locale_plus_model_table",
       "matched_tokens": [],
       "binding_evidence": "(R) Global.Text 440714–15. Model 218's lieutenant alias names bixie_eliteguard_lieutenant.dds (catalog line 29737); the actor assignment is inferred from U64bIZ85IKI 20–22.",
-      "adr_closure": {"reader": "not_applicable", "reason": "Model and texture alias read from client assets; no native actor tuple."},
+      "adr_closure": {
+        "reader": "not_applicable",
+        "reason": "Model and texture alias read from client assets; no native actor tuple."
+      },
       "runtime_scale": null,
       "texture_alias": "lieutenant",
       "capture": null
@@ -19646,7 +19816,10 @@
       "match_method": "reference_npc_row_plus_client_locale",
       "matched_tokens": [],
       "binding_evidence": "(R) Legacy Npcs.json 4332–4336 and 4338 bind Global.Text 440716 to model 199. U64bIZ85IKI 418–420, 498–504 shows the male bandit in the open field, not a captured actor tuple.",
-      "adr_closure": {"reader": "not_applicable", "reason": "Existing 3460 model binding; no new closure claim."},
+      "adr_closure": {
+        "reader": "not_applicable",
+        "reason": "Existing 3460 model binding; no new closure claim."
+      },
       "runtime_scale": null,
       "texture_alias": "",
       "capture": null
@@ -23517,7 +23690,7 @@
       "name_binding_status": "R",
       "match_method": "video_variant_plus_client_locale",
       "matched_tokens": [],
-      "binding_evidence": "(R) lvJ-3qHxVNg 60\u201374 and 156\u2013158 s show the Masters separately from Taka. Locale 39871 and Models.txt line 394 identify the selected Shadow Talon variant. The exact outfit is inferred.",
+      "binding_evidence": "(R) lvJ-3qHxVNg 60–74 and 156–158 s show the Masters separately from Taka. Locale 39871 and Models.txt line 394 identify the selected Shadow Talon variant. The exact outfit is inferred.",
       "capture": null
     },
     {

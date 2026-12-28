@@ -1,7 +1,6 @@
 //! Item 028: housing save migration.
 //!
-//! These vectors run against `src/restoration/piece_028.rs`, which includes `src/housing.rs` by
-//! `#[path]` so the pair compiles before the lead registers either module in `src/lib.rs`.
+//! The restoration vectors use the same housing types as the gateway.
 //!
 //! ORIGINAL evidence used by these vectors (all outside Git):
 //! * `lab/references/FreeRealms-Legacy/src/Sanctuary.Packet.Common/Housing/PlayerHousingInstanceData.cs`
@@ -197,6 +196,7 @@ fn seed_housing() -> (Housing, [u64; 2]) {
             fixture(FIXTURE_TWO, first, 1, TABLE, 0),
         ],
         surfaces: Default::default(),
+        farm: None,
         permissions: vec![LotPermission {
             guid: OTHER,
             level: 3,
@@ -218,6 +218,7 @@ fn seed_housing() -> (Housing, [u64; 2]) {
         build_areas: vec![[218.8, -100.0, 346.1, 481.3, 80.0, 505.7]],
         fixtures: vec![fixture(FIXTURE_THREE, second, 2, CHAIR, 2)],
         surfaces: Default::default(),
+        farm: None,
         permissions: Vec::new(),
         locked: true,
     };
@@ -602,7 +603,8 @@ fn duplicate_property_rows_are_refused_without_partial_adoption() {
     let current_path = fixture.path("current.snapshot.json");
     save_current(&source, &current_path);
     let mut legacy = legacy_form(&read_json(&current_path));
-    // Both rows claim property 1: one property id may be owned by one lot only.
+    // Two owners can both have property 1. An owner's duplicate is corrupt.
+    legacy["properties"][1]["owner_guid"] = json!(OWNER);
     legacy["properties"][1]["property_id"] = json!(1);
     legacy["properties"][1]["zone_id"] = json!(1);
     legacy["properties"][1]["name_id"] = json!(6514);

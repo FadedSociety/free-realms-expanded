@@ -595,6 +595,14 @@ pub enum ContentGoal {
         level: u8,
         source: Vec<SourceTag>,
     },
+    FarmAction {
+        id: u32,
+        action: crate::quest_engine::FarmAction,
+        #[serde(default)]
+        item_id: i32,
+        quantity: u32,
+        source: Vec<SourceTag>,
+    },
     // W104 runtime kinds; same fields as quest_engine::RuntimeGoal.
     GatherResource {
         id: u32,
@@ -762,6 +770,7 @@ impl ContentGoal {
             | Self::ReachPoi { id, .. }
             | Self::VisitZone { id, .. }
             | Self::JobLevel { id, .. }
+            | Self::FarmAction { id, .. }
             | Self::GatherResource { id, .. }
             | Self::CollectNode { id, .. }
             | Self::CraftRecipe { id, .. }
@@ -1515,6 +1524,7 @@ fn check_goal_sources(owner: &str, goal: &ContentGoal) -> Result<(), ContentErro
         | ContentGoal::ReachPoi { id, source, .. }
         | ContentGoal::VisitZone { id, source, .. }
         | ContentGoal::JobLevel { id, source, .. }
+        | ContentGoal::FarmAction { id, source, .. }
         | ContentGoal::GatherResource { id, source, .. }
         | ContentGoal::CollectNode { id, source, .. }
         | ContentGoal::CraftRecipe { id, source, .. }
@@ -1694,6 +1704,15 @@ fn validate_goal(
             definition_id,
             items.contains(&definition_id.to_string()),
         ),
+        ContentGoal::FarmAction { action, item_id, quantity, .. } => {
+            if !action.valid_item(*item_id) {
+                return Err(shape("goal.item_id does not match farm action"));
+            }
+            if !action.valid_target(*quantity) {
+                return Err(shape("goal.quantity does not match farm action"));
+            }
+            Ok(())
+        }
         ContentGoal::CollectNode {
             node_type,
             quantity,

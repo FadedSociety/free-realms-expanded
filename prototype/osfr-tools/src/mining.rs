@@ -281,6 +281,9 @@ pub struct Type8Outcome {
     pub changed: bool,
     pub completed: bool,
     pub transaction: Option<Type8Transaction>,
+    /// Timed harvest only: new stacks earned by this move. The win transaction
+    /// still summarizes the whole run for quest credit and standalone lifecycles.
+    pub harvested: Vec<(i32, u32)>,
     /// A win's goal payouts and wheel slot (`minigame_rewards.json`); `None` for a game the table
     /// does not list, which keeps the job's own per-win rate.
     pub payout: Option<Type8Payout>,
@@ -325,6 +328,11 @@ struct Content {
     /// The client level table calls the opposite mode M3LEVEL_STOPATQUOTA.
     #[serde(default)]
     timed_harvest: bool,
+    /// Fanbyte's two extra resources per primary/secondary goal, not basket tiles.
+    /// Queensfields l8soLOZ8TwU 3:40 shows one Stainberry and one Spiralmint
+    /// alongside the Honeytwig that filled its goal. No pair listed at Lakesfield.
+    #[serde(default)]
+    harvest_bonus: Option<[i32; 2]>,
     /// T553 (R): further games that share this file's movie, board shape and tuning and differ
     /// only in the produce they ask for (the regional Harvesting games). L100 (R): Mining offers
     /// Copper Mining (client MiniGameData 91, the live Games window row 400) on the copper board
@@ -394,6 +402,8 @@ struct LevelVariant {
 #[derive(Clone, Debug, Deserialize)]
 struct GameVariant {
     game_id: i32,
+    #[serde(default)]
+    harvest_bonus: Option<[i32; 2]>,
     /// This game's own board, on the file's grid.
     #[serde(default)]
     shape: Option<Vec<i32>>,
@@ -472,6 +482,7 @@ impl Content {
             content.spec.shape = shape;
         }
         content.objectives = game.objectives;
+        content.harvest_bonus = game.harvest_bonus;
         if !game.collectable.is_empty() {
             content.spec.collectable = game.collectable;
         }
@@ -583,6 +594,8 @@ pub struct Type8Engine {
     pub(crate) banked_bowls: u32,
     /// Locked tiles this run has unlocked. A reconnect drops the run, so it is not saved.
     unlocked: u32,
+    /// Validated presses, indexed from TILE_POWERUP_DYNAMITE through TILE_POWERUP_SHUFFLE.
+    powerups_used: [u32; 4],
 }
 
 impl Type8Engine {
@@ -626,6 +639,20 @@ impl Type8Engine {
             }
             games.insert(game.game_id, Arc::new(content.variant(game)?));
         }
+        for board in std::iter::once(&content).chain(games.values().map(Arc::as_ref)) {
+            if board.timed_harvest {
+                let goals = &board.spec.goals;
+                if (0..goals.len()).any(|i| !goals.iter().any(|g| g.index == i as i32)) {
+                    return Err(invalid("missing harvest basket slot"));
+                }
+            }
+            if let Some([a, b]) = board.harvest_bonus
+                && (!board.timed_harvest || a == b || !(2875..=2890).contains(&a)
+                    || !(2875..=2890).contains(&b))
+            {
+                return Err(invalid("invalid harvest goal bundles"));
+            }
+        }
         let mut state = state.unwrap_or(Type8State {
             version: 1,
             next_instance_id: first_instance_id,
@@ -668,6 +695,7 @@ impl Type8Engine {
             played_ms: 0,
             banked_bowls: 0,
             unlocked: 0,
+            powerups_used: [0; 4],
         })
     }
 
@@ -724,6 +752,10 @@ impl Type8Engine {
 
     pub(crate) fn level(&self) -> u32 {
         self.content.level
+    }
+
+    pub(crate) fn timed_harvest(&self) -> bool {
+        self.content.timed_harvest
     }
 
     pub(crate) fn quota_met(&self) -> bool {
@@ -924,6 +956,7 @@ impl Type8Engine {
         self.state.next_instance_id = next;
         self.state.active = Some(run);
         self.unlocked = 0;
+        self.powerups_used = [0; 4];
         self.played_ms = 0;
         self.banked_bowls = 0;
         Ok(Type8Outcome {
@@ -1084,6 +1117,7 @@ impl Type8Engine {
             return self.tick(elapsed_ms);
         }
         let played = if playing { elapsed_ms } else { 0 };
+        let previous = &run.collected;
         let before = self.panel_facts();
         let mut next = self.state.clone();
         let Some(run) = next.active.as_mut() else {
@@ -1093,6 +1127,7 @@ impl Type8Engine {
         let mut out = Type8Outcome::default();
         let mut advanced = None;
         let mut unlocked = self.unlocked;
+        let mut powerups_used = self.powerups_used;
         if sub == 5 {
             if run.phase == Type8Phase::Offered {
                 // (R) Ahead of 39/17, as `MinigameRuns::start`: the HUD opens on the rows it finds.
@@ -1148,21 +1183,31 @@ impl Type8Engine {
                         )?;
                         // GameClient.OnQuotaInitMsg also centers the row using
                         // the parity of the last slot. Always initialize in slot order.
+                        // The last index determines the movie's half-bin shift, so send
+                        // physical slots in sequence, independently of journal/recipe order.
                         let goals = &self.content.spec.goals;
+                        let mut total = 0;
                         for index in 0..goals.len() as i32 {
                             let goal = goals.iter().find(|g| g.index == index)
                                 .ok_or_else(|| invalid("missing quota slot"))?;
+                            let quota = if self.content.timed_harvest {
+                                // Bin.SetQuota(…, 0, …) shows just the count. The 3/5
+                                // bundle requirements belong on the Goals panel instead.
+                                0
+                            } else {
+                                goal.quota
+                            };
+                            total += quota;
                             message(
                                 &mut out,
                                 id,
                                 self.game_id,
                                 &format!(
                                     "OnQuotaInitMsg\t{index}\t{}\t{}\t{}\t{}",
-                                    goal.value, goal.quota, goal.per_reward, goal.icon_id
+                                    goal.value, quota, goal.per_reward, goal.icon_id
                                 ),
                             )?;
                         }
-                        let total: u32 = self.content.spec.goals.iter().map(|g| g.quota).sum();
                         message(
                             &mut out,
                             id,
@@ -1238,11 +1283,14 @@ impl Type8Engine {
                         )?;
                         collect_chain_goals(
                             run,
-                            &self.content.spec,
+                            &self.content,
                             &mut out,
                             self.game_id,
                             &collected_values,
                         )?;
+                        if self.content.timed_harvest {
+                            out.harvested = output_grants(run, &self.content, previous)?;
+                        }
                         gravity(
                             run,
                             &self.content.spec,
@@ -1275,6 +1323,9 @@ impl Type8Engine {
                             &mut out,
                             self.game_id,
                         )?;
+                        if self.content.timed_harvest {
+                            powerups_used[usize::from(index - TILE_POWERUP_DYNAMITE)] += 1;
+                        }
                     }
                 }
                 ["OnIdleMsg", list] => {
@@ -1366,7 +1417,10 @@ impl Type8Engine {
                             .ok_or_else(|| invalid("completion overflow"))?;
                         message(&mut out, id, self.game_id, "OnGameWonMsg")?;
                         out.completed = true;
-                        out.transaction = reward_transaction(run, &self.content.spec)?;
+                        let grants = output_grants(run, &self.content, &[])?;
+                        if !grants.is_empty() {
+                            out.transaction = Some(Type8Transaction { consumes: Vec::new(), grants });
+                        }
                         out.payout = self.payout(run, unlocked);
                     }
                 }
@@ -1374,7 +1428,7 @@ impl Type8Engine {
                 ["FRServer_GameOver"] => {
                     if terminal && !run.end_sent {
                         let won = run.phase == Type8Phase::Won;
-                        let mut shown = results(run, won, self.elapsed_seconds(), self.game_id);
+                        let mut shown = self.results(run, won);
                         // The wheel's slot goes out with the results, ahead of 39/19 (C4).
                         if let Some(wheel) = self.wheel_packet(run).filter(|_| won) {
                             shown.insert(shown.len().saturating_sub(1), wheel);
@@ -1415,10 +1469,53 @@ impl Type8Engine {
         }
         self.state = next;
         self.unlocked = unlocked;
+        self.powerups_used = powerups_used;
         if out.changed {
             self.report_goals(&before, &mut out);
         }
         Ok(out)
+    }
+
+    fn results(&self, run: &Type8Run, won: bool) -> Vec<Vec<u8>> {
+        let elapsed = self.elapsed_seconds();
+        let total = ("scoreTotalScore", 4, -1, run.score as i32);
+        // scoreScreen/frame_1: seconds (2) go on Score Info, counts (101) on Stats.
+        // The native client adds both goal rows from the active Goals panel.
+        let rows: &[(&str, i32, i32, i32)] = if self.content.timed_harvest {
+            // A wall-limit stop can leave time on the clock. Include that credit,
+            // but never count setup or a pause as bonus time.
+            let bonus = ((self.played_ms + run.remaining_ms) / 1000)
+                .saturating_sub(self.content.spec.duration_seconds);
+            let [dynamite, wild, destruct, shuffle] = self.powerups_used;
+            &[
+                ("TotalTime", 2, elapsed as i32, 0),
+                total,
+                ("m3_TotalBonusTime", 2, bonus as i32, 0),
+                ("m3_HighestChain", 101, run.best_chain as i32, 0),
+                ("m3_TotalTilesCollected", 101, run.collected.iter().sum::<u32>() as i32, 0),
+                ("m3_ShufflesUsed", 101, shuffle as i32, 0),
+                ("m3_DestructsUsed", 101, destruct as i32, 0),
+                ("m3_WildTilesUsed", 101, wild as i32, 0),
+                ("m3_DynamitesUsed", 101, dynamite as i32, 0),
+                ("m3_TilesUnlocked", 101, self.unlocked as i32, 0),
+            ]
+        } else {
+            &[total]
+        };
+        let mut scores = header(47, run.instance_id, self.game_id);
+        scores.extend((rows.len() as i32).to_le_bytes());
+        for &(name, kind, count, points) in rows {
+            scores.extend((name.len() as i32).to_le_bytes());
+            scores.extend(name.as_bytes());
+            for field in [-1, kind, count, -1, points] {
+                scores.extend(field.to_le_bytes());
+            }
+        }
+        vec![
+            game_over(run.instance_id, self.game_id, won, elapsed, run.score),
+            scores,
+            header(19, run.instance_id, self.game_id),
+        ]
     }
 
     /// The Goals panel's rows, numbered from 1.
@@ -2211,13 +2308,13 @@ fn collect_fall(
 /// score — only the chain score above.
 fn collect_chain_goals(
     run: &mut Type8Run,
-    spec: &Type8BoardSpec,
+    content: &Content,
     out: &mut Type8Outcome,
     game_id: i32,
     collected_values: &[u16],
 ) -> io::Result<()> {
     for value in collected_values {
-        let Some((goal_index, goal)) = spec
+        let Some((goal_index, goal)) = content.spec
             .goals
             .iter()
             .enumerate()
@@ -2228,6 +2325,11 @@ fn collect_chain_goals(
         run.collected[goal_index] = run.collected[goal_index]
             .checked_add(1)
             .ok_or_else(|| invalid("mining collected overflow"))?;
+        // GameLevel.HandleSelectableTile sends no quota updates for count-only
+        // baskets. Bin.AddTile matches by value and animates the meter itself.
+        if content.timed_harvest {
+            continue;
+        }
         message(
             out,
             run.instance_id,
@@ -2267,13 +2369,12 @@ fn settle_after_collect(
 /// Fail-closed reward proposal. An output without a matching goal is an error
 /// (never a silent drop), and a zero bundle count for one goal no longer
 /// discards the grants of the other goals.
-fn reward_transaction(
+fn output_grants(
     run: &Type8Run,
-    spec: &Type8BoardSpec,
-) -> io::Result<Option<Type8Transaction>> {
-    if spec.outputs.is_empty() {
-        return Ok(None);
-    }
+    content: &Content,
+    previous: &[u32],
+) -> io::Result<Vec<(i32, u32)>> {
+    let spec = &content.spec;
     let mut grants = Vec::new();
     for output in &spec.outputs {
         let Some((goal_index, goal)) = spec
@@ -2286,7 +2387,8 @@ fn reward_transaction(
             // closed rather than dropping every grant.
             return Err(invalid("mining output has no matching goal"));
         };
-        let clusters = run.collected[goal_index] / goal.per_reward;
+        let before = previous.get(goal_index).copied().unwrap_or(0);
+        let clusters = run.collected[goal_index] / goal.per_reward - before / goal.per_reward;
         let quantity = clusters
             .checked_mul(output.cluster_quantity)
             .ok_or_else(|| invalid("mining grant overflow"))?;
@@ -2294,13 +2396,15 @@ fn reward_transaction(
             grants.push((output.definition_id, quantity));
         }
     }
-    if grants.is_empty() {
-        return Ok(None);
+    if let Some(pair) = content.harvest_bonus {
+        let reached = spec.goals.iter().enumerate().filter(|(i, goal)| {
+            previous.get(*i).copied().unwrap_or(0) < goal.quota && run.collected[*i] >= goal.quota
+        }).count() as u32;
+        if reached > 0 {
+            grants.extend(pair.map(|item| (item, reached)));
+        }
     }
-    Ok(Some(Type8Transaction {
-        consumes: Vec::new(),
-        grants,
-    }))
+    Ok(grants)
 }
 
 fn validate_chain(
@@ -2994,21 +3098,6 @@ fn game_over(id: i32, game_id: i32, won: bool, elapsed: u32, score: u32) -> Vec<
     b
 }
 
-fn results(run: &Type8Run, won: bool, elapsed: u32, game_id: i32) -> Vec<Vec<u8>> {
-    let mut scores = header(47, run.instance_id, game_id);
-    scores.extend(1_i32.to_le_bytes());
-    let name = b"scoreTotalScore";
-    scores.extend((name.len() as i32).to_le_bytes());
-    scores.extend(name);
-    for n in [-1_i32, 4, -1, -1, run.score as i32] {
-        scores.extend(n.to_le_bytes());
-    }
-    vec![
-        game_over(run.instance_id, game_id, won, elapsed, run.score),
-        scores,
-        header(19, run.instance_id, game_id),
-    ]
-}
 
 fn launch_packet(movie: &str) -> Vec<u8> {
     let mut b = [26_u16.to_le_bytes(), 12_u16.to_le_bytes()].concat();

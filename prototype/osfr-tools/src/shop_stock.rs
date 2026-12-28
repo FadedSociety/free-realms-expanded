@@ -144,7 +144,7 @@ pub(crate) fn publish_sales(before: Option<&Wallet>, after: &Wallet) -> io::Resu
     crate::character_store::replace_bytes(&path, &bytes)
 }
 
-/// Rank paid bundles, not individual pieces or the number of checkout clicks.
+/// Rank by paid bundles, not the number of orders, checkout clicks, or the pieces each bundle delivers.
 pub(crate) fn ranked_bundles(store: u32, wallet: &Wallet) -> io::Result<Vec<(u32, u64)>> {
     let counts = if let Some(path) = sales_path() {
         read_counters::<MarketplaceSales>(&path)?.remove(&store).unwrap_or_default()
@@ -270,7 +270,7 @@ mod tests {
             OrderRecord { total: 0, ..receipt(4) },
             OrderRecord { quantity: 2, ..receipt(5) },
             OrderRecord { quantity: 0, ..receipt(6) },
-            OrderRecord { quantity: 3, ..receipt(7) },
+            OrderRecord { quantity: 3, ..receipt(7) }, // 50 cannot pay for three identical packs
         ];
         let fresh: Vec<_> = paid_orders(&before, &after).map(|r| r.tracking_id).collect();
         assert_eq!(fresh, [3, 5]);

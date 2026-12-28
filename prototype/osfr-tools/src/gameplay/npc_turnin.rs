@@ -17,6 +17,9 @@ impl Gameplay {
         let Some(actor_id) = engine.pending_turnin_actor() else {
             return Ok(());
         };
+        if self.needs_own_farm(actor_id) {
+            return Ok(());
+        }
         let Some(quest_id) = engine.state().pending_turnin else {
             return Ok(());
         };

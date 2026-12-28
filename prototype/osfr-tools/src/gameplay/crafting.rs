@@ -268,6 +268,19 @@ impl Gameplay {
                         self.npc_quest_event(event, out)?;
                     }
                 }
+                if !result.harvested.is_empty() {
+                    if !matches!(gather, Gather::Harvesting)
+                        || self.profiles.as_ref().map(Profiles::active) != Some(gather.job())
+                    {
+                        return Err(invalid("harvest outside the accepted Chef job"));
+                    }
+                    let first = out.granted_items.len();
+                    self.grant_reward(0, &result.harvested, out)?;
+                    crate::farming::item_notices(
+                        &self.inventory, &out.granted_items[first..], character.guid, character.guid,
+                        0, &mut out.replies,
+                    )?;
+                }
                 self.apply_type8(gather, result, out)
             }
         }
@@ -1036,12 +1049,18 @@ impl Gameplay {
                 }));
             }
             self.consume_materials(transaction.consumes, out)?;
-            let grants: Vec<_> = grant
-                .items
-                .iter()
-                .map(|item| (item.definition_id, item.count))
-                .collect();
-            self.grant_reward(0, &grants, out)?;
+            // Timed baskets paid when filled. Only the win may credit the activity,
+            // its shopping-list objectives, Chef stars and the wheel below.
+            if !matches!(gather, Gather::Harvesting)
+                || !self.type8(gather).is_some_and(Type8Engine::timed_harvest)
+            {
+                let grants: Vec<_> = grant
+                    .items
+                    .iter()
+                    .map(|item| (item.definition_id, item.count))
+                    .collect();
+                self.grant_reward(0, &grants, out)?;
+            }
             if let Some(paid) = &payout {
                 self.grant_reward(paid.coins, &paid.items, out)?;
             }

@@ -36,7 +36,7 @@ impl Board {
 
     // The client names the tiles selected by its advertised random queue. Dynamite
     // draws one ring at a time; the other powerups draw in tile creation order.
-    fn press(&self, run: &Type8Run, at: usize) -> String {
+    pub(super) fn press(&self, run: &Type8Run, at: usize) -> String {
         let power = run.board[at];
         let mut picks = vec![at];
         let mut pool = Vec::new();
@@ -79,6 +79,17 @@ impl Board {
         format!("OnActionMsg\t{power}\t{}", self.positions(picks))
     }
 
+    // Spend the free powerups and release after the third tile. Longer chains
+    // earn an extra 200 points per tile and can beat Rucks before the bins fill.
+    pub(super) fn short_chain(&self, run: &Type8Run) -> String {
+        if let Some(at) = run.board.iter().position(|tile| self.powers.contains_key(tile)) {
+            return self.press(run, at);
+        }
+        let mut chain = self.action(run, None, false);
+        let (end, _) = chain.match_indices(',').nth(5).expect("three coordinate pairs");
+        chain.truncate(end + 1);
+        chain
+    }
     pub(super) fn action(&self, run: &Type8Run, target: Option<i32>, chasing_score: bool) -> String {
         let w = self.spec.width;
         for (p, v) in run.board.iter().enumerate() {

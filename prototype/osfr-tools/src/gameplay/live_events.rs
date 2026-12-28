@@ -440,6 +440,14 @@ impl Gameplay {
         Ok(())
     }
 
+    pub(super) fn farm_utc_ms(&self) -> u64 {
+        self.event_watch.clock.unwrap_or_else(unix_now_ms)
+    }
+
+    pub(super) fn farm_time(&self) -> u64 {
+        self.farm_utc_ms() / 1000
+    }
+
     /// Pin the clock seasonal content and event quests are judged at (`None`: the wall clock).
     pub fn set_event_clock(&mut self, unix_ms: Option<u64>) {
         self.event_watch.clock = unix_ms;

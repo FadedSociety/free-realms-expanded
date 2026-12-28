@@ -11405,9 +11405,9 @@
       ],
       "services_reason": null,
       "position": [
-        523.7,
-        86.245,
-        1931.05
+        522.592,
+        86.3664,
+        1932.943
       ],
       "position_w": null,
       "rotation": [
@@ -11427,7 +11427,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) One private hog per viewer, anchored next to Pete outside the escort. Model inferred from the pale harnessed boar; no independent pet reward.",
+      "position_reason": "(R) One private hog per viewer, anchored 4.2 m from Pete outside the escort so the two bodies do not pile. Model inferred from the pale harnessed boar; no independent pet reward.",
       "source": [
         {
           "kind": "client",

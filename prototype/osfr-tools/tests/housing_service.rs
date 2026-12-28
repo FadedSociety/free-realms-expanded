@@ -2026,8 +2026,8 @@ const BOUNDS_SOURCES: [&str; 3] = ["legacy (R)", "lxzxrus-whereami (R)", "lxzxru
 fn enabled_bundled_lots_have_scene_bounds_and_source_tags() {
     let content = HousingContent::bundled().unwrap();
     assert_eq!(content.lots.len(), 31);
-    // P-housing: the Wilds Farm (34) joined the 23 houses.
-    assert_eq!(content.lots.iter().filter(|lot| lot.enabled).count(), 24);
+    // The 23 houses plus the paid Briarwood and free Wilds farms.
+    assert_eq!(content.lots.iter().filter(|lot| lot.enabled).count(), 25);
     for lot in &content.lots {
         assert!(!lot.source_tag.is_empty());
         assert!(!lot.build_areas.is_empty());
@@ -2125,8 +2125,7 @@ fn enabled_lots_have_distinct_scenes_and_shipped_skies() {
             );
         }
     }
-    // P-housing: the Wilds Farm (34, farming_wilds_farmstead_02) joined the 23 houses.
-    assert_eq!(scenes.len(), 24);
+    assert_eq!(scenes.len(), 25);
 }
 
 #[test]
@@ -2187,23 +2186,20 @@ fn bundled_disabled_lots_refuse_entry_with_a_reason() {
 /// changing the lots or the bag.
 #[test]
 fn a_saved_disabled_farm_lot_loads_and_entry_changes_nothing() {
-    let content = HousingContent::bundled().unwrap();
-    let farm = content
-        .lots
-        .iter()
-        .find(|lot| lot.property_id == 33)
-        .expect("the Briarwood farm row");
-    assert!(!farm.enabled && farm.scene.is_none() && farm.scene_source.is_none());
-
-    // A save made before the row was closed: the character already owns the lot.
-    let mut seeded = content.clone();
-    seeded.starter_property_id = 33;
-    seeded.starter_kit = None;
+    let mut content = HousingContent::bundled().unwrap();
     let mut before_close =
-        HousingService::with_content(FixtureConfig::capture_defaults(), seeded).unwrap();
-    let house_guid = before_close.grant_starter_lot(OWNER).unwrap();
+        HousingService::with_content(FixtureConfig::capture_defaults(), content.clone()).unwrap();
+    before_close.grant_deed(OWNER, 11_524).unwrap();
     let saved: HousingServiceState =
         serde_json::from_slice(&serde_json::to_vec(&before_close.state()).unwrap()).unwrap();
+    let house_guid = saved.lots[0].lot_guid;
+
+    // Simulate the scene becoming unavailable after the player bought Briarwood.
+    let farm = content.lots.iter_mut().find(|lot| lot.property_id == 33).unwrap();
+    farm.enabled = false;
+    farm.scene = None;
+    farm.scene_source = None;
+    farm.disabled_reason = Some("scene unavailable".into());
 
     let content_dir = Content::new(vec![item(INSTANCE as i32, BLOCK_ITEM, 1)], &[BLOCK_ITEM]);
     let mut inventory = content_dir.inventory();

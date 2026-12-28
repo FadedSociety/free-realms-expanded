@@ -48,7 +48,8 @@ const REALMS_ROLL: i32 = 1180; // a rental in the captured inventory
 const CLOCKWORK: i32 = 35759;
 const CAMPFIRE: i32 = 9114; // Class 171 in the captured definitions, but not a boombox
 const CHICKEN: i32 = 76877; // Sanctuary bundle 4859, absent from Legacy
-const SANCTUARY_ONLY: [i32; 5] = [900059, 900060, 900061, 900063, 78075];
+const PLANTS_DANCE: i32 = 78_075;
+const SANCTUARY_ONLY: [i32; 4] = [900059, 900060, 900061, 900063];
 
 static SEQUENCE: AtomicU64 = AtomicU64::new(0);
 
@@ -434,19 +435,31 @@ fn the_catalogue_is_exactly_the_client_boombox_items_with_their_model_and_item_p
         .filter(|i| i.class == 171)
         .map(|i| i.id)
         .collect();
-    boxes.push(JINGLE_ALT);
+    boxes.extend([JINGLE_ALT, PLANTS_DANCE]);
     boxes.sort_unstable();
     let rows = rows();
     let mut listed: Vec<_> = rows.iter().map(|row| int(&row["item_id"])).collect();
     listed.sort_unstable();
     assert_eq!(
         listed, boxes,
-        "the Legacy Class 171 items, Chicken and the release Jingle Bell variant"
+        "the Legacy Class 171 items, Chicken, the release Jingle Bell variant and Plants Dance"
     );
     assert!(SANCTUARY_ONLY.iter().all(|id| !listed.contains(id)));
     let models = models::read_models();
     for row in &rows {
         let id = int(&row["item_id"]);
+        if id == PLANTS_DANCE {
+            let measured = lab("references/Sanctuary-main-20261019/src/Resources/Consumables.json");
+            let data: Value = serde_json::from_str(read(&measured).trim_start_matches('\u{feff}')).unwrap();
+            let source = data["Boomboxes"].as_array().unwrap().iter()
+                .find(|entry| entry["ItemId"] == id).unwrap();
+            assert_eq!(row["model_id"], source["ModelId"]);
+            assert_eq!(row["dance_sequence"], source["DanceSequence"]);
+            assert_eq!(row["clip_ms"], source["DanceDurationsMs"]);
+            assert_eq!(row["blend_ms"], source["DanceBlendMs"]);
+            assert_eq!(row["kind"], "synchronized");
+            continue;
+        }
         let legacy_id = if id == JINGLE_ALT { JINGLE } else { id };
         let item = items.iter().find(|i| i.id == legacy_id).unwrap();
         // Client evidence wins: the model is the client item's own model file, where it has one.
@@ -821,7 +834,7 @@ fn every_shipped_boombox_definition_keeps_the_client_picker_fields() {
     let mut release = Inventory::load(&crate_root().join("data/release"), None).unwrap();
     for row in rows() {
         let id = int(&row["item_id"]);
-        let inventory = if matches!(id, JINGLE_ALT | CHICKEN) {
+        let inventory = if matches!(id, JINGLE_ALT | CHICKEN | PLANTS_DANCE) {
             &mut release
         } else {
             &mut merged
@@ -836,10 +849,15 @@ fn every_shipped_boombox_definition_keeps_the_client_picker_fields() {
         );
         // Lead decision: keep slot 0. It leaves the Stuff pane's equip state at 0, so that pane
         // shows no action; the Consumables tab is the binding route.
+        let definition = typed_row(inventory, id);
         assert!(
-            picker_fields(&typed_row(inventory, id)) == (1, true, 0, 0),
+            picker_fields(&definition) == (1, true, 0, 0),
             "{id}: type 1, ability > 0, gender any, slot 0"
         );
+        if id == PLANTS_DANCE {
+            assert!(definition.no_trade && !definition.single_use);
+            assert_eq!((definition.class, definition.category_id), (171, 3));
+        }
         // The picker's fourth gate: a unit must be left (`00c31de0`).
         let item = inventory
             .state()

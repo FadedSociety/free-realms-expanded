@@ -8011,6 +8011,111 @@
         "placement_y_offset": "(R) DME local base -0.053767 m relative to origin. Set the bottom on the dry sand.",
         "drop_table": "(R) Quest credit only. The seals are not equippable."
       }
+    },
+    {
+      "key": "quest-strangleroot-q3960108",
+      "name": "Strangleroot",
+      "name_id": 94138,
+      "model_id": 787,
+      "scale": 1.0,
+      "composite_effect_id": 5192,
+      "show_pickup_effect": true,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 94138,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) He Told You So, separate from Milford's Pulling Weeds.",
+        "name": "Global.Text 435654, 94138.",
+        "name_id": "Global.Text 94138.",
+        "model_id": "(R) Models.txt 787 bs_shrub_03.adr. The rendered mesh has the two spiky violet flower heads, thorned stalks and blade leaves of Fanbyte 47497df1ff8e79f394e8e53a53732845.",
+        "scale": "(R) Native plant size.",
+        "composite_effect_id": "(R) Small interaction star loop, as for the Purilla Plant.",
+        "show_pickup_effect": "Fanbyte fr_quest_Pulling_Weeds_63a405b1: only sparkling plants update the quest.",
+        "interact_range": "(R) Four-metre personal pickup reach.",
+        "cursor_id": "(R) Plant pickup cursor.",
+        "notifications": "(R) Map hint as for other quest pickups.",
+        "placement_y_offset": "(R) Stem at ground level.",
+        "drop_table": "(R) Counted quest sample only."
+      }
+    },
+    {
+      "key": "quest-bogwart-q3960108",
+      "name": "Bogwart",
+      "name_id": 94059,
+      "model_id": 246,
+      "scale": 1.0,
+      "composite_effect_id": 5192,
+      "show_pickup_effect": true,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 94059,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) He Told You So, separate from Milford's Follow Your Nose.",
+        "name": "Global.Text 435656, 94059.",
+        "name_id": "Global.Text 94059.",
+        "model_id": "(R) Same bell-shaped plant as Milford's quest-bogwart, Models.txt 246 sg_fairy_flora_02_flower01.adr. Retail binding unconfirmed.",
+        "scale": "(R) Native plant size.",
+        "composite_effect_id": "(R) Small interaction star loop, as for the Purilla Plant.",
+        "show_pickup_effect": "(R) Match the two other ingredients on Landon's list.",
+        "interact_range": "(R) Four-metre personal pickup reach.",
+        "cursor_id": "(R) Plant pickup cursor.",
+        "notifications": "(R) Map hint as for other quest pickups.",
+        "placement_y_offset": "(R) Stem at ground level.",
+        "drop_table": "(R) Counted quest sample only."
+      }
+    },
+    {
+      "key": "quest-blossom-q3960108",
+      "name": "Grave Blossom",
+      "name_id": 94006,
+      "model_id": 245,
+      "scale": 1.0,
+      "composite_effect_id": 5192,
+      "show_pickup_effect": true,
+      "interact_range": 4,
+      "cursor_id": 17,
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 94006,
+          "hide_overhead": true
+        }
+      ],
+      "placement_y_offset": 0.0,
+      "drop_table": [],
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) He Told You So, separate from Milford's Grave Blossoms.",
+        "name": "Global.Text 435658, 94006.",
+        "name_id": "Global.Text 94006.",
+        "model_id": "(R) Models.txt 245 sg_fairy_flora_01_flower01.adr. The rendered mesh matches the blue spotted petals with orange rims, flared throat and basal leaves of Fanbyte e7dc7ce4c98257293292cbb72ed61b0c.",
+        "scale": "(R) Native plant size.",
+        "composite_effect_id": "(R) Small interaction star loop, as for the Purilla Plant.",
+        "show_pickup_effect": "Fanbyte e7dc7ce4c98257293292cbb72ed61b0c: four-point gold stars beside the flower.",
+        "interact_range": "(R) Four-metre personal pickup reach.",
+        "cursor_id": "(R) Plant pickup cursor.",
+        "notifications": "(R) Map hint as for other quest pickups.",
+        "placement_y_offset": "(R) Stem at ground level.",
+        "drop_table": "(R) Counted quest sample only."
+      }
     }
   ],
   "pools": [
@@ -12623,6 +12728,48 @@
         "max_active_nodes": "(R) Two investigation samples, then four separate shore targets. No verified retail quota.",
         "respawn_seconds": "(R) Standard site timer. Personal consumption persists until quest reset."
       }
+    },
+    {
+      "key": "quest-strangleroot-q3960108",
+      "zone_definition_id": 1,
+      "node_type": "quest-strangleroot-q3960108",
+      "max_active_nodes": 3,
+      "respawn_seconds": 1,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Landon's Strangleroot, 435654.",
+        "zone_definition_id": "Global.Text 93864, 93869: at trees in Blackspore Swamp.",
+        "max_active_nodes": "(R) Fanbyte fr_quest_Farming_He_Told_You_So_38f05c10: three samples, one per site.",
+        "respawn_seconds": "(R) Spent sites remain hidden for the active errand."
+      }
+    },
+    {
+      "key": "quest-bogwart-q3960108",
+      "zone_definition_id": 1,
+      "node_type": "quest-bogwart-q3960108",
+      "max_active_nodes": 3,
+      "respawn_seconds": 1,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Landon's Bogwart, 435656.",
+        "zone_definition_id": "Global.Text 93858, 93860: water's edge in Blackspore Swamp.",
+        "max_active_nodes": "(R) Fanbyte fr_quest_Farming_He_Told_You_So_38f05c10: three samples, one per site.",
+        "respawn_seconds": "(R) Spent sites remain hidden for the active errand."
+      }
+    },
+    {
+      "key": "quest-blossom-q3960108",
+      "zone_definition_id": 1,
+      "node_type": "quest-blossom-q3960108",
+      "max_active_nodes": 3,
+      "respawn_seconds": 1,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "key": "(R) Landon's Grave Blossom, 435658.",
+        "zone_definition_id": "Global.Text 93879 and Fanbyte fr_quest_Grave_Blossoms_c637dd6f: at gravestones in the Sinking Graveyard, Blackspore.",
+        "max_active_nodes": "(R) Fanbyte fr_quest_Farming_He_Told_You_So_38f05c10: three samples, one per site.",
+        "respawn_seconds": "(R) Spent sites remain hidden for the active errand."
+      }
     }
   ],
   "spawns": [
@@ -12887,14 +13034,14 @@
       "pool_key": "quest-temple-tommy-research",
       "zone_definition_id": 209974,
       "position": [
-        182,
+        183.2,
         73.06,
-        338
+        338.9
       ],
       "heading": 0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) Exactly co-located with Mac’s 100459 by the dais, prop_placements_2014.tsv:64307 [189.76,73.25,339.34]. L1651/terrain/zone_209974.obs surface 73.06173. Independent GUID, not a second relic to find.",
+        "position": "(R) Beside Mac’s 100459 by the dais, 1.5 m apart so the two sites do not coincide, prop_placements_2014.tsv:64307 [189.76,73.25,339.34]. L1651/terrain/zone_209974.obs surface 73.06173. Independent GUID, not a second relic to find.",
         "heading": "(R) Facing not recorded."
       }
     },
@@ -30930,6 +31077,150 @@
       "source_tags": {
         "position": "(R) Seaside shore, dry sand on the zone 0 mesh with clear access. No authored coordinates recovered.",
         "heading": "(R) Neutral yaw."
+      }
+    },
+    {
+      "id": 100908,
+      "pool_key": "quest-strangleroot-q3960108",
+      "zone_definition_id": 1,
+      "position": [
+        -2157.0,
+        -26.725,
+        893.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Pulling Weeds: north of Milford. By bw_tree_large_01 (prop_placements_2014.tsv:16394); zone_0.hgt ground and zone_0.obs clear approach.",
+        "heading": "(R) Static plant."
+      }
+    },
+    {
+      "id": 100909,
+      "pool_key": "quest-strangleroot-q3960108",
+      "zone_definition_id": 1,
+      "position": [
+        -2156.0,
+        -29.0,
+        903.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Below the same tree near sg_precursor_ruins_02_pc2 (prop_placements_2014.tsv:16437); zone_0.hgt ground and zone_0.obs clear approach.",
+        "heading": "(R) Static plant."
+      }
+    },
+    {
+      "id": 100910,
+      "pool_key": "quest-strangleroot-q3960108",
+      "zone_definition_id": 1,
+      "position": [
+        -2163.0,
+        -30.475,
+        907.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) At the edge of the shrubs north of Milford (prop_placements_2014.tsv:16032); zone_0.hgt ground and zone_0.obs clear approach.",
+        "heading": "(R) Static plant."
+      }
+    },
+    {
+      "id": 100911,
+      "pool_key": "quest-bogwart-q3960108",
+      "zone_definition_id": 1,
+      "position": [
+        -2193.0,
+        -33.0,
+        936.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) South of Milford just above water_blackspore_01, west of cattails (prop_placements_2014.tsv:15822); zone_0.hgt ground and zone_0.obs clear approach.",
+        "heading": "(R) Static plant."
+      }
+    },
+    {
+      "id": 100912,
+      "pool_key": "quest-bogwart-q3960108",
+      "zone_definition_id": 1,
+      "position": [
+        -2184.0,
+        -33.0,
+        935.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) At the cattail bend along the same bank (prop_placements_2014.tsv:15733); zone_0.hgt ground and zone_0.obs clear approach.",
+        "heading": "(R) Static plant."
+      }
+    },
+    {
+      "id": 100913,
+      "pool_key": "quest-bogwart-q3960108",
+      "zone_definition_id": 1,
+      "position": [
+        -2163.0,
+        -32.9,
+        936.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Shore above the submerged stump (prop_placements_2014.tsv:16342); zone_0.hgt ground and zone_0.obs clear approach.",
+        "heading": "(R) Static plant."
+      }
+    },
+    {
+      "id": 100914,
+      "pool_key": "quest-blossom-q3960108",
+      "zone_definition_id": 1,
+      "position": [
+        -2442.0,
+        -31.1,
+        1175.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Sinking Graveyard by grp_bs_gravestones_10 (prop_placements_2014.tsv:22814); zone_0.hgt ground and zone_0.obs clear approach.",
+        "heading": "(R) Static plant."
+      }
+    },
+    {
+      "id": 100915,
+      "pool_key": "quest-blossom-q3960108",
+      "zone_definition_id": 1,
+      "position": [
+        -2437.0,
+        -31.8,
+        1182.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Sinking Graveyard by bs_gravestone_01 (prop_placements_2014.tsv:21903); zone_0.hgt ground and zone_0.obs clear approach.",
+        "heading": "(R) Static plant."
+      }
+    },
+    {
+      "id": 100916,
+      "pool_key": "quest-blossom-q3960108",
+      "zone_definition_id": 1,
+      "position": [
+        -2440.0,
+        -31.5,
+        1196.0
+      ],
+      "heading": 0.0,
+      "source_tag": "reconstructed",
+      "source_tags": {
+        "position": "(R) Sinking Graveyard by grp_bs_gravestones_11 (prop_placements_2014.tsv:22815); zone_0.hgt ground and zone_0.obs clear approach.",
+        "heading": "(R) Static plant."
       }
     }
   ]

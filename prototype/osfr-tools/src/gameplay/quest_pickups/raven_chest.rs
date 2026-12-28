@@ -4,7 +4,7 @@
 use super::*;
 use crate::rewards::{RewardDisplay, encode_display_bundle};
 
-const ITEMS: [(i32, u32); 3] = [(910_231, 1), (910_232, 1), (910_233, 1)];
+const ITEMS: [(i32, u32); 3] = [(911_681, 1), (911_682, 1), (911_683, 1)];
 
 impl Gameplay {
     pub(super) fn open_raven_chest(
@@ -187,7 +187,7 @@ mod tests {
         assert_eq!(crate::le::u64(toast, 40), Some(chest.actor_id));
         assert_eq!(crate::le::u64(toast, 48), Some(owner.guid));
         assert_eq!(crate::le::i32(toast, 64), Some(3));
-        for (i, definition) in [910_231, 910_232, 910_233].into_iter().enumerate() {
+        for (i, definition) in [911_681, 911_682, 911_683].into_iter().enumerate() {
             let item = bag
                 .items
                 .iter()

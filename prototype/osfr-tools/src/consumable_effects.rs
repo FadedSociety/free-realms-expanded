@@ -405,9 +405,14 @@ impl EffectStack {
         }
     }
 
-    /// L087: the live boosters. The tick ends one on time, so no clock is needed here.
+    /// L087: the boosters remaining after the last tick.
     pub fn boost(&self) -> Boost {
-        let percent = |slot: usize| match self.slots[slot].map(|l| l.spec.kind) {
+        self.boost_at(0)
+    }
+
+    /// A pickup or checkout can arrive at the deadline before the expiry tick.
+    pub(crate) fn boost_at(&self, now_ms: u64) -> Boost {
+        let percent = |slot: usize| match self.slots[slot].filter(|l| now_ms < l.ends_at).map(|l| l.spec.kind) {
             Some(Kind::Boost { percent, .. }) => percent,
             _ => 0,
         };
