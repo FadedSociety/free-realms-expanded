@@ -103,6 +103,13 @@ fn said(replies: &[Vec<u8>], speaker: u64, text: i32) -> bool {
     })
 }
 
+// A named HUD line also draws a bubble. A second bubble-only packet stacks the text.
+fn captions(replies: &[Vec<u8>], speaker: u64, text: i32) -> impl Iterator<Item = bool> + '_ {
+    replies.iter().map(|p| unframe(p)).filter(move |p| p.starts_with(&[15, 0, 4, 0])
+        && p[4..12] == speaker.to_le_bytes() && p[12..16] == text.to_le_bytes())
+        .map(|p| p[18] != 0)
+}
+
 /// The 45/<sub> rows of a batch: (key, value).
 fn objective(replies: &[Vec<u8>], sub: u8) -> Vec<(i32, i32)> {
     let int = |r: &[u8], at: usize| i32::from_le_bytes(r[at..at + 4].try_into().unwrap());
@@ -1632,6 +1639,7 @@ fn bumbler_run(shared: bool) {
     let mut credits = Vec::new();
     let mut trios = Vec::new();
     let mut counters = Vec::new();
+    let mut calls = Vec::new();
     for _ in 0..240 {
         let live = engine.standing_enemies();
         let &(_, pos, shield) = live.iter().find(|e| e.0 == boss).unwrap();
@@ -1655,6 +1663,11 @@ fn bumbler_run(shared: bool) {
             engine.tick_shared_run(&players, now + 200);
         }
         let tick = engine.tick(at, BRAWLER, now + 250).unwrap();
+        for batch in [&hit.replies, &tick.replies] {
+            for id in [75607, 75471] {
+                calls.extend(captions(batch, boss, id).map(|hud| (id, hud)));
+            }
+        }
         for kill in hit.kills.iter().chain(&tick.kills) {
             assert_eq!(kill.fight, Some(14076));
             credits.push((kill.kind, kill.guid));
@@ -1671,6 +1684,7 @@ fn bumbler_run(shared: bool) {
     assert_eq!(credits[8], (3491, boss));
     assert!(engine.fight_run().unwrap().exit_is_open());
     if shared { return; }
+    assert_eq!(calls, [(75607, false), (75471, true)].repeat(2));
     let exit = click(fight.guid(None));
     let won = engine.handle(&exit, 77, fight.exit_spot(), BRAWLER, now + 500).unwrap();
     assert_eq!((won.win_completed, won.rewards.len()), (Some(14076), 1));
@@ -1972,13 +1986,13 @@ fn hewey_pursues_harold_then_fights_the_rescuer_and_opens_the_exit_without_a_wai
     }
     assert!(panic && leader && laps >= 2, "the chase runs behind the help screen");
     let contact = engine.standing_enemies().into_iter().find(|e| e.0 == bear).unwrap().1;
-    let mut help = 0;
+    let mut help = Vec::new();
     let mut claws = 0;
     let mut flames = 0;
     for frame in 0..185 {
         now += 200;
         let tick = engine.tick(contact, WARRIOR, now).unwrap();
-        help += usize::from(said(&tick.replies, harold, 430138));
+        help.extend(captions(&tick.replies, harold, 430138));
         assert!(!said(&tick.replies, harold, 430194));
         for p in &tick.replies {
             if frame > 1 { assert!(!moving(p, harold), "the coach has stopped"); }
@@ -1988,7 +2002,8 @@ fn hewey_pursues_harold_then_fights_the_rescuer_and_opens_the_exit_without_a_wai
             }
         }
     }
-    assert_eq!((help, flames), (1, 2));
+    assert_eq!(help, [true]);
+    assert_eq!(flames, 2);
     assert!(claws >= 2, "Hewey repeats the knockdown between swipes");
     assert!(!engine.fight_run().unwrap().exit_is_open());
     warrior_kill(&mut engine, bear, &mut now);
@@ -2131,12 +2146,12 @@ fn precursor_venoxa_releases_guardians_in_order_without_requiring_tunnels_or_an_
         let freed = actor(&fight, &format!("freed_{n}")).0;
         now += 300;
         let thanks = engine.tick(at, WARRIOR, now).unwrap();
-        assert!(said(&thanks.replies, freed, line));
+        assert!(captions(&thanks.replies, freed, line).eq([true]));
         assert_eq!(engine.fight_run().unwrap().alive("actor:artifact"), 1);
         assert_eq!(engine.fight_run().unwrap().alive("actor:slave_2"), 0);
         now += 6400;
         let reply = engine.tick(at, WARRIOR, now).unwrap();
-        assert!(said(&reply.replies, queen, hiss));
+        assert!(captions(&reply.replies, queen, hiss).eq([true]));
         assert!(!engine.fight_run().unwrap().exit_is_open());
     }
     warrior_kill(&mut engine, queen, &mut now);
@@ -2931,8 +2946,10 @@ fn sweetwater_climb_permits_a_boss_rush_without_a_bear_kill() {
             warrior_kill(&mut engine, actor(&fight, "hungry").0, &mut now);
             assert!(!engine.fight_run().unwrap().exit_is_open());
         }
-        engine.tick(fight.points["summit"][0], WARRIOR, now + 100).unwrap();
-        warrior_kill(&mut engine, actor(&fight, "boss").0, &mut now);
+        let welcome = engine.tick(fight.points["summit"][0], WARRIOR, now + 100).unwrap();
+        let boss = actor(&fight, "boss").0;
+        assert!(captions(&welcome.replies, boss, 74525).eq([true]));
+        warrior_kill(&mut engine, boss, &mut now);
         let run = engine.fight_run().unwrap();
         assert_eq!(run.goal("bonus").unwrap().1, u32::from(hunt));
         assert_eq!(run.alive("actor:hungry"), u32::from(!hunt));
@@ -3421,6 +3438,12 @@ fn forest_troll_fort_scout_credit_follows_combat_and_verda_loses_protection() {
 fn briarheart_only_the_last_hailstorm_defeat_opens_the_bridge_exit() {
     let (mut engine, fight, mut now) = enter_dungeon(14003);
     assert!(fight.place.arrive[1] > 24. && fight.exit_spot()[1] > 18.);
+    let (warning, ledge) = actor(&fight, "warning");
+    engine.tick(ledge, WARRIOR, now + 100).unwrap();
+    let before = engine.tick(ledge, WARRIOR, now + 449).unwrap();
+    assert!(!said(&before.replies, warning, 419776));
+    let line = engine.tick(ledge, WARRIOR, now + 450).unwrap();
+    assert!(captions(&line.replies, warning, 419776).eq([true]));
     for key in ["basin", "rise", "fork", "bridge", "boss"] {
         let (target, pos) = actor(&fight, key);
         now += 1000;
@@ -3444,9 +3467,7 @@ fn briarheart_only_the_last_hailstorm_defeat_opens_the_bridge_exit() {
         }
         let death = warrior_kill_packets(&mut engine, target, &mut now);
         if key != "boss" {
-            let captions = death.iter().map(|p| unframe(p)).filter(|p| p.starts_with(&[15, 0, 4, 0])
-                && p[4..12] == target.to_le_bytes() && p[12..16] == 419783_i32.to_le_bytes());
-            assert!(captions.map(|p| p[18]).eq([1]), "one named retreat at {key}");
+            assert!(captions(&death, target, 419783).eq([true]), "one named retreat at {key}");
         }
         let run = engine.fight_run().unwrap();
         assert_eq!(run.goal("main").unwrap().1, u32::from(key == "boss"), "after {key}");
@@ -3704,6 +3725,29 @@ fn danger_peaks_tents_stop_replacing_guards_and_only_taka_opens_the_exit() {
     take_dungeon_exit(&mut engine, &fight, now);
 }
 
+#[test]
+fn darvon_announces_one_start_and_end_per_eight_second_storm() {
+    let (mut engine, fight, now) = enter_dungeon(14079);
+    let (boss, at) = actor(&fight, "boss");
+    engine.attack(boss, at, WARRIOR, 0, now + 700).unwrap();
+    let mut lines = Vec::new();
+    let mut pulses = Vec::new();
+    for ms in (800..=23_000).step_by(100) {
+        let tick = engine.tick(at, WARRIOR, now + ms).unwrap();
+        if tick.replies.iter().any(|p| dome_effect(p, 16159)) {
+            pulses.push(ms);
+        }
+        for id in [94171, 94218] {
+            lines.extend(captions(&tick.replies, boss, id).map(|hud| (ms, id, hud)));
+        }
+        if lines.iter().any(|&(_, id, _)| id == 94218) { break; }
+    }
+    // The brain starts the spell; the director delivers its signal on the next frame.
+    // The end is measured from the first pulse, not from that later delivery.
+    let first = *pulses.first().expect("missing Bladestorm");
+    assert_eq!(pulses, [first, first + 2000, first + 4000, first + 6000]);
+    assert_eq!(lines, [(first + 100, 94171, true), (first + 8000, 94218, true)]);
+}
 #[test]
 fn darvon_cages_can_be_skipped_or_finished_after_the_boss() {
     for rescued in [0, 3] {
