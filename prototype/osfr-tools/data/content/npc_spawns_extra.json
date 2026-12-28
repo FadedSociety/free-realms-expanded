@@ -39272,11 +39272,12 @@
         },
         {
           "kind": "legacy-data",
-          "evidence": "FreeRealms-Legacy@9e08202 src/Resources/Npcs.json Id=3753 TextureAlias=hewey"
+          "evidence": "FreeRealms-Legacy@9e08202 src/Resources/Npcs.json Id=3753 TextureAlias=hewey rejected by client-baseline-20261228T023821Z. bear_normal.adr supports normal, not hewey. (R) Use its brownbear tint as in the indoor encounter."
         }
       ],
       "position_w": null,
-      "texture_alias": "hewey"
+      "texture_alias": "normal",
+      "tint_alias": "brownbear"
     },
     {
       "spawn_guid": 100000003754,

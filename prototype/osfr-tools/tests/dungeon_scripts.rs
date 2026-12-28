@@ -1936,7 +1936,8 @@ fn hewey_replay_at_level_one_previews_the_selected_jobs_gloves_and_three_potions
     let ready = engine.on_zone_ready(WARRIOR, 2000).unwrap();
     let actors: Vec<_> = ready.replies.iter().filter_map(|p| osfr_tools::startup_world::parse_add_npc(p).ok()).collect();
     assert!(actors.iter().any(|a| a.model_id == 3161 && a.name_string_id == 103736));
-    assert!(actors.iter().any(|a| a.model_id == 91 && a.texture_alias == "hewey"));
+    let bear = actors.iter().find(|a| a.name_string_id == 5734).unwrap();
+    assert_eq!((bear.model_id, bear.texture_alias.as_str(), bear.tint_alias.as_str()), (91, "normal", "brownbear"));
 }
 
 #[test]
@@ -2720,6 +2721,60 @@ fn treeleaf_seedlings_require_engaging_arboreants_and_not_the_boss() {
     assert!(!engine.fight_run().unwrap().exit_is_open());
     warrior_kill(&mut engine, actor(&fight, "boss").0, &mut now);
     take_dungeon_exit(&mut engine, &fight, now);
+}
+
+#[test]
+fn vale_first_contact_shows_full_strip_for_either_target_before_the_ward_breaks() {
+    for first in ["boss", "sentinel"] {
+        let (mut engine, fight, mut now) = enter_dungeon(13052);
+        let (boss, pos) = actor(&fight, "boss");
+        let full = remaining_health(&engine, boss);
+        let bar = |p: &&Vec<u8>| p.starts_with(&[32, 0, 9, 0]) && p[4..12] == boss.to_le_bytes();
+        now += 250;
+        let warning = engine.tick(pos, WARRIOR, now).unwrap();
+        assert!(warning.replies.iter().filter(bar).next().is_none());
+        let (target, at) = actor(&fight, first);
+        now += 850;
+        let contact = engine.attack(target, at, WARRIOR, 0, now).unwrap();
+        assert!(contact.replies.iter().filter(bar).map(|p| p[12]).eq([1]), "{first}");
+        assert_eq!(remaining_health(&engine, boss), full);
+        now += 850;
+        let blocked = engine.attack(boss, pos, WARRIOR, 0, now).unwrap();
+        assert!(blocked.replies.iter().filter(bar).next().is_none());
+        assert_eq!(remaining_health(&engine, boss), full);
+        now += 100;
+        let rejoin = engine.on_zone_ready(WARRIOR, now).unwrap();
+        assert!(rejoin.replies.iter().filter(bar).map(|p| p[12]).eq([1]));
+        warrior_kill(&mut engine, actor(&fight, "sentinel").0, &mut now);
+        now += 850;
+        let unblocked = engine.attack(boss, pos, WARRIOR, 0, now).unwrap();
+        assert!(remaining_health(&engine, boss) < full);
+        assert!(unblocked.replies.iter().filter(bar).next().is_none());
+    }
+}
+
+#[test]
+fn vale_fire_columns_leave_a_clear_window_at_sustained_melee_range() {
+    let mut e = shipped_engine();
+    e.load_behaviours(&content_dir().join("behaviours.json")).unwrap();
+    e.prepare_fights().unwrap();
+    e.set_player_guid(77);
+    e.set_player_job(WARRIOR, 20);
+    e.begin(13052, at([0.; 3]), WARRIOR).unwrap();
+    e.on_zone_ready(WARRIOR, 2000).unwrap();
+    e.toggle_god();
+    let (_, pos) = actor(e.fight_run().unwrap().definition(), "boss");
+    let mut columns = Vec::new();
+    for t in (2250..=42500).step_by(250) {
+        let tick = e.tick(pos, WARRIOR, t).unwrap();
+        for p in tick.replies {
+            if p.starts_with(&[35, 0, 16, 0]) && p[20..24] == 5593_i32.to_le_bytes() {
+                columns.push(t);
+            }
+        }
+    }
+    assert!(columns.len() >= 2 && columns.windows(2).all(|p| (16_000..=24_000).contains(&(p[1] - p[0]))),
+        "n5B-UbM6Rco 46–104s; observed casts {columns:?}");
 }
 
 #[test]

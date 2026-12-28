@@ -1182,6 +1182,9 @@ pub struct Fight {
     /// (effect owner, source, beam) slots to bind once both actors have appeared.
     #[serde(skip)]
     pub(super) links: Vec<(usize, usize, i32)>,
+    /// (boss, guard) slots sharing a full ward and a retained boss strip.
+    #[serde(skip)]
+    pub(super) ward_bars: Vec<(usize, usize)>,
     /// (Ally slot, optional exclusive consumer slot). Most fights have no consumables.
     #[serde(skip)]
     pub consumables: Vec<(usize, Option<usize>)>,
@@ -1820,6 +1823,7 @@ impl Fight {
         let mut assists = Vec::new();
         let mut flights = Vec::new();
         self.consumables.clear();
+        self.ward_bars.clear();
         for (key, row) in &self.actors {
             if let Some(food) = &row.consume {
                 let at = format!("/actors/{key}/consume");
@@ -1874,6 +1878,13 @@ impl Fight {
                     || roster[i].tags.contains(&link.tag)
                 {
                     return Err(format!("/actors/{key}/protection: expected a separate enemy tag and 0..99 percent damage, or 100 with a beam"));
+                }
+                if link.damage_percent == 0 && roster[i].boss && resolved[&roster[i].kind].boss_bar_hit_to_results {
+                    for (j, slot) in roster.iter().enumerate() {
+                        if supplies(slot) {
+                            self.ward_bars.push((i, j));
+                        }
+                    }
                 }
                 if let Some(effect) = link.effect {
                     if effect <= 0 {

@@ -204,9 +204,17 @@ impl EncounterEngine {
         now_ms: u64,
         out: &mut EncounterOutcome,
     ) {
-        // A rescued ally can land the first hit. Once HP drops, a later player
-        // strike can no longer tell that the client's boss strip was never opened.
-        if dealt > 0 && hp + dealt == max_health
+        // Vale n5B-UbM6Rco 52–64s: full strip while the hound protects the
+        // Stranger. Toolbar casts prefer the guard; explicit hits can deal zero.
+        if self.arena.lead_boss.is_none()
+            && let Some(boss) = self.fight_run().and_then(|r| r.ward_bar(guid))
+            && self.enemy(boss).is_some_and(|(a, s)| s.health == a.max_health)
+        {
+            self.arena.lead_boss = Some(boss);
+            out.replies.push(boss_display(boss, true));
+        }
+        // A rescued ally can also be the first to damage an unguarded boss.
+        if dealt > 0 && hp + dealt == max_health && self.arena.lead_boss != Some(guid)
             && let Some((actor, _)) = self.enemy(guid)
             && actor.boss && !actor.shows_boss_bar(max_health)
         {

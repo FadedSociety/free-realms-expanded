@@ -1311,7 +1311,7 @@ impl EncounterEngine {
                 out.replies.push(self.spawn(a, s.position, 0));
                 out.replies.extend(enemy_health(a.guid, s.health, a.max_health));
                 guids.push(a.guid);
-                if a.shows_boss_bar(s.health) {
+                if self.arena.lead_boss == Some(a.guid) || a.shows_boss_bar(s.health) {
                     if a.boss_bar_hit_to_results && self.arena.lead_boss.is_some_and(|lead| lead != a.guid) {
                         deferred_bars = true;
                     } else {
@@ -1761,7 +1761,7 @@ impl EncounterEngine {
     fn close_fight_bars(&self, active: &ActiveEncounter, replies: &mut Vec<Vec<u8>>) {
         let Some(d) = self.dungeon_for(active.encounter_id) else { return };
         for (actor, state) in d.enemies.iter().zip(&active.enemies) {
-            if !state.dormant && actor.shows_boss_bar(state.health)
+            if !state.dormant && (self.arena.lead_boss == Some(actor.guid) || actor.shows_boss_bar(state.health))
                 && (actor.boss_bar_hit_to_results || (active.phase == EncounterPhase::Lost && state.health > 0))
             {
                 replies.push(boss_display(actor.guid, false));

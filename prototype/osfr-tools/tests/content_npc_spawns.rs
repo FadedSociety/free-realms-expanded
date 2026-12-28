@@ -411,8 +411,8 @@ fn highroad_grove_has_one_disguised_queen_and_no_town_twins() {
             seen.push((actor.actor_id, actor.model_id, actor.name_string_id));
         }
     }
-    seen.sort_unstable();
-    assert_eq!(seen, [(cast[0], 4474, 442610), (cast[1], 4473, 442609), (cast[2], 4472, 442884)]);
+    // The shared combat roster supplies the guards. No static twins beside the Queen.
+    assert_eq!(seen, [(cast[2], 4472, 442884)]);
 }
 
 /// T468: the 632 Legacy rows Lxzxrus 9c5ef6b removed as out-of-bounds or misplaced

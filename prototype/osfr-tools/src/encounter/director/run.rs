@@ -529,6 +529,15 @@ impl Run {
             .any(|i| matches!(self.lives[i], Life::Alive | Life::Waiting))
     }
 
+    pub(in crate::encounter) fn ward_bar(&self, hit: u64) -> Option<u64> {
+        self.def.ward_bars.iter().find_map(|&(boss, guard)| {
+            let guid = self.def.guid(Some(boss));
+            (self.lives[boss] == Life::Alive && self.lives[guard] == Life::Alive
+                && (hit == guid || hit == self.def.guid(Some(guard))))
+                .then_some(guid)
+        })
+    }
+
     pub(in crate::encounter) fn protection(&self, guid: u64) -> Option<&Protection> {
         let slot = &self.def.roster[self.slot_of(guid)?];
         self.def.actors.get(&slot.key)?.protection.as_ref()

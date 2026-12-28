@@ -306,7 +306,7 @@ impl EncounterEngine {
             out.replies.push(wire::remove(guid));
             out.replies.push(self.spawn(actor, position, 0));
             out.replies.extend(wire::enemy_health(guid, hp, actor.max_health));
-            if actor.shows_boss_bar(hp) {
+            if self.arena.lead_boss == Some(guid) || actor.shows_boss_bar(hp) {
                 out.replies.push(wire::boss_display(guid, true));
             }
             if let Some(effect) = actor.overhead_effect_id {
