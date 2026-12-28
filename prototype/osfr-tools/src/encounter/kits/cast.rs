@@ -283,6 +283,7 @@ impl EncounterEngine {
             self.skills.kit.focus.filter(|&guid| enemies.iter().any(|b| {
                 b.guid == guid && b.health > 0
                     && super::flat(position, b.position) <= ability.range + self.target_radius(guid)
+                    && self.target_visible(position, b.position)
             }))
         } else {
             enemies.iter().any(|b| b.guid == target).then_some(target)
@@ -317,7 +318,8 @@ impl EncounterEngine {
         let open: Vec<Body> = enemies.iter().filter(|b| !self.shielded(b.guid)).cloned().collect();
         let cast = |enemies| {
             let targets = Targets { selected, enemies, allies: &allies };
-            resolve_with_radius(&kit, slot, &caster, &targets, |guid| self.target_radius(guid))
+            resolve_with_radius(&kit, slot, &caster, &targets,
+                |guid| self.target_radius(guid), |from, to| self.target_visible(from, to))
         };
         let strike = match cast(&open) {
             Err(288) if open.len() < enemies.len() => cast(&enemies),
@@ -570,7 +572,7 @@ impl EncounterEngine {
                 let targets = t.energy_radius.map_or(1, |radius| {
                     self.skills.kit.position.map_or(0, |at| {
                         self.living_enemies().into_iter()
-                            .filter(|(_, pos)| distance(at, *pos) <= radius)
+                            .filter(|(_, pos)| distance(at, *pos) <= radius && self.target_visible(at, *pos))
                             .count() as i32
                     })
                 });
@@ -623,7 +625,8 @@ impl EncounterEngine {
                     for bounce in 0..strike.targets {
                         let first_roll = (bounce == 0).then(|| self.kit_roll());
                         let mut reachable = targets.iter().enumerate()
-                            .filter(|(_, (guid, at))| distance(origin, *at) <= strike.radius && !self.shielded(*guid));
+                            .filter(|(_, (guid, at))| distance(origin, *at) <= strike.radius
+                                && !self.shielded(*guid) && self.target_visible(origin, *at));
                         let next = if let Some(roll) = first_roll {
                             let count = reachable.clone().count();
                             reachable.nth((roll * count as f32) as usize)

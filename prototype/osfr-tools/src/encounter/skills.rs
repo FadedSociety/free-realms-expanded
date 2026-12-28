@@ -299,14 +299,15 @@ impl EncounterEngine {
             };
             // Only zero/self allows auto-targeting. A stale or forged GUID must not
             // turn into a cast on a different enemy standing beside the player.
+            let in_reach = |at| distance(position, at) <= select_range && self.target_visible(position, at);
             let selected = if target != 0 && target != self.me() {
-                nearby.iter().copied().find(|(guid, _)| *guid == target)
+                nearby.iter().copied().find(|(guid, at)| *guid == target && in_reach(*at))
             } else {
                 let focus = self.skills.kit.focus.filter(|_| target == self.me());
                 nearby
                     .iter()
                     .copied()
-                    .filter(|(_, at)| distance(position, *at) <= select_range)
+                    .filter(|(_, at)| in_reach(*at))
                     .min_by(|(a_guid, a_at), (b_guid, b_at)| {
                         let key = |guid, at| (self.shielded(guid), focus != Some(guid), distance(position, at));
                         key(*a_guid, *a_at).partial_cmp(&key(*b_guid, *b_at)).unwrap_or(std::cmp::Ordering::Equal)
@@ -315,9 +316,6 @@ impl EncounterEngine {
             let Some((selected_guid, selected_at)) = selected else {
                 return Ok(refuse(288));
             };
-            if distance(position, selected_at) > select_range {
-                return Ok(refuse(288));
-            }
 
             let center = if caster_area { position } else { selected_at };
             let (radius, limit, _) = area.unwrap_or((0.0, 1, false));
@@ -522,8 +520,11 @@ impl EncounterEngine {
                 .partial_cmp(&(Some(*b_guid) != primary, distance(center, *b_at), *b_guid))
                 .unwrap_or(std::cmp::Ordering::Equal)
         });
-        targets.truncate(max_targets);
-        targets.into_iter().map(|(guid, _)| guid).collect()
+        targets.into_iter()
+            .filter(|(_, at)| self.target_visible(center, *at))
+            .take(max_targets)
+            .map(|(guid, _)| guid)
+            .collect()
     }
 
     /// The authored burn: one refreshing entry per target/definition. A

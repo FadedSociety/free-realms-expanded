@@ -107,6 +107,7 @@ impl EncounterEngine {
                 && self
                     .last_attack
                     .is_some_and(|last| now_ms.saturating_sub(last) < self.rules.basic_gate_ms)
+            || swing && !self.target_visible(position, s.position)
         {
             return Ok((EncounterOutcome::default(), false));
         }

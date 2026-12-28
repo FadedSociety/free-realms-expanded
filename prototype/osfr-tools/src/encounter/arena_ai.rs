@@ -656,8 +656,8 @@ impl ArenaSim {
             // a cave wall. Check sight only on first contact, not after a hit or summon.
             // Unlike the walking sweep, the sight band looks over low corral rails.
             if !memory.is_engaged() && (delta > notice || watching && b.mode == Mode::Melee
-                && t.ground.0.as_ref().is_some_and(|(terrain, zone)| terrain.obstacles()
-                    .segment_blocked(*zone, states[i].position, position, 1.4, 1.65)))
+                && t.ground.0.as_ref().is_some_and(|(terrain, zone)|
+                    sight_blocked(terrain, *zone, states[i].position, position)))
             {
                 let line = b.patrol_to.map(|end| [actor.position, end]);
                 if let Some(path) = route.or_else(|| line.as_ref().map(|p| p.as_slice()))
@@ -1405,10 +1405,34 @@ fn target_by<'a>(
     }
 }
 
+// The same eye-height band for a guard noticing a player and a player aiming at a guard.
+fn sight_blocked(terrain: &Terrain, zone: u32, from: [f32; 3], to: [f32; 3]) -> bool {
+    terrain.obstacles().segment_blocked(zone, from, to, 1.4, 1.65)
+}
+
 impl EncounterEngine {
-    fn in_dungeon(&self) -> bool {
-        (self.run.run.as_ref())
-            .is_some_and(|run| matches!(run.def.kind, director::fight::Kind::Dungeon))
+    fn dungeon_zone(&self) -> Option<u32> {
+        self.run.run.as_ref()
+            .filter(|run| matches!(run.def.kind, director::fight::Kind::Dungeon))
+            .map(|run| run.def.place.zone)
+    }
+
+    /// (R) Keep horizontal kit reach on slopes, but not between dungeon decks.
+    /// Check only after range/shape selection, never on each damage roll or burn tick.
+    pub(super) fn target_visible(&self, from: [f32; 3], to: [f32; 3]) -> bool {
+        let Some(zone) = self.dungeon_zone() else { return true };
+        let rise = (from[1] - to[1]).abs();
+        if rise > MAX_SNAP {
+            return false;
+        }
+        // The walking sweep skips a purely vertical segment. At the same spot,
+        // floors beyond the room's grounding tolerance are distinct.
+        if rise > crate::terrain::FLOOR_CAST_LIFT_M
+            && (from[0] - to[0]).abs() <= 1e-4 && (from[2] - to[2]).abs() <= 1e-4
+        {
+            return false;
+        }
+        self.terrain.as_ref().is_none_or(|terrain| !sight_blocked(terrain, zone, from, to))
     }
 
     /// One tick of a shared run's enemies, on the arena's enemies (call it between `enter_arena`
@@ -1433,7 +1457,7 @@ impl EncounterEngine {
         let ground = self.ground();
         let (max_attackers, attack_ms) = (self.max_attackers(), self.paced_attack_ms());
         let battle = self.pacing().is_some();
-        let dungeon = self.in_dungeon();
+        let dungeon = self.dungeon_zone().is_some();
         let Some(active) = &mut self.state.active else {
             return Vec::new();
         };
@@ -1544,7 +1568,7 @@ impl EncounterEngine {
         let ground = self.ground();
         let (max_attackers, attack_ms) = (self.max_attackers(), self.paced_attack_ms());
         let battle = self.pacing().is_some();
-        let dungeon = self.in_dungeon();
+        let dungeon = self.dungeon_zone().is_some();
         let actors: Vec<Actor> = if let Some(d) = self.dungeon() {
             d.enemies.clone()
         } else {
