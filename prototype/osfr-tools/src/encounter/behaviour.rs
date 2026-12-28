@@ -69,6 +69,9 @@ pub struct Behaviour {
     /// Walk from home to this point and back until the dungeon guard engages.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) patrol_to: Option<[f32; 3]>,
+    /// Walk to this post once before engaging, without retracing the approach.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub(super) advance_to: Option<[f32; 3]>,
     /// Damage per bite against a stray gatherable ally. Omit for player-only pursuit.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub(super) flock_hit: Option<u32>,
@@ -212,6 +215,7 @@ impl Default for Behaviour {
             run_from: 10.0,
             rest_animation: 1401,
             patrol_to: None,
+            advance_to: None,
             flock_hit: None,
             summon_outlet: None,
             note: None,
@@ -420,6 +424,12 @@ impl Behaviour {
             && (!valid_position(to) || self.move_speed == 0. || self.mode == Mode::Stationary)
         {
             return Err("patrol_to needs a valid destination and a moving actor".into());
+        }
+        if let Some(to) = self.advance_to
+            && (!valid_position(to) || self.move_speed == 0. || self.mode == Mode::Stationary
+                || self.patrol_to.is_some() || self.stance.as_ref().is_some_and(|s| s["move"] == "route"))
+        {
+            return Err("advance_to needs a moving actor, a valid destination and no other patrol".into());
         }
         if self.flock_hit == Some(0) {
             return Err("flock_hit must be positive".into());

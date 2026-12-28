@@ -3569,13 +3569,17 @@ fn mushroom_cavern_keeps_the_lower_fungus_and_budlings_available_after_marasmius
 fn briar_patch_azure_engages_before_the_last_two_bonus_targets_die() {
     let (mut engine, fight, mut now) = enter_dungeon(14075);
     let (boss, pos) = actor(&fight, "boss");
+    let (guardian, rear) = actor(&fight, "nettalie");
+    let sentry = |game: &EncounterEngine| game.standing_enemies().into_iter()
+        .find(|e| e.0 == guardian).expect("visible sentry behind the vortex");
+    assert_eq!(sentry(&engine), (guardian, rear, true));
     let wolf = actor(&fight, "wolf_waterfall");
     warrior_kill(&mut engine, wolf.0, &mut now);
     now += 1000;
     let drop = engine.tick(wolf.1, WARRIOR, now).unwrap();
     assert_eq!(drop.rewards.iter().map(|r| r.coins).sum::<u32>(), 37);
-    for (guid, _, _) in engine.standing_enemies() {
-        warrior_kill(&mut engine, guid, &mut now);
+    for (guid, _, shielded) in engine.standing_enemies() {
+        if !shielded { warrior_kill(&mut engine, guid, &mut now); }
     }
     let near = [176., -6.51, 281.];
     now += 500;
@@ -3583,11 +3587,36 @@ fn briar_patch_azure_engages_before_the_last_two_bonus_targets_die() {
     let first = engine.standing_enemies().len();
     now += 2500;
     engine.tick(near, WARRIOR, now).unwrap();
-    assert!(first > 0 && engine.standing_enemies().len() > first, "staggered ambush");
-    for (guid, _, _) in engine.standing_enemies() {
-        warrior_kill(&mut engine, guid, &mut now);
+    assert!(first > 1 && engine.standing_enemies().len() > first, "staggered ambush");
+    assert_eq!(sentry(&engine), (guardian, rear, true));
+    for (guid, _, shielded) in engine.standing_enemies() {
+        if !shielded { warrior_kill(&mut engine, guid, &mut now); }
     }
-    warrior_kill(&mut engine, actor(&fight, "nettalie").0, &mut now);
+    assert!(!sentry(&engine).2);
+    // aqvZX0lVUhY 238–248s: the guardian runs down the slope while the player
+    // is still in the basin. She waits at the gate instead of walking back up.
+    let basin = [176., -14.85, 191.];
+    let mut waiting = engine.clone();
+    for step in 1..=55 {
+        waiting.tick(near, WARRIOR, now + step * 100).unwrap();
+    }
+    assert!(sentry(&waiting).1[2] < 283., "the guardian must cross before attacking");
+    let mut party = engine.clone();
+    let arena = party.open_arena(77).unwrap();
+    assert!(party.enter_arena(&arena, 77));
+    let players = [77, 78].map(|id| party.arena_participant(id, basin).unwrap());
+    for n in 1..=85 {
+        now += 100;
+        engine.tick(basin, WARRIOR, now).unwrap();
+        party.tick_shared_run(&players, now);
+        party.tick_arena_enemies(&players, now, 100);
+        for game in [&engine, &party] {
+            let (_, [x, _, z], _) = sentry(game);
+            if n == 25 { assert!((292.0..298.0).contains(&z), "mid-approach: {z}"); }
+            if n >= 55 { assert!((x-176.).abs() < 0.2 && (z-279.).abs() < 0.2, "post: {x}, {z}"); }
+        }
+    }
+    warrior_kill(&mut engine, guardian, &mut now);
     now += 500;
     engine.tick(fight.points["bridge"][0], WARRIOR, now).unwrap();
     let active = |e: &EncounterEngine| e.standing_enemies().iter().any(|a| a.0 == boss);

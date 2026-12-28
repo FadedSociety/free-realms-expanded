@@ -1895,7 +1895,7 @@ impl Client {
             // waiting forever where the last Robgoblin fell.
             let mut escort = fight.roster.iter().enumerate().find(|(_, a)| a.key == "miner")
                 .map(|(i, a)| (fight.guid(Some(i)), a.spot));
-            let mut briar_path = ["vortex", "bridge"].into_iter();
+            let nettalie = fight.roster.iter().position(|a| a.key == "nettalie").map(|i| fight.guid(Some(i)));
             let mut opened = false;
             let mut qualifying = 0;
             let mut target = None;
@@ -1928,7 +1928,9 @@ impl Client {
                 let mut shot = None;
                 // An open route can reach the boss before the required hunt or drop targets.
                 // Clear guards before their protected leader even when the leader is the target.
-                let live = run.enemies.iter().filter(|e| e.health > 0 && !e.dormant && Some(e.guid) != macannis);
+                // The visible sentry behind the vortex is not a target until she crosses it.
+                let live = run.enemies.iter().filter(|e| e.health > 0 && !e.dormant && Some(e.guid) != macannis
+                    && (Some(e.guid) != nettalie || e.position[2] < 283.));
                 // Wait out Hildegarde's room handoffs rather than attacking her speaker.
                 let speaking = battle == 14041 && live.clone().any(|e| {
                     fight.roster.iter().enumerate().any(|(slot, actor)| {
@@ -2001,7 +2003,11 @@ impl Client {
                     arena.position = pos;
                 } else if let Some(point) = match battle {
                     14018 => Some("tomb"),
-                    14075 => briar_path.next(),
+                    14075 if run.enemies.iter().any(|e| Some(e.guid) == nettalie && e.health > 0) => {
+                        arena.position = [176., -6.51, 281.]; // Approach the closed vortex from the basin.
+                        None
+                    }
+                    14075 => Some("bridge"),
                     14027 => Some("child"),
                     14042 => Some("clearing"),
                     14047 => Some("shrine"),

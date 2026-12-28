@@ -1419,7 +1419,8 @@ fn briar_patch_vortex_rejects_a_whole_step_until_nettalie_falls() {
     let mut fought = false;
     for _ in 0..700 {
         now += 700;
-        let Some((target, pos)) = standing(&gateway).into_iter().next() else {
+        let Some((target, pos)) = standing(&gateway).into_iter()
+            .find(|(id, pos)| *id != nettalie || pos[2] < 283.) else {
             if fought { break; }
             gateway.stage_staff_pose(near, direction, None, now).unwrap();
             gateway.tick_at(now + 100).unwrap();

@@ -95,7 +95,10 @@ fn rail_entry(run: &director::Run, guid: u64) -> Option<[f32; 3]> {
     def.waves[wave].rail_entry
 }
 
-fn patrol_route<'a>(run: Option<&'a director::Run>, b: &Behaviour) -> Option<&'a [[f32; 3]]> {
+fn patrol_route<'a>(run: Option<&'a director::Run>, b: &'a Behaviour) -> Option<&'a [[f32; 3]]> {
+    if let Some(post) = &b.advance_to {
+        return Some(std::slice::from_ref(post));
+    }
     let Move::Route(name) = &b.brain.program.stance.movement else { return None };
     let path = run?.definition().points.get(name)?;
     (path.len() >= 2).then_some(path)
@@ -643,7 +646,9 @@ impl ArenaSim {
             }
             let b = t.behaviours.get(&guid).unwrap_or(&plain);
             let route = patrol_route(t.run, b);
-            if t.dungeon && !on_chase_floor(t.run, &actor, route, position[1]) {
+            let same_floor = !t.dungeon || on_chase_floor(t.run, &actor, route, position[1]);
+            // An advance is independent of the party's floor. It never grants cross-floor aggro.
+            if !same_floor && (b.advance_to.is_none() || self.brains.get(&guid).is_some_and(|m| m.is_engaged())) {
                 self.stop(guid, out);
                 continue;
             }
@@ -702,16 +707,23 @@ impl ArenaSim {
             // A trail can pass within notice distance of a guard on the other side of
             // a cave wall. Check sight only on first contact, not after a hit or summon.
             // Unlike the walking sweep, the sight band looks over low corral rails.
-            if !memory.is_engaged() && (delta > notice || watching && b.mode == Mode::Melee
+            // Finish crossing the gate before switching to chase. Otherwise a player
+            // waiting at the barrier can hold the guard on the inaccessible side.
+            if !memory.is_engaged() && (!same_floor || delta > notice
+                || b.advance_to.is_some_and(|post| horizontal_distance(states[i].position, post) > 0.05)
+                || watching && b.mode == Mode::Melee
                 && t.ground.0.as_ref().is_some_and(|(terrain, zone)|
                     sight_blocked(terrain, *zone, states[i].position, position)))
             {
                 let line = b.patrol_to.map(|end| [actor.position, end]);
                 if let Some(path) = route.or_else(|| line.as_ref().map(|p| p.as_slice()))
-                    && watching && !rooted
+                    && (watching || b.advance_to.is_some()) && !rooted
                 {
                     let pace = b.move_speed * elapsed.min(250) as f32 / 1000.;
-                    let (goal, step) = patrol_step(memory, path, &mut states[i].position, pace);
+                    let (goal, step) = match path {
+                        [post] => (*post, pace),
+                        _ => patrol_step(memory, path, &mut states[i].position, pace),
+                    };
                     self.walk_to(guid, &mut states[i], goal, step, t, out);
                 } else {
                     self.stop(guid, out);
@@ -1538,7 +1550,9 @@ impl EncounterEngine {
                     .filter(|guid| reachable.clone().any(|p| p.guid == *guid))
                     .or_else(|| target_by(&self.arena.last_hit, rule, a.guid, s.position, reachable))
                     // Still advance committed movement and stop walks when nobody is in reach.
-                    .or_else(|| target_by(&self.arena.last_hit, Some(TargetRule::Nearest), a.guid, s.position, standing))?;
+                    .or_else(|| target_by(&self.arena.last_hit, Some(TargetRule::Nearest), a.guid, s.position, standing))
+                    // Assign one tick owner for the approach even if everyone is on a lower path.
+                    .or_else(|| behaviour?.advance_to.and_then(|_| players.iter().find(|p| p.health > 0).map(|p| p.guid)))?;
                 Some((a.guid, target))
             })
             .collect();
