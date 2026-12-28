@@ -1378,6 +1378,24 @@ fn walk_step(ground: &Ground, from: [f32; 3], raw: [f32; 3]) -> Option<[f32; 3]>
 
 /// Skirt a steep seam without crossing a wall or spending more than this tick's pace.
 fn chase_around(ground: &Ground, from: [f32; 3], raw: [f32; 3], goal: [f32; 3]) -> Option<[f32; 3]> {
+    // A room's nearest floor can continue underneath a rising lip. Only
+    // follow its top if it already supports this foot within step clearance.
+    if let Some((terrain, zone)) = &ground.0
+        && terrain.grid(*zone).is_none()
+    {
+        let mesh = terrain.obstacles();
+        if let Some(top) = mesh.dry_surface_below(*zone, from[0], from[2], from[1] + 0.5, 0.5)
+            && top > from[1] + 0.01
+        {
+            let rise = horizontal_distance(from, raw).min(1.);
+            let ceiling = (top + rise).min(from[1] + 1.);
+            if let Some(y) = mesh.dry_surface_below(*zone, raw[0], raw[2], ceiling, ceiling - top)
+                && clear_walk(ground, from, [raw[0], y, raw[2]])
+            {
+                return Some([raw[0], y, raw[2]]);
+            }
+        }
+    }
     let (dx, dz) = (raw[0] - from[0], raw[2] - from[2]);
     let left = horizontal_distance(from, goal);
     let turn = |ahead: f32, side: f32| {

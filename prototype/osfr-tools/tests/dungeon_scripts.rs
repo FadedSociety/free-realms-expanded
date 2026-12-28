@@ -6011,6 +6011,53 @@ fn a_cave_chaser_rounds_a_short_gap_on_either_side_without_leaving_the_floor() {
 }
 
 #[test]
+fn a_cave_chaser_steps_onto_an_overlapping_ramp_but_not_through_a_wall() {
+    use osfr_tools::{obstacles::ZoneObstacles, terrain::Terrain};
+    let mut base = shipped_engine();
+    base.set_player_guid(77);
+    base.set_player_job(BRAWLER, 20);
+    base.begin(14007, at([0.; 3]), BRAWLER).unwrap();
+    base.on_zone_ready(BRAWLER, 1000).unwrap();
+    base.toggle_god();
+    let (cray, [x, y, z]) = actor(base.fight_run().unwrap().definition(), "west_1");
+    for wall in [false, true] {
+        let mut engine = base.clone();
+        let mut faces = Vec::new();
+        // Both surfaces continue past the seam. Staying on the nearest one
+        // wedges the body under the slope once the gap reaches half a metre.
+        for (start, low, end, high) in [(-1., 0., 10., 0.), (0., 0., 3., 0.9), (3., 0.9, 10., 0.9)] {
+            let a = [x + start, y + low, z - 5.];
+            let b = [x + end, y + high, z - 5.];
+            let c = [x + end, y + high, z + 5.];
+            let d = [x + start, y + low, z + 5.];
+            faces.extend([[a, b, c], [a, c, d]]);
+        }
+        if wall {
+            let a = [x + 1.6, y, z - 5.];
+            let b = [x + 1.6, y + 3., z - 5.];
+            let c = [x + 1.6, y + 3., z + 5.];
+            let d = [x + 1.6, y, z + 5.];
+            faces.extend([[a, b, c], [a, c, d]]);
+        }
+        let dir = scratch::Scratch::new("cave-overlap");
+        let mesh = ZoneObstacles::from_world_triangles(faces, 8.).unwrap();
+        fs::write(dir.path().join("zone_1204.obs"), mesh.to_bytes()).unwrap();
+        engine.set_terrain(Some(std::sync::Arc::new(Terrain::load(dir.path()).unwrap())));
+        let player = [x + 8., y + 0.9, z];
+        for now in (1100..=4100).step_by(100) {
+            engine.tick(player, BRAWLER, now).unwrap();
+        }
+        let (_, p, _) = engine.standing_enemies().into_iter().find(|e| e.0 == cray).unwrap();
+        if wall {
+            assert!(p[0] < x + 1.6, "crossed the wall: {p:?}");
+        } else {
+            assert!((player[0] - p[0]).hypot(player[2] - p[2]) <= 2.6 && (p[1] - player[1]).abs() < 0.01,
+                "failed to follow the upper surface: {p:?}");
+        }
+    }
+}
+
+#[test]
 fn a_model_only_cave_chase_stops_at_the_end_of_its_deck() {
     use osfr_tools::{obstacles::ZoneObstacles, terrain::Terrain};
     let mut engine = shipped_engine();
