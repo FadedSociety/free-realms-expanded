@@ -9,10 +9,10 @@
 //! grantable `vendors.json` records (T275 made Bordon Cloo a vendor; T372 spawns
 //! the ten stocked rows that had no runtime actor; P-vendor-stock reconstructed
 //! the stock of 23 more by analogy, (R) per `vendors.json`
-//! `provenance.p_vendor_stock`, and gave the undrawn ones a body) and 6 records
-//! with nothing a coin shop sells: the Pet Adoption Center building, an
-//! aggregate record for anonymous shopkeepers, Edwin (his paintings are T871
-//! Station Cash fixtures), Gulsh (no Vaultberry row), Saffron (pets are earned,
+//! `provenance.p_vendor_stock`, and gave the undrawn ones a body). Edwin's
+//! paintings are fixed Station Cash stock, separate from Cragara's timed stock.
+//! Five records lack stock: the Pet Adoption Center building, an aggregate
+//! record for anonymous shopkeepers, Gulsh (no Vaultberry row), Saffron (pets are earned,
 //! owner's call) and the Sanctuary Luau host (not a private ticket shop).
 //! Every one is enumerated and either stocked or listed as an explicit,
 //! evidence-backed exception, so a new vendor or a newly empty window fails here
@@ -41,6 +41,10 @@ use std::{
     fs,
     path::{Path, PathBuf},
 };
+
+/// Only one of Cragara's six timed stops falls in these hubs.
+const BLACKSPORE_CRAGARA: u64 = 9_500_000_014;
+const EDWIN: u64 = 9_500_000_473;
 
 const SELECTED_HUB_FILES: &[&str] = &[
     "cobblestone_village.json",
@@ -100,9 +104,9 @@ const REPRODUCED_FULLY_GRANTABLE_VENDORS: usize = 165;
 /// cannot keep the total while hiding a reachable-stock regression. L924 gave six
 /// more unstocked vendor-role NPCs a body, so the world draws them (54: 30 stocked, 24 unstocked).
 /// P-vendor-stock stocked 23 hub vendors and drew the seven of them that had no body
-/// (Edwin, Gulsh and Saffron are drawn without stock). The filmed Sanctuary Tiger
+/// (Gulsh and Saffron are still drawn without stock). The filmed Sanctuary Tiger
 /// also stands without stock. The Adoption Center building and aggregate stay undrawn.
-const SELECTED_HUB_SPAWNED_UNSTOCKED_VENDOR_COUNT: usize = 4;
+const SELECTED_HUB_SPAWNED_UNSTOCKED_VENDOR_COUNT: usize = 3;
 /// Stocked `vendors.json` records whose NPC placement has neither a `legacy_data`
 /// row nor an `npc_spawns_extra` actor, so the production visibility loader never
 /// spawns them. T372 spawned the last ten; this stays zero so a regression that
@@ -139,20 +143,11 @@ const fn unresolved(npc_id: u64) -> StockException {
     }
 }
 
-const fn unresolved_named(npc_id: u64) -> StockException {
-    StockException {
-        npc_id,
-        source: UNRESOLVED_SOURCE,
-        reason: "Named stock is unmatched or variant-ambiguous; no resolved_item_ids.",
-    }
-}
-
 /// Every empty selected-hub vendor, with the evidence the counts rely on. Each is
 /// also listed with its reason in `vendors.json` `unstocked_vendors`.
 const SELECTED_HUB_STOCK_EXCEPTIONS: &[StockException] = &[
     unresolved(9_500_000_005),
     unresolved(9_500_000_463),
-    unresolved_named(9_500_000_473),
     unresolved(9_500_000_492),
     unresolved(9_500_000_529),
     unresolved(9_500_000_540),
@@ -370,8 +365,17 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
     let mut interaction = NpcInteraction::load(&content.join("npcs"), &content.join("stores.json"))
         .expect("the production NPC loader accepts the selected hubs");
 
+    // Both SC catalogues need the release supplement, not the round70 coin fixture.
+    let release = Inventory::load(&content.with_file_name("release"), None).unwrap();
+    let edwin = vendor_document["sc_merchants"].as_array().unwrap().iter()
+        .find(|merchant| merchant["npc_id"] == EDWIN)
+        .expect("Edwin has a fixed Station Cash counter");
+    let sc_stock = BTreeMap::from([
+        (EDWIN, ("Edwin", &edwin["offers"])),
+        (BLACKSPORE_CRAGARA, ("Cragara", &vendor_document["travelling_stock"])),
+    ]);
     let vendors = selected_hub_vendors(&content);
-    assert_eq!(vendors.len(), selected_records.len() + SELECTED_HUB_STOCK_EXCEPTIONS.len());
+    assert_eq!(vendors.len(), selected_records.len() + SELECTED_HUB_STOCK_EXCEPTIONS.len() + sc_stock.len());
     let vendor_ids: BTreeSet<u64> = vendors.iter().map(|vendor| vendor.npc_id).collect();
     for npc_id in selected_records.keys() {
         assert!(
@@ -446,6 +450,18 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
             continue;
         }
 
+        if let Some(&(name, stock)) = sc_stock.get(&npc_id) {
+            assert_eq!(vendor.name, name);
+            let offers = stock.as_array().expect("Station Cash offers");
+            assert!(!offers.is_empty(), "{name} has no Station Cash stock");
+            for offer in offers {
+                let id = i32::try_from(item_id(offer)).expect("SC item id fits i32");
+                assert!(release.has_definition(id), "{name} cannot grant item {id}");
+            }
+            assert_no_shop_option(&mut interaction, npc_id);
+            stocked_ids.insert(npc_id);
+            continue;
+        }
         let recorded = exception(npc_id);
         assert_exception(vendor, recorded);
         let record = unresolved.get(&npc_id).unwrap_or_else(|| {
@@ -483,7 +499,8 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
         empty, expected_exceptions,
         "the selected-hub empty vendors changed; every exception needs a source and reason"
     );
-    assert_eq!(stocked_ids.len(), selected_records.len());
+    assert!(sc_stock.keys().all(|id| stocked_ids.contains(id)));
+    assert_eq!(stocked_ids.len(), selected_records.len() + sc_stock.len());
 
     assert_selected_hub_vendor_spawns(&content, &vendors, &stocked_ids);
 }
@@ -678,10 +695,7 @@ fn at_least_twenty_more_vendor_rows_are_fully_grantable() {
         );
     }
 
-    // T230 emptied exactly two records (Cragara 9500000569 and Delvin 9500000572: every row they
-    // listed was ride stock, now in the Station Cash Marketplace); P-vendor-stock restocked both
-    // with non-ride goods. Any empty record is now a silent stock loss and must be a deliberate
-    // content change.
+    // The travelling SC merchant is not a coin vendor. No coin seller may have an empty window.
     let emptied: BTreeMap<u64, &str> = vendors["vendors"]
         .as_array()
         .expect("vendor records are an array")

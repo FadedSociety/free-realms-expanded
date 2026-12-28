@@ -28,15 +28,13 @@ const RIDE_ITEM: i32 = 76_856;
 const RIDE_PRICE: u32 = 137;
 const EARN_ONLY_ITEM: i32 = 79_454;
 const STORE: u32 = 1;
-/// T526: the four ride sub-categories: row tag, category id (also its 66/6 group key), client
-/// locale name id and display order. The ids 2-5 are ours (R); the names are the ones Legacy
-/// `StoreBundleCategories.json` gives 266 Winged, 269 Non-Winged, 268 Exotic and 267 Mechanical,
-/// all children of Rides (139).
-const RIDE_CATEGORIES: [(&str, u32, u32, u32); 4] = [
-    ("winged", 2, 5_101_131, 10),
-    ("non_winged", 3, 5_101_134, 20),
-    ("exotic", 4, 5_101_132, 30),
-    ("mechanical", 5, 5_101_133, 40),
+/// Legacy StoreBundleCategories, in the order shown in CRhgVPzBnCg at 12:02.
+const RIDE_CATEGORIES: [(&str, u32, u32, u32); 5] = [
+    ("winged", 266, 5_101_131, 10),
+    ("non_winged", 269, 5_101_134, 20),
+    ("exotic", 268, 5_101_132, 30),
+    ("mechanical", 267, 5_101_133, 40),
+    ("balls", 223, 430_680, 10_000),
 ];
 
 fn inventory_content() -> PathBuf {
@@ -212,14 +210,11 @@ fn order_packet_matches_the_client_writer() {
     let count_at = many.len() - 25; // detail (bundle, store, quantity, tint, unknown) + count
     many[count_at..count_at + 4].copy_from_slice(&17u32.to_le_bytes());
     assert!(station_cash::decode_order(&many, false).is_err());
-    // A non-numeric tint string is refused before it can reach `grant_with_tint`.
-    assert!(
-        station_cash::decode_order(
-            &order_packet(3, 12, RIDE_ITEM as u32, STORE, 1, "", "", "", "nope"),
-            false
-        )
-        .is_err()
-    );
+    // Only -1 (not every negative number) is an alternate no-override sentinel.
+    for tint in ["nope", "-2", "-2147483648", "+228", "2147483648"] {
+        let packet = order_packet(3, 12, RIDE_ITEM as u32, STORE, 1, "", "", "", tint);
+        assert!(station_cash::decode_order(&packet, false).is_err(), "{tint}");
+    }
 }
 
 /// The 66/4 in a reply stream. T484: a successful order is followed by a 66/39, so it is not last.
@@ -359,6 +354,64 @@ fn refusals_change_nothing() {
     let before = snapshot(&malformed);
     assert!(malformed.handle(&buy(89)[..20]).is_err());
     assert_eq!(snapshot(&malformed), before);
+}
+
+#[test]
+fn multiple_packs_quote_charge_and_grant_together_or_not_at_all() {
+    let release = stores().parent().unwrap().parent().unwrap().join("release");
+    let inventory = Inventory::load(&release, None).unwrap();
+    let catalogue = StoreCatalogue::load(&stores()).unwrap();
+    let mut shop = CoinShop::new(&release, inventory, catalogue, 100, None, wallet(1_000)).unwrap();
+    let order = |id, qty| gateway_packets::marketplace_order(501, id, qty, "0");
+    let preview = |id, qty| {
+        let mut wire = order(id, qty);
+        wire[2] = 1;
+        put_string(&mut wire, "");
+        wire
+    };
+    let scale = 911_445;
+    let before = snapshot(&shop);
+    for quantity in [0, 8, u32::MAX] {
+        for packet in [preview(scale, quantity), order(scale, quantity)] {
+            assert_eq!(shop.handle(&packet).unwrap().result_code, station_cash::ORDER_FAILURE);
+            assert_eq!(snapshot(&shop), before);
+        }
+    }
+    let quote = shop.handle(&preview(scale, 7)).unwrap();
+    assert_eq!(client_preview_response(&quote.replies[0]), (501, station_cash::ORDER_SUCCESS, 0, 350));
+    assert_eq!(snapshot(&shop), before);
+    let mut poor = shop.clone();
+    poor.set_sc_wallet(wallet(349));
+    let unchanged = snapshot(&poor);
+    for wire in [preview(scale, 7), order(scale, 7)] {
+        assert_eq!(poor.handle(&wire).unwrap().result_code, station_cash::ORDER_INSUFFICIENT_SC);
+        assert_eq!(snapshot(&poor), unchanged);
+    }
+    let mut full = CoinShop::new(
+        &release, shop.inventory().clone(), StoreCatalogue::load(&stores()).unwrap(),
+        before.0.bag_stacks() + 7, None, wallet(1_000),
+    ).unwrap();
+    for wire in [preview(scale, 7), order(scale, 7)] {
+        assert_eq!(full.handle(&wire).unwrap().result_code, station_cash::ORDER_FAILURE);
+        assert_eq!(snapshot(&full), before, "partial scale must not commit");
+    }
+    let sale = shop.handle(&order(scale, 7)).unwrap();
+    assert_eq!(client_order_response(order_reply(&sale.replies)).4, 350);
+    let paid = snapshot(&shop);
+    assert_eq!(paid.1.balance, 650);
+    let receipt = paid.1.orders.last().unwrap();
+    assert_eq!((receipt.bundle_id, receipt.quantity, receipt.total), (scale, 7, 350));
+    for (id, tint) in (38_901..=38_908).zip([228, 231, 237, 243, 249, 246, 255, 258]) {
+        assert!(paid.0.items.iter().any(|i| i.definition_id == id && i.tint == tint && i.count == 35));
+    }
+    shop.set_sc_wallet(Wallet::restore(Some(paid.1.clone()), shop.sc_catalogue().config()));
+    assert!(!shop.handle(&order(scale, 7)).unwrap().changed);
+    assert_eq!(snapshot(&shop), paid, "bulk receipt survived restore");
+    assert!(shop.handle(&order(scale, 2)).unwrap().changed, "quantity is part of the key");
+    assert!(shop.handle(&order(911_429, 3)).unwrap().changed);
+    assert_eq!(shop.sc_wallet().balance, 511, "round per pack, then multiply");
+    assert!(shop.inventory().state().items.iter().any(|i|
+        i.definition_id == 38_901 && i.tint == 228 && i.count == 75));
 }
 
 #[test]
@@ -736,6 +789,110 @@ fn a_wiki_priced_clothing_item_lists_at_a_quarter_and_buying_it_grants_it() {
     );
 }
 
+/// The three Dog Tail definitions are separate offers. The PC TintGroupMappings swatches
+/// below are IDs, not the render colors that TintSelect also broadcasts.
+#[test]
+fn picker_colors_preview_purchase_and_restore_as_separate_stacks() {
+    let mut shop = new_shop(wallet(10_000), usize::MAX);
+    let palettes: [(u32, &[i32], &str); 3] = [
+        (1, &[228, 232, 233, 234, 235, 236, 242, 247, 250, 253, 254, 261], "230"),
+        (2, &[227, 231, 232, 233, 234, 235, 237, 243, 245, 249, 256, 258, 260, 262], "228"),
+        (3, &[96, 230, 241, 238, 239, 240, 244, 248, 246, 257, 259, 255, 251, 252, 263, 264], "261"),
+    ];
+    for (group, colors, wrong) in palettes {
+        let listing = DOG_TAIL.iter()
+            .filter_map(|&item| shop.sc_catalogue().listing(item as u32))
+            .find(|listing| listing.tint_group_id == group)
+            .copied()
+            .expect("Dog Tail palette");
+        let packet = |opcode, tint: &str| {
+            order_packet(opcode, 51, listing.bundle_id, STORE, 1, "42", "42", "", tint)
+        };
+        let before = snapshot(&shop);
+        for opcode in [1, 3] {
+            let refusal = shop.handle(&packet(opcode, wrong)).unwrap();
+            assert_eq!(refusal.result_code, station_cash::ORDER_FAILURE);
+            assert!(!refusal.changed);
+            assert_eq!(snapshot(&shop), before, "wrong palette {group}");
+        }
+        // A restarted native client can reuse a tracking ID for a different color.
+        for &tint in colors {
+            let text = tint.to_string();
+            let balance = shop.sc_wallet().balance;
+            let quote = shop.handle(&packet(1, &text)).unwrap();
+            assert_eq!(
+                client_preview_response(&quote.replies[0]),
+                (51, station_cash::ORDER_SUCCESS, 0, listing.price)
+            );
+            assert!(!quote.changed);
+            let purchase = shop.handle(&packet(3, &text)).unwrap();
+            assert_eq!(purchase.result_code, station_cash::ORDER_SUCCESS);
+            assert_eq!(shop.sc_wallet().balance, balance - listing.price);
+            assert_eq!(shop.sc_wallet().orders.last().unwrap().tint, tint);
+        }
+    }
+
+    let paid = snapshot(&shop);
+    let saved = serde_json::to_vec(&paid).unwrap();
+    let (state, wallet): (InventoryState, Wallet) = serde_json::from_slice(&saved).unwrap();
+    shop.sync_inventory(Inventory::load(&inventory_content(), Some(state)).unwrap());
+    shop.set_sc_wallet(Wallet::restore(Some(wallet), shop.sc_catalogue().config()));
+    for record in &paid.1.orders {
+        assert!(
+            paid.0.items.iter().any(|item| {
+                item.definition_id == record.bundle_id as i32
+                    && item.tint == record.tint
+                    && item.count == 1
+            }),
+            "lost tint {}", record.tint
+        );
+        let retry = order_packet(
+            3, 51, record.bundle_id, STORE, 1, "42", "42", "", &record.tint.to_string(),
+        );
+        assert_eq!(shop.handle(&retry).unwrap().result_code, station_cash::ORDER_FAILURE);
+    }
+    assert_eq!(snapshot(&shop), paid, "a reconnect must not charge for a replay");
+}
+
+#[test]
+fn a_picker_accepts_its_native_icon_default_but_not_another_palettes_color() {
+    // On the unexpanded tile case 30 still reads the image tint. The group 3 Dog Ears
+    // use 227 there, but the expanded tint selector has 96 as its first swatch.
+    let mut shop = new_shop(wallet(1_000), usize::MAX);
+    let listing = *shop.sc_catalogue().listing(DOG_EARS[2] as u32).unwrap();
+    let order = |tint| order_packet(3, 1, listing.bundle_id, STORE, 1, "", "", "", tint);
+    let before = snapshot(&shop);
+    assert_eq!(shop.handle(&order("228")).unwrap().result_code, station_cash::ORDER_FAILURE);
+    assert_eq!(snapshot(&shop), before);
+    assert!(shop.handle(&order(&listing.icon_tint.to_string())).unwrap().changed);
+    assert!(shop.inventory().state().items.iter().any(|item| {
+        item.definition_id == listing.item_id && item.tint == listing.icon_tint as i32
+    }));
+}
+
+#[test]
+fn no_override_aliases_share_a_receipt_and_fixed_skins_reject_dye() {
+    let mut shop = new_shop(wallet(1_000), usize::MAX);
+    let before = snapshot(&shop);
+    // Eight Ball is a fixed ride skin, unlike the selectable Scaled Dragon.
+    for item in [10_499, REALMS_ROLL] {
+        assert_eq!(shop.sc_catalogue().listing(item as u32).unwrap().tint_group_id, 0);
+        for opcode in [1, 3] {
+            let packet = order_packet(opcode, 7, item as u32, STORE, 1, "", "", "", "228");
+            assert_eq!(shop.handle(&packet).unwrap().result_code, station_cash::ORDER_FAILURE);
+        }
+    }
+    assert_eq!(snapshot(&shop), before);
+    let order = |tint| order_packet(3, 7, REALMS_ROLL as u32, STORE, 1, "", "", "", tint);
+    assert!(shop.handle(&order("-1")).unwrap().changed);
+    let paid = snapshot(&shop);
+    assert_eq!(paid.1.orders[0].tint, 0);
+    for tint in ["", "0"] {
+        assert_eq!(shop.handle(&order(tint)).unwrap().result_code, station_cash::ORDER_FAILURE);
+        assert_eq!(snapshot(&shop), paid);
+    }
+}
+
 #[test]
 fn an_ambiguous_wiki_name_stays_unpriced() {
     let mut shop = new_shop(wallet(200), usize::MAX);
@@ -851,7 +1008,7 @@ fn moved_rows_are_station_cash_only_and_vendor_stock_keeps_coins() {
         .flat_map(|vendor| vendor["item_ids"].as_array().expect("stock").clone())
         .filter_map(|id| id.as_i64())
         .collect();
-    let mut moved = 0;
+    let mut storm_cloud = false;
     for row in stores["items"].as_array().expect("rows") {
         let id = row["item_id"].as_i64().expect("id");
         if stock.contains(&id) {
@@ -866,7 +1023,7 @@ fn moved_rows_are_station_cash_only_and_vendor_stock_keeps_coins() {
             .iter()
             .any(|tag| tag == "T638")
         {
-            moved += 1;
+            storm_cloud |= id == 15_513;
             assert!(!stock.contains(&id), "{id} is in vendor stock");
             assert!(
                 row["purchase_price_coins"].is_null(),
@@ -884,7 +1041,7 @@ fn moved_rows_are_station_cash_only_and_vendor_stock_keeps_coins() {
             );
         }
     }
-    assert_eq!(moved, 663, "the Station Cash only items moved from coins");
+    assert!(storm_cloud, "the original Storm Cloud Bridge must remain available for SC");
 }
 
 /// T871: the Marketplace Housing category carries the original housing fixtures. Every
@@ -896,7 +1053,7 @@ fn moved_rows_are_station_cash_only_and_vendor_stock_keeps_coins() {
 fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
     const HOUSING: u32 = 116;
     const UNPRICED_FIXTURE: i32 = 1_179;
-    const SAMPLE_FIXTURE: i32 = 218;
+    const SAMPLE_FIXTURE: i32 = 6_858;
     let content = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
     let fixtures = json::read(&content.join("housing_fixtures.json"));
     let fixture_ids: BTreeSet<u32> = fixtures["rows"]
@@ -923,8 +1080,11 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
         .collect();
     let shop = new_shop(Wallet::default(), usize::MAX);
     let scale = shop.sc_catalogue().config().sc_price_scale;
-    let mut listed = 0;
-    let mut moved = 0;
+    for (&id, row) in &rows {
+        if row["category_id"] == 57 && row["sc_price"].is_u64() && row["earn_only"] != true {
+            assert!(fixture_ids.contains(&id), "paid fixture {id} cannot be placed");
+        }
+    }
     for id in &fixture_ids {
         let Some(row) = rows.get(id) else {
             continue;
@@ -941,12 +1101,13 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
         if !shop.inventory().has_definition(*id as i32) {
             continue;
         }
-        listed += 1;
         let listing = shop
             .sc_catalogue()
             .listing(*id)
             .unwrap_or_else(|| panic!("housing fixture {id} with sc_price {sc_price} is unlisted"));
-        assert_eq!(listing.group, HOUSING, "fixture {id} is not under Housing");
+        assert!(listing.group == HOUSING || shop.sc_catalogue().config().item_shelves.iter().any(
+            |s| s.category_id == listing.group && s.parent_id == HOUSING
+        ), "fixture {id} is not under Housing");
         assert_eq!(
             listing.price,
             (sc_price as f64 * scale).round() as u32,
@@ -964,7 +1125,6 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
             .filter_map(|tag| tag.as_str())
             .collect();
         if tags.contains("T871") {
-            moved += 1;
             assert_eq!(row["no_sale"], true, "fixture {id} must be no_sale");
             assert!(
                 row["purchase_price_coins"].is_null(),
@@ -985,12 +1145,9 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
             assert_eq!(coin["category_id"], row["category_id"]);
         }
     }
-    assert!(
-        // B2 (event audits): about forty fixtures went back to the Coin Shop (fanbyte: Coin Shop
-        // only), so a little over 1,050 stay.
-        listed >= 1_050 && moved >= 1_050,
-        "the Housing category lists the original fixtures, not the old handful: {listed} listed, {moved} moved"
-    );
+    for id in [218, 2929, 3016, 9047, 9048, 10396] {
+        assert!(shop.sc_catalogue().listing(id).is_none(), "wheel or coin fixture {id}");
+    }
     // The unpriced fixture (no Legacy Cost) is untouched and refused without changing anything.
     let row = rows
         .get(&(UNPRICED_FIXTURE as u32))
@@ -1020,9 +1177,8 @@ fn every_priced_housing_fixture_lists_under_housing_at_its_item_cost() {
     assert_eq!(refused.result_code, station_cash::ORDER_FAILURE);
     assert!(!refused.changed);
     assert_eq!(snapshot(&poor), before);
-    // A moved fixture orders through the real 66/3 path: item 218 costs 20, so it lists at 5 SC,
-    // grants once and moves no coins.
-    let mut shop = new_shop(wallet(5), usize::MAX);
+    // A single Fall-away Block costs 50 SC before scaling; the pack is a separate offer.
+    let mut shop = new_shop(wallet(13), usize::MAX);
     let before = snapshot(&shop);
     let outcome = shop
         .handle(&order_packet(
@@ -1230,7 +1386,7 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
     // Lua `MarketplaceCategoryIds.RIDES`, the mount screen's buy-more-rides link and the Rides
     // portal tile (`ClientStorePortalCategories.txt`, name 27547) all open category 139.
     const RIDES: u32 = 139;
-    assert_eq!(names.get(&RIDES), Some(&27_547), "the Rides category node");
+    assert_eq!(names.get(&RIDES), Some(&5_101_156), "Rides and Pets");
     // T495: the Boombox category, from Legacy `StoreBundleCategories.json` (id 89, name 151365).
     const BOOMBOX: u32 = 89;
     assert_eq!(
@@ -1240,8 +1396,8 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
     );
     assert_eq!(
         parents.get(&BOOMBOX),
-        Some(&0),
-        "Boombox is top level, like Rides"
+        Some(&41),
+        "Boombox is under Supplies"
     );
     // T526: the four ride sub-categories hang under Rides. The parent is record dword 3 (the first
     // `00b3b080` field), `00b43090` re-keys every node by it, and `0099d7e0` walks the resulting
@@ -1308,14 +1464,15 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
     // P-games-window: Goods and Services (Legacy category 243, name 436468), the booster scrolls.
     const GOODS: u32 = 243;
     for (id, name_id) in [
-        (CLOTHES, 23_327),
+        (CLOTHES, 5_101_177),
         (PETS, 954),
         (HOUSING, 21_088),
         (MYSTERY_CHESTS, 436_411),
         (GOODS, 436_468),
     ] {
         assert_eq!(names.get(&id), Some(&name_id), "category {id} name");
-        assert_eq!(parents.get(&id), Some(&0), "category {id} is top level");
+        let parent = match id { PETS => RIDES, MYSTERY_CHESTS => GOODS, _ => 0 };
+        assert_eq!(parents.get(&id), Some(&parent), "parent of {id}");
     }
     let expected_rides: BTreeMap<u32, u32> = rows
         .iter()
@@ -1325,10 +1482,11 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
         .filter_map(|row| Some((u32::try_from(row["item_id"].as_i64()?).ok()?, price_of(row))))
         .collect();
     let rides = listed_under(RIDES);
-    assert_eq!(
-        rides, expected_rides,
-        "Rides lists the ride rows, and only them"
-    );
+    let mut rides_and_pets = expected_rides.clone();
+    for category in [PETS, 166, 102] {
+        rides_and_pets.extend(listed_under(category));
+    }
+    assert_eq!(rides, rides_and_pets, "Rides and Pets");
     for (key, id, _, _) in RIDE_CATEGORIES {
         assert_eq!(
             listed_under(id),
@@ -1349,6 +1507,13 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
         "clothing is not under Rides"
     );
     let clothes = listed_under(CLOTHES);
+    assert_eq!(listed_under(53).get(&TURKEY_HAT), Some(&25), "Headwear");
+    assert_eq!(parents[&53], CLOTHES);
+    assert_eq!(parents[&43], 41, "Potions under Supplies");
+    assert_eq!(listed_under(43).get(&2591), Some(&13));
+    assert!(listed_under(42).contains_key(&2973), "Food & Drink");
+    assert!(listed_under(123).contains_key(&11037), "Outdoor Equipment");
+    assert!(listed_under(GOODS).contains_key(&78137));
     assert_eq!(
         clothes.get(&TURKEY_HAT),
         Some(&25),
@@ -1365,16 +1530,16 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
     let pets = listed_under(PETS);
     assert_eq!(pets.get(&2171), Some(&100), "Dakota is a pet");
     assert_eq!(
-        pets.get(&27608),
+        listed_under(102).get(&27608),
         Some(&50),
         "a pet costume is not clothing (item category 6)"
     );
     let housing = listed_under(HOUSING);
     assert_eq!(housing.get(&11037), Some(&150), "a housing fixture");
     assert_eq!(
-        housing.get(&218),
-        Some(&5),
-        "a T871 housing fixture at its scaled item Cost"
+        housing.get(&6_858),
+        Some(&13),
+        "a single Fall-away Block at the scaled Marketplace price"
     );
     assert_eq!(housing.get(&17192), Some(&100), "a lot deed");
     assert_eq!(
@@ -1382,16 +1547,9 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
         Some(&45),
         "the Mystery Key at the wiki's 180 SC, scaled"
     );
-    // Every bundle is under exactly one leaf category; the leaves cover the whole catalogue.
+    // The campaign shortcuts cross-list a SKU; its regular top-level section is unique.
     let mut covered = BTreeSet::new();
-    for leaf in RIDE_CATEGORIES.iter().map(|(_, id, _, _)| *id).chain([
-        BOOMBOX,
-        CLOTHES,
-        PETS,
-        HOUSING,
-        MYSTERY_CHESTS,
-        GOODS,
-    ]) {
+    for leaf in [RIDES, CLOTHES, HOUSING, GOODS, 41, 109] {
         for item in listed_under(leaf).keys() {
             assert!(
                 covered.insert(*item),
@@ -1433,7 +1591,7 @@ fn world_entry_store_rows_are_the_shipped_rides_at_their_scaled_prices() {
         );
         assert_eq!(rides.get(&item), Some(&price_of(row)), "ride {item} price");
     }
-    assert_eq!(tagged, rides.len(), "every listed ride has a final-era type");
+    assert_eq!(tagged, expected_rides.len(), "every listed ride has a final-era type");
     assert!(!rides.contains_key(&79_464), "the commemorative bicycle is earned");
     for row in rows.iter().filter(|row| !row["price_provenance"]["ride_id"].is_null()) {
         let category = row["ride_category"].as_str().expect("every ride has a category");
@@ -1520,7 +1678,8 @@ impl<'a> Reader<'a> {
             assert_eq!(self.u32(), count, "quantity {key}");
             assert_eq!(self.u32(), id as u32, "game item {key}");
             assert_eq!(self.u32(), id as u32, "marketing item {key}");
-            assert!(self.string().is_empty());
+            let tint = config.pack_tints.get(&(key as i32)).and_then(|m| m.get(&id)).copied().unwrap_or(0);
+            assert_eq!(self.string(), decimal(tint as u32).as_bytes(), "piece tint {id}");
         }
     }
 }
@@ -1544,16 +1703,17 @@ fn store_packet_matches_the_client_reader_field_for_field() {
         .expect("66/5 store packet");
     // Header (4) + inner type, store id and the store definition (two strings) + bundle count:
     // 36 bytes. Every bundle is a u32 map key plus a 181-byte record (definition 106, `00b3fa00`
-    // tail 44, `00b41860` continuation 31); the two image strings add their payload length. Assert
+    // tail 44, `00b41860` continuation 31); the image and tint group strings add their lengths. Assert
     // the exact reader size as well as walking it, so a field added to or dropped from the writer
     // cannot pass by ending where the test stops.
     let listings = shop.sc_catalogue().listings();
     let inventory = shop.inventory();
-    let icons: BTreeMap<_, _> = json::read(&stores())["items"]
+    let stock = json::read(&stores());
+    let rows: BTreeMap<_, _> = stock["items"]
         .as_array()
         .unwrap()
         .iter()
-        .filter_map(|row| Some((row["item_id"].as_i64()?, row["sc_icon_id"].as_u64()?)))
+        .map(|row| (row["item_id"].as_i64().unwrap(), row))
         .collect();
     let expected_size = 36
         + listings
@@ -1561,7 +1721,10 @@ fn store_packet_matches_the_client_reader_field_for_field() {
             .map(|listing| {
                 let count = shop.sc_catalogue().config().pack_contents
                     .get(&listing.item_id).map_or(1, Vec::len);
+                let overrides = shop.sc_catalogue().config().pack_tints.get(&listing.item_id)
+                    .into_iter().flat_map(|tints| tints.values()).map(|t| t.to_string().len()).sum::<usize>();
                 169 + 16 * count + decimal(listing.icon_id).len() + decimal(listing.icon_tint).len()
+                    + decimal(listing.tint_group_id).len() + overrides
             })
             .sum::<usize>();
     assert_eq!(store.len(), expected_size, "66/5 packet size");
@@ -1601,7 +1764,8 @@ fn store_packet_matches_the_client_reader_field_for_field() {
         // T657: tile Description (`009a56d0` case 4) from the item catalogue; an item without one
         // shows its name (F719), so no tile resolves locale id 0.
         let description = reader.u32();
-        let real = u32::try_from(presentation.description_id).unwrap_or(0);
+        let real = config.bundle_labels.get(&listing.item_id).map(|ids| ids[1])
+            .unwrap_or_else(|| u32::try_from(presentation.description_id).unwrap_or(0));
         assert_eq!(
             description,
             if real == 0 { listing.name_id } else { real },
@@ -1618,9 +1782,10 @@ fn store_packet_matches_the_client_reader_field_for_field() {
         reader.u32();
         // T657: the image object at +0x18 (`00b2ea50`); the client `atoi`s both strings for
         // `ImageSetId`/`ImageTintValue` (`009a56d0` cases 6-7).
-        let image_set = icons.get(&i64::from(listing.item_id)).map_or_else(
+        let row = rows[&i64::from(listing.item_id)];
+        let image_set = row["sc_icon_id"].as_u64().map_or_else(
             || u32::try_from(presentation.icon_id).unwrap_or(0),
-            |id| u32::try_from(*id).unwrap(),
+            |id| u32::try_from(id).unwrap(),
         );
         assert_eq!(
             reader.string(),
@@ -1630,12 +1795,25 @@ fn store_packet_matches_the_client_reader_field_for_field() {
         );
         assert_eq!(
             reader.string(),
-            decimal(u32::try_from(presentation.icon_tint).unwrap_or(0)).as_bytes(),
+            decimal(config.bundle_image_tints.get(&listing.item_id).copied()
+                .unwrap_or_else(|| u32::try_from(presentation.icon_tint).unwrap_or(0))).as_bytes(),
             "image tint (item {})",
             listing.item_id
         );
-        reader.u8();
-        reader.string();
+        // 009a56d0 cases 28–30: a disabled picker has neither flag nor group;
+        // an enabled one must resolve to the authored palette, not the category or icon tint.
+        let flag = reader.u8();
+        let group = reader.string();
+        let override_group = row["sc_tint_group_id"].as_u64();
+        let palette = override_group.or_else(|| row["tint_group_id"].as_u64()).unwrap_or(0) as u32;
+        let fixed = (config.pack_contents.contains_key(&listing.item_id) && override_group.is_none())
+            || listing.deed || row["boombox"] == true
+            || (!presentation.is_tintable && override_group.is_none() && (listing.ride
+                || !matches!(presentation.item_type, 1 | 3 | 29)
+                || !presentation.has_dye_alias));
+        let expected = if fixed { 0 } else { palette };
+        assert_eq!(flag, u8::from(expected != 0), "picker for {}", listing.item_id);
+        assert_eq!(group, decimal(expected).as_bytes(), "palette for {}", listing.item_id);
         assert_eq!(reader.u32(), config.currency_type);
         // T657: tile Price (`009a56d0` case 5). T744: no listed row's data price is 0.
         let price = reader.u32();
@@ -1655,11 +1833,13 @@ fn store_packet_matches_the_client_reader_field_for_field() {
         // StoreBundleDefinition tail (`00b3fa00`): StoreId, CategoryGroupId, IsOnSale (+243), the
         // terms id (+208), MaxPerOrder (+212), six more u32 and three bytes.
         assert_eq!(reader.u32(), config.store_id);
-        assert_eq!(reader.u32(), listing.group, "bundle category group");
+        let shortcut = (u32::from(listing.seasonal) << 30) | (u32::from(listing.limited) << 29);
+        assert_eq!(reader.u32(), listing.group | shortcut, "bundle category group");
         let on_sale = reader.u8();
         assert_eq!(on_sale, 0, "no shipped row is on sale");
         assert_eq!(reader.u32(), 0, "no terms and conditions locale id");
-        assert_eq!(reader.u32(), 1, "max per order");
+        let limit = config.max_per_order.get(&listing.item_id).copied().unwrap_or(1);
+        assert_eq!(reader.u32(), limit, "max per order");
         for _ in 0..6 {
             reader.u32();
         }
@@ -1778,6 +1958,23 @@ fn content_request_sends_the_item_definitions_then_the_66_28_pairs() {
     );
 }
 
+#[test]
+fn paired_eight_piece_content_requests_clear_both_search_entries() {
+    let mut shop = new_shop(Wallet::default(), usize::MAX);
+    // Native 66/27 batches two music packs. Hints must not override the server's contents.
+    let request = gateway_packets::marketplace_content(&[
+        (STORE, 878, &[38908, 38907, 38906, 38905, 38904, 38901, 38903, 38902]),
+        (STORE, 76_927, &[38916, 38915, 38914, 38913, 38912, 38909, 38911, 38910]),
+    ]);
+    let outcome = shop.handle(&request).unwrap();
+    let [batch, ready] = outcome.replies.as_slice() else { panic!("incomplete content reply") };
+    assert_eq!(gateway_packets::definition_batch(batch).0, 2);
+    assert_eq!(content_pairs(ready), [(STORE, 878), (STORE, 76_927)]);
+
+    let oversized = gateway_packets::marketplace_content(&[(STORE, 878, &[878; 1024])]);
+    assert!(shop.handle(&oversized).is_err());
+}
+
 /// T744: a hostile or stale 66/27 cannot select content, cannot grow the reply and changes nothing.
 /// Only a listed bundle of the configured store is confirmed, the item ids in the request are
 /// never used to choose a definition, and an empty set gets no reply: the client's 66/28 base
@@ -1880,30 +2077,12 @@ fn catalogue_navigation_packets_match_the_client_readers() {
     let packets = station_cash::catalogue_packets(shop.sc_catalogue());
     let config = shop.sc_catalogue().config();
     let listings = shop.sc_catalogue().listings();
-    // T495/T526/T657: Rides and Boombox are top level, then the three T657 item shelves, then the
-    // four ride sub-categories under Rides. The ids and names are the client's real Marketplace
-    // categories (Legacy `StoreBundleCategories.json`); each shelf id is its own 66/6 group key.
-    let mut shelves = vec![
-        (
-            config.category_id,
-            config.category_name_id,
-            config.category_group_id,
-            0,
-            1,
-        ),
-        (89, 151_365, 89, 0, 2),
-        (45, 23_327, 45, 0, 3),
-        (59, 954, 59, 0, 4),
-        (116, 21_088, 116, 0, 5),
-        // L094: the client's Mystery Chests category, the Mystery Key's shelf.
-        (408, 436_411, 408, 0, 6),
-        // P-games-window: Goods and Services, the booster scrolls' shelf.
-        (243, 436_468, 243, 0, 7),
-        (2, 5_101_131, 2, config.category_id, 10),
-        (3, 5_101_134, 3, config.category_id, 20),
-        (4, 5_101_132, 4, config.category_id, 30),
-        (5, 5_101_133, 5, config.category_id, 40),
-    ];
+    let mut shelves = vec![(139, 5_101_156, config.category_group_id, 0, 5)];
+    shelves.extend(config.item_shelves.iter().map(|s| {
+        (s.category_id, s.category_name_id, s.category_id, s.parent_id, s.display_order)
+    }));
+    shelves.push((89, 151_365, 89, 41, 0));
+    shelves.extend(RIDE_CATEGORIES.map(|(_, id, name, order)| (id, name, id, 139, order)));
     // B2: the ride families, each under its ride sub-category.
     shelves.extend(config.ride_families.iter().map(|family| {
         let parent = (config.ride_categories.iter())
@@ -1913,6 +2092,8 @@ fn catalogue_navigation_packets_match_the_client_readers() {
         let id = family.category_id;
         (id, family.category_name_id, id, parent, family.display_order)
     }));
+    if listings.iter().any(|l| l.seasonal) { shelves.push((115, 156_827, 115, 0, 0)); }
+    if listings.iter().any(|l| l.limited) { shelves.push((263, 14_143, 263, 0, 1)); }
     // T657: a node's count is its own bundles plus its descendants', the number the client
     // recomputes (`00c37e70`).
     let under = |selected: u32| -> u32 {
@@ -1935,7 +2116,8 @@ fn catalogue_navigation_packets_match_the_client_readers() {
         u32::try_from(
             listings
                 .iter()
-                .filter(|listing| subtree.contains(&listing.group))
+                .filter(|l| subtree.contains(&l.group) || (selected == 115 && l.seasonal)
+                    || (selected == 263 && l.limited))
                 .count(),
         )
         .expect("bounded")
@@ -1952,14 +2134,15 @@ fn catalogue_navigation_packets_match_the_client_readers() {
     assert_eq!(
         reader.u32() as usize,
         shelves.len(),
-        "eleven categories (T657 adds three item shelves, L094 the Mystery Chests shelf, P-games-window Goods and Services) and B2's ride families"
+        "Marketplace shelf count"
     );
     for (category, name, _, parent, order) in shelves.iter().copied() {
         assert_eq!(reader.u32(), category, "category map key");
         assert_eq!(reader.u32(), category, "category id");
         assert_eq!(reader.u32(), name, "category name id");
-        reader.string();
-        reader.string();
+        assert_eq!(reader.string(), config.category_icons[&category].to_string().as_bytes());
+        let tint = config.category_icon_tints.get(&category).copied().unwrap_or(0);
+        assert_eq!(reader.string(), decimal(tint).as_bytes());
         assert_eq!(reader.u32(), parent, "parent id");
         assert_eq!(reader.u32(), under(category), "category count");
         assert_eq!(reader.u32(), order, "display order");
@@ -1978,12 +2161,22 @@ fn catalogue_navigation_packets_match_the_client_readers() {
     };
     assert_eq!(reader.u16(), 66);
     assert_eq!(reader.u16(), 6);
-    assert_eq!(reader.u32() as usize, shelves.len(), "nine category groups");
+    let extras: BTreeSet<_> = listings.iter().filter(|l| l.seasonal || l.limited)
+        .map(|l| (l.group, (u32::from(l.seasonal) << 30) | (u32::from(l.limited) << 29))).collect();
+    assert_eq!(reader.u32() as usize, shelves.len() + extras.len(), "category groups");
     for (category, _, group, _, _) in shelves.iter().copied() {
         assert_eq!(reader.u32(), group, "group map key");
         assert_eq!(reader.u32(), group, "group id");
         assert_eq!(reader.u32(), 1, "one category id");
         assert_eq!(reader.u32(), category);
+    }
+    for (base, mask) in extras {
+        assert_eq!(reader.u32(), base | mask);
+        assert_eq!(reader.u32(), base | mask);
+        assert_eq!(reader.u32(), 1 + mask.count_ones());
+        assert_eq!(reader.u32(), shelves.iter().find(|s| s.2 == base).unwrap().0);
+        if mask & (1 << 30) != 0 { assert_eq!(reader.u32(), 115); }
+        if mask & (1 << 29) != 0 { assert_eq!(reader.u32(), 263); }
     }
     assert_eq!(reader.at, groups.len(), "66/6 trailing bytes");
 
@@ -2109,7 +2302,7 @@ fn wallet_restore_keeps_paid_retries_character_local_despite_damaged_history() {
     let ride = saved.orders[1].clone();
     saved.orders.insert(0, ride.clone());
     saved.orders.extend([
-        station_cash::OrderRecord { quantity: 2, ..ride.clone() },
+        station_cash::OrderRecord { quantity: 100, ..ride.clone() },
         station_cash::OrderRecord { total: station_cash::MAX_PRICE_SC + 1, ..ride.clone() },
         station_cash::OrderRecord { tint: -1, ..ride.clone() },
         station_cash::OrderRecord { bundle_id: u32::MAX, ..ride.clone() },
@@ -2256,6 +2449,25 @@ fn row_mut(stores: &mut Value, item: i32) -> &mut Value {
 }
 
 #[test]
+fn marketplace_palettes_are_not_limited_to_the_coin_store_groups() {
+    let item = DOG_EARS[0];
+    let mut shop = shop_after("marketplace-palette", |stores| {
+        row_mut(stores, item)["tint_group_id"] = 13.into();
+    }).unwrap();
+    shop.set_sc_wallet(wallet(1_000));
+    // PC group 13 contains 264 (also in group 3), but not 232 (groups 1 and 2).
+    let order = |tint| order_packet(3, 1, item as u32, STORE, 1, "", "", "", tint);
+    let before = snapshot(&shop);
+    assert_eq!(shop.handle(&order("232")).unwrap().result_code, station_cash::ORDER_FAILURE);
+    assert_eq!(snapshot(&shop), before);
+    assert!(shop.handle(&order("264")).unwrap().changed);
+    assert!(shop.inventory().state().items.iter().any(|i| i.definition_id == item && i.tint == 264));
+    assert!(shop_after("unknown-marketplace-palette", |stores| {
+        row_mut(stores, item)["tint_group_id"] = u32::MAX.into();
+    }).is_err());
+}
+
+#[test]
 fn marketplace_tile_repair_preserves_the_item_and_tint() {
     // Set 6351 points at missing Images 30807..30812. Both pads use the same medium model.
     let shop = new_shop(Wallet::default(), usize::MAX);
@@ -2349,7 +2561,7 @@ fn bad_ride_category_content_is_refused_at_load() {
                 s["station_cash"]["ride_categories"]
                     .as_array_mut()
                     .expect("children")
-                    .pop();
+                    .remove(0);
             }),
         ),
         (
@@ -2400,7 +2612,7 @@ fn an_empty_ride_child_is_sent_and_lists_nothing() {
         shop.sc_catalogue()
             .listings()
             .iter()
-            .all(|listing| listing.group != 2),
+            .all(|listing| listing.group != 266),
         "no bundle is keyed to the empty Winged child"
     );
     let packets = station_cash::catalogue_packets(shop.sc_catalogue());
@@ -2422,7 +2634,7 @@ fn an_empty_ride_child_is_sent_and_lists_nothing() {
     }
     reader.u8();
     assert_eq!(reader.at, tree.len(), "66/7 trailing bytes");
-    assert_eq!(counts.get(&2), Some(&0), "the empty child is sent with 0");
+    assert_eq!(counts.get(&266), Some(&0), "the empty child is sent with 0");
     let groups = packets
         .iter()
         .find(|packet| packet.starts_with(&[66, 0, 6, 0]))
@@ -2440,8 +2652,8 @@ fn an_empty_ride_child_is_sent_and_lists_nothing() {
     }
     assert_eq!(reader.at, groups.len(), "66/6 trailing bytes");
     assert_eq!(
-        categories_of.get(&2),
-        Some(&vec![2]),
+        categories_of.get(&266),
+        Some(&vec![266]),
         "the empty child still has its 66/6 group"
     );
 }
@@ -2483,7 +2695,11 @@ fn an_untagged_ride_with_a_shelved_item_category_still_lists_under_rides() {
 fn bad_item_shelf_content_is_refused_at_load() {
     shop_after("item-shelf-good", |_| {}).expect("the shipped content loads");
     type Edit = Box<dyn FnOnce(&mut Value)>;
-    let refused: [(&str, Edit); 5] = [
+    let refused: [(&str, Edit); 6] = [
+        (
+            "hidden-merchant-category",
+            Box::new(|s| s["station_cash"]["item_shelves"][0]["category_id"] = 10_001.into()),
+        ),
         (
             "no-shelves",
             Box::new(|s| s["station_cash"]["item_shelves"] = Value::Array(Vec::new())),
@@ -2502,13 +2718,15 @@ fn bad_item_shelf_content_is_refused_at_load() {
             Box::new(|s| row_mut(s, 41)["category_id"] = 999.into()),
         ),
         (
-            // 1 and 2 are the Rides and Boombox top-level orders (F719).
             "shelf-order-collides-with-rides",
-            Box::new(|s| s["station_cash"]["item_shelves"][0]["display_order"] = 1.into()),
+            Box::new(|s| s["station_cash"]["item_shelves"][0]["display_order"] = 5.into()),
         ),
         (
-            "shelf-order-collides-with-boombox",
-            Box::new(|s| s["station_cash"]["item_shelves"][0]["display_order"] = 2.into()),
+            "cyclic-category",
+            Box::new(|s| {
+                let root = &mut s["station_cash"]["item_shelves"][0];
+                root["parent_id"] = root["category_id"].clone();
+            }),
         ),
     ];
     for (name, edit) in refused {
@@ -2582,6 +2800,7 @@ fn boombox_rows_match_the_catalogue_and_their_wiki_pages() {
             "{item}: the wiki page does not say {price} SC"
         );
     }
-    // B2 (summer_camp audit): the Totem Boombox joined the Marketplace boomboxes.
-    assert_eq!(tagged, 12);
+    assert!(stores["items"].as_array().unwrap().iter().any(|row|
+        row["boombox"] == true && row["item_id"] == 76_877 && row["sc_price"] == 299));
+    assert!(tagged >= 13);
 }

@@ -3,6 +3,45 @@
 use super::*;
 
 impl Gameplay {
+    /// PC text 7365/7366: the costumes' accessories conflict only while the
+    /// Super Spooktacular runs. Owning both or wearing them on different jobs is fine.
+    pub(super) fn spooktacular_refusal(&self, inner: &[u8]) -> Option<crate::inventory::InventoryOutcome> {
+        const FANGS: i32 = 79_138;
+        const TAIL: i32 = 79_514;
+        let state = self.inventory.state();
+        let (profile, slot) = match (inner, inner.len()) {
+            ([42, 0, 3, 0, ..], 16) => (le::i32(inner, 8)?, le::i32(inner, 12)?),
+            ([42, 0, 8, 0, ..], 20) => (le::i32(inner, 12)?, le::i32(inner, 16)?),
+            _ => return None,
+        };
+        let (requested, opposite, other_slot) = match slot {
+            1 => (FANGS, TAIL, 6),
+            6 => (TAIL, FANGS, 1),
+            _ => return None,
+        };
+        let id = le::i32(inner, 4)?;
+        let tint = le::i32(inner, 8)?;
+        let owned = state.items.iter().any(|item| {
+            item.definition_id == requested && match inner[2] {
+                3 => item.id == id,
+                _ => id == requested && item.tint == tint,
+            }
+        });
+        if !owned || !self.event_running("halloween") {
+            return None;
+        }
+        let worn = state.equipment.iter().find(|entry| {
+            entry.profile_id == profile && entry.slot == other_slot && entry.item_id != 0
+        })?;
+        state.items.iter().any(|item| item.id == worn.item_id && item.definition_id == opposite)
+            .then(|| crate::inventory::InventoryOutcome {
+                replies: vec![chat::system(
+                    "You cannot wear Vampire Fangs and a Werewolf Tail together during the Super Spooktacular.",
+                )],
+                ..Default::default()
+            })
+    }
+
     pub(super) fn handle_mystery_chest(
         &mut self,
         inner: &[u8],
@@ -71,4 +110,33 @@ pub(super) fn item_change_packet(inner: &[u8], guid: u64, replies: &[Vec<u8>]) -
     let mut packet = packet.clone();
     packet.get_mut(4..12)?.copy_from_slice(&guid.to_le_bytes());
     Some(packet)
+}
+
+#[test]
+fn spooktacular_refuses_the_second_accessory_by_record_or_instance_only_in_season() {
+    let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let mut game = Gameplay::load(&release, None).unwrap();
+    game.set_event_clock(Some(1_792_065_600_000)); // 2026-10-15
+    game.load_live_events();
+    game.inventory.grant(0, 79_138, 1).unwrap();
+    game.inventory.grant_with_tint(0, 79_514, 1, 264).unwrap();
+    let fangs = game.inventory.state().items.iter()
+        .find(|item| item.definition_id == 79_138).unwrap().id;
+    let packet = |opcode, fields: &[i32]| {
+        let mut bytes = vec![42, 0, opcode, 0];
+        bytes.extend(fields.iter().flat_map(|field| field.to_le_bytes()));
+        bytes
+    };
+    let head = packet(3, &[fangs, 1, 1]);
+    let tail = packet(8, &[79_514, 264, 1, 6]);
+    assert!(game.handle_inventory(&head).unwrap().changed);
+    let before = game.inventory.state().clone();
+    let refused = game.handle_inventory(&tail).unwrap();
+    assert!(!refused.changed && refused.replies[0].starts_with(&[15, 0, 3, 0]));
+    assert_eq!(game.inventory.state(), &before);
+    assert!(game.handle_inventory(&packet(2, &[1, 1])).unwrap().changed);
+    assert!(game.handle_inventory(&tail).unwrap().changed);
+    assert!(!game.handle_inventory(&head).unwrap().changed);
+    game.set_event_clock(Some(1_784_116_800_000)); // 2026-07-15
+    assert!(game.handle_inventory(&head).unwrap().changed);
 }

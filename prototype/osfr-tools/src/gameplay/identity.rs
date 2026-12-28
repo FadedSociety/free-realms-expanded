@@ -5,10 +5,14 @@ impl Gameplay {
     pub fn apply_identity(&mut self, identity: &CharacterIdentity) -> io::Result<bool> {
         self.remember_identity_look(identity);
         self.set_character_name(identity.display_name());
+        // A reduced content package can have a store without progression profiles.
+        identity.validate()?;
+        if let Some(shop) = &mut self.npc_coin_shop {
+            shop.set_pack_gender(identity.gender);
+        }
         if self.profiles.is_none() {
             return Ok(false);
         }
-        identity.validate()?;
         self.gender = identity.gender;
         self.creation_clothes = identity
             .attachments

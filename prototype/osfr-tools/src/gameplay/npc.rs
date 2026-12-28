@@ -173,6 +173,10 @@ impl Gameplay {
     /// for each seasonal row, even when its event is closed at login.
     pub fn adopt_coin_store_lists(&mut self, lists: &mut crate::startup_snapshot::CoinStoreSnapshot) {
         if let Some(shop) = self.npc_coin_shop.as_mut() {
+            // Coin search waits for every advertised definition, even hidden ones.
+            // Filter the session, not the capture: a restored definition rejoins automatically.
+            lists.static_items.retain(|row| shop.inventory().has_definition(row.id));
+            lists.dynamic_items.retain(|row| shop.inventory().has_definition(row.id));
             lists.dynamic_items.extend(lists.static_items.extract_if(.., |row| {
                 shop.seasonal(row.id) || crate::coin_shop::quest_stock(row.id)
             }));
@@ -218,7 +222,11 @@ impl Gameplay {
         // T772: every NPC path that can add a pet adoption item (a coin or vendor buy, a
         // buy-back) settles it into the roster here, once, before the collect events: an adopted
         // item never sits in the bag, so it counts for nothing.
+        let pets_before = self.pets.pet_count();
         self.settle_granted_pets(now_ms, &mut out)?;
+        if inner.starts_with(&[66, 0, 3, 0]) {
+            self.pets.remember_pet_order(pets_before);
+        }
         if !crate::npc_interaction::is_coin_store_buy_back(inner) {
             self.npc_inventory_events(&before, &mut out)?;
         }
@@ -231,10 +239,6 @@ impl Gameplay {
         character: &CharacterState,
         now_ms: u64,
     ) -> io::Result<Option<Outcome>> {
-        // Menu selection, coin buy/sell/buy-back and the legacy merchant buy.
-        if matches!(inner, [26, 0, 10, 0, ..] | [165, 0, 4 | 5 | 12, 0, ..] | [66, 0, 43, 0, ..]) {
-            self.expire_stale_merchant_menu();
-        }
         // Membership can expire with a quest merchant's window still open.
         self.refresh_npc_quest_eligibility(current_unix_seconds());
         // A later choice, conversation answer or purchase must still reach the actor
@@ -323,7 +327,7 @@ impl Gameplay {
         if let Some(out) = self.dressing_click_26_8(inner, character, now_ms)? {
             return Ok(Some(out));
         }
-        if let Some(out) = self.npc_interact_26_8(inner, character)? {
+        if let Some(out) = self.npc_interact_26_8(inner, character, now_ms)? {
             return Ok(Some(out));
         }
         if let Some(out) = self.npc_select_26_10(inner, character, now_ms)? {
@@ -931,6 +935,7 @@ impl Gameplay {
         &mut self,
         inner: &[u8],
         character: &CharacterState,
+        now_ms: u64,
     ) -> io::Result<Option<Outcome>> {
         if inner.starts_with(&[26, 0, 8, 0]) {
             let request = npc_interaction::decode_npc_interact_26_8(inner)
@@ -1015,6 +1020,14 @@ impl Gameplay {
                     replies: vec![chat::system("Put on your brawler gear, and then we will fight!")],
                     ..Outcome::default()
                 }));
+            }
+            if npc_interaction::NpcInteraction::is_traveller(key) {
+                self.quest_conversation = None;
+                return self.travelling_shop(key, request.target, now_ms).map(Some);
+            }
+            if let Some(out) = self.fixed_sc_shop(key, request.target, now_ms)? {
+                self.quest_conversation = None;
+                return Ok(Some(out));
             }
             if menu.options.is_empty() {
                 return Ok(Some(Outcome::default()));
@@ -1180,7 +1193,7 @@ impl Gameplay {
                     npc_event(shop_open_event(runtime_guid, key, stock.len()));
                     // F3: the window's 165/8 asks for these to be buyable (`dynamic_list_update`).
                     if let Some(shop) = self.npc_coin_shop.as_mut() {
-                        shop.open_merchant(stock, npc_interaction::NpcInteraction::is_traveller(key));
+                        shop.open_merchant(stock);
                     }
                 }
                 Ok(NpcSelection::Race) => {
@@ -1501,6 +1514,24 @@ impl Gameplay {
 
     /// Marketplace siblings (W172): wallet, status, SKU and code lists, account info, and the
     /// Station Cash order rows. The shop answers; a paid order is one staged commit.
+    /// Check the same loadout, capacity and ownership as both coin counters. A reduced
+    /// world with no garage must not charge for an unusable car.
+    fn sc_vehicle(&self, bundle: u32) -> Result<Option<i32>, ()> {
+        let Some(item) = self.npc_coin_shop.as_ref()
+            .and_then(|shop| shop.sc_catalogue().listing(bundle))
+            .and_then(|row| row.vehicle) else { return Ok(None) };
+        let car = self.kart_entry.as_ref().and_then(|kart| kart.vehicles())
+            .and_then(|table| table.by_item(item)).ok_or(())?;
+        if self.vehicle_buy_refusal(item, 1).is_some() || car.kit.iter().any(|&part| {
+            !self.inventory.accepts_reward(part, 1)
+                || !self.inventory.definition_slot(part)
+                    .is_some_and(|slot| (slot as usize) < crate::vehicle_parts::SLOTS)
+        }) {
+            return Err(());
+        }
+        Ok(Some(item))
+    }
+
     fn npc_merchant_66(
         &mut self,
         inner: &[u8],
@@ -1519,6 +1550,24 @@ impl Gameplay {
         ) {
             // T230: the shared busy table gates a Station Cash order exactly like an activity.
             // P-games-window: an open offer's own advertised bundles may be bought before Go.
+            let mut vehicle = None;
+            if matches!(inner[2], 1 | 3) {
+                use crate::station_cash as sc;
+                let preview = inner[2] == 1;
+                let order = sc::decode_order(inner, preview)?;
+                if let [detail] = order.details.as_slice() {
+                    let Ok(purchase) = self.sc_vehicle(detail.bundle_id) else {
+                        let id = order.tracking_id;
+                        let reply = if preview {
+                            sc::preview_packet(id, sc::ORDER_FAILURE, 0)
+                        } else {
+                            sc::order_packet(id, sc::ORDER_FAILURE, &id.to_string(), 0)
+                        };
+                        return Ok(Some(Outcome { replies: vec![reply], ..Outcome::default() }));
+                    };
+                    vehicle = purchase;
+                }
+            }
             let at_offer = self.buys_at_offer(inner);
             let busy = self.activity_busy() && !at_offer;
             let Some(shop) = &mut self.npc_coin_shop else {
@@ -1546,6 +1595,9 @@ impl Gameplay {
                 granted_items: outcome.granted,
                 ..Outcome::default()
             };
+            if out.changed && vehicle.is_some() {
+                self.adopt_vehicles(&mut out, vehicle);
+            }
             if at_offer && out.changed {
                 self.use_bought_boosts(inner, character, now_ms, &mut out)?;
             }
@@ -1566,24 +1618,24 @@ impl Gameplay {
                     ..Outcome::default()
                 }));
             };
-            // (R) The Lua callsite uses its first argument as the item key, its fifth as
-            // quantity, and the generated request id as the transaction key. Client price is
-            // ignored; stores.json supplies the authoritative local Coin price.
-            let item_id = i32::try_from(request.initial_dwords[0]).unwrap_or(-1);
-            let quantity = request.trailing_dwords[0];
-            let transaction_id = request.trailing_dwords[2];
-            // F3: the Station Cash window a display opened buys its bundle with Station Cash.
-            let busy = self.activity_busy();
+            let in_reach = match self.npc_coin_shop.as_ref().and_then(|shop| shop.open_stop()) {
+                Some((actor, run)) => run.is_none_or(|run| self.current_visit().is_some_and(|(now, _)| now == run))
+                    && self.npc_interaction.as_ref().is_some_and(|menu| {
+                        menu.in_reach_of_active(actor, character.zone_id, character.position)
+                    }),
+                None => self.display_in_reach(request.context_dwords, character),
+            };
+            let vehicle = self.sc_vehicle(request.initial_dwords[0]);
+            let busy = self.activity_busy() || !in_reach || vehicle.is_err();
             // Both buys below adopt the shop's inventory, so it starts from the live bag.
             if let Some(shop) = self.npc_coin_shop.as_mut() {
                 shop.sync_inventory(self.inventory.clone());
+                shop.sync_pet_room(self.pets.room());
             }
             let housing = &mut self.housing;
             if let Some(shop) = self.npc_coin_shop.as_mut()
                 && let Some(paid) = shop.buy_open_bundle(
-                    request.initial_dwords[0],
-                    quantity,
-                    transaction_id,
+                    &request,
                     busy,
                     &mut |deed, commit| housing.as_mut()?.grant_deed(character.guid, deed, commit),
                 )
@@ -1591,13 +1643,22 @@ impl Gameplay {
                 if paid.changed {
                     self.inventory = shop.inventory().clone();
                 }
-                return Ok(Some(Outcome {
+                let mut out = Outcome {
                     replies: paid.replies,
                     changed: paid.changed,
                     granted_items: paid.granted,
                     ..Outcome::default()
-                }));
+                };
+                if out.changed && let Ok(Some(item)) = vehicle {
+                    self.adopt_vehicles(&mut out, Some(item));
+                }
+                return Ok(Some(out));
             }
+            // (R) Legacy coin fixtures use the first trailing word as quantity.
+            // Their context does not select the coin vendor or set its price.
+            let item_id = i32::try_from(request.initial_dwords[0]).unwrap_or(-1);
+            let quantity = request.trailing_dwords[0];
+            let transaction_id = request.trailing_dwords[2];
             let Some(interaction) = &self.npc_interaction else {
                 return Ok(Some(Outcome {
                     replies: vec![crate::coin_shop::merchant_buy_result_packet(false)],
@@ -1622,7 +1683,6 @@ impl Gameplay {
                     ..Outcome::default()
                 }));
             };
-            shop.sync_pet_room(self.pets.room());
             let outcome = if let Some(result_code) = refusal_code {
                 shop.refuse_vendor_buy(transaction_id, result_code)
             } else {

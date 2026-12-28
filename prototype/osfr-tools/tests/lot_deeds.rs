@@ -163,7 +163,10 @@ impl Content {
         )
         .unwrap();
         let inventory = round70_inventory();
-        let rows = [BOG_SHORE_DEED, SEASIDE_DEED].map(|id| {
+        let rows = [
+            BOG_SHORE_DEED, SEASIDE_DEED, 17_567, 17_182, 2_213, 2_214, 11_110, 11_140,
+        ]
+        .map(|id| {
             let record = inventory.definition_record(id).expect("deed catalogue row");
             item_catalogue::row(id, record.to_vec())
         });
@@ -365,6 +368,78 @@ fn seaside_survives_farm_backfill_without_a_new_kit_or_a_second_charge() {
     );
 }
 
+/// In particular, the corrected Blackspore House bundle must not resolve to the free Condo,
+/// and the Blackspore Lot (property 1) is distinct from both.
+#[test]
+fn paid_houses_coexist_with_the_starter_and_open_at_their_own_spawns() {
+    let content = Content::new();
+    let mut remaining = 2_000;
+    let mut game = content.game_with_balance(remaining);
+    let grant = [127, 0, 23, 0];
+    game.handle_in_world(&grant, &character(), 1_000).unwrap();
+    let bag = game.state().inventory;
+    let mut now = 2_000;
+    for (deed, property, price) in [
+        (17_567, 1, 75),
+        (17_182, 9, 75),
+        (2_213, 27, 137),
+        (2_214, 26, 188),
+        (11_110, 22, 238),
+        (11_140, 28, 375),
+    ] {
+        let paid = game
+            .handle_in_world(&order(deed as u32, deed), &character(), now)
+            .unwrap();
+        assert_eq!(
+            order_result(&paid.replies),
+            (station_cash::ORDER_SUCCESS, price)
+        );
+        remaining -= price;
+        let state = game.state();
+        assert_eq!(balance(&state), remaining);
+        assert_eq!(state.inventory, bag);
+        assert!(owned_properties(&state).contains(&property), "deed {deed}");
+        let again = game
+            .handle_in_world(&order(property as u32, deed), &character(), now + 1)
+            .unwrap();
+        assert_eq!(order_result(&again.replies), (station_cash::ORDER_FAILURE, 0));
+        assert_eq!(game.state(), state);
+        now += 2;
+    }
+    let saved = game.state();
+    let mut properties = owned_properties(&saved);
+    properties.sort_unstable();
+    assert_eq!(properties, [1, 9, 22, CONDO, 26, 27, 28, 34]);
+    let mut game = content.game(Some(saved));
+    let retry = game.handle_in_world(&grant, &character(), now).unwrap();
+    assert!(!retry.changed);
+    let lots = game.state().housing.unwrap().lots;
+    // Sanctuary-BubbaJoeX Housing zones, except Blackspore House uses Lxzxrus Y=15.
+    // Spawns outside the placement box are not fixture positions; do not clamp them.
+    let neg_x = [-1.0, 0.0, 0.0, 0.0];
+    let pos_y = [0.0, 1.0, 0.0, 0.0];
+    for (property, scene, position, rotation) in [
+        (1, "hsg_emptylot_blackspore_01", [444.3, 5.2, 429.3, 0.0], neg_x),
+        (9, "hsg_emptylot_gl_valley_01", [445.6, -1.02, 431.4, 0.0], neg_x),
+        (22, "hsg_hum_blackspore_01", [639.77, 15.0, 557.0, 0.0], neg_x),
+        (26, "hsg_hum_deluxe_01", [444.9, -0.4, 405.5, 0.0], neg_x),
+        (27, "hsg_hum_economy_01", [792.74, 0.0, 762.4, 0.0], pos_y),
+        (28, "hsg_hum_sg_night_club_01", [560.9, 100.0, 552.2, 0.0], neg_x),
+    ] {
+        let lot = lots.iter().find(|lot| lot.property_id == property).unwrap();
+        assert!(lot.fixtures.is_empty());
+        now += 1;
+        let entered = game
+            .handle_in_world(&enter(lot.lot_guid), &character(), now)
+            .unwrap()
+            .scene_zoning
+            .expect("a saved paid lot is enterable");
+        assert_eq!(entered.scene, scene);
+        assert_eq!(entered.position, position);
+        assert_eq!(entered.rotation, rotation);
+    }
+}
+
 #[test]
 fn a_short_wallet_buys_no_lot() {
     let content = Content::new();
@@ -521,7 +596,7 @@ fn a_deed_that_names_two_lots_is_refused() {
 
 /// The data gate: every recorded deed is a Type 16 catalogue row whose NameId is the lot's
 /// name_id (no mismatch is recorded), and every deed the Marketplace lists names exactly one
-/// enabled, non-starter lot that an original store bundle sold.
+/// enabled, non-starter lot with a documented Marketplace bundle.
 #[test]
 fn shipped_deeds_name_their_lot_and_only_sold_lots_are_listed() {
     let houses = HousingContent::bundled().unwrap();
@@ -569,6 +644,8 @@ fn shipped_deeds_name_their_lot_and_only_sold_lots_are_listed() {
         let lot = lots[0];
         assert!(lot.enabled, "property {} is disabled", lot.property_id);
         assert_ne!(lot.property_id, houses.starter_property_id);
+        assert!(!lot.granted_with_starter);
+        assert_eq!(listing.name_id, lot.name_id as u32, "deed {}", listing.item_id);
         let deed = lot.deed.as_ref().unwrap();
         assert!(
             !deed.store_bundle_ids.is_empty(),
@@ -602,7 +679,10 @@ fn shipped_deeds_name_their_lot_and_only_sold_lots_are_listed() {
         listed.push(lot.property_id);
     }
     listed.sort_unstable();
-    assert_eq!(listed, vec![3, 4, 5, 6, 10, 14, 16, 19, 20, 21]);
+    assert_eq!(
+        listed,
+        [1, 3, 4, 5, 6, 9, 10, 14, 16, 19, 20, 21, 22, 26, 27, 28]
+    );
 }
 
 /// 66/1 asks the housing session without committing: an unowned lot previews at its price and

@@ -744,6 +744,71 @@ local function runCommand(command)
       result.handler_quit = true
     end
     return result
+  elseif name == "marketplace" then
+    -- Read the movie's inputs, not its setters: rebuilding the tree selects
+    -- categories, and ParseDs itself writes a global row counter.
+    local market = MarketplaceHandler
+    local coin = market.displayMode == MarketplaceEnum.COIN_STORE
+    local handler = coin and CoinStoreHandler or StoreHandler
+    local function controls(source)
+      local ds = DsTable.Find(source)
+      if not ds then return { source = source, missing = true } end
+      local result = { source = source, count = ds:GetRowCount(), columns = ds:GetColumnCount() }
+      local rows, size = {}, 0
+      for i = 0, math.min(result.count, 32) - 1 do
+        local ok, row = pcall(DataSourceMethods.SerializeRow, DataSourceMethods, ds, i,
+                              ItemDisplay.keyvalDelim, ItemDisplay.propDelim)
+        if not ok then
+          result.error = text(row)
+          break
+        end
+        size = size + #row
+        if size > 8192 then break end
+        rows[#rows + 1] = row
+      end
+      result.data = table.concat(rows, ItemDisplay.itemDelim)
+      result.truncated = #rows < result.count
+      return result
+    end
+    local result = {
+      ok = true, shown = market.boolIsShown, mode = market.displayMode,
+      sorts = controls(market.dsSortOptions), activeSort = controls(market.dsSortState),
+      filters = controls(market.dsFilters), activeFilters = controls(handler.dsFilterState or market.dsFilterState),
+      categories = {}, rows = {},
+    }
+    if not market.boolIsShown or not (coin or market.displayMode == MarketplaceEnum.STORE
+                                      or market.displayMode == MarketplaceEnum.STORE_SC) then
+      return result
+    end
+    result.category = coin and handler.curSelectedCategory or market.curCatId
+    for entry in (coin and handler.treeData or market.treeData):gmatch("(.-)~~") do
+      if #result.categories >= 256 then
+        result.moreCategories = true
+        break
+      end
+      result.categories[#result.categories + 1] = {
+        id = entry:match("catId~([^|]+)"), name = entry:match("catText~([^|]+)"),
+        parent = entry:match("parentCatId~([^|]+)"), count = tonumber(entry:match("itemCount~(%d+)")),
+      }
+    end
+    result.source = coin and handler.currentViewDs or handler:GetCurrentViewDatasourceString()
+    local ds = DsTable.Find(result.source)
+    if ds then
+      result.count = ds:GetRowCount()
+      result.offset = math.max(tonumber(handler.curOffset) or 0, 0)
+      local limit = math.min(tonumber(handler.curRowCount) or 0, 24)
+      local fields = coin and {0, 2, 21, 23} or {0, 2, 3, 5, 9, 10, 19, 20, 28, 29, 30, 31}
+      for row = result.offset, math.min(result.offset + limit, result.count) - 1 do
+        local item = {}
+        for _, col in ipairs(fields) do
+          if col < ds:GetColumnCount() then
+            item[ds:GetColumnName(col)] = text(ds:GetData(row, col))
+          end
+        end
+        result.rows[#result.rows + 1] = item
+      end
+    end
+    return result
   elseif name == "merchant" then
     -- Read the same shelf as NpcMerchantV2:SetDataInSwfByIndex. The data source
     -- can outlive the window or its Buy tab, so don't report cached stock then.

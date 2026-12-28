@@ -25,17 +25,9 @@ mod marketplace_groups;
 mod scratch;
 use marketplace_groups::{bundle_groups, group};
 
-fn inventory_content() -> PathBuf {
-    std::env::var_os("OSFR_STATION_CASH_CONTENT")
-        .map(PathBuf::from)
-        .unwrap_or_else(|| {
-            PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("../../../lab/reports/round70-native-20261016T061000Z/content")
-        })
-}
-
 fn shipped_shop() -> CoinShop {
-    let directory = inventory_content();
+    // The old capture predates the seasonal stock. Exercise the shipped PC supplement too.
+    let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
     let inventory = Inventory::load(&directory, None).expect("item content loads");
     let stores = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content/stores.json");
     let catalogue = StoreCatalogue::load(&stores).expect("store catalogue loads");

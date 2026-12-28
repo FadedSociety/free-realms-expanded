@@ -182,10 +182,8 @@ impl Gameplay {
     }
 
     /// C3: a restore row gives health and energy at once or over time through the encounter
-    /// engine. A shared potion also uses the gateway's group-heal route
-    /// for the health part (the user's group in the same place). The key is this use's own, so
-    /// every shared potion heals once. The energy half is the user's alone (R): the group route
-    /// carries health only.
+    /// engine. A shared potion gives the full amounts once to nearby group members,
+    /// centred on the drinker, not the target of the item-bar request.
     fn apply_restore(
         &mut self,
         restore: crate::item_bar::Restore,
@@ -220,9 +218,11 @@ impl Gameplay {
                 engine.restore_player_energy_over_time(rest, restore.over_ms, now_ms);
             }
         }
-        if restore.shared && health > 0 {
-            out.group_heal = Some(crate::encounter::GroupHeal::percent(
+        if restore.shared && !engine.in_rehearsal() {
+            out.group_heal = Some(crate::encounter::GroupHeal::restore(
                 health,
+                energy,
+                restore.share_radius.map(|radius| (character.position, radius)),
                 (SHARED_POTION | character.guid, now_ms),
             ));
         }

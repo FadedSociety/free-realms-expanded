@@ -10,8 +10,8 @@ every fixture category on the Marketplace Housing shelf so each row maps to a ca
 
 Rules, all (R):
 
-* Only rows the community table lists are touched; a fixture the table omits keeps whatever
-  row it had (these seven have none).
+* Only rows the community table lists are touched. A newer shop audit, including a reward-only
+  or a captured Coin Shop row, always takes precedence over this fallback.
 * An existing Station Cash price (the wiki-priced fixtures) wins; the item Cost is only the
   fallback where the shop has no rule.
 * A listed fixture with no Legacy Cost (53 rows, 48 of them not yet priced) is left alone: a
@@ -39,6 +39,8 @@ from collections import Counter
 from pathlib import Path
 
 sys.dont_write_bytecode = True
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from build_housing_fixtures import fixture_model
 PROJECT = Path(__file__).resolve().parents[1]
 LAB = PROJECT.parent / "lab"
 
@@ -162,10 +164,13 @@ def plan(fixtures, coin, items, models, rows, stock):
         category = fixture["category"]
         item = items.get(item_id)
         row = by_id.get(item_id)
+        if row and TAG not in row["source_tags"] and row.get("price_provenance"):
+            excluded.append((item_id, category, "audited separately"))
+            continue
         if item is None or row is None:
             raise SystemExit(f"listed fixture {item_id} has no item definition or store row")
         # Prove the id key on every run: the pinned item definition is the fixture's item.
-        model = (item.get("ModelName") or "").strip().lower()
+        model = fixture_model(item)
         if models.get(model) != fixture["model_id"]:
             raise SystemExit(
                 f"listed fixture {item_id}: item model {model!r} does not map to "
@@ -177,7 +182,10 @@ def plan(fixtures, coin, items, models, rows, stock):
             or row.get("category_id") != int(category)
         ):
             raise SystemExit(f"listed fixture {item_id}: category disagrees with the fixture")
-        if row.get("tint_group_id") != coin_row.get("TintGroupId"):
+        # A later Marketplace pass can supply its own picker (e.g. bundle 4169).
+        # Compare the captured coin group, not the active Marketplace palette.
+        recorded = (row.get("price_provenance") or {}).get("coin_store", row)
+        if recorded.get("tint_group_id") != coin_row.get("TintGroupId"):
             raise SystemExit(f"listed fixture {item_id}: tint group disagrees with the coin store")
         per_category[category] += 1
         cost = item.get("Cost")
@@ -268,6 +276,10 @@ def update_header(lines, fixtures):
     categories = sorted(
         {int(fixture["category"]) for fixture in fixtures if fixture["category"] != BOOMBOX_CATEGORY}
     )
+    # Later catalogues split Housing into child shelves. Restoring all category
+    # keys to the parent would shadow those children and break navigation.
+    if any(item.get("parent_id") == HOUSING_SHELF for item in shelved["item_shelves"]):
+        return
     merged = sorted(set(shelf.get("item_category_ids") or []) | set(categories))
     if len(merged) > 256 or 0 in merged:
         raise SystemExit(f"Housing shelf categories are out of bounds: {merged}")

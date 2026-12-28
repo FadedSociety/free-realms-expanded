@@ -341,6 +341,35 @@ fn a_disabled_recipe_requires_the_vendor_even_while_its_button_is_unlocked() {
 }
 
 #[test]
+fn housing_window_buys_login_and_added_stock_but_not_the_pack_or_wheel_copy() {
+    use osfr_tools::game_rules::{GameRuleSet, MembershipState};
+    let fixture = VendorFixture::for_vendor(&fixture_root(), "housing-window", ANDREA, "briarwood.json");
+    let mut gateway = connect_with(
+        fixture.reference(), fixture.character(), fixture.content(), fixture.state(200_000, false),
+    );
+    let updates = send(&mut gateway, &[165, 0, 8, 0]);
+    let records = dynamic_records(updates.last().unwrap());
+    assert!(records.contains(&(7455, [7455, 147, 0], [0; 3])));
+    assert!(!records.iter().any(|row| row.0 == 2929), "static Small Launch Pad must not repeat");
+    for (member, pad, block) in [(false, 75_000, 200), (true, 67_500, 180)] {
+        gateway.set_game_rules(GameRuleSet::new(MembershipState::new(member, None), Default::default()));
+        for (id, price) in [(2929, pad), (7455, block)] {
+            let before = inventory_of(&gateway);
+            let receipt = gateway_vendor::completions(&send(&mut gateway, &coin_buy_packet(0, u32::MAX, id, 1)));
+            assert_eq!((receipt[0].result, receipt[0].price), (osfr_tools::coin_shop::RESULT_SUCCESS, price));
+            let after = inventory_of(&gateway);
+            assert_eq!(after.coins, before.coins - price);
+            assert_eq!(count_definition(&after, id), count_definition(&before, id) + 1);
+        }
+    }
+    for id in [7466, 9047, 8851] {
+        let before = inventory_of(&gateway);
+        send(&mut gateway, &coin_buy_packet(0, u32::MAX, id, 1));
+        assert_eq!(inventory_of(&gateway), before, "unlisted copy {id}");
+    }
+}
+
+#[test]
 fn window_uses_store_cost_and_live_membership_not_the_old_captured_cost() {
     use osfr_tools::game_rules::{GameRuleSet, MembershipState};
     let fixture = VendorFixture::for_vendor(&fixture_root(), "f3-price", ANDREA, "briarwood.json");

@@ -84,7 +84,9 @@ impl Gameplay {
             out.replies.push(chat::system(&Denied::Busy.message()));
             return Ok(Some(out));
         }
-        if let Some((id @ (422872 | 420986), _)) = self.npc_table().and_then(|v| v.actor_name_at(target)) {
+        if let Some((id @ (422872 | 420986), _)) = self.npc_table()
+            .and_then(|v| v.actor_name_at(character.zone_id, target))
+        {
             return self.snowball_click(character.guid, target, id, position, now_ms).map(Some);
         }
         let name = name.as_deref().unwrap_or("plant");

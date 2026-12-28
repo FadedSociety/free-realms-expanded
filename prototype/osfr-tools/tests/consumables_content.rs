@@ -102,19 +102,24 @@ fn the_shipped_rows_load_through_the_real_loader_with_their_client_checked_value
     assert_eq!(veal.cooldown_ms, 1_800_000);
     assert!(veal.single_use);
 
-    // 4042 Bark Berries: the brief's transformation treat.
     let berries = effects.get(4042).expect("Bark Berries");
-    assert!(matches!(
-        berries.effect,
-        EffectKind::Transform {
-            model_id: 169,
-            poof_effect_id: 21,
-            duration_ms: 1_800_000,
-            icon_id: 3843,
-        }
-    ));
+    // Despite the name, the original tooltip promises a fluffy dog (wiki rev 37153).
+    let ice = effects.get(4047).expect("Sharking Shaved Ice");
     assert_eq!((berries.name_id, berries.description_id), (1201, 2772));
-    assert_eq!(berries.cooldown_ms, 1_800_000);
+    assert_eq!((ice.name_id, ice.description_id), (1206, 3134));
+    for (treat, model) in [(berries, 169), (ice, 364)] {
+        assert!(matches!(
+            treat.effect,
+            EffectKind::Transform {
+                model_id,
+                poof_effect_id: 21,
+                duration_ms: 1_800_000,
+                icon_id: 3843,
+            } if model_id == model
+        ));
+        assert_eq!(treat.cooldown_ms, 1_800_000);
+        assert!(treat.single_use);
+    }
 
     let cakes = osfr_tools::placed_cakes::Catalogue::load(&directory).unwrap();
     let (mut heals, mut auras) = (0, 0);

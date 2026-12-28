@@ -172,7 +172,9 @@ fn unbound_pet_definition() -> Vec<u8> {
 /// Add the fixture-only type-2 row and price it in the fixture's own vendor copy.
 fn stock_unbound_pet(fixture: &VendorFixture) {
     fixture.define_item(UNBOUND_PET, &unbound_pet_definition());
-    fixture.stock_price_coins(&[(UNBOUND_PET, 10_000)]);
+    // A vendor with no saleable stock has no Shop choice. Keep Fritz on the
+    // shelf so the refused order exercises item eligibility in an open window.
+    fixture.stock_price_coins(&[(BOUND_PET, 432), (UNBOUND_PET, 10_000)]);
     let inventory = Inventory::load(fixture.content(), None).expect("fixture inventory loads");
     assert_eq!(
         inventory
@@ -200,10 +202,7 @@ fn an_unbound_pet_item_is_refused_through_the_real_165_4_buy() {
     stock_unbound_pet(&fixture);
     let mut gateway = connect(&fixture, fixture.state(START_COINS, false));
     let replies = open_shop(&fixture, &mut gateway);
-    assert!(
-        !advertised_items(&replies).contains(&(UNBOUND_PET as u32)),
-        "the merchant window advertised a pet item the shop refuses"
-    );
+    assert_eq!(advertised_items(&replies), [BOUND_PET as u32]);
 
     let sale = seed_buy_back(&mut gateway);
     let before = gateway.snapshot();
@@ -245,7 +244,7 @@ fn an_unbound_pet_item_is_refused_through_the_real_66_43_buy() {
     // No shipped vendor stocks an unbound pet item, so this copy defines and stocks one.
     stock_unbound_pet(&fixture);
     let mut gateway = connect(&fixture, fixture.state(START_COINS, false));
-    open_shop(&fixture, &mut gateway);
+    assert_eq!(advertised_items(&open_shop(&fixture, &mut gateway)), [BOUND_PET as u32]);
 
     let sale = seed_buy_back(&mut gateway);
     let before = gateway.snapshot();

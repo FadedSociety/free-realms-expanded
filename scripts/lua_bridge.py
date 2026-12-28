@@ -14,6 +14,7 @@ Usage:
   python scripts/lua_bridge.py <run> chat "realm goto samantha"
   python scripts/lua_bridge.py <run> interact
   python scripts/lua_bridge.py <run> merchant
+  python scripts/lua_bridge.py <run> marketplace
   python scripts/lua_bridge.py <run> demo
 
 The run must have been launched with run-local-baseline.py --lua-probe; the
@@ -262,6 +263,7 @@ def main(argv=None) -> int:
     exitbar = sub.add_parser("exitbar", help="the minigame Leave bar's window; --press runs its Leave")
     exitbar.add_argument("--press", action="store_true")
     exitbar.add_argument("--handler", action="store_true", help="run MiniGameHandler:QuitGame instead")
+    sub.add_parser("marketplace", help="read store sort/filter data, categories and current display order")
     merchant = sub.add_parser("merchant", help="read the open coin merchant's Buy tab without selecting items")
     merchant.add_argument("--offset", type=int, default=0, help="zero-based first row; continue with nextOffset")
     games = sub.add_parser("games", help="the Games window's tiles and a category's rows; --open shows it")
@@ -288,6 +290,8 @@ def main(argv=None) -> int:
                 result = bridge.chat(args.text)
             elif args.command == "exitbar":
                 result = bridge.wait(bridge.send("exitbar", press=args.press, handler=args.handler))
+            elif args.command == "marketplace":
+                result = bridge.request("marketplace")
             elif args.command == "merchant":
                 result = bridge.wait(bridge.send("merchant", offset=args.offset))
             elif args.command == "games":

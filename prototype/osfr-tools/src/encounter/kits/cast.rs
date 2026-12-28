@@ -480,11 +480,11 @@ impl EncounterEngine {
             out.group_heal = Some(GroupHeal {
                 percent: 0,
                 kill: (me, now_ms),
-                skill: Some(GroupSkill {
+                source: GroupSource::Skill {
                     origin: position,
                     radius: ability.group_radius,
                     cast: Some((ability.clone(), strike.group_heal)),
-                }),
+                },
             });
         }
         if let Some((count, ms, damage, every_ms)) = strike.summon {
@@ -583,11 +583,11 @@ impl EncounterEngine {
                     let group = out.group_heal.get_or_insert_with(|| GroupHeal {
                         percent: 0,
                         kill: (self.me(), now_ms),
-                        skill: Some(GroupSkill {
+                        source: GroupSource::Skill {
                             origin,
                             radius: table.rider_defaults.group_radius,
                             cast: None,
-                        }),
+                        },
                     });
                     group.percent = group.percent.saturating_add(t.heal_pct).min(100);
                 }

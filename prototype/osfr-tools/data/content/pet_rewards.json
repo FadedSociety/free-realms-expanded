@@ -2937,6 +2937,14 @@
    "reason": "An event or retired pet (B3, scripts/event_items.py): its source is its event's shop or the gift catalog (B2, GC), not an earn ladder (R)."
   },
   {
+   "item_id": 911344,
+   "reason": "The Team Werewolf Bundle (911016) grants the Darkmatter Wolf directly on the Halloween SC shelf, not an earn ladder."
+  },
+  {
+   "item_id": 911350,
+   "reason": "The Spring Chicken Pack grants the Spring Chick Pet Pal directly (Free Realms article 2146; Fanbyte FR_Item:Spring_Chicken_Pack), not an earn ladder."
+  },
+  {
    "item_ids": [
     2171,
     2172,

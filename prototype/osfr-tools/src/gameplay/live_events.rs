@@ -72,7 +72,23 @@ fn read_events(path: &Path) -> io::Result<BTreeSet<u32>> {
     Ok(events.open)
 }
 
-const MERCHANT_HOUR_MS: u64 = 3_600_000;
+// The filmed timer still reads 01:22:59 (6tprZb9SDgM 02:12). (R) Allow two
+// hours of sales and an hour away. Clock-derived visits agree across logins.
+const VISIT_MS: u64 = 7_200_000;
+pub(super) const CYCLE_MS: u64 = 10_800_000;
+
+/// Two phases per run: trading, then away. Round a live countdown up to the next second.
+fn merchant_phase(ms: u64) -> (u64, u32) {
+    let left = VISIT_MS.saturating_sub(ms % CYCLE_MS);
+    ((ms / CYCLE_MS) * 2 + u64::from(left == 0), left.div_ceil(1_000) as u32)
+}
+
+/// Advance each town's shelf once per circuit, regardless of that circuit's starting town.
+pub(super) fn merchant_shelf(run: u64, actor: u64) -> Option<u64> {
+    let stops = &npc_interaction::MERCHANT_STOPS;
+    let ordinal = stops.iter().position(|stop| stop.0 == actor)?;
+    Some(run - run % stops.len() as u64 + ordinal as u64)
+}
 
 /// What this session has applied of `events.json` and the event calendar. Never saved.
 #[derive(Clone, Default)]
@@ -89,7 +105,7 @@ pub(super) struct EventWatch {
     unsettled: bool,
     /// A new daily quest can open at midnight without changing the active season.
     local_day: Option<i64>,
-    merchant_hour: Option<u64>,
+    merchant_phase: Option<u64>,
     // PC 421164: ammunition is a temporary buff, not a tradable Snowball.
     snowballs_until: u64,
     toppling: Option<(u64, u64)>,
@@ -377,15 +393,10 @@ impl Gameplay {
         self.tick_live_events(0, None);
     }
 
-    /// Checkout can arrive between the UTC boundary and the next one-second poll.
-    /// Leave the stock, actor and Atlas refresh to that poll, including its client replies.
-    pub(super) fn expire_stale_merchant_menu(&mut self) {
-        if let Some(hour) = self.event_watch.merchant_hour
-            && self.event_watch.clock.unwrap_or_else(unix_now_ms) / MERCHANT_HOUR_MS != hour
-            && let Some(menu) = &mut self.npc_interaction
-        {
-            menu.close_visiting_menu();
-        }
+    /// Only trade in the visit the scene has applied. A checkout can precede the next poll.
+    pub(super) fn current_visit(&self) -> Option<(u64, u32)> {
+        let (phase, left) = merchant_phase(self.event_watch.clock.unwrap_or_else(unix_now_ms));
+        (left > 0 && self.event_watch.merchant_phase == Some(phase)).then_some((phase / 2, left))
     }
 
     /// Apply a changed `events.json` to the quest engine, at most one stat per
@@ -427,25 +438,36 @@ impl Gameplay {
             }
         };
         let unix_ms = self.event_watch.clock.unwrap_or_else(unix_now_ms);
-        // (R) One hour per town, no gap. UTC slots keep reconnects, restarts and
-        // concurrent players on the same visit, independent of session uptime.
-        let hour = unix_ms / MERCHANT_HOUR_MS;
-        let previous = self.event_watch.merchant_hour.replace(hour);
-        let rotated = previous != Some(hour);
+        let (phase, left) = merchant_phase(unix_ms);
+        let previous = self.event_watch.merchant_phase.replace(phase);
+        let rotated = previous != Some(phase);
         let mut atlas_changed = false;
         if rotated {
-            let stops = npc_interaction::MERCHANT_STOPS;
-            let (id, stone, town) = stops[(hour % stops.len() as u64) as usize];
+            let (id, stone, town) = if left > 0 {
+                let stops = &npc_interaction::MERCHANT_STOPS;
+                let run = phase / 2;
+                // (R) Vary the starting town each circuit, with no duplicate stops within it.
+                let circuit = run / stops.len() as u64;
+                let shift = circuit.wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 32;
+                stops[((run + shift) % stops.len() as u64) as usize]
+            } else {
+                // Actor zero matches no spawn. None is reserved for offline catalogue inspection.
+                (0, 0, "")
+            };
             if let Some(view) = self.npc_visibility.as_mut() {
                 view.merchant_visit(id);
             }
             if let Some(menu) = self.npc_interaction.as_mut() {
-                menu.merchant_visit(id, hour / stops.len() as u64);
+                menu.merchant_visit(id);
             }
-            self.expire_visiting_stock(out.as_deref_mut());
+            if self.npc_coin_shop.as_mut().is_some_and(|shop| shop.expire_visit())
+                && let Some(out) = out.as_deref_mut()
+            {
+                out.replies.push(vec![66, 0, 46, 0]);
+            }
             atlas_changed = self.warp.merchant_visit(stone);
-            if atlas_changed && previous.is_some() && let Some(out) = out.as_deref_mut() {
-                out.replies.push(chat::system(&format!(
+            if left > 0 && previous.is_some() && let Some(out) = out.as_deref_mut() {
+                out.replies.push(chat::broadcast(&format!(
                     "The Mysterious Merchant has appeared in {town}!"
                 )));
             }
@@ -736,6 +758,28 @@ mod tests {
         let _ = fs::remove_dir_all(&path);
         fs::create_dir_all(&path).unwrap();
         path
+    }
+
+    #[test]
+    fn a_visit_closes_between_polls_and_the_next_waits_for_its_spawn() {
+        let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let mut game = Gameplay::load(&content, None).unwrap();
+        game.set_event_clock(Some(0));
+        game.load_live_events();
+        assert_eq!(game.current_visit(), Some((0, 7_200)));
+        game.set_event_clock(Some(3_600_000));
+        assert_eq!(game.current_visit(), Some((0, 3_600)));
+        game.set_event_clock(Some(7_199_999));
+        assert_eq!(game.current_visit(), Some((0, 1)));
+        game.set_event_clock(Some(7_200_000));
+        assert_eq!(game.current_visit(), None);
+        game.tick_live_events(2_000, None);
+        game.set_event_clock(Some(10_799_999));
+        assert_eq!(game.current_visit(), None);
+        game.set_event_clock(Some(10_800_000));
+        assert_eq!(game.current_visit(), None);
+        game.tick_live_events(4_000, None);
+        assert_eq!(game.current_visit(), Some((1, 7_200)));
     }
 
     #[test]

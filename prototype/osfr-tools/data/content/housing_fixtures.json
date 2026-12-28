@@ -3061,6 +3061,17 @@
       "provenance": "legacy-data:FreeRealms-Legacy@9e08202 ClientItemDefinitions.json Id=16871; client Models.txt id 563"
     },
     {
+      "fixture_definition_id": 16872,
+      "item_definition_id": 16872,
+      "model_id": 3041,
+      "category": "57",
+      "lua_call": "",
+      "texture_alias": "fun-swimmingpoolbasic-L1",
+      "tint_alias": "dyetint",
+      "default_tint_id": 233,
+      "provenance": "Lxzxrus-Free-Realms-Server@37ef17587d43e9b33bfb10e5484518f61a82c6be (AGPL-3.0) src/Resources/ClientItemDefinitions.json Id=16872; client Models.txt id 3041"
+    },
+    {
       "fixture_definition_id": 16873,
       "item_definition_id": 16873,
       "model_id": 3043,
@@ -3074,13 +3085,13 @@
     {
       "fixture_definition_id": 16874,
       "item_definition_id": 16874,
-      "model_id": 564,
+      "model_id": 2216,
       "category": "57",
       "lua_call": "",
-      "texture_alias": "scaffolding-ramp_small_02-L1",
+      "texture_alias": "hsg-platformramplow-L1",
       "tint_alias": "dyetint",
       "default_tint_id": 0,
-      "provenance": "legacy-data:FreeRealms-Legacy@9e08202 ClientItemDefinitions.json Id=16874; client Models.txt id 564"
+      "provenance": "Lxzxrus-Free-Realms-Server@37ef17587d43e9b33bfb10e5484518f61a82c6be (AGPL-3.0) src/Resources/ClientItemDefinitions.json Id=16874; client Models.txt id 2216; (R) PC Images.txt 6618 ramp alias"
     },
     {
       "fixture_definition_id": 16875,
@@ -3985,6 +3996,17 @@
       "provenance": "legacy-data:FreeRealms-Legacy@9e08202 ClientItemDefinitions.json Id=18135; client Models.txt id 3090"
     },
     {
+      "fixture_definition_id": 18136,
+      "item_definition_id": 18136,
+      "model_id": 3072,
+      "category": "57",
+      "lua_call": "",
+      "texture_alias": "fun-pooltoilet-L1",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "Lxzxrus-Free-Realms-Server@37ef17587d43e9b33bfb10e5484518f61a82c6be (AGPL-3.0) src/Resources/ClientItemDefinitions.json Id=18136; client Models.txt id 3072"
+    },
+    {
       "fixture_definition_id": 18137,
       "item_definition_id": 18137,
       "model_id": 3074,
@@ -4489,6 +4511,325 @@
       "tint_alias": "dyetint",
       "default_tint_id": 0,
       "provenance": "B3 scripts/event_items.py row 22944; client Models.txt id 3843 (R)"
+    },
+    {
+      "fixture_definition_id": 22968,
+      "item_definition_id": 22968,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "chaos-creepylaughter-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22968; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22969,
+      "item_definition_id": 22969,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "hero-ernie-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22969; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22970,
+      "item_definition_id": 22970,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "machine-fromthetrashbin-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22970; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22971,
+      "item_definition_id": 22971,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "nature-frostfangcub-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22971; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22972,
+      "item_definition_id": 22972,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "nature-gianttoad-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22972; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22973,
+      "item_definition_id": 22973,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "machine-goingnuts-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22973; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22974,
+      "item_definition_id": 22974,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "nature-mushroomgiantboss-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22974; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22975,
+      "item_definition_id": 22975,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "order-ninjamaster-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22975; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22976,
+      "item_definition_id": 22976,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "chaos-robgoblinmage-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22976; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22977,
+      "item_definition_id": 22977,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "hero-sampotts-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22977; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22978,
+      "item_definition_id": 22978,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "chaos-scarychestthump-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22978; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22980,
+      "item_definition_id": 22980,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "machine-suddenstrike-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22980; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22981,
+      "item_definition_id": 22981,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "hero-ungafrostclaw-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22981; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22982,
+      "item_definition_id": 22982,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "order-whiskwingboots-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22982; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22983,
+      "item_definition_id": 22983,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "chaos-angryyeti-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22983; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22984,
+      "item_definition_id": 22984,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "nature-arcticfrostfang-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22984; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22985,
+      "item_definition_id": 22985,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "hero-arithefish-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22985; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22986,
+      "item_definition_id": 22986,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "hero-azure-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22986; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22987,
+      "item_definition_id": 22987,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "nature-comegetsome-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22987; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22988,
+      "item_definition_id": 22988,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "chaos-foresttrollarcher-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22988; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22989,
+      "item_definition_id": 22989,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "nature-frostfangwolf-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22989; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22990,
+      "item_definition_id": 22990,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "nature-gianteagle-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22990; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22991,
+      "item_definition_id": 22991,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "chaos-mauthedog-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22991; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22992,
+      "item_definition_id": 22992,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "hero-nirvi-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22992; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22993,
+      "item_definition_id": 22993,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "hero-nursenaia-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22993; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22994,
+      "item_definition_id": 22994,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "chaos-shadowtalonarcher-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22994; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22995,
+      "item_definition_id": 22995,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "hero-shiftytheshuffler-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22995; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22996,
+      "item_definition_id": 22996,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "order-swordwieldingninja-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22996; client Models.txt id 3916 (R)"
+    },
+    {
+      "fixture_definition_id": 22997,
+      "item_definition_id": 22997,
+      "model_id": 3916,
+      "category": "52",
+      "lua_call": "",
+      "texture_alias": "nature-wizardwand-M",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "B3 scripts/event_items.py row 22997; client Models.txt id 3916 (R)"
     },
     {
       "fixture_definition_id": 27943,
@@ -15313,6 +15654,28 @@
       "tint_alias": "dyetint",
       "default_tint_id": 0,
       "provenance": "B3 scripts/event_items.py row 911299; client Models.txt id 3822 (R)"
+    },
+    {
+      "fixture_definition_id": 911351,
+      "item_definition_id": 911351,
+      "model_id": 3763,
+      "category": "57",
+      "lua_call": "",
+      "texture_alias": "",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "Free Realms article 2146 Spring Chick Housing Item; PC text 435324, Models.txt 3763 tintchick.adr. (R) Fixture id = local item id, category from Chicken 70429."
+    },
+    {
+      "fixture_definition_id": 911352,
+      "item_definition_id": 911352,
+      "model_id": 3764,
+      "category": "57",
+      "lua_call": "",
+      "texture_alias": "",
+      "tint_alias": "dyetint",
+      "default_tint_id": 0,
+      "provenance": "Free Realms article 2146 Spring Chicken Housing Item; PC text 435323, Models.txt 3764 tintchicken.adr. (R) Fixture id = local item id, category from Chicken 70429."
     }
   ]
 }

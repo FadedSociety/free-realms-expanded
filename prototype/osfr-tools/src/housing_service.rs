@@ -9,7 +9,7 @@
 //! * the `127/2` first dword is the client's placement *selection id*. The decorate bar passes the
 //!   inventory item guid (`ScriptsBase.lua` `PopulateItems` -> `ItemSelected` ->
 //!   `House.PlaceFixture`; binding `00c0b710` parses it and calls `00ac4200`), so 127/1 binds an
-//!   owned single-unit fixture item under its own id, and 127/2 only resolves a bound id;
+//!   owned fixture stack under its own id, and 127/2 only resolves a bound id;
 //! * client readers expose fixture and item definition ids in `127/40` records. This does not
 //!   establish how the original server authorized or paired them.
 //!
@@ -218,8 +218,9 @@ pub struct HousingLotDefinition {
 }
 
 /// L046: the property deed (a Type 16 `ClientItemDefinition`) that sells one lot, with its source.
-/// `store_bundle_ids` are the original Marketplace bundles whose entry is this deed, kept as
-/// provenance: the revival lists a deed under its own item id, like every ride (R).
+/// `store_bundle_ids` records Marketplace bundle provenance, including corrections documented
+/// in `source` (4709 names Blackspore but originally references the Condo). The revival lists
+/// each deed under its own item id, never under these historical bundle ids (R).
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct LotDeed {
@@ -324,7 +325,7 @@ pub struct HousingContent {
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct StarterKit {
-    /// Granted as its own single-unit row, never merged into a stack, so it can be placed.
+    /// Granted as its own single-unit row, never merged into an existing stack.
     pub item_id: i32,
     /// The item each standing fixture stands for; a pickup returns one unit of it.
     pub placed_item_id: i32,
@@ -669,10 +670,11 @@ pub struct OwnedInstance {
 
 /// The live-inventory seam. `Inventory` implements it below; tests and the gateway can supply the
 /// same shape without private content. Implementations must apply a mutation atomically: a
-/// `consume`/`return_instance` that returns `Err` must leave the stock unchanged.
+/// `consume_placement`/`return_instance` that returns `Err` must leave the stock unchanged.
 pub trait FurnitureStock {
     fn instances(&self) -> Vec<OwnedInstance>;
-    fn consume(&mut self, instance_id: u32, quantity: u32) -> Result<(), ServiceError>;
+    /// Spend one unit. If its stack survives, reserve `placed_id` for the split unit.
+    fn consume_placement(&mut self, instance_id: u32, placed_id: u32) -> Result<(), ServiceError>;
     fn return_instance(&mut self, definition_id: i32, tint_id: i32) -> Result<(), ServiceError>;
     /// Apply all returns atomically. Implementations stage their own clone before committing.
     fn return_instances(&mut self, items: &[(i32, i32)]) -> Result<(), ServiceError>;
@@ -681,7 +683,7 @@ pub trait FurnitureStock {
     fn first_free_instance_id(&self) -> Result<u32, ServiceError>;
     /// The starter kit (L040), atomically: `ids` (strictly ascending, from
     /// `first_free_instance_id` up) are handed out. The first becomes one unit of `item_id` at
-    /// tint 0, its own row and never merged into a stack, so it can be placed; the rest stand in
+    /// tint 0, its own row and never merged into a stack; the rest stand in
     /// the new lot, so no row is added for them and the counter moves past them.
     fn grant_kit(&mut self, item_id: i32, ids: &[u32]) -> Result<(), ServiceError>;
 }
@@ -695,14 +697,19 @@ impl FurnitureStock for Inventory {
             .collect()
     }
 
-    fn consume(&mut self, instance_id: u32, quantity: u32) -> Result<(), ServiceError> {
+    fn consume_placement(&mut self, instance_id: u32, placed_id: u32) -> Result<(), ServiceError> {
         let id = i32::try_from(instance_id)
             .map_err(|_| ServiceError::UnknownInstance { instance_id })?;
-        self.consume(id, quantity)
-            .map_err(|_| ServiceError::StockRejected {
-                operation: StockOperation::Consume,
-                instance_id,
-            })?;
+        let refused = || ServiceError::StockRejected {
+            operation: StockOperation::Consume,
+            instance_id,
+        };
+        if instance_id == placed_id {
+            self.consume(id, 1).map_err(|_| refused())?;
+        } else {
+            let split_id = i32::try_from(placed_id).map_err(|_| refused())?;
+            self.consume_split_unit(id, split_id).map_err(|_| refused())?;
+        }
         Ok(())
     }
 
@@ -788,9 +795,10 @@ fn return_refused() -> ServiceError {
 
 fn owned_instance(item: &InventoryItem) -> Option<OwnedInstance> {
     let instance_id = u32::try_from(item.id).ok()?;
-    // Require a visible bag unit. Keep the total count: a partially banked
-    // stack still shares one instance ID and cannot back a placed fixture.
-    if item.spendable() <= item.consumed_count
+    // A banked or already used unit keeps the original stack id even if we place
+    // the last visible unit. Only permanent, unspent bag units may be placed.
+    if item.rental.is_some()
+        || item.spendable() <= item.consumed_count
         || item.tint < 0
         || creative::is_reserved_id(instance_id)
     {
@@ -802,6 +810,14 @@ fn owned_instance(item: &InventoryItem) -> Option<OwnedInstance> {
         tint_id: item.tint,
         count: item.count,
     })
+}
+
+fn owned_stack(stock: &dyn FurnitureStock, instance_id: u32) -> Result<OwnedInstance, ServiceError> {
+    stock
+        .instances()
+        .into_iter()
+        .find(|instance| instance.instance_id == instance_id && instance.count > 0)
+        .ok_or(ServiceError::UnknownInstance { instance_id })
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -830,11 +846,6 @@ pub enum ServiceError {
     /// The live inventory does not hold that instance.
     UnknownInstance {
         instance_id: u32,
-    },
-    /// A furniture stack of more than one unit cannot back one placed fixture.
-    StackedInstanceUnsupported {
-        instance_id: u32,
-        count: u32,
     },
     /// No fixture-configuration row covers the definition id looked up.
     FixtureDefinitionUnknown {
@@ -946,7 +957,6 @@ impl ServiceError {
                 | HousingError::NonUnitFacing,
             ) => "That placement is not valid.",
             Self::UnknownInstance { .. } => "That item is not in this character's inventory.",
-            Self::StackedInstanceUnsupported { .. } => "That item cannot be placed from a stack.",
             Self::UnresolvedSelection { .. } => "That fixture selection is no longer available.",
             Self::FixtureDefinitionUnknown { .. }
             | Self::FixtureDefinitionAmbiguous { .. }
@@ -1138,6 +1148,13 @@ pub struct FixtureConfigRow {
     /// Provenance. `capture_defaults` rows are reconstructed from an older packet-derived
     /// artifact; generated rows cite the pinned item row and the client model id.
     pub provenance: String,
+}
+
+impl FixtureConfigRow {
+    // Preview and placed actor must agree, including a purchased non-default swatch.
+    fn display_tint(&self, tint: i32) -> i32 {
+        if tint == 0 { self.default_tint_id } else { tint }
+    }
 }
 
 /// The fixture configuration table. It is content, not save state: `HousingSession::load` reads
@@ -1830,7 +1847,7 @@ impl HousingService {
     }
 
     /// (R) Bind one placement selection dword to a real furniture instance the actor owns. The
-    /// instance must exist in live inventory with a single unit and a configured fixture row.
+    /// instance must have an available unit in live inventory and a configured fixture row.
     pub fn offer(
         &mut self,
         actor_guid: u64,
@@ -1852,19 +1869,7 @@ impl HousingService {
                 .insert((actor_guid, selection_id), item_instance_id);
             return Ok(());
         }
-        let instance = stock
-            .instances()
-            .into_iter()
-            .find(|instance| instance.instance_id == item_instance_id)
-            .ok_or(ServiceError::UnknownInstance {
-                instance_id: item_instance_id,
-            })?;
-        if instance.count != 1 {
-            return Err(ServiceError::StackedInstanceUnsupported {
-                instance_id: item_instance_id,
-                count: instance.count,
-            });
-        }
+        let instance = owned_stack(stock, item_instance_id)?;
         self.config
             .row_for_item_definition(instance.definition_id)?;
         self.selections
@@ -1898,7 +1903,12 @@ impl HousingService {
                     .get(&(actor_guid, selection_id))
                     .copied()
                     .ok_or(ServiceError::UnresolvedSelection { selection_id })?;
-                self.place(actor_guid, instance_id, transform, stock)
+                let outcome = self.place(actor_guid, instance_id, transform, stock)?;
+                // A duplicate 127/2 must not spend the next unit of a surviving stack.
+                if self.catalog_item(instance_id).is_none() {
+                    self.selections.remove(&(actor_guid, selection_id));
+                }
+                Ok(outcome)
             }
             Request::Pickup { fixture_guid } => self.pickup(actor_guid, fixture_guid, stock),
             Request::PickupAll => self.pickup_all(actor_guid, stock),
@@ -2086,10 +2096,26 @@ impl HousingService {
         Ok(outcome)
     }
 
+    /// Legacy saves may have no inventory counter. Floor new ids above standing units
+    /// too, excluding visitors' lots and the separate creative catalog id range.
+    fn first_owned_id(&self, stock: &dyn FurnitureStock) -> Result<u32, ServiceError> {
+        let held = self
+            .housing
+            .fixtures()
+            .filter(|fixture| !self.has_foreign_lot(fixture.house_guid))
+            .map(|fixture| fixture.item_instance_id)
+            .filter(|&id| id < creative::SELECTOR_BASE)
+            .max()
+            .unwrap_or(0);
+        let first = stock.first_free_instance_id()?.max(held + 1);
+        if first >= creative::SELECTOR_BASE {
+            return Err(return_refused());
+        }
+        Ok(first)
+    }
+
     /// Stand the kit's fixtures in the new lot (on this staged clone) and return the ids for
-    /// `grant_kit`: the bag unit's, then one per fixture. They start at the bag's first free id
-    /// and above every id this character's lots hold, because a save without a counter floors
-    /// the bag's next id on its own rows only.
+    /// `grant_kit`: the bag unit's, then one per fixture.
     fn stand_kit(
         &mut self,
         owner_guid: u64,
@@ -2097,15 +2123,13 @@ impl HousingService {
         kit: &StarterKit,
         stock: &dyn FurnitureStock,
     ) -> Result<Vec<u32>, ServiceError> {
-        let lots = self.state().lots;
-        let held = lots.iter().flat_map(|lot| &lot.fixtures);
-        let held = held
-            .map(|fixture| fixture.item_instance_id)
-            .max()
-            .unwrap_or(0);
-        let first = stock.first_free_instance_id()?.max(held.saturating_add(1));
+        let first = self.first_owned_id(stock)?;
         let ids = (0..=kit.placed_positions.len())
-            .map(|offset| first.checked_add(u32::try_from(offset).ok()?))
+            .map(|offset| {
+                first
+                    .checked_add(u32::try_from(offset).ok()?)
+                    .filter(|&id| id < creative::SELECTOR_BASE)
+            })
             .collect::<Option<Vec<u32>>>()
             .ok_or_else(return_refused)?;
         let fixture_definition_id = self
@@ -2260,20 +2284,13 @@ impl HousingService {
                 (item, 0, placed)
             }
             None => {
-                let instance = stock
-                    .instances()
-                    .into_iter()
-                    .find(|instance| instance.instance_id == item_instance_id)
-                    .ok_or(ServiceError::UnknownInstance {
-                        instance_id: item_instance_id,
-                    })?;
-                if instance.count != 1 {
-                    return Err(ServiceError::StackedInstanceUnsupported {
-                        instance_id: item_instance_id,
-                        count: instance.count,
-                    });
-                }
-                (instance.definition_id, instance.tint_id, item_instance_id)
+                let instance = owned_stack(stock, item_instance_id)?;
+                let placed_id = if instance.count == 1 {
+                    item_instance_id
+                } else {
+                    self.first_owned_id(stock)?
+                };
+                (instance.definition_id, instance.tint_id, placed_id)
             }
         };
         let row = self.config.row_for_item_definition(definition_id)?;
@@ -2285,7 +2302,10 @@ impl HousingService {
         // the live inventory untouched, because the staged clone is dropped.
         let mut staged = self.housing.clone();
         let mut ledger = self.derive_ledger(&lot, stock);
-        if catalog.is_some() && !ledger.seed(fixture_definition_id, tint_id, [instance_id]) {
+        // Both a creative piece and a split unit have a fresh id not yet in the ledger.
+        if instance_id != item_instance_id
+            && !ledger.seed(fixture_definition_id, tint_id, [instance_id])
+        {
             return Err(HousingError::InvalidPlacement.into());
         }
         let outcome = staged.place_fixture(
@@ -2308,7 +2328,7 @@ impl HousingService {
         // drops the staged lot and leaves both sides exactly as they were. A creative piece
         // consumes nothing.
         if catalog.is_none() {
-            stock.consume(item_instance_id, 1)?;
+            stock.consume_placement(item_instance_id, instance_id)?;
         }
         self.housing = staged;
         let saved = self.housing.saved_fixtures(house_guid)?;
@@ -2652,7 +2672,7 @@ impl HousingService {
 
     /// Resolve the 127/1 selector. The decorate bar sends the inventory item guid (module note),
     /// so an unbound id is bound to itself through `offer`, which accepts only an owned
-    /// single-unit item with a fixture row on the actor's own editable lot. A stale binding is
+    /// stack with a fixture row on the actor's own editable lot. A stale binding is
     /// re-checked below; anything else fails closed. A new binding replaces the actor's others:
     /// the client holds one cursor item, and a place/pickup loop must not grow the map (pickup
     /// returns the unit under a fresh id).
@@ -2674,16 +2694,11 @@ impl HousingService {
             .get(&(actor_guid, selection_id))
             .copied()
             .ok_or(ServiceError::UnresolvedSelection { selection_id })?;
-        let item_definition_id = match self.catalog_item(instance_id) {
-            Some(item) => item,
+        let (item_definition_id, tint) = match self.catalog_item(instance_id) {
+            Some(item) => (item, 0),
             None => {
-                stock
-                    .instances()
-                    .into_iter()
-                    .find(|instance| instance.instance_id == instance_id)
-                    .filter(|instance| instance.count == 1)
-                    .ok_or(ServiceError::UnknownInstance { instance_id })?
-                    .definition_id
+                let owned = owned_stack(stock, instance_id)?;
+                (owned.definition_id, owned.tint_id)
             }
         };
         let row = self.config.row_for_item_definition(item_definition_id)?;
@@ -2699,7 +2714,7 @@ impl HousingService {
                 definition: fixture_definition_from_row(row),
                 texture_alias: row.texture_alias.clone(),
                 tint_alias: row.tint_alias.clone(),
-                tint_id: u32::try_from(row.default_tint_id)
+                tint_id: u32::try_from(row.display_tint(tint))
                     .map_err(|_| ServiceError::FixtureConfigInvalid("invalid fixture tint id"))?,
                 unknown_b: 0,
                 bytes_c: String::new(),
@@ -2788,10 +2803,7 @@ impl HousingService {
             .config
             .row_for_fixture_definition(fixture_definition_id)?;
         let [x, y, z] = placed.transform.position;
-        let tint_id = match placed.transform.tint_id {
-            0 => row.default_tint_id,
-            dyed => dyed,
-        };
+        let tint_id = row.display_tint(placed.transform.tint_id);
         let mut npc = NpcSpawn {
             actor_id: fixture_actor_guid(placed.fixture_guid),
             model_id: row.model_id,

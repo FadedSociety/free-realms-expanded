@@ -104,6 +104,15 @@ TOY = "<toy>"           # a toy figure: model hsg_toy_<first word of the icon>.a
 WOODFRAME = {441324: "hsg_circlewindow_3x3_snowflake.adr", 441538: "hsg_singledoor_3x3_snowflake.adr",
              441539: "hsg_doubledoor_3x3_snowflake.adr", 441323: "hsg_squarewindow_3x3_snowflake.adr"}
 SPEC = [
+    # Edwin (wiki rev 50067): StoreBundles 5742-5771 supply consecutive item and
+    # text IDs, but not consecutive icons. Skip Soaring Eagle, absent from his stock.
+    *[e for j, icon in enumerate((
+        7749, 7757, 7763, 7768, 7770, 7764, 7771, 7773, 7752, 7760,
+        7753, 0, 7765, 7762, 7776, 7748, 7766, 7755, 7756, 7767,
+        7750, 7797, 7769, 7751, 7758, 7759, 7754, 7761, 7775, 7772,
+    )) if icon for e in make("premium_paintings", [], 13904 + 2*j, 3017, id=22968 + j,
+                            desc=13905 + 2*j, icon=icon, idsrc=f"bundle {5742 + j}",
+                            set={"Cost": 0}, flags=["NoTrade", "NoSale"], for_="Edwin")],
     # ------------------------------------------------------------------ Super Spooktacular (halloween.json)
     *legacy(HW, [175], 22926), *legacy(HW, [182], 22927), *legacy(HW, [207], 10479), *legacy(HW, [225], 22931),
     *already(HW, [230], 17736),
@@ -111,7 +120,11 @@ SPEC = [
     *make(HW, [230], 14690, "L79166", id=79166, idsrc="Legacy 79166 (R)", icon=6917, tint=228),
     *legacy(HW, [242], 17755), *legacy(HW, [247], 10472), *legacy(HW, [248], 17752), *already(HW, [254], 22946),
     *already(HW, [255], 22948), *legacy(HW, [257], 17744), *legacy(HW, [258], 17751), *already(HW, [264], 17753),
-    *already(HW, [267], 17750), *legacy(HW, [268], 17742), *legacy(HW, [360], 79138), *legacy(HW, [361], 79514),
+    *already(HW, [267], 17750), *legacy(HW, [268], 17742),
+    # Team pack accessories are not separately saleable. The Werewolf grant is black.
+    *make(HW, [360], 7364, "L79138", id=79138, set={"Cost": 0}, flags=["NoTrade", "NoSale"]),
+    *make(HW, [361], 7363, "L79514", id=79514, set={"Cost": 0, "IconData.TintId": 264},
+          flags=["NoTrade", "NoSale", "IsTintable"]),
     *legacy(HW, [365], 78579), *legacy(HW, [369], 78582), *legacy(HW, [370], 78583), *legacy(HW, [373], 78585),
     # The 2010 costume block 22922-22952 (StoreBundles MarketingItemIds; Legacy re-numbered four of them to 79xxx).
     *make(HW, [185], 8818, "L79379", id=22922, idsrc="bundle 4990", icon=7621, tint=228),
@@ -164,11 +177,11 @@ SPEC = [
     # 2009 Halloween marketplace (names 9194-9925, 14688).
     *make(HW, [215], 9194, OUTFIT, icon=4607, tint=228, set={"Slot": 3, "CategoryId": 103, "GenderUsage": 1},
           model="freestyle_<race>_m_chest_buffbodsuperhero.adr", tex="freestyle-superhero-M"),
-    *make(HW, [218], 9196, OUTFIT, icon=4587, tint=228, set={"Slot": 3, "CategoryId": 103, "GenderUsage": 1},
-          model="freestyle_<race>_m_chest_bigsuitfrankensteinhead.adr", tex="freestyle-frankenstein-M"),
+    *make(HW, [218], 9196, OUTFIT, icon=6950, tint=249,
+          note="g7pncDFzIrw/242-248: water monster with fins, not the stitched Monster Outfit at 256"),
     *make(HW, [228], 14688, OUTFIT, icon=4600, tint=228, set={"Slot": 3, "CategoryId": 103, "GenderUsage": 2},
           model="freestyle_<race>_f_chest_girlyvampire.adr", tex="freestyle-vampire-M"),
-    *make(HW, [232], 9925, HEAD, icon=8038),
+    *make(HW, [232], 9925, HEAD, icon=8038, tint=243),
     *make(HW, [293], 9915, DECOR, icon=8041, model="candycorn_object.adr", tex="candycorn-object"),
     *make(HW, [314], 9923, 1205, icon=8039, model="gun_ar_ag_weapon_spectral.adr", tex="spectral", set={"ActivatableAbilityId": 0},
           note="wield item; its ghost blast is an effect (B1)"),
@@ -313,8 +326,8 @@ SPEC = [
     *make(BB, [180], 435357, BOX, desc=435358, icon=7388, retired=True, for_=GIFT,
           note="bag container (R): the pack's chicken items"),
     *make(BB, [180], 435322, OUTFIT, desc=435358, icon=7389, retired=True, for_=GIFT, set={"Slot": 3, "CategoryId": 103}),
-    *make(BB, [180], 435320, PETPAL, desc=435358, icon=7391, retired=True, for_=GIFT, model="chicken.adr", tex="",
-          pet="chicken.adr"),
+    *make(BB, [180], 435320, PETPAL, desc=435358, icon=7391, retired=True, for_=GIFT,
+          model="tintchicken.adr", tex="", pet="tintchicken.adr"),
     *make(FH, [132], 6882, DECOR, icon=7041, retired=True),
     *make(FH, [132], 6941, DECOR, desc=6942, icon=7042, retired=True),
     *make(FH, [134], 15549, "L22926", desc=15553, icon=3471, tint=254, model="freestyle_<race>_<gender>_head_shapedglasses.adr",
@@ -622,6 +635,19 @@ def pet_rows(ev, rows, report, pets):
     return out
 
 
+def merge_rows(existing, generated, key, owned):
+    """Update owned rows in place; another builder's binding takes precedence."""
+    result = []
+    for row in existing:
+        replacement = generated.pop(key(row), None)
+        if not owned(row):
+            result.append(row)
+        elif replacement is not None:
+            result.append(replacement)
+    result.extend(generated[i] for i in sorted(generated))
+    return result
+
+
 def dumps(document):
     return json.dumps(document, indent=2, ensure_ascii=False) + "\n"
 
@@ -634,13 +660,13 @@ def main():
     ev = Evidence()
     supplement_text = SUPPLEMENT.read_text(encoding="utf-8")
     supplement = json.loads(supplement_text)
-    spec_ids = {e["id"] for e in SPEC if e["id"] is not None}
-    mine = {r[0] for r in supplement["rows"] if BAND[0] <= r[0] <= BAND[1] or r[0] in spec_ids}
+    # The band is shared with Marketplace shells and pack grants, not an ownership marker.
+    mine = set(supplement["source"]["event_item_ids"])
     base = {r[0]: r for r in json.loads(TABLE.read_text(encoding="utf-8"))["rows"]}
     base.update({r[0]: r for r in supplement["rows"] if r[0] not in mine})
     rows, report, problems = build(ev, base)
 
-    supplement["rows"] = [r for r in supplement["rows"] if r[0] not in mine] + [rows[i] for i in sorted(rows)]
+    supplement["rows"] = merge_rows(supplement["rows"], rows.copy(), lambda r: r[0], lambda r: r[0] in mine)
     supplement["source"]["event_items"] = (
         f"B3 (2026-11-11): {len(rows)} event items the event audits found with no item row, built by "
         "scripts/event_items.py: rows copied whole from the FreeRealms-Legacy@9e08202 and Sanctuary-main@10f129e "
@@ -657,8 +683,8 @@ def main():
                               key=lambda r: r["item_definition_id"])
     pets_text = PETS.read_text(encoding="utf-8")
     pets = json.loads(pets_text)
-    # Only this script's own bindings are rebuilt; a Legacy binding (Thumper) stays as the pets import wrote it.
-    pets["items"] = [r for r in pets["items"] if not r["src"].startswith("B3 ")] + pet_rows(ev, rows, report, pets)
+    bindings = {r["item_id"]: r for r in pet_rows(ev, rows, report, pets)}
+    pets["items"] = merge_rows(pets["items"], bindings, lambda r: r["item_id"], lambda r: r["src"].startswith("B3 "))
 
     changed = [p.name for p, old, new in ((SUPPLEMENT, supplement_text, dumps(supplement)),
                                           (FIXTURES, fixtures_text, dumps(fixtures)),

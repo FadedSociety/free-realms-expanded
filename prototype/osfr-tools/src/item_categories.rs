@@ -1,4 +1,4 @@
-//! Item category reference data, using the community 44/2 wire description.
+//! PC item classes, categories and profile reference data (44/1 through 44/3).
 //! Private tables and serializer-oracle output remain outside the repository.
 use serde::Deserialize;
 use sha2::{Digest, Sha256};
@@ -7,6 +7,7 @@ use std::{
     fs::File,
     io::{self, Read},
     path::Path,
+    sync::LazyLock,
 };
 
 const MAX_CONTENT: usize = 256 * 1024;
@@ -49,6 +50,62 @@ fn invalid(message: impl Into<Box<dyn std::error::Error + Send + Sync>>) -> io::
 fn put(bytes: &mut Vec<u8>, value: i32) {
     bytes.extend(value.to_le_bytes());
 }
+
+// These two PC tables are common to all players. The item filter (00bb24c0)
+// looks up the option's profile id in 44/3, then the item's class in that
+// profile's inner map. It does not consult the jobs unlocked in self-data.
+#[derive(Deserialize)]
+struct ItemReferences {
+    classes: Vec<[i32; 6]>,
+    profiles: Vec<FilterProfile>,
+}
+
+#[derive(Deserialize)]
+struct FilterProfile {
+    header: [i32; 9],
+    members_only: bool,
+    trial: bool,
+    unknown: [i32; 2],
+    classes: Vec<[i32; 2]>,
+}
+
+static ITEM_REFERENCES: LazyLock<(Vec<u8>, Vec<u8>)> = LazyLock::new(|| {
+    let data: ItemReferences = serde_json::from_slice(include_bytes!("../data/reference/item_classes.json"))
+        .expect("bundled PC item reference data");
+    // 008fcfa0 / 008dc010: key, id, name, icon, wield, stat, job name.
+    let mut classes = Vec::with_capacity(8 + data.classes.len() * 28);
+    classes.extend([44, 0, 1, 0]);
+    put(&mut classes, data.classes.len() as i32);
+    for row in data.classes {
+        put(&mut classes, row[0]);
+        for field in row {
+            put(&mut classes, field);
+        }
+    }
+
+    // 00a3a580 / 00a3a2b0: keyed ClientProfileData, not ClientPcProfile.
+    let mut profiles = Vec::with_capacity(8 + data.profiles.iter()
+        .map(|p| 54 + p.classes.len() * 12).sum::<usize>());
+    profiles.extend([44, 0, 3, 0]);
+    put(&mut profiles, data.profiles.len() as i32);
+    for row in data.profiles {
+        put(&mut profiles, row.header[0]);
+        for field in row.header {
+            put(&mut profiles, field);
+        }
+        profiles.extend([u8::from(row.members_only), u8::from(row.trial)]);
+        for field in row.unknown {
+            put(&mut profiles, field);
+        }
+        put(&mut profiles, row.classes.len() as i32);
+        for [class, value] in row.classes {
+            put(&mut profiles, class);
+            put(&mut profiles, class);
+            put(&mut profiles, value);
+        }
+    }
+    (classes, profiles)
+});
 
 impl ItemCategories {
     pub fn load(directory: &Path) -> io::Result<Self> {
@@ -126,6 +183,11 @@ impl ItemCategories {
             return Err(invalid("item category packet differs from prepared proof"));
         }
         Ok(Self { packet })
+    }
+
+    pub(crate) fn append_reference_data(&self, replies: &mut Vec<Vec<u8>>) {
+        let (classes, profiles) = &*ITEM_REFERENCES;
+        replies.extend([classes.clone(), self.initialization(), profiles.clone()]);
     }
 
     /// Inner application packet; the gateway supplies the tunnel envelope.

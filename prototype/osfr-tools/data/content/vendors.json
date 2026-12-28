@@ -69,26 +69,560 @@
   },
   "coverage": {
     "vendor_keys_total": 205,
-    "vendors_with_item_ids": 175,
-    "vendors_without_item_ids": 30,
+    "vendors_with_item_ids": 176,
+    "vendors_without_item_ids": 29,
     "wiki_npc_pages_with_sells_lists": 94,
     "unique_wiki_stock_names": 1133,
     "named_video_stock_claims_without_item_id": 0,
     "named_content_stock_claims": 11,
     "item_names_considered": 1145,
-    "items_resolved": 2405,
+    "items_resolved": 2347,
     "items_ambiguous": 20,
     "items_unmatched": 82,
     "unique_name_id_matches_missing_from_startup": 0,
     "no_exact_name_id_match": 81,
     "member_only_flags_recovered": 0,
-    "items_with_stores_price": 2405,
+    "items_with_stores_price": 2347,
     "mapped_items_without_stores_price": 0,
-    "vendors_with_runtime_item_ids": 175,
+    "vendors_with_runtime_item_ids": 169,
     "t797_pet_kit_rows": 326,
-    "reconstructed_vendors": 69,
-    "reconstructed_stock_rows": 411
+    "reconstructed_vendors": 63,
+    "reconstructed_stock_rows": 354,
+    "coin_vendors": 169,
+    "travelling_merchant_stops": 6,
+    "fixed_sc_vendors": 1,
+    "fixed_sc_offers": 29
   },
+  "travelling_stock_source": "Cragara, all six stops. StoreBundles group 10001, MarketingItemId and IsTintable/TintGroup, PC TintGroupMappings. 6tprZb9SDgM 02:12 shows the first five cards, three picker badges, remaining counts and member prices. Zoey 225/202; (R) regular prices of the next four from the displayed 10% discount. Wiki Genie Lamp and Polka Dot Umbrella 225/202. (R) approximate sampled counts as starting limits; other starting limits use 10; order and rotation reconstructed. Other regular and member pairs cite the Cragara price statements on the named wiki revisions. 50111 uses the recorded 45 member price rather than revision 37292’s 44.",
+  "travelling_stock": [
+    {
+      "bundle_id": 50124,
+      "item_id": 24052,
+      "price_sc": 225,
+      "member_sc": 202,
+      "available": 10
+    },
+    {
+      "bundle_id": 50111,
+      "item_id": 76733,
+      "tint_group_id": 2,
+      "price_sc": 50,
+      "member_sc": 45,
+      "available": 13
+    },
+    {
+      "bundle_id": 50051,
+      "item_id": 67888,
+      "price_sc": 350,
+      "member_sc": 315,
+      "available": 5
+    },
+    {
+      "bundle_id": 50014,
+      "item_id": 76740,
+      "tint_group_id": 13,
+      "price_sc": 50,
+      "member_sc": 45,
+      "available": 35
+    },
+    {
+      "bundle_id": 50002,
+      "item_id": 22926,
+      "tint_group_id": 13,
+      "icon_tint": 235,
+      "price_sc": 50,
+      "member_sc": 45,
+      "available": 49
+    },
+    {
+      "bundle_id": 50091,
+      "item_id": 76719,
+      "tint_group_id": 2,
+      "price_sc": 225,
+      "member_sc": 202,
+      "available": 10
+    },
+    {
+      "bundle_id": 50108,
+      "item_id": 76718,
+      "tint_group_id": 2,
+      "price_sc": 225,
+      "member_sc": 202,
+      "available": 10
+    },
+    {
+      "bundle_id": 50070,
+      "item_id": 24060,
+      "price_sc": 225,
+      "member_sc": 202,
+      "available": 10,
+      "price_source": "Amira, wiki revision 47836: Cragara"
+    },
+    {
+      "bundle_id": 50083,
+      "item_id": 76737,
+      "tint_group_id": 2,
+      "price_sc": 349,
+      "member_sc": 314,
+      "available": 10,
+      "price_source": "Dragon Mask, wiki revision 37264: Cragara"
+    },
+    {
+      "bundle_id": 50013,
+      "item_id": 22923,
+      "tint_group_id": 13,
+      "icon_tint": 231,
+      "price_sc": 49,
+      "member_sc": 44,
+      "available": 10,
+      "price_source": "Fluffy Gloves, wiki revision 37266: Cragara"
+    },
+    {
+      "bundle_id": 50072,
+      "item_id": 23973,
+      "price_sc": 225,
+      "member_sc": 202,
+      "available": 10,
+      "price_source": "Bort, wiki revision 47864: Cragara"
+    },
+    {
+      "bundle_id": 50105,
+      "item_id": 22928,
+      "tint_group_id": 4,
+      "icon_tint": 2,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "Oversized Ears, wiki revision 37287: Cragara"
+    },
+    {
+      "bundle_id": 50078,
+      "item_id": 24069,
+      "price_sc": 225,
+      "member_sc": 202,
+      "available": 10,
+      "price_source": "Chumly, wiki revision 47840: Cragara"
+    },
+    {
+      "bundle_id": 50088,
+      "item_id": 76735,
+      "tint_group_id": 2,
+      "price_sc": 349,
+      "member_sc": 314,
+      "available": 10,
+      "price_source": "Frog Face, wiki revision 37273: Cragara"
+    },
+    {
+      "bundle_id": 50007,
+      "item_id": 69515,
+      "tint_group_id": 13,
+      "icon_tint": 243,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "Dinosaur Outfit, wiki revision 36897: Marketplace and Cragara"
+    },
+    {
+      "bundle_id": 50081,
+      "item_id": 24073,
+      "price_sc": 199,
+      "member_sc": 179,
+      "available": 10,
+      "price_source": "Dashiell, wiki revision 47841: Cragara"
+    },
+    {
+      "bundle_id": 50011,
+      "item_id": 76720,
+      "tint_group_id": 13,
+      "price_sc": 49,
+      "member_sc": 44,
+      "available": 10,
+      "price_source": "Fairy Antennae, wiki revision 36927: Marketplace and Cragara"
+    },
+    {
+      "bundle_id": 50098,
+      "item_id": 24013,
+      "price_sc": 225,
+      "member_sc": 202,
+      "available": 10,
+      "price_source": "Koko, wiki revision 47847: Cragara"
+    },
+    {
+      "bundle_id": 50099,
+      "item_id": 76738,
+      "tint_group_id": 2,
+      "price_sc": 225,
+      "member_sc": 202,
+      "available": 10,
+      "price_source": "Lion Mane, wiki revision 37285: Cragara"
+    },
+    {
+      "bundle_id": 50023,
+      "item_id": 8166,
+      "tint_group_id": 13,
+      "price_sc": 75,
+      "member_sc": 67,
+      "available": 10,
+      "price_source": "Pirate Shirt, wiki revision 37102: Marketplace and Cragara"
+    },
+    {
+      "bundle_id": 50100,
+      "item_id": 24002,
+      "price_sc": 399,
+      "member_sc": 359,
+      "available": 10,
+      "price_source": "Marlin, wiki revision 47886: Cragara"
+    },
+    {
+      "bundle_id": 50024,
+      "item_id": 76722,
+      "tint_group_id": 13,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "Polkadot Sunglasses, wiki revision 37108: Marketplace and Cragara"
+    },
+    {
+      "bundle_id": 50102,
+      "item_id": 24018,
+      "price_sc": 225,
+      "member_sc": 202,
+      "available": 10,
+      "price_source": "Milo, wiki revision 47850: Cragara"
+    },
+    {
+      "bundle_id": 50121,
+      "item_id": 76734,
+      "tint_group_id": 2,
+      "price_sc": 199,
+      "member_sc": 179,
+      "available": 10,
+      "price_source": "Umbrella Hat, wiki revision 37300: Cragara"
+    },
+    {
+      "bundle_id": 50025,
+      "item_id": 76721,
+      "tint_group_id": 13,
+      "price_sc": 49,
+      "member_sc": 44,
+      "available": 10,
+      "price_source": "Sailor Hat, wiki revision 37139: Marketplace and Cragara"
+    },
+    {
+      "bundle_id": 50109,
+      "item_id": 24072,
+      "price_sc": 225,
+      "member_sc": 202,
+      "available": 10,
+      "price_source": "Riley, wiki revision 47856: Cragara"
+    },
+    {
+      "bundle_id": 50029,
+      "item_id": 76739,
+      "tint_group_id": 13,
+      "price_sc": 49,
+      "member_sc": 44,
+      "available": 10,
+      "price_source": "Superhero Mask, wiki revision 37195: Marketplace and Cragara"
+    },
+    {
+      "bundle_id": 50112,
+      "item_id": 23977,
+      "price_sc": 399,
+      "member_sc": 359,
+      "available": 10,
+      "price_source": "Scout, wiki revision 47899: Cragara"
+    },
+    {
+      "bundle_id": 50073,
+      "item_id": 17203,
+      "tint_group_id": 2,
+      "icon_tint": 256,
+      "price_sc": 199,
+      "member_sc": 179,
+      "available": 10,
+      "price_source": "Bowling Pin Outfit, wiki revision 37807: Cragara"
+    },
+    {
+      "bundle_id": 50120,
+      "item_id": 22930,
+      "tint_group_id": 2,
+      "icon_tint": 245,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "T-Rex Mask, wiki revision 37296: Cragara"
+    },
+    {
+      "bundle_id": 50116,
+      "item_id": 23986,
+      "price_sc": 225,
+      "member_sc": 202,
+      "available": 10,
+      "price_source": "Stretch, wiki revision 47911: Cragara"
+    },
+    {
+      "bundle_id": 50030,
+      "item_id": 76723,
+      "tint_group_id": 13,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "Tiger Sunglasses, wiki revision 37211: Marketplace and Cragara"
+    },
+    {
+      "bundle_id": 50079,
+      "item_id": 22968,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "Creepy Laughter Painting, wiki rev 43338: 99/89 SC; (R) regular pair for this merchant reissue"
+    },
+    {
+      "bundle_id": 50085,
+      "item_id": 22969,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "Ernie Painting, wiki rev 43336: 99/89 SC; (R) regular pair for this merchant reissue"
+    },
+    {
+      "bundle_id": 50089,
+      "item_id": 22970,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "From the Trash Bin Painting, wiki rev 43329: 99/89 SC; Cragara"
+    },
+    {
+      "bundle_id": 50090,
+      "item_id": 22971,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "Frostfang Cub Painting, wiki rev 43328: 99/89 SC; Cragara"
+    },
+    {
+      "bundle_id": 50103,
+      "item_id": 22975,
+      "price_sc": 99,
+      "member_sc": 89,
+      "available": 10,
+      "price_source": "Ninja Master Painting, wiki rev 43292: 99/89 SC; (R) regular pair for this merchant reissue"
+    }
+  ],
+  "sc_merchants": [
+    {
+      "npc_id": 9500000473,
+      "npc_name": "Edwin",
+      "source": "Wiki Edwin rev 50067, Sells, display order; Legacy StoreBundles 5742-5771, merchant-only. Soaring Eagle not on his list. PC ImageSets and Models 3916.",
+      "offers": [
+        {
+          "bundle_id": 5771,
+          "item_id": 22997,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Wizard Wand Painting, wiki rev 44434: 99/89 SC"
+        },
+        {
+          "bundle_id": 5770,
+          "item_id": 22996,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Sword-Wielding Ninja Painting, wiki rev 44433: 99/89 SC"
+        },
+        {
+          "bundle_id": 5769,
+          "item_id": 22995,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Shifty the Shuffler Painting, wiki rev 44432: 99/89 SC"
+        },
+        {
+          "bundle_id": 5768,
+          "item_id": 22994,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Shadow Talon Archer Painting, wiki rev 44431: 99/89 SC"
+        },
+        {
+          "bundle_id": 5767,
+          "item_id": 22993,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Nurse Naia Painting, wiki rev 44430: 99/89 SC"
+        },
+        {
+          "bundle_id": 5766,
+          "item_id": 22992,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Nirvi Painting, wiki rev 44427: 99/89 SC"
+        },
+        {
+          "bundle_id": 5765,
+          "item_id": 22991,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Mauthe Dog Painting, wiki rev 44426: 99/89 SC"
+        },
+        {
+          "bundle_id": 5764,
+          "item_id": 22990,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Giant Eagle Painting, wiki rev 44435: 99/89 SC"
+        },
+        {
+          "bundle_id": 5763,
+          "item_id": 22989,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Frostfang Wolf Painting, wiki rev 43327: 99/89 SC"
+        },
+        {
+          "bundle_id": 5762,
+          "item_id": 22988,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Forest Troll Archer Painting, wiki rev 43331: 99/89 SC"
+        },
+        {
+          "bundle_id": 5761,
+          "item_id": 22987,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Come Get Some Painting, wiki rev 43341: 99/89 SC"
+        },
+        {
+          "bundle_id": 5760,
+          "item_id": 22986,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Azure Painting, wiki rev 43350: 99/89 SC"
+        },
+        {
+          "bundle_id": 5759,
+          "item_id": 22985,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Ari the Fish Painting, wiki rev 43351: 99/89 SC"
+        },
+        {
+          "bundle_id": 5758,
+          "item_id": 22984,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Arctic Frostfang Painting, wiki rev 47291: 99/89 SC"
+        },
+        {
+          "bundle_id": 5757,
+          "item_id": 22983,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Angry Yeti Painting, wiki rev 43353: 99/89 SC"
+        },
+        {
+          "bundle_id": 5756,
+          "item_id": 22982,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Whisk Wing Boots Painting, wiki rev 43243: 99/89 SC"
+        },
+        {
+          "bundle_id": 5755,
+          "item_id": 22981,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "(R) Unga Frostclaw Painting: same 99/89 SC as the other 28 works. Edwin rev 50067; StoreBundles 5755, 10% member discount."
+        },
+        {
+          "bundle_id": 5754,
+          "item_id": 22980,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Sudden Strike Painting, wiki rev 43251: 99/89 SC"
+        },
+        {
+          "bundle_id": 5752,
+          "item_id": 22978,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Scary Chest Thump Painting, wiki rev 43285: 99/89 SC"
+        },
+        {
+          "bundle_id": 5751,
+          "item_id": 22977,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Sam Potts Painting, wiki rev 43286: 99/89 SC"
+        },
+        {
+          "bundle_id": 5750,
+          "item_id": 22976,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Robgoblin Mage Painting, wiki rev 43288: 99/89 SC"
+        },
+        {
+          "bundle_id": 5749,
+          "item_id": 22975,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Ninja Master Painting, wiki rev 43292: 99/89 SC"
+        },
+        {
+          "bundle_id": 5748,
+          "item_id": 22974,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Mushroom Giant Boss Painting, wiki rev 43293: 99/89 SC"
+        },
+        {
+          "bundle_id": 5747,
+          "item_id": 22973,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Going Nuts Painting, wiki rev 43319: 99/89 SC"
+        },
+        {
+          "bundle_id": 5746,
+          "item_id": 22972,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Giant Toad Painting, wiki rev 43324: 99/89 SC"
+        },
+        {
+          "bundle_id": 5745,
+          "item_id": 22971,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Frostfang Cub Painting, wiki rev 43328: 99/89 SC"
+        },
+        {
+          "bundle_id": 5744,
+          "item_id": 22970,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "From the Trash Bin Painting, wiki rev 43329: 99/89 SC"
+        },
+        {
+          "bundle_id": 5743,
+          "item_id": 22969,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Ernie Painting, wiki rev 43336: 99/89 SC"
+        },
+        {
+          "bundle_id": 5742,
+          "item_id": 22968,
+          "price_sc": 99,
+          "member_sc": 89,
+          "price_source": "Creepy Laughter Painting, wiki rev 43338: 99/89 SC"
+        }
+      ]
+    }
+  ],
   "vendors": [
     {
       "npc_id": 9500000425,
@@ -63917,366 +64451,6 @@
       }
     },
     {
-      "npc_id": 9500000569,
-      "npc_name": "Cragara",
-      "npc_content_file": "seaside.json",
-      "vendor_stock_description": "Rides moved to the Station Cash Marketplace (T230); this vendor keeps no ride stock. (R) Cragara's rare-colour stall at Seaside (rank 4-6 zone): the Elite Pink and Elite Black weapon variants of rank 4-6.",
-      "stock_completeness": "reconstructed_by_analogy",
-      "item_ids": [
-        4113,
-        4114,
-        4872,
-        4873,
-        6935,
-        6936,
-        7180,
-        8087,
-        8088
-      ],
-      "items": [
-        {
-          "item_id": 4113,
-          "item_name": "Elite Pink Axe",
-          "source_stock_name": "Elite Pink Axe",
-          "item_name_id": 10255,
-          "purchase_price_coins": 640,
-          "member_price_coins": 576,
-          "sell_price_coins": 64,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10255,
-            "english_text": "Elite Pink Axe",
-            "class": 17,
-            "min_profile_rank": 5,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4113,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 4114,
-          "item_name": "Elite Black Axe",
-          "source_stock_name": "Elite Black Axe",
-          "item_name_id": 10256,
-          "purchase_price_coins": 640,
-          "member_price_coins": 576,
-          "sell_price_coins": 64,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10256,
-            "english_text": "Elite Black Axe",
-            "class": 17,
-            "min_profile_rank": 5,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4114,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 4872,
-          "item_name": "Elite Pink Twisted Blade",
-          "source_stock_name": "Elite Pink Twisted Blade",
-          "item_name_id": 11014,
-          "purchase_price_coins": 640,
-          "member_price_coins": 576,
-          "sell_price_coins": 64,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 11014,
-            "english_text": "Elite Pink Twisted Blade",
-            "class": 6,
-            "min_profile_rank": 5,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4872,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 4873,
-          "item_name": "Elite Black Twisted Blade",
-          "source_stock_name": "Elite Black Twisted Blade",
-          "item_name_id": 11015,
-          "purchase_price_coins": 640,
-          "member_price_coins": 576,
-          "sell_price_coins": 64,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 11015,
-            "english_text": "Elite Black Twisted Blade",
-            "class": 6,
-            "min_profile_rank": 5,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4873,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 6935,
-          "item_name": "Elite Pink Recurve Bow",
-          "source_stock_name": "Elite Pink Recurve Bow",
-          "item_name_id": 13622,
-          "purchase_price_coins": 640,
-          "member_price_coins": 576,
-          "sell_price_coins": 64,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13622,
-            "english_text": "Elite Pink Recurve Bow",
-            "class": 18,
-            "min_profile_rank": 5,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 6935,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 6936,
-          "item_name": "Elite Black Recurve Bow",
-          "source_stock_name": "Elite Black Recurve Bow",
-          "item_name_id": 13623,
-          "purchase_price_coins": 640,
-          "member_price_coins": 576,
-          "sell_price_coins": 64,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13623,
-            "english_text": "Elite Black Recurve Bow",
-            "class": 18,
-            "min_profile_rank": 5,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 6936,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7180,
-          "item_name": "Elite Pink Bolt Wand",
-          "source_stock_name": "Elite Pink Bolt Wand",
-          "item_name_id": 13867,
-          "purchase_price_coins": 640,
-          "member_price_coins": 576,
-          "sell_price_coins": 64,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13867,
-            "english_text": "Elite Pink Bolt Wand",
-            "class": 10,
-            "min_profile_rank": 5,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7180,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 8087,
-          "item_name": "Elite Pink Kendama Hammer",
-          "source_stock_name": "Elite Pink Kendama Hammer",
-          "item_name_id": 11265,
-          "purchase_price_coins": 640,
-          "member_price_coins": 576,
-          "sell_price_coins": 64,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 11265,
-            "english_text": "Elite Pink Kendama Hammer",
-            "class": 5,
-            "min_profile_rank": 5,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 8087,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 8088,
-          "item_name": "Elite Black Kendama Hammer",
-          "source_stock_name": "Elite Black Kendama Hammer",
-          "item_name_id": 11266,
-          "purchase_price_coins": 640,
-          "member_price_coins": 576,
-          "sell_price_coins": 64,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 11266,
-            "english_text": "Elite Black Kendama Hammer",
-            "class": 5,
-            "min_profile_rank": 5,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 8088,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        }
-      ],
-      "reconstruction": {
-        "kind": "reconstructed",
-        "slice": "P-vendor-stock (shops-marketplace work item 3, 2026-11-09)",
-        "basis": "(R) The wiki: Cragara, the Mysterious Merchant, sells 'SC Marketplace items at store price but available in rare, exclusive colors', 4-6 items per visit, in six towns. The Elite Pink/Black rows are the client's rare-colour weapon variants; they are not exclusive here (other vendors sell some of the same rows), so the stall is a rare-colour shelf at the client Cost, and each town's stall carries the band that matches its zone level. The server has no rotation, so the stall is fixed.",
-        "zone": "Seaside",
-        "npc_vendor_stock": null
-      }
-    },
-    {
       "npc_id": 9000000028,
       "npc_name": "Bordon Cloo",
       "npc_content_file": "sanctuary.json",
@@ -65052,8 +65226,8 @@
       "items": [
         {
           "item_id": 2197,
-          "item_name": "Taka Derby Wheeler Decal\ufffd\ufffd",
-          "source_stock_name": "Taka Derby Wheeler Decal\ufffd\ufffd",
+          "item_name": "Taka Derby Wheeler Decal\u00a0",
+          "source_stock_name": "Taka Derby Wheeler Decal\u00a0",
           "item_name_id": 6257,
           "purchase_price_coins": 10,
           "member_price_coins": 10,
@@ -65083,8 +65257,8 @@
         },
         {
           "item_id": 2198,
-          "item_name": "Torch Derby Wheeler Decal\ufffd\ufffd",
-          "source_stock_name": "Torch Derby Wheeler Decal\ufffd\ufffd",
+          "item_name": "Torch Derby Wheeler Decal\u00a0",
+          "source_stock_name": "Torch Derby Wheeler Decal\u00a0",
           "item_name_id": 6258,
           "purchase_price_coins": 10,
           "member_price_coins": 10,
@@ -65114,8 +65288,8 @@
         },
         {
           "item_id": 2199,
-          "item_name": "Taka Racing Wheeler Decal\ufffd\ufffd",
-          "source_stock_name": "Taka Racing Wheeler Decal\ufffd\ufffd",
+          "item_name": "Taka Racing Wheeler Decal\u00a0",
+          "source_stock_name": "Taka Racing Wheeler Decal\u00a0",
           "item_name_id": 6259,
           "purchase_price_coins": 10,
           "member_price_coins": 10,
@@ -65145,8 +65319,8 @@
         },
         {
           "item_id": 2200,
-          "item_name": "Torch Racing Wheeler Decal\ufffd\ufffd",
-          "source_stock_name": "Torch Racing Wheeler Decal\ufffd\ufffd",
+          "item_name": "Torch Racing Wheeler Decal\u00a0",
+          "source_stock_name": "Torch Racing Wheeler Decal\u00a0",
           "item_name_id": 6260,
           "purchase_price_coins": 10,
           "member_price_coins": 10,
@@ -70574,8 +70748,8 @@
       "items": [
         {
           "item_id": 2197,
-          "item_name": "Taka Derby Wheeler Decal\ufffd\ufffd",
-          "source_stock_name": "Taka Derby Wheeler Decal\ufffd\ufffd",
+          "item_name": "Taka Derby Wheeler Decal\u00a0",
+          "source_stock_name": "Taka Derby Wheeler Decal\u00a0",
           "item_name_id": 6257,
           "purchase_price_coins": 10,
           "member_price_coins": 10,
@@ -70605,8 +70779,8 @@
         },
         {
           "item_id": 2198,
-          "item_name": "Torch Derby Wheeler Decal\ufffd\ufffd",
-          "source_stock_name": "Torch Derby Wheeler Decal\ufffd\ufffd",
+          "item_name": "Torch Derby Wheeler Decal\u00a0",
+          "source_stock_name": "Torch Derby Wheeler Decal\u00a0",
           "item_name_id": 6258,
           "purchase_price_coins": 10,
           "member_price_coins": 10,
@@ -70636,8 +70810,8 @@
         },
         {
           "item_id": 2199,
-          "item_name": "Taka Racing Wheeler Decal\ufffd\ufffd",
-          "source_stock_name": "Taka Racing Wheeler Decal\ufffd\ufffd",
+          "item_name": "Taka Racing Wheeler Decal\u00a0",
+          "source_stock_name": "Taka Racing Wheeler Decal\u00a0",
           "item_name_id": 6259,
           "purchase_price_coins": 10,
           "member_price_coins": 10,
@@ -70667,8 +70841,8 @@
         },
         {
           "item_id": 2200,
-          "item_name": "Torch Racing Wheeler Decal\ufffd\ufffd",
-          "source_stock_name": "Torch Racing Wheeler Decal\ufffd\ufffd",
+          "item_name": "Torch Racing Wheeler Decal\u00a0",
+          "source_stock_name": "Torch Racing Wheeler Decal\u00a0",
           "item_name_id": 6260,
           "purchase_price_coins": 10,
           "member_price_coins": 10,
@@ -77685,1920 +77859,6 @@
           "price_source": {
             "kind": "stores.json",
             "item_id": 70457,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        }
-      ]
-    },
-    {
-      "npc_id": 9500000376,
-      "npc_name": "Cragara",
-      "npc_content_file": "merry_vale.json",
-      "vendor_stock_description": "(R) Cragara's rare-colour stall at Merry Vale (rank 1-4 zone): the Elite Pink and Elite Black weapon variants of rank 1-1.",
-      "stock_completeness": "reconstructed_by_analogy",
-      "reconstruction": {
-        "kind": "reconstructed",
-        "slice": "P-vendor-stock (shops-marketplace work item 3, 2026-11-09)",
-        "basis": "(R) The wiki: Cragara, the Mysterious Merchant, sells 'SC Marketplace items at store price but available in rare, exclusive colors', 4-6 items per visit, in six towns. The Elite Pink/Black rows are the client's rare-colour weapon variants; they are not exclusive here (other vendors sell some of the same rows), so the stall is a rare-colour shelf at the client Cost, and each town's stall carries the band that matches its zone level. The server has no rotation, so the stall is fixed.",
-        "zone": "Merry Vale",
-        "npc_vendor_stock": "Rotating rare items (wiki)"
-      },
-      "item_ids": [
-        4259,
-        4260,
-        4475,
-        4476,
-        4837,
-        4838,
-        6900,
-        6901,
-        7005,
-        7006,
-        8122,
-        8123
-      ],
-      "items": [
-        {
-          "item_id": 4259,
-          "item_name": "Elite Pink Shortbow",
-          "source_stock_name": "Elite Pink Shortbow",
-          "item_name_id": 10401,
-          "purchase_price_coins": 540,
-          "member_price_coins": 486,
-          "sell_price_coins": 54,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10401,
-            "english_text": "Elite Pink Shortbow",
-            "class": 18,
-            "min_profile_rank": 1,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4259,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 4260,
-          "item_name": "Elite Black Shortbow",
-          "source_stock_name": "Elite Black Shortbow",
-          "item_name_id": 10402,
-          "purchase_price_coins": 540,
-          "member_price_coins": 486,
-          "sell_price_coins": 54,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10402,
-            "english_text": "Elite Black Shortbow",
-            "class": 18,
-            "min_profile_rank": 1,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4260,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 4475,
-          "item_name": "Elite Pink Reflex Hammer",
-          "source_stock_name": "Elite Pink Reflex Hammer",
-          "item_name_id": 10617,
-          "purchase_price_coins": 540,
-          "member_price_coins": 486,
-          "sell_price_coins": 54,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10617,
-            "english_text": "Elite Pink Reflex Hammer",
-            "class": 20,
-            "min_profile_rank": 1,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4475,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 4476,
-          "item_name": "Elite Black Reflex Hammer",
-          "source_stock_name": "Elite Black Reflex Hammer",
-          "item_name_id": 10618,
-          "purchase_price_coins": 540,
-          "member_price_coins": 486,
-          "sell_price_coins": 54,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10618,
-            "english_text": "Elite Black Reflex Hammer",
-            "class": 20,
-            "min_profile_rank": 1,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4476,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 4837,
-          "item_name": "Elite Pink Bokken",
-          "source_stock_name": "Elite Pink Bokken",
-          "item_name_id": 10979,
-          "purchase_price_coins": 540,
-          "member_price_coins": 486,
-          "sell_price_coins": 54,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10979,
-            "english_text": "Elite Pink Bokken",
-            "class": 6,
-            "min_profile_rank": 1,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4837,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 4838,
-          "item_name": "Elite Black Bokken",
-          "source_stock_name": "Elite Black Bokken",
-          "item_name_id": 10980,
-          "purchase_price_coins": 540,
-          "member_price_coins": 486,
-          "sell_price_coins": 54,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10980,
-            "english_text": "Elite Black Bokken",
-            "class": 6,
-            "min_profile_rank": 1,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4838,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 6900,
-          "item_name": "Elite Pink Mantis Bow",
-          "source_stock_name": "Elite Pink Mantis Bow",
-          "item_name_id": 13587,
-          "purchase_price_coins": 3522,
-          "member_price_coins": 3169,
-          "sell_price_coins": 352,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13587,
-            "english_text": "Elite Pink Mantis Bow",
-            "class": 18,
-            "min_profile_rank": 1,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 6900,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 6901,
-          "item_name": "Elite Black Mantis Bow",
-          "source_stock_name": "Elite Black Mantis Bow",
-          "item_name_id": 13588,
-          "purchase_price_coins": 3522,
-          "member_price_coins": 3169,
-          "sell_price_coins": 352,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13588,
-            "english_text": "Elite Black Mantis Bow",
-            "class": 18,
-            "min_profile_rank": 1,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 6901,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7005,
-          "item_name": "Elite Pink Cudgel",
-          "source_stock_name": "Elite Pink Cudgel",
-          "item_name_id": 13692,
-          "purchase_price_coins": 540,
-          "member_price_coins": 486,
-          "sell_price_coins": 54,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13692,
-            "english_text": "Elite Pink Cudgel",
-            "class": 17,
-            "min_profile_rank": 1,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7005,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7006,
-          "item_name": "Elite Black Cudgel",
-          "source_stock_name": "Elite Black Cudgel",
-          "item_name_id": 13693,
-          "purchase_price_coins": 540,
-          "member_price_coins": 486,
-          "sell_price_coins": 54,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13693,
-            "english_text": "Elite Black Cudgel",
-            "class": 17,
-            "min_profile_rank": 1,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7006,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 8122,
-          "item_name": "Elite Pink Log Hammer",
-          "source_stock_name": "Elite Pink Log Hammer",
-          "item_name_id": 11300,
-          "purchase_price_coins": 540,
-          "member_price_coins": 486,
-          "sell_price_coins": 54,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 11300,
-            "english_text": "Elite Pink Log Hammer",
-            "class": 71,
-            "min_profile_rank": 1,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 8122,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 8123,
-          "item_name": "Elite Black Log Hammer",
-          "source_stock_name": "Elite Black Log Hammer",
-          "item_name_id": 11301,
-          "purchase_price_coins": 540,
-          "member_price_coins": 486,
-          "sell_price_coins": 54,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 11301,
-            "english_text": "Elite Black Log Hammer",
-            "class": 71,
-            "min_profile_rank": 1,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 8123,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        }
-      ]
-    },
-    {
-      "npc_id": 9500000739,
-      "npc_name": "Cragara",
-      "npc_content_file": "snowhill.json",
-      "vendor_stock_description": "(R) Cragara's rare-colour stall at Snowhill (rank 8-10 zone): the Elite Pink and Elite Black weapon variants of rank 8-11.",
-      "stock_completeness": "reconstructed_by_analogy",
-      "reconstruction": {
-        "kind": "reconstructed",
-        "slice": "P-vendor-stock (shops-marketplace work item 3, 2026-11-09)",
-        "basis": "(R) The wiki: Cragara, the Mysterious Merchant, sells 'SC Marketplace items at store price but available in rare, exclusive colors', 4-6 items per visit, in six towns. The Elite Pink/Black rows are the client's rare-colour weapon variants; they are not exclusive here (other vendors sell some of the same rows), so the stall is a rare-colour shelf at the client Cost, and each town's stall carries the band that matches its zone level. The server has no rotation, so the stall is fixed.",
-        "zone": "Snowhill",
-        "npc_vendor_stock": "Rotating rare items (wiki)."
-      },
-      "item_ids": [
-        4078,
-        4079,
-        6970,
-        6971,
-        7215,
-        7216,
-        7982,
-        7983
-      ],
-      "items": [
-        {
-          "item_id": 4078,
-          "item_name": "Elite Pink Scythe",
-          "source_stock_name": "Elite Pink Scythe",
-          "item_name_id": 10220,
-          "purchase_price_coins": 928,
-          "member_price_coins": 835,
-          "sell_price_coins": 92,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10220,
-            "english_text": "Elite Pink Scythe",
-            "class": 30,
-            "min_profile_rank": 11,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4078,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 4079,
-          "item_name": "Elite Black Scythe",
-          "source_stock_name": "Elite Black Scythe",
-          "item_name_id": 10221,
-          "purchase_price_coins": 928,
-          "member_price_coins": 835,
-          "sell_price_coins": 92,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10221,
-            "english_text": "Elite Black Scythe",
-            "class": 30,
-            "min_profile_rank": 11,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4079,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 6970,
-          "item_name": "Elite Pink Laminated Bow",
-          "source_stock_name": "Elite Pink Laminated Bow",
-          "item_name_id": 13657,
-          "purchase_price_coins": 928,
-          "member_price_coins": 835,
-          "sell_price_coins": 92,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13657,
-            "english_text": "Elite Pink Laminated Bow",
-            "class": 18,
-            "min_profile_rank": 11,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 6970,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 6971,
-          "item_name": "Elite Black Laminated Bow",
-          "source_stock_name": "Elite Black Laminated Bow",
-          "item_name_id": 13658,
-          "purchase_price_coins": 928,
-          "member_price_coins": 835,
-          "sell_price_coins": 92,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13658,
-            "english_text": "Elite Black Laminated Bow",
-            "class": 18,
-            "min_profile_rank": 11,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 6971,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7215,
-          "item_name": "Elite Pink Bone Wand",
-          "source_stock_name": "Elite Pink Bone Wand",
-          "item_name_id": 13902,
-          "purchase_price_coins": 928,
-          "member_price_coins": 835,
-          "sell_price_coins": 92,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13902,
-            "english_text": "Elite Pink Bone Wand",
-            "class": 10,
-            "min_profile_rank": 11,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7215,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7216,
-          "item_name": "Elite Black Bone Wand",
-          "source_stock_name": "Elite Black Bone Wand",
-          "item_name_id": 13903,
-          "purchase_price_coins": 928,
-          "member_price_coins": 835,
-          "sell_price_coins": 92,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13903,
-            "english_text": "Elite Black Bone Wand",
-            "class": 10,
-            "min_profile_rank": 11,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7216,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7982,
-          "item_name": "Elite Pink Anvil Hammer",
-          "source_stock_name": "Elite Pink Anvil Hammer",
-          "item_name_id": 11160,
-          "purchase_price_coins": 928,
-          "member_price_coins": 835,
-          "sell_price_coins": 92,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 11160,
-            "english_text": "Elite Pink Anvil Hammer",
-            "class": 5,
-            "min_profile_rank": 11,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7982,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7983,
-          "item_name": "Elite Black Anvil Hammer",
-          "source_stock_name": "Elite Black Anvil Hammer",
-          "item_name_id": 11161,
-          "purchase_price_coins": 928,
-          "member_price_coins": 835,
-          "sell_price_coins": 92,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 11161,
-            "english_text": "Elite Black Anvil Hammer",
-            "class": 5,
-            "min_profile_rank": 11,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7983,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        }
-      ]
-    },
-    {
-      "npc_id": 9500000014,
-      "npc_name": "Cragara",
-      "npc_content_file": "blackspore_swamp.json",
-      "vendor_stock_description": "(R) Cragara's rare-colour stall at Blackspore Swamp (rank 12-15 zone): the Elite Pink and Elite Black weapon variants of rank 12-15.",
-      "stock_completeness": "reconstructed_by_analogy",
-      "reconstruction": {
-        "kind": "reconstructed",
-        "slice": "P-vendor-stock (shops-marketplace work item 3, 2026-11-09)",
-        "basis": "(R) The wiki: Cragara, the Mysterious Merchant, sells 'SC Marketplace items at store price but available in rare, exclusive colors', 4-6 items per visit, in six towns. The Elite Pink/Black rows are the client's rare-colour weapon variants; they are not exclusive here (other vendors sell some of the same rows), so the stall is a rare-colour shelf at the client Cost, and each town's stall carries the band that matches its zone level. The server has no rotation, so the stall is fixed.",
-        "zone": "Blackspore Swamp",
-        "npc_vendor_stock": "Random limited stock, discounted, exclusive and rare-colour items"
-      },
-      "item_ids": [
-        4148,
-        4149,
-        6865,
-        6866,
-        7075,
-        7076,
-        7110,
-        7111,
-        7352,
-        7353
-      ],
-      "items": [
-        {
-          "item_id": 4148,
-          "item_name": "Elite Pink Jagged Scythe",
-          "source_stock_name": "Elite Pink Jagged Scythe",
-          "item_name_id": 10290,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10290,
-            "english_text": "Elite Pink Jagged Scythe",
-            "class": 30,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4148,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 4149,
-          "item_name": "Elite Black Jagged Scythe",
-          "source_stock_name": "Elite Black Jagged Scythe",
-          "item_name_id": 10291,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10291,
-            "english_text": "Elite Black Jagged Scythe",
-            "class": 30,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4149,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 6865,
-          "item_name": "Elite Pink Curved Bow",
-          "source_stock_name": "Elite Pink Curved Bow",
-          "item_name_id": 13552,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13552,
-            "english_text": "Elite Pink Curved Bow",
-            "class": 18,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 6865,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 6866,
-          "item_name": "Elite Black Curved Bow",
-          "source_stock_name": "Elite Black Curved Bow",
-          "item_name_id": 13553,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13553,
-            "english_text": "Elite Black Curved Bow",
-            "class": 18,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 6866,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7075,
-          "item_name": "Elite Pink Smasher",
-          "source_stock_name": "Elite Pink Smasher",
-          "item_name_id": 13762,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13762,
-            "english_text": "Elite Pink Smasher",
-            "class": 17,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7075,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7076,
-          "item_name": "Elite Black Smasher",
-          "source_stock_name": "Elite Black Smasher",
-          "item_name_id": 13763,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13763,
-            "english_text": "Elite Black Smasher",
-            "class": 17,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7076,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7110,
-          "item_name": "Elite Pink Mega Saw",
-          "source_stock_name": "Elite Pink Mega Saw",
-          "item_name_id": 13797,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13797,
-            "english_text": "Elite Pink Mega Saw",
-            "class": 28,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7110,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7111,
-          "item_name": "Elite Black Mega Saw",
-          "source_stock_name": "Elite Black Mega Saw",
-          "item_name_id": 13798,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13798,
-            "english_text": "Elite Black Mega Saw",
-            "class": 28,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7111,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7352,
-          "item_name": "Elite Pink Gem Wand",
-          "source_stock_name": "Elite Pink Gem Wand",
-          "item_name_id": 14039,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 14039,
-            "english_text": "Elite Pink Gem Wand",
-            "class": 10,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7352,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7353,
-          "item_name": "Elite Black Gem Wand",
-          "source_stock_name": "Elite Black Gem Wand",
-          "item_name_id": 14040,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 14040,
-            "english_text": "Elite Black Gem Wand",
-            "class": 10,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7353,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        }
-      ]
-    },
-    {
-      "npc_id": 9500000113,
-      "npc_name": "Cragara",
-      "npc_content_file": "briarwood.json",
-      "vendor_stock_description": "(R) Cragara's rare-colour stall at Briarwood (rank 12-16 zone): the Elite Pink and Elite Black weapon variants of rank 15-16.",
-      "stock_completeness": "reconstructed_by_analogy",
-      "reconstruction": {
-        "kind": "reconstructed",
-        "slice": "P-vendor-stock (shops-marketplace work item 3, 2026-11-09)",
-        "basis": "(R) The wiki: Cragara, the Mysterious Merchant, sells 'SC Marketplace items at store price but available in rare, exclusive colors', 4-6 items per visit, in six towns. The Elite Pink/Black rows are the client's rare-colour weapon variants; they are not exclusive here (other vendors sell some of the same rows), so the stall is a rare-colour shelf at the client Cost, and each town's stall carries the band that matches its zone level. The server has no rotation, so the stall is fixed.",
-        "zone": "Briarwood",
-        "npc_vendor_stock": "Rotating rare items."
-      },
-      "item_ids": [
-        4148,
-        4149,
-        6865,
-        6866,
-        7075,
-        7076,
-        7110,
-        7111,
-        7352,
-        7353
-      ],
-      "items": [
-        {
-          "item_id": 4148,
-          "item_name": "Elite Pink Jagged Scythe",
-          "source_stock_name": "Elite Pink Jagged Scythe",
-          "item_name_id": 10290,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10290,
-            "english_text": "Elite Pink Jagged Scythe",
-            "class": 30,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4148,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 4149,
-          "item_name": "Elite Black Jagged Scythe",
-          "source_stock_name": "Elite Black Jagged Scythe",
-          "item_name_id": 10291,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10291,
-            "english_text": "Elite Black Jagged Scythe",
-            "class": 30,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4149,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 6865,
-          "item_name": "Elite Pink Curved Bow",
-          "source_stock_name": "Elite Pink Curved Bow",
-          "item_name_id": 13552,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13552,
-            "english_text": "Elite Pink Curved Bow",
-            "class": 18,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 6865,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 6866,
-          "item_name": "Elite Black Curved Bow",
-          "source_stock_name": "Elite Black Curved Bow",
-          "item_name_id": 13553,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13553,
-            "english_text": "Elite Black Curved Bow",
-            "class": 18,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 6866,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7075,
-          "item_name": "Elite Pink Smasher",
-          "source_stock_name": "Elite Pink Smasher",
-          "item_name_id": 13762,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13762,
-            "english_text": "Elite Pink Smasher",
-            "class": 17,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7075,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7076,
-          "item_name": "Elite Black Smasher",
-          "source_stock_name": "Elite Black Smasher",
-          "item_name_id": 13763,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13763,
-            "english_text": "Elite Black Smasher",
-            "class": 17,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7076,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7110,
-          "item_name": "Elite Pink Mega Saw",
-          "source_stock_name": "Elite Pink Mega Saw",
-          "item_name_id": 13797,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13797,
-            "english_text": "Elite Pink Mega Saw",
-            "class": 28,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7110,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7111,
-          "item_name": "Elite Black Mega Saw",
-          "source_stock_name": "Elite Black Mega Saw",
-          "item_name_id": 13798,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13798,
-            "english_text": "Elite Black Mega Saw",
-            "class": 28,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7111,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7352,
-          "item_name": "Elite Pink Gem Wand",
-          "source_stock_name": "Elite Pink Gem Wand",
-          "item_name_id": 14039,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 14039,
-            "english_text": "Elite Pink Gem Wand",
-            "class": 10,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7352,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7353,
-          "item_name": "Elite Black Gem Wand",
-          "source_stock_name": "Elite Black Gem Wand",
-          "item_name_id": 14040,
-          "purchase_price_coins": 1236,
-          "member_price_coins": 1112,
-          "sell_price_coins": 123,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 14040,
-            "english_text": "Elite Black Gem Wand",
-            "class": 10,
-            "min_profile_rank": 15,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7353,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        }
-      ]
-    },
-    {
-      "npc_id": 9500000811,
-      "npc_name": "Cragara",
-      "npc_content_file": "sunstone_valley.json",
-      "vendor_stock_description": "(R) Cragara's rare-colour stall at Sunstone Valley (rank 16-20 zone): the Elite Pink and Elite Black weapon variants of rank 19-20.",
-      "stock_completeness": "reconstructed_by_analogy",
-      "reconstruction": {
-        "kind": "reconstructed",
-        "slice": "P-vendor-stock (shops-marketplace work item 3, 2026-11-09)",
-        "basis": "(R) The wiki: Cragara, the Mysterious Merchant, sells 'SC Marketplace items at store price but available in rare, exclusive colors', 4-6 items per visit, in six towns. The Elite Pink/Black rows are the client's rare-colour weapon variants; they are not exclusive here (other vendors sell some of the same rows), so the stall is a rare-colour shelf at the client Cost, and each town's stall carries the band that matches its zone level. The server has no rotation, so the stall is fixed.",
-        "zone": "Sunstone Valley",
-        "npc_vendor_stock": "Random limited stock; the wiki says Harley the hog is sold here on rare visits."
-      },
-      "item_ids": [
-        4796,
-        4797,
-        4942,
-        4943,
-        7040,
-        7041,
-        8017,
-        8018
-      ],
-      "items": [
-        {
-          "item_id": 4796,
-          "item_name": "Elite Pink Shadowblade",
-          "source_stock_name": "Elite Pink Shadowblade",
-          "item_name_id": 10938,
-          "purchase_price_coins": 1656,
-          "member_price_coins": 1490,
-          "sell_price_coins": 165,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10938,
-            "english_text": "Elite Pink Shadowblade",
-            "class": 6,
-            "min_profile_rank": 19,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4796,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 4797,
-          "item_name": "Elite Black Shadowblade",
-          "source_stock_name": "Elite Black Shadowblade",
-          "item_name_id": 10939,
-          "purchase_price_coins": 1656,
-          "member_price_coins": 1490,
-          "sell_price_coins": 165,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 10939,
-            "english_text": "Elite Black Shadowblade",
-            "class": 6,
-            "min_profile_rank": 19,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4797,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 4942,
-          "item_name": "Elite Pink Ornate Wand",
-          "source_stock_name": "Elite Pink Ornate Wand",
-          "item_name_id": 11084,
-          "purchase_price_coins": 1656,
-          "member_price_coins": 1490,
-          "sell_price_coins": 165,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 11084,
-            "english_text": "Elite Pink Ornate Wand",
-            "class": 10,
-            "min_profile_rank": 19,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4942,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 4943,
-          "item_name": "Elite Black Ornate Wand",
-          "source_stock_name": "Elite Black Ornate Wand",
-          "item_name_id": 11085,
-          "purchase_price_coins": 1656,
-          "member_price_coins": 1490,
-          "sell_price_coins": 165,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 11085,
-            "english_text": "Elite Black Ornate Wand",
-            "class": 10,
-            "min_profile_rank": 19,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 4943,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7040,
-          "item_name": "Elite Pink Shockrod",
-          "source_stock_name": "Elite Pink Shockrod",
-          "item_name_id": 13727,
-          "purchase_price_coins": 1656,
-          "member_price_coins": 1490,
-          "sell_price_coins": 165,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13727,
-            "english_text": "Elite Pink Shockrod",
-            "class": 20,
-            "min_profile_rank": 19,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7040,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 7041,
-          "item_name": "Elite Black Shockrod",
-          "source_stock_name": "Elite Black Shockrod",
-          "item_name_id": 13728,
-          "purchase_price_coins": 1656,
-          "member_price_coins": 1490,
-          "sell_price_coins": 165,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 13728,
-            "english_text": "Elite Black Shockrod",
-            "class": 20,
-            "min_profile_rank": 19,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 7041,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 8017,
-          "item_name": "Elite Pink Crystal Hammer",
-          "source_stock_name": "Elite Pink Crystal Hammer",
-          "item_name_id": 11195,
-          "purchase_price_coins": 1656,
-          "member_price_coins": 1490,
-          "sell_price_coins": 165,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 11195,
-            "english_text": "Elite Pink Crystal Hammer",
-            "class": 5,
-            "min_profile_rank": 19,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 8017,
-            "scope": "(R) reference price, not captured NPC quote"
-          },
-          "runtime_eligible": true
-        },
-        {
-          "item_id": 8018,
-          "item_name": "Elite Black Crystal Hammer",
-          "source_stock_name": "Elite Black Crystal Hammer",
-          "item_name_id": 11196,
-          "purchase_price_coins": 1656,
-          "member_price_coins": 1490,
-          "sell_price_coins": 165,
-          "member_only": null,
-          "price_basis": "(R) stores.json reference price (client item table Cost or stated analogue, tag RVS where this slice added it); no captured retail NPC quote.",
-          "source_tags": [
-            "client",
-            "catalogue",
-            "stores",
-            "reconstructed"
-          ],
-          "stock_source": {
-            "kind": "reconstructed",
-            "claim": "(R) P-vendor-stock: stocked by analogy with the vendor's named trade, its zone's level and the sibling vendors' shelves; see the record's reconstruction note."
-          },
-          "item_source": {
-            "kind": "item_table",
-            "path": "data/release/item-table.json",
-            "name_id": 11196,
-            "english_text": "Elite Black Crystal Hammer",
-            "class": 5,
-            "min_profile_rank": 19,
-            "item_type": 1,
-            "mapping_policy": "(R) the client item table row by id; the runtime Inventory::presentation of this definition yields the same name id, so the 165/10 row renders a name."
-          },
-          "price_source": {
-            "kind": "stores.json",
-            "item_id": 8018,
             "scope": "(R) reference price, not captured NPC quote"
           },
           "runtime_eligible": true
@@ -97725,12 +95985,6 @@
       "npc_name": "Chef, wizard and archer clothing shops",
       "npc_content_file": "sanctuary.json",
       "reason": "(R) An aggregate record for anonymous Sanctuary shopkeepers; it has no single NPC name, so no drawable actor can carry a stall."
-    },
-    {
-      "npc_id": 9500000473,
-      "npc_name": "Edwin",
-      "npc_content_file": "sanctuary.json",
-      "reason": "(R) Edwin's Premium Paintings (December 2013) have no item rows; the four painting rows the table has are Station Cash housing fixtures under T871."
     },
     {
       "npc_id": 9500000492,

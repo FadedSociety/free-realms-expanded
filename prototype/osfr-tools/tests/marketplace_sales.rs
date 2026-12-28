@@ -93,8 +93,14 @@ fn realm_top_sellers_count_only_committed_orders_across_buyers_and_reconnects() 
     saved.character.guid = 8;
     snapshot(&other, &mut saved);
     game_store::save(&second, &saved).unwrap();
-    other.open_sc_merchant(vec![78]);
-    assert!(other.buy_open_bundle(78, 1, 1, false, &mut |_, _| None).unwrap().changed);
+    let request = osfr_tools::npc_interaction::MerchantBuyRequestV2 {
+        initial_dwords: [78, 1],
+        context_dwords: [8, 0, 1],
+        context_bytes: Vec::new(),
+        trailing_dwords: [0, 0, 1],
+    };
+    other.open_sc_merchant(request.context_dwords, vec![78]);
+    assert!(other.buy_open_bundle(&request, false, &mut |_, _| None).unwrap().changed);
     snapshot(&other, &mut saved);
     game_store::save(&second, &saved).unwrap();
     assert_eq!(popular(&observer), [78, 81], "two each across the realm");

@@ -1,6 +1,6 @@
 //! T486: a Marketplace order for a pet bundle becomes a pet at once.
 //!
-//! The Pets category itself (59, listing 206 pet bundles at `round(sc_price * 0.25)`) is T657's and
+//! The Pets category itself (59, priced at `round(sc_price * 0.25)`) is T657's and
 //! is pinned by `tests/station_cash.rs`; this suite covers the order. The client sends 66/3 for a
 //! bought bundle (`00b3fc60`) and reads 66/4 (`00b3b6d0`); the Pets window reads only the 53/5
 //! roster (`00b596f0`), so the order's inventory stack is adopted by the same settlement the coin
@@ -9,6 +9,8 @@
 //! Every request goes through the real gateway dispatch with the shipped `stores.json`, pets
 //! content and Station Cash wallet. A refusal or a replay must leave the whole snapshot equal.
 
+#[path = "support/pet_wire.rs"]
+mod pet_wire;
 #[path = "common/gateway_packets.rs"]
 mod gateway_packets;
 #[path = "common/gateway_vendor.rs"]
@@ -30,8 +32,8 @@ const DAKOTA_PRICE: u32 = 100;
 /// A shipped ride (549 SC provenance), listed at 137 SC.
 const RIDE: i32 = 76_856;
 const RIDE_PRICE: u32 = 137;
-/// An arbitrary non-zero tint the order names.
-const TINT: i32 = 3;
+/// Rubyburst, a swatch in Pipsqueak's Marketplace palette (PC TintGroupMappings group 2).
+const TINT: i32 = 227;
 
 /// Pipsqueak: an uncapped (`max_stack` -1) Station Cash pet (`stores.json` row 17840), so a
 /// second unit merges into an existing same-tint stack instead of taking a new instance.
@@ -89,23 +91,37 @@ fn a_pet_order_debits_once_and_becomes_a_pet_with_the_ordered_tint() {
     let (fixture, mut gateway) = shop("t486-order", 250);
     let bag = inventory_of(&gateway);
 
-    let (replies, outcome) = handled(&mut gateway, &order(1, DAKOTA, TINT));
+    // Dakota is a preset skin, not a recolorable pet, even though its coin row has a group.
+    let before = gateway.snapshot();
+    let (refused, _) = handled(&mut gateway, &order(1, DAKOTA, 228));
+    assert_eq!(order_result(&refused), station_cash::ORDER_FAILURE);
+    assert_eq!(gateway.snapshot(), before);
+
+    let purchase = order(1, PIPSQUEAK, TINT);
+    let mut preview = purchase.clone();
+    preview[2] = 1;
+    preview.extend(0u32.to_le_bytes()); // 66/1's trailing empty string
+    let (quote, _) = handled(&mut gateway, &preview);
+    let reply = quote.iter().find(|p| p.starts_with(&[66, 0, 2, 0])).unwrap();
+    let price = u32::from_le_bytes(reply[16..20].try_into().unwrap());
+    assert!(price > 0);
+    let (replies, outcome) = handled(&mut gateway, &purchase);
     assert_eq!(order_result(&replies), station_cash::ORDER_SUCCESS);
-    assert_eq!(wallet_balance(&replies), 250 - DAKOTA_PRICE);
+    assert_eq!(wallet_balance(&replies), 250 - price);
     assert!(
         outcome.gameplay_changed,
         "the debit and the pet save together"
     );
-    assert_eq!(balance_of(&gateway), 250 - DAKOTA_PRICE, "one debit");
+    assert_eq!(balance_of(&gateway), 250 - price, "one debit");
 
     let after = inventory_of(&gateway);
-    assert_eq!(count_definition(&after, DAKOTA), 0, "the item became a pet");
+    assert_eq!(count_definition(&after, PIPSQUEAK), 0, "the item became a pet");
     assert_eq!(after.items, bag.items, "the bag is as it was");
     assert_eq!(after.coins, bag.coins, "an order creates no coins");
 
     let pets = roster(&gateway);
     assert_eq!(pets.len(), 1, "one order is one pet");
-    assert_eq!(pets[0]["adoption_item_definition_id"], DAKOTA);
+    assert_eq!(pets[0]["adoption_item_definition_id"], PIPSQUEAK);
     assert_eq!(pets[0]["tint"], TINT, "the pet takes the ordered tint");
     assert!(
         replies.iter().any(|packet| packet.starts_with(&[53, 0, 5])),
@@ -115,16 +131,83 @@ fn a_pet_order_debits_once_and_becomes_a_pet_with_the_ordered_tint() {
     // After a reconnect the pet and the debit are still there.
     let restored = reload_saved(fixture.reference(), &gateway, fixture.content());
     assert_eq!(roster(&restored), pets, "reconnect keeps the bought pet");
-    assert_eq!(balance_of(&restored), 250 - DAKOTA_PRICE);
+    assert_eq!(balance_of(&restored), 250 - price);
+}
+
+#[test]
+fn original_sc_pet_editions_adopt_the_ordered_coat_and_keep_it_on_reconnect() {
+    let (fixture, mut gateway) = shop("sc-coats", 500);
+    let mut left = 500;
+    let before = gateway.snapshot();
+    // Shadow's PC offer is fixed, despite a tint group in the legacy coin table.
+    let (wrong, _) = handled(&mut gateway, &order(1, 55_840, TINT));
+    assert_eq!(order_result(&wrong), station_cash::ORDER_FAILURE);
+    assert_eq!(gateway.snapshot(), before);
+    for (id, tint, price) in [(55_840, 0, 87), (17_846, 231, 81), (17_847, 245, 69),
+                              (17_865, 227, 62), (17_866, 262, 88)] {
+        let (packets, _) = handled(&mut gateway, &order(id as u32, id, tint));
+        assert_eq!(order_result(&packets), station_cash::ORDER_SUCCESS, "pet {id}");
+        left -= price;
+        assert_eq!(wallet_balance(&packets), left);
+        let pets = roster(&gateway);
+        let pet = pets.iter().find(|p| p["adoption_item_definition_id"] == id).unwrap();
+        assert_eq!(pet["tint"].as_i64().unwrap_or(0), i64::from(tint));
+        assert_eq!(count_definition(&inventory_of(&gateway), id), 0);
+    }
+    let saved = reload_saved(fixture.reference(), &gateway, fixture.content());
+    assert_eq!(roster(&saved), roster(&gateway));
+    assert_eq!(balance_of(&saved), left);
+}
+
+#[test]
+fn use_it_now_summons_the_newly_adopted_pet_without_spending_another_certificate() {
+    let (_fixture, mut gateway) = shop_with("sc-use-pet", 500, Some((PIPSQUEAK, TINT, 1)));
+    for tracking in 1..=2 {
+        let (paid, _) = handled(&mut gateway, &order(tracking, PIPSQUEAK, TINT));
+        assert_eq!(order_result(&paid), station_cash::ORDER_SUCCESS);
+        let balance = balance_of(&gateway);
+        let (replies, _) = handled(&mut gateway, &pet_wire::summon_by_item(PIPSQUEAK as u32, TINT as u32));
+        assert!(replies.iter().any(|p| p.starts_with(&[35, 0, 2, 0])), "new pet actor");
+        assert_eq!(roster(&gateway).len(), tracking as usize);
+        assert_eq!(count_definition(&inventory_of(&gateway), PIPSQUEAK), 1);
+        assert_eq!(balance_of(&gateway), balance);
+    }
+}
+
+#[test]
+fn a_pet_receipt_only_matches_its_exact_coat_once_and_not_across_logins() {
+    let (fixture, mut gateway) = shop("sc-use-treeble", 500);
+    let id = 17_865;
+    let (paid, _) = handled(&mut gateway, &order(1, id, 258));
+    assert_eq!(order_result(&paid), station_cash::ORDER_SUCCESS);
+    let click = pet_wire::summon_by_item(id as u32, 258);
+    let mut restored = reload_saved(fixture.reference(), &gateway, fixture.content());
+    let guid = gateway.state().guid;
+    for packet in [gateway_vendor::login(guid), gateway_vendor::wrap(&[13, 0]), gateway_vendor::wrap(&[10, 0])] {
+        restored.handle_at(&packet, gateway_vendor::NOW).unwrap();
+    }
+    let refused = chat::system("You do not own that pet item.");
+    assert!(handled(&mut restored, &click).0.contains(&refused));
+    assert!(handled(&mut gateway, &pet_wire::summon_by_item(id as u32, 245)).0.contains(&refused));
+    let (replies, _) = handled(&mut gateway, &click);
+    let spawn = replies.iter().find(|p| p.starts_with(&[35, 0, 2, 0])).unwrap();
+    let actor = osfr_tools::startup_world::parse_add_npc(spawn).unwrap();
+    assert_eq!(actor.model_id, 376);
+    assert_eq!(actor.texture_alias, "treeble-orange");
+    assert_eq!(actor.tint_id, 258);
+    assert_eq!(actor.tint_alias, "dyetint");
+    assert!(handled(&mut gateway, &click).0.contains(&refused));
+    assert_eq!(balance_of(&gateway), 438);
+    assert_eq!(roster(&gateway).len(), 1);
 }
 
 #[test]
 fn replaying_an_order_gives_no_second_pet_and_no_second_debit() {
     let (_fixture, mut gateway) = shop("t486-replay", 250);
-    handled(&mut gateway, &order(1, DAKOTA, TINT));
+    handled(&mut gateway, &order(1, DAKOTA, 0));
     let once = gateway.snapshot();
 
-    let (replies, outcome) = handled(&mut gateway, &order(1, DAKOTA, TINT));
+    let (replies, outcome) = handled(&mut gateway, &order(1, DAKOTA, 0));
     assert_eq!(
         order_result(&replies),
         station_cash::ORDER_FAILURE,
@@ -139,7 +222,7 @@ fn replaying_an_order_gives_no_second_pet_and_no_second_debit() {
     assert_eq!(roster(&gateway).len(), 1);
 
     // A new tracking id is a second purchase, so a second pet.
-    handled(&mut gateway, &order(2, DAKOTA, TINT));
+    handled(&mut gateway, &order(2, DAKOTA, 0));
     assert_eq!(roster(&gateway).len(), 2);
     assert_eq!(balance_of(&gateway), 250 - 2 * DAKOTA_PRICE);
 }
@@ -149,7 +232,7 @@ fn too_little_station_cash_refuses_the_order_and_changes_nothing() {
     let (_fixture, mut gateway) = shop("t486-short", DAKOTA_PRICE - 1);
     let before = gateway.snapshot();
 
-    let (replies, outcome) = handled(&mut gateway, &order(1, DAKOTA, TINT));
+    let (replies, outcome) = handled(&mut gateway, &order(1, DAKOTA, 0));
     assert_eq!(order_result(&replies), station_cash::ORDER_INSUFFICIENT_SC);
     assert!(!outcome.gameplay_changed && !outcome.state_changed);
     assert!(

@@ -1334,23 +1334,47 @@ fn decorate_refusals_answer_127_53_and_change_nothing() {
     ] {
         refused(&mut game, what, &inner);
     }
+}
 
-    // A save whose Chicken is a stack of two: the stack cannot back one fixture.
+#[test]
+fn a_stack_places_one_unit_per_selection_and_survives_reconnect() {
+    let content = Content::with_houses();
+    let mut game = content.game();
+    let lot = granted(&mut game);
     let mut stacked = game.state();
     let chicken = stacked
         .inventory
         .items
         .iter_mut()
-        .find(|i| i.definition_id == CHICKEN);
-    chicken.unwrap().count = 2;
+        .find(|i| i.definition_id == CHICKEN)
+        .unwrap();
+    chicken.count = 2;
+    let item = u32::try_from(chicken.id).unwrap();
+    // Legacy saves lack the counter and the standing kit blocks can hold higher ids.
+    stacked.inventory.next_instance_id = None;
     let mut game = Gameplay::load(&content.0, Some(stacked)).unwrap();
-    game.handle_in_world(&enter(lot.instance_guid), &character(), 5_000)
-        .unwrap();
-    game.initialize_world(&character(), 5_500).unwrap();
-    game.handle_in_world(&edit(true), &character(), 6_000)
-        .unwrap();
-    refused(&mut game, "a stacked item", &ask(item));
-    refused(&mut game, "127/2 after a refused 127/1", &place(item));
+    game.handle_in_world(&enter(lot.instance_guid), &character(), 2_000).unwrap();
+    game.initialize_world(&character(), 3_000).unwrap();
+    game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    let before = game.state();
+    let asked = game.handle_in_world(&ask(item), &character(), 5_000).unwrap();
+    assert_eq!(housing(&asked.replies), [42]);
+    assert_eq!(game.state(), before);
+    let placed = game.handle_in_world(&place(item), &character(), 6_000).unwrap();
+    assert_eq!(housing(&placed.replies), [40, 44]);
+    assert_eq!(backpack(&placed.replies, 3), [item as i32]);
+    assert_eq!(owned(&game, CHICKEN), [(item as i32, 1)]);
+    refused(&mut game, "duplicate placement", &place(item));
+    let mut reloaded = Gameplay::load(&content.0, Some(game.state())).unwrap();
+    reloaded.handle_in_world(&enter(lot.instance_guid), &character(), 2_000).unwrap();
+    reloaded.initialize_world(&character(), 3_000).unwrap();
+    reloaded.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    place_item(&mut reloaded, item);
+    assert!(owned(&reloaded, CHICKEN).is_empty());
+    let fixtures = standing(&reloaded);
+    let ids: BTreeSet<_> = fixtures.iter().map(|row| row.item_instance_id).collect();
+    assert_eq!(ids.len(), KIT_BLOCKS + 2);
+    assert!(ids.contains(&item));
 }
 
 #[test]

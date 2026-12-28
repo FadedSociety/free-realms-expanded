@@ -557,6 +557,15 @@ const BRAWLER: i32 = 43;
 
 /// The table, and the instance id of each `(definition, count)` the first player holds.
 fn group_table(tag: &str, caster: i32, items: &[(i32, u32)]) -> Option<(Table, Vec<i32>)> {
+    group_table_at(tag, caster, items, [THUG_AT[0] + 1.0, THUG_AT[1], THUG_AT[2]])
+}
+
+fn group_table_at(
+    tag: &str,
+    caster: i32,
+    items: &[(i32, u32)],
+    caster_at: [f32; 3],
+) -> Option<(Table, Vec<i32>)> {
     if !test_support::bin_test_target(tag.split('-').next().unwrap()) {
         return None;
     }
@@ -573,7 +582,11 @@ fn group_table(tag: &str, caster: i32, items: &[(i32, u32)]) -> Option<(Table, V
         let mut character = osfr_tools::gateway::Gateway::reference_state(&reference).unwrap();
         character.guid = index + 1;
         character.zone_id = 0;
-        character.position = [THUG_AT[0] + 1.0 + index as f32, THUG_AT[1], THUG_AT[2]];
+        character.position = if index == 0 {
+            caster_at
+        } else {
+            [THUG_AT[0] + 2.0, THUG_AT[1], THUG_AT[2]]
+        };
         let mut game = osfr_tools::gameplay::Gameplay::load(&content, None).unwrap();
         game.initialize_world(&character, 0).unwrap();
         let mut saved = game.state();
@@ -748,6 +761,43 @@ fn c3_a_shared_health_potion_heals_a_hurt_group_member_once_per_press() {
     let member = table.drain(1, 40_000);
     assert_eq!(with_head_inner(&member, [38, 0, 1, 0]).len(), 1);
     assert!(table_health(&table, 1) > low);
+}
+
+#[test]
+fn c3_shared_potions_restore_only_their_resources_within_fifteen_metres() {
+    let items = [(49998, 1), (49999, 1), (49997, 1)];
+    for (tag, rise) in [("c3-shared-edge", 0.0), ("c3-shared-outside", 1.0)] {
+        // The member stands at THUG_AT + (2, 0, 0). At the horizontal boundary,
+        // one metre of vertical separation must put them outside the sphere.
+        let at = [THUG_AT[0] - 13.0, THUG_AT[1] + rise, THUG_AT[2]];
+        let Some((mut table, ids)) = group_table_at(tag, BRAWLER, &items, at) else {
+            return;
+        };
+        for (slot, id) in ids.into_iter().enumerate() {
+            bind(&mut table, slot as i32, id, 1_200 + slot as u64);
+        }
+        let attack = encode_client_request_start_ability(1, 1, Target::Guid(THUG));
+        assert_eq!(energy(&table.send(1, &attack, 1_500)), Some((0, 100)));
+        group_of_two(&mut table);
+        let low = hurt_member(&mut table, 1_600);
+        let inside = rise == 0.0;
+
+        press_at(&mut table, 0, 1, 2_000);
+        let member = table.drain(1, 2_000);
+        assert_eq!(energy(&member), inside.then_some((50, 100)));
+        assert_eq!(table_health(&table, 1), low);
+
+        // Replenishment must add to the committed energy-only restore, not replace it.
+        press_at(&mut table, 1, 1, 2_100);
+        let member = table.drain(1, 2_100);
+        assert_eq!(energy(&member), inside.then_some((100, 100)));
+        assert_eq!(table_health(&table, 1) > low, inside);
+
+        let before = if inside { hurt_member(&mut table, 2_200) } else { low };
+        press_at(&mut table, 2, 1, 2_300);
+        assert_eq!(energy(&table.drain(1, 2_300)), None);
+        assert_eq!(table_health(&table, 1) > before, inside);
+    }
 }
 
 /// `with_head` for the table's already unwrapped bodies.

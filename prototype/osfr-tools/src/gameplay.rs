@@ -1093,7 +1093,7 @@ impl Gameplay {
         } else {
             None
         };
-        let npc_coin_shop = crate::coin_shop::CoinShop::load(
+        let mut npc_coin_shop = crate::coin_shop::CoinShop::load(
             directory,
             &npc_content,
             npc_interaction.is_some(),
@@ -1101,6 +1101,9 @@ impl Gameplay {
             profiles.as_ref(),
             saved_sc_wallet.clone(),
         )?;
+        if let (Some(shop), Some(menu)) = (&mut npc_coin_shop, &npc_interaction) {
+            shop.load_merchant_stock(menu.sc_stock());
+        }
         // Harvesting111 is a separate opt-in candidate bound to Chef45 and the recovered
         // farming assets. Without the opening campaign it is skipped; its save is kept (T852).
         let harvesting = if presence.minigame(
@@ -1973,8 +1976,9 @@ impl Gameplay {
         }
         self.type8_tick_ms = None;
         self.forging_tick_ms = None;
-        out.replies
-            .extend(self.categories.as_ref().map(ItemCategories::initialization));
+        if let Some(categories) = &self.categories {
+            categories.append_reference_data(&mut out.replies);
+        }
         let profile = self.profiles()?.shown();
         out.replies
             .push(self.profiles()?.activation(profile, &self.inventory)?);
@@ -4576,6 +4580,9 @@ impl Gameplay {
     /// (owner 2026-11-13: "equipment does not match profile or slot" from the item window; the
     /// trace hides a bundle's bodies).
     fn handle_inventory(&mut self, inner: &[u8]) -> io::Result<crate::inventory::InventoryOutcome> {
+        if let Some(reply) = self.spooktacular_refusal(inner) {
+            return Ok(reply);
+        }
         let result = match self.equip_context() {
             Some(player) => self.inventory.handle_with(inner, &player),
             None => self.inventory.handle(inner),
@@ -4591,8 +4598,9 @@ impl Gameplay {
 
     pub fn initialization(&mut self, position: [f32; 3]) -> io::Result<Outcome> {
         let mut out = Outcome::default();
-        out.replies
-            .extend(self.categories.as_ref().map(ItemCategories::initialization));
+        if let Some(categories) = &self.categories {
+            categories.append_reference_data(&mut out.replies);
+        }
         if let Some(profiles) = &self.profiles {
             out.replies
                 .push(profiles.activation(profiles.shown(), &self.inventory)?);

@@ -575,12 +575,21 @@ pub struct EncounterOutcome {
 pub struct GroupHeal {
     pub percent: u32,
     pub kill: (u64, u64),
-    skill: Option<kits::GroupSkill>,
+    source: kits::GroupSource,
 }
 
 impl GroupHeal {
     pub fn percent(percent: u32, kill: (u64, u64)) -> Self {
-        Self { percent, kill, skill: None }
+        Self::restore(percent, 0, None, kill)
+    }
+
+    pub(crate) fn restore(
+        percent: u32,
+        energy_percent: u32,
+        area: Option<([f32; 3], u16)>,
+        kill: (u64, u64),
+    ) -> Self {
+        Self { percent, kill, source: kits::GroupSource::Restore { energy_percent, area } }
     }
 }
 

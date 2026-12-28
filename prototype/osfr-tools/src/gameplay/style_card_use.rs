@@ -42,11 +42,20 @@ impl StyleCards {
 impl Gameplay {
     pub fn set_style_tables(&mut self, tables: Option<Arc<ClientTables>>) {
         self.style_cards.tables = tables;
+        self.sync_pack_look();
     }
 
     /// The identity's look, remembered for `look`. Called on every login with the identity.
     pub(super) fn remember_identity_look(&mut self, identity: &CharacterIdentity) {
         self.style_cards.base = Some(Look::from_identity(identity));
+        self.sync_pack_look();
+    }
+
+    fn sync_pack_look(&mut self) {
+        if let Some(shop) = &mut self.npc_coin_shop {
+            let cards = &self.style_cards;
+            shop.set_pack_look(cards.appearance.as_ref().or(cards.base.as_ref()), cards.tables.as_deref());
+        }
     }
 
     /// The character's current look: the saved style-card look, else the identity's. The one
