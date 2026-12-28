@@ -33,6 +33,8 @@ pub const HANDOFF_KEY: &[u8] = b"synthetic-handoff-key";
 pub const PATIENCE: Duration = Duration::from_secs(60);
 pub const BRAWLER: i32 = 43;
 pub const BATTLE: u32 = 96;
+/// fights/96.json replaces the legacy field_battles arena for this marker.
+pub const ZONE: u32 = 1242;
 /// The players a rig can seat, in seat order.
 pub const PLAYERS: [u64; 4] = [101, 202, 303, 404];
 pub const A: u64 = PLAYERS[0];
@@ -444,7 +446,7 @@ impl Rig {
         self.until("the player in the arena", |rig| {
             rig.host(move |s| {
                 s.test_location(guid)
-                    .is_some_and(|row| row.0.zone_id == 9600)
+                    .is_some_and(|row| row.0.zone_id == ZONE)
             })
         });
         self.ready(guid);

@@ -5,10 +5,9 @@
 //! and payout. Two parties at one marker, an ungrouped player, a disconnecting member and a
 //! finished or abandoned run stay apart.
 //!
-//! Combat: every player is a Brawler (3 m reach: the rig walks up to the enemy, then hits) at
-//! level 4 (one hit is 444), level 12 (1,357: against battle
-//! 96's 3,453-health summoner at the owner's x2, rc-0137, each hit calls a tier of helpers in
-//! and a few more win) or level 16 (2,372). Client layouts: 36/10 writer `00a342e0`, 35/5 enemy health, 35/2 AddNpc `00921a10`,
+//! Brawlers walk into melee range. The live 96 script moves the summoner and calls two
+//! pairs of helpers before a player uses the exit. Client layouts: 36/10 writer `00a342e0`,
+//! 35/5 enemy health, 35/2 AddNpc `00921a10`,
 //! 32/7 attack processed, 39/18 game over, 39/45 prize wheel (see `encounter.rs`).
 #[path = "../src/bin/osfr-bot.rs"]
 #[allow(dead_code)]
@@ -30,16 +29,11 @@ use osfr_tools::{
 };
 use std::{collections::BTreeSet, time::Duration};
 
-const SUMMONER: u64 = 100_000_096_001;
-/// The summoner's minions: two per 70/50/30% tier (Scoutlings 260 health, Ragelings 760).
-const MINIONS: [u64; 6] = [
-    100_000_096_002,
-    100_000_096_003,
-    100_000_096_004,
-    100_000_096_005,
-    100_000_096_006,
-    100_000_096_007,
-];
+// Fight 96 wire block: door, left, rage, right, scout, summoner (roster order).
+const DOOR: u64 = 0x4647_0000_0000_6000;
+const SUMMONER: u64 = DOOR + 5;
+const SMALL: [u64; 2] = [DOOR + 2, DOOR + 4];
+const GUARDIANS: [u64; 2] = [DOOR + 1, DOOR + 3];
 /// The job XP one battle win pays (R, `BATTLE_JOB_XP`).
 const WIN_XP: u32 = 50;
 
@@ -75,36 +69,52 @@ fn awake(arena: &SharedArena) -> Vec<u64> {
         .collect()
 }
 
-/// A's hits call the minions in, a tier at a time, and B clears each wave, until every minion
-/// is down (rc-0137: at the owner's x2 health a level-12 hit no longer calls them all at once).
-fn call_and_clear_minions(rig: &mut Rig) {
-    for _ in 0..MINIONS.len() {
+/// Hit the moving summoner until exactly the expected pair has emerged.
+fn summon(rig: &mut Rig, pair: [u64; 2]) {
+    for _ in 0..32 {
         let (_, arena) = arena_of(rig, A).unwrap();
-        let left = (arena.enemies().iter()).any(|e| e.guid != SUMMONER && e.health > 0);
-        if !left {
-            return;
-        }
-        if awake(&arena).is_empty() {
-            rig.land(A, SUMMONER);
-        }
-        for _ in 0..MINIONS.len() {
-            let (_, arena) = arena_of(rig, B).unwrap();
-            let Some(target) = awake(&arena).first().copied() else {
-                break;
-            };
-            rig.land(B, target);
-        }
-    }
-}
-
-/// A hits the summoner until the run is won.
-fn finish(rig: &mut Rig) {
-    for _ in 0..8 {
-        if rig.host(move |s| s.test_arena(A).is_some_and(|(_, arena)| arena.won())) {
+        let up = awake(&arena);
+        if !up.is_empty() {
+            assert_eq!(up, pair);
             return;
         }
         rig.land(A, SUMMONER);
     }
+    panic!("no summoning of {pair:?}");
+}
+
+fn clear_pair(rig: &mut Rig, pair: [u64; 2]) {
+    summon(rig, pair);
+    for target in pair {
+        for _ in 0..16 {
+            if health(&arena_of(rig, B).unwrap().1, target) == 0 {
+                break;
+            }
+            rig.land(B, target);
+        }
+        assert_eq!(health(&arena_of(rig, A).unwrap().1, target), 0);
+    }
+}
+
+fn call_and_clear_minions(rig: &mut Rig) {
+    clear_pair(rig, SMALL);
+    clear_pair(rig, GUARDIANS);
+}
+
+fn walk_to_exit(rig: &mut Rig) {
+    for _ in 0..16 {
+        if health(&arena_of(rig, A).unwrap().1, SUMMONER) == 0 {
+            break;
+        }
+        rig.land(A, SUMMONER);
+    }
+    assert_eq!(health(&arena_of(rig, A).unwrap().1, SUMMONER), 0);
+    rig.walk(A, [145.0, -0.35, 171.0]);
+}
+
+fn take_exit(rig: &mut Rig) {
+    let click = [vec![26, 0, 8, 0], DOOR.to_le_bytes().to_vec(), vec![0]].concat();
+    rig.bot(A).send_message(&bot::wrap(&click), "26/8").unwrap();
 }
 
 fn guid_at(message: &[u8], at: usize) -> u64 {
@@ -229,10 +239,10 @@ fn two_members_share_one_summoner_one_health_and_one_minion_set() {
     );
 
     // Gate 2: B and A hit alternately. One canonical health falls by every hit, and each hit
-    // shows in the other member's view, until the 75% threshold calls the first minions in.
+    // shows in the other member's view, until the first pair appears below 65%.
     clear_inboxes(&mut rig);
     let mut last = after_a;
-    for round in 0..8 {
+    for round in 0..32 {
         if !awake(&arena_of(&rig, A).unwrap().1).is_empty() {
             break;
         }
@@ -252,8 +262,7 @@ fn two_members_share_one_summoner_one_health_and_one_minion_set() {
     }
     let (_, arena) = arena_of(&rig, A).unwrap();
     let minions = awake(&arena);
-    assert!(!minions.is_empty(), "the 75% threshold was crossed");
-    assert!(minions.iter().all(|guid| MINIONS.contains(guid)));
+    assert_eq!(minions, SMALL);
     for guid in &minions {
         for seat in 0..2 {
             assert_eq!(
@@ -272,8 +281,7 @@ fn a_refused_hit_changes_nothing_in_the_shared_run() {
     rig.pump(Duration::from_millis(500));
     clear_inboxes(&mut rig);
     let (_, before) = arena_of(&rig, A).unwrap();
-    // A still stands on the arena spawn: the summoner is a thousand metres off, out of reach,
-    // so the hit is refused. The enemies may walk (a lone summoner kites); their health may not.
+    // The spawn is 22 m from the summoner, outside Brawler melee reach.
     rig.hit(A, SUMMONER);
     rig.pump(Duration::from_millis(600));
     let (_, after) = arena_of(&rig, A).unwrap();
@@ -311,7 +319,8 @@ fn a_win_pays_every_member_once_and_a_close_returns_only_that_member() {
     let (_, arena) = arena_of(&rig, A).unwrap();
     assert!(awake(&arena).is_empty() && health(&arena, SUMMONER) > 0);
     clear_inboxes(&mut rig);
-    finish(&mut rig);
+    walk_to_exit(&mut rig);
+    take_exit(&mut rig);
     rig.until("the win", |rig| {
         rig.host(move |s| s.test_arena(A).is_some_and(|(_, arena)| arena.won()))
     });
@@ -354,7 +363,7 @@ fn a_win_pays_every_member_once_and_a_close_returns_only_that_member() {
     // A closes its results: only A returns. B is still in the run, still Won, unpaid again.
     rig.leaves_battle(A, run);
     let at_b = rig.host(|s| s.test_location(B).unwrap());
-    assert_eq!((at_b.0.zone_id, at_b.1), (9600, run), "B stays in the run");
+    assert_eq!((at_b.0.zone_id, at_b.1), (group_battle_rig::ZONE, run), "B stays in the run");
     assert_eq!(phase(&rig, B), Some(EncounterPhase::Won));
     // A replayed Close pays nothing and moves nobody.
     let settled = econ(&rig, A, &prizes);
@@ -376,6 +385,8 @@ fn a_member_whose_win_save_fails_is_paid_once_on_a_later_tick() {
     let prizes = prize_ids(&row);
     join(&mut rig, A, B);
     call_and_clear_minions(&mut rig);
+    // Block only settlement, not combat autosaves while A is still fighting.
+    walk_to_exit(&mut rig);
     let before_b = econ(&rig, B, &prizes);
     let real = rig.host(|s| {
         let path = s.test_state_path(B);
@@ -384,16 +395,17 @@ fn a_member_whose_win_save_fails_is_paid_once_on_a_later_tick() {
         real
     });
     clear_inboxes(&mut rig);
-    finish(&mut rig);
+    take_exit(&mut rig);
     rig.until("A's results", |rig| game_overs(&rig.inbox[0]) > 0);
     rig.pump(Duration::from_millis(500)); // several ticks; B's fan-out fails on each
-    assert_eq!(game_overs(&rig.take(1)), 0, "B was shown a win it could not keep");
-    assert_eq!(phase(&rig, B), Some(EncounterPhase::Fighting));
-    assert_eq!(econ(&rig, B, &prizes), before_b, "B's failed save changed B");
+    let pending = phase(&rig, B);
+    let unpaid = econ(&rig, B, &prizes);
     let (_, arena) = arena_of(&rig, B).expect("B is still a member");
-    assert!(arena.won() && !arena.faulted, "a save failure froze the run");
-
     rig.host(move |s| *s.test_state_path(B) = real);
+    assert_eq!(game_overs(&rig.take(1)), 0, "B was shown a win it could not keep");
+    assert_eq!(pending, Some(EncounterPhase::Fighting));
+    assert_eq!(unpaid, before_b, "B's failed save changed B");
+    assert!(arena.won() && !arena.faulted, "a save failure froze the run");
     rig.until("B's results", |rig| game_overs(&rig.inbox[1]) > 0);
     rig.pump(Duration::from_millis(500));
     assert_eq!(game_overs(&rig.take(1)), 1, "B's results once");
@@ -444,14 +456,9 @@ fn two_parties_at_one_marker_run_apart() {
 fn a_disconnecting_member_leaves_the_fight_and_its_enemies_turn_on_the_other() {
     let mut rig = Rig::fighters(2, BRAWLER, 4);
     let run = join(&mut rig, A, B);
-    // A calls the 70% and 50% tiers in; B then hits the strongest minion up (a Rageling, 760),
-    // which survives a level-4 hit and so is B's.
-    for _ in 0..8 {
-        if !awake(&arena_of(&rig, A).unwrap().1).is_empty() {
-            break;
-        }
-        rig.land(A, SUMMONER);
-    }
+    // The first pair dies in one hit. Use the tougher guardians for a surviving target.
+    clear_pair(&mut rig, SMALL);
+    summon(&mut rig, GUARDIANS);
     let (_, arena) = arena_of(&rig, A).unwrap();
     let minion = (awake(&arena).into_iter())
         .max_by_key(|guid| (health(&arena, *guid), *guid))
@@ -512,23 +519,39 @@ fn a_disconnecting_member_leaves_the_fight_and_its_enemies_turn_on_the_other() {
 }
 
 #[test]
-fn a_knockout_is_personal_and_an_ex_member_gets_a_solo_run() {
+fn a_knockout_is_personal_until_group_exhaustion_and_an_ex_member_gets_a_solo_run() {
     let mut rig = Rig::fighters(2, BRAWLER, 16);
     let run = join(&mut rig, A, B);
-    // A is knocked out: A's results show, B fights on, the run is not lost.
     clear_inboxes(&mut rig);
-    rig.host(|s| s.test_knock_out(A, 1_000));
-    rig.pump(Duration::from_millis(500));
-    assert_eq!(phase(&rig, A), Some(EncounterPhase::Lost));
-    assert_eq!(phase(&rig, B), Some(EncounterPhase::Fighting));
-    assert_eq!(game_overs(&rig.take(0)), 1, "A's own results");
-    assert_eq!(game_overs(&rig.take(1)), 0, "B's fight goes on");
+    let hp = |rig: &Rig, guid| rig.host(move |s| {
+        s.test_gateway(guid).unwrap().snapshot().gameplay.unwrap().encounter.unwrap().player_health
+    });
+    // The first ten knockouts are recoverable and shared. Alternate who falls;
+    // only that player needs to stand up. Drive damage beyond each revive grace.
+    let mut revive = vec![41, 0, 122, 0];
+    revive.extend([0; 9]);
+    for n in 0..10 {
+        let (down, other) = if n % 2 == 0 { (A, B) } else { (B, A) };
+        rig.host(move |s| s.test_knock_out(down, 1_000_000 + n * 10_000));
+        assert_eq!(hp(&rig, down), 0);
+        assert!(hp(&rig, other) > 0);
+        assert_eq!(phase(&rig, down), Some(EncounterPhase::Fighting));
+        assert_eq!(phase(&rig, other), Some(EncounterPhase::Fighting));
+        rig.bot(down).send_message(&bot::wrap(&revive), "41/122").unwrap();
+        rig.until("the downed member to recover", |rig| hp(rig, down) > 0);
+    }
+    assert_eq!(game_overs(&rig.take(0)), 0);
+    assert_eq!(game_overs(&rig.take(1)), 0);
     assert!(!arena_of(&rig, A).unwrap().1.lost());
-    // Every member knocked out: the run is lost and takes nobody new.
-    rig.host(|s| s.test_knock_out(B, 1_100));
+    rig.host(|s| s.test_knock_out(B, 1_100_000));
     rig.until("the run lost", |rig| {
         rig.host(|s| s.test_arena(B).is_some_and(|(_, arena)| arena.lost()))
     });
+    rig.until("both loss cards", |rig| rig.inbox.iter().all(|msgs| game_overs(msgs) > 0));
+    for (seat, guid) in [(0, A), (1, B)] {
+        assert_eq!(phase(&rig, guid), Some(EncounterPhase::Lost));
+        assert_eq!(game_overs(&rig.take(seat)), 1);
+    }
     assert!(!arena_of(&rig, B).unwrap().1.admits());
 
     // Both close; the arena goes with its members.
@@ -580,13 +603,21 @@ fn solo_hit(grouped_fight: bool) -> Vec<Vec<u8>> {
     rig.leave_party(C);
     if grouped_fight {
         join(&mut rig, A, B);
-        rig.land(A, SUMMONER);
-        rig.land(B, MINIONS[0]);
+        summon(&mut rig, SMALL);
+        rig.land(B, SMALL[0]);
     }
     rig.starts_battle(C);
     rig.pump(Duration::from_millis(600));
     clear_inboxes(&mut rig);
-    rig.land(C, SUMMONER);
+    for _ in 0..16 {
+        rig.land(C, SUMMONER);
+        if spawns(&rig.inbox[2], SMALL[0]) > 0 {
+            break;
+        }
+    }
+    for guid in SMALL {
+        assert_eq!(spawns(&rig.inbox[2], guid), 1);
+    }
     assert!(arena_of(&rig, C).is_none(), "C's run is solo");
     hit_answer(&rig.take(2))
 }

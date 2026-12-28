@@ -2357,6 +2357,14 @@ impl Session {
             panic!("isolation probe");
         }
         self.dispatch_held(options, now_ms, world, membership, sessions)?;
+        // An arena win is committed per member by group_arena::tick. A still-fighting
+        // member must wait for its retry, not settle again through the solo run tick.
+        use osfr_tools::encounter::EncounterPhase;
+        if matches!(self.gateway.run_phase(), Some(EncounterPhase::Fighting | EncounterPhase::Loading))
+            && membership.arena_of(self.character_guid).is_some_and(|(_, arena)| arena.won())
+        {
+            return Ok(());
+        }
         let previous = self.gateway.state().clone();
         let mut staged_gateway = self.gateway.clone();
         let mut held =
