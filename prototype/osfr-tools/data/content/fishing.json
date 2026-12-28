@@ -461,9 +461,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29765,
       "icon_id": 4264
     },
     {
@@ -491,9 +492,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29766,
       "icon_id": 4276
     },
     {
@@ -521,9 +523,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29767,
       "icon_id": 4254
     },
     {
@@ -551,9 +554,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29784,
       "icon_id": 4422
     },
     {
@@ -581,9 +585,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29787,
       "icon_id": 4421
     },
     {
@@ -611,9 +616,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29768,
       "icon_id": 4262
     },
     {
@@ -641,9 +647,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29769,
       "icon_id": 4257
     },
     {
@@ -671,9 +678,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29770,
       "icon_id": 4258
     },
     {
@@ -701,9 +709,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29771,
       "icon_id": 4249
     },
     {
@@ -731,9 +740,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29754,
       "icon_id": 4260
     },
     {
@@ -761,9 +771,10 @@
         "minimum_level": "wiki first occurrence; duplicate level-20 entry is unresolved",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29752,
       "icon_id": 4250
     },
     {
@@ -790,10 +801,11 @@
         "area": "client Fish Finder table",
         "minimum_level_rarity_difficulty_selection_weight_weight_size_weights": "R; wiki level absent",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R"
       },
+      "lure_hint_id": 29786,
       "icon_id": 4420
     },
     {
@@ -821,9 +833,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29755,
       "icon_id": 4268
     },
     {
@@ -851,9 +864,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29756,
       "icon_id": 4251
     },
     {
@@ -881,9 +895,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29757,
       "icon_id": 4261
     },
     {
@@ -911,9 +926,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29758,
       "icon_id": 4256
     },
     {
@@ -941,9 +957,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29759,
       "icon_id": 4556
     },
     {
@@ -971,9 +988,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29748,
       "icon_id": 4635
     },
     {
@@ -1001,9 +1019,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29749,
       "icon_id": 4274
     },
     {
@@ -1031,9 +1050,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29750,
       "icon_id": 4271
     },
     {
@@ -1061,9 +1081,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29751,
       "icon_id": 4280
     },
     {
@@ -1091,9 +1112,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29753,
       "icon_id": 4275
     },
     {
@@ -1121,9 +1143,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29760,
       "icon_id": 4263
     },
     {
@@ -1151,9 +1174,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29761,
       "icon_id": 4341
     },
     {
@@ -1181,9 +1205,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29762,
       "icon_id": 4255
     },
     {
@@ -1211,9 +1236,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29763,
       "icon_id": 4270
     },
     {
@@ -1241,9 +1267,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29764,
       "icon_id": 4281
     },
     {
@@ -1271,9 +1298,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29778,
       "icon_id": 4282
     },
     {
@@ -1301,9 +1329,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29783,
       "icon_id": 4265
     },
     {
@@ -1331,9 +1360,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29781,
       "icon_id": 4259
     },
     {
@@ -1361,9 +1391,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29782,
       "icon_id": 4266
     },
     {
@@ -1391,9 +1422,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29785,
       "icon_id": 4419
     },
     {
@@ -1421,9 +1453,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29779,
       "icon_id": 4252
     },
     {
@@ -1451,9 +1484,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29780,
       "icon_id": 4277
     },
     {
@@ -1481,9 +1515,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29772,
       "icon_id": 4267
     },
     {
@@ -1511,9 +1546,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29773,
       "icon_id": 4253
     },
     {
@@ -1541,9 +1577,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29775,
       "icon_id": 4279
     },
     {
@@ -1571,9 +1608,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29774,
       "icon_id": 4272
     },
     {
@@ -1601,9 +1639,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29776,
       "icon_id": 4269
     },
     {
@@ -1631,9 +1670,10 @@
         "minimum_level": "wiki",
         "type_id_rarity_difficulty_selection_weight_weight_size_weights": "R",
         "icon_id": "client Resources/Images/ImageSets.txt: the species fish_* image set id the Fish Finder shows",
-        "lure_hint_id": "R: unresolved text id and field meaning; placeholder zero",
+        "lure_hint_id": "client Global.Text.29748-29787 by species; FishLureRequirement (00cd4420, 00cd4620, 00b65ed0)",
         "type_id": "client item definition id of the fish (row set recovered in Lxzxrus FishTables.cs, data only); the client drops a Fish Finder row whose type it has listed already"
       },
+      "lure_hint_id": 29777,
       "icon_id": 4273
     },
     {
@@ -1955,8 +1995,16 @@
       "item_id": 68164,
       "name": "Treasure Magnet",
       "bonus_percent": 10,
-      "fish": [],
-      "source": "10%: client lure text; treasure effect mechanics R"
+      "fish": [
+        "old_boot",
+        "soggy_socks",
+        "plastic_bag",
+        "rusty_can",
+        "clump_of_fungus",
+        "soggy_stick_of_dynamite",
+        "stick_of_dynamite"
+      ],
+      "source": "10%: client Global.Text.409565. R: treasure means chest pulls, not extra swimming fish (0LCKMQz3zMs frames 246 and 272: Rusty Can and Plastic Bag)."
     }
   ]
 }

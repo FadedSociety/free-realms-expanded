@@ -6,147 +6,2014 @@
   "description_id": 204,
   "icon_id": 316,
   "difficulty": 1,
-  "entry": {"interact": {"npc_guid": 100003000026}},
-  "place": {"zone": 1206, "arena": "sh_yeti_cave", "arrive": [112, 83.018, 343], "heading": [-0.16, 0, 0.987], "exit_door": [232, 90.028, 215], "exit_requires_use": true},
-  "rules": {"knockouts": 5, "group_max": 4, "time_limit_s": 0, "retry": true},
+  "entry": {
+    "interact": {
+      "npc_guid": 100003000026
+    }
+  },
+  "place": {
+    "zone": 1206,
+    "arena": "sh_yeti_cave",
+    "arrive": [
+      112,
+      83.018,
+      343
+    ],
+    "heading": [
+      -0.16,
+      0,
+      0.987
+    ],
+    "exit_door": [
+      232,
+      90.028,
+      215
+    ],
+    "exit_requires_use": true
+  },
+  "rules": {
+    "knockouts": 5,
+    "group_max": 4,
+    "time_limit_s": 0,
+    "retry": true
+  },
   "kinds": {
-    "cave_yeti": {"definition_id": 950032, "name": "Cave Yeti", "name_id": 6475, "model_id": 51, "rank": "normal", "nameplate": "hidden", "behaviour": {"notice": 14, "move_speed": 5, "stance": {"move": "keep_away", "min": 7, "max": 13, "attack": "yeti_snowball"}}, "texture_alias": "_sasquatch_03"},
-    "umari": {"definition_id": 950033, "name": "Umari", "name_id": 6502, "model_id": 146, "rank": "dungeon_boss", "boss": true, "max_health": 5220, "nameplate": "normal", "boss_bar_hit_to_results": true, "scale": 1.5, "target_radius": 1.2, "behaviour": {"notice": 11, "reach": 3.5, "move_speed": 5, "stance": {"move": "hold", "attack": null}, "rules": [{"id": "dance_end", "when": {"engaged": {}}, "once": true, "do": [{"stance": {"move": "chase", "attack": "melee", "wait_ms": 2100}}]}, {"id": "nova", "when": {"every": {"ms": 14000, "first_ms": 13500}}, "if": [{"target_within": 6}], "do": [{"attack": {"id": "umari_nova"}}]}]}},
-    "yeti": {"definition_id": 930073, "name": "Yeti", "name_id": 2245, "model_id": 51, "rank": "normal", "behaviour": {"notice": 14, "move_speed": 5}, "nameplate": "hidden"},
-    "yeti_bouncer": {"definition_id": 950031, "name": "Yeti Bouncer", "name_id": 6501, "model_id": 146, "rank": "elite", "power_up_table": "haven_bouncer", "nameplate": "normal", "scale": 1.25, "behaviour": {"notice": 14, "reach": 3}},
-    "icy_crawler": {"definition_id": 1401301, "name": "Icy Crawler", "name_id": 14560, "model_id": 412, "rank": "minion", "nameplate": "hidden", "behaviour": {"notice": 14, "move_speed": 5}, "scale": 0.69},
-    "tunnel": {"definition_id": 1401302, "name": "Spider Tunnel", "name_id": 420197, "model_id": 1915, "rank": "object", "nameplate": "normal", "max_health": 4000, "target_radius": 2, "death_effect_id": 16322, "overhead_effect_id": 16391},
-    "dancer": {"definition_id": 1401303, "name": "Yeti Dancer", "name_id": 6512, "model_id": 51, "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 10}, "texture_alias": "_sasquatch_03"},
-    "radio": {"definition_id": 1401305, "name": "Jam Box", "name_id": 421223, "model_id": 185, "rank": "object", "nameplate": "hidden", "max_health": 750, "death_effect_id": 16317, "target_radius": 0.6, "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}}
+    "cave_yeti": {
+      "definition_id": 950032,
+      "name": "Cave Yeti",
+      "name_id": 6475,
+      "model_id": 51,
+      "rank": "normal",
+      "nameplate": "hidden",
+      "behaviour": {
+        "notice": 14,
+        "move_speed": 5,
+        "stance": {
+          "move": "keep_away",
+          "min": 7,
+          "max": 13,
+          "attack": "yeti_snowball"
+        }
+      },
+      "texture_alias": "_sasquatch_03"
+    },
+    "umari": {
+      "definition_id": 950033,
+      "name": "Umari",
+      "name_id": 6502,
+      "model_id": 146,
+      "rank": "dungeon_boss",
+      "boss": true,
+      "max_health": 5220,
+      "nameplate": "normal",
+      "boss_bar_hit_to_results": true,
+      "scale": 1.5,
+      "target_radius": 1.2,
+      "behaviour": {
+        "notice": 11,
+        "reach": 3.5,
+        "move_speed": 5,
+        "stance": {
+          "move": "hold",
+          "attack": null
+        },
+        "rules": [
+          {
+            "id": "dance_end",
+            "when": {
+              "engaged": {}
+            },
+            "once": true,
+            "do": [
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee",
+                  "wait_ms": 2100
+                }
+              }
+            ]
+          },
+          {
+            "id": "nova",
+            "when": {
+              "every": {
+                "ms": 14000,
+                "first_ms": 13500
+              }
+            },
+            "if": [
+              {
+                "target_within": 6
+              }
+            ],
+            "do": [
+              {
+                "attack": {
+                  "id": "umari_nova"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "yeti": {
+      "definition_id": 930073,
+      "name": "Yeti",
+      "name_id": 2245,
+      "model_id": 51,
+      "rank": "normal",
+      "behaviour": {
+        "notice": 14,
+        "move_speed": 5
+      },
+      "nameplate": "hidden"
+    },
+    "yeti_bouncer": {
+      "definition_id": 950031,
+      "name": "Yeti Bouncer",
+      "name_id": 6501,
+      "model_id": 146,
+      "rank": "elite",
+      "power_up_table": "haven_bouncer",
+      "nameplate": "normal",
+      "scale": 1.25,
+      "behaviour": {
+        "notice": 14,
+        "reach": 3
+      }
+    },
+    "icy_crawler": {
+      "definition_id": 1401301,
+      "name": "Icy Crawler",
+      "name_id": 14560,
+      "model_id": 412,
+      "rank": "minion",
+      "nameplate": "hidden",
+      "behaviour": {
+        "notice": 14,
+        "move_speed": 5
+      },
+      "scale": 0.69
+    },
+    "tunnel": {
+      "definition_id": 1401302,
+      "name": "Spider Tunnel",
+      "name_id": 420197,
+      "model_id": 1915,
+      "rank": "object",
+      "nameplate": "normal",
+      "max_health": 4000,
+      "target_radius": 2,
+      "death_effect_id": 16322,
+      "overhead_effect_id": 16391
+    },
+    "dancer": {
+      "definition_id": 1401303,
+      "name": "Yeti Dancer",
+      "name_id": 6512,
+      "model_id": 51,
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 10
+      },
+      "texture_alias": "_sasquatch_03"
+    },
+    "radio": {
+      "definition_id": 1401305,
+      "name": "Jam Box",
+      "name_id": 421223,
+      "model_id": 185,
+      "rank": "object",
+      "nameplate": "hidden",
+      "max_health": 750,
+      "death_effect_id": 16317,
+      "target_radius": 0.6,
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {
+          "move": "hold",
+          "attack": null
+        }
+      }
+    }
   },
   "actors": {
-    "river_1": {"definition": "yeti", "at": [104, 80.007, 378], "heading": 3.05, "tags": ["river"]},
-    "river_2": {"definition": "yeti", "at": [108, 79.509, 381], "heading": 3.05, "tags": ["river"]},
-    "river_3": {"definition": "cave_yeti", "at": [111, 78.906, 385], "heading": 3.05, "tags": ["river"]},
-    "springs_1": {"definition": "yeti", "at": [125, 79.309, 413], "heading": -2.74, "tags": ["springs"]},
-    "springs_2": {"definition": "yeti", "at": [128, 79.482, 418], "heading": -2.74, "tags": ["springs"]},
-    "springs_3": {"definition": "cave_yeti", "at": [132, 79.684, 424], "heading": -2.74, "tags": ["springs"]},
-    "springs_4": {"definition": "cave_yeti", "at": [136, 79.385, 421], "heading": -2.74, "tags": ["springs"]},
-    "springs_5": {"definition": "yeti", "at": [142, 80.091, 429], "heading": -2.74, "tags": ["springs"]},
-    "springs_6": {"definition": "yeti", "at": [137, 79.878, 428], "heading": -2.74, "tags": ["springs"]},
-    "springs_7": {"definition": "yeti", "at": [131, 79.789, 430], "heading": -2.74, "tags": ["springs"]},
-    "springs_8": {"definition": "cave_yeti", "at": [147, 79.83, 425], "heading": -2.74, "tags": ["springs"]},
-    "resort_1": {"definition": "cave_yeti", "at": [166, 80.0, 392], "heading": 2.92, "tags": ["resort"]},
-    "resort_2": {"definition": "yeti", "at": [166, 79.964, 386], "heading": 2.92, "tags": ["resort"]},
-    "resort_3": {"definition": "yeti", "at": [170, 80.005, 388], "heading": 2.92, "tags": ["resort"]},
-    "resort_4": {"definition": "cave_yeti", "at": [174, 79.692, 384], "heading": 2.92, "tags": ["resort"]},
-    "resort_5": {"definition": "yeti", "at": [172, 80.1, 391], "heading": 2.92, "tags": ["resort"]},
-    "resort_6": {"definition": "yeti", "at": [175, 79.576, 380], "heading": 2.92, "tags": ["resort"]},
-    "resort_7": {"definition": "cave_yeti", "at": [166, 79.957, 380], "heading": 2.92, "tags": ["resort"]},
-    "resort_8": {"definition": "yeti", "at": [172, 79.721, 383], "heading": 2.92, "tags": ["resort"]},
-    "benches_1": {"definition": "yeti_bouncer", "at": [187, 80.889, 361], "heading": 2.78, "tags": ["benches"]},
-    "fork_1": {"definition": "yeti", "at": [201, 81.107, 338], "heading": 2.54, "tags": ["fork"]},
-    "fork_2": {"definition": "yeti", "at": [205, 80.778, 336], "heading": 2.54, "tags": ["fork"], "behaviour": {"notice": 14, "move_speed": 5, "rules": [{"id": "taunt", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 41373}}]}]}},
-    "fork_3": {"definition": "yeti", "at": [208, 80.612, 332], "heading": 2.54, "tags": ["fork"]},
-    "fork_4": {"definition": "cave_yeti", "at": [211, 80.371, 328], "heading": 2.54, "tags": ["fork"]},
-    "fork_5": {"definition": "cave_yeti", "at": [214, 79.906, 335], "heading": 2.54, "tags": ["fork"]},
-    "fork_6": {"definition": "yeti", "at": [207, 80.471, 339], "heading": 2.54, "tags": ["fork"]},
-    "fork_7": {"definition": "yeti", "at": [212, 80.193, 332], "heading": 2.54, "tags": ["fork"]},
-    "fork_8": {"definition": "cave_yeti", "at": [208, 80.489, 324], "heading": 2.54, "tags": ["fork"]},
-    "frozen_bank_1": {"definition": "cave_yeti", "at": [204, 82.045, 294], "heading": 2.86, "tags": ["frozen_bank"]},
-    "frozen_bank_2": {"definition": "yeti", "at": [199, 82.468, 298], "heading": 2.86, "tags": ["frozen_bank"], "behaviour": {"notice": 14, "move_speed": 5, "rules": [{"id": "taunt", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 41372}}]}]}},
-    "frozen_bank_3": {"definition": "yeti", "at": [205, 81.868, 297], "heading": 2.86, "tags": ["frozen_bank"]},
-    "frozen_bank_4": {"definition": "yeti", "at": [209, 81.343, 295], "heading": 2.86, "tags": ["frozen_bank"]},
-    "frozen_bank_5": {"definition": "cave_yeti", "at": [231, 80.847, 310], "heading": 2.86, "tags": ["frozen_bank"]},
-    "frozen_bank_6": {"definition": "yeti", "at": [234, 80.898, 307], "heading": 2.86, "tags": ["frozen_bank"]},
-    "frozen_bank_7": {"definition": "yeti", "at": [213, 80.776, 301], "heading": 2.86, "tags": ["frozen_bank"]},
-    "frozen_bank_8": {"definition": "cave_yeti", "at": [209, 80.953, 304], "heading": 2.86, "tags": ["frozen_bank"]},
-    "pool_1": {"definition": "yeti", "at": [227, 80.751, 355], "heading": 3.0, "tags": ["pool"]},
-    "pool_2": {"definition": "cave_yeti", "at": [230, 80.991, 358], "heading": 3.0, "tags": ["pool"]},
-    "pool_3": {"definition": "yeti", "at": [234, 79.828, 348], "heading": 3.0, "tags": ["pool"]},
-    "pool_4": {"definition": "yeti", "at": [238, 80.0, 346], "heading": 3.0, "tags": ["pool"]},
-    "pool_5": {"definition": "cave_yeti", "at": [241, 80.064, 344], "heading": 3.0, "tags": ["pool"]},
-    "pool_6": {"definition": "yeti", "at": [245, 80.822, 332], "heading": 3.0, "tags": ["pool"], "behaviour": {"notice": 14, "move_speed": 5, "rules": [{"id": "taunt", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 41384}}]}]}},
-    "pool_7": {"definition": "cave_yeti", "at": [242, 81.101, 328], "heading": 3.0, "tags": ["pool"]},
-    "pool_8": {"definition": "yeti", "at": [240, 80.388, 333], "heading": 3.0, "tags": ["pool"]},
-    "tunnel_1": {"definition": "tunnel", "at": [202, 82.311, 294], "heading": 0.0, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "tunnel_1_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
-    "tunnel_1_spawn_1": {"definition": "icy_crawler", "at": [202, 82.311, 294], "heading": 0.0, "dormant": true, "tags": ["tunnel_1_brood", "replenishing"]},
-    "tunnel_1_spawn_2": {"definition": "icy_crawler", "at": [202, 82.311, 294], "heading": 0.0, "dormant": true, "tags": ["tunnel_1_brood", "replenishing"]},
-    "tunnel_1_spawn_3": {"definition": "icy_crawler", "at": [202, 82.311, 294], "heading": 0.0, "dormant": true, "tags": ["tunnel_1_brood", "replenishing"]},
-    "tunnel_2": {"definition": "tunnel", "at": [250, 80.717, 335], "heading": -2.3, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "tunnel_2_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
-    "tunnel_2_spawn_1": {"definition": "icy_crawler", "at": [250, 80.717, 335], "heading": -2.3, "dormant": true, "tags": ["tunnel_2_brood", "replenishing"]},
-    "tunnel_2_spawn_2": {"definition": "icy_crawler", "at": [250, 80.717, 335], "heading": -2.3, "dormant": true, "tags": ["tunnel_2_brood", "replenishing"]},
-    "tunnel_2_spawn_3": {"definition": "icy_crawler", "at": [250, 80.717, 335], "heading": -2.3, "dormant": true, "tags": ["tunnel_2_brood", "replenishing"]},
-    "tunnel_3": {"definition": "tunnel", "at": [315, 84.99, 319], "heading": -1.57, "behaviour": {"mode": "stationary", "notice": 16, "stance": {"move": "hold", "attack": null}, "summon_outlet": {"animation": 2001, "effect": 16334, "forward_m": 0.5}, "rules": [{"id": "brood", "when": {"every": {"ms": 5000, "first_ms": 600}}, "if": [{"target_within": 16}], "do": [{"summon": {"kind": "tunnel_3_brood", "count": 1, "at": "self", "radius": 0.05}}]}]}},
-    "tunnel_3_spawn_1": {"definition": "icy_crawler", "at": [315, 84.99, 319], "heading": -1.57, "dormant": true, "tags": ["tunnel_3_brood", "replenishing"]},
-    "tunnel_3_spawn_2": {"definition": "icy_crawler", "at": [315, 84.99, 319], "heading": -1.57, "dormant": true, "tags": ["tunnel_3_brood", "replenishing"]},
-    "tunnel_3_spawn_3": {"definition": "icy_crawler", "at": [315, 84.99, 319], "heading": -1.57, "dormant": true, "tags": ["tunnel_3_brood", "replenishing"]},
-    "pass_1": {"definition": "yeti", "at": [246.81, 80.744, 283.69], "heading": 1.57, "tags": ["pass"], "behaviour": {"notice": 5, "move_speed": 5, "rules": [{"id": "taunt", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 41593}}]}]}},
-    "pass_2": {"definition": "cave_yeti", "at": [247, 80.136, 290], "heading": 3.08, "tags": ["pass"]},
-    "pass_3": {"definition": "yeti", "at": [245, 80.482, 294], "heading": 3.08, "tags": ["pass"]},
-    "pass_4": {"definition": "yeti", "at": [257, 79.992, 285], "heading": 3.08, "tags": ["pass"]},
-    "pass_5": {"definition": "cave_yeti", "at": [259, 79.98, 291], "heading": 3.08, "tags": ["pass"]},
-    "pass_6": {"definition": "yeti", "at": [250, 80.472, 297], "heading": 3.08, "tags": ["pass"]},
-    "campfire_1": {"definition": "yeti", "at": [305, 84.025, 314], "heading": -1.55, "tags": ["campfire"], "behaviour": {"notice": 14, "move_speed": 5, "rules": [{"id": "taunt", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 41372}}]}]}},
-    "campfire_2": {"definition": "yeti", "at": [307, 83.951, 321], "heading": -1.55, "tags": ["campfire"]},
-    "lower_1": {"definition": "yeti_bouncer", "at": [245, 80.028, 229], "heading": 0.12, "tags": ["lower"]},
-    "lower_2": {"definition": "yeti", "at": [248, 80.05, 228], "heading": 0.12, "tags": ["lower"], "behaviour": {"notice": 14, "move_speed": 5, "rules": [{"id": "taunt", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 41380}}]}]}},
-    "lower_3": {"definition": "yeti", "at": [243, 80.0, 227], "heading": 0.12, "tags": ["lower"]},
-    "lower_4": {"definition": "yeti", "at": [248, 80.116, 232], "heading": 0.12, "tags": ["lower"]},
-    "lower_10": {"definition": "cave_yeti", "at": [239, 80.029, 231], "heading": 0.12, "tags": ["lower"]},
-    "lower_11": {"definition": "cave_yeti", "at": [251, 80.126, 233], "heading": 0.12, "tags": ["lower"]},
-    "lower_12": {"definition": "yeti", "at": [242, 80.129, 234], "heading": 0.12, "tags": ["lower"]},
-    "underpass_1": {"definition": "yeti", "at": [232, 80.0, 222], "heading": 0.7, "tags": ["lower"]},
-    "underpass_2": {"definition": "cave_yeti", "at": [228, 80.0, 218], "heading": 0.7, "tags": ["lower"]},
-    "lower_5": {"definition": "dancer", "at": [219, 80.0, 211], "heading": 1.13, "tags": ["lower"], "behaviour": {"notice": 10, "rules": [{"id": "taunt", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 41593}}]}]}},
-    "lower_6": {"definition": "dancer", "at": [224, 80.0, 212], "heading": 1.13, "tags": ["lower"]},
-    "lower_7": {"definition": "dancer", "at": [220, 80.0, 209], "heading": 1.13, "tags": ["lower"]},
-    "lower_8": {"definition": "dancer", "at": [221, 80.0, 214], "heading": 1.13, "tags": ["lower"]},
-    "lower_9": {"definition": "dancer", "at": [217, 80.045, 207], "heading": 1.13, "tags": ["lower"]},
-    "jam_1": {"definition": "radio", "at": [124, 79.842, 433], "tags": ["jam_boxes"]},
-    "jam_2": {"definition": "radio", "at": [257, 80.273, 354], "tags": ["jam_boxes"]},
-    "jam_3": {"definition": "radio", "at": [219, 80.0, 210], "tags": ["jam_boxes"]},
-    "jam_4": {"definition": "radio", "at": [216, 88.608, 223], "tags": ["jam_boxes", "stage_radios"]},
-    "jam_5": {"definition": "radio", "at": [215, 88.71, 235], "tags": ["jam_boxes", "stage_radios"]},
-    "jam_6": {"definition": "radio", "at": [223, 88.492, 226], "tags": ["jam_boxes", "stage_radios"]},
-    "jam_7": {"definition": "radio", "at": [207, 88.61, 228], "tags": ["jam_boxes", "stage_radios"]},
-    "jam_8": {"definition": "radio", "at": [224, 89.81, 236], "tags": ["jam_boxes", "stage_radios"]},
-    "jam_9": {"definition": "radio", "at": [236, 93.867, 252], "tags": ["jam_boxes", "stage_radios"]},
-    "boss": {"definition": "umari", "at": [218, 88.738, 226], "heading": -2.1, "boss": true}
+    "river_1": {
+      "definition": "yeti",
+      "at": [
+        104,
+        80.007,
+        378
+      ],
+      "heading": 3.05,
+      "tags": [
+        "river"
+      ]
+    },
+    "river_2": {
+      "definition": "yeti",
+      "at": [
+        108,
+        79.509,
+        381
+      ],
+      "heading": 3.05,
+      "tags": [
+        "river"
+      ]
+    },
+    "river_3": {
+      "definition": "cave_yeti",
+      "at": [
+        111,
+        78.906,
+        385
+      ],
+      "heading": 3.05,
+      "tags": [
+        "river"
+      ]
+    },
+    "springs_1": {
+      "definition": "yeti",
+      "at": [
+        125,
+        79.309,
+        413
+      ],
+      "heading": -2.74,
+      "tags": [
+        "springs"
+      ]
+    },
+    "springs_2": {
+      "definition": "yeti",
+      "at": [
+        128,
+        79.482,
+        418
+      ],
+      "heading": -2.74,
+      "tags": [
+        "springs"
+      ]
+    },
+    "springs_3": {
+      "definition": "cave_yeti",
+      "at": [
+        132,
+        79.684,
+        424
+      ],
+      "heading": -2.74,
+      "tags": [
+        "springs"
+      ]
+    },
+    "springs_4": {
+      "definition": "cave_yeti",
+      "at": [
+        136,
+        79.385,
+        421
+      ],
+      "heading": -2.74,
+      "tags": [
+        "springs"
+      ]
+    },
+    "springs_5": {
+      "definition": "yeti",
+      "at": [
+        142,
+        80.091,
+        429
+      ],
+      "heading": -2.74,
+      "tags": [
+        "springs"
+      ]
+    },
+    "springs_6": {
+      "definition": "yeti",
+      "at": [
+        137,
+        79.878,
+        428
+      ],
+      "heading": -2.74,
+      "tags": [
+        "springs"
+      ]
+    },
+    "springs_7": {
+      "definition": "yeti",
+      "at": [
+        131,
+        79.789,
+        430
+      ],
+      "heading": -2.74,
+      "tags": [
+        "springs"
+      ]
+    },
+    "springs_8": {
+      "definition": "cave_yeti",
+      "at": [
+        147,
+        79.83,
+        425
+      ],
+      "heading": -2.74,
+      "tags": [
+        "springs"
+      ]
+    },
+    "resort_1": {
+      "definition": "cave_yeti",
+      "at": [
+        166,
+        80.0,
+        392
+      ],
+      "heading": 2.92,
+      "tags": [
+        "resort"
+      ]
+    },
+    "resort_2": {
+      "definition": "yeti",
+      "at": [
+        166,
+        79.964,
+        386
+      ],
+      "heading": 2.92,
+      "tags": [
+        "resort"
+      ]
+    },
+    "resort_3": {
+      "definition": "yeti",
+      "at": [
+        170,
+        80.005,
+        388
+      ],
+      "heading": 2.92,
+      "tags": [
+        "resort"
+      ]
+    },
+    "resort_4": {
+      "definition": "cave_yeti",
+      "at": [
+        174,
+        79.692,
+        384
+      ],
+      "heading": 2.92,
+      "tags": [
+        "resort"
+      ]
+    },
+    "resort_5": {
+      "definition": "yeti",
+      "at": [
+        172,
+        80.1,
+        391
+      ],
+      "heading": 2.92,
+      "tags": [
+        "resort"
+      ]
+    },
+    "resort_6": {
+      "definition": "yeti",
+      "at": [
+        175,
+        79.576,
+        380
+      ],
+      "heading": 2.92,
+      "tags": [
+        "resort"
+      ]
+    },
+    "resort_7": {
+      "definition": "cave_yeti",
+      "at": [
+        166,
+        79.957,
+        380
+      ],
+      "heading": 2.92,
+      "tags": [
+        "resort"
+      ]
+    },
+    "resort_8": {
+      "definition": "yeti",
+      "at": [
+        172,
+        79.721,
+        383
+      ],
+      "heading": 2.92,
+      "tags": [
+        "resort"
+      ]
+    },
+    "benches_1": {
+      "definition": "yeti_bouncer",
+      "at": [
+        187,
+        80.889,
+        361
+      ],
+      "heading": 2.78,
+      "tags": [
+        "benches"
+      ]
+    },
+    "fork_1": {
+      "definition": "yeti",
+      "at": [
+        201,
+        81.107,
+        338
+      ],
+      "heading": 2.54,
+      "tags": [
+        "fork"
+      ]
+    },
+    "fork_2": {
+      "definition": "yeti",
+      "at": [
+        205,
+        80.778,
+        336
+      ],
+      "heading": 2.54,
+      "tags": [
+        "fork"
+      ],
+      "behaviour": {
+        "notice": 14,
+        "move_speed": 5,
+        "rules": [
+          {
+            "id": "taunt",
+            "when": {
+              "engaged": {}
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 41373
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "fork_3": {
+      "definition": "yeti",
+      "at": [
+        208,
+        80.612,
+        332
+      ],
+      "heading": 2.54,
+      "tags": [
+        "fork"
+      ]
+    },
+    "fork_4": {
+      "definition": "cave_yeti",
+      "at": [
+        211,
+        80.371,
+        328
+      ],
+      "heading": 2.54,
+      "tags": [
+        "fork"
+      ]
+    },
+    "fork_5": {
+      "definition": "cave_yeti",
+      "at": [
+        214,
+        79.906,
+        335
+      ],
+      "heading": 2.54,
+      "tags": [
+        "fork"
+      ]
+    },
+    "fork_6": {
+      "definition": "yeti",
+      "at": [
+        207,
+        80.471,
+        339
+      ],
+      "heading": 2.54,
+      "tags": [
+        "fork"
+      ]
+    },
+    "fork_7": {
+      "definition": "yeti",
+      "at": [
+        212,
+        80.193,
+        332
+      ],
+      "heading": 2.54,
+      "tags": [
+        "fork"
+      ]
+    },
+    "fork_8": {
+      "definition": "cave_yeti",
+      "at": [
+        208,
+        80.489,
+        324
+      ],
+      "heading": 2.54,
+      "tags": [
+        "fork"
+      ]
+    },
+    "frozen_bank_1": {
+      "definition": "cave_yeti",
+      "at": [
+        204,
+        82.045,
+        294
+      ],
+      "heading": 2.86,
+      "tags": [
+        "frozen_bank"
+      ]
+    },
+    "frozen_bank_2": {
+      "definition": "yeti",
+      "at": [
+        199,
+        82.468,
+        298
+      ],
+      "heading": 2.86,
+      "tags": [
+        "frozen_bank"
+      ],
+      "behaviour": {
+        "notice": 14,
+        "move_speed": 5,
+        "rules": [
+          {
+            "id": "taunt",
+            "when": {
+              "engaged": {}
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 41372
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "frozen_bank_3": {
+      "definition": "yeti",
+      "at": [
+        205,
+        81.868,
+        297
+      ],
+      "heading": 2.86,
+      "tags": [
+        "frozen_bank"
+      ]
+    },
+    "frozen_bank_4": {
+      "definition": "yeti",
+      "at": [
+        209,
+        81.343,
+        295
+      ],
+      "heading": 2.86,
+      "tags": [
+        "frozen_bank"
+      ]
+    },
+    "frozen_bank_5": {
+      "definition": "cave_yeti",
+      "at": [
+        231,
+        80.847,
+        310
+      ],
+      "heading": 2.86,
+      "tags": [
+        "frozen_bank"
+      ]
+    },
+    "frozen_bank_6": {
+      "definition": "yeti",
+      "at": [
+        234,
+        80.898,
+        307
+      ],
+      "heading": 2.86,
+      "tags": [
+        "frozen_bank"
+      ]
+    },
+    "frozen_bank_7": {
+      "definition": "yeti",
+      "at": [
+        213,
+        80.776,
+        301
+      ],
+      "heading": 2.86,
+      "tags": [
+        "frozen_bank"
+      ]
+    },
+    "frozen_bank_8": {
+      "definition": "cave_yeti",
+      "at": [
+        209,
+        80.953,
+        304
+      ],
+      "heading": 2.86,
+      "tags": [
+        "frozen_bank"
+      ]
+    },
+    "pool_1": {
+      "definition": "yeti",
+      "at": [
+        227,
+        80.751,
+        355
+      ],
+      "heading": 3.0,
+      "tags": [
+        "pool"
+      ]
+    },
+    "pool_2": {
+      "definition": "cave_yeti",
+      "at": [
+        230,
+        80.991,
+        358
+      ],
+      "heading": 3.0,
+      "tags": [
+        "pool"
+      ]
+    },
+    "pool_3": {
+      "definition": "yeti",
+      "at": [
+        234,
+        79.828,
+        348
+      ],
+      "heading": 3.0,
+      "tags": [
+        "pool"
+      ]
+    },
+    "pool_4": {
+      "definition": "yeti",
+      "at": [
+        238,
+        80.0,
+        346
+      ],
+      "heading": 3.0,
+      "tags": [
+        "pool"
+      ]
+    },
+    "pool_5": {
+      "definition": "cave_yeti",
+      "at": [
+        241,
+        80.064,
+        344
+      ],
+      "heading": 3.0,
+      "tags": [
+        "pool"
+      ]
+    },
+    "pool_6": {
+      "definition": "yeti",
+      "at": [
+        245,
+        80.822,
+        332
+      ],
+      "heading": 3.0,
+      "tags": [
+        "pool"
+      ],
+      "behaviour": {
+        "notice": 14,
+        "move_speed": 5,
+        "rules": [
+          {
+            "id": "taunt",
+            "when": {
+              "engaged": {}
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 41384
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "pool_7": {
+      "definition": "cave_yeti",
+      "at": [
+        242,
+        81.101,
+        328
+      ],
+      "heading": 3.0,
+      "tags": [
+        "pool"
+      ]
+    },
+    "pool_8": {
+      "definition": "yeti",
+      "at": [
+        240,
+        80.388,
+        333
+      ],
+      "heading": 3.0,
+      "tags": [
+        "pool"
+      ]
+    },
+    "tunnel_1": {
+      "definition": "tunnel",
+      "at": [
+        202,
+        82.311,
+        294
+      ],
+      "heading": 0.0,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 16,
+        "stance": {
+          "move": "hold",
+          "attack": null
+        },
+        "summon_outlet": {
+          "animation": 2001,
+          "effect": 16334,
+          "forward_m": 0.5
+        },
+        "rules": [
+          {
+            "id": "brood",
+            "when": {
+              "every": {
+                "ms": 5000,
+                "first_ms": 600
+              }
+            },
+            "if": [
+              {
+                "target_within": 16
+              }
+            ],
+            "do": [
+              {
+                "summon": {
+                  "kind": "tunnel_1_brood",
+                  "count": 1,
+                  "at": "self",
+                  "radius": 0.05
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "tunnel_1_spawn_1": {
+      "definition": "icy_crawler",
+      "at": [
+        202,
+        82.311,
+        294
+      ],
+      "heading": 0.0,
+      "dormant": true,
+      "tags": [
+        "tunnel_1_brood",
+        "replenishing"
+      ]
+    },
+    "tunnel_1_spawn_2": {
+      "definition": "icy_crawler",
+      "at": [
+        202,
+        82.311,
+        294
+      ],
+      "heading": 0.0,
+      "dormant": true,
+      "tags": [
+        "tunnel_1_brood",
+        "replenishing"
+      ]
+    },
+    "tunnel_1_spawn_3": {
+      "definition": "icy_crawler",
+      "at": [
+        202,
+        82.311,
+        294
+      ],
+      "heading": 0.0,
+      "dormant": true,
+      "tags": [
+        "tunnel_1_brood",
+        "replenishing"
+      ]
+    },
+    "tunnel_2": {
+      "definition": "tunnel",
+      "at": [
+        250,
+        80.717,
+        335
+      ],
+      "heading": -2.3,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 16,
+        "stance": {
+          "move": "hold",
+          "attack": null
+        },
+        "summon_outlet": {
+          "animation": 2001,
+          "effect": 16334,
+          "forward_m": 0.5
+        },
+        "rules": [
+          {
+            "id": "brood",
+            "when": {
+              "every": {
+                "ms": 5000,
+                "first_ms": 600
+              }
+            },
+            "if": [
+              {
+                "target_within": 16
+              }
+            ],
+            "do": [
+              {
+                "summon": {
+                  "kind": "tunnel_2_brood",
+                  "count": 1,
+                  "at": "self",
+                  "radius": 0.05
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "tunnel_2_spawn_1": {
+      "definition": "icy_crawler",
+      "at": [
+        250,
+        80.717,
+        335
+      ],
+      "heading": -2.3,
+      "dormant": true,
+      "tags": [
+        "tunnel_2_brood",
+        "replenishing"
+      ]
+    },
+    "tunnel_2_spawn_2": {
+      "definition": "icy_crawler",
+      "at": [
+        250,
+        80.717,
+        335
+      ],
+      "heading": -2.3,
+      "dormant": true,
+      "tags": [
+        "tunnel_2_brood",
+        "replenishing"
+      ]
+    },
+    "tunnel_2_spawn_3": {
+      "definition": "icy_crawler",
+      "at": [
+        250,
+        80.717,
+        335
+      ],
+      "heading": -2.3,
+      "dormant": true,
+      "tags": [
+        "tunnel_2_brood",
+        "replenishing"
+      ]
+    },
+    "tunnel_3": {
+      "definition": "tunnel",
+      "at": [
+        315,
+        84.99,
+        319
+      ],
+      "heading": -1.57,
+      "behaviour": {
+        "mode": "stationary",
+        "notice": 16,
+        "stance": {
+          "move": "hold",
+          "attack": null
+        },
+        "summon_outlet": {
+          "animation": 2001,
+          "effect": 16334,
+          "forward_m": 0.5
+        },
+        "rules": [
+          {
+            "id": "brood",
+            "when": {
+              "every": {
+                "ms": 5000,
+                "first_ms": 600
+              }
+            },
+            "if": [
+              {
+                "target_within": 16
+              }
+            ],
+            "do": [
+              {
+                "summon": {
+                  "kind": "tunnel_3_brood",
+                  "count": 1,
+                  "at": "self",
+                  "radius": 0.05
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "tunnel_3_spawn_1": {
+      "definition": "icy_crawler",
+      "at": [
+        315,
+        84.99,
+        319
+      ],
+      "heading": -1.57,
+      "dormant": true,
+      "tags": [
+        "tunnel_3_brood",
+        "replenishing"
+      ]
+    },
+    "tunnel_3_spawn_2": {
+      "definition": "icy_crawler",
+      "at": [
+        315,
+        84.99,
+        319
+      ],
+      "heading": -1.57,
+      "dormant": true,
+      "tags": [
+        "tunnel_3_brood",
+        "replenishing"
+      ]
+    },
+    "tunnel_3_spawn_3": {
+      "definition": "icy_crawler",
+      "at": [
+        315,
+        84.99,
+        319
+      ],
+      "heading": -1.57,
+      "dormant": true,
+      "tags": [
+        "tunnel_3_brood",
+        "replenishing"
+      ]
+    },
+    "pass_1": {
+      "definition": "yeti",
+      "at": [
+        246.81,
+        80.744,
+        283.69
+      ],
+      "heading": 1.57,
+      "tags": [
+        "pass"
+      ],
+      "behaviour": {
+        "notice": 5,
+        "move_speed": 5,
+        "rules": [
+          {
+            "id": "taunt",
+            "when": {
+              "engaged": {}
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 41593
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "pass_2": {
+      "definition": "cave_yeti",
+      "at": [
+        247,
+        80.136,
+        290
+      ],
+      "heading": 3.08,
+      "tags": [
+        "pass"
+      ]
+    },
+    "pass_3": {
+      "definition": "yeti",
+      "at": [
+        245,
+        80.482,
+        294
+      ],
+      "heading": 3.08,
+      "tags": [
+        "pass"
+      ]
+    },
+    "pass_4": {
+      "definition": "yeti",
+      "at": [
+        257,
+        79.992,
+        285
+      ],
+      "heading": 3.08,
+      "tags": [
+        "pass"
+      ]
+    },
+    "pass_5": {
+      "definition": "cave_yeti",
+      "at": [
+        259,
+        79.98,
+        291
+      ],
+      "heading": 3.08,
+      "tags": [
+        "pass"
+      ]
+    },
+    "pass_6": {
+      "definition": "yeti",
+      "at": [
+        250,
+        80.472,
+        297
+      ],
+      "heading": 3.08,
+      "tags": [
+        "pass"
+      ]
+    },
+    "campfire_1": {
+      "definition": "yeti",
+      "at": [
+        305,
+        84.025,
+        314
+      ],
+      "heading": -1.55,
+      "tags": [
+        "campfire"
+      ],
+      "behaviour": {
+        "notice": 14,
+        "move_speed": 5,
+        "rules": [
+          {
+            "id": "taunt",
+            "when": {
+              "engaged": {}
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 41372
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "campfire_2": {
+      "definition": "yeti",
+      "at": [
+        307,
+        83.951,
+        321
+      ],
+      "heading": -1.55,
+      "tags": [
+        "campfire"
+      ]
+    },
+    "lower_1": {
+      "definition": "yeti_bouncer",
+      "at": [
+        245,
+        80.028,
+        229
+      ],
+      "heading": 0.12,
+      "tags": [
+        "lower"
+      ]
+    },
+    "lower_2": {
+      "definition": "yeti",
+      "at": [
+        248,
+        80.05,
+        228
+      ],
+      "heading": 0.12,
+      "tags": [
+        "lower"
+      ],
+      "behaviour": {
+        "notice": 14,
+        "move_speed": 5,
+        "rules": [
+          {
+            "id": "taunt",
+            "when": {
+              "engaged": {}
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 41380
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "lower_3": {
+      "definition": "yeti",
+      "at": [
+        243,
+        80.0,
+        227
+      ],
+      "heading": 0.12,
+      "tags": [
+        "lower"
+      ]
+    },
+    "lower_4": {
+      "definition": "yeti",
+      "at": [
+        248,
+        80.116,
+        232
+      ],
+      "heading": 0.12,
+      "tags": [
+        "lower"
+      ]
+    },
+    "lower_10": {
+      "definition": "cave_yeti",
+      "at": [
+        239,
+        80.029,
+        231
+      ],
+      "heading": 0.12,
+      "tags": [
+        "lower"
+      ]
+    },
+    "lower_11": {
+      "definition": "cave_yeti",
+      "at": [
+        251,
+        80.126,
+        233
+      ],
+      "heading": 0.12,
+      "tags": [
+        "lower"
+      ]
+    },
+    "lower_12": {
+      "definition": "yeti",
+      "at": [
+        242,
+        80.129,
+        234
+      ],
+      "heading": 0.12,
+      "tags": [
+        "lower"
+      ]
+    },
+    "underpass_1": {
+      "definition": "yeti",
+      "at": [
+        232,
+        80.0,
+        222
+      ],
+      "heading": 0.7,
+      "tags": [
+        "lower"
+      ]
+    },
+    "underpass_2": {
+      "definition": "cave_yeti",
+      "at": [
+        228,
+        80.0,
+        218
+      ],
+      "heading": 0.7,
+      "tags": [
+        "lower"
+      ]
+    },
+    "lower_5": {
+      "definition": "dancer",
+      "at": [
+        219,
+        80.0,
+        211
+      ],
+      "heading": 1.13,
+      "tags": [
+        "lower"
+      ],
+      "behaviour": {
+        "notice": 10,
+        "rules": [
+          {
+            "id": "taunt",
+            "when": {
+              "engaged": {}
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 41593
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "lower_6": {
+      "definition": "dancer",
+      "at": [
+        224,
+        80.0,
+        212
+      ],
+      "heading": 1.13,
+      "tags": [
+        "lower"
+      ]
+    },
+    "lower_7": {
+      "definition": "dancer",
+      "at": [
+        220,
+        80.0,
+        209
+      ],
+      "heading": 1.13,
+      "tags": [
+        "lower"
+      ]
+    },
+    "lower_8": {
+      "definition": "dancer",
+      "at": [
+        221,
+        80.0,
+        214
+      ],
+      "heading": 1.13,
+      "tags": [
+        "lower"
+      ]
+    },
+    "lower_9": {
+      "definition": "dancer",
+      "at": [
+        217,
+        80.045,
+        207
+      ],
+      "heading": 1.13,
+      "tags": [
+        "lower"
+      ]
+    },
+    "jam_1": {
+      "definition": "radio",
+      "at": [
+        124,
+        79.842,
+        433
+      ],
+      "tags": [
+        "jam_boxes"
+      ]
+    },
+    "jam_2": {
+      "definition": "radio",
+      "at": [
+        257,
+        80.273,
+        354
+      ],
+      "tags": [
+        "jam_boxes"
+      ]
+    },
+    "jam_3": {
+      "definition": "radio",
+      "at": [
+        219,
+        80.0,
+        210
+      ],
+      "tags": [
+        "jam_boxes"
+      ]
+    },
+    "jam_4": {
+      "definition": "radio",
+      "at": [
+        216,
+        88.608,
+        223
+      ],
+      "tags": [
+        "jam_boxes",
+        "stage_radios"
+      ]
+    },
+    "jam_5": {
+      "definition": "radio",
+      "at": [
+        215,
+        88.71,
+        235
+      ],
+      "tags": [
+        "jam_boxes",
+        "stage_radios"
+      ]
+    },
+    "jam_6": {
+      "definition": "radio",
+      "at": [
+        223,
+        88.492,
+        226
+      ],
+      "tags": [
+        "jam_boxes",
+        "stage_radios"
+      ]
+    },
+    "jam_7": {
+      "definition": "radio",
+      "at": [
+        207,
+        88.61,
+        228
+      ],
+      "tags": [
+        "jam_boxes",
+        "stage_radios"
+      ]
+    },
+    "jam_8": {
+      "definition": "radio",
+      "at": [
+        224,
+        89.81,
+        236
+      ],
+      "tags": [
+        "jam_boxes",
+        "stage_radios"
+      ]
+    },
+    "jam_9": {
+      "definition": "radio",
+      "at": [
+        236,
+        93.867,
+        252
+      ],
+      "tags": [
+        "jam_boxes",
+        "stage_radios"
+      ]
+    },
+    "boss": {
+      "definition": "umari",
+      "at": [
+        218,
+        88.738,
+        226
+      ],
+      "heading": -2.1,
+      "boss": true
+    }
   },
   "points": {
-    "stage": [[212, 88.387, 221]],
-    "dance_floor": [[220, 80, 211]],
-    "lounge": [[124, 79.842, 433]],
-    "crevice": [[257, 80.273, 354]],
-    "recliner": [[246.81, 80.744, 283.69]]
+    "stage": [
+      [
+        212,
+        88.387,
+        221
+      ]
+    ],
+    "dance_floor": [
+      [
+        220,
+        80,
+        211
+      ]
+    ],
+    "lounge": [
+      [
+        124,
+        79.842,
+        433
+      ]
+    ],
+    "crevice": [
+      [
+        257,
+        80.273,
+        354
+      ]
+    ],
+    "recliner": [
+      [
+        246.81,
+        80.744,
+        283.69
+      ]
+    ]
   },
   "objectives": [
-    {"id": "main", "kind": "defeat", "text_id": 6851, "target": {"actor": "boss"}, "primary": true},
-    {"id": "bonus", "kind": "destroy", "text_id": 130575, "count": 9, "target": {"tag": "jam_boxes"}, "bonus": true}
+    {
+      "id": "main",
+      "kind": "defeat",
+      "text_id": 6851,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    },
+    {
+      "id": "bonus",
+      "kind": "destroy",
+      "text_id": 130575,
+      "count": 9,
+      "target": {
+        "tag": "jam_boxes"
+      },
+      "bonus": true
+    }
   ],
   "script": [
-    {"id": "springs_music", "when": {"player_within": {"point": "lounge", "m": 32}}, "once": true, "do": [{"on": "actor:jam_1", "animation": {"id": 2100}}]},
-    {"id": "crystal_music", "when": {"player_within": {"point": "crevice", "m": 32}}, "once": true, "do": [{"on": "actor:jam_2", "animation": {"id": 2100}}]},
-    {"id": "napping", "when": {"player_within": {"point": "recliner", "m": 22}}, "once": true, "do": [{"on": "actor:pass_1", "animation": {"id": 2100}}]},
-    {"id": "dancers", "when": {"player_within": {"point": "dance_floor", "m": 19}}, "once": true, "do": [{"on": "kind:dancer", "animation": {"id": 3201}}, {"on": "actor:jam_3", "animation": {"id": 2100}}]},
-    {"id": "stage_music", "when": {"player_within": {"point": "stage", "m": 22}}, "once": true, "do": [{"on": "stage_radios", "animation": {"id": 2100}}]},
-    {"id": "opening", "when": {"player_within": {"point": "stage", "m": 8}}, "once": true, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "do": [{"on": "actor:boss", "animation": {"id": 3201}}, {"on": "actor:boss", "say": {"text_id": 45827, "how": "green"}}, {"on": "actor:boss", "say": {"text_id": 421238, "how": "green"}, "wait_ms": 2400}]}
+    {
+      "id": "springs_music",
+      "when": {
+        "player_within": {
+          "point": "lounge",
+          "m": 32
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "on": "actor:jam_1",
+          "animation": {
+            "id": 2100
+          }
+        }
+      ]
+    },
+    {
+      "id": "crystal_music",
+      "when": {
+        "player_within": {
+          "point": "crevice",
+          "m": 32
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "on": "actor:jam_2",
+          "animation": {
+            "id": 2100
+          }
+        }
+      ]
+    },
+    {
+      "id": "napping",
+      "when": {
+        "player_within": {
+          "point": "recliner",
+          "m": 22
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "on": "actor:pass_1",
+          "animation": {
+            "id": 2100
+          }
+        }
+      ]
+    },
+    {
+      "id": "dancers",
+      "when": {
+        "player_within": {
+          "point": "dance_floor",
+          "m": 19
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "on": "kind:dancer",
+          "animation": {
+            "id": 3201
+          }
+        },
+        {
+          "on": "actor:jam_3",
+          "animation": {
+            "id": 2100
+          }
+        }
+      ]
+    },
+    {
+      "id": "stage_music",
+      "when": {
+        "player_within": {
+          "point": "stage",
+          "m": 22
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "on": "stage_radios",
+          "animation": {
+            "id": 2100
+          }
+        }
+      ]
+    },
+    {
+      "id": "opening",
+      "when": {
+        "player_within": {
+          "point": "stage",
+          "m": 8
+        }
+      },
+      "once": true,
+      "if": [
+        {
+          "tag_alive": {
+            "tag": "actor:boss",
+            "min": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "on": "actor:boss",
+          "animation": {
+            "id": 3201
+          }
+        },
+        {
+          "on": "actor:boss",
+          "say": {
+            "text_id": 45827,
+            "how": "green"
+          }
+        },
+        {
+          "on": "actor:boss",
+          "say": {
+            "text_id": 421238,
+            "how": "green"
+          },
+          "wait_ms": 2400
+        }
+      ]
+    }
   ],
   "rewards": {
     "coins": 91,
     "job_xp": 220,
-    "wheel": [{"item_id": 76210, "name_id": 133218, "icon_id": 2489, "job": 2}, {"item_id": 75091, "name_id": 131975, "icon_id": 3229, "job": 2}, {"item_id": 76210, "name_id": 133218, "icon_id": 2489, "job": 2}, {"item_id": 75390, "name_id": 131134, "icon_id": 552, "job": 2}, {"item_id": 75419, "name_id": 131163, "icon_id": 3721, "job": 2}, {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 2}, {"item_id": 75061, "name_id": 131945, "icon_id": 3133, "job": 11}, {"item_id": 76080, "name_id": 133088, "icon_id": 5337, "job": 11}, {"item_id": 75325, "name_id": 131069, "icon_id": 552, "job": 11}, {"item_id": 75354, "name_id": 131098, "icon_id": 3721, "job": 11}, {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 11}, {"item_id": 75151, "name_id": 132035, "icon_id": 3158, "job": 12}, {"item_id": 76389, "name_id": 133397, "icon_id": 5047, "job": 12}, {"item_id": 75520, "name_id": 131264, "icon_id": 552, "job": 12}, {"item_id": 75549, "name_id": 131293, "icon_id": 3721, "job": 12}, {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 12}, {"item_id": 75121, "name_id": 132005, "icon_id": 3120, "job": 32}, {"item_id": 76320, "name_id": 133328, "icon_id": 5439, "job": 32}, {"item_id": 75455, "name_id": 131199, "icon_id": 552, "job": 32}, {"item_id": 75484, "name_id": 131228, "icon_id": 3721, "job": 32}, {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 32}, {"item_id": 75001, "name_id": 131885, "icon_id": 3104, "job": 35}, {"item_id": 75734, "name_id": 132742, "icon_id": 4946, "job": 35}, {"item_id": 75195, "name_id": 130939, "icon_id": 552, "job": 35}, {"item_id": 75224, "name_id": 130968, "icon_id": 3721, "job": 35}, {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 35}, {"item_id": 75031, "name_id": 131915, "icon_id": 3131, "job": 43}, {"item_id": 75855, "name_id": 132863, "icon_id": 4988, "job": 43}, {"item_id": 75260, "name_id": 131004, "icon_id": 552, "job": 43}, {"item_id": 75289, "name_id": 131033, "icon_id": 3721, "job": 43}, {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 43}, {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3}],
+    "wheel": [
+      {
+        "item_id": 76210,
+        "name_id": 133218,
+        "icon_id": 2489,
+        "job": 2
+      },
+      {
+        "item_id": 75091,
+        "name_id": 131975,
+        "icon_id": 3229,
+        "job": 2
+      },
+      {
+        "item_id": 76210,
+        "name_id": 133218,
+        "icon_id": 2489,
+        "job": 2
+      },
+      {
+        "item_id": 75390,
+        "name_id": 131134,
+        "icon_id": 552,
+        "job": 2
+      },
+      {
+        "item_id": 75419,
+        "name_id": 131163,
+        "icon_id": 3721,
+        "job": 2
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 2
+      },
+      {
+        "item_id": 75061,
+        "name_id": 131945,
+        "icon_id": 3133,
+        "job": 11
+      },
+      {
+        "item_id": 76080,
+        "name_id": 133088,
+        "icon_id": 5337,
+        "job": 11
+      },
+      {
+        "item_id": 75325,
+        "name_id": 131069,
+        "icon_id": 552,
+        "job": 11
+      },
+      {
+        "item_id": 75354,
+        "name_id": 131098,
+        "icon_id": 3721,
+        "job": 11
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 11
+      },
+      {
+        "item_id": 75151,
+        "name_id": 132035,
+        "icon_id": 3158,
+        "job": 12
+      },
+      {
+        "item_id": 76389,
+        "name_id": 133397,
+        "icon_id": 5047,
+        "job": 12
+      },
+      {
+        "item_id": 75520,
+        "name_id": 131264,
+        "icon_id": 552,
+        "job": 12
+      },
+      {
+        "item_id": 75549,
+        "name_id": 131293,
+        "icon_id": 3721,
+        "job": 12
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 12
+      },
+      {
+        "item_id": 75121,
+        "name_id": 132005,
+        "icon_id": 3120,
+        "job": 32
+      },
+      {
+        "item_id": 76320,
+        "name_id": 133328,
+        "icon_id": 5439,
+        "job": 32
+      },
+      {
+        "item_id": 75455,
+        "name_id": 131199,
+        "icon_id": 552,
+        "job": 32
+      },
+      {
+        "item_id": 75484,
+        "name_id": 131228,
+        "icon_id": 3721,
+        "job": 32
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 32
+      },
+      {
+        "item_id": 75001,
+        "name_id": 131885,
+        "icon_id": 3104,
+        "job": 35
+      },
+      {
+        "item_id": 75734,
+        "name_id": 132742,
+        "icon_id": 4946,
+        "job": 35
+      },
+      {
+        "item_id": 75195,
+        "name_id": 130939,
+        "icon_id": 552,
+        "job": 35
+      },
+      {
+        "item_id": 75224,
+        "name_id": 130968,
+        "icon_id": 3721,
+        "job": 35
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 35
+      },
+      {
+        "item_id": 75031,
+        "name_id": 131915,
+        "icon_id": 3131,
+        "job": 43
+      },
+      {
+        "item_id": 75855,
+        "name_id": 132863,
+        "icon_id": 4988,
+        "job": 43
+      },
+      {
+        "item_id": 75260,
+        "name_id": 131004,
+        "icon_id": 552,
+        "job": 43
+      },
+      {
+        "item_id": 75289,
+        "name_id": 131033,
+        "icon_id": 3721,
+        "job": 43
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 43
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3
+      }
+    ],
     "drops": [],
     "wheel_coins": 49,
     "bonus_item_on_completion": true,
-    "bonus_by_job": {"2": [76208, 76209, 76210, 76211, 76212, 76213], "11": [76078, 76079, 76080, 76081, 76082, 76083], "12": [76386, 76389, 76390, 76393], "32": [76318, 76319, 76320, 76321, 76322, 76323], "35": [75732, 75733, 75734, 75735, 75736, 75737], "43": [75853, 75854, 75855, 75856, 75857, 75858]}
+    "bonus_by_job": {
+      "2": [
+        76208,
+        76209,
+        76210,
+        76211,
+        76212,
+        76213
+      ],
+      "11": [
+        76078,
+        76079,
+        76080,
+        76081,
+        76082,
+        76083
+      ],
+      "12": [
+        76386,
+        76389,
+        76390,
+        76393
+      ],
+      "32": [
+        76318,
+        76319,
+        76320,
+        76321,
+        76322,
+        76323
+      ],
+      "35": [
+        75732,
+        75733,
+        75734,
+        75735,
+        75736,
+        75737
+      ],
+      "43": [
+        75853,
+        75854,
+        75855,
+        75856,
+        75857,
+        75858
+      ]
+    }
   },
   "source": [
-    {"kind": "capture", "evidence": "client-baseline-20261227T103154Z: fight 14013 loaded sh_yeti_cave. Active run and world_ready at zone 1206 (server-stdout.log:1467,1468); client requested sh_yeti_cave resources. Arrival only, not a roster or clear check."},
-    {"kind": "reconstructed", "evidence": "(R) Fight 14013 needs one native load of sh_yeti_cave with this roster. Server replay does not verify client rendering."},
-    {"kind": "client", "evidence": "Global.Text 3269 'Hot Springs Haven', card 204, goals 6851 and 130575, icon 316. Models.txt: 51 sasquatch_01 (amb_loop_01 sleep), 146 sasquatch_boss, 412 shaggyspider_01, 1915 sg_spawner_spider_01 (amb_oneshot_01 spawn), 185 sh_primitive_radio_01 (amb_loop_01 bump, MX_Radio and music_root_red_boom-box)."},
-    {"kind": "video", "evidence": "QHfkcL2_pfg 8–28 s: barrier prompt in Snowhill, river approach and two goals. tyRJ6Vt2hac 14–28, 46–48, 64–76, 190–192, 202–212 s: packs by the bridge and rail, armored Bouncer at the planks, sleeper on the chair and a second Bouncer with six smaller guards. e9fd77v24Fk 234, 246–278 s: recliner, guards then yetis under the arch."},
-    {"kind": "video", "evidence": "tyRJ6Vt2hac 88–96, 124–134, 262–270 s: three separate Spider Tunnels, each with an emerging crawler, web and a red arrow: ice wall, crystal pool and side campfire with two yetis. QHfkcL2_pfg 64–82 s and e9fd77v24Fk 128–156, 174–186 s distinguish the first two. kKwh4J_HLZU 188–208 s shows the older Champion Pengubowler and pins bonus instead of the later campfire fight."},
-    {"kind": "video", "evidence": "tyRJ6Vt2hac 92, 154, 218–240, 266 s and e9fd77v24Fk 130, 180, 274–284 s: yeti speech bubbles, Yeti Dancer group and a glowing radio by the lower pink crystals. e9fd77v24Fk 32–48 s: first box at the single chair; tyRJ6Vt2hac 40–42 s and QHfkcL2_pfg 108–112 s show the other lounge instead."},
-    {"kind": "video", "evidence": "QHfkcL2_pfg 142–166 s: ramp to the dance platform, both speeches, Umari, open exit with bonus incomplete. e9fd77v24Fk 46, 192, 282–286, 302–334 s: nine radio breaks, radial blast at 318, bonus Kusa Ninja Tabi Boots at 336. The last radios can still break after Umari."},
-    {"kind": "reconstructed", "evidence": "(R) Use the captured-POI door in entrances.json. Radar groups registered to sh_yeti_cave landmarks and zone_1206.obs floors. Spacing, headings, group splits and which blue or purple yetis use the existing Lounger/Yeti and Chucker/Cave Yeti quest credits are inferred. Model 146 matches the horned, bracer-wearing guards and Umari; purple _sasquatch_03 variant assigned by role. Exact scale, speech assignment, sleep, dance, music, damage, debris, timing, blast and independent brood limits reconstructed. Nine fixed radio sites follow the complete e9fd77v24Fk run, not the union of alternative spots."},
-    {"kind": "reconstructed", "evidence": "(R) Wiki reward ceilings; first-tier job pool includes the filmed Ninja boots 76209. Exact rolls and scaling unknown."},
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Hot Springs Haven' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Hot_Springs_Haven.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Ninja Training Sword of 1000 Storms' as 'Ninja's Training Sword of 1000 Storms'. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {
+      "kind": "capture",
+      "evidence": "client-baseline-20261227T103154Z: fight 14013 loaded sh_yeti_cave. Active run and world_ready at zone 1206 (server-stdout.log:1467,1468); client requested sh_yeti_cave resources. Arrival only, not a roster or clear check."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Fight 14013 needs one native load of sh_yeti_cave with this roster. Server replay does not verify client rendering."
+    },
+    {
+      "kind": "client",
+      "evidence": "Global.Text 3269 'Hot Springs Haven', card 204, goals 6851 and 130575, icon 316. Models.txt: 51 sasquatch_01 (amb_loop_01 sleep), 146 sasquatch_boss, 412 shaggyspider_01, 1915 sg_spawner_spider_01 (amb_oneshot_01 spawn), 185 sh_primitive_radio_01 (amb_loop_01 bump, MX_Radio and music_root_red_boom-box)."
+    },
+    {
+      "kind": "video",
+      "evidence": "QHfkcL2_pfg 8–28 s: barrier prompt in Snowhill, river approach and two goals. tyRJ6Vt2hac 14–28, 46–48, 64–76, 190–192, 202–212 s: packs by the bridge and rail, armored Bouncer at the planks, sleeper on the chair and a second Bouncer with six smaller guards. e9fd77v24Fk 234, 246–278 s: recliner, guards then yetis under the arch."
+    },
+    {
+      "kind": "video",
+      "evidence": "tyRJ6Vt2hac 88–96, 124–134, 262–270 s: three separate Spider Tunnels, each with an emerging crawler, web and a red arrow: ice wall, crystal pool and side campfire with two yetis. QHfkcL2_pfg 64–82 s and e9fd77v24Fk 128–156, 174–186 s distinguish the first two. kKwh4J_HLZU 188–208 s shows the older Champion Pengubowler and pins bonus instead of the later campfire fight."
+    },
+    {
+      "kind": "video",
+      "evidence": "tyRJ6Vt2hac 92, 154, 218–240, 266 s and e9fd77v24Fk 130, 180, 274–284 s: yeti speech bubbles, Yeti Dancer group and a glowing radio by the lower pink crystals. e9fd77v24Fk 32–48 s: first box at the single chair; tyRJ6Vt2hac 40–42 s and QHfkcL2_pfg 108–112 s show the other lounge instead."
+    },
+    {
+      "kind": "video",
+      "evidence": "QHfkcL2_pfg 142–166 s: ramp to the dance platform, both speeches, Umari, open exit with bonus incomplete. e9fd77v24Fk 46, 192, 282–286, 302–334 s: nine radio breaks, radial blast at 318, bonus Kusa Ninja Tabi Boots at 336. The last radios can still break after Umari."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Use the captured-POI door in entrances.json. Radar groups registered to sh_yeti_cave landmarks and zone_1206.obs floors. Spacing, headings, group splits and which blue or purple yetis use the existing Lounger/Yeti and Chucker/Cave Yeti quest credits are inferred. Model 146 matches the horned, bracer-wearing guards and Umari; purple _sasquatch_03 variant assigned by role. Exact scale, speech assignment, sleep, dance, music, damage, debris, timing, blast and independent brood limits reconstructed. Nine fixed radio sites follow the complete e9fd77v24Fk run, not the union of alternative spots."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Wiki reward ceilings; first-tier job pool includes the filmed Ninja boots 76209. Exact rolls and scaling unknown."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Hot Springs Haven' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Hot_Springs_Haven.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Ninja Training Sword of 1000 Storms' as 'Ninja's Training Sword of 1000 Storms'. It replaces every earlier note in this record about the prize wheel or its prizes."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Use the captured-POI door in entrances.json. Radar groups registered to sh_yeti_cave landmarks and zone_1206.obs floors. Spacing, headings, group splits and which blue or purple yetis use the existing Lounger/Yeti and Chucker/Cave Yeti quest credits are inferred. Model 146 matches the horned, bracer-wearing guards and Umari; purple 03 variant assigned by role. Exact scale, speech assignment, sleep, dance, music, damage, debris, timing, blast and independent brood limits reconstructed. Nine fixed radio sites follow the complete e9fd77v24Fk run, not the union of alternative spots."
+    }
   ]
 }

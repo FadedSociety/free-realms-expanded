@@ -548,6 +548,11 @@ struct Client {
 }
 
 impl Client {
+    fn reload_paid(&mut self, fixture: &Fixture, id: u32) {
+        let state = fixture.paid_save(&self.game, &self.at, id, 1, "story");
+        self.game = fixture.game(Some(state));
+    }
+
     fn new(game: Gameplay, at: CharacterState) -> Self {
         Self {
             game,
@@ -571,7 +576,15 @@ impl Client {
         let menu = self
             .send(npc_interact(actor))
             .map_err(|error| format!("26/8 refused: {error}"))?;
-        let talk = menu_option(&menu, TALK_LABEL);
+        // A giver can become the battle starter immediately on acceptance
+        // (Bullseye). The battle card ends this menu walk, not another Talk.
+        if menu.replies.iter().any(|p| p.starts_with(&[41, 0, 114, 0])) {
+            return Ok((Vec::new(), menu));
+        }
+        let talk = menu.replies.iter()
+            .find(|p| p.starts_with(&[26, 0, 9, 0]))
+            .and_then(|p| npc_quest_chain::menu_option_opt(p, TALK_LABEL))
+            .ok_or_else(|| format!("no Talk option at actor {actor}"))?;
         let shown = self
             .send(npc_select(actor, talk))
             .map_err(|error| format!("Talk refused: {error}"))?;
@@ -851,6 +864,7 @@ fn team_choices() -> [[u32; 5]; 3] {
 fn halloween_chickens_have_separate_recipients_and_team_rewards() {
     let fixture = gathering::fixture();
     fixture.copy_content(osfr_tools::artifact_hunt::CONTENT_FILE);
+    fixture.copy_content("minigame_rewards.json");
     check_records(fixture, "Halloween teams", |q| matches!(q.id, 3955756 | 3955757 | 3957089 | 3955846));
 }
 
@@ -920,7 +934,7 @@ fn bilter_investigates_the_cage_and_zoo_before_the_level_fifteen_referral() {
         let before = owned(&client);
         assert_eq!(client.game.npc_model(9_500_002_005), None);
         play_route(&mut client, quest, giver, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        client.reload_paid(&fixture, quest.id);
         assert_eq!(owned(&client), before + 1);
         assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
     }
@@ -1431,6 +1445,7 @@ fn noggle_recognises_sunstone_mined_before_acceptance_and_leaves_it_in_the_bag()
     client.now += 100;
     client.send(quest_end_reply(id)).unwrap();
     assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
+    client.reload_paid(&fixture, id);
     assert_eq!(gateway_vendor::count_definition(client.game.inventory_state(), 910227), stones);
     assert_eq!(gateway_vendor::count_definition(client.game.inventory_state(), 910230), 1);
 }
@@ -1785,6 +1800,7 @@ fn check_records(fixture: Fixture, family: &str, includes: impl Fn(&RawQuest) ->
                 game_store::save(&path, &snapshot).unwrap();
                 let loaded = game_store::load_or_create(&path, at.clone()).unwrap().gameplay.unwrap();
                 let journal = loaded.npc_quests.as_ref().unwrap();
+                assert_eq!(journal.quests[&id].counts.len(), quest.objectives.len());
                 assert_eq!(journal.completions(id), run, "quest {id}: saved completion");
                 assert_eq!(journal.pending_turnin, None, "quest {id}: saved hand-in");
                 // Unlike the hand-in delta, the persisted wallet includes all
@@ -1828,7 +1844,7 @@ fn play_route(
         let menu = client.send(npc_interact(giver)).unwrap();
         assert_eq!(npc_quest_chain::find_menu_option(&menu, 30139), None, "not before the clusters");
     }
-    if matches!(id, 3030022 | 3030036 | 3030042) {
+    if run == 1 && matches!(id, 3030022 | 3030036 | 3030042) {
         assert_eq!(counts(&client.game, id - 1), [0, 1, 0], "Fernando before the required rank");
     }
     if id == 3_954_534 {
@@ -1876,25 +1892,31 @@ fn play_route(
             assert_eq!(counts(&client.game, id)[i], 1);
             continue;
         }
-        if id == 3010032 && i == 1 {
+        if matches!((id, i), (3010032, 1) | (3030043, 3)) {
             use osfr_tools::npc_interaction::decode_coin_merchant_list_165_10;
-            assert_eq!(counts(&client.game, id), [6, 0, 0]);
-            client.at = shipped.giver(CHARACTER, quest.giver_npc_id).unwrap().0;
-            let menu = client.send(npc_interact(giver)).unwrap();
-            let open = client.send(npc_select(giver, menu_option(&menu, 30139))).unwrap();
+            let (seller, item, mut progress) = match id {
+                3010032 => (quest.giver_npc_id, 45094, vec![6, 0, 0]),
+                _ => (9_000_000_206, 48327, vec![10, 10, 1, 0, 0]),
+            };
+            assert_eq!(counts(&client.game, id), progress);
+            let (there, merchant) = shipped.giver(CHARACTER, seller).unwrap();
+            client.approach(there);
+            let menu = client.send(npc_interact(merchant)).unwrap();
+            let open = client.send(npc_select(merchant, menu_option(&menu, 30139))).unwrap();
             let list = open.replies.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
             let window = decode_coin_merchant_list_165_10(list).unwrap();
-            assert_eq!(window.entries.iter().map(|item| item.item_id).collect::<Vec<_>>(), [45094]);
-            let buy = |units| gateway_vendor::coin_buy_packet(giver, window.fields[0], 45094, units);
+            assert_eq!(window.entries.iter().map(|row| row.item_id).collect::<Vec<_>>(), [item as u32]);
+            let buy = |units| gateway_vendor::coin_buy_packet(merchant, window.fields[0], item, units);
             let wallet = coins(&client.game);
             client.send(buy(2)).unwrap();
             assert_eq!(coins(&client.game), wallet);
             client.send(buy(1)).unwrap();
             client.send(buy(1)).unwrap();
             assert_eq!(coins(&client.game), wallet - 12_000);
-            assert_eq!(counts(&client.game, id), [6, 1, 0]);
-            assert_eq!(gateway_vendor::count_definition(client.game.inventory_state(), 45094), 1);
-            let menu = client.send(npc_interact(giver)).unwrap();
+            progress[i] = 1;
+            assert_eq!(counts(&client.game, id), progress);
+            assert_eq!(gateway_vendor::count_definition(client.game.inventory_state(), item), 1);
+            let menu = client.send(npc_interact(merchant)).unwrap();
             assert_eq!(npc_quest_chain::find_menu_option(&menu, 30139), None);
             continue;
         }
@@ -1956,6 +1978,21 @@ fn play_route(
         }
         if let Some(hole) = angling::hole(objective) {
             client.fish_for(quest, i, hole);
+            continue;
+        }
+        if objective["kind"] == "talk_to_npc" && quest.objectives.get(i + 1)
+            .is_some_and(|next| matches!(next["minigame_id"].as_u64(), Some(681..=683)))
+        {
+            // The single named action in dig() visits the tripod and starts the board.
+            assert_eq!(counts(&client.game, id)[i], 0);
+            continue;
+        }
+        if id == 3954033 && i == 0 {
+            if run == 1 {
+                client.dig(quest, i);
+            } else {
+                client.play_course(quest, i, challenges::course(&objective["alternatives"][1]).unwrap());
+            }
             continue;
         }
         if objective["kind"] == "finish_minigame" && gathering::dig(quest) {
@@ -2430,6 +2467,8 @@ fn luau_parties_offer_the_errand_at_their_own_three_hosts() {
 fn every_enabled_quest_is_offered_by_its_own_giver() {
     let shipped = shipped();
     let fixture = Fixture::new().with_bulk_quests();
+    // Accepting a battle giver’s quest can immediately replace Talk with its card.
+    quest_battle::add_battles(&fixture);
     let enabled = shipped.enabled();
     let pass = shipped.walk_layers(&fixture, &enabled);
     let mut failures: Vec<String> = pass
@@ -2713,11 +2752,10 @@ fn the_gate_uses_no_dev_commands() {
         other, None,
         "a request that is not an ordinary menu request"
     );
-    // No teleport either: the player stood on the giver's content row.
-    assert_eq!(
-        Some((client.at.zone_id, client.at.position)),
-        shipped.npcs.location(shipped.records[&quest].giver_npc_id)
-    );
+    // Regional labels share a runtime field. Check the drawn zone and authored point.
+    let giver = shipped.records[&quest].giver_npc_id;
+    assert_eq!(client.at.zone_id, shipped.actors[&giver].0);
+    assert_eq!(client.at.position, shipped.npcs.location(giver).unwrap().1);
 }
 
 #[test]

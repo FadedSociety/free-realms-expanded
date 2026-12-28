@@ -701,6 +701,7 @@ fn callahan_sells_the_diploma_only_while_the_debt_is_unpaid() {
     q::release_end_screen(&mut game, &player, DEBT, CALLAHAN, 76_267, NOW + 62);
     q::send(&mut game, &player, &q::quest_end_reply(DEBT), NOW + 63);
     assert_eq!(q::quest_status(&game, DEBT), QuestStatus::Completed);
+    fixture.paid_save(&game, &player, DEBT, 1, "shop");
     assert_eq!(count_definition(game.inventory_state(), DIPLOMA), 1);
     assert_eq!(count_definition(game.inventory_state(), 48_323), cutters + 1);
 }
@@ -911,6 +912,7 @@ fn lavarius_sells_one_orb_after_osgoods_briefing_and_osgood_exchanges_it_once() 
     assert_eq!(game.inventory_state(), &paid);
     q::send(&mut game, &osgood, &q::quest_end_reply(PARTS), NOW + 39);
     assert_eq!(q::quest_status(&game, PARTS), QuestStatus::Completed);
+    fixture.paid_save(&game, &osgood, PARTS, 1, "shop");
     let done = game.inventory_state().clone();
     assert_eq!(done.coins, 12_000);
     assert_eq!(count_definition(&done, ORB), 0);
@@ -1046,6 +1048,7 @@ fn therin_sells_only_the_missing_crystals_and_fastvi_takes_both_once() {
     let xp = q::profile_xp(&game, 32);
     q::send(&mut game, &fastvi, &q::quest_end_reply(HERO), NOW + 63);
     assert_eq!(q::quest_status(&game, HERO), QuestStatus::Completed);
+    fixture.paid_save(&game, &fastvi, HERO, 1, "shop");
     assert_eq!(q::profile_xp(&game, 32), xp + 360);
     for id in [BLUE, RED] {
         assert_eq!(count_definition(game.inventory_state(), id), 0);

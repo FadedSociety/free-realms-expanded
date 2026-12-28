@@ -1,9 +1,35 @@
 use super::super::{DerbyPickup, DerbyRules, DrivingSurface, PickupKind};
 use super::Motion;
 
-fn wildwood() -> DrivingSurface {
+fn arena(scene: &str) -> DrivingSurface {
     let mut rows: serde_json::Value = serde_json::from_str(include_str!("../../data/content/derby_rows.json")).unwrap();
-    serde_json::from_value(rows["driving_surfaces"]["sg_dm_arena"].take()).unwrap()
+    serde_json::from_value(rows["driving_surfaces"][scene].take()).unwrap()
+}
+
+fn wildwood() -> DrivingSurface {
+    arena("sg_dm_arena")
+}
+
+#[test]
+fn tangletrack_west_floor_is_not_a_jump_or_an_exit() {
+    let road = arena("bw_dm_arena");
+    // bw_dm_track_bbec_414 face 961 is level at 1.20 m below this recorded run.
+    // The wall curls overhead; its upper surface isn't a second driving lane.
+    for [x, z] in [[250.0, 206.0], [245.0, 202.0], [244.0, 200.0], [239.0, 197.0], [242.0, 308.0]] {
+        let (y, [dx, dz]) = road.sample([x, 0.0, z]);
+        assert!((y - 1.3).abs() < 0.05 && dx.hypot(dz) < 0.01, "false ramp at {x}, {z}");
+    }
+    assert!(road.sample([245.0, 0.0, 260.0]).0 > 3.0, "lost the raised island");
+    // The gaps in the inner bumpers must not let rivals drive past the last road face.
+    for (from, dir, limit) in [
+        ([245.0, 1.3, 202.0], [-0.8, -0.6], 25.0),
+        ([277.0, 1.3, 311.0], [0.0, 1.0], 24.0),
+        ([392.0, 12.0, 275.0], [1.0, 0.0], 30.0),
+        ([218.0, 1.3, 255.0], [-1.0, 0.0], 20.0),
+    ] {
+        let hit = road.drive_obstruction(from, dir, limit, 1.0).expect("drove off the arena");
+        assert!(hit.distance > 5.0, "blocked the approach at {from:?}");
+    }
 }
 
 #[test]

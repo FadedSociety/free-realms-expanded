@@ -264,6 +264,29 @@ fn weapon_use_requires_owned_valid_reachable_pose_without_spending_item() {
 }
 
 #[test]
+fn native_pose_resumes_from_a_newer_gate_after_a_quiet_stretch() {
+    let mut content = weapon_test_content(3);
+    content.gates[0].position = [110.0, 0.0, 0.0];
+    content.gates[1].position = [220.0, 0.0, 0.0];
+    let (mut service, context) = racing(content);
+    let first = service.handle_inner(&weapon_pose_frame([0.0; 3]), at(15_000)).unwrap();
+    assert!(matches!(first, ServiceOutcome::Handled { .. }));
+    for (x, time) in [(110.0, 18_000), (220.0, 21_000)] {
+        let hit = gate_hit_payload(context.player_guid, [x, 0.0, 0.0]);
+        let accepted = service.handle_inner(&inner(GATE_HIT_SUBTYPE, &hit), at(time)).unwrap();
+        assert_eq!(replies(&accepted)[0][2], PROGRESS_SUBTYPE as u8);
+    }
+    // No teleport back towards the stale pose, and no replay of an earlier clock.
+    for (x, time) in [(90.0, 21_050), (220.0, 20_999)] {
+        let bad = service.handle_inner(&weapon_pose_frame([x, 0.0, 0.0]), at(time)).unwrap();
+        assert_eq!(refusal(&bad), &ServiceRefusal::WeaponUnavailable);
+    }
+    let next = [222.0, 0.0, 0.0];
+    service.handle_inner(&weapon_pose_frame(next), at(21_050)).unwrap();
+    assert_eq!(service.snapshot().unwrap().weapon_pose.unwrap().pose.position, next);
+}
+
+#[test]
 fn weapon_pose_rejects_nan_invalid_basis_and_clock_regression() {
     let (mut service, _) = racing(weapon_test_content(3));
     let mut bad = weapon_pose_frame([0.0; 3]);
@@ -470,7 +493,13 @@ fn early_go_rebases_countdown_without_clock_underflow_and_restores() {
     let started = service.tick(100).unwrap();
     assert_eq!(
         started.replies(),
-        &[inner(GAME_STATE_SUBTYPE, &7u32.to_le_bytes())]
+        &[
+            inner(GAME_STATE_SUBTYPE, &4u32.to_le_bytes()),
+            inner(NPC_COUNT_SUBTYPE, &7u32.to_le_bytes()),
+            inner(GAME_STATE_SUBTYPE, &5u32.to_le_bytes()),
+            inner(GAME_STATE_SUBTYPE, &6u32.to_le_bytes()),
+            inner(GAME_STATE_SUBTYPE, &7u32.to_le_bytes()),
+        ]
     );
     let snapshot = service.snapshot().unwrap();
     assert_eq!(snapshot.countdown_started_ms, 100);

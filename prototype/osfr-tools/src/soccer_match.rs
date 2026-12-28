@@ -162,6 +162,8 @@ pub struct MatchConfig {
     pub half_policy: HalfPolicy,
     /// L932: server bots play (`soccer_bots`); off keeps them passive (scripted tests).
     pub bot_ai: bool,
+    /// Reconstructed: higher tiers commit a second defender earlier, without changing stats.
+    pub difficulty: u32,
     /// L955: the ball's drag, bounce and grass friction (`soccer_ball`).
     pub ball: crate::soccer_ball::BallTuning,
 }
@@ -178,6 +180,7 @@ impl MatchConfig {
             kickoff_spawn: bounds.centre,
             half_policy: HalfPolicy::SwitchSides,
             bot_ai: false,
+            difficulty: 1,
             ball: crate::soccer_ball::BallTuning::default(),
         }
     }

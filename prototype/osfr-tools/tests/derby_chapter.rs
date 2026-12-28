@@ -558,8 +558,7 @@ fn ram(game: &mut Gameplay, character: &CharacterState, key: ParticipantKey, npc
     }, |out| &out.replies)
 }
 
-/// Knock out all seven NPC drivers, wait out their respawn, then knock out four more for the
-/// shipped first-to-22 target. The last contact record is the results one; its outcome returns.
+/// Drive through the sponsor threshold or, for a clocked row, a second wave of rivals.
 fn finish_match(
     fixture: &Fixture,
     game: &mut Gameplay,
@@ -584,11 +583,12 @@ fn finish_match(
             "the server resolves contact {index}: {}",
             replies_text(&out)
         );
-        assert_eq!(
-            game.derby_phase(),
-            Some(DerbyPhase::Running),
-            "the first seven knockouts stay below the 22-point target"
-        );
+        if game.derby_phase() == Some(DerbyPhase::Results) {
+            assert_eq!(counts(game, SEEKING_A_SPONSOR), [1, 1, 0]);
+            *now = clock;
+            return out;
+        }
+        assert_eq!(game.derby_phase(), Some(DerbyPhase::Running));
     }
     let respawn_at = clock + 6_000;
     send(
@@ -613,8 +613,7 @@ fn finish_match(
         let at = clock;
         if index + 1 == KNOCKOUTS_TO_WIN {
             if game.derby_phase() == Some(DerbyPhase::Running) {
-                // L1196: a `derby_rows.json` row (a quest's own row, 605 or 611) has no score
-                // target; its 240 s clock ends the match, with this driver well ahead.
+                // License to Drive has no score target; its clock ends the match.
                 let end = at + 241_000;
                 let out = game.tick(&character, end).unwrap();
                 assert_eq!(
@@ -1747,8 +1746,10 @@ fn seeking_a_sponsor_requires_kanans_challenge_a_derby_and_a_report() {
         "a repeat 49/2",
     );
 
-    // One finished match credits the derby goal once; it opens no end screen by itself.
+    // Kanan's challenge ends on the scoring hit, before the normal match clock.
+    let before = now;
     let finished = play_to_results(&fixture, &mut game, MAD_JACK, &mut now);
+    assert!(now - before < 240_000);
     assert_eq!(counts(&game, SEEKING_A_SPONSOR), [1, 1, 0]);
     assert!(objective_update(&finished.results, SEEKING_A_SPONSOR, 2, 1));
     assert!(objective_complete(&finished.results, SEEKING_A_SPONSOR, 2));

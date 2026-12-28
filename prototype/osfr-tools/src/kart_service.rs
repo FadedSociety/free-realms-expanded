@@ -1665,7 +1665,8 @@ impl KartService {
                 )
             })
             .unwrap_or(0);
-        self.schedule_cursor = first;
+        // Keep the first unsent step. With an early Go, tick rebases pending
+        // setup (including the NPC count) to now, ahead of state 7.
         self.countdown_started_ms = now_ms;
         self.countdown_offset_ms = self
             .content
@@ -1826,9 +1827,7 @@ impl KartService {
                     ai.hold_grid(now_ms, &mut replies);
                 }
             } else if racing || (self.phase == RacePhase::Finished && self.close_at_ms.is_some()) {
-                let position = self
-                    .weapon_pose
-                    .map_or(self.last_position, |observed| observed.pose.position);
+                let position = self.latest_position().0;
                 let laps = self.session.as_ref().map_or(0, RaceSession::laps_completed);
                 let best = self.session.as_ref().and_then(RaceSession::best_lap_ms);
                 let mut board_due = false;
@@ -2111,10 +2110,7 @@ impl KartService {
                     {
                         return Ok(ServiceOutcome::Refused(ServiceRefusal::WeaponUnavailable));
                     }
-                    let (previous, stamp) = self
-                        .weapon_pose
-                        .map(|p| (p.pose.position, p.at_ms))
-                        .unwrap_or((self.last_position, self.last_claim_ms));
+                    let (previous, stamp) = self.latest_position();
                     if now_ms < stamp {
                         return Ok(ServiceOutcome::Refused(ServiceRefusal::WeaponUnavailable));
                     }
@@ -2536,6 +2532,15 @@ impl KartService {
             });
         }
         Ok(elapsed)
+    }
+
+    // Native 33/6 can go quiet across several gates. A newer accepted gate or
+    // pickup supersedes that position, but a pose never earns claim credit.
+    fn latest_position(&self) -> ([f32; 3], u64) {
+        match self.weapon_pose {
+            Some(p) if p.at_ms >= self.last_claim_ms => (p.pose.position, p.at_ms),
+            _ => (self.last_position, self.last_claim_ms),
+        }
     }
 
     /// Movement authority shared by gate hits and pickup claims: finite position, a monotonic

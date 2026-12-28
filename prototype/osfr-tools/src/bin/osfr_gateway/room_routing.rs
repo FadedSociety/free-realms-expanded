@@ -17,9 +17,10 @@ use osfr_tools::{
     checkers_lobby::HostedGame,
     chess::{ChessMessage, ChessParticipant},
     game_room::{Addressed, Limits, Seat},
-    hosted_table::HostedTable,
+    hosted_table::{HostedTable, TREASURE_WAR_CHOICE, TREASURE_WAR_LOBBY},
     lobby_wire::{self, Request},
     soccer_entry::SOCCER_LOBBY,
+    treasure_war_table::HostedMatch,
 };
 
 /// Chess and checkers seat two (the captured 102/2 rows fix Max Players at 2); a derby room's
@@ -39,13 +40,43 @@ fn deliveries(world: &SharedWorld, packets: Vec<Addressed>) -> Vec<Delivery> {
     packets.into_iter().filter_map(deliver).collect()
 }
 
-fn seat(world: &SharedWorld, guid: u64) -> Option<Seat> {
-    let name = &world.identities.get(&guid)?.name;
+fn seat(world: &SharedWorld, session: &Session) -> Option<Seat> {
+    let guid = session.character_guid;
+    if world.active_sessions.get(&guid) != Some(&session.id) {
+        return None;
+    }
+    // Direct logins have a live avatar but no social-list record. Never use the
+    // name appended to the client's Create packet for either login path.
+    let look = &world.players.get(session.id)?.presentation;
     Some(Seat {
         guid,
-        first: name.first.clone(),
-        last: name.last.clone(),
+        first: look.first_name.clone(),
+        last: look.last_name.clone(),
     })
+}
+
+fn can_play_cards(session: &Session) -> bool {
+    session.gateway.gameplay().is_some_and(|game| game.can_host_treasure_war())
+}
+
+fn room_limits(session: &Session, kind: u32, options: &[(u32, u32)]) -> Result<Limits, ()> {
+    if kind != TREASURE_WAR_LOBBY {
+        return Ok(session.gateway.lobby_limits(kind, options)?.unwrap_or(Limits::full(SEATS)));
+    }
+    // Only settings advertised in the Quickplay 102/2 row.
+    if !can_play_cards(session) {
+        return Err(());
+    }
+    let (mut seats, mut auto, mut game) = (None, None, false);
+    for &(setting, value) in options {
+        match (setting, value) {
+            (11, 1) if seats.is_none() => seats = Some(value),
+            TREASURE_WAR_CHOICE if !game => game = true,
+            (13, 14 | 15) if auto.is_none() => auto = Some(value),
+            _ => return Err(()),
+        }
+    }
+    Ok(Limits { auto_start: auto == Some(14), ..Limits::full(SEATS) })
 }
 
 /// A 101 message; `None` for any other family. A malformed one is dropped, a refused one answers
@@ -65,13 +96,14 @@ pub(super) fn application(
     if session.gateway.hosted_table().is_some() && matches!(&request, Request::Join { .. } | Request::Create(_)) {
         return Some(Vec::new());
     }
-    let seated = seat(world, guid);
     let result = match request {
-        Request::Join { game, lobby_type } => seated.map(|seat| {
+        Request::Join { game, lobby_type } => seat(world, session).map(|seat| {
             let wrong_room = world.rooms.room(game).is_none_or(|room| room.lobby_type != lobby_type);
             let unavailable = lobby_type == SOCCER_LOBBY
                 && (world.rooms.watching(guid) != Some(lobby_type) || !session.gateway.can_host_soccer());
-            if wrong_room || unavailable {
+            let cards_unavailable = lobby_type == TREASURE_WAR_LOBBY
+                && (world.rooms.watching(guid) != Some(lobby_type) || !can_play_cards(session));
+            if wrong_room || unavailable || cards_unavailable {
                 return Ok(vec![Addressed { to: guid, bytes: lobby_wire::error(lobby_wire::ERROR_JOIN) }]);
             }
             let mut out = world.rooms.join(game, seat)?;
@@ -79,19 +111,21 @@ pub(super) fn application(
             Ok(out)
         }),
         Request::Leave { .. } if world.rooms.committed(guid) => None,
-        Request::Leave { .. } => Some(world.rooms.leave(guid)),
+        Request::Leave { game, lobby_type } => {
+            if world.rooms.room_of(guid).is_none_or(|room| room.id != game || room.lobby_type != lobby_type) {
+                return Some(Vec::new());
+            }
+            Some(world.rooms.leave(guid))
+        }
         Request::Start { .. } => Some(world.rooms.start(guid, now_ms)),
         Request::LeaveLobby { .. } => Some(world.rooms.close_list(guid)),
         Request::Create(body) => {
             let options = lobby_wire::create_options(&body);
-            match (seated, world.rooms.watching(guid), options) {
+            match (seat(world, session), world.rooms.watching(guid), options) {
                 (Some(host), Some(lobby_type), Ok(options)) => {
                     event(json!({"event": "lobby_created", "options": options}));
-                    match session.gateway.lobby_limits(lobby_type, &options) {
-                        Ok(limits) => {
-                            let limits = limits.unwrap_or(Limits::full(SEATS));
-                            Some(world.rooms.create_with(lobby_type, limits, host, options))
-                        }
+                    match room_limits(session, lobby_type, &options) {
+                        Ok(limits) => Some(world.rooms.create_with(lobby_type, limits, host, options)),
                         // Options the catalogue does not list: the client's Unable to Create.
                         Err(()) => {
                             let bytes = lobby_wire::error(lobby_wire::ERROR_CREATE);
@@ -326,6 +360,9 @@ fn watch(server: &mut Server, now_ms: u64) {
 fn ready(server: &Server, guid: u64) -> bool {
     let session = group_arena::key_of(server, guid).and_then(|key| server.sessions.get(&key));
     let room = server.world.rooms.room_of(guid);
+    if room.is_some_and(|room| room.lobby_type == TREASURE_WAR_LOBBY) {
+        return session.is_some_and(can_play_cards);
+    }
     if room.is_some_and(|room| room.lobby_type == SOCCER_LOBBY) {
         return session.is_some_and(|session| session.gateway.can_host_soccer());
     }
@@ -370,6 +407,14 @@ fn open_game(server: &mut Server, id: u32, now_ms: u64) -> io::Result<()> {
     if seats.iter().filter_map(session).any(|seat| seat.gateway.is_derby_lobby(lobby_type)) {
         return open_derby(server, id);
     }
+    let cards = if lobby_type == TREASURE_WAR_LOBBY {
+        let content = seats.first().and_then(session)
+            .and_then(|seat| seat.gateway.gameplay()?.treasure_war_content())
+            .ok_or_else(|| io::Error::other("Treasure War is closed"))?;
+        Some((content, osfr_tools::power_ups::Rng::from_entropy()?))
+    } else {
+        None
+    };
     let mut taken = Vec::new();
     for guid in seats {
         let Some(key) = group_arena::key_of(server, guid) else {
@@ -392,8 +437,13 @@ fn open_game(server: &mut Server, id: u32, now_ms: u64) -> io::Result<()> {
         return Err(io::Error::other("a lobby game needs both seats"));
     };
     let session = server.sessions.get_mut(host).ok_or_else(|| io::Error::other("host left"))?;
-    let table = if lobby_type == osfr_tools::hosted_table::CHECKERS_LOBBY {
-        let seat = |seat: &ChessParticipant| (seat.player_id, seat.instance_id);
+    let seat = |seat: &ChessParticipant| (seat.player_id, seat.instance_id);
+    let table = if let Some((content, rng)) = cards {
+        for player in [white, black] {
+            server.world.rooms.forget(player.player_id);
+        }
+        HostedTable::TreasureWar(Box::new(HostedMatch::new(id, seat(white), seat(black), content, rng)))
+    } else if lobby_type == osfr_tools::hosted_table::CHECKERS_LOBBY {
         HostedTable::Checkers(HostedGame::new(id, seat(white), seat(black)))
     } else {
         HostedTable::Chess(session.gateway.open_hosted_chess(u64::from(id), *white, *black)?)

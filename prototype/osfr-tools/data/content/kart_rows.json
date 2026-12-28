@@ -114,7 +114,9 @@
     },
     {
       "game_id": 277,
-      "track": null,
+      "track": "sg_kt_track",
+      "laps": 1,
+      "client_script": "RacingTutorial.StartRacingBasics",
       "name_id": 117323,
       "description_id": 139383,
       "icon_id": 18420,
@@ -126,7 +128,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) track: the tutorial's track is not recovered (the quest places the lesson at Frost Ridge), so the row stays listed and closed."
+          "evidence": "(R) yJ2KHN9I7EI/00032, /00110, /00140: Racing Tutorial, WASD page, six racers, Lap 1/1 and the Wildwood outline (race_mini_map.lst img12307163695463237259.dds). ScriptsBase.lua RacingTutorial selects basic/advanced by lesson. The advanced and duplicate rows inherit the filmed course, grid and length."
         },
         {
           "kind": "client",
@@ -778,7 +780,9 @@
     },
     {
       "game_id": 278,
-      "track": null,
+      "track": "sg_kt_track",
+      "laps": 1,
+      "client_script": "RacingTutorial.StartRacingAdvanced",
       "name_id": 117324,
       "description_id": 139419,
       "icon_id": 18420,
@@ -790,7 +794,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) track: like the Racing Tutorial 277, its track is not recovered, so the row stays listed and closed."
+          "evidence": "(R) yJ2KHN9I7EI/00032, /00110, /00140: Racing Tutorial, WASD page, six racers, Lap 1/1 and the Wildwood outline (race_mini_map.lst img12307163695463237259.dds). ScriptsBase.lua RacingTutorial selects basic/advanced by lesson. The advanced and duplicate rows inherit the filmed course, grid and length."
         }
       ]
     },
@@ -1246,7 +1250,9 @@
     },
     {
       "game_id": 279,
-      "track": null,
+      "track": "sg_kt_track",
+      "laps": 1,
+      "client_script": "RacingTutorial.StartRacingBasics",
       "name_id": 117323,
       "description_id": 139383,
       "icon_id": 18420,
@@ -1258,13 +1264,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) track: closed with the tutorials 277/278. The tutorial lesson is the RacingTutorial popup flow (client Lua RacingTutorial: StartRacingBasics, StartRacingAdvanced) that no server frame opens yet, and the client names no track for it, so the row stays listed and closed rather than racing without its lesson."
+          "evidence": "(R) yJ2KHN9I7EI/00032, /00110, /00140: Racing Tutorial, WASD page, six racers, Lap 1/1 and the Wildwood outline (race_mini_map.lst img12307163695463237259.dds). ScriptsBase.lua RacingTutorial selects basic/advanced by lesson. The advanced and duplicate rows inherit the filmed course, grid and length."
         }
       ]
     },
     {
       "game_id": 280,
-      "track": null,
+      "track": "sg_kt_track",
+      "laps": 1,
+      "client_script": "RacingTutorial.StartRacingAdvanced",
       "name_id": 117324,
       "description_id": 139419,
       "icon_id": 18420,
@@ -1276,13 +1284,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) track: closed with the tutorials 277/278. The tutorial lesson is the RacingTutorial popup flow (client Lua RacingTutorial: StartRacingBasics, StartRacingAdvanced) that no server frame opens yet, and the client names no track for it, so the row stays listed and closed rather than racing without its lesson."
+          "evidence": "(R) yJ2KHN9I7EI/00032, /00110, /00140: Racing Tutorial, WASD page, six racers, Lap 1/1 and the Wildwood outline (race_mini_map.lst img12307163695463237259.dds). ScriptsBase.lua RacingTutorial selects basic/advanced by lesson. The advanced and duplicate rows inherit the filmed course, grid and length."
         }
       ]
     },
     {
       "game_id": 281,
-      "track": null,
+      "track": "sg_kt_track",
+      "laps": 1,
+      "client_script": "RacingTutorial.StartRacingBasics",
       "name_id": 117323,
       "description_id": 139383,
       "icon_id": 18420,
@@ -1294,13 +1304,15 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) track: closed with the tutorials 277/278. The tutorial lesson is the RacingTutorial popup flow (client Lua RacingTutorial: StartRacingBasics, StartRacingAdvanced) that no server frame opens yet, and the client names no track for it, so the row stays listed and closed rather than racing without its lesson."
+          "evidence": "(R) yJ2KHN9I7EI/00032, /00110, /00140: Racing Tutorial, WASD page, six racers, Lap 1/1 and the Wildwood outline (race_mini_map.lst img12307163695463237259.dds). ScriptsBase.lua RacingTutorial selects basic/advanced by lesson. The advanced and duplicate rows inherit the filmed course, grid and length."
         }
       ]
     },
     {
       "game_id": 282,
-      "track": null,
+      "track": "sg_kt_track",
+      "laps": 1,
+      "client_script": "RacingTutorial.StartRacingAdvanced",
       "name_id": 117324,
       "description_id": 139419,
       "icon_id": 18420,
@@ -1312,7 +1324,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) track: closed with the tutorials 277/278. The tutorial lesson is the RacingTutorial popup flow (client Lua RacingTutorial: StartRacingBasics, StartRacingAdvanced) that no server frame opens yet, and the client names no track for it, so the row stays listed and closed rather than racing without its lesson."
+          "evidence": "(R) yJ2KHN9I7EI/00032, /00110, /00140: Racing Tutorial, WASD page, six racers, Lap 1/1 and the Wildwood outline (race_mini_map.lst img12307163695463237259.dds). ScriptsBase.lua RacingTutorial selects basic/advanced by lesson. The advanced and duplicate rows inherit the filmed course, grid and length."
         }
       ]
     }

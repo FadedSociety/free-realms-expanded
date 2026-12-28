@@ -232,7 +232,7 @@ pub struct Stage {
     /// One pursued giver instead of simultaneous catch targets.
     #[serde(default)]
     pub pursuit: Option<Pursuit>,
-    /// Use/throw effect, or the smoke when a pursued actor disappears; 0 for none.
+    /// Use/throw effect, a pursuit disappearance or a looping bucket pickup marker; 0 for none.
     #[serde(default)]
     pub effect_id: i32,
 }
@@ -362,7 +362,7 @@ pub struct Challenge {
     /// A click is required on both required and bonus pickups, even at contact distance.
     #[serde(default)]
     pub click_pickups: bool,
-    /// Optional measured [dx, dz] sites relative to the giver, shared by all collect goals.
+    /// Optional measured [dx, dz] sites relative to the giver, shared by pickups and use targets.
     #[serde(default)]
     pub collect_sites: Vec<[f32; 2]>,
     /// One site per stage in route order. Both walking and clicking require contact.
@@ -440,11 +440,11 @@ impl Challenge {
             for stage in &self.stages {
                 match stage.kind {
                     Kind::Return => continue,
-                    kind if kind == Kind::Collect || stage.bucket.is_some() => {
+                    kind if matches!(kind, Kind::Collect | Kind::Use) || stage.bucket.is_some() => {
                         count += stage.count;
                         radius = radius.min(stage.radius);
                     }
-                    _ => return Err(invalid("collect_sites requires collect, bucket or return stages")),
+                    _ => return Err(invalid("collect_sites requires collect, use, bucket or return stages")),
                 }
             }
             for goal in self.bonuses.iter().filter_map(|b| b.collect) {
@@ -1045,7 +1045,7 @@ impl Session {
         if self.challenge.ordered_contacts { self.tuning.touch_range } else { self.tuning.click_range }
     }
 
-    fn spawn(&self, index: usize, thing: &Thing) -> Option<Vec<u8>> {
+    fn spawn(&self, index: usize, thing: &Thing) -> impl Iterator<Item = Vec<u8>> {
         let [x, _, z] = thing.position;
         let yaw = if self.challenge.ordered_contacts || self.challenge.pursuit().is_some() {
             // Face the approaching runner, not away from the previous target.
@@ -1054,9 +1054,10 @@ impl Session {
         } else {
             ((thing.guid & 0xff) as f32 * 0.618).fract() * std::f32::consts::TAU
         };
+        let range = if self.current().kind == Kind::Race { 0.0 } else { self.interaction_range() };
         wire::spawn(
             thing.guid, self.model_for(index), self.current().label_id, thing.position,
-            yaw, self.interaction_range(),
+            yaw, range, 0,
         )
     }
 
@@ -1070,14 +1071,14 @@ impl Session {
             // The runner can see the next flags before crossing the current pair.
             if self.stage == 0 {
                 // qMVNGix9zZM 0:16: the wood remains, the stopwatch disappears.
-                packets.extend(wire::spawn(guid(self.instance, 0, 2), 85, 0, self.giver, 0.0, 0.0));
+                packets.extend(wire::spawn(guid(self.instance, 0, 2), 85, 0, self.giver, 0.0, 0.0, 0));
                 for (i, stage) in self.challenge.stages.iter().enumerate() {
                     let Some([a, b]) = stage.gate else { continue };
                     let model = if i == 0 { GREEN_FLAG_MODEL } else { RED_FLAG_MODEL };
                     let yaw = (b[0] - a[0]).atan2(b[2] - a[2]);
                     for (side, base) in [a, b].into_iter().enumerate() {
                         packets.extend(wire::spawn(guid(self.instance, i, side), model, 0, base,
-                            yaw + side as f32 * std::f32::consts::PI, 0.0));
+                            yaw + side as f32 * std::f32::consts::PI, 0.0, 0));
                     }
                 }
             }
@@ -1117,7 +1118,7 @@ impl Session {
                     0,
                     thing.position,
                     yaw,
-                    self.tuning.click_range,
+                    self.tuning.click_range, 0,
                 ));
             }
         }
@@ -1188,9 +1189,7 @@ impl Session {
             if let Some(caught) = self.caught_at_ms {
                 let elapsed = now_ms.saturating_sub(caught);
                 if elapsed >= route.vanish_ms && let Some(old) = self.things.pop() {
-                    step.packets.push(crate::abilities::effect_packets::encode_remove_gracefully(
-                        old.guid, self.current().effect_id,
-                    ));
+                    step.packets.push(wire::remove_with_effect(old.guid, self.current().effect_id));
                 }
                 // A late tick can cross both deadlines. Remove before adding, even on a revisit.
                 if elapsed >= route.reappear_ms
@@ -1331,6 +1330,10 @@ impl Session {
         let index = self.things.iter().position(|t| t.guid == guid)?;
         if now_ms >= self.ends_ms {
             return Some(Step::ended(End::TimedOut));
+        }
+        // Checkpoints are crossed in order, never activated from the longer Use radius.
+        if self.current().kind == Kind::Race {
+            return Some(Step::default());
         }
         if !self.in_click_range(position, self.things[index].position) {
             return Some(Step::default());
@@ -1729,7 +1732,9 @@ mod tests {
             assert!(has(&step.packets, &[47, 0, 2]), "tracker count");
             assert!(has(&step.packets, &[45, 0, 2]), "goal count");
             assert!(has(&step.packets, &[39, 0, 21]), "star counter");
-            assert!(has(&step.packets, &[35, 0, 3]), "the thing goes");
+            let pickup = step.packets.iter().find(|p| p.starts_with(&[35, 0, 3])).unwrap();
+            assert_eq!(pickup[23..27], 5386_i32.to_le_bytes(), "pickup sparkle");
+            assert!(i32::from_le_bytes(pickup[27..31].try_into().unwrap()) > 0, "pickup fade");
             assert_eq!(step.end.is_some(), n == 3);
         }
         assert_eq!(run.done(), 4);
@@ -2010,6 +2015,14 @@ mod tests {
         let mut run = plan(&row(Kind::Race, 4));
         let flags: Vec<_> = run.things.clone();
         assert!(flags.len() >= 2);
+        let (before, _) = run.start_packets();
+        assert!(!before.iter().any(|p| p.starts_with(&[35, 0, 12, 0])));
+        for p in before.iter().filter(|p| p.starts_with(&[35, 0, 2, 0])) {
+            let flag = crate::startup_world::parse_add_npc(p).unwrap();
+            assert_eq!((flag.is_interactable, flag.interact_range), (0, 0));
+        }
+        let first = run.click(flags[0].guid, flags[0].position, 2_000).unwrap();
+        assert!(first.packets.is_empty() && run.done() == 0);
         let wrong = run.click(flags[1].guid, flags[1].position, 2_000).unwrap();
         assert!(
             wrong.packets.is_empty() && run.done() == 0,
@@ -2026,7 +2039,9 @@ mod tests {
 
     #[test]
     fn a_use_target_stays_standing_and_counts_once() {
-        let mut run = plan(&row(Kind::Use, 3));
+        let mut challenge = row(Kind::Use, 3);
+        Arc::make_mut(&mut challenge).stages[0].effect_id = 5386;
+        let mut run = plan(&challenge);
         let spots: Vec<_> = run.things.clone();
         let walked = run.tick(0, spots[0].position, 2_000);
         assert!(
@@ -2041,11 +2056,12 @@ mod tests {
         );
         let again = run.click(spots[0].guid, spots[0].position, 2_000).unwrap();
         assert!(again.packets.is_empty() && run.done() == 1);
-        let removed = run
-            .cleanup_packets()
-            .iter()
-            .filter(|p| p.starts_with(&[35, 0, 3]))
-            .count();
+        let mut removed = 0;
+        for packet in run.cleanup_packets().iter().filter(|p| p.starts_with(&[35, 0, 3])) {
+            assert_eq!(packet[15..19], EFFECT_LINGER_MS.to_le_bytes(), "let the effect play");
+            assert!(i32::from_le_bytes(packet[27..31].try_into().unwrap()) > 0, "cleanup fade");
+            removed += 1;
+        }
         assert_eq!(removed, 3, "the end clears every target, used or not");
     }
 

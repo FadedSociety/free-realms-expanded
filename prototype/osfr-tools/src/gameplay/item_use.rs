@@ -140,8 +140,7 @@ impl Gameplay {
         }
     }
 
-    /// C3: a lure that ended (on time or cancelled) comes off the line. There is no session to
-    /// clear outside fishing, so the error is the no-op it looks like.
+    /// C3: expiry or cancellation removes the lure even between fishing trips.
     fn sync_lure(&mut self, guid: u64) {
         if !self.consumable_effects.has_lure() {
             let _ = self.fishing.set_lure(guid, None);

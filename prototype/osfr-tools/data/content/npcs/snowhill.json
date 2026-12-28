@@ -38664,8 +38664,14 @@
           }
         ],
         "greeting_string_id": [
-          {"kind": "client", "evidence": "Global.Text.6511, hash 1291693914: waiting for the Elves beyond the barrier and hoping the fruitcake keeps."},
-          {"kind": "video", "evidence": "Dsk5NVq5YMU 7:52-8:00: Silversnow prompt, both paragraphs and a single Back choice at the Crystal Barrier."}
+          {
+            "kind": "client",
+            "evidence": "Global.Text.6511, hash 1291693914: waiting for the Elves beyond the barrier and hoping the fruitcake keeps."
+          },
+          {
+            "kind": "video",
+            "evidence": "Dsk5NVq5YMU 7:52-8:00: Silversnow prompt, both paragraphs and a single Back choice at the Crystal Barrier."
+          }
         ]
       },
       "heading": -1.639638,

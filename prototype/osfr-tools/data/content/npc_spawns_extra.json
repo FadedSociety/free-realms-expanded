@@ -3052,10 +3052,10 @@
       "name_string_id": 104027,
       "position": [
         68.5,
-        60.87,
-        1181.4
+        60.9,
+        1182.4
       ],
-      "heading": -2.597929,
+      "heading": 0.0,
       "capture_match": null,
       "source": [
         {
@@ -3068,7 +3068,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) position replaced by the video archive index; medium-confidence solve; the Legacy position was [76.22441, 61.77683, 1199.034]"
+          "evidence": "(R) Face the path 1 m inside the video estimate to keep all three boxes clear of the wall. The Legacy position was [76.22441, 61.77683, 1199.034]."
         }
       ],
       "position_w": null
@@ -31870,7 +31870,7 @@
       "name_string_id": 118945,
       "position": [
         -764.4327,
-        -64.56966,
+        -64.687,
         -715.1167
       ],
       "heading": 0.414683,
@@ -31892,7 +31892,7 @@
       "name_string_id": 118945,
       "position": [
         -762.4084,
-        -62.57804,
+        -62.7117,
         -712.933
       ],
       "heading": 2.036391,
@@ -31914,7 +31914,7 @@
       "name_string_id": 118945,
       "position": [
         -763.7521,
-        -63.31081,
+        -63.4445,
         -713.3627
       ],
       "heading": 0.458418,
@@ -31936,7 +31936,7 @@
       "name_string_id": 441992,
       "position": [
         -763.4072,
-        -64.58537,
+        -64.7027,
         -715.6674
       ],
       "heading": 0.784645,
@@ -31958,7 +31958,7 @@
       "name_string_id": 441992,
       "position": [
         -762.2247,
-        -62.11627,
+        -62.243,
         -712.2963
       ],
       "heading": 2.355446,
@@ -38914,6 +38914,10 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Face the right-hand picnic baskets at [-440.36, -0.34, 339.50], not the approaching player. Exact yaw not captured."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy@9e08202 src/Resources/Npcs.json Id=3753 TextureAlias=hewey"
         }
       ],
       "position_w": null,
@@ -39096,7 +39100,7 @@
       "name_string_id": null,
       "position": [
         -2592.203,
-        -19.01805,
+        -19.1501,
         1022.495
       ],
       "heading": 1.075485,
@@ -77913,7 +77917,7 @@
       "name_string_id": 382885,
       "position": [
         -59.850487,
-        6.122627,
+        4.755,
         337.09293
       ],
       "heading": 2.25865702,
@@ -77929,7 +77933,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T550: Sanctuary-main places this 2014 client prop here; no source is stated upstream. The spawn guid is the Lua capture guid (100000000000 + Npcs.json Id), legacy_npc_id is null because this is a 2014 zone placement, not a Legacy NPC. Position and heading are the Lua line's own values (VerticalOffset is not applied). Decoration only: the row binds no interaction or ability."
+          "evidence": "(R) Keep the horizontal placement and heading. Atlas marker 118 is at Y 6.122627, leaving the pedestal visibly suspended under the canopy. Place the board on the zone 0 floor (4.745 m plus 1 cm clearance); board_tables.json supplies the games and lobbies."
         }
       ],
       "position_w": null
@@ -82856,6 +82860,10 @@
       "capture_match": null,
       "source": [
         {
+          "kind": "client",
+          "evidence": "npc_name 442218 'Message Board'; sub text 442219 'Fighter's Guild' (client locale)."
+        },
+        {
           "kind": "video",
           "evidence": "yrpmMEqgcL4 84–106s, fcrEm6xnz9k 374–376/404s: five-paper Message Board on grass outside the left railing at Ellandra. Fighter’s Guild, Global.Text 442219."
         },
@@ -83554,7 +83562,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Sanctuary-main-20261019 src/Scripts/Zone/FabledRealms.lua:3553 and src/Resources/Npcs.json Id=33322: original placement, facing, model and appearance aliases."
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3553 and src/Resources/Npcs.json Id=33322: original placement, facing, model and appearance aliases."
         },
         {
           "kind": "video",
@@ -83582,7 +83590,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Sanctuary-main-20261019 src/Scripts/Zone/FabledRealms.lua:3555 and src/Resources/Npcs.json Id=33324: original placement, facing, model and appearance aliases."
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3555 and src/Resources/Npcs.json Id=33324: original placement, facing, model and appearance aliases."
         },
         {
           "kind": "video",
@@ -83610,7 +83618,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Sanctuary-main-20261019 src/Scripts/Zone/FabledRealms.lua:3559 and src/Resources/Npcs.json Id=33329: original placement, facing, model and appearance aliases."
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3559 and src/Resources/Npcs.json Id=33329: original placement, facing, model and appearance aliases."
         },
         {
           "kind": "video",
@@ -83638,7 +83646,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Sanctuary-main-20261019 src/Scripts/Zone/FabledRealms.lua:3674 and src/Resources/Npcs.json Id=33450: original placement, facing, model and appearance aliases."
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3674 and src/Resources/Npcs.json Id=33450: original placement, facing, model and appearance aliases."
         },
         {
           "kind": "video",
@@ -83665,7 +83673,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Sanctuary-main-20261019 src/Scripts/Zone/FabledRealms.lua:3786 and src/Resources/Npcs.json Id=33564: original placement, facing, model and appearance aliases."
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3786 and src/Resources/Npcs.json Id=33564: original placement, facing, model and appearance aliases."
         }
       ],
       "position_w": null,
@@ -83689,7 +83697,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Sanctuary-main-20261019 src/Scripts/Zone/FabledRealms.lua:3787 and src/Resources/Npcs.json Id=33565: original placement, facing, model and appearance aliases."
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3787 and src/Resources/Npcs.json Id=33565: original placement, facing, model and appearance aliases."
         }
       ],
       "position_w": null,
@@ -83713,7 +83721,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Sanctuary-main-20261019 src/Scripts/Zone/FabledRealms.lua:3788 and src/Resources/Npcs.json Id=33566: original placement, facing, model and appearance aliases."
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3788 and src/Resources/Npcs.json Id=33566: original placement, facing, model and appearance aliases."
         }
       ],
       "position_w": null,
@@ -83737,7 +83745,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Sanctuary-main-20261019 src/Scripts/Zone/FabledRealms.lua:3789 and src/Resources/Npcs.json Id=33567: original placement, facing, model and appearance aliases."
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3789 and src/Resources/Npcs.json Id=33567: original placement, facing, model and appearance aliases."
         }
       ],
       "position_w": null
@@ -83759,7 +83767,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Sanctuary-main-20261019 src/Scripts/Zone/FabledRealms.lua:3791 and src/Resources/Npcs.json Id=33569: original placement, facing, model and appearance aliases."
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3791 and src/Resources/Npcs.json Id=33569: original placement, facing, model and appearance aliases."
         }
       ],
       "position_w": null,
@@ -83783,7 +83791,7 @@
       "source": [
         {
           "kind": "reference",
-          "evidence": "Sanctuary-main-20261019 src/Scripts/Zone/FabledRealms.lua:3792 and src/Resources/Npcs.json Id=33570: original placement, facing, model and appearance aliases."
+          "evidence": "Sanctuary-main-20261019@10f129e src/Scripts/Zone/FabledRealms.lua:3792 and src/Resources/Npcs.json Id=33570: original placement, facing, model and appearance aliases."
         }
       ],
       "position_w": null,
@@ -84044,7 +84052,7 @@
       "texture_alias": "Default3"
     },
     {
-      "spawn_guid": 100000095467,
+      "spawn_guid": 100000095468,
       "live_event": "snow_days",
       "legacy_npc_id": null,
       "model_id": 151,
@@ -84629,6 +84637,32 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Minimap and ranges support the falls area, not an exact point. Use the slab's lower waterside lip on zone_0.obs face 2022313, not the chest top or submerged terrain. XYZ inferred; local GUID and neutral heading. No additional plants inferred from the bundle count."
+        }
+      ]
+    },
+    {
+      "spawn_guid": 100000095467,
+      "legacy_npc_id": null,
+      "model_id": 340,
+      "model_file_name": "sg_mailbox_group_01.adr",
+      "name": "Wugachug Postbox",
+      "name_string_id": 71863,
+      "terrain_object_id": 1254787385,
+      "position": [
+        15.813581,
+        24.657976,
+        -391.514984
+      ],
+      "heading": -2.932154,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "001989.gcnk object 1254787385: sg_mailbox_group_01.adr, position and yaw. Global.Text 71863; MiniGameData 378."
+        },
+        {
+          "kind": "video",
+          "evidence": "jIehyPj4RWA 0:34: Wugachug Postbox between Postchug Runalug and Cliff, with the Mail Sorting scroll."
         }
       ]
     }

@@ -12,9 +12,21 @@
   "place": {
     "zone": 1232,
     "arena": "bw_mo_mushrooms",
-    "arrive": [61.2, 30.612, 138.7],
-    "heading": [0.781, 0, 0.625],
-    "exit_door": [343, 35.472, 184],
+    "arrive": [
+      61.2,
+      30.612,
+      138.7
+    ],
+    "heading": [
+      0.781,
+      0,
+      0.625
+    ],
+    "exit_door": [
+      343,
+      35.472,
+      184
+    ],
     "exit_requires_use": true
   },
   "rules": {
@@ -38,7 +50,11 @@
       "model_id": 72,
       "rank": "minion",
       "nameplate": "hidden",
-      "behaviour": {"notice": 12, "move_speed": 4.5, "chase_limit": 35}
+      "behaviour": {
+        "notice": 12,
+        "move_speed": 4.5,
+        "chase_limit": 35
+      }
     },
     "mini_necrowart": {
       "definition_id": 1402402,
@@ -47,7 +63,11 @@
       "model_id": 71,
       "rank": "minion",
       "nameplate": "hidden",
-      "behaviour": {"notice": 12, "move_speed": 4.5, "chase_limit": 35}
+      "behaviour": {
+        "notice": 12,
+        "move_speed": 4.5,
+        "chase_limit": 35
+      }
     },
     "dark_spore_knight": {
       "definition_id": 1402401,
@@ -64,10 +84,24 @@
         "rules": [
           {
             "id": "stump_stomp",
-            "when": {"every": {"ms": 1000}},
-            "if": [{"target_within": 4}],
+            "when": {
+              "every": {
+                "ms": 1000
+              }
+            },
+            "if": [
+              {
+                "target_within": 4
+              }
+            ],
             "cooldown_ms": 8000,
-            "do": [{"attack": {"id": "dark_spore_stomp"}}]
+            "do": [
+              {
+                "attack": {
+                  "id": "dark_spore_stomp"
+                }
+              }
+            ]
           }
         ]
       }
@@ -80,7 +114,10 @@
       "rank": "tough",
       "nameplate": "normal",
       "power_up_table": "fungus_golem",
-      "behaviour": {"notice": 13, "chase_limit": 35}
+      "behaviour": {
+        "notice": 13,
+        "chase_limit": 35
+      }
     },
     "nettleseed_pest": {
       "definition_id": 1402407,
@@ -90,7 +127,10 @@
       "rank": "minion",
       "nameplate": "hidden",
       "scale": 0.6,
-      "behaviour": {"notice": 12, "chase_limit": 35}
+      "behaviour": {
+        "notice": 12,
+        "chase_limit": 35
+      }
     },
     "necro_spore": {
       "definition_id": 1402405,
@@ -101,7 +141,11 @@
       "side": "ally",
       "nameplate": "normal",
       "damage": 430,
-      "interact": {"cursor": 17, "single_use": true, "goal": "bonus"}
+      "interact": {
+        "cursor": 17,
+        "single_use": true,
+        "goal": "bonus"
+      }
     },
     "chest": {
       "definition_id": 1402406,
@@ -135,106 +179,793 @@
     }
   },
   "actors": {
-    "entry_1": {"definition": "spore_shambler", "at": [93, 30, 174], "heading": -2.45},
-    "entry_2": {"definition": "mini_necrowart", "at": [99, 30.128, 170], "heading": -2.83},
-    "entry_3": {"definition": "mini_necrowart", "at": [103, 30, 177], "heading": -2.62},
-    "entry_4": {"definition": "spore_shambler", "at": [98, 30, 181], "heading": -2.33},
-    "rim_1": {"definition": "mini_necrowart", "at": [95, 30.11, 224], "heading": -1.95},
-    "rim_2": {"definition": "spore_shambler", "at": [100, 29.8, 227], "heading": -2.08},
-    "rim_3": {"definition": "mini_necrowart", "at": [117, 30.16, 225], "heading": -2.29},
-    "rim_knight": {"definition": "dark_spore_knight", "at": [105, 30.016, 231], "heading": -2.13, "tags": ["knights"]},
-
-    "drop_1": {"definition": "spore_shambler", "at": [111, 20.714, 200], "heading": 1.02},
-    "drop_2": {"definition": "mini_necrowart", "at": [108, 21.318, 205], "heading": 0.81},
-    "drop_3": {"definition": "spore_shambler", "at": [113, 20.388, 203], "heading": 1.05},
-    "passage_1": {"definition": "mini_necrowart", "at": [135, 19.81, 196], "heading": 2.93},
-    "passage_2": {"definition": "spore_shambler", "at": [142, 19.885, 193], "heading": 2.8},
-    "hollow_1": {"definition": "spore_shambler", "at": [162, 19.965, 185], "heading": 2.7},
-    "hollow_2": {"definition": "mini_necrowart", "at": [166, 19.971, 183], "heading": 2.66},
-    "hollow_golem": {"definition": "fungus_golem", "at": [172, 19.965, 184], "heading": 2.76},
-    "hollow_spore": {"definition": "necro_spore", "at": [175, 20.062, 181], "tags": ["spores"]},
-    "hollow_chest": {"definition": "chest", "at": [176, 19.987, 204], "heading": -2.41},
-
-    "bridge_1": {"definition": "mini_necrowart", "at": [194, 30.503, 190], "heading": 3.03},
-    "bridge_2": {"definition": "spore_shambler", "at": [198, 30.673, 186], "heading": 2.87},
-    "bridge_3": {"definition": "spore_shambler", "at": [200, 30.818, 192], "heading": -3.12},
-    "bridge_4": {"definition": "mini_necrowart", "at": [205, 31.318, 188], "heading": 3.02},
-    "bridge_5": {"definition": "spore_shambler", "at": [210, 31.94, 192], "heading": -3.1},
-    "bridge_knight": {"definition": "dark_spore_knight", "at": [223, 34.516, 193], "heading": -2.97, "tags": ["knights"]},
-    "east_1": {"definition": "mini_necrowart", "at": [255, 31.367, 212], "heading": -1.95},
-    "east_2": {"definition": "spore_shambler", "at": [259, 31.25, 216], "heading": -2.07},
-    "east_3": {"definition": "mini_necrowart", "at": [265, 31.341, 213], "heading": -2.38},
-    "east_4": {"definition": "spore_shambler", "at": [268, 31.273, 220], "heading": -2.29},
-    "east_knight": {"definition": "dark_spore_knight", "at": [264, 31.323, 225], "heading": -2.06, "tags": ["knights"]},
-    "east_golem": {"definition": "fungus_golem", "at": [274, 31.85, 245], "heading": -2.03},
-
-    "fork_1": {"definition": "mini_necrowart", "at": [253, 30.676, 184], "heading": 1.85},
-    "fork_2": {"definition": "spore_shambler", "at": [257, 30.315, 180], "heading": 2.03},
-    "fork_3": {"definition": "mini_necrowart", "at": [254, 29.945, 158], "heading": 1.75},
-    "fork_4": {"definition": "spore_shambler", "at": [260, 29.985, 175], "heading": 2.01},
-    "fork_5": {"definition": "spore_shambler", "at": [253, 30.006, 169], "heading": 1.74},
-    "fork_6": {"definition": "mini_necrowart", "at": [245, 30.033, 159], "heading": 1.42},
-    "fork_7": {"definition": "mini_necrowart", "at": [249, 29.995, 161], "heading": 1.58},
-    "fork_8": {"definition": "spore_shambler", "at": [252, 30.495, 178], "heading": 1.76},
-    "fork_golem": {"definition": "fungus_golem", "at": [247, 30, 158], "heading": 1.47},
-    "fork_pest_1": {"definition": "nettleseed_pest", "at": [244, 30, 154], "heading": 1.41},
-    "fork_pest_2": {"definition": "nettleseed_pest", "at": [251, 30.02, 151], "heading": 1.6},
-    "fork_left_knight": {"definition": "dark_spore_knight", "at": [249, 30, 154], "heading": 1.58, "tags": ["knights"]},
-    "fork_right_knight": {"definition": "dark_spore_knight", "at": [268, 30.003, 180], "heading": 2.42, "tags": ["knights"]},
-
-    "west_1": {"definition": "spore_shambler", "at": [278, 34.221, 118], "heading": 2.67},
-    "west_2": {"definition": "mini_necrowart", "at": [282, 34.777, 111], "heading": 2.49},
-    "west_3": {"definition": "mini_necrowart", "at": [284, 34.283, 117], "heading": 2.72},
-    "west_4": {"definition": "spore_shambler", "at": [287, 34.951, 108], "heading": 2.5},
-    "west_5": {"definition": "mini_necrowart", "at": [291, 34.997, 116], "heading": 2.79},
-    "west_6": {"definition": "spore_shambler", "at": [296, 35.282, 113], "heading": 2.75},
-    "west_7": {"definition": "spore_shambler", "at": [297, 35.186, 107], "heading": 2.62},
-    "west_knight": {"definition": "dark_spore_knight", "at": [288, 34.972, 113], "heading": 2.64, "tags": ["knights"]},
-    "west_golem": {"definition": "fungus_golem", "at": [298, 35.186, 104], "heading": 2.56},
-    "west_spore_1": {"definition": "necro_spore", "at": [305, 35.297, 107], "tags": ["spores"]},
-    "west_spore_2": {"definition": "necro_spore", "at": [306, 35.364, 109], "tags": ["spores"]},
-
-    "pit_1": {"definition": "mini_necrowart", "at": [284, 17.463, 143], "heading": 2.8},
-    "pit_2": {"definition": "spore_shambler", "at": [287, 17.377, 147], "heading": 3.01},
-    "pit_3": {"definition": "spore_shambler", "at": [293, 16.948, 164], "heading": -2.64},
-    "pit_4": {"definition": "mini_necrowart", "at": [297, 16.936, 160], "heading": -2.88},
-    "north_1": {"definition": "spore_shambler", "at": [313, 38.445, 145], "heading": -2.12},
-    "north_2": {"definition": "mini_necrowart", "at": [317, 38.36, 148], "heading": -2.23},
-    "north_3": {"definition": "mini_necrowart", "at": [320, 38.285, 153], "heading": -2.21},
-    "north_4": {"definition": "spore_shambler", "at": [321, 38.358, 146], "heading": -2.35},
-    "north_5": {"definition": "mini_necrowart", "at": [325, 38.089, 150], "heading": -2.36},
-    "north_6": {"definition": "spore_shambler", "at": [329, 38.187, 155], "heading": -2.35},
-    "north_left_knight": {"definition": "dark_spore_knight", "at": [330, 38.615, 145], "heading": -2.6, "tags": ["knights"]},
-    "north_right_knight": {"definition": "dark_spore_knight", "at": [310, 35.04, 202], "heading": -2.64, "tags": ["knights"]},
-    "north_7": {"definition": "spore_shambler", "at": [307, 34.491, 189], "heading": -2.83},
-    "north_8": {"definition": "mini_necrowart", "at": [309, 34.626, 194], "heading": -2.7},
-    "north_9": {"definition": "spore_shambler", "at": [313, 34.685, 196], "heading": -2.68},
-    "north_10": {"definition": "mini_necrowart", "at": [315, 34.567, 192], "heading": -2.81},
-    "north_11": {"definition": "mini_necrowart", "at": [341, 35.287, 195], "heading": -2.96},
-    "north_12": {"definition": "spore_shambler", "at": [336, 35.461, 177], "heading": -2.21},
-    "north_13": {"definition": "spore_shambler", "at": [340, 35.296, 185], "heading": -2.18},
-    "north_14": {"definition": "mini_necrowart", "at": [327, 34.644, 181], "heading": 2.4},
-    "north_spore_1": {"definition": "necro_spore", "at": [350, 39.243, 161], "tags": ["spores"]},
-    "north_spore_2": {"definition": "necro_spore", "at": [336, 35.099, 194], "tags": ["spores"]},
-    "boss": {"definition": "necrolaceous", "at": [331, 34.809, 182], "heading": -2.78, "boss": true, "dormant": true, "scale": 2.1}
+    "entry_1": {
+      "definition": "spore_shambler",
+      "at": [
+        93,
+        30,
+        174
+      ],
+      "heading": -2.45
+    },
+    "entry_2": {
+      "definition": "mini_necrowart",
+      "at": [
+        99,
+        30.128,
+        170
+      ],
+      "heading": -2.83
+    },
+    "entry_3": {
+      "definition": "mini_necrowart",
+      "at": [
+        103,
+        30,
+        177
+      ],
+      "heading": -2.62
+    },
+    "entry_4": {
+      "definition": "spore_shambler",
+      "at": [
+        98,
+        30,
+        181
+      ],
+      "heading": -2.33
+    },
+    "rim_1": {
+      "definition": "mini_necrowart",
+      "at": [
+        95,
+        30.11,
+        224
+      ],
+      "heading": -1.95
+    },
+    "rim_2": {
+      "definition": "spore_shambler",
+      "at": [
+        100,
+        29.8,
+        227
+      ],
+      "heading": -2.08
+    },
+    "rim_3": {
+      "definition": "mini_necrowart",
+      "at": [
+        117,
+        30.16,
+        225
+      ],
+      "heading": -2.29
+    },
+    "rim_knight": {
+      "definition": "dark_spore_knight",
+      "at": [
+        105,
+        30.016,
+        231
+      ],
+      "heading": -2.13,
+      "tags": [
+        "knights"
+      ]
+    },
+    "drop_1": {
+      "definition": "spore_shambler",
+      "at": [
+        111,
+        20.714,
+        200
+      ],
+      "heading": 1.02
+    },
+    "drop_2": {
+      "definition": "mini_necrowart",
+      "at": [
+        108,
+        21.318,
+        205
+      ],
+      "heading": 0.81
+    },
+    "drop_3": {
+      "definition": "spore_shambler",
+      "at": [
+        113,
+        20.388,
+        203
+      ],
+      "heading": 1.05
+    },
+    "passage_1": {
+      "definition": "mini_necrowart",
+      "at": [
+        135,
+        19.81,
+        196
+      ],
+      "heading": 2.93
+    },
+    "passage_2": {
+      "definition": "spore_shambler",
+      "at": [
+        142,
+        19.885,
+        193
+      ],
+      "heading": 2.8
+    },
+    "hollow_1": {
+      "definition": "spore_shambler",
+      "at": [
+        162,
+        19.965,
+        185
+      ],
+      "heading": 2.7
+    },
+    "hollow_2": {
+      "definition": "mini_necrowart",
+      "at": [
+        166,
+        19.971,
+        183
+      ],
+      "heading": 2.66
+    },
+    "hollow_golem": {
+      "definition": "fungus_golem",
+      "at": [
+        172,
+        19.965,
+        184
+      ],
+      "heading": 2.76
+    },
+    "hollow_spore": {
+      "definition": "necro_spore",
+      "at": [
+        175,
+        20.062,
+        181
+      ],
+      "tags": [
+        "spores"
+      ]
+    },
+    "hollow_chest": {
+      "definition": "chest",
+      "at": [
+        176,
+        19.987,
+        204
+      ],
+      "heading": -2.41
+    },
+    "bridge_1": {
+      "definition": "mini_necrowart",
+      "at": [
+        194,
+        30.503,
+        190
+      ],
+      "heading": 3.03
+    },
+    "bridge_2": {
+      "definition": "spore_shambler",
+      "at": [
+        198,
+        30.673,
+        186
+      ],
+      "heading": 2.87
+    },
+    "bridge_3": {
+      "definition": "spore_shambler",
+      "at": [
+        200,
+        30.818,
+        192
+      ],
+      "heading": -3.12
+    },
+    "bridge_4": {
+      "definition": "mini_necrowart",
+      "at": [
+        205,
+        31.318,
+        188
+      ],
+      "heading": 3.02
+    },
+    "bridge_5": {
+      "definition": "spore_shambler",
+      "at": [
+        210,
+        31.94,
+        192
+      ],
+      "heading": -3.1
+    },
+    "bridge_knight": {
+      "definition": "dark_spore_knight",
+      "at": [
+        223,
+        34.516,
+        193
+      ],
+      "heading": -2.97,
+      "tags": [
+        "knights"
+      ]
+    },
+    "east_1": {
+      "definition": "mini_necrowart",
+      "at": [
+        255,
+        31.367,
+        212
+      ],
+      "heading": -1.95
+    },
+    "east_2": {
+      "definition": "spore_shambler",
+      "at": [
+        259,
+        31.25,
+        216
+      ],
+      "heading": -2.07
+    },
+    "east_3": {
+      "definition": "mini_necrowart",
+      "at": [
+        265,
+        31.341,
+        213
+      ],
+      "heading": -2.38
+    },
+    "east_4": {
+      "definition": "spore_shambler",
+      "at": [
+        268,
+        31.273,
+        220
+      ],
+      "heading": -2.29
+    },
+    "east_knight": {
+      "definition": "dark_spore_knight",
+      "at": [
+        264,
+        31.323,
+        225
+      ],
+      "heading": -2.06,
+      "tags": [
+        "knights"
+      ]
+    },
+    "east_golem": {
+      "definition": "fungus_golem",
+      "at": [
+        274,
+        31.85,
+        245
+      ],
+      "heading": -2.03
+    },
+    "fork_1": {
+      "definition": "mini_necrowart",
+      "at": [
+        253,
+        30.676,
+        184
+      ],
+      "heading": 1.85
+    },
+    "fork_2": {
+      "definition": "spore_shambler",
+      "at": [
+        257,
+        30.315,
+        180
+      ],
+      "heading": 2.03
+    },
+    "fork_3": {
+      "definition": "mini_necrowart",
+      "at": [
+        254,
+        29.945,
+        158
+      ],
+      "heading": 1.75
+    },
+    "fork_4": {
+      "definition": "spore_shambler",
+      "at": [
+        260,
+        29.985,
+        175
+      ],
+      "heading": 2.01
+    },
+    "fork_5": {
+      "definition": "spore_shambler",
+      "at": [
+        253,
+        30.006,
+        169
+      ],
+      "heading": 1.74
+    },
+    "fork_6": {
+      "definition": "mini_necrowart",
+      "at": [
+        245,
+        30.033,
+        159
+      ],
+      "heading": 1.42
+    },
+    "fork_7": {
+      "definition": "mini_necrowart",
+      "at": [
+        249,
+        29.995,
+        161
+      ],
+      "heading": 1.58
+    },
+    "fork_8": {
+      "definition": "spore_shambler",
+      "at": [
+        252,
+        30.495,
+        178
+      ],
+      "heading": 1.76
+    },
+    "fork_golem": {
+      "definition": "fungus_golem",
+      "at": [
+        247,
+        30,
+        158
+      ],
+      "heading": 1.47
+    },
+    "fork_pest_1": {
+      "definition": "nettleseed_pest",
+      "at": [
+        244,
+        30,
+        154
+      ],
+      "heading": 1.41
+    },
+    "fork_pest_2": {
+      "definition": "nettleseed_pest",
+      "at": [
+        251,
+        30.02,
+        151
+      ],
+      "heading": 1.6
+    },
+    "fork_left_knight": {
+      "definition": "dark_spore_knight",
+      "at": [
+        249,
+        30,
+        154
+      ],
+      "heading": 1.58,
+      "tags": [
+        "knights"
+      ]
+    },
+    "fork_right_knight": {
+      "definition": "dark_spore_knight",
+      "at": [
+        268,
+        30.003,
+        180
+      ],
+      "heading": 2.42,
+      "tags": [
+        "knights"
+      ]
+    },
+    "west_1": {
+      "definition": "spore_shambler",
+      "at": [
+        278,
+        34.221,
+        118
+      ],
+      "heading": 2.67
+    },
+    "west_2": {
+      "definition": "mini_necrowart",
+      "at": [
+        282,
+        34.777,
+        111
+      ],
+      "heading": 2.49
+    },
+    "west_3": {
+      "definition": "mini_necrowart",
+      "at": [
+        284,
+        34.283,
+        117
+      ],
+      "heading": 2.72
+    },
+    "west_4": {
+      "definition": "spore_shambler",
+      "at": [
+        287,
+        34.951,
+        108
+      ],
+      "heading": 2.5
+    },
+    "west_5": {
+      "definition": "mini_necrowart",
+      "at": [
+        291,
+        34.997,
+        116
+      ],
+      "heading": 2.79
+    },
+    "west_6": {
+      "definition": "spore_shambler",
+      "at": [
+        296,
+        35.282,
+        113
+      ],
+      "heading": 2.75
+    },
+    "west_7": {
+      "definition": "spore_shambler",
+      "at": [
+        297,
+        35.186,
+        107
+      ],
+      "heading": 2.62
+    },
+    "west_knight": {
+      "definition": "dark_spore_knight",
+      "at": [
+        288,
+        34.972,
+        113
+      ],
+      "heading": 2.64,
+      "tags": [
+        "knights"
+      ]
+    },
+    "west_golem": {
+      "definition": "fungus_golem",
+      "at": [
+        298,
+        35.186,
+        104
+      ],
+      "heading": 2.56
+    },
+    "west_spore_1": {
+      "definition": "necro_spore",
+      "at": [
+        305,
+        35.297,
+        107
+      ],
+      "tags": [
+        "spores"
+      ]
+    },
+    "west_spore_2": {
+      "definition": "necro_spore",
+      "at": [
+        306,
+        35.364,
+        109
+      ],
+      "tags": [
+        "spores"
+      ]
+    },
+    "pit_1": {
+      "definition": "mini_necrowart",
+      "at": [
+        284,
+        17.463,
+        143
+      ],
+      "heading": 2.8
+    },
+    "pit_2": {
+      "definition": "spore_shambler",
+      "at": [
+        287,
+        17.377,
+        147
+      ],
+      "heading": 3.01
+    },
+    "pit_3": {
+      "definition": "spore_shambler",
+      "at": [
+        293,
+        16.948,
+        164
+      ],
+      "heading": -2.64
+    },
+    "pit_4": {
+      "definition": "mini_necrowart",
+      "at": [
+        297,
+        16.936,
+        160
+      ],
+      "heading": -2.88
+    },
+    "north_1": {
+      "definition": "spore_shambler",
+      "at": [
+        313,
+        38.445,
+        145
+      ],
+      "heading": -2.12
+    },
+    "north_2": {
+      "definition": "mini_necrowart",
+      "at": [
+        317,
+        38.36,
+        148
+      ],
+      "heading": -2.23
+    },
+    "north_3": {
+      "definition": "mini_necrowart",
+      "at": [
+        320,
+        38.285,
+        153
+      ],
+      "heading": -2.21
+    },
+    "north_4": {
+      "definition": "spore_shambler",
+      "at": [
+        321,
+        38.358,
+        146
+      ],
+      "heading": -2.35
+    },
+    "north_5": {
+      "definition": "mini_necrowart",
+      "at": [
+        325,
+        38.089,
+        150
+      ],
+      "heading": -2.36
+    },
+    "north_6": {
+      "definition": "spore_shambler",
+      "at": [
+        329,
+        38.187,
+        155
+      ],
+      "heading": -2.35
+    },
+    "north_left_knight": {
+      "definition": "dark_spore_knight",
+      "at": [
+        330,
+        38.615,
+        145
+      ],
+      "heading": -2.6,
+      "tags": [
+        "knights"
+      ]
+    },
+    "north_right_knight": {
+      "definition": "dark_spore_knight",
+      "at": [
+        310,
+        35.04,
+        202
+      ],
+      "heading": -2.64,
+      "tags": [
+        "knights"
+      ]
+    },
+    "north_7": {
+      "definition": "spore_shambler",
+      "at": [
+        307,
+        34.491,
+        189
+      ],
+      "heading": -2.83
+    },
+    "north_8": {
+      "definition": "mini_necrowart",
+      "at": [
+        309,
+        34.626,
+        194
+      ],
+      "heading": -2.7
+    },
+    "north_9": {
+      "definition": "spore_shambler",
+      "at": [
+        313,
+        34.685,
+        196
+      ],
+      "heading": -2.68
+    },
+    "north_10": {
+      "definition": "mini_necrowart",
+      "at": [
+        315,
+        34.567,
+        192
+      ],
+      "heading": -2.81
+    },
+    "north_11": {
+      "definition": "mini_necrowart",
+      "at": [
+        341,
+        35.287,
+        195
+      ],
+      "heading": -2.96
+    },
+    "north_12": {
+      "definition": "spore_shambler",
+      "at": [
+        336,
+        35.461,
+        177
+      ],
+      "heading": -2.21
+    },
+    "north_13": {
+      "definition": "spore_shambler",
+      "at": [
+        340,
+        35.296,
+        185
+      ],
+      "heading": -2.18
+    },
+    "north_14": {
+      "definition": "mini_necrowart",
+      "at": [
+        327,
+        34.644,
+        181
+      ],
+      "heading": 2.4
+    },
+    "north_spore_1": {
+      "definition": "necro_spore",
+      "at": [
+        350,
+        39.243,
+        161
+      ],
+      "tags": [
+        "spores"
+      ]
+    },
+    "north_spore_2": {
+      "definition": "necro_spore",
+      "at": [
+        336,
+        35.099,
+        194
+      ],
+      "tags": [
+        "spores"
+      ]
+    },
+    "boss": {
+      "definition": "necrolaceous",
+      "at": [
+        331,
+        34.809,
+        182
+      ],
+      "heading": -2.78,
+      "boss": true,
+      "dormant": true,
+      "scale": 2.1
+    }
   },
   "points": {},
   "waves": [],
   "objectives": [
-    {"id": "main", "kind": "defeat", "text_id": 92413, "target": {"actor": "boss"}, "primary": true},
-    {"id": "bonus", "kind": "destroy", "text_id": 130721, "target": {"tag": "spores"}, "count": 5, "bonus": true}
+    {
+      "id": "main",
+      "kind": "defeat",
+      "text_id": 92413,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    },
+    {
+      "id": "bonus",
+      "kind": "destroy",
+      "text_id": 130721,
+      "target": {
+        "tag": "spores"
+      },
+      "count": 5,
+      "bonus": true
+    }
   ],
   "script": [
     {
       "id": "toxic_mushroom",
-      "when": {"every": {"ms": 1000}},
-      "do": [{"on": "spores", "attack": {"id": "necro_spore_aura"}}]
+      "when": {
+        "every": {
+          "ms": 1000
+        }
+      },
+      "do": [
+        {
+          "on": "spores",
+          "attack": {
+            "id": "necro_spore_aura"
+          }
+        }
+      ]
     },
     {
       "id": "boss_in",
-      "when": {"tag_dead": {"tag": "knights", "left": 0}},
+      "when": {
+        "tag_dead": {
+          "tag": "knights",
+          "left": 0
+        }
+      },
       "once": true,
-      "do": [{"wake": {"tag": "actor:boss"}}]
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ]
     }
   ],
   "rewards": {
@@ -242,58 +973,357 @@
     "job_xp": 334,
     "bonus_item_on_completion": true,
     "bonus_by_job": {
-      "2": [76250, 76251, 76252, 76253, 76254, 76255, 76256, 76257, 76258, 76259, 76260, 76261, 76262, 76263, 76264, 76265, 76266, 76267],
-      "11": [76120, 76121, 76122, 76123, 76124, 76125, 76126, 76127, 76128, 76129, 76130, 76131, 76132, 76133, 76134, 76135, 76136, 76137],
-      "12": [76442, 76445, 76446, 76449, 76450, 76453, 76454, 76457, 76458, 76459, 76460, 76461, 76463],
-      "32": [76360, 76361, 76362, 76363, 76364, 76365, 76366, 76367, 76368, 76369, 76370, 76371, 76372, 76373, 76374, 76375, 76376, 76377],
-      "35": [75774, 75775, 75776, 75777, 75778, 75779, 75780, 75781, 75782, 75783, 75784, 75785, 75786, 75787, 75788, 75789, 75790, 75791],
-      "43": [75895, 75896, 75897, 75898, 75899, 75900, 75901, 75902, 75903, 75904, 75905, 75906, 75907, 75908, 75909, 75910, 75911, 75912]
+      "2": [
+        76250,
+        76251,
+        76252,
+        76253,
+        76254,
+        76255,
+        76256,
+        76257,
+        76258,
+        76259,
+        76260,
+        76261,
+        76262,
+        76263,
+        76264,
+        76265,
+        76266,
+        76267
+      ],
+      "11": [
+        76120,
+        76121,
+        76122,
+        76123,
+        76124,
+        76125,
+        76126,
+        76127,
+        76128,
+        76129,
+        76130,
+        76131,
+        76132,
+        76133,
+        76134,
+        76135,
+        76136,
+        76137
+      ],
+      "12": [
+        76442,
+        76445,
+        76446,
+        76449,
+        76450,
+        76453,
+        76454,
+        76457,
+        76458,
+        76459,
+        76460,
+        76461,
+        76463
+      ],
+      "32": [
+        76360,
+        76361,
+        76362,
+        76363,
+        76364,
+        76365,
+        76366,
+        76367,
+        76368,
+        76369,
+        76370,
+        76371,
+        76372,
+        76373,
+        76374,
+        76375,
+        76376,
+        76377
+      ],
+      "35": [
+        75774,
+        75775,
+        75776,
+        75777,
+        75778,
+        75779,
+        75780,
+        75781,
+        75782,
+        75783,
+        75784,
+        75785,
+        75786,
+        75787,
+        75788,
+        75789,
+        75790,
+        75791
+      ],
+      "43": [
+        75895,
+        75896,
+        75897,
+        75898,
+        75899,
+        75900,
+        75901,
+        75902,
+        75903,
+        75904,
+        75905,
+        75906,
+        75907,
+        75908,
+        75909,
+        75910,
+        75911,
+        75912
+      ]
     },
     "wheel": [
-      {"item_id": 76266, "name_id": 133274, "icon_id": 5392, "job": 2},
-      {"item_id": 76260, "name_id": 133268, "icon_id": 5395, "job": 2},
-      {"item_id": 75412, "name_id": 131156, "icon_id": 3717, "job": 2},
-      {"item_id": 75379, "name_id": 131123, "icon_id": 551, "job": 2},
-      {"item_id": 75113, "name_id": 131997, "icon_id": 3152, "job": 2},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
-      {"item_id": 76136, "name_id": 133144, "icon_id": 5735, "job": 11},
-      {"item_id": 76130, "name_id": 133138, "icon_id": 5350, "job": 11},
-      {"item_id": 75347, "name_id": 131091, "icon_id": 3717, "job": 11},
-      {"item_id": 75314, "name_id": 131058, "icon_id": 551, "job": 11},
-      {"item_id": 75083, "name_id": 131967, "icon_id": 3122, "job": 11},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
-      {"item_id": 76462, "name_id": 133470, "icon_id": 5087, "job": 12},
-      {"item_id": 76455, "name_id": 133463, "icon_id": 5090, "job": 12},
-      {"item_id": 75542, "name_id": 131286, "icon_id": 3717, "job": 12},
-      {"item_id": 75509, "name_id": 131253, "icon_id": 551, "job": 12},
-      {"item_id": 75173, "name_id": 132057, "icon_id": 3160, "job": 12},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
-      {"item_id": 76376, "name_id": 133384, "icon_id": 5800, "job": 32},
-      {"item_id": 76370, "name_id": 133378, "icon_id": 5456, "job": 32},
-      {"item_id": 75477, "name_id": 131221, "icon_id": 3717, "job": 32},
-      {"item_id": 75444, "name_id": 131188, "icon_id": 551, "job": 32},
-      {"item_id": 75143, "name_id": 132027, "icon_id": 3219, "job": 32},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
-      {"item_id": 75790, "name_id": 132798, "icon_id": 5739, "job": 35},
-      {"item_id": 75784, "name_id": 132792, "icon_id": 4954, "job": 35},
-      {"item_id": 75217, "name_id": 130961, "icon_id": 3717, "job": 35},
-      {"item_id": 75184, "name_id": 130928, "icon_id": 551, "job": 35},
-      {"item_id": 75023, "name_id": 131907, "icon_id": 3106, "job": 35},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
-      {"item_id": 75911, "name_id": 132919, "icon_id": 5633, "job": 43},
-      {"item_id": 75905, "name_id": 132913, "icon_id": 5002, "job": 43},
-      {"item_id": 75282, "name_id": 131026, "icon_id": 3717, "job": 43},
-      {"item_id": 75249, "name_id": 130993, "icon_id": 551, "job": 43},
-      {"item_id": 75053, "name_id": 131937, "icon_id": 3126, "job": 43},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973}
+      {
+        "item_id": 76266,
+        "name_id": 133274,
+        "icon_id": 5392,
+        "job": 2
+      },
+      {
+        "item_id": 76260,
+        "name_id": 133268,
+        "icon_id": 5395,
+        "job": 2
+      },
+      {
+        "item_id": 75412,
+        "name_id": 131156,
+        "icon_id": 3717,
+        "job": 2
+      },
+      {
+        "item_id": 75379,
+        "name_id": 131123,
+        "icon_id": 551,
+        "job": 2
+      },
+      {
+        "item_id": 75113,
+        "name_id": 131997,
+        "icon_id": 3152,
+        "job": 2
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 2
+      },
+      {
+        "item_id": 76136,
+        "name_id": 133144,
+        "icon_id": 5735,
+        "job": 11
+      },
+      {
+        "item_id": 76130,
+        "name_id": 133138,
+        "icon_id": 5350,
+        "job": 11
+      },
+      {
+        "item_id": 75347,
+        "name_id": 131091,
+        "icon_id": 3717,
+        "job": 11
+      },
+      {
+        "item_id": 75314,
+        "name_id": 131058,
+        "icon_id": 551,
+        "job": 11
+      },
+      {
+        "item_id": 75083,
+        "name_id": 131967,
+        "icon_id": 3122,
+        "job": 11
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 11
+      },
+      {
+        "item_id": 76462,
+        "name_id": 133470,
+        "icon_id": 5087,
+        "job": 12
+      },
+      {
+        "item_id": 76455,
+        "name_id": 133463,
+        "icon_id": 5090,
+        "job": 12
+      },
+      {
+        "item_id": 75542,
+        "name_id": 131286,
+        "icon_id": 3717,
+        "job": 12
+      },
+      {
+        "item_id": 75509,
+        "name_id": 131253,
+        "icon_id": 551,
+        "job": 12
+      },
+      {
+        "item_id": 75173,
+        "name_id": 132057,
+        "icon_id": 3160,
+        "job": 12
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 12
+      },
+      {
+        "item_id": 76376,
+        "name_id": 133384,
+        "icon_id": 5800,
+        "job": 32
+      },
+      {
+        "item_id": 76370,
+        "name_id": 133378,
+        "icon_id": 5456,
+        "job": 32
+      },
+      {
+        "item_id": 75477,
+        "name_id": 131221,
+        "icon_id": 3717,
+        "job": 32
+      },
+      {
+        "item_id": 75444,
+        "name_id": 131188,
+        "icon_id": 551,
+        "job": 32
+      },
+      {
+        "item_id": 75143,
+        "name_id": 132027,
+        "icon_id": 3219,
+        "job": 32
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 32
+      },
+      {
+        "item_id": 75790,
+        "name_id": 132798,
+        "icon_id": 5739,
+        "job": 35
+      },
+      {
+        "item_id": 75784,
+        "name_id": 132792,
+        "icon_id": 4954,
+        "job": 35
+      },
+      {
+        "item_id": 75217,
+        "name_id": 130961,
+        "icon_id": 3717,
+        "job": 35
+      },
+      {
+        "item_id": 75184,
+        "name_id": 130928,
+        "icon_id": 551,
+        "job": 35
+      },
+      {
+        "item_id": 75023,
+        "name_id": 131907,
+        "icon_id": 3106,
+        "job": 35
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 35
+      },
+      {
+        "item_id": 75911,
+        "name_id": 132919,
+        "icon_id": 5633,
+        "job": 43
+      },
+      {
+        "item_id": 75905,
+        "name_id": 132913,
+        "icon_id": 5002,
+        "job": 43
+      },
+      {
+        "item_id": 75282,
+        "name_id": 131026,
+        "icon_id": 3717,
+        "job": 43
+      },
+      {
+        "item_id": 75249,
+        "name_id": 130993,
+        "icon_id": 551,
+        "job": 43
+      },
+      {
+        "item_id": 75053,
+        "name_id": 131937,
+        "icon_id": 3126,
+        "job": 43
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 43
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973
+      }
     ],
     "wheel_coins": 117,
     "drops": []
   },
   "source": [
-    {"kind": "capture", "evidence": "client-baseline-20261227T003752Z: fight 14024 loaded bw_mo_mushrooms. Active run and world_ready at zone 1232 (server-stdout.log:18,19); client requested bw_mo_mushrooms resources. Arrival only, not a roster or clear check."},
-    {"kind": "reconstructed", "evidence": "(R) Fight 14024 needs one native load of bw_mo_mushrooms with this roster. Server replay does not verify client rendering."},
+    {
+      "kind": "capture",
+      "evidence": "client-baseline-20261227T003752Z: fight 14024 loaded bw_mo_mushrooms. Active run and world_ready at zone 1232 (server-stdout.log:18,19); client requested bw_mo_mushrooms resources. Arrival only, not a roster or clear check."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Fight 14024 needs one native load of bw_mo_mushrooms with this roster. Server replay does not verify client rendering."
+    },
     {
       "kind": "client",
       "evidence": "Global.Text 4469/92480 (card and giant mushroom shambler), 92413/130721 (goals), 4656/20237 (defeat knights to bring out Necrolaceous), 92424/92432 (Dark Spore Blade Strike/Stump Stomp), 130597 (Necro Spore) and 424598 (chest refusal). Assets_manifest.txt:76343 lists bw_mo_mushrooms.gzne.z."
@@ -334,6 +1364,9 @@
       "kind": "wiki",
       "evidence": "L1197: knockouts 5, the page's own \"Don't get knocked out 5 times\" (fr_place_dark_spore_depths_4393b7.html); the generator's default was 15"
     },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Dark Spore Depths' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Dark_Spore_Depths.html). Each class's wheel holds its own items and the shared items; the coins are the page's."}
+    {
+      "kind": "wiki",
+      "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Dark Spore Depths' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Dark_Spore_Depths.html). Each class's wheel holds its own items and the shared items; the coins are the page's."
+    }
   ]
 }

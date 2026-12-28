@@ -30,6 +30,9 @@ const INGREDIENTS: [i32; 6] = [10, 24, 40, 49, 46, 46];
 enum Step {
     Template(usize),
     Chop(i32),
+    Slice(i32),
+    Grate(i32),
+    Crack,
     Smash(i32, Option<i32>),
     Tenderize(i32, i32),
     Carve(i32, i32),
@@ -37,7 +40,7 @@ enum Step {
     Add(i32),
     Stir(i32),
     Cook,
-    Vanilla,
+    IceCream(i32),
 }
 
 impl Step {
@@ -45,9 +48,9 @@ impl Step {
         match self {
             Self::Template(index) => index,
             Self::Tenderize(..) | Self::Carve(..) => 0,
-            Self::Chop(_) => 1,
-            Self::Smash(..) => 2,
-            Self::Measure(_) | Self::Vanilla => 3,
+            Self::Chop(_) | Self::Slice(_) | Self::Grate(_) => 1,
+            Self::Smash(..) | Self::Crack => 2,
+            Self::Measure(_) | Self::IceCream(_) => 3,
             Self::Add(_) => 4,
             Self::Stir(_) | Self::Cook => 5,
         }
@@ -55,9 +58,12 @@ impl Step {
 
     fn stage(self) -> i32 {
         match self {
+            Self::Crack => 4,
             Self::Carve(..) => 8,
+            Self::Grate(_) => 9,
+            Self::Slice(_) => 10,
             Self::Cook => 11,
-            Self::Vanilla => 13,
+            Self::IceCream(_) => 13,
             _ => STAGES[self.template()],
         }
     }
@@ -75,30 +81,84 @@ impl CookingState {
             }
             // ukTXIyG6EKI 40–116; 3caQP-As968 666–724. Carving doesn't
             // append another ingredient: only tenderizing adds the Bat Meat.
-            (3, Some("chef.strong_arm_stew.sample")) => &[
+            (3.., Some("chef.strong_arm_stew.sample")) => &[
                 Chop(24), Smash(40, Some(6)), Tenderize(10, 8), Carve(10, 4),
                 Measure(50), Add(46), Stir(6),
             ],
             // JAy754W9bOA 22–84; Tq071So28ao 712–782.
-            (3, Some("chef.spiralmint_steak")) => &[
+            (3.., Some("chef.spiralmint_steak")) => &[
                 Chop(26), Smash(39, Some(6)), Tenderize(10, 8), Carve(10, 4), Add(42), Cook,
             ],
             // yVVku2rRq5A 16, 56, 72: both fruits precede the pitcher.
-            (3, Some("chef.savory_spiralmint_soup")) => &[
+            (3.., Some("chef.savory_spiralmint_soup")) => &[
                 Chop(26), Smash(39, None), Smash(40, None), Measure(49), Add(46), Stir(8),
             ],
             // w-9vtebjou4 4–88; pdwp9OvH8Lc 40: six Mystery Meat slices.
-            (3, Some("chef.mystery_pot_roast")) => &[
+            (3.., Some("chef.mystery_pot_roast")) => &[
                 Tenderize(8, 12), Carve(8, 6), Smash(41, Some(5)), Smash(40, Some(6)), Add(42), Cook,
             ],
             // 3xJCVp5gGF4 6–48: Stainberry, Rainleaf, then Spiralmint.
-            (3, Some("chef.glerga_s_gourmet_goulash")) => &[
+            (3.., Some("chef.glerga_s_gourmet_goulash")) => &[
                 Smash(41, Some(5)), Chop(24), Chop(26), Measure(49), Add(46), Stir(10),
             ],
             // ukTXIyG6EKI 386–456; JtQ8pYVYxIo 52–128.
-            (3, Some("chef.gummyfruit_topped_sundae")) => {
-                &[Smash(40, Some(5)), Smash(34, Some(6)), Vanilla, Add(44)]
+            (3.., Some("chef.gummyfruit_topped_sundae")) => {
+                &[Smash(40, Some(5)), Smash(34, Some(6)), IceCream(21), Add(44)]
             }
+            // Fanbyte FR Minigame pages: Steps + Ingredients. Repeated actions
+            // prepare each listed fruit/leaf separately (as in Soup/Goulash).
+            // (R) Tuning and order within an unfilmed group follow those peers.
+            // Older movies must finish with the rounds they were actually sent.
+            (4, Some("chef.briarmelon_surprise")) => &[Smash(37, None), Slice(13), IceCream(22), Add(44)],
+            // 00cWPwYZX-o 44–116: Stickfruit, Tumtumnip, 12 hits, carve, pan.
+            (4, Some("chef.burnetta_s_curious_creation")) => &[
+                Smash(36, Some(6)), Slice(12), Tenderize(8, 12), Carve(8, 6), Add(42), Cook,
+            ],
+            (4, Some("chef.candied_briarmelon")) => &[
+                Smash(37, None), Smash(40, None), Chop(24), Add(42), Cook,
+            ],
+            (4, Some("chef.crispy_choychoy_delight")) => &[Slice(14), Grate(31), Chop(24), Add(42), Cook],
+            // IT3hnZ3ZtOE 4–64: Rainleaf, Punkin, Stainberry, five eggs, add to yolks.
+            (4, Some("chef.de_flor_family_fried_dumplings")) => &[
+                Chop(24), Smash(35, Some(6)), Smash(41, Some(5)), Crack, Add(45),
+            ],
+            (4, Some("chef.fried_starnut_stick")) => &[
+                Smash(34, None), Smash(38, None), Chop(26), Add(42), Cook,
+            ],
+            (4, Some("chef.gummyfruit_gumbo")) => &[
+                Slice(12), Grate(33), Smash(40, None), Measure(49), Add(46), Stir(8),
+            ],
+            (4, Some("chef.honey_roasted_moonbean")) => &[
+                Slice(13), Smash(37, None), Smash(40, None), Add(42), Cook,
+            ],
+            (4, Some("chef.merri_s_marinated_mystery_meat")) => &[
+                Tenderize(8, 12), Carve(8, 6), Smash(35, None), Chop(26), Add(42), Cook,
+            ],
+            (4, Some("chef.moonbean_mousse")) => &[Slice(13), Smash(41, None), IceCream(22), Add(44)],
+            (4, Some("chef.moonbean_sundae_sweettreat")) => &[Slice(13), Smash(41, None), IceCream(21), Add(44)],
+            (4, Some("chef.oddly_colored_omelette")) => &[
+                Chop(25), Tenderize(11, 8), Crack, Add(45), Cook,
+            ],
+            (4, Some("chef.rainleaf_wrapped_dumplings")) => &[
+                Chop(24), Chop(26), Tenderize(11, 8), Crack, Add(45), Cook,
+            ],
+            (4, Some("chef.royal_stew_du_jour")) => &[
+                Tenderize(10, 8), Carve(10, 4), Tenderize(9, 8), Carve(9, 4),
+                Smash(40, None), Measure(49), Add(46), Stir(10),
+            ],
+            (4, Some("chef.seared_stainberry")) => &[Smash(41, None), Chop(24), Chop(25), Add(42), Cook],
+            // (R) Snowberry's Steps describe ice cream, unlike both its actual
+            // ingredients and tenderize/chop goals. Use the steak pan sequence.
+            (4, Some("chef.sizzling_snowberry_saute")) => &[
+                Smash(38, None), Chop(24), Tenderize(9, 8), Carve(9, 4), Add(42), Cook,
+            ],
+            // JtQ8pYVYxIo 182–272: grate, slice, measure, add, ten turns.
+            (4, Some("chef.slugmud_surprise")) => &[Grate(31), Slice(14), Measure(49), Add(46), Stir(10)],
+            (4, Some("chef.spicy_vegetable_stirfry")) => &[Smash(35, None), Chop(25), Chop(24), Add(42), Cook],
+            (4, Some("chef.stainberry_chocolate_gumdrop")) => &[
+                Smash(40, None), Smash(41, None), Grate(32), IceCream(22), Add(44),
+            ],
+            (4, Some("chef.starnut_sundae")) => &[Smash(34, None), Smash(41, None), IceCream(22), Add(44)],
             _ => &[Template(0), Template(1), Template(2), Template(3), Template(4), Template(5)],
         }
     }
@@ -136,6 +196,12 @@ impl Phase {
         match step {
             Step::Template(_) => {}
             Step::Chop(item) | Step::Measure(item) => data[0] = item,
+            // (R) RoundSlice: steps, accuracy bands, scores and perfect slices.
+            // RoundGrate: swipes, bowl travel time/distance, score and feedback.
+            Step::Slice(item) => data = [item, 6, 50, 25, 10, 100, 200, 400, 2, 0, 0],
+            Step::Grate(item) => data = [item, 8, 3, 240, 500, 0, 0, 0, 0, 0, 0],
+            // RoundCrack shifts Smash's hammer radius and meter speeds by one.
+            Step::Crack => data = [23, 1, 5, 500, data[3], data[4], data[5], 0, 0, 0, 0],
             Step::Smash(fruit, targets) => {
                 data[0] = fruit;
                 // RoundSmash: data[1] is strength per fruit, not the target count.
@@ -158,7 +224,7 @@ impl Phase {
             // CookingGameClient selects RoundCook's own defaults when data[4] is zero.
             Step::Cook => data = [42, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
             // The client sets the dispenser's start, goal and heat loss itself.
-            Step::Vanilla => data = [21, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+            Step::IceCream(item) => data = [item, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
         }
         let mut values = vec![
             self.id,
@@ -314,7 +380,7 @@ impl Cooking {
     }
 
     pub fn validate_state(state: &CookingState) -> io::Result<()> {
-        if !matches!(state.version, 1..=3)
+        if !matches!(state.version, 1..=4)
             || state.next_instance_id < FIRST_INSTANCE
             || state.completed > (state.next_instance_id - FIRST_INSTANCE) as u32
             || state
@@ -428,7 +494,7 @@ impl Cooking {
         let next = id
             .checked_add(1)
             .ok_or_else(|| invalid("cooking instance IDs exhausted"))?;
-        self.state.version = 3;
+        self.state.version = 4;
         self.state.next_instance_id = next;
         self.state.active_recipe_key = Some(recipe_key.to_owned());
         self.state.active = Some(CookingRun {

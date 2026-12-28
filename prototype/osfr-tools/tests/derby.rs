@@ -677,6 +677,15 @@ fn each_participant_gets_their_own_placement() {
         ..MinigameRequirement::default()
     }));
 
+    // The second seat can settle after the first has already left. Its
+    // placement must still agree with the board sent before the departure.
+    derby.drop_human(OWNER, 7_001).unwrap();
+    assert_eq!(derby.participant_result(OWNER), None);
+    assert_eq!(derby.participant_result(OTHER), Some(other));
+    derby.tick(8_000).unwrap();
+    assert_eq!(derby.phase(), DerbyPhase::CloseEnabled);
+    assert_eq!(derby.participant_result(OTHER), Some(other));
+
     // Equal points and equal net damage still share the better rank.
     let mut tied = service(&[OWNER, OTHER], Vec::new());
     run_to_live(&mut tied, &[OWNER, OTHER]);

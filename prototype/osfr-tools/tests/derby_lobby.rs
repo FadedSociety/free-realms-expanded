@@ -589,6 +589,7 @@ fn two_drivers_share_one_match_and_each_is_paid_once() {
     for (car, packets) in [(named("Host One"), &started), (named("Guest Two"), &guest)] {
         let grid = [12, 13, 14].map(|i| f32::from_bits(car.start_transform_bits[i]));
         let scene = arrival(packets);
+        assert_eq!(scene.id, instance, "both drivers load their shared match, not the overworld");
         assert_eq!(scene.position[..3], grid, "each seat arrives at its own car");
         assert_eq!(scene.rotation, [8, 9, 10, 11].map(|i| f32::from_bits(car.start_transform_bits[i])));
         let HostedTable::Derby(table) = world.table.as_ref().unwrap() else { panic!("expected derby") };
@@ -681,6 +682,29 @@ fn two_drivers_share_one_match_and_each_is_paid_once() {
         panic!("a derby table");
     };
     assert!(next.instance_id() > instance);
+}
+
+#[test]
+fn a_guest_who_misses_the_results_ticks_still_settles_once_on_close() {
+    let content = Shipped::new();
+    let (mut host, mut guest) = (driver(&content, 7_001), driver(&content, 7_002));
+    let before = coins(&guest);
+    let (mut world, _rooms, _) = open_room(&mut [&mut host, &mut guest], &NO_AI);
+    let start = race(&mut world, &mut host, &mut guest, false);
+    let end = start + 120_000;
+    world.tick(&mut host, end);
+    let close = [26, 0, 42, 0];
+    world.send(&mut guest, &close, end + 1);
+    assert!(guest.gameplay().unwrap().derby_active(), "exit disabled during the hold");
+    world.tick(&mut host, end + 10_000);
+    world.send(&mut host, &close, end + 10_001);
+    assert_eq!(coins(&guest), before);
+    assert!(world.send(&mut guest, &close, end + 10_002).iter().any(|p| p.starts_with(&[31, 0])));
+    assert_eq!(coins(&guest), before + COMPLETION_COINS);
+    assert_eq!(paid(&guest), paid(&host));
+    assert!(world.table.is_none());
+    world.send(&mut guest, &close, end + 10_003);
+    assert_eq!(coins(&guest), before + COMPLETION_COINS);
 }
 
 /// A driver who quits mid-race takes only their own car: they get the results screen unpaid, the

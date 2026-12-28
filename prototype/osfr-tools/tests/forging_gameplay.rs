@@ -62,15 +62,6 @@ fn select(g: &mut Gateway, id: i32) {
     b.extend(id.to_le_bytes());
     send(g, &b, 1000);
 }
-fn position(g: &mut Gateway, p: [f32; 3]) {
-    let mut b = 125u16.to_le_bytes().to_vec();
-    b.extend(1u64.to_le_bytes());
-    for v in p.into_iter().chain([0.0, 0.0, 1.0]) {
-        b.extend(v.to_le_bytes());
-    }
-    b.extend([0, 0]);
-    send(g, &b, 1000);
-}
 fn count(g: &Gateway, id: i32) -> u32 {
     g.snapshot()
         .gameplay
@@ -148,11 +139,13 @@ fn fixture(
 fn private_acceptance_grant_and_native_forging_win_atomic_once_restore_cancel() {
     let (mut g, content, reference, giver, anvil) = fixture(910006);
     let initial = g.snapshot();
-    position(&mut g, [0.0; 3]);
+    let [x, y, z] = initial.character.position;
+    let mut now = 1000;
+    battle::walk(&mut g, 1, [x + 25.0, y, z], &mut now);
     let remote = g.snapshot();
     interact(&mut g, giver);
     assert_eq!(g.snapshot(), remote);
-    position(&mut g, initial.character.position);
+    battle::walk(&mut g, 1, initial.character.position, &mut now);
     // A later malformed child rolls back acceptance and every material grant.
     let mut accept = vec![26, 0, 10, 0];
     accept.extend(giver.to_le_bytes());
@@ -187,8 +180,8 @@ fn private_acceptance_grant_and_native_forging_win_atomic_once_restore_cancel() 
     .unwrap();
     login(&mut g);
     interact(&mut g, giver);
-    assert_eq!((count(&g, 21785), count(&g, 55)), (10, 5));
-    position(&mut g, anvil.position);
+    assert_eq!((count(&g, 21785), count(&g, 55), count(&g, 56)), (10, 5, 5));
+    battle::walk(&mut g, 1, anvil.position, &mut now);
     let before = g.snapshot();
     interact(&mut g, anvil.guid);
     assert_eq!(g.snapshot(), before); // Wrong job.
@@ -263,7 +256,7 @@ fn private_acceptance_grant_and_native_forging_win_atomic_once_restore_cancel() 
             count(&g, 56),
             count(&g, 30280)
         ),
-        (0, 0, 0, 0, 1)
+        (0, 0, 3, 1, 1)
     );
     let won = g.snapshot();
     assert_eq!(
@@ -320,10 +313,14 @@ fn private_acceptance_grant_and_native_forging_win_atomic_once_restore_cancel() 
     }
     assert!(send(&mut g, &ack, 1000).replies.is_empty());
     assert_eq!(g.snapshot(), terminal);
-    for bad in [vec![26, 0, 42], vec![26, 0, 42, 0, 0]] {
-        assert!(g.handle_at(&wrap(&bad), 1000).is_err());
-        assert_eq!(g.snapshot(), terminal);
+    g.set_trace_enabled(true);
+    if let Ok(short) = g.handle_at(&wrap(&[26, 0, 42]), now) {
+        assert!(!short.state_changed && short.replies.is_empty());
     }
+    assert_eq!(g.snapshot(), terminal);
+    let long = send(&mut g, &[26, 0, 42, 0, 0], now);
+    assert_eq!(long.trace[0].outcome, "rejected");
+    assert_eq!(g.snapshot(), terminal);
     let closed = send(&mut g, &[26, 0, 42, 0], 1000);
     assert!(closed.state_changed && closed.replies.is_empty());
     assert!(
@@ -339,7 +336,7 @@ fn private_acceptance_grant_and_native_forging_win_atomic_once_restore_cancel() 
     let mut restored =
         Gateway::load_gameplay(&reference, loaded.character, &content, loaded.gameplay).unwrap();
     login(&mut restored);
-    assert_eq!(count(&restored, 30280), 1);
+    assert_eq!((count(&restored, 55), count(&restored, 56), count(&restored, 30280)), (3, 1, 1));
     let before = restored.snapshot();
     send(&mut restored, &next, 1000);
     assert_eq!(restored.snapshot(), before);

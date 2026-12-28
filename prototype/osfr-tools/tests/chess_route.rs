@@ -468,6 +468,15 @@ fn entry_request_uses_a_server_reply_and_ignores_client_opponent_moves() {
 
     let instance = running_game(&mut game);
 
+    // SoeClient.OnClientResume sends Pause(false) after the tutorial. Neither
+    // resume nor a duplicate may restart the board or consume White's turn.
+    for now in [1_310, 1_320] {
+        let resumed = game
+            .handle_in_world(&movie(instance, "FRServer_Pause\tfalse"), &who, now)
+            .unwrap();
+        assert!(!resumed.changed && resumed.replies.is_empty());
+    }
+
     // White e4. The server, not the client's local engine, answers for Black.
     let before = coins(&game);
     let e4 = human_move(&mut game, instance, 52, 36, 2_000);
@@ -527,6 +536,10 @@ fn entry_request_uses_a_server_reply_and_ignores_client_opponent_moves() {
         .handle_in_world(&lifecycle(6, instance), &who, 2_700)
         .unwrap();
     assert!(close.changed, "quit retires the run");
+    assert_eq!(packets(&close, &[39, 0, 19]).len(), 1);
+    assert!(packets(&close, &[39, 0, 18]).is_empty(), "X is not a result");
+    let ack = game.handle_in_world(&lifecycle(7, instance), &who, 2_710).unwrap();
+    assert!(!ack.changed && ack.replies.is_empty());
     assert!(
         game.state().sc_wallet.is_none(),
         "quitting before the settlement pays no Station Cash"
@@ -586,6 +599,7 @@ fn a_single_player_win_pays_once_after_acknowledgement_and_closes_cleanly() {
         .handle_in_world(&movie(instance, "FRServer_GameOver"), &who, 9_000)
         .unwrap();
     assert!(paid_won(&ack), "the acknowledged win pays");
+    assert!(texts(&ack).is_empty(), "the movie already acknowledged its verdict");
     assert_eq!(packets(&ack, &[39, 0, 47]).len(), 1, "the score row");
     assert_eq!(packets(&ack, &[39, 0, 19]).len(), 1, "state removal");
     let results: Vec<u8> = ack

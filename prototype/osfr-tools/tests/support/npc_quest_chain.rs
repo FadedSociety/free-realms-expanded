@@ -434,6 +434,36 @@ impl Fixture {
         self.game_as(character_id, Some(state))
     }
 
+    /// Check the actual character envelope after hand-in, before another chapter
+    /// can change the wallet or cover up a missing completion.
+    pub fn paid_save(
+        &self,
+        game: &Gameplay,
+        at: &CharacterState,
+        id: u32,
+        run: u32,
+        family: &str,
+    ) -> GameplayState {
+        use osfr_tools::game_store;
+        let path = self.path.join("route-save.json");
+        let snapshot = game_store::Snapshot {
+            character: at.clone(),
+            gameplay: Some(game.state()),
+            pets: None,
+        };
+        game_store::save(&path, &snapshot).unwrap();
+        let loaded = game_store::load_or_create(&path, at.clone()).unwrap().gameplay.unwrap();
+        let journal = loaded.npc_quests.as_ref().unwrap();
+        assert_eq!(journal.completions(id), run, "quest {id}: saved completion");
+        assert_eq!(journal.pending_turnin, None, "quest {id}: saved hand-in");
+        let progress = &journal.quests[&id];
+        assert_eq!(progress.status, QuestStatus::Completed, "quest {id}");
+        assert_eq!(loaded.inventory, *game.inventory_state(), "quest {id}: saved bag and wallet");
+        println!("saved quest {id} run {run}: {} objectives, balance {}, {family}",
+            progress.counts.len(), loaded.inventory.coins);
+        loaded
+    }
+
     /// The production save envelope, not a `GameplayState` proxy: `game_store::save`
     /// -> `load_or_create` -> the same split-catalogue bind a login performs. The
     /// reload must carry the serialized state, not just the character it was given.

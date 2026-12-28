@@ -169,7 +169,7 @@ fn private_gateway_wraps_catalogue_once_and_preserves_whole_snapshot() {
         .handle_at(&wrap(&10u16.to_le_bytes()), 1_000)
         .unwrap();
     let before = gateway.snapshot();
-    for time in [2_000, 3_000] {
+    let check_catalogue = |gateway: &mut Gateway, time| {
         let reply = gateway.handle_at(&wrap(&[102, 0, 1, 0]), time).unwrap();
         assert!(!reply.state_changed && !reply.gameplay_changed && !reply.entered_world);
         assert_eq!(reply.replies.len(), 1);
@@ -180,16 +180,17 @@ fn private_gateway_wraps_catalogue_once_and_preserves_whole_snapshot() {
             body
         );
         assert_eq!(gateway.snapshot(), before);
-    }
-    assert!(gateway.handle_at(&wrap(&[102, 0, 1, 0, 0]), 4_000).is_err());
-    assert_eq!(gateway.snapshot(), before);
+    };
+    check_catalogue(&mut gateway, 2_000);
+    check_catalogue(&mut gateway, 3_000);
+
     gateway.set_dev_tools(false);
-    assert!(
-        gateway
-            .handle_at(&wrap(&[102, 0, 1, 0]), 5_000)
-            .unwrap()
-            .replies
-            .is_empty()
-    );
+    gateway.set_role(osfr_tools::account_store::AccountRole::Player);
+    // A trailing byte must not trigger a reply or poison the next exact
+    // catalogue request from an ordinary Quickplay client.
+    let ignored = gateway.handle_at(&wrap(&[102, 0, 1, 0, 0]), 4_000).unwrap();
+    assert!(ignored.replies.is_empty());
+    assert!(!ignored.state_changed && !ignored.gameplay_changed && !ignored.entered_world);
     assert_eq!(gateway.snapshot(), before);
+    check_catalogue(&mut gateway, 5_000);
 }

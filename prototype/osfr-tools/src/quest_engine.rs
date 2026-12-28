@@ -2708,6 +2708,22 @@ impl QuestEngine {
         self.progress(id).is_some_and(|p| self.needs_game(id, p, game))
     }
 
+    /// The same tripod starts the named board on first use and on retries.
+    /// Only the open site step can expose its following game early.
+    pub(crate) fn wants_dig(&self, site: u64, game: u32) -> bool {
+        self.wants_minigame(game) || self.state.quests.iter().any(|(&id, progress)| {
+            progress.status == QuestStatus::Active && self.field_objectives_enabled(id)
+                && self.definitions.get(&id).is_some_and(|quest| {
+                    quest.stage(&progress.counts).any(|i| {
+                        let goal = &quest.objectives[i];
+                        progress.counts[i] < goal.required
+                            && matches!(goal.kind, ObjectiveKind::TalkToNpc { npc_id } if npc_id == site)
+                            && quest.objectives.get(i + 1).is_some_and(|next| next.kind.minigames().any(|g| g == game))
+                    })
+                })
+        })
+    }
+
     /// Whether an active quest's open step is to finish this minigame.
     pub fn wants_minigame(&self, minigame_id: u32) -> bool {
         self.state.quests.iter().any(|(&id, p)| self.needs_game(id, p, minigame_id))

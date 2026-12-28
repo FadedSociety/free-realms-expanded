@@ -678,6 +678,7 @@ fn nenjai_revisits_the_ridge_but_only_the_current_appearance_can_score() {
         let remove = find(&gone.replies, &[35, 0, 3, 0]).unwrap();
         assert_eq!(remove[6..14], target.actor_id.to_le_bytes());
         assert_eq!(remove[23..27], row.stages[0].effect_id.to_le_bytes());
+        assert!(i32::from_le_bytes(remove[27..31].try_into().unwrap()) > 0, "vanish fade");
         assert!(spawns(&gone.replies).is_empty());
         let hidden = game.pet_tick(&here, now + route.reappear_ms - 1).unwrap_or_default();
         assert!(spawns(&hidden.replies).is_empty());
@@ -968,15 +969,28 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
                     }
                 }
                 kind => {
+                    let postal_label = match row.id {
+                        262 => Some(101003), // Party Invitation
+                        263 => Some(4095),   // Mailbox
+                        _ => None,
+                    };
+                    if postal_label.is_some() {
+                        assert_eq!(actors.len(), stage.count as usize, "partial course: {}", row.id);
+                    }
                     for actor in &actors {
                         let target = at([actor.position[0], actor.position[1], actor.position[2]]);
-                        if matches!(row.id, 216 | 224 | 227 | 232 | 241 | 243 | 246 | 262 | 265 | 301 | 311) {
+                        if let Some(label) = postal_label {
+                            assert_eq!(actor.name_string_id, label);
+                            assert_eq!(actor.hide_nameplate, 0);
+                        }
+                        if matches!(row.id, 216 | 224 | 227 | 232 | 241 | 243 | 246 | 262 | 263 | 265 | 301 | 311) {
                             let idle = tick(&mut game, target.clone(), now + 1);
                             assert!(find(&idle.replies, &[35, 0, 3, 0]).is_none(), "walk-over: {}", row.id);
                             let mut above = target.clone();
                             above.position[1] += 50.0;
                             let miss = send(&mut game, &above, &click(actor.actor_id), now + 2);
                             assert!(find(&miss.replies, &[35, 0, 3, 0]).is_none(), "wrong floor: {}", row.id);
+                            assert!(find(&miss.replies, &[45, 0, 3]).is_none(), "wrong floor credit: {}", row.id);
                         }
                         now += 100;
                         step = if kind == Kind::Race {
@@ -1121,6 +1135,85 @@ fn trina_snowball_quests_do_not_start_private_courses_at_calvin_or_candi() {
         let progress = game.npc_quests.as_ref().unwrap().progress(quest).unwrap();
         assert_eq!(progress.status, crate::quest_engine::QuestStatus::Active);
         assert_eq!(progress.counts, [0]);
+    }
+}
+
+#[test]
+fn soccer_barrel_requires_distinct_balls_before_reporting_to_eddie() {
+    const QUEST: u32 = 3_140_017;
+    const BARREL: u64 = 9_600_000_534;
+    const EDDIE: u64 = 9_000_000_053;
+    let id = world_challenge::MISSING_SOCCER_BALLS;
+    let mut game = game();
+    let profiles = game.profiles.as_mut().unwrap();
+    profiles.unlock(52).unwrap();
+    profiles.activate(52).unwrap();
+    game.bind_npc_quest_catalogue(&crate::content::bundled_content(), 1).unwrap();
+    let player = where_is(&game, BARREL);
+    game.update_npc_visibility(&player).unwrap();
+    let actor = 100_000_004_281;
+    assert_eq!(game.npc_table().unwrap().content_key(actor), Some(BARREL));
+    let early = send(&mut game, &player, &click(actor), T0);
+    assert!(find(&early.replies, &[26, 0, 9, 0]).is_none());
+    assert!(!game.challenge_available(id));
+    let engine = game.npc_quests.as_mut().unwrap();
+    assert!(engine.offer(QUEST, EDDIE).changed);
+    assert!(engine.accept(QUEST).changed);
+    let (player, instance, card) = offer(&mut game, BARREL, 415017, T0 + 100);
+    let info = find(&card.replies, &[39, 0, 16]).unwrap();
+    assert_eq!(&info[31..35], &8_i32.to_le_bytes(), "Soccer Star type, not job ID 52");
+    let go = send(&mut game, &player, &lifecycle(5, instance), T0 + 200);
+    let goal = find(&go.replies, &[47, 0, 1]).unwrap();
+    assert_eq!(&goal[11..15], &415123_u32.to_le_bytes());
+    assert_eq!(&goal[17..21], &0_u32.to_le_bytes(), "no Secondary prefix");
+    let balls: Vec<_> = spawns(&go.replies).into_iter()
+        .filter(|n| world_challenge::is_challenge_prop(n.actor_id)).collect();
+    assert_eq!(balls.len(), 8);
+    assert!(balls.iter().all(|ball| ball.model_id == 487));
+    let coins = game.inventory.state().coins;
+    let touch = |game: &mut Gameplay, index: usize, second| {
+        let position = balls[index].position[..3].try_into().unwrap();
+        game.pet_tick(&at(position), T0 + second * 1_000_u64).unwrap_or_default()
+    };
+    for (second, index) in (1_u64..).zip([0, 0, 3, 4, 1, 5, 7, 6]) {
+        touch(&mut game, index, second);
+    }
+    assert_eq!(game.inventory.state().coins, coins);
+    assert_eq!(game.npc_quests.as_ref().unwrap().progress(QUEST).unwrap().counts, [0, 0]);
+    let mut abandoned = game.clone();
+    abandoned.npc_quests = None;
+    touch(&mut abandoned, 2, 9);
+    assert!(!abandoned.world_challenge.is_active());
+    assert_eq!(abandoned.inventory.state().coins, coins);
+
+    let win = touch(&mut game, 2, 9);
+    assert_eq!(find(&win.replies, &[39, 0, 18]).unwrap()[15], 1);
+    assert_eq!(game.npc_quests.as_ref().unwrap().progress(QUEST).unwrap().counts, [1, 0]);
+    assert!(!game.challenge_available(id), "report to Eddie instead of farming the barrel");
+    touch(&mut game, 2, 10);
+    assert_eq!(game.inventory.state().coins, coins + 60);
+}
+
+#[test]
+fn old_soccer_conversation_preserves_earned_rewards_only_at_eddie() {
+    use crate::quest_engine::{QuestEngine, QuestProgress, QuestStatus};
+    const ID: u32 = 3_140_017;
+    let dir = crate::content::bundled_content();
+    let engine = QuestEngine::from_split_content(&dir, 1, Default::default(), None).unwrap();
+    for (status, pending, counts) in [
+        (QuestStatus::Active, false, [0, 0]),
+        (QuestStatus::Active, true, [1, 1]),
+        (QuestStatus::Completed, false, [1, 1]),
+    ] {
+        let mut state = engine.state().clone();
+        state.quests.insert(ID, QuestProgress { status: status.clone(), counts: vec![1] });
+        state.pending_turnin = pending.then_some(ID);
+        state.pending_turnin_actor = pending.then_some(9_500_003_335);
+        let restored = QuestEngine::from_split_content(&dir, 1, Default::default(), Some(state)).unwrap();
+        let progress = restored.progress(ID).unwrap();
+        assert_eq!(progress.status, status);
+        assert_eq!(progress.counts, counts);
+        assert_eq!(restored.pending_turnin_actor(), pending.then_some(9_000_000_053));
     }
 }
 

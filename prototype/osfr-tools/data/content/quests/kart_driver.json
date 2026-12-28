@@ -179,7 +179,7 @@
         {
           "kind": "finish_minigame",
           "id": 1,
-          "minigame_id": 28,
+          "minigame_id": 277,
           "count": 1,
           "text_string_id": 139383,
           "source": [
@@ -193,7 +193,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) Bind completion to MiniGameData row 28 (Wildwood Kart Racing), the row the current paid kart entry credits (L930; it was the speedway POI id 31, which is not a MiniGameData row). That is the normal Wildwood race in the play package, not the retail tutorial row: the client's own Racing Tutorial row is 277 (its description is this goal's text 139383), but its track is unrecovered, so the normal race is the explicit stand-in."
+              "evidence": "(R) MiniGameData 277 is Racing Tutorial and its description matches goal 139383. Credit the lesson, not a normal three-lap Wildwood race."
             },
             {
               "kind": "client",
@@ -280,7 +280,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) W110: Racing Tutorial is offered by Mustang Alli at Frost Ridge. The current paid kart entry reports MiniGameData row 28 (the normal Wildwood race); the retail tutorial row 277 has no recovered track, so that normal race is the explicit stand-in. Complete the race, then return to Mustang Alli."
+          "evidence": "(R) Mustang Alli teaches at Frost Ridge; the lesson itself uses the Wildwood minimap and one lap (yJ2KHN9I7EI/00140). Complete the lesson and return to her."
         },
         {
           "kind": "legacy-data",

@@ -144,20 +144,80 @@
       "win_goal_id": 388162,
       "ordered_contacts": true,
       "collect_sites": [
-        [36, -4],
-        [48, -24],
-        [24, -34],
-        [10, -22],
-        [12.936, 5.0586],
-        [-16.814, 7.3086]
+        [
+          36,
+          -4
+        ],
+        [
+          48,
+          -24
+        ],
+        [
+          24,
+          -34
+        ],
+        [
+          10,
+          -22
+        ],
+        [
+          12.936,
+          5.0586
+        ],
+        [
+          -16.814,
+          7.3086
+        ]
       ],
       "stages": [
-        { "kind": "collect", "count": 1, "name_id": 387176, "label_id": 22127, "radius": 54, "model_id": 226 },
-        { "kind": "collect", "count": 1, "name_id": 22107, "label_id": 22128, "radius": 54, "model_id": 226 },
-        { "kind": "collect", "count": 1, "name_id": 22109, "label_id": 22129, "radius": 54, "model_id": 226 },
-        { "kind": "collect", "count": 1, "name_id": 22113, "label_id": 22130, "radius": 54, "model_id": 226 },
-        { "kind": "collect", "count": 1, "name_id": 22115, "label_id": 22131, "radius": 54, "model_id": 226 },
-        { "kind": "collect", "count": 1, "name_id": 22117, "label_id": 22132, "radius": 54, "model_id": 226 }
+        {
+          "kind": "collect",
+          "count": 1,
+          "name_id": 387176,
+          "label_id": 22127,
+          "radius": 54,
+          "model_id": 226
+        },
+        {
+          "kind": "collect",
+          "count": 1,
+          "name_id": 22107,
+          "label_id": 22128,
+          "radius": 54,
+          "model_id": 226
+        },
+        {
+          "kind": "collect",
+          "count": 1,
+          "name_id": 22109,
+          "label_id": 22129,
+          "radius": 54,
+          "model_id": 226
+        },
+        {
+          "kind": "collect",
+          "count": 1,
+          "name_id": 22113,
+          "label_id": 22130,
+          "radius": 54,
+          "model_id": 226
+        },
+        {
+          "kind": "collect",
+          "count": 1,
+          "name_id": 22115,
+          "label_id": 22131,
+          "radius": 54,
+          "model_id": 226
+        },
+        {
+          "kind": "collect",
+          "count": 1,
+          "name_id": 22117,
+          "label_id": 22132,
+          "radius": 54,
+          "model_id": 226
+        }
       ],
       "bonuses": [],
       "source": [
@@ -973,11 +1033,31 @@
           "effect_id": 21,
           "pursuit": {
             "spots": [
-              [46.8, 135.36, 131.0],
-              [69.9, 129.04, 155.1],
-              [46.8, 135.36, 131.0],
-              [46.8, 135.36, 131.0],
-              [107.4, 115.44, 153.2]
+              [
+                46.8,
+                135.36,
+                131.0
+              ],
+              [
+                69.9,
+                129.04,
+                155.1
+              ],
+              [
+                46.8,
+                135.36,
+                131.0
+              ],
+              [
+                46.8,
+                135.36,
+                131.0
+              ],
+              [
+                107.4,
+                115.44,
+                153.2
+              ]
             ],
             "taunt_id": 92456,
             "vanish_ms": 3000,
@@ -1513,7 +1593,14 @@
             100000001902,
             9500000600
           ],
-          "recipient_goals": [101195, 101197, 101199, 101201, 101203, 101205]
+          "recipient_goals": [
+            101195,
+            101197,
+            101199,
+            101201,
+            101203,
+            101205
+          ]
         }
       ],
       "bonuses": [],
@@ -1538,13 +1625,56 @@
       "time_limit_seconds": 120,
       "win_goal_id": 388162,
       "click_pickups": true,
+      "collect_sites": [
+        [
+          13.7556,
+          -1.215
+        ],
+        [
+          8.2556,
+          -3.715
+        ],
+        [
+          3.7556,
+          -6.215
+        ],
+        [
+          -1.7444,
+          -7.715
+        ],
+        [
+          -5.7444,
+          -10.715
+        ],
+        [
+          -8.2444,
+          -15.215
+        ],
+        [
+          -13.2444,
+          -19.215
+        ],
+        [
+          -18.2444,
+          -21.215
+        ],
+        [
+          -23.2444,
+          -23.215
+        ],
+        [
+          -29.2444,
+          -17.215
+        ]
+      ],
       "stages": [
         {
           "kind": "collect",
           "count": 8,
           "radius": 45.0,
           "name_id": 101563,
-          "model_id": 27
+          "model_id": 27,
+          "label_id": 101003
         },
         {
           "kind": "return",
@@ -1566,7 +1696,8 @@
         "Find the Invitations: fork model",
         "giver: Seaside Postboxes (Fanbyte Invitation Investigation start instructions); NPC Enve LeStamp is not the start object.",
         "time limit 120 s, coins, xp: wiki or fork, (R)",
-        "Global.Text 101564, 101566: click targets, then click Enve LeStamp to finish."
+        "Global.Text 101003, 101564, 101566: click Party Invitations, then click Enve LeStamp to finish.",
+        "(R) Eight draws along the Seaside Post Office path toward Enve, measured against zone 0 collision, clear of the sloping beach beyond the fence and the submerged boardwalk floor."
       ]
     },
     {
@@ -1852,33 +1983,114 @@
       "title": "Crystal Collection",
       "click_pickups": true,
       "collect_sites": [
-        [15.1779, 21.5844],
-        [-5.8001, -31.7746],
-        [11.0019, -17.9666],
-        [19.0639, -27.4776],
-        [8.3799, -30.0826],
-        [4.3969, 13.1284],
-        [-0.3641, -14.4086],
-        [8.8119, -0.8886],
-        [23.7609, -8.6226],
-        [-10.2211, -24.4646],
-        [-8.6901, -7.8376],
-        [34.3259, 8.8884],
-        [2.4689, -24.5066],
-        [-17.9911, -8.1406],
-        [14.5159, 4.7134],
-        [-17.2281, 2.5654],
-        [16.0369, -8.0326],
-        [18.8829, -1.3516],
-        [-1.5001, 24.2704],
-        [-11.9181, -16.2506],
-        [-15.0981, -31.2306],
-        [30.8729, -10.1996],
-        [-26.3941, 4.4014],
-        [-28.6751, -2.8856],
-        [20.3299, -16.5106],
-        [5.2359, -9.0306],
-        [30.7819, -3.0716]
+        [
+          15.1779,
+          21.5844
+        ],
+        [
+          -5.8001,
+          -31.7746
+        ],
+        [
+          11.0019,
+          -17.9666
+        ],
+        [
+          19.0639,
+          -27.4776
+        ],
+        [
+          8.3799,
+          -30.0826
+        ],
+        [
+          4.3969,
+          13.1284
+        ],
+        [
+          -0.3641,
+          -14.4086
+        ],
+        [
+          8.8119,
+          -0.8886
+        ],
+        [
+          23.7609,
+          -8.6226
+        ],
+        [
+          -10.2211,
+          -24.4646
+        ],
+        [
+          -8.6901,
+          -7.8376
+        ],
+        [
+          34.3259,
+          8.8884
+        ],
+        [
+          2.4689,
+          -24.5066
+        ],
+        [
+          -17.9911,
+          -8.1406
+        ],
+        [
+          14.5159,
+          4.7134
+        ],
+        [
+          -17.2281,
+          2.5654
+        ],
+        [
+          16.0369,
+          -8.0326
+        ],
+        [
+          18.8829,
+          -1.3516
+        ],
+        [
+          -1.5001,
+          24.2704
+        ],
+        [
+          -11.9181,
+          -16.2506
+        ],
+        [
+          -15.0981,
+          -31.2306
+        ],
+        [
+          30.8729,
+          -10.1996
+        ],
+        [
+          -26.3941,
+          4.4014
+        ],
+        [
+          -28.6751,
+          -2.8856
+        ],
+        [
+          20.3299,
+          -16.5106
+        ],
+        [
+          5.2359,
+          -9.0306
+        ],
+        [
+          30.7819,
+          -3.0716
+        ]
       ],
       "giver": 9500005981,
       "name_id": 394633,
@@ -1899,7 +2111,9 @@
         {
           "kind": "return",
           "count": 1,
-          "recipients": [9500000950],
+          "recipients": [
+            9500000950
+          ],
           "name_id": 394407
         }
       ],
@@ -2046,16 +2260,46 @@
       "xp": 39,
       "win_goal_id": 388162,
       "collect_sites": [
-        [6.4941, -3.7933],
-        [11.4941, -4.7933],
-        [11.4941, -11.7933],
-        [5.4941, -13.7933],
-        [0.4941, -14.7933],
-        [-6.5059, -14.7933],
-        [-12.5059, -12.7933],
-        [-12.5059, -6.7933],
-        [-7.5059, -5.7933],
-        [-1.5059, -6.7933]
+        [
+          6.4941,
+          -3.7933
+        ],
+        [
+          11.4941,
+          -4.7933
+        ],
+        [
+          11.4941,
+          -11.7933
+        ],
+        [
+          5.4941,
+          -13.7933
+        ],
+        [
+          0.4941,
+          -14.7933
+        ],
+        [
+          -6.5059,
+          -14.7933
+        ],
+        [
+          -12.5059,
+          -12.7933
+        ],
+        [
+          -12.5059,
+          -6.7933
+        ],
+        [
+          -7.5059,
+          -5.7933
+        ],
+        [
+          -1.5059,
+          -6.7933
+        ]
       ],
       "stages": [
         {
@@ -2246,15 +2490,62 @@
       "profile": 0,
       "time_limit_seconds": 60,
       "win_goal_id": 388162,
+      "collect_sites": [
+        [
+          -1.5,
+          -6.5
+        ],
+        [
+          -4.0,
+          5.5
+        ],
+        [
+          3.0,
+          -6.0
+        ],
+        [
+          6.0,
+          -2.5
+        ],
+        [
+          -8.5,
+          6.0
+        ],
+        [
+          1.0,
+          -10.0
+        ],
+        [
+          -13.5,
+          -1.5
+        ],
+        [
+          7.0,
+          -7.0
+        ],
+        [
+          -13.0,
+          -6.0
+        ],
+        [
+          -8.5,
+          -11.5
+        ]
+      ],
       "stages": [
         {
           "kind": "carry",
           "count": 6,
-          "radius": 35.0,
+          "radius": 15.0,
           "name_id": 389448,
           "model_id": 860,
           "label_id": 389337,
-          "bucket": { "key": 9500002612, "return_goal": 389424, "return_first": true }
+          "effect_id": 15381,
+          "bucket": {
+            "key": 9500002612,
+            "return_goal": 389424,
+            "return_first": true
+          }
         }
       ],
       "bonuses": [],
@@ -2263,7 +2554,7 @@
       "source": [
         "FX0rBLTTvfs 0-4s: return above grab, 58.4 at 2s; 36-40s: last grab then return, 2 coins",
         "Fanbyte fr_minigame_pool_of_seashells: six individual trips from Seashell Bucket; quest 3954201 unlocks replay",
-        "Client MiniGameData, Models 860, locale 389337/389424/389448. Layout and XP reconstructed (R)"
+        "Client MiniGameData, Models 860, locale 389337/389424/389448. Shallow shoreline sites and XP reconstructed (R); ActorCompositeEffectDefinitions 15381 marks bubbling pickups"
       ]
     },
     {
@@ -2277,15 +2568,62 @@
       "profile": 0,
       "time_limit_seconds": 45,
       "win_goal_id": 388162,
+      "collect_sites": [
+        [
+          5.5,
+          -4.0
+        ],
+        [
+          -6.5,
+          1.5
+        ],
+        [
+          -5.5,
+          -3.5
+        ],
+        [
+          3.0,
+          8.5
+        ],
+        [
+          -1.5,
+          9.0
+        ],
+        [
+          10.0,
+          -3.5
+        ],
+        [
+          -1.0,
+          -8.5
+        ],
+        [
+          -6.0,
+          9.5
+        ],
+        [
+          -10.0,
+          4.0
+        ],
+        [
+          -5.5,
+          -8.0
+        ]
+      ],
       "stages": [
         {
           "kind": "carry",
           "count": 4,
-          "radius": 35.0,
+          "radius": 12.0,
           "name_id": 389807,
           "model_id": 859,
           "label_id": 389338,
-          "bucket": { "key": 9500001969, "return_goal": 389827, "return_first": false }
+          "effect_id": 15381,
+          "bucket": {
+            "key": 9500001969,
+            "return_goal": 389827,
+            "return_first": false
+          }
         }
       ],
       "bonuses": [],
@@ -2294,7 +2632,7 @@
       "source": [
         "ySMXazeCmuI 0-4s: grab above return, 43.2 at 2s; 40-44s: last grab then return, 2 coins",
         "Fanbyte fr_minigame_starfish_picking: click four starfish and the bucket separately; quest 3951427",
-        "Client MiniGameData, Models 859, locale 389338/389807/389827. Layout and XP reconstructed (R)"
+        "Client MiniGameData, Models 859, locale 389338/389807/389827. Shallow shoreline sites and XP reconstructed (R); ActorCompositeEffectDefinitions 15381 marks bubbling pickups"
       ]
     },
     {
@@ -2308,24 +2646,108 @@
       "profile": 0,
       "time_limit_seconds": 110,
       "win_goal_id": 388162,
+      "collect_sites": [
+        [
+          -1.5,
+          -6.5
+        ],
+        [
+          -4.0,
+          5.5
+        ],
+        [
+          3.0,
+          -6.0
+        ],
+        [
+          6.0,
+          -2.5
+        ],
+        [
+          -8.5,
+          6.0
+        ],
+        [
+          1.0,
+          -10.0
+        ],
+        [
+          -13.5,
+          -1.5
+        ],
+        [
+          7.0,
+          -7.0
+        ],
+        [
+          -13.0,
+          -6.0
+        ],
+        [
+          -8.5,
+          -11.5
+        ],
+        [
+          4.5,
+          9.0
+        ],
+        [
+          -13.0,
+          6.5
+        ],
+        [
+          5.0,
+          -11.0
+        ],
+        [
+          -3.5,
+          -13.5
+        ],
+        [
+          -12.5,
+          -10.5
+        ],
+        [
+          -16.5,
+          1.5
+        ],
+        [
+          1.5,
+          12.5
+        ],
+        [
+          2.5,
+          -15.5
+        ]
+      ],
       "stages": [
         {
           "kind": "carry",
           "count": 6,
-          "radius": 35.0,
+          "radius": 17.0,
           "name_id": 389807,
           "model_id": 859,
           "label_id": 389338,
-          "bucket": { "key": 9500001969, "return_goal": 389827, "return_first": true }
+          "effect_id": 15381,
+          "bucket": {
+            "key": 9500001969,
+            "return_goal": 389827,
+            "return_first": true
+          }
         },
         {
           "kind": "carry",
           "count": 6,
-          "radius": 35.0,
+          "radius": 17.0,
           "name_id": 389448,
           "model_id": 860,
           "label_id": 389337,
-          "bucket": { "key": 9500002612, "return_goal": 389424, "return_first": false }
+          "effect_id": 15381,
+          "bucket": {
+            "key": 9500002612,
+            "return_goal": 389424,
+            "return_first": false
+          }
         }
       ],
       "bonuses": [],
@@ -2334,7 +2756,7 @@
       "source": [
         "3ub_9fgHojU 0-4s: four simultaneous counters and 1:48 at 2s; 64-78s: starfish complete before shells, 3 coins",
         "Fanbyte fr_minigame_combo_challenge: six trips to each matching bucket, started at Seashell Bucket; quest 3954042",
-        "Client MiniGameData, Models 859/860 and locale. Layout and XP reconstructed (R)"
+        "Client MiniGameData, Models 859/860 and locale. Shallow shoreline sites and XP reconstructed (R); ActorCompositeEffectDefinitions 15381 marks bubbling pickups"
       ]
     },
     {
@@ -3166,13 +3588,49 @@
       "profile": 0,
       "time_limit_seconds": 90,
       "win_goal_id": 388162,
+      "click_pickups": true,
+      "collect_sites": [
+        [
+          11.7556,
+          -2.215
+        ],
+        [
+          5.7556,
+          -4.715
+        ],
+        [
+          -1.7444,
+          -7.715
+        ],
+        [
+          -5.7444,
+          -10.715
+        ],
+        [
+          -8.2444,
+          -15.215
+        ],
+        [
+          -13.2444,
+          -19.215
+        ],
+        [
+          -18.2444,
+          -21.215
+        ],
+        [
+          -23.2444,
+          -23.215
+        ]
+      ],
       "stages": [
         {
           "kind": "use",
           "count": 6,
           "radius": 45.0,
           "name_id": 102050,
-          "model_id": 76
+          "model_id": 76,
+          "label_id": 4095
         }
       ],
       "bonuses": [],
@@ -3182,7 +3640,8 @@
         "C9 2026-11-12: coins 19 from the fanbyte 'Seaside Mail Delivery' primary goal (fanbyte harvest lab/references/fanbyte-wiki-20261102); a value the page leaves blank stays (R)",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_seaside_mail_delivery",
-        "Deliver the mail: mailbox model, six addresses (R)",
+        "Global.Text 4095, 102051: click each Mailbox before time runs out.",
+        "(R) Six addresses on the Post Office side of the fence, measured against zone 0 collision. Generic scatter also chose the lower beach and the far side of the building.",
         "giver: Seaside Postboxes (Fanbyte Seaside Mail Delivery start instructions); NPC Enve LeStamp is not the start object.",
         "time limit 90 s, coins, xp: wiki or (R) by difficulty"
       ]

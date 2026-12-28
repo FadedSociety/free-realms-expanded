@@ -55,7 +55,7 @@ fn world_hunts_count_only_ordered_kills_and_pay_once_across_relogin() {
                 assert_eq!(gateway_vendor::count_definition(client.game.inventory_state(), 911316), 3);
             }
             let wallet = client.game.inventory_state().coins;
-            client.game = fixture.reload_serialized(&client.game);
+            client.reload_paid(&fixture, id);
             client.now += 100;
             client.game.initialize_world(&client.at, client.now).unwrap();
             assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);

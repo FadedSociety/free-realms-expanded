@@ -118,12 +118,6 @@ impl Gameplay {
                 .push(chat::system("Soccer is not available right now."));
             return Ok(());
         };
-        // L936: the match switches the player into Soccer Star (client 101319), staged so a
-        // refused start changes nothing. L927: the per-match `activity_xp`, only while that job
-        // is unlocked (the payout refuses an XP row for a locked job whole).
-        let mut staged = self.clone();
-        let mut switch = Outcome::default();
-        let xp = staged.soccer_job(character.guid, &mut switch)?;
         // L932: the match credits the open quest objective's row (a Games window row otherwise).
         let open = self
             .npc_quests
@@ -131,7 +125,33 @@ impl Gameplay {
             .map(crate::quest_engine::QuestEngine::open_finish_minigame_ids)
             .unwrap_or_default();
         let row = content.credited_row(activity, &open);
-        match crate::soccer_entry::Session::begin(&content, row, character, xp) {
+        // Landon's Snowy Scrimmage and the Snow Days errand both name Snowhill.
+        // Only the former selects the special encounter, and only on its live objective.
+        let match_id = content.game(row).and_then(|game| game.quest_match)
+            .filter(|variant| self.npc_quests.as_ref().is_some_and(|quests| {
+                quests.current_objectives(variant.quest_id).iter().any(|objective| matches!(
+                    objective.kind,
+                    crate::quest_engine::ObjectiveKind::FinishMinigame { minigame_id } if minigame_id == row
+                ))
+            }))
+            .map_or(row, |variant| variant.game_id);
+        // The turnstile bypasses the Games window, and a quest can redirect either entry.
+        // Apply each row's floor to the same pre-switch level as portal admission.
+        let required = [activity, row, match_id].into_iter()
+            .filter_map(|id| content.game(id).map(|game| game.required_level))
+            .max().unwrap_or(0);
+        if required != 0 && self.activity_viewer().level < required {
+            let refusal = crate::activity_portal::Refusal::LevelTooLow(required);
+            out.replies.push(chat::system(&refusal.message()));
+            return Ok(());
+        }
+        // L936: the match switches the player into Soccer Star (client 101319), staged so a
+        // refused start changes nothing. L927: the per-match `activity_xp`, only while that job
+        // is unlocked (the payout refuses an XP row for a locked job whole).
+        let mut staged = self.clone();
+        let mut switch = Outcome::default();
+        let xp = staged.soccer_job(character.guid, &mut switch)?;
+        match crate::soccer_entry::Session::begin_match(&content, match_id, row, character, xp) {
             Ok(session) => {
                 *self = staged;
                 out.replies.extend(switch.replies);

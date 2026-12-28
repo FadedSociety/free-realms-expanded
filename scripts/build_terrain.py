@@ -1,7 +1,7 @@
 """Build ground-height grids for every zone the content names.
 
 Reads the zone (chunk name, zone id) pairs from encounters.json (world and
-dungeons), field_battles.json and fights/*.json, then runs osfr-terrain for
+dungeons), field_battles.json, ship_combat.json and fights/*.json, then runs osfr-terrain for
 each. Output: lab/terrain/zone_<id>.hgt, derived from client data, so it stays
 out of Git. The launcher passes --terrain lab/terrain when it exists.
 
@@ -36,6 +36,10 @@ def zones_from(content_dirs):
                 zone = battle.get("zone") or {}
                 if zone.get("name"):
                     zones[zone["zone_id"]] = zone["name"]
+        ships = directory / "ship_combat.json"
+        if ships.is_file():
+            for arena in json.loads(ships.read_bytes()).get("arenas", []):
+                zones[arena["zone_id"]] = arena["scene"]
         for path in sorted((directory / "fights").glob("*.json")):
             place = json.loads(path.read_text(encoding="utf-8")).get("place") or {}
             if place.get("arena") and place.get("zone") is not None:

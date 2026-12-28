@@ -40,7 +40,7 @@ pub(super) fn minigame(sub: u8, _instance: i32, id: u32) -> Vec<u8> {
 }
 /// 41/121 ends the native encounter hub (as in a mid-race quit). A Lua-only cancellation
 /// leaves Ui.IsInHub() set, disabling the Atlas even after combat and zoning have ended.
-pub(super) fn terminate(id: u32, instance: i32) -> Vec<u8> {
+pub(crate) fn terminate(id: u32, instance: i32) -> Vec<u8> {
     let mut packet = encounter_header(121, id, instance);
     packet.push(0);
     packet

@@ -10,7 +10,7 @@
 //!
 //! The content file marks reconstructed values (R). No client capture proves
 //! registration field meanings/values, school layouts, timing, catch odds,
-//! fish type ids, icons, lure-hint ids, sizes/weights/rarity, or inventory
+//! fish sizes/weights/rarity, or inventory
 //! definition bindings. The client sends no bite, hook, tension or catch
 //! outcome. Only this service selects and awards a catch.
 //!
@@ -45,7 +45,7 @@ use std::{
     collections::{BTreeMap, BTreeSet},
     io::{self, Read},
     path::Path,
-    sync::LazyLock,
+    sync::{Arc, LazyLock},
 };
 
 const CONTENT_JSON: &str = include_str!("../data/content/fishing.json");
@@ -172,8 +172,8 @@ struct Tracked {
     /// Time of the last positions sent. Never target an unpublished future position.
     /// Uncached, in-place trips have no lake coordinate system.
     school_time_ms: Option<u64>,
-    lure_key: Option<String>,
-    cast_sequence: u32,
+    /// Keep this visit's bindings even if another guide loads a different table.
+    items: Option<Arc<FishItems>>,
     playing: bool,
     /// A settled catch's display, due in order: pulled up, then held up.
     landing: Vec<Landing>,
@@ -223,15 +223,28 @@ impl Tracked {
     }
 }
 
-/// Paid catches for one character. The service is already scoped to one player; the map key
-/// keeps the accounting correct if several rounds are hosted together.
+/// Character state that outlives an individual visit.
 #[derive(Clone, Default)]
-struct PaidCatches {
+struct Angler {
+    /// The action bar's timed effect, cleared by expiration, cancellation or logout.
+    lure: Option<&'static Lure>,
+    /// Re-entering a hole must not replay the first bite on every visit.
+    cast_sequence: u32,
     /// Paid catches across every round since the login session began.
     session: u32,
     /// Paid-catch timestamps for the rolling hour window, oldest first. Unlike `session`, this
     /// survives a reconnect and is restored with the character's server-side cap ledger.
     hour: Vec<u64>,
+}
+
+impl Angler {
+    /// Only the rolling-hour ledger survives logout.
+    fn end_session(&mut self) -> bool {
+        self.session = 0;
+        self.lure = None;
+        self.cast_sequence = 0;
+        !self.hour.is_empty()
+    }
 }
 
 #[derive(Clone, Copy)]
@@ -241,6 +254,8 @@ struct Attempt {
     next_at_ms: u64,
     fish_key: u32,
     fish: &'static Species,
+    /// The size and definition shown by this cast. An unbound fish can only escape.
+    catch: Option<(u8, i32)>,
 }
 
 #[derive(Clone, Copy)]
@@ -253,11 +268,10 @@ enum AttemptStage {
 #[derive(Clone, Default)]
 pub struct FishingService {
     sessions: BTreeMap<u64, Tracked>,
-    item_definitions: BTreeMap<(String, u8), i32>,
+    /// Caller-supplied definitions for low-level `begin` only.
+    item_definitions: FishItems,
     next_instance_id: i32,
-    /// Cap accounting keyed by character (R). Reconnect clears `session` only; the caller
-    /// restores `hour` into a fresh service.
-    paid: BTreeMap<u64, PaidCatches>,
+    anglers: BTreeMap<u64, Angler>,
 }
 
 impl FishingService {
@@ -316,12 +330,14 @@ impl FishingService {
                     && fish.name_id > 0
                     && fish.name_id < MAX_TEXT_ID
                     && fish.icon_id > 0
+                    && (fish.is_item() || (1..MAX_TEXT_ID).contains(&fish.lure_hint_id))
                     && fish.source_tags.values().all(|tag| !tag.is_empty())
                     && fish.size_weights.iter().any(|weight| *weight > 0)
             })
             && CONTENT.lures.iter().all(|lure| {
                 !lure.name.is_empty()
                     && !lure.source.is_empty()
+                    && !lure.fish.is_empty()
                     && lure.fish.iter().all(|key| species(key).is_some())
                     && CONTENT.lures.iter().filter(|l| l.item_id == lure.item_id).count() == 1
             })
@@ -360,7 +376,6 @@ impl FishingService {
             None,
             None,
             None,
-            None,
             rewards,
         )
     }
@@ -376,8 +391,7 @@ impl FishingService {
         zone_words: [f32; 5],
         zone: Option<u32>,
         scene: Option<ZoneTransition>,
-        payout: Option<PayoutTable>,
-        cap: Option<CatchCap>,
+        spots: Option<&FishingSpots>,
         rewards: RewardState,
     ) -> Result<Change, Error> {
         // L960: fishing has no end screen; 39/19 then takes the client's no-end-screen path,
@@ -418,15 +432,14 @@ impl FishingService {
                 zone_words,
                 zone,
                 in_scene: scene.is_some(),
-                payout,
-                cap,
+                payout: spots.map(|s| s.payout.clone()),
+                cap: spots.map(|s| s.catch_cap.clone()),
+                items: spots.map(|s| Arc::clone(&s.items)),
                 rewards,
                 session: fishing::Session::new(),
                 attempt: None,
                 school_ids: Vec::new(),
                 school_time_ms: None,
-                lure_key: None,
-                cast_sequence: 0,
                 playing: false,
                 landing: Vec::new(),
             },
@@ -551,19 +564,19 @@ impl FishingService {
 
     /// C3: the lure on `guid`'s line, if any.
     pub fn lure_key(&self, guid: u64) -> Option<&str> {
-        self.sessions.get(&guid)?.lure_key.as_deref()
+        self.sessions.get(&guid)?;
+        Some(self.anglers.get(&guid)?.lure?.key.as_str())
     }
 
     /// Called by trusted inventory/action-bar code after validating possession.
     pub fn set_lure(&mut self, guid: u64, lure_key: Option<&str>) -> Result<(), Error> {
-        let tracked = self.sessions.get_mut(&guid).ok_or(Error::OutOfOrder)?;
         if let Some(key) = lure_key {
-            if !CONTENT.lures.iter().any(|l| l.key == key) {
-                return Err(Error::InvalidValue);
-            }
-            tracked.lure_key = Some(key.to_owned());
-        } else {
-            tracked.lure_key = None;
+            self.sessions.get(&guid).ok_or(Error::OutOfOrder)?;
+            let lure = CONTENT.lures.iter().find(|l| l.key == key).ok_or(Error::InvalidValue)?;
+            self.anglers.entry(guid).or_default().lure = Some(lure);
+        } else if let Some(angler) = self.anglers.get_mut(&guid) {
+            // Expiry can also arrive between trips.
+            angler.lure = None;
         }
         Ok(())
     }
@@ -603,8 +616,8 @@ impl FishingService {
         if species(species_key).is_none() || !(1..=4).contains(&size_grade) || definition_id <= 0 {
             return Err(Error::InvalidValue);
         }
-        self.item_definitions
-            .insert((species_key.to_owned(), size_grade), definition_id);
+        self.item_definitions.entry(species_key.to_owned()).or_default()
+            [usize::from(size_grade - 1)] = definition_id;
         Ok(())
     }
 
@@ -632,10 +645,7 @@ impl FishingService {
     pub fn reset_all(&mut self) -> usize {
         let count = self.sessions.len();
         self.sessions.clear();
-        for paid in self.paid.values_mut() {
-            paid.session = 0;
-        }
-        self.paid.retain(|_, paid| !paid.hour.is_empty());
+        self.anglers.retain(|_, angler| angler.end_session());
         count
     }
 
@@ -643,7 +653,7 @@ impl FishingService {
     /// this beside the character and passes it back to [`Self::restore_hour_history`] on
     /// reconnect; it deliberately stays out of the saved gameplay schema.
     pub fn hour_history(&self, guid: u64) -> Vec<u64> {
-        self.paid
+        self.anglers
             .get(&guid)
             .map(|paid| paid.hour.clone())
             .unwrap_or_default()
@@ -661,24 +671,23 @@ impl FishingService {
         }
         history.dedup();
         if history.is_empty() {
-            if let Some(paid) = self.paid.get_mut(&guid) {
-                paid.hour.clear();
-                if paid.session == 0 {
-                    self.paid.remove(&guid);
+            if let Some(angler) = self.anglers.get_mut(&guid) {
+                angler.hour.clear();
+                if angler.cast_sequence == 0 && angler.session == 0 && angler.lure.is_none() {
+                    self.anglers.remove(&guid);
                 }
             }
         } else {
-            self.paid.entry(guid).or_default().hour = history;
+            self.anglers.entry(guid).or_default().hour = history;
         }
         Ok(())
     }
 
     fn clear_session_count(&mut self, guid: u64) {
-        if let Some(paid) = self.paid.get_mut(&guid) {
-            paid.session = 0;
-            if paid.hour.is_empty() {
-                self.paid.remove(&guid);
-            }
+        if let Some(angler) = self.anglers.get_mut(&guid)
+            && !angler.end_session()
+        {
+            self.anglers.remove(&guid);
         }
     }
 
@@ -747,25 +756,13 @@ impl FishingService {
                 spot.scene.zone_words(),
                 Some(zone),
                 scene,
-                Some(spots.payout.clone()),
-                Some(spots.catch_cap.clone()),
+                Some(spots),
                 rewards,
             )
             .map_err(|error| match error {
                 Error::AtCapacity => EntryDenied::Full,
                 _ => EntryDenied::Unavailable,
             })?;
-        for (species, sizes) in &spots.items {
-            for (index, definition) in sizes.iter().enumerate() {
-                if *definition > 0 {
-                    // Idempotent; the file validated every key and id, so a refusal is a bug.
-                    let grade = index as u8 + 1;
-                    if let Err(error) = self.bind_item_definition(species, grade, *definition) {
-                        eprintln!("fishing: item for {species} size {grade} not bound: {error}");
-                    }
-                }
-            }
-        }
         Ok(change)
     }
 
@@ -973,9 +970,10 @@ impl FishingService {
         } else {
             advance(tracked, now_ms)?
         };
-        // A repeat during the fight or pull-up must not fast-forward the two results.
+        // A retry that releases the final banner is still for the previous cast.
+        let landing = !tracked.landing.is_empty();
         land(tracked, now_ms, &mut change);
-        if casting && !tracked.landing.is_empty() {
+        if casting && landing {
             return Ok(change);
         }
         if matches!(request, ClientRequest::ReelIn { .. })
@@ -998,31 +996,41 @@ impl FishingService {
             }
             ClientRequest::Cast { target, .. } => {
                 // Select before any mutation, so a refused cast changes nothing.
-                let sequence = tracked.cast_sequence.wrapping_add(1).max(1);
+                let angler = self.anglers.get(&guid);
+                let sequence = angler.map_or(1, |a| a.cast_sequence.wrapping_add(1).max(1));
                 let school = tracked.targeted_school(target);
+                let items = tracked.items.as_deref().unwrap_or(&self.item_definitions);
                 let selected = select_species(
                     tracked,
                     school.map(|(id, _)| id),
                     sequence,
-                    &self.item_definitions,
+                    items,
+                    angler.and_then(|a| a.lure),
                 )?;
+                let fish_key = ((guid as u32).rotate_left(9) ^ sequence).max(1);
+                let catch = items.get(&selected.key).and_then(|sizes| {
+                    let seed = mix64(guid ^ u64::from(fish_key) ^ now_ms);
+                    let grade = choose_grade(selected, sizes.map(|id| id > 0), seed.rotate_left(17))?;
+                    Some((grade, sizes[usize::from(grade - 1)]))
+                });
                 let approach_ms = if matches!(school, Some((_, true))) {
                     CONTENT.timing.nibble_ms.min(PRECISION_APPROACH_MS)
                 } else {
                     CONTENT.timing.nibble_ms
                 };
                 tracked.session.request(&request)?;
-                tracked.cast_sequence = sequence;
-                let fish_key = ((guid as u32).rotate_left(9) ^ sequence).max(1);
+                self.anglers.entry(guid).or_default().cast_sequence = sequence;
                 tracked.attempt = Some(Attempt {
                     stage: AttemptStage::Casting { approach_ms },
                     cast_at_ms: now_ms,
                     next_at_ms: now_ms.saturating_add(CONTENT.timing.bite_delay_ms),
                     fish_key,
                     fish: selected,
+                    catch,
                 });
                 change.replies.push(bobber_reply(actor, target));
-                change.replies.push(fish_run_reply(fish_key, selected));
+                let grade = catch.map_or(1, |(grade, _)| grade);
+                change.replies.push(fish_run_reply(fish_key, selected, grade));
                 change.changed = true;
             }
             ClientRequest::ReelIn { flag, .. } => {
@@ -1032,14 +1040,7 @@ impl FishingService {
                     && (since_ms..attempt.next_at_ms).contains(&now_ms)
                 {
                     tracked.session.request(&request)?;
-                    settle_catch(
-                        tracked,
-                        &self.item_definitions,
-                        &mut self.paid,
-                        guid,
-                        now_ms,
-                        &mut change,
-                    )?;
+                    settle_catch(tracked, &mut self.anglers, guid, now_ms, &mut change)?;
                 } else {
                     change.replies.extend(escape(tracked, actor));
                     change.changed = true;
@@ -1149,8 +1150,7 @@ fn escape(tracked: &mut Tracked, actor: Handle) -> Vec<Vec<u8>> {
 
 fn settle_catch(
     tracked: &mut Tracked,
-    item_definitions: &BTreeMap<(String, u8), i32>,
-    paid: &mut BTreeMap<u64, PaidCatches>,
+    paid: &mut BTreeMap<u64, Angler>,
     guid: u64,
     now_ms: u64,
     change: &mut Change,
@@ -1171,8 +1171,7 @@ fn settle_catch(
 
     // Only sizes with a bound inventory item can be caught. A fish with none gets away instead
     // of a catch that would pay nothing.
-    let bound = [1u8, 2, 3, 4].map(|g| item_definitions.contains_key(&(fish.key.clone(), g)));
-    let Some(grade) = choose_grade(fish, bound, seed.rotate_left(17)) else {
+    let Some((grade, definition_id)) = attempt.catch else {
         change.replies.extend(escape(tracked, actor));
         change.changed = true;
         return Ok(());
@@ -1194,10 +1193,6 @@ fn settle_catch(
         .as_ref()
         .and_then(|table| table.for_grade(grade))
         .copied();
-    // `choose_grade` picks only a grade with a bound item.
-    let definition_id = *item_definitions
-        .get(&(fish.key.clone(), grade))
-        .ok_or(Error::InvalidValue)?;
     let weight_roll = unit(seed.rotate_left(31));
     let weight = fish.weight_kg[0] + (fish.weight_kg[1] - fish.weight_kg[0]) * weight_roll;
     let elapsed = now_ms.saturating_sub(attempt.cast_at_ms) as f32 / 1000.0;
@@ -1280,7 +1275,7 @@ fn settle_catch(
     };
     let grant_key = format!(
         "fishing:{guid}:{}:{}",
-        tracked.instance_id, tracked.cast_sequence
+        tracked.instance_id, ledger.cast_sequence
     );
     let Ok((next_rewards, reward_packets)) = apply_grant(&tracked.rewards, &grant, &grant_key)
     else {
@@ -1324,7 +1319,7 @@ fn settle_catch(
 }
 
 /// Whether another paid catch fits the optional cap. A disabled or absent cap never blocks.
-fn cap_allows(cap: Option<&CatchCap>, paid: &mut PaidCatches, now_ms: u64) -> bool {
+fn cap_allows(cap: Option<&CatchCap>, paid: &mut Angler, now_ms: u64) -> bool {
     let Some(cap) = cap.filter(|cap| cap.enabled) else {
         return true;
     };
@@ -1340,7 +1335,7 @@ fn cap_allows(cap: Option<&CatchCap>, paid: &mut PaidCatches, now_ms: u64) -> bo
 }
 
 /// Count one paid catch. Only successful grants reach this call; escapes do not consume a slot.
-fn cap_record(cap: Option<&CatchCap>, paid: &mut PaidCatches, now_ms: u64) {
+fn cap_record(cap: Option<&CatchCap>, paid: &mut Angler, now_ms: u64) {
     let Some(cap) = cap.filter(|cap| cap.enabled) else {
         return;
     };
@@ -1428,15 +1423,13 @@ fn push_fish_entry(
     school_id: u32,
     finder_effect: u32,
 ) {
-    // Field widths/order are recovered (the played fork names three of them: SchoolId, Catchable,
-    // FishFinderEffectId). Which flag/text field drives each Fish Finder column is unresolved;
-    // the rest of these assignments are R.
+    // 00b65ed0 copies the dword at +16 to FishLureRequirement (00cd4620, column 5).
     out.extend(fish.type_id.to_le_bytes());
     out.extend(fish.name_id.to_le_bytes());
     out.extend(fish.icon_id.to_le_bytes());
-    out.push(0); // R: unknown skip flag
-    out.push(0); // R: FishSpecial candidate
-    out.extend(0u32.to_le_bytes()); // R: unresolved lure-hint text id
+    out.push(0); // do not skip this Fish Finder row
+    out.push(0); // FishSpecial: no special status recovered
+    out.extend(fish.lure_hint_id.to_le_bytes());
     push_string(out, "");
     out.extend(school_id.to_le_bytes());
     out.push(u8::from(fisherman_level >= fish.minimum_level));
@@ -1502,7 +1495,7 @@ fn bobber_reply(actor: Handle, target: Vec4) -> Vec<u8> {
 /// so the swimming biter named by 138/10 must not be the head. Only an item starts
 /// on the line (00cd3a70); a swimming head leaves the lure visible (00b6d9f9).
 /// Retail 0LCKMQz3zMs 20, 134, 152. (R) Run layout after Lxzxrus FishingSession.
-fn fish_run_reply(fish_key: u32, fish: &Species) -> Vec<u8> {
+fn fish_run_reply(fish_key: u32, fish: &Species, grade: u8) -> Vec<u8> {
     let models = &CONTENT.models;
     let swimmer = |id, grade: usize| RunFish {
         id,
@@ -1529,14 +1522,9 @@ fn fish_run_reply(fish_key: u32, fish: &Species) -> Vec<u8> {
             wanderer(3),
         ]
     } else {
-        // (R) Show the likeliest grade until settlement rolls the actual size.
-        let grade = (1..=4)
-            .rev()
-            .max_by_key(|grade| fish.size_weights[grade - 1])
-            .unwrap_or(1);
         vec![
             wanderer(1),
-            swimmer(fish_key, grade),
+            swimmer(fish_key, usize::from(grade)),
             wanderer(1),
             wanderer(2),
             wanderer(3),
@@ -1628,7 +1616,8 @@ fn select_species(
     tracked: &Tracked,
     school: Option<u32>,
     seed: u32,
-    item_definitions: &BTreeMap<(String, u8), i32>,
+    items: &FishItems,
+    lure: Option<&Lure>,
 ) -> Result<&'static Species, Error> {
     let fishing_area = tracked.area;
     // A school with no catchable residents leaves the normal lake pool available.
@@ -1640,10 +1629,7 @@ fn select_species(
                 })
         })
     });
-    let lure = tracked
-        .lure_key
-        .as_deref()
-        .and_then(|key| CONTENT.lures.iter().find(|l| l.key == key));
+    let mut boosted = false;
     let mut choices = Vec::new();
     let mut total = 0u64;
     // Junk bites like a fish, but only the Fish Finder's own roster is ever listed.
@@ -1655,9 +1641,8 @@ fn select_species(
         let Some(fish) = species(key) else { continue };
         // An extra bite with no item in any size it can roll could only ever get away.
         if junk
-            && !(1u8..=4).any(|grade| {
-                fish.size_weights[usize::from(grade) - 1] > 0
-                    && item_definitions.contains_key(&(key.clone(), grade))
+            && !items.get(key).is_some_and(|sizes| {
+                sizes.iter().zip(fish.size_weights).any(|(&id, weight)| id > 0 && weight > 0)
             })
         {
             continue;
@@ -1665,19 +1650,19 @@ fn select_species(
         if fish.minimum_level > tracked.fisherman_level {
             continue;
         }
-        let mut weight = u64::from(fish.selection_weight);
-        if let Some(lure) = lure
-            && lure.fish.iter().any(|boosted| boosted == key)
-        {
-            weight += weight * u64::from(lure.bonus_percent) / 100;
-        }
+        // Keep hundredths until selection: 10% on weight 12 is 1.2, not 1.
+        let bonus = lure.filter(|l| l.fish.contains(key)).map_or(0, |l| l.bonus_percent);
+        boosted |= bonus != 0;
+        let weight = u64::from(fish.selection_weight) * (100 + u64::from(bonus));
         total = total.checked_add(weight).ok_or(Error::InvalidValue)?;
         choices.push((fish, weight));
     }
     if choices.is_empty() || total == 0 {
         return Err(Error::InvalidValue);
     }
-    let mut pick = u64::from(mix32(seed)) % total;
+    // Keep the original cast sequence when no eligible species benefits.
+    let roll = u64::from(mix32(seed));
+    let mut pick = if boosted { roll % total } else { (roll % (total / 100)) * 100 };
     for (fish, weight) in choices {
         if pick < weight {
             return Ok(fish);
@@ -1783,7 +1768,14 @@ pub struct FishingSpots {
     catch_cap: CatchCap,
     spots: Vec<Spot>,
     /// Species key to the item for sizes small, medium, large, extra large; 0 = no such size.
-    items: BTreeMap<String, [i32; 4]>,
+    #[serde(deserialize_with = "deserialize_items")]
+    items: Arc<FishItems>,
+}
+
+type FishItems = BTreeMap<String, [i32; 4]>;
+
+fn deserialize_items<'de, D: serde::Deserializer<'de>>(d: D) -> Result<Arc<FishItems>, D::Error> {
+    FishItems::deserialize(d).map(Arc::new)
 }
 
 /// One reconstructed per-catch payout row, selected by the server-chosen size grade.
@@ -2177,6 +2169,8 @@ struct Species {
     size_weights: [u32; 4],
     #[serde(default)]
     icon_id: u32,
+    #[serde(default)]
+    lure_hint_id: u32,
     source_tags: BTreeMap<String, String>,
 }
 

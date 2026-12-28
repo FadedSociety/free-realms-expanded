@@ -651,7 +651,7 @@ fn timed_ore_keeps_extra_drops_until_expiry_and_pays_once() {
     engine.tick(duration - 1).unwrap();
     assert_eq!(engine.state().active.as_ref().unwrap().phase, Type8Phase::Playing);
     let stop = engine.tick(1).unwrap();
-    assert_eq!(texts(&stop), ["OnActiveMsg\tfalse", "OnStopLevel\t1\ttrue"]);
+    assert_eq!(texts(&stop), ["OnStopLevel\t1\ttrue"], "the movie must keep ticking to request NextLevel");
     assert!(stop.transaction.is_none());
     let win = engine.handle(&msg("OnNextLevelMsg")).unwrap();
     assert_eq!(win.transaction.unwrap().grants, [(ORE_DEFINITION, 2), (2752, 1)]);
@@ -664,7 +664,7 @@ fn timed_ore_keeps_extra_drops_until_expiry_and_pays_once() {
     enter_playing(&mut engine);
     assert!(!engine.handle(&msg("OnLevelEventMsg\t50\t3\t10")).unwrap().changed);
     let lost = engine.tick(duration).unwrap();
-    assert_eq!(texts(&lost), ["OnActiveMsg\tfalse", "OnStopLevel\t1\tfalse"]);
+    assert_eq!(texts(&lost), ["OnStopLevel\t1\tfalse"], "the movie must keep ticking to request GameOver");
     let late = engine.handle(&client_payload(FIRST_INSTANCE + 1, "OnNextLevelMsg")).unwrap();
     assert!(!late.completed && late.transaction.is_none());
     assert_eq!(engine.state().completed, 1);

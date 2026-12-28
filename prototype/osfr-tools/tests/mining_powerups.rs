@@ -215,9 +215,7 @@ fn enter_playing(engine: &mut Type8Engine) -> Type8Outcome {
     started
 }
 
-/// One action fixture: clear the playable rectangle, seed the pressed powerup
-/// and the tiles the action names, plus a bottom-row chain that keeps the
-/// post-action `has_move` check from reshuffling the board under the assertion.
+/// Seed only the pressed powerup and the tiles named by the action.
 fn action_engine(value: u16, seeds: &[(usize, usize, u16)]) -> (Fixture, Type8Engine, Vec<u8>) {
     action_engine_with(value, seeds, "3,3,4,3,")
 }
@@ -248,14 +246,7 @@ fn wide_action_engine(
             cells.push((x, y, TILE_EMPTY));
         }
     }
-    // A move has to survive the post-action `has_move` check without joining the
-    // recovered draw pool: a stacked blocker column is a legal move, never moves
-    // under gravity, and is not a selectable, wildcard or visible tile.
-    for y in TOP..TOP + 3 {
-        cells.push((10, y, TILE_BLOCKER));
-    }
-    // Seed the action tiles last: identical coordinates are overwritten, so the
-    // fixture's own cells always win over the anchor.
+    // Extra blockers would change the destruction and shuffle draw pools.
     for &(x, y, value) in seeds {
         cells.retain(|(cx, cy, _)| (*cx, *cy) != (x, y));
         cells.push((x, y, value));

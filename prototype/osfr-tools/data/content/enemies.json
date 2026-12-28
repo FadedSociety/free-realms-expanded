@@ -1604,12 +1604,24 @@
       "attack_cooldown_ms": 2300,
       "respawn_ms": 45000,
       "boss": false,
-      "reward": {"coins": 0, "xp": 0, "items": [], "source": "(R) Shared field rewards only."},
+      "reward": {
+        "coins": 0,
+        "xp": 0,
+        "items": [],
+        "source": "(R) Shared field rewards only."
+      },
       "source": "Global.Text 440711; 0Xb2hC8365Y 140–196, 386–408. Model from bixie_soldier; tier-one minion scale from p12, March 2014. (R) A separate Southern Wilds kill kind so Hive and job-quest kills do not advance Skirmish. Level and patrol policy inferred.",
       "rank": "minion",
       "tier": 1,
-      "speeds": {"walk": 4.5, "run": 9.0, "home": 10.0},
-      "tags": ["bixie", "southern_wilds"]
+      "speeds": {
+        "walk": 4.5,
+        "run": 9.0,
+        "home": 10.0
+      },
+      "tags": [
+        "bixie",
+        "southern_wilds"
+      ]
     },
     {
       "id": "wilds_bixie_battlemage",
@@ -1629,12 +1641,25 @@
       "attack_cooldown_ms": 1500,
       "respawn_ms": 45000,
       "boss": false,
-      "reward": {"coins": 0, "xp": 0, "items": [], "source": "(R) Shared field rewards only."},
+      "reward": {
+        "coins": 0,
+        "xp": 0,
+        "items": [],
+        "source": "(R) Shared field rewards only."
+      },
       "source": "Global.Text 440712, 440913–14; 0Xb2hC8365Y 390–398, 420–428. (R) Wilds spray target distinct from 930052. Same model and tier-one minion scale as bixie_battlemage; use fight 13003's aimed cast for the staff attack, not a recovered Particle Blast timing.",
       "rank": "minion",
       "tier": 1,
-      "speeds": {"walk": 4.5, "run": 9.0, "home": 10.0},
-      "tags": ["bixie", "southern_wilds", "caster"]
+      "speeds": {
+        "walk": 4.5,
+        "run": 9.0,
+        "home": 10.0
+      },
+      "tags": [
+        "bixie",
+        "southern_wilds",
+        "caster"
+      ]
     },
     {
       "id": "wilds_bixie_pikeman",
@@ -1654,12 +1679,24 @@
       "attack_cooldown_ms": 2300,
       "respawn_ms": 60000,
       "boss": false,
-      "reward": {"coins": 0, "xp": 0, "items": [], "source": "(R) Shared field rewards only."},
+      "reward": {
+        "coins": 0,
+        "xp": 0,
+        "items": [],
+        "source": "(R) Shared field rewards only."
+      },
       "source": "Global.Text 440713, 440915–16; 0Xb2hC8365Y 526–530. (R) Model 218 elite guard for the blue-tipped polearm silhouette. Longer melee reach, normal rank and level inferred; no captured Sweeping Strike timing.",
       "rank": "normal",
       "tier": 1,
-      "speeds": {"walk": 4.5, "run": 9.0, "home": 10.0},
-      "tags": ["bixie", "southern_wilds"]
+      "speeds": {
+        "walk": 4.5,
+        "run": 9.0,
+        "home": 10.0
+      },
+      "tags": [
+        "bixie",
+        "southern_wilds"
+      ]
     },
     {
       "id": "lieutenant_buzzuz",
@@ -1679,12 +1716,25 @@
       "attack_cooldown_ms": 2300,
       "respawn_ms": 90000,
       "boss": false,
-      "reward": {"coins": 0, "xp": 0, "items": [], "source": "(R) Shared field rewards only."},
+      "reward": {
+        "coins": 0,
+        "xp": 0,
+        "items": [],
+        "source": "(R) Shared field rewards only."
+      },
       "source": "Global.Text 440714–15, 441787; U64bIZ85IKI 20–24. Model 218 declares lieutenant in pack_08/001017.adr. (R) One elite field melee fighter, not Drone Fauzz or a raid boss. Level, attack interval and health inferred; the filmed 6226 critical hit is not an HP reading.",
       "rank": "elite",
       "tier": 1,
-      "speeds": {"walk": 4.5, "run": 9.0, "home": 10.0},
-      "tags": ["bixie", "southern_wilds", "lieutenant"]
+      "speeds": {
+        "walk": 4.5,
+        "run": 9.0,
+        "home": 10.0
+      },
+      "tags": [
+        "bixie",
+        "southern_wilds",
+        "lieutenant"
+      ]
     },
     {
       "id": "wilds_bandit_patrolman",
@@ -1704,12 +1754,24 @@
       "attack_cooldown_ms": 2300,
       "respawn_ms": 30000,
       "boss": false,
-      "reward": {"coins": 0, "xp": 0, "items": [], "source": "(R) Shared field rewards only."},
+      "reward": {
+        "coins": 0,
+        "xp": 0,
+        "items": [],
+        "source": "(R) Shared field rewards only."
+      },
       "source": "Global.Text 440716, 441808–09, 442489. U64bIZ85IKI 498–540: Bandit Patrolmen fall in the field; Arrested Development I at 502–504 identifies the Thugawug family. Legacy Npcs.json 4332–4336 and 4338 pair name 440716 with model 199. (R) Separate kill kind from instance 3460; level 4, tier-two minion scale, melee reach and timings inferred. The filmed 2965 damage is not a health reading.",
       "rank": "minion",
       "tier": 2,
-      "speeds": {"walk": 4.5, "run": 9.0, "home": 10.0},
-      "tags": ["thugawug", "southern_wilds"]
+      "speeds": {
+        "walk": 4.5,
+        "run": 9.0,
+        "home": 10.0
+      },
+      "tags": [
+        "thugawug",
+        "southern_wilds"
+      ]
     },
     {
       "id": "wilds_thugawug_guardian",

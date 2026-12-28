@@ -479,7 +479,7 @@ impl MusicGame {
             return self.movie(instance, packet, now_ms, payer).map(Some);
         }
         let start = matches!(packet.get(..3), Some([39, 0, 5]));
-        if !matches!(packet.get(..3), Some([39, 0, 5..=7])) && packet != [26, 0, 42, 0] {
+        if !matches!(packet.get(..3), Some([39, 0, 5..=7 | 46])) && packet != [26, 0, 42, 0] {
             return Ok(None);
         }
         let mut runs = self.runs.clone();
@@ -764,7 +764,7 @@ mod tests {
     }
 
     #[test]
-    fn shipped_content_maps_the_four_rows_to_their_songs() {
+    fn shipped_content_maps_the_five_rows_to_their_songs() {
         let music = MusicGame::new(content()).unwrap();
         assert_eq!(
             music.game_ids().collect::<Vec<_>>(),
@@ -889,7 +889,11 @@ mod tests {
 
     #[test]
     fn a_full_won_game() {
-        let mut music = MusicGame::new(content()).unwrap();
+        let rewards = minigame::MinigameRewards::load(
+            &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content"),
+        )
+        .unwrap();
+        let mut music = MusicGame::new(content()).unwrap().with_rewards(rewards);
         let instance = start(&mut music, 201);
         let connect = say(&mut music, instance, "OnConnectMsg", 1_500);
         assert!(connect.accepted && connect.replies.is_empty());
@@ -941,7 +945,13 @@ mod tests {
             "the floored total"
         );
         assert!(won.replies.iter().any(|p| p.starts_with(&[39, 0, 19])));
+        assert!(won.replies.iter().any(|p| p.starts_with(&[39, 0, 45])));
         assert!(say(&mut music, instance, "FRServer_GameOver", 41_000).accepted);
+        let stop = lifecycle(46, instance);
+        let ack = music.route(&stop, 41_010).unwrap().unwrap();
+        assert!(ack.accepted && ack.reward_state.is_none() && ack.reward_packets.is_empty());
+        let twice = music.route(&stop, 41_020).unwrap().unwrap();
+        assert!(!twice.accepted && music.is_active());
         let late = say(&mut music, instance, "FRServer_ScoreSet\t2000", 41_100);
         assert!(late.refused.is_some(), "nothing counts after the verdict");
         let again = say(

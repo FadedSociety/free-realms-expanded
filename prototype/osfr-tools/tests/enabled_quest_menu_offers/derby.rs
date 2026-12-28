@@ -41,6 +41,23 @@ fn derby_order_placement_and_named_opponent_boundaries() {
         driver.named_knockouts.insert(name, 1);
     }
     assert!(goal(610).met(&driver, 1));
+    driver.score = 7;
+    assert!(!goal(609).met(&driver, 3));
+    driver.score = 8;
+    assert!(goal(609).met(&driver, 3));
+    assert!(!goal(609).met(&driver, 4));
+    assert!(!goal(613).met(&driver, 3));
+    driver.score = 12;
+    assert!(goal(613).met(&driver, 3));
+    assert!(!goal(613).met(&driver, 4));
+    assert!(goal(614).met(&driver, 1), "Turf Tussle permits knockouts");
+    assert!(!goal(614).met(&driver, 2));
+    for name in [394520, 394518, 394253] {
+        assert!(!goal(615).met(&driver, 1));
+        driver.named_knockouts.insert(name, 1);
+    }
+    assert!(goal(615).met(&driver, 1));
+    assert!(!goal(615).met(&driver, 2));
 }
 
 impl Client {
@@ -69,7 +86,7 @@ impl Client {
             };
             let scene = opened.scene_zoning.unwrap_or_else(|| panic!("quest {} row {row}: no arena", q.id));
             assert_eq!(scene.scene, match row {
-                40 | 612 | 616 => "sh_dm_arena", 622..=624 => "bw_dm_arena", _ => "sg_dm_arena",
+                40 | 612..=616 | 627 => "sh_dm_arena", 622..=624 => "bw_dm_arena", _ => "sg_dm_arena",
             });
             self.at.zone_id = scene.id.try_into().unwrap();
             self.now += 50;
@@ -120,11 +137,17 @@ impl Client {
                     Some(p) => self.game.handle_in_world(p, &self.at, now).unwrap(),
                     None => self.game.tick(&self.at, now).unwrap(),
                 }, |out| &out.replies);
+                if self.game.derby_phase() == Some(DerbyPhase::Results) {
+                    assert_eq!(row, 611, "only the sponsor challenge ends on these hits");
+                    break;
+                }
             }
             assert!(self.now < started + 240_000);
-            assert_eq!(counts(&self.game, q.id)[index], n.saturating_sub(1), "before results");
-            self.now = started + 240_001;
-            self.game.tick(&self.at, self.now).unwrap();
+            if row != 611 {
+                assert_eq!(counts(&self.game, q.id)[index], n.saturating_sub(1), "before results");
+                self.now = started + 240_001;
+                self.game.tick(&self.at, self.now).unwrap();
+            }
             assert_eq!(self.game.derby_phase(), Some(DerbyPhase::Results));
             assert_eq!(counts(&self.game, q.id)[index], n, "quest {} row {row}: {contacts} KOs", q.id);
             self.now += 10_000;

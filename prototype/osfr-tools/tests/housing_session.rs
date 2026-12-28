@@ -1147,6 +1147,29 @@ fn placed_blocks_survive_loot_with_a_stale_or_missing_bag_counter() {
 }
 
 #[test]
+fn legacy_grants_skip_placed_ids_even_before_the_first_pickup() {
+    let content = Content::with_houses();
+    let mut game = content.game();
+    granted(&mut game);
+    let mut saved = game.state();
+    let expected = saved.inventory.next_instance_id;
+    let first = standing(&game)
+        .iter()
+        .map(|f| f.item_instance_id)
+        .min()
+        .unwrap();
+    for counter in [None, Some(i64::from(first))] {
+        saved.inventory.next_instance_id = counter;
+        let restored = Gameplay::load(&content.0, Some(saved.clone()))
+            .unwrap()
+            .state();
+        assert_eq!(restored.inventory.next_instance_id, expected);
+        assert_eq!(restored.housing, saved.housing);
+        assert_eq!(restored.inventory.items, saved.inventory.items);
+    }
+}
+
+#[test]
 fn old_loot_aliases_are_repaired_once_without_rekeying_bag_or_visible_fixture_guids() {
     let content = Content::with_houses();
     let loot = [[911331, 911336], [75312, 76097]]; // Nekark/Sunspark and Snarling Hedges
@@ -1184,6 +1207,42 @@ fn old_loot_aliases_are_repaired_once_without_rekeying_bag_or_visible_fixture_gu
     base.inventory.items.push(single(first, KIT_BLOCK));
     assert!(Gameplay::load(&content.0, Some(base)).is_err(), "same furniture still in bag");
 }
+
+#[test]
+fn a_job_kit_collision_preserves_the_bag_and_standing_blocks_across_relogs() {
+    let content = Content::with_houses();
+    let mut game = content.game();
+    granted(&mut game);
+    let mut saved = game.state();
+    let blocks = standing(&game);
+    let mut next = saved.inventory.next_instance_id.unwrap();
+    for block in &blocks {
+        saved
+            .inventory
+            .items
+            .push(single(block.item_instance_id as i32, TABLE_CHAIR));
+    }
+    let restored = Gameplay::load(&content.0, Some(saved.clone())).unwrap();
+    assert_eq!(restored.inventory_state().items, saved.inventory.items);
+    assert_eq!(
+        restored.inventory_state().equipment,
+        saved.inventory.equipment
+    );
+    let mut expected = blocks;
+    for block in &mut expected {
+        block.item_instance_id = next as u32;
+        next += 1;
+    }
+    assert_eq!(standing(&restored), expected);
+    assert_eq!(restored.inventory_state().next_instance_id, Some(next));
+    let again = Gameplay::load(&content.0, Some(restored.state())).unwrap();
+    assert_eq!(again.state(), restored.state());
+
+    saved.inventory.items.last_mut().unwrap().definition_id = KIT_BLOCK;
+    let error = Gameplay::load(&content.0, Some(saved)).err().unwrap();
+    assert!(error.to_string().contains("PlacedInstanceStillOwned"));
+}
+
 #[test]
 fn kit_ids_skip_an_id_a_lot_already_holds() {
     // A pre-condo save with no id counter whose lot-1 fixture holds the id just above the bag's

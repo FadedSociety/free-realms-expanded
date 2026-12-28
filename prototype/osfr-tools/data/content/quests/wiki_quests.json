@@ -6572,8 +6572,12 @@
             }
           ],
           "lines": [
-            { "text_id": 16132 },
-            { "text_id": 16134 }
+            {
+              "text_id": 16132
+            },
+            {
+              "text_id": 16134
+            }
           ],
           "npc_id": 9500000218
         },
@@ -13937,7 +13941,13 @@
           "id": 1,
           "text_string_id": 16713,
           "in_fight": 14057,
-          "kinds": [930028, 1405701, 1405702, 1405703, 2714],
+          "kinds": [
+            930028,
+            1405701,
+            1405702,
+            1405703,
+            2714
+          ],
           "count": 12,
           "source": [
             {
@@ -21876,7 +21886,9 @@
       "description_string_id": 45067,
       "end_text_string_id": 45069,
       "giver_npc_id": 9500000189,
-      "prerequisite_quest_ids": [3954823],
+      "prerequisite_quest_ids": [
+        3954823
+      ],
       "objectives": [
         {
           "kind": "collect_node",
@@ -21885,9 +21897,18 @@
           "node_type": "quest-tanglewood-axes",
           "quantity": 10,
           "source": [
-            {"kind": "wiki", "evidence": "I'm Chopping Mad (wiki:fr_quest_i_m_chopping_mad_aeb94e), Collect several axes (0/10)."},
-            {"kind": "client", "evidence": "Global.Text 46905–6 and 116115 specify axes inside Tanglewood Fort."},
-            {"kind": "reconstructed", "evidence": "(R) Use the client Crate of Axes label 386280 for ten individual pickups by the fort's lumber and smithing supplies. No recovered text identifies a carrier, drop chance or precise sites."}
+            {
+              "kind": "wiki",
+              "evidence": "I'm Chopping Mad (wiki:fr_quest_i_m_chopping_mad_aeb94e), Collect several axes (0/10)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 46905–6 and 116115 specify axes inside Tanglewood Fort."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use the client Crate of Axes label 386280 for ten individual pickups by the fort's lumber and smithing supplies. No recovered text identifies a carrier, drop chance or precise sites."
+            }
           ]
         },
         {
@@ -21895,26 +21916,55 @@
           "id": 2,
           "text_string_id": 45020,
           "npc_id": 9500000189,
-          "source": [{"kind": "wiki", "evidence": "wiki:fr_quest_i_m_chopping_mad_aeb94e: Return to Old Corky (Global.Text 45020)."}]
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "wiki:fr_quest_i_m_chopping_mad_aeb94e: Return to Old Corky (Global.Text 45020)."
+            }
+          ]
         }
       ],
-      "rewards": [{
-        "coins": 135,
-        "items": [{
-          "definition_id": 55357,
-          "count": 1,
+      "rewards": [
+        {
+          "coins": 135,
+          "items": [
+            {
+              "definition_id": 55357,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Fanbyte fr_item_Faintly_Glowing_Pink_Diamond_Shard_7de9e303: I'm Chopping Mad, Flair Shards slot."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) Match the older Pink Diamond name to the client Faintly Glowing Pink Flair Shard (Global.Text 386229, item 55357) by color, intensity and slot. The exact rename is not documented."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
           "source": [
-            {"kind": "wiki", "evidence": "Fanbyte fr_item_Faintly_Glowing_Pink_Diamond_Shard_7de9e303: I'm Chopping Mad, Flair Shards slot."},
-            {"kind": "reconstructed", "evidence": "(R) Match the older Pink Diamond name to the client Faintly Glowing Pink Flair Shard (Global.Text 386229, item 55357) by color, intensity and slot. The exact rename is not documented."}
+            {
+              "kind": "wiki",
+              "evidence": "wiki:fr_quest_i_m_chopping_mad_aeb94e: 135 coins and one Faintly Glowing Pink Diamond Shard."
+            }
           ]
-        }],
-        "job_xp": {},
-        "source": [{"kind": "wiki", "evidence": "wiki:fr_quest_i_m_chopping_mad_aeb94e: 135 coins and one Faintly Glowing Pink Diamond Shard."}]
-      }],
+        }
+      ],
       "source": [
-        {"kind": "wiki", "evidence": "I'm Chopping Mad (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_i_m_chopping_mad_aeb94e), after Button Down Mushrooms. Fanbyte Old Corky 36627093 and Tanglewood Fort 2fe702e6 link this quest."},
-        {"kind": "client", "evidence": "Global.Text 45065–7 Old Corky's appeal and 45069 closing; reminder 101987."},
-        {"kind": "reconstructed", "evidence": "(R) Local quest key 3958600; personal collection in bw_tanglewood_fort zone 1227, not a battle win or a kill."}
+        {
+          "kind": "wiki",
+          "evidence": "I'm Chopping Mad (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_i_m_chopping_mad_aeb94e), after Button Down Mushrooms. Fanbyte Old Corky 36627093 and Tanglewood Fort 2fe702e6 link this quest."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 45065–7 Old Corky's appeal and 45069 closing; reminder 101987."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local quest key 3958600; personal collection in bw_tanglewood_fort zone 1227, not a battle win or a kill."
+        }
       ],
       "enabled": true
     },
@@ -38603,7 +38653,10 @@
             }
           ],
           "in_fight": 14055,
-          "kinds": [46032, 34050],
+          "kinds": [
+            46032,
+            34050
+          ],
           "count": 5
         },
         {
@@ -39486,7 +39539,9 @@
             }
           ],
           "in_fight": 14007,
-          "kinds": [1400702],
+          "kinds": [
+            1400702
+          ],
           "count": 6
         },
         {
@@ -45395,8 +45450,14 @@
           "node_type": "quest-joey-q3958560",
           "quantity": 1,
           "source": [
-            {"kind": "wiki", "evidence": "fr_quest_Lost_Little_Joey_03a6c54d.html and fr_mob_Joey_the_Lost_d878961b.html: find Joey near the maze exit while the quest is active."},
-            {"kind": "reconstructed", "evidence": "(R) A personal talk-cursor interaction in Treeleaf's Retreat, not an overworld visit or a dungeon win. Global.Text 18073 is Joey's response."}
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Lost_Little_Joey_03a6c54d.html and fr_mob_Joey_the_Lost_d878961b.html: find Joey near the maze exit while the quest is active."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) A personal talk-cursor interaction in Treeleaf's Retreat, not an overworld visit or a dungeon win. Global.Text 18073 is Joey's response."
+            }
           ]
         },
         {
@@ -45404,7 +45465,12 @@
           "id": 2,
           "text_string_id": 37636,
           "npc_id": 9600000050,
-          "source": [{"kind": "client", "evidence": "Global.Text 37636–7: tell Mary that Joey is okay."}]
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 37636–7: tell Mary that Joey is okay."
+            }
+          ]
         }
       ],
       "rewards": [
@@ -45412,12 +45478,23 @@
           "coins": 75,
           "items": [],
           "job_xp": {},
-          "source": [{"kind": "wiki", "evidence": "Lost Little Joey (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_lost_little_joey_38810e): 75 coins."}]
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Lost Little Joey (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_lost_little_joey_38810e): 75 coins."
+            }
+          ]
         }
       ],
       "source": [
-        {"kind": "wiki", "evidence": "fr_quest_Lost_Little_Joey_03a6c54d.html: Mary in Bristlewood, find Joey and return."},
-        {"kind": "client", "evidence": "Global.Text 17283–4, 24916 and 9632: title, journal, Mary's offer and thanks."}
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Lost_Little_Joey_03a6c54d.html: Mary in Bristlewood, find Joey and return."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 17283–4, 24916 and 9632: title, journal, Mary's offer and thanks."
+        }
       ],
       "description_string_id": 17284,
       "intro_text_string_id": 24916,
@@ -45437,8 +45514,14 @@
           "node_type": "quest-dirt-pile-q3958561",
           "quantity": 4,
           "source": [
-            {"kind": "wiki", "evidence": "fr_quest_Peer_Pressure_52d7b9c3.html: find four dirt piles in Treeleaf's Retreat."},
-            {"kind": "client", "evidence": "Global.Text 390450, 390452–3 and 390455–7: the planting interaction is on the Dirt Pile, not a hostile plant."}
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_Peer_Pressure_52d7b9c3.html: find four dirt piles in Treeleaf's Retreat."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390450, 390452–3 and 390455–7: the planting interaction is on the Dirt Pile, not a hostile plant."
+            }
           ]
         },
         {
@@ -45446,23 +45529,51 @@
           "id": 2,
           "text_string_id": 390909,
           "npc_id": 9500000147,
-          "source": [{"kind": "client", "evidence": "Global.Text 390909: return to Jenny Greenteeth."}]
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 390909: return to Jenny Greenteeth."
+            }
+          ]
         }
       ],
       "rewards": [
         {
           "coins": 8,
           "items": [
-            {"definition_id": 11008, "count": 5, "source": [{"kind": "wiki", "evidence": "fr_quest_Peer_Pressure_52d7b9c3.html: five Frag Orbs."}]}
+            {
+              "definition_id": 11008,
+              "count": 5,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "fr_quest_Peer_Pressure_52d7b9c3.html: five Frag Orbs."
+                }
+              ]
+            }
           ],
           "job_xp": {},
-          "source": [{"kind": "wiki", "evidence": "Peer Pressure (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_peer_pressure_33e648): eight coins and five Frag Orbs."}]
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Peer Pressure (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_peer_pressure_33e648): eight coins and five Frag Orbs."
+            }
+          ]
         }
       ],
       "source": [
-        {"kind": "wiki", "evidence": "fr_quest_Peer_Pressure_52d7b9c3.html: members only, repeatable, from Jenny Greenteeth in Thistlerow."},
-        {"kind": "client", "evidence": "Global.Text 390451, 390904, 390906 and 390907: title, offer, journal and closing."},
-        {"kind": "reconstructed", "evidence": "(R) Repeat interval unspecified; use the daily repeat convention."}
+        {
+          "kind": "wiki",
+          "evidence": "fr_quest_Peer_Pressure_52d7b9c3.html: members only, repeatable, from Jenny Greenteeth in Thistlerow."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 390451, 390904, 390906 and 390907: title, offer, journal and closing."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Repeat interval unspecified; use the daily repeat convention."
+        }
       ],
       "description_string_id": 390906,
       "intro_text_string_id": 390904,
@@ -45486,9 +45597,18 @@
           "in_fight": 13050,
           "count": 4,
           "source": [
-            {"kind": "wiki", "evidence": "wiki:fr_quest_oakheart_s_heart_602fbb: defeat Shamans in the Trail of Betrayal to collect four Magic Pouches."},
-            {"kind": "client", "evidence": "Global.Text 24803, 16594, 16671 and 101824 specify Troll Shamans; 15971 instead names Summoners."},
-            {"kind": "reconstructed", "evidence": "(R) One quest-only pouch per Troll Shaman defeat. Keep the count across runs; the Summoner is a separate enemy."}
+            {
+              "kind": "wiki",
+              "evidence": "wiki:fr_quest_oakheart_s_heart_602fbb: defeat Shamans in the Trail of Betrayal to collect four Magic Pouches."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 24803, 16594, 16671 and 101824 specify Troll Shamans; 15971 instead names Summoners."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One quest-only pouch per Troll Shaman defeat. Keep the count across runs; the Summoner is a separate enemy."
+            }
           ]
         },
         {
@@ -45496,22 +45616,47 @@
           "id": 2,
           "text_string_id": 16674,
           "npc_id": 9500000188,
-          "source": [{"kind": "client", "evidence": "Global.Text 16674–5: return the Magic Pouches to Oakheart."}]
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 16674–5: return the Magic Pouches to Oakheart."
+            }
+          ]
         }
       ],
       "rewards": [
         {
           "coins": 45,
           "items": [
-            {"definition_id": 3084, "count": 5, "source": [{"kind": "wiki", "evidence": "wiki:fr_quest_oakheart_s_heart_602fbb: five Medium Replenishment Potions."}]}
+            {
+              "definition_id": 3084,
+              "count": 5,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "wiki:fr_quest_oakheart_s_heart_602fbb: five Medium Replenishment Potions."
+                }
+              ]
+            }
           ],
           "job_xp": {},
-          "source": [{"kind": "wiki", "evidence": "Oakheart's Heart (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_oakheart_s_heart_602fbb): 45 coins and five potions."}]
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Oakheart's Heart (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_oakheart_s_heart_602fbb): 45 coins and five potions."
+            }
+          ]
         }
       ],
       "source": [
-        {"kind": "wiki", "evidence": "wiki:fr_quest_oakheart_s_heart_602fbb: first of Oakheart's three Bristlewood quests."},
-        {"kind": "client", "evidence": "Global.Text 16593, 24803, 16671 and 16676: title, offer, journal and closing."}
+        {
+          "kind": "wiki",
+          "evidence": "wiki:fr_quest_oakheart_s_heart_602fbb: first of Oakheart's three Bristlewood quests."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 16593, 24803, 16671 and 16676: title, offer, journal and closing."
+        }
       ],
       "description_string_id": 16671,
       "intro_text_string_id": 24803,
@@ -45522,7 +45667,9 @@
       "id": 3958563,
       "title_string_id": 16681,
       "giver_npc_id": 9500000188,
-      "prerequisite_quest_ids": [3958562],
+      "prerequisite_quest_ids": [
+        3958562
+      ],
       "objectives": [
         {
           "kind": "defeat",
@@ -45531,7 +45678,12 @@
           "model_id": 1400305,
           "in_fight": 14003,
           "count": 1,
-          "source": [{"kind": "wiki", "evidence": "wiki:fr_quest_oakheart_s_bigger_better_heart_7bb356: find the earth core from the Earth Elemental."}]
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "wiki:fr_quest_oakheart_s_bigger_better_heart_7bb356: find the earth core from the Earth Elemental."
+            }
+          ]
         },
         {
           "kind": "defeat",
@@ -45540,7 +45692,12 @@
           "model_id": 1400306,
           "in_fight": 14003,
           "count": 1,
-          "source": [{"kind": "client", "evidence": "Global.Text 92234–5: the second elemental core is water."}]
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 92234–5: the second elemental core is water."
+            }
+          ]
         },
         {
           "kind": "defeat",
@@ -45549,7 +45706,12 @@
           "model_id": 1400307,
           "in_fight": 14003,
           "count": 1,
-          "source": [{"kind": "client", "evidence": "Global.Text 92237–8: the third elemental core is fire."}]
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 92237–8: the third elemental core is fire."
+            }
+          ]
         },
         {
           "kind": "defeat",
@@ -45558,30 +45720,63 @@
           "model_id": 1400308,
           "in_fight": 14003,
           "count": 1,
-          "source": [{"kind": "client", "evidence": "Global.Text 92239–40: the fourth elemental core is air."}]
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 92239–40: the fourth elemental core is air."
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
           "id": 5,
           "text_string_id": 16674,
           "npc_id": 9500000188,
-          "source": [{"kind": "client", "evidence": "Global.Text 16674 and 16697: return the cores to Oakheart."}]
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 16674 and 16697: return the cores to Oakheart."
+            }
+          ]
         }
       ],
       "rewards": [
         {
           "coins": 45,
           "items": [
-            {"definition_id": 3021, "count": 5, "source": [{"kind": "wiki", "evidence": "wiki:fr_quest_oakheart_s_bigger_better_heart_7bb356: five Medium Health Potions."}]}
+            {
+              "definition_id": 3021,
+              "count": 5,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "wiki:fr_quest_oakheart_s_bigger_better_heart_7bb356: five Medium Health Potions."
+                }
+              ]
+            }
           ],
           "job_xp": {},
-          "source": [{"kind": "wiki", "evidence": "Oakheart's Bigger, Better Heart (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_oakheart_s_bigger_better_heart_7bb356): 45 coins and five potions."}]
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Oakheart's Bigger, Better Heart (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_oakheart_s_bigger_better_heart_7bb356): 45 coins and five potions."
+            }
+          ]
         }
       ],
       "source": [
-        {"kind": "wiki", "evidence": "wiki:fr_quest_oakheart_s_bigger_better_heart_7bb356: after Oakheart's Heart, recover all four cores from elementals in Briarheart Caverns."},
-        {"kind": "client", "evidence": "Global.Text 16681–2, 24804, 101826 and 9607: title, journal, offer, reminder and closing."},
-        {"kind": "reconstructed", "evidence": "(R) Credit each core only on its corresponding elemental's defeat; no inventory item or dungeon-clear substitute."}
+        {
+          "kind": "wiki",
+          "evidence": "wiki:fr_quest_oakheart_s_bigger_better_heart_7bb356: after Oakheart's Heart, recover all four cores from elementals in Briarheart Caverns."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 16681–2, 24804, 101826 and 9607: title, journal, offer, reminder and closing."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Credit each core only on its corresponding elemental's defeat; no inventory item or dungeon-clear substitute."
+        }
       ],
       "description_string_id": 16682,
       "intro_text_string_id": 24804,
@@ -45592,7 +45787,9 @@
       "id": 3958564,
       "title_string_id": 17170,
       "giver_npc_id": 9500000188,
-      "prerequisite_quest_ids": [3958563],
+      "prerequisite_quest_ids": [
+        3958563
+      ],
       "objectives": [
         {
           "kind": "defeat",
@@ -45602,8 +45799,14 @@
           "in_fight": 14067,
           "count": 1,
           "source": [
-            {"kind": "wiki", "evidence": "wiki:fr_quest_oakheart_s_missing_something_2f46cf: defeat Treeleaf Hedge for a splinter."},
-            {"kind": "client", "evidence": "Global.Text 17175, 22357, 101828: a splinter from Oakheart's brother, not a generic plant."}
+            {
+              "kind": "wiki",
+              "evidence": "wiki:fr_quest_oakheart_s_missing_something_2f46cf: defeat Treeleaf Hedge for a splinter."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 17175, 22357, 101828: a splinter from Oakheart's brother, not a generic plant."
+            }
           ]
         },
         {
@@ -45611,22 +45814,47 @@
           "id": 2,
           "text_string_id": 16690,
           "npc_id": 9500000188,
-          "source": [{"kind": "client", "evidence": "Global.Text 16690 and 17188: return Treeleaf's splinter to Oakheart."}]
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 16690 and 17188: return Treeleaf's splinter to Oakheart."
+            }
+          ]
         }
       ],
       "rewards": [
         {
           "coins": 113,
           "items": [
-            {"definition_id": 3021, "count": 5, "source": [{"kind": "wiki", "evidence": "wiki:fr_quest_oakheart_s_missing_something_2f46cf: five Medium Health Potions."}]}
+            {
+              "definition_id": 3021,
+              "count": 5,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "wiki:fr_quest_oakheart_s_missing_something_2f46cf: five Medium Health Potions."
+                }
+              ]
+            }
           ],
           "job_xp": {},
-          "source": [{"kind": "wiki", "evidence": "Oakheart's Missing Something... (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_oakheart_s_missing_something_2f46cf): 113 coins and five potions."}]
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Oakheart's Missing Something... (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_oakheart_s_missing_something_2f46cf): 113 coins and five potions."
+            }
+          ]
         }
       ],
       "source": [
-        {"kind": "wiki", "evidence": "wiki:fr_quest_oakheart_s_missing_something_2f46cf: follows Oakheart's Bigger, Better Heart; return to Oakheart."},
-        {"kind": "client", "evidence": "Global.Text 17170–1, 24805 and 9807: title, journal, offer and closing."}
+        {
+          "kind": "wiki",
+          "evidence": "wiki:fr_quest_oakheart_s_missing_something_2f46cf: follows Oakheart's Bigger, Better Heart; return to Oakheart."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 17170–1, 24805 and 9807: title, journal, offer and closing."
+        }
       ],
       "description_string_id": 17171,
       "intro_text_string_id": 24805,

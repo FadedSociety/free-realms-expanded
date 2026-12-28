@@ -53,6 +53,29 @@ const CLEARS: &[(u32, &[u32])] = &[
 ];
 
 const CATASTROPHE: u32 = 3_957_934;
+// The late Ninja chapter spans both dungeon doors and single-room starters.
+const NINJA_BOUNTIES: &[(u32, &[u32])] = &[
+    (3958601, &[14057]), (3958602, &[13052]), (3958603, &[14012]),
+    (3958604, &[13032]), (3958606, &[14024]), (3958607, &[13050]),
+    (3958608, &[14008]), (3958611, &[14011]), (3958612, &[14100]),
+    (3958613, &[14090]), (3958614, &[14050]), (3958615, &[14067]),
+    (3958616, &[13007]), (3958617, &[14075]), (3958618, &[14104]),
+];
+
+const CAMP_BATTLES: &[(u32, &[u32])] = &[
+    (3957927, &[14116]), (3958510, &[14115]), (3958536, &[14115]), (3958537, &[14116]),
+];
+
+#[test]
+fn ninja_bounties_require_the_named_enemy_and_return_to_the_giver() {
+    check_battles(NINJA_BOUNTIES, "Ninja bounties");
+}
+
+#[test]
+fn camp_bigfoot_defense_and_lair_pay_the_story_and_daily_clears() {
+    check_battles(CAMP_BATTLES, "camp Bigfoot");
+}
+
 const SECRET_INGREDIENT: u32 = 3_958_158;
 const EYE: u32 = 3_958_528;
 const EGGS: u32 = 3_958_529;
@@ -161,6 +184,7 @@ pub(super) fn route(id: u32) -> Option<&'static [u32]> {
         3030042 => return Some(&[14008, 14008, 14008, 14052]),
         3010005 => return Some(&[14076]),
         3010007 | 3010008 | 3010011 => return Some(&[14010]),
+        3030043 => return Some(&[14045, 13052]),
         3010010 => return Some(&[14017, 13003, 13003, 13003]),
         3010026 => return Some(&[14050]),
         3010027 => return Some(&[14011]),
@@ -183,7 +207,8 @@ pub(super) fn route(id: u32) -> Option<&'static [u32]> {
         3160033 => return Some(&[14003]),
         _ => {}
     }
-    [ROUTES, BOSS_ROUTES, CLEARS, CAVE, SAMPLES, HUNTS, FIELD_RUNS, DROPS, world_hunts::ROUTES]
+    [ROUTES, BOSS_ROUTES, CLEARS, CAVE, SAMPLES, HUNTS, FIELD_RUNS, DROPS,
+        NINJA_BOUNTIES, CAMP_BATTLES, world_hunts::ROUTES]
         .into_iter().flatten().find(|r| r.0 == id).map(|r| r.1)
 }
 
@@ -551,7 +576,7 @@ fn jeni_and_sampson_keep_the_investigation_in_snowhill() {
         let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
         client.at = at;
         play_route(&mut client, quest, giver, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        client.reload_paid(&fixture, quest.id);
         assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
     }
     assert_eq!(ring(&client), before + 1);
@@ -584,7 +609,7 @@ fn sampson_opens_after_his_reply_and_the_mayor_sends_us_back_to_jeni() {
         let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
         client.at = at;
         play_route(&mut client, quest, giver, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        client.reload_paid(&fixture, quest.id);
         assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
         assert!(!client.game.can_join_group_battle(14112));
     }
@@ -625,7 +650,7 @@ fn warrior_warm_up_and_four_haven_visits_lead_to_steele() {
         let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
         client.at = at;
         play_route(&mut client, quest, giver, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        client.reload_paid(&fixture, quest.id);
         assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
     }
 }
@@ -645,7 +670,7 @@ fn hive_first_aid_needs_ten_separate_patients_before_naia_sends_us_to_gordon() {
     for id in [3090002, 3090003] {
         client.at = at.clone();
         play_route(&mut client, &book.records[&id], naia, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        client.reload_paid(&fixture, id);
         assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
         assert!(client.game.state().npc_quests.unwrap().rescues.is_empty());
     }
@@ -719,7 +744,7 @@ fn bat_cave_rescue_leads_to_ty_without_requiring_a_clear_or_a_bounty() {
         let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
         client.at = at;
         play_route(&mut client, quest, giver, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        client.reload_paid(&fixture, quest.id);
         assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
         assert_eq!(boots(&client), before + 1);
         assert!(client.game.state().npc_quests.unwrap().rescues.is_empty());
@@ -779,6 +804,26 @@ fn bat_cave_distinct_rescues_survive_reload_and_abandonment_releases_them() {
     }
 }
 
+fn complete_contract(
+    client: &mut Client,
+    fixture: &Fixture,
+    quest: &RawQuest,
+    giver: u64,
+    nodes: &std::cell::OnceCell<osfr_tools::harvest_nodes::GatheringNodes>,
+) {
+    let at = client.at.clone();
+    client.game.set_event_clock(Some(gates::OPEN_MS));
+    play_route(client, quest, giver, nodes, 1);
+    let paid = fixture.paid_save(&client.game, &client.at, quest.id, 1, "story");
+    let hours = shipped().engine.repeat_hours(quest.id).expect("daily contract");
+    let due = gates::OPEN_MS + u64::from(hours) * 3_600_000;
+    *client = gates::replay(fixture, paid, quest, due, at);
+    play_route(client, quest, giver, nodes, 2);
+    let paid = fixture.paid_save(&client.game, &client.at, quest.id, 2, "story");
+    assert_eq!(paid.npc_quests.as_ref().unwrap().repeats.get(quest.id).unwrap().last * 1000, due);
+    client.game = fixture.game(Some(paid));
+}
+
 #[test]
 fn ree_contracts_open_during_training_and_count_the_right_enemies_across_visits() {
     let fixture = battle_fixture().with_bulk_quests();
@@ -800,8 +845,7 @@ fn ree_contracts_open_during_training_and_count_the_right_enemies_across_visits(
         let quest = &book.records[&contract];
         let (at, ree) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
         client.at = at;
-        play_route(&mut client, quest, ree, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        complete_contract(&mut client, &fixture, quest, ree, &nodes);
         assert_eq!(quest_status(&client.game, contract), QuestStatus::Completed);
         assert_eq!(quest_status(&client.game, milestone), QuestStatus::Active);
         assert_eq!(counts(&client.game, milestone)[0], 1, "Ree is not the trainer turn-in");
@@ -859,8 +903,7 @@ fn eddie_offers_the_club_and_smuggler_contracts_while_training() {
         assert!(client.send(quest_reply(gate, true)).unwrap().changed);
         assert_eq!(counts(&client.game, gate), [0; 3]);
         client.at = town;
-        play_route(&mut client, quest, eddie, &std::cell::OnceCell::new(), 1);
-        client.game = fixture.reload_serialized(&client.game);
+        complete_contract(&mut client, &fixture, quest, eddie, &std::cell::OnceCell::new());
         assert_eq!(quest_status(&client.game, contract), QuestStatus::Completed);
         assert_eq!(counts(&client.game, gate)[1..], [1, 0], "the trainer still needs the report");
     }
@@ -892,8 +935,7 @@ fn fernando_contracts_open_during_training_and_pay_for_each_distinct_hunt() {
         let quest = &book.records[&contract];
         let (at, fernando) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
         client.at = at;
-        play_route(&mut client, quest, fernando, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        complete_contract(&mut client, &fixture, quest, fernando, &nodes);
         assert_eq!(quest_status(&client.game, contract), QuestStatus::Completed);
         assert_eq!(counts(&client.game, milestone)[1..], [1, 0], "training report remains separate");
     }
@@ -919,7 +961,7 @@ fn merigold_to_andrew_pays_the_highroad_branch_and_requires_petras_silver() {
             assert_eq!(giver, 9_000_000_402, "Merigold, not the older Harold offer");
         }
         play_route(&mut client, quest, giver, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        client.reload_paid(&fixture, quest.id);
         assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
     }
 }
@@ -948,7 +990,7 @@ fn yaren_needs_one_fireball_a_rescue_conversation_and_both_snowhill_reports() {
             let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
             client.at = at;
             play_route(&mut client, quest, giver, &nodes, 1);
-            client.game = fixture.reload_serialized(&client.game);
+            client.reload_paid(&fixture, quest.id);
             client.game.apply_identity(&identity).unwrap();
             assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
             assert_eq!(shoes(&client), [wearable + 1, wrong], "one wearable pair, paid once");
@@ -958,6 +1000,7 @@ fn yaren_needs_one_fireball_a_rescue_conversation_and_both_snowhill_reports() {
 
 #[test]
 fn jarvies_soup_and_the_lost_wand_lead_back_to_osgood() {
+    let geomancer = DOORS.entrances.iter().find(|d| d.fight == Some(14118)).unwrap();
     let fixture = battle_fixture().with_bulk_quests();
     add_battles(&fixture);
     add_combat_kits(&fixture);
@@ -977,19 +1020,19 @@ fn jarvies_soup_and_the_lost_wand_lead_back_to_osgood() {
         let [legs, wrong, wands] = items(&c);
         assert_eq!(c.game.npc_model(9_600_000_315), None);
         assert_eq!(c.game.npc_model(9_000_000_154), Some(221));
-        assert_eq!(c.game.npc_model(100_003_100_038), None);
+        assert_eq!(c.game.npc_model(geomancer.guid), None);
         for id in [3160014, 3160015, 3160016] {
             let quest = &book.records[&id];
             let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
             c.at = at;
             play_route(&mut c, quest, giver, &nodes, 1);
-            c.game = fixture.reload_serialized(&c.game);
+            c.reload_paid(&fixture, quest.id);
             c.game.apply_identity(&identity).unwrap();
             assert_eq!(quest_status(&c.game, id), QuestStatus::Completed);
             assert_eq!(items(&c), [legs + 1, wrong, wands + u32::from(id >= 3160015)]);
             assert_eq!(c.game.npc_model(9_600_000_315), None);
             assert_eq!(c.game.npc_model(9_000_000_154), Some(221));
-            assert_eq!(c.game.npc_model(100_003_100_038), None);
+            assert_eq!(c.game.npc_model(geomancer.guid), None);
         }
         let (at, osgood) = book.giver(CHARACTER, 9_000_000_164).unwrap();
         c.at = at;
@@ -1015,10 +1058,11 @@ fn lost_student_abandon_restores_the_home_student_and_closes_the_search() {
     soup.profiles.as_mut().unwrap().experience.insert(43, curves[&43].xp_for(20));
     seed_quest(&mut soup, 3160014, QuestStatus::Active, &[1, 1, 0, 0, 0, 0, 0]);
     let mut other = fixture.game(Some(soup));
-    let fork = character_at_for(CHARACTER, 0, [-582.0, -0.6, -741.0]);
+    let geomancer = DOORS.entrances.iter().find(|d| d.fight == Some(14118)).unwrap();
+    let fork = character_at_for(CHARACTER, 0, geomancer.at);
     other.initialize_world(&fork, 1000).unwrap();
-    assert_eq!(other.npc_model(100_003_100_038), Some(191));
-    let card = send(&mut other, &fork, &npc_interact(100_003_100_038), 1100);
+    assert_eq!(other.npc_model(geomancer.guid), Some(191));
+    let card = send(&mut other, &fork, &npc_interact(geomancer.guid), 1100);
     // The quest card can be previewed; the authoritative job check is on Go.
     let details = card.replies.iter().find(|p| p.starts_with(&[41, 0, 114, 0])).unwrap();
     let go = send(&mut other, &fork, &quest_battle::battle::go(details), 1200);
@@ -1075,8 +1119,12 @@ fn bullseye_returns_to_talk_then_bilter_pays_for_twelve_fort_seesharps() {
         let quest = &book.records[&id];
         let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
         client.at = at;
-        play_route(&mut client, quest, giver, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        if id == 3010034 {
+            complete_contract(&mut client, &fixture, quest, giver, &nodes);
+        } else {
+            play_route(&mut client, quest, giver, &nodes, 1);
+            client.reload_paid(&fixture, quest.id);
+        }
         assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
         assert_eq!(client.game.npc_model(bullseye), Some(425));
         assert_eq!(gateway_vendor::count_definition(client.game.inventory_state(), 11453), 1);
@@ -1103,12 +1151,40 @@ fn bullseye_exchanges_six_clusters_and_one_paid_string_for_his_bow() {
     client.game.set_game_rules(GameRuleSet::new(MembershipState::new(true, None), RulePolicy::default()));
     assert_eq!(client.game.npc_model(giver), Some(425));
     play_route(&mut client, quest, giver, &std::cell::OnceCell::new(), 1);
-    client.game = fixture.reload_serialized(&client.game);
+    client.reload_paid(&fixture, quest.id);
     assert_eq!(quest_status(&client.game, quest.id), QuestStatus::Completed);
     let bag = client.game.inventory_state();
     assert_eq!(bag.coins, 12_000);
     assert_eq!(gateway_vendor::count_definition(bag, 45094), 0);
     assert_eq!(gateway_vendor::count_definition(bag, 48321), 1);
+}
+
+#[test]
+fn paying_your_dues_requires_both_hunts_and_smittys_handle_before_the_rumbler() {
+    use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};
+    let fixture = battle_fixture().with_bulk_quests();
+    add_battles(&fixture);
+    add_combat_kits(&fixture);
+    let book = shipped();
+    let quest = &book.records[&3030043];
+    let (mut state, _) = book.eligible(&fixture.game(None).state(), &[quest.id]);
+    seed_active_profile(&mut state, 43, &[]);
+    quest_loadout::equip_weapon_id(&mut state, 43, 75042);
+    let curves = osfr_tools::profiles::load_curves(fixture.path()).unwrap();
+    state.profiles.as_mut().unwrap().experience.insert(43, curves[&43].xp_for(20));
+    state.inventory.coins = 24_000;
+    let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
+    let mut client = Client::new(fixture.game(Some(state)), at);
+    client.game.set_game_rules(GameRuleSet::new(MembershipState::new(true, None), RulePolicy::default()));
+    let owned = |c: &Client| gateway_vendor::count_definition(c.game.inventory_state(), 48320);
+    let before = owned(&client);
+    play_route(&mut client, quest, giver, &std::cell::OnceCell::new(), 1);
+    let wallet = client.game.inventory_state().coins;
+    client.reload_paid(&fixture, quest.id);
+    assert_eq!(quest_status(&client.game, quest.id), QuestStatus::Completed);
+    assert_eq!(counts(&client.game, quest.id), [10, 10, 1, 1, 1]);
+    assert_eq!(client.game.inventory_state().coins, wallet);
+    assert_eq!(owned(&client), before + 1);
 }
 
 #[test]
@@ -1131,7 +1207,7 @@ fn ironfist_to_hailstorm_keeps_sven_missing_until_karin_receives_the_report() {
         let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
         client.at = at;
         play_route(&mut client, quest, giver, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        client.reload_paid(&fixture, quest.id);
         assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
         assert_eq!(client.game.npc_model(sven), (id == 3160033).then_some(312));
         // Fardreamer is an unmodeled reference, not a second outdoor actor.
@@ -1160,7 +1236,7 @@ fn michi_sends_us_to_howling_hills_only_after_catching_nenjai() {
     for id in [3110022, 3110023] {
         client.at = at.clone();
         play_route(&mut client, &book.records[&id], michi, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        client.reload_paid(&fixture, id);
         assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
     }
     assert_eq!(pieces(&client), before.map(|count| count + 1));
@@ -1191,7 +1267,7 @@ fn buyers_to_bullseye_tracks_the_hidden_pair_and_both_vale_bosses() {
         assert_eq!(client.game.npc_model(9_500_000_229), None);
         assert_eq!(client.game.npc_model(9_500_002_006), None);
         play_route(&mut client, q, giver, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        client.reload_paid(&fixture, q.id);
         assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
         for (&item, old) in gear.iter().zip(before) {
             assert_eq!(owned(&client, item), old + 1, "quest {id} item {item}");
@@ -1232,7 +1308,7 @@ fn wizard_from_level_ten_to_fifteen_requires_both_researchers_not_the_optional_c
         let count = |c: &Client, item| gateway_vendor::count_definition(c.game.inventory_state(), item);
         let expected = prize.map(|item| (item, count(&client, item) + 1));
         play_route(&mut client, q, giver, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        client.reload_paid(&fixture, q.id);
         assert_eq!(quest_status(&client.game, id), QuestStatus::Completed);
         if let Some((item, amount)) = expected {
             assert_eq!(count(&client, item), amount, "quest {id} after reconnect");
@@ -1248,6 +1324,7 @@ fn callie_to_iliya_uses_one_journal_and_checks_each_member_card() {
     add_battles(&fixture);
     fixture.copy_content("quest_nodes.json");
     fixture.copy_content(osfr_tools::artifact_hunt::CONTENT_FILE);
+    fixture.copy_content("minigame_rewards.json");
     let mut state = fixture.game(None).state();
     seed_active_profile(&mut state, 43, &[]);
     quest_loadout::equip_weapon(&mut state, 43);
@@ -1303,7 +1380,7 @@ fn callie_to_iliya_uses_one_journal_and_checks_each_member_card() {
             assert!(tools.iter().all(|tool| client.game.npc_model(tool.guid).is_none()));
         }
         play_route(&mut client, quest, giver, &nodes, 1);
-        client.game = fixture.reload_serialized(&client.game);
+        client.reload_paid(&fixture, quest.id);
         if id == CONSUMED {
             assert_eq!(client.game.npc_model(100_003_100_032), None);
             assert!(!client.game.can_join_group_battle(14105));
@@ -1734,6 +1811,65 @@ impl Client {
         quest_battle::kill_target(&mut self.game, arena, &mut self.now, enemy)
     }
 
+    fn escort_to_brutus(&mut self, arena: &mut CharacterState, fight: &Fight) {
+        use osfr_tools::startup_world::parse_add_npc;
+        let actor = |key: &str| {
+            let slot = fight.roster.iter().position(|a| a.key == key).unwrap();
+            (fight.guid(Some(slot)), fight.roster[slot].spot)
+        };
+        let (sentry, start) = actor("sentry");
+        arena.position = start;
+        self.now += 500;
+        send(&mut self.game, arena, &npc_interact(sentry), self.now);
+        for text in [15637, 15709] {
+            self.now += 10;
+            send(&mut self.game, arena, &npc_quest_chain::dialogue_choice(text), self.now);
+            self.now += 10;
+            send(&mut self.game, arena, &[26, 0, 4, 0], self.now);
+        }
+        let (leader, lead) = actor("captain_1");
+        let (traitor, meeting) = actor("traitor");
+        let towers = ["archer_1", "archer_2", "archer_3", "archer_4"].map(|key| actor(key).0);
+        let mut captured = Vec::new();
+        arena.position = lead;
+        // Stay with the moving captain through all four legs. Each capture
+        // activates its tower sentry; only the last one reveals Brutus.
+        for _ in 0..2600 {
+            self.now += 250;
+            let tick = self.game.tick(arena, self.now).unwrap();
+            for p in &tick.replies {
+                if p.starts_with(&[125, 0]) && p[2..10] == leader.to_le_bytes() {
+                    arena.position = [10, 14, 18].map(|i| f32::from_le_bytes(p[i..i+4].try_into().unwrap()));
+                }
+            }
+            let mut revealed = false;
+            for spawn in tick.replies.iter().filter_map(|p| parse_add_npc(p).ok()) {
+                if towers.contains(&spawn.actor_id) {
+                    captured.push(spawn.actor_id);
+                }
+                revealed |= spawn.actor_id == traitor;
+            }
+            if revealed {
+                assert_eq!(captured, towers);
+                self.now += 6000;
+                self.game.tick(arena, self.now).unwrap();
+                arena.position = meeting;
+                self.now += 500;
+                send(&mut self.game, arena, &npc_interact(traitor), self.now);
+                for text in [90011, 90013] {
+                    self.now += 10;
+                    send(&mut self.game, arena, &npc_quest_chain::dialogue_choice(text), self.now);
+                    self.now += 10;
+                    send(&mut self.game, arena, &[26, 0, 4, 0], self.now);
+                }
+                self.now += 4500;
+                self.game.tick(arena, self.now).unwrap();
+                return;
+            }
+        }
+        panic!("Brutus did not appear after captures {captured:?}");
+    }
+
     fn play_waves(&mut self, quest: &RawQuest, i: usize, battle: u32, wrong_room: bool) {
         let id = quest.id;
         let goal = &quest.objectives[i];
@@ -1910,6 +2046,10 @@ impl Client {
             }
             if id == RISKY_RESEARCH {
                 return self.escort_acade(arena, door.guid);
+            }
+            if id == 3958607 {
+                self.escort_to_brutus(&mut arena, fight);
+                assert_eq!(counts(&self.game, id), expected, "the betrayal is not the kill");
             }
             if id == 3958605 {
                 let stash = npc_quest_chain::pickups("quest-kluggenkrush-stash").remove(0);
@@ -2140,6 +2280,12 @@ impl Client {
                     self.game.tick(&arena, self.now).unwrap();
                 }
                 assert_eq!(counts(&self.game, id), expected, "the host is not a kill");
+            }
+            if battle == 14115 {
+                // The counselors sleep until the player reaches the guard post.
+                arena.position = fight.points["guard"][0];
+                self.now += 1000;
+                self.game.tick(&arena, self.now).unwrap();
             }
             if battle == 14016 {
                 self.reunite_cubs(&mut arena, fight);

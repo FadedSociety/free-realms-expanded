@@ -391,6 +391,12 @@ fn registration_followed_by_the_fish_finder_lists_the_areas_fish() {
             "{key}: a numeric Global.Text id, not a raw locale hash"
         );
         assert!(row.icon_id > 0, "{key}: has a Fish Finder icon");
+        // Global.Text.29765 recommends Frostflies. The trout explicitly dislikes all lures.
+        match key {
+            "flutterfish" => assert_eq!(row.lure_hint_id, 29_765),
+            "tickled_trout" => assert_eq!(row.lure_hint_id, 29_784),
+            _ => assert!((29_748..=29_787).contains(&row.lure_hint_id)),
+        }
         assert!(types.insert(row.type_id), "{key}: unique type");
     }
     assert!(

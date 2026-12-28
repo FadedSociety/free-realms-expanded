@@ -56,7 +56,7 @@ fn private_early_grid_claim_is_refused_and_native_refill_ctrl_still_work() {
             gateway.handle_at(&wrap(inner), now).unwrap()
         } else if inner.starts_with(&[41, 0, 108, 0]) {
             gateway
-                .handle_at(&wrap(&race_start(48_000_001, 1)), now)
+                .handle_at(&wrap(&race_start(gateway.state().zone_id, 1)), now)
                 .unwrap()
         } else if registered && inner.starts_with(&[33, 0]) && matches!(inner[2], 7 | 17 | 19 | 22)
         {
@@ -147,8 +147,13 @@ fn private_actual_native_checkpoint_capture_completes_three_laps() {
             if client && inner.starts_with(&[33, 0, 7, 0]) {
                 match service.handle_inner(inner, now).unwrap() {
                     ServiceOutcome::Handled { replies, .. } => {
-                        assert_eq!(replies.len(), 1);
                         accepted += 1;
+                        assert!(replies[0].starts_with(&[33, 0, 14, 0]));
+                        if accepted == 93 {
+                            assert_eq!(replies[1..], [vec![33, 0, 1, 0, 10, 0, 0, 0]]);
+                        } else {
+                            assert_eq!(replies.len(), 1);
+                        }
                     }
                     ServiceOutcome::Refused(why) => refused.push((now, why)),
                 }
@@ -212,8 +217,8 @@ fn private_actual_native_route_pays_registered_reward_once() {
             registered = true;
             g.handle_at(&wrap(inner), now).unwrap()
         } else if inner.starts_with(&[41, 0, 108, 0]) {
-            // The captured instance belongs to the previous run; this fresh gateway owns instance1.
-            g.handle_at(&wrap(&race_start(48_000_001, 1)), now).unwrap()
+            // Only the session changes: a preserved fixture may already have raced.
+            g.handle_at(&wrap(&race_start(g.state().zone_id, 1)), now).unwrap()
         } else if registered && inner.starts_with(&[33, 0, 7, 0]) {
             g.tick_at(now).unwrap();
             g.handle_at(&wrap(inner), now).unwrap()
@@ -223,7 +228,8 @@ fn private_actual_native_route_pays_registered_reward_once() {
         progress += out
             .replies
             .iter()
-            .filter(|p| p[7..].starts_with(&[33, 0, 14, 0]))
+            // Registration and the finish also include the opponents' boards.
+            .filter(|p| p[7..].starts_with(&[33, 0, 14, 0]) && p[11..19] == 1u64.to_le_bytes())
             .count();
         toasts += out
             .replies
@@ -236,7 +242,7 @@ fn private_actual_native_route_pays_registered_reward_once() {
     assert_eq!(race.session.laps_completed, 3);
     assert_eq!(race.phase, osfr_tools::kart_service::RacePhase::Finished);
     assert!(race.reward_taken);
-    assert_eq!(progress, 94, "initial progress plus93 accepted checkpoints");
+    assert_eq!(progress, 94, "initial local progress plus 93 accepted checkpoints");
     assert_eq!(toasts, 1);
     assert_eq!(after.inventory.coins, before.inventory.coins + 50);
     let xp = |game: &osfr_tools::gameplay::GameplayState| {
@@ -298,7 +304,9 @@ fn private_v15_shield_respawn_preserves_paid_economy() {
         claim.extend(value.to_le_bytes());
     }
     claim.extend(1f32.to_le_bytes());
-    let grant = g.handle_at(&wrap(&claim), 20_100).unwrap();
+    assert!(g.handle_at(&wrap(&claim), 20_100).unwrap().replies.is_empty());
+    reach_first_gate(&mut g, race.gates[0].position);
+    let grant = g.handle_at(&wrap(&claim), 25_100).unwrap();
     assert!(
         grant
             .replies
@@ -307,34 +315,34 @@ fn private_v15_shield_respawn_preserves_paid_economy() {
     );
     let mut use_item = vec![33, 0, 19, 0];
     use_item.extend(1u64.to_le_bytes());
-    let used = g.handle_at(&wrap(&use_item), 20_200).unwrap();
+    let used = g.handle_at(&wrap(&use_item), 25_200).unwrap();
     assert!(
         used.replies
             .iter()
             .any(|r| r[7..] == [33, 0, 20, 0, 4, 0, 0, 0])
     );
     assert!(
-        !g.tick_at(25_199)
+        !g.tick_at(30_199)
             .unwrap()
             .replies
             .iter()
             .any(|r| r[7..].starts_with(&[33, 0, 21, 0]))
     );
     assert!(
-        g.tick_at(25_200)
+        g.tick_at(30_200)
             .unwrap()
             .replies
             .iter()
             .any(|r| r[7..] == [33, 0, 21, 0, 4, 0, 0, 0])
     );
     assert!(
-        !g.tick_at(28_099)
+        !g.tick_at(33_099)
             .unwrap()
             .replies
             .iter()
             .any(|r| r[7..].starts_with(&[33, 0, 15, 0]))
     );
-    let respawn = g.tick_at(28_100).unwrap();
+    let respawn = g.tick_at(33_100).unwrap();
     assert_eq!(
         respawn
             .replies
@@ -344,13 +352,13 @@ fn private_v15_shield_respawn_preserves_paid_economy() {
         1
     );
     assert!(
-        g.handle_at(&wrap(&claim), 28_200)
+        g.handle_at(&wrap(&claim), 33_200)
             .unwrap()
             .replies
             .iter()
             .any(|r| r[7..] == [33, 0, 18, 0, 4, 0, 0, 0])
     );
-    g.handle_at(&wrap(&[26, 0, 42, 0]), 28_300).unwrap();
+    g.handle_at(&wrap(&[26, 0, 42, 0]), 33_300).unwrap();
     let after = g.snapshot();
     let game = after.gameplay.as_ref().unwrap();
     assert_eq!(game.inventory, before.inventory);
@@ -380,6 +388,24 @@ fn chat(text: &str) -> Vec<u8> {
     b.extend([0; 28]);
     b
 }
+// The first box is 228 m from the grid. Use the same travel history as a driver,
+// not an idle claim outside the 180 m movement window.
+fn reach_first_gate(g: &mut Gateway, first_position: [f32; 3]) {
+    let mut first_gate = vec![33, 0, 7, 0];
+    first_gate.extend(1u64.to_le_bytes());
+    for v in first_position {
+        first_gate.extend(v.to_le_bytes());
+    }
+    first_gate.extend(1f32.to_le_bytes());
+    assert!(
+        g.handle_at(&wrap(&first_gate), 22_000)
+            .unwrap()
+            .replies
+            .iter()
+            .any(|p| p[7..].starts_with(&[33, 0, 14, 0]))
+    );
+}
+
 fn race_start(instance: u32, guid: u64) -> Vec<u8> {
     let mut b = vec![41, 0, 108, 0];
     b.extend(917566u32.to_le_bytes());
@@ -430,7 +456,7 @@ fn private_pickup_gateway_grant_use_rollback_and_restore() {
     register.extend([0; 8]);
     g.handle_at(&wrap(&register), 1500).unwrap();
     g.handle_at(&wrap(&[10, 0]), 1600).unwrap();
-    g.handle_at(&wrap(&race_start(48_000_001, 1)), 2000)
+    g.handle_at(&wrap(&race_start(g.state().zone_id, 1)), 2000)
         .unwrap();
     let started = g.tick_at(20_000).unwrap();
     let creates: Vec<_> = started
@@ -453,23 +479,9 @@ fn private_pickup_gateway_grant_use_rollback_and_restore() {
             .iter()
             .any(|p| p[7..].starts_with(&[33, 0, 15, 0]))
     );
-    // Reach the first authored checkpoint before its nearby pickup. The box is228m from
-    // the grid, beyond a pristine180m movement window even after idle time.
     let first_position: [f32; 3] =
         serde_json::from_value(cfg["race"]["gates"][0]["position"].clone()).unwrap();
-    let mut first_gate = vec![33, 0, 7, 0];
-    first_gate.extend(1u64.to_le_bytes());
-    for v in first_position {
-        first_gate.extend(v.to_le_bytes());
-    }
-    first_gate.extend(1f32.to_le_bytes());
-    assert!(
-        g.handle_at(&wrap(&first_gate), 22_000)
-            .unwrap()
-            .replies
-            .iter()
-            .any(|p| p[7..].starts_with(&[33, 0, 14, 0]))
-    );
+    reach_first_gate(&mut g, first_position);
     let before = g.snapshot();
     let mut claim = vec![33, 0, 17, 0];
     claim.extend(1u64.to_le_bytes());
@@ -603,7 +615,7 @@ fn private_pickup_gateway_grant_use_rollback_and_restore() {
 }
 #[test]
 #[ignore = "requires OSFR_KART_PLAYABLE pointing at the private disposable package"]
-fn private_leaving_a_race_restores_the_previous_job() {
+fn private_leaving_a_race_keeps_kart_driver() {
     let root = PathBuf::from(std::env::var_os("OSFR_KART_PLAYABLE").unwrap());
     let reference = root.join("../../references/rust-gateway-reference");
     let doc: serde_json::Value =
@@ -623,7 +635,7 @@ fn private_leaving_a_race_restores_the_previous_job() {
     g.handle_at(&wrap(&[13, 0]), 1200).unwrap(); // the race scene loads
     g.handle_at(&wrap(&[10, 0]), 1300).unwrap();
     g.handle_at(&wrap(&chat("realm exit")), 2000).unwrap();
-    assert_eq!(job(&g), before); // (R) and leaving puts the old job back
+    assert_eq!(job(&g), 48); // Leaving returns to the world in Kart Driver.
 }
 
 #[test]
@@ -763,7 +775,12 @@ fn private_gateway_entry_save_restore_spoof_job_guard_and_abort() {
         );
         assert_eq!(g.snapshot(), waiting);
     }
-    assert!(g.handle_at(&wrap(&[41, 0, 108, 0]), 90_000).is_err());
+    // The gateway rejects a malformed standalone record in its trace. Only a
+    // malformed child of a bundle fails the whole transport call.
+    g.set_trace_enabled(true);
+    let incomplete = g.handle_at(&wrap(&[41, 0, 108, 0]), 90_000).unwrap();
+    assert_eq!(incomplete.trace[0].outcome, "rejected");
+    assert!(!incomplete.gameplay_changed && incomplete.replies.is_empty());
     assert_eq!(g.snapshot(), waiting);
     g.handle_at(&wrap(&race_start(instance, 1)), 90_000)
         .unwrap();
@@ -786,7 +803,9 @@ fn private_gateway_entry_save_restore_spoof_job_guard_and_abort() {
         .unwrap();
     assert_eq!(g.snapshot(), started);
     let snapshot = g.snapshot();
-    assert!(g.handle_at(&wrap(&[33, 0, 9, 0]), 1600).is_err());
+    let invalid = g.handle_at(&wrap(&[33, 0, 9, 0]), 90_200).unwrap();
+    assert_eq!(invalid.trace[0].outcome, "rejected");
+    assert!(!invalid.gameplay_changed && invalid.replies.is_empty());
     assert_eq!(g.snapshot(), snapshot);
     g.handle_at(&wrap(&[26, 0, 13, 0, 43, 0, 0, 0]), 1700)
         .unwrap();
@@ -805,11 +824,7 @@ fn private_gateway_entry_save_restore_spoof_job_guard_and_abort() {
     assert!(stop.gameplay_changed);
     assert_eq!(g.state(), &before.character);
     let after = g.snapshot();
-    // Leaving the race restores the job the player had before it.
-    assert_eq!(
-        after.gameplay.as_ref().unwrap().profiles.as_ref().unwrap().active,
-        before.gameplay.as_ref().unwrap().profiles.as_ref().unwrap().active
-    );
+    assert_eq!(after.gameplay.as_ref().unwrap().profiles.as_ref().unwrap().active, 48);
     assert_eq!(
         after.gameplay.as_ref().unwrap().inventory,
         before.gameplay.as_ref().unwrap().inventory
@@ -863,7 +878,7 @@ fn private_timed_out_race_returns_to_world_without_rewards() {
     gateway.handle_at(&wrap(&register), 1500).unwrap();
     gateway.handle_at(&wrap(&[10, 0]), 1600).unwrap();
     gateway
-        .handle_at(&wrap(&race_start(48_000_001, 1)), 2000)
+        .handle_at(&wrap(&race_start(gateway.state().zone_id, 1)), 2000)
         .unwrap();
     gateway.tick_at(20_000).unwrap();
     let returned = gateway.tick_at(700_000).unwrap();
@@ -994,7 +1009,7 @@ fn complete_private_race(different_lane: bool) {
     register.extend([0; 8]);
     g.handle_at(&wrap(&register), 1500).unwrap();
     g.handle_at(&wrap(&[10, 0]), 1600).unwrap();
-    g.handle_at(&wrap(&race_start(48_000_001, 1)), 2000)
+    g.handle_at(&wrap(&race_start(g.state().zone_id, 1)), 2000)
         .unwrap();
     let zero = race
         .schedule

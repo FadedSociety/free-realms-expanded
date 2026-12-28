@@ -2470,22 +2470,25 @@ fn camp_lair_only_tyras_guards_release_her_and_the_reveal_finishes_before_the_ex
     let robbie = actor(&fight, "robbie").0;
     let (boss, at_boss) = actor(&fight, "bigfoot");
     let mut opening = game.tick(start, WARRIOR, now + 100).unwrap().replies;
-    now += 9_000;
+    now += 13_500;
     opening.extend(game.tick(start, WARRIOR, now).unwrap().replies);
     for line in [428938, 428939, 429144, 428940, 428941] {
         assert!(said(&opening, edmond, line), "missing Edmond line {line}");
     }
-    for key in ["bear_2", "bear_5"] {
+    for key in ["fire_1", "fire_2"] {
         let hit = warrior_kill_packets(&mut game, actor(&fight, key).0, &mut now);
         assert!(!said(&hit, tyra, 429142));
     }
     now += 500;
     assert!(said(&game.tick(at_tyra, WARRIOR, now).unwrap().replies, tyra, 428975));
-    let first = warrior_kill_packets(&mut game, actor(&fight, "bear_6").0, &mut now);
+    let first = warrior_kill_packets(&mut game, actor(&fight, "tyra_left").0, &mut now);
     assert!(!said(&first, tyra, 429142));
-    let last = warrior_kill_packets(&mut game, actor(&fight, "bear_3").0, &mut now);
+    let (right, at_right) = actor(&fight, "tyra_right");
+    let mut last = warrior_kill_packets(&mut game, right, &mut now);
+    now += 250;
+    last.extend(game.tick(at_right, WARRIOR, now).unwrap().replies);
     assert!(said(&last, tyra, 429142));
-    now += 2_100;
+    now += 3_100;
     assert!(said(&game.tick(at_tyra, WARRIOR, now).unwrap().replies, tyra, 429143));
     let mut reveal = warrior_kill_packets(&mut game, boss, &mut now);
     assert!(said(&reveal, robbie, 429240));
@@ -2494,6 +2497,7 @@ fn camp_lair_only_tyras_guards_release_her_and_the_reveal_finishes_before_the_ex
         reveal.extend(game.tick(at_boss, WARRIOR, now + ms).unwrap().replies);
         assert!(!game.fight_run().unwrap().exit_is_open());
     }
+    reveal.extend(game.tick(at_boss, WARRIOR, now + 35_000).unwrap().replies);
     let sequence: Vec<_> = reveal.iter().filter_map(|p| {
         let p = unframe(p);
         if !p.starts_with(&[15, 0, 4, 0]) { return None; }
@@ -2503,12 +2507,11 @@ fn camp_lair_only_tyras_guards_release_her_and_the_reveal_finishes_before_the_ex
         Some((who, i32::from_le_bytes(p[12..16].try_into().unwrap())))
     }).collect();
     assert_eq!(sequence, [
-        (robbie, 429240), (edmond, 429246), (robbie, 429241), (edmond, 46993),
-        (robbie, 429242), (robbie, 429243), (edmond, 429248), (robbie, 429244),
-        (robbie, 429245), (edmond, 429249), (edmond, 429250),
+        (robbie, 429240), (edmond, 429246), (robbie, 429241),
+        (robbie, 429242), (robbie, 429243), (edmond, 429248),
+        (robbie, 429244), (robbie, 429245), (edmond, 429249), (edmond, 429250),
     ]);
-    game.tick(at_boss, WARRIOR, now + 30_100).unwrap();
-    take_dungeon_exit(&mut game, &fight, now + 30_100);
+    take_dungeon_exit(&mut game, &fight, now + 35_000);
 }
 
 #[test]

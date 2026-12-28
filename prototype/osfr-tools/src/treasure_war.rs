@@ -14,6 +14,7 @@
 //! - The duel's winner picks one of the loser's face-down treasures. It flips, and the winning
 //!   card must beat it the same way. If it does the treasure is taken; if not it goes back face
 //!   down, and the player has to remember it.
+//! - Printed rules override the basic duel and attack. See `effects` for the client's text ids.
 //! - Whoever takes every treasure of the other side wins.
 //!
 //! A tied duel ends the round; a tied attack leaves the treasure safe (JYoSoRzyLrI 238–240s,
@@ -22,6 +23,8 @@
 //! replacement, reshuffling when the deck runs out, the round cap and the opponents' skill.
 //! Client text 432006 names the colour wheel the other way round; the rules panel and a filmed
 //! duel (blue 6 beating red 4) agree with each other, so they win.
+mod effects;
+use effects::Step;
 use crate::power_ups::Rng;
 use serde::Deserialize;
 use std::{
@@ -237,7 +240,7 @@ enum Phase {
     /// Each seat's pick, face down until both are in.
     Choose([Option<Card>; 2]),
     /// The winner picks a treasure. Keep both base cards for the discard.
-    Attack { attacker: usize, cards: [Card; 2] },
+    Attack { attacker: usize, cards: [Card; 2], step: Step },
     /// `None` when the round cap ended it level.
     Over(Option<usize>),
 }
@@ -246,8 +249,9 @@ enum Phase {
 struct Treasure {
     card: Card,
     taken: bool,
-    /// The other seat saw it defend and win.
+    /// An opponent may remember a peek even once the card is hidden.
     seen: bool,
+    up: bool,
 }
 
 #[derive(Clone, Debug)]
@@ -270,7 +274,7 @@ impl Side {
             let bonus = card.power_per_lost_treasure.saturating_mul(self.lost() as u8);
             card.power = card.power.saturating_add(bonus);
         }
-        card
+        self.boosted(card)
     }
 }
 
@@ -307,6 +311,7 @@ impl Match {
                         card,
                         taken: false,
                         seen: false,
+                        up: false,
                     })
                     .collect(),
             }
@@ -334,7 +339,10 @@ impl Match {
     pub fn waiting(&self) -> [bool; 2] {
         match self.phase {
             Phase::Choose(picks) => picks.map(|pick| pick.is_none()),
-            Phase::Attack { attacker, .. } => [attacker == 0, attacker == 1],
+            Phase::Attack { attacker, step, .. } => {
+                let actor = step.actor(attacker);
+                [actor == 0, actor == 1]
+            }
             Phase::Over(_) => [false; 2],
         }
     }
@@ -379,8 +387,8 @@ impl Match {
             return Some(out);
         };
         let cards = [first, second];
-        let first = self.sides[0].in_play(first);
-        let second = self.sides[1].in_play(second);
+        let first = self.sides[0].in_play(first).dueling(second);
+        let second = self.sides[1].in_play(second).dueling(first);
         let (left, right) = match first.duel(&second) {
             Ordering::Equal => (3, 3),
             Ordering::Greater => (1, 2),
@@ -391,16 +399,7 @@ impl Match {
         if left == 3 {
             self.end_round(cards, &mut out);
         } else {
-            self.phase = Phase::Attack {
-                attacker: usize::from(right == 1),
-                cards,
-            };
-            // The movie pauses on the reveal. Only the winning card remains when the
-            // treasure prompt appears (JYoSoRzyLrI 206–216s).
-            for to in [0, 1] {
-                self.say_duel(&mut out, to);
-                self.say_phase(&mut out, to);
-            }
+            self.won_duel(usize::from(right == 1), cards, &mut out);
         }
         Some(out)
     }
@@ -408,43 +407,13 @@ impl Match {
     /// The duel's winner attacks treasure `slot` of the other seat. `None` when that is not
     /// theirs to do now.
     pub fn take(&mut self, seat: usize, slot: usize) -> Option<Vec<Said>> {
-        let Phase::Attack { attacker, cards } = self.phase else {
+        let Phase::Attack { attacker, cards, step: Step::Target } = self.phase else {
             return None;
         };
-        let defender = 1 - attacker;
-        let treasure = self.sides[defender].treasures.get(slot)?;
-        if seat != attacker || treasure.taken {
+        if seat != attacker || self.sides[1 - attacker].treasures.get(slot)?.taken {
             return None;
         }
-        let guardian = self.sides[defender].in_play(treasure.card);
-        let taken = self.sides[attacker].in_play(cards[attacker]).duel(&guardian)
-            == Ordering::Greater;
-        let treasure = &mut self.sides[defender].treasures[slot];
-        treasure.taken = taken;
-        treasure.seen |= !taken;
-        let flip = |mine: u8| {
-            format!(
-                "TW_Flip\t{mine}\t{slot}\t{}\t{}",
-                guardian.token(),
-                u8::from(taken)
-            )
-        };
-        let mut out = vec![(attacker, flip(1)), (defender, flip(0))];
-        if self.sides[defender]
-            .treasures
-            .iter()
-            .all(|treasure| treasure.taken)
-        {
-            self.phase = Phase::Over(Some(attacker));
-            for to in [0, 1] {
-                self.say_board(&mut out, to);
-                self.say_duel(&mut out, to);
-                self.say_phase(&mut out, to);
-            }
-        } else {
-            self.end_round(cards, &mut out);
-        }
-        Some(out)
+        Some(self.target(attacker, cards, slot))
     }
 
     /// Both played cards are discarded and replaced (R), and the next round opens, unless the
@@ -481,11 +450,14 @@ impl Match {
     }
 
     fn say_hand(&self, out: &mut Vec<Said>, seat: usize) {
-        let cards = self.sides[seat]
-            .hand
-            .iter()
-            .map(|card| format!("\t{}", card.token()));
-        out.push((seat, format!("TW_Hand{}", cards.collect::<String>())));
+        use std::fmt::Write;
+        let side = &self.sides[seat];
+        let mut hand = String::from("TW_Hand");
+        for card in &side.hand {
+            let visible = side.in_play(*card);
+            let _ = write!(hand, "\t{},{}", visible.token(), card.effect() as u32);
+        }
+        out.push((seat, hand));
     }
 
     /// Each side's treasures, the seat's own first: `d` face down, `t` taken.
@@ -498,6 +470,21 @@ impl Match {
         };
         let (mine, theirs) = (row(&self.sides[seat]), row(&self.sides[1 - seat]));
         out.push((seat, format!("TW_Board\t{mine}\t{theirs}")));
+        for owner in [seat, 1 - seat] {
+            let side = &self.sides[owner];
+            for (slot, t) in side.treasures.iter().enumerate() {
+                // The defender deciding whether to pay Pit Crew's cost must
+                // see which guardian would change colour before choosing.
+                let defending = owner == seat && matches!(self.phase,
+                    Phase::Attack { attacker, step: Step::Guard(index), .. }
+                        if seat != attacker && slot == index);
+                if (t.up || defending) && !t.taken {
+                    let token = side.in_play(t.card).token();
+                    let theirs = u8::from(owner != seat);
+                    out.push((seat, format!("TW_Face\t{theirs}\t{slot}\t{token}")));
+                }
+            }
+        }
     }
 
     /// Both picks stay face down until the reveal (Uq1xKk0lLII 34–36s).
@@ -507,7 +494,7 @@ impl Match {
                 let backs = picks.map(|pick| if pick.is_some() { "?" } else { "-" });
                 format!("TW_Duel\t{}\t{}\t0", backs[seat], backs[1 - seat])
             }
-            Phase::Attack { attacker, cards } => {
+            Phase::Attack { attacker, cards, .. } => {
                 let winner = self.sides[attacker].in_play(cards[attacker]).token();
                 if attacker == seat {
                     format!("TW_Duel\t{winner}\t-\t0")
@@ -525,7 +512,24 @@ impl Match {
         let (name, text_id) = match self.phase {
             Phase::Choose(picks) if picks[seat].is_none() => ("choose", prompts.choose),
             Phase::Choose(_) => ("wait", prompts.opponent_choosing),
-            Phase::Attack { attacker, .. } if attacker == seat => ("attack", prompts.attack),
+            Phase::Attack { attacker, cards, step } if step != Step::Target && step.actor(attacker) == seat => {
+                let (name, prompt) = match step {
+                    Step::Swap => ("swap", 433298),
+                    Step::Replace(_) => ("replace", 433301),
+                    Step::Steal => ("steal", 433302),
+                    _ => ("discard", 433298),
+                };
+                let effect = step.effect(cards[attacker]);
+                let mask = self.pick_mask(seat, step, effect);
+                let (mine, theirs) = (self.taken_by(seat), self.taken_by(1 - seat));
+                out.push((seat, format!(
+                    "TW_Phase\t{name}\t{prompt}\t{mine}\t{theirs}\t{mask}\t{}", effect as u32
+                )));
+                return;
+            }
+            Phase::Attack { attacker, step: Step::Target, .. } if attacker == seat => ("attack", prompts.attack),
+            Phase::Attack { step: Step::Guard(_) | Step::Discard | Step::Swap, .. } =>
+                ("wait", prompts.opponent_choosing),
             Phase::Attack { .. } => ("defend", prompts.opponent_attacking),
             Phase::Over(Some(winner)) if winner == seat => ("won", prompts.won),
             Phase::Over(_) => ("lost", prompts.lost),
@@ -544,10 +548,12 @@ impl Match {
                     let slot = self.computer_card(seat, skill);
                     self.play(seat, slot)
                 }
-                Phase::Attack { attacker, cards } if attacker == seat => {
+                Phase::Attack { attacker, cards, step: Step::Target } if attacker == seat => {
                     let slot = self.computer_treasure(seat, skill, cards[seat]);
                     self.take(seat, slot)
                 }
+                Phase::Attack { attacker, cards, step } if step.actor(attacker) == seat =>
+                    self.computer_effect(seat, cards, step),
                 _ => None,
             };
             match said {
@@ -566,9 +572,10 @@ impl Match {
         let side = &self.sides[seat];
         let hand = &side.hand;
         let beaten = |card: Card| {
-            self.content.cards.iter()
-                .filter(|other| card.duel(&self.sides[1 - seat].in_play(**other)) == Ordering::Greater)
-                .count()
+            self.content.cards.iter().filter(|other| {
+                let other = self.sides[1 - seat].in_play(**other);
+                card.dueling(other).duel(&other.dueling(card)) == Ordering::Greater
+            }).count()
         };
         let best = match skill {
             0 => None,
@@ -589,7 +596,9 @@ impl Match {
                 .map(|(slot, _)| slot)
                 .collect()
         };
-        let beats = |treasure: &Treasure| card.duel(&theirs.in_play(treasure.card)) == Ordering::Greater;
+        let beats = |treasure: &Treasure| {
+            card.attacking(theirs.in_play(treasure.card)).1 == Ordering::Greater
+        };
         // A remembered treasure it can beat, else one it has not seen, else any.
         let mut choices = Vec::new();
         if skill > 0 {
@@ -754,6 +763,255 @@ pub(super) mod tests {
             assert_eq!(game.result(), None);
             assert_eq!(game.taken_by(1 - owner), 3);
         }
+    }
+
+    fn printed(id: u32) -> Card {
+        *content().cards.iter().find(|card| card.id == id).unwrap()
+    }
+
+    #[test]
+    fn royal_archer_cost_is_private_and_can_win_before_an_attack() {
+        let mut game = rigged(card(Color::Red, 1), card(Color::Green, 5));
+        game.sides[0].hand[0] = printed(100020287);
+        game.sides[0].hand[2] = printed(100020331);
+        game.play(0, 0).unwrap();
+        let duel = game.play(1, 0).unwrap();
+        assert!(texts(&duel, 0).iter().any(|s| s.ends_with("\tnyn\t433401")));
+        assert!(!texts(&duel, 1).iter().any(|s| s.contains("nyn")));
+        assert!(game.choose_effect(1, Some(1)).is_none());
+        assert!(game.choose_effect(0, Some(0)).is_none());
+        assert!(game.take(0, 0).is_none());
+        let mut pass = game.clone();
+        pass.choose_effect(0, None).unwrap();
+        assert_eq!(pass.taken_by(0), 0);
+        assert!(pass.take(0, 0).is_some());
+
+        let said = game.choose_effect(0, Some(1)).unwrap();
+        assert_eq!(texts(&said, 0).iter().filter(|s| s.starts_with("TW_Peek\t")).count(), 4);
+        assert!(!texts(&said, 1).iter().any(|s| s.starts_with("TW_Peek\t")));
+        assert_eq!(game.result(), Some(Some(0)));
+        assert!(game.choose_effect(0, Some(1)).is_none());
+        assert!(game.take(0, 0).is_none());
+    }
+
+    #[test]
+    fn a_defenders_optional_dwarf_can_save_a_treasure() {
+        let mut game = rigged(card(Color::Blue, 9), card(Color::Red, 1));
+        game.sides[1].treasures[0].card = printed(100020293);
+        game.sides[1].hand[1] = printed(100020301);
+        game.play(0, 0).unwrap();
+        game.play(1, 0).unwrap();
+        let pending = game.take(0, 0).unwrap();
+        assert_eq!(game.waiting(), [false, true]);
+        assert!(texts(&pending, 1).iter().any(|s| s.starts_with("TW_Face\t0\t0\t100020293,")));
+        assert!(!texts(&pending, 0).iter().any(|s| s.starts_with("TW_Face\t")));
+        let mut pass = game.clone();
+        pass.choose_effect(1, None).unwrap();
+        assert_eq!(pass.taken_by(0), 1);
+        let defended = game.play_computer(1, 2);
+        assert!(texts(&defended, 0).contains(&"TW_Flip\t1\t0\t100020293,395757,1,8\t0"));
+        assert_eq!(game.taken_by(0), 0);
+        assert_eq!(game.sides[1].hand.len(), 4);
+        assert_eq!(game.waiting(), [true, true]);
+    }
+
+    #[test]
+    fn swapping_neither_leaks_the_replacement_nor_restores_a_taken_slot() {
+        let mut game = rigged(card(Color::Blue, 9), card(Color::Red, 1));
+        game.sides[0].hand[0] = printed(100020331);
+        game.sides[0].hand[1] = printed(100020301);
+        game.sides[0].treasures[0].taken = true;
+        game.sides[0].treasures[1].up = true;
+        game.sides[0].treasures[1].seen = true;
+        game.play(0, 0).unwrap();
+        game.play(1, 0).unwrap();
+        assert!(game.choose_effect(0, None).is_none());
+        game.choose_effect(0, Some(0)).unwrap();
+        assert!(game.choose_effect(0, Some(0)).is_none());
+        let said = game.choose_effect(0, Some(1)).unwrap();
+        let replacement = game.sides[0].treasures[1];
+        assert_eq!(replacement.card.id, 100020301);
+        assert!(!replacement.seen && !replacement.up);
+        assert!(!texts(&said, 1).iter().any(|s| s.contains("100020301")));
+        assert!(game.take(0, 0).is_some());
+    }
+
+    #[test]
+    fn a_guardian_can_end_the_game_for_the_defender() {
+        let mut game = rigged(card(Color::Red, 1), card(Color::Green, 5));
+        game.sides[1].treasures[0].card = printed(100020337);
+        game.play(0, 0).unwrap();
+        game.play(1, 0).unwrap();
+        game.take(0, 0).unwrap();
+        assert_eq!(game.result(), Some(Some(1)));
+        assert_eq!(game.taken_by(1), 4);
+        assert_eq!(game.taken_by(0), 0);
+    }
+
+    #[test]
+    fn bullseye_chooses_an_untaken_opposing_treasure_without_a_second_duel() {
+        let mut game = rigged(card(Color::Blue, 2), card(Color::Red, 1));
+        game.sides[1].treasures[0].card = printed(100020354);
+        game.sides[0].treasures[0].taken = true;
+        game.play(0, 0).unwrap();
+        game.play(1, 0).unwrap();
+        game.take(0, 0).unwrap();
+        assert_eq!(game.waiting(), [false, true]);
+        assert!(game.choose_effect(1, Some(0)).is_none());
+        game.choose_effect(1, Some(2)).unwrap();
+        assert!(game.sides[0].treasures[2].taken);
+        assert_eq!(game.taken_by(1), 2);
+        assert_eq!(game.waiting(), [true, true]);
+    }
+
+    #[test]
+    fn treasure_protection_inversion_and_colour_bonuses_are_contextual() {
+        use Color::*;
+        let plain = card(Blue, 1);
+        let miner = Card { color: Blue, power: 1, ..printed(100020333) };
+        assert_eq!(miner.attacking(card(Blue, 8)).1, Ordering::Greater);
+        assert_eq!(miner.attacking(card(Green, 8)).1, Ordering::Less);
+        let digger = printed(100020301);
+        assert_eq!(plain.attacking(digger).1, Ordering::Greater);
+        assert_eq!(miner.attacking(digger).1, Ordering::Less);
+        let animal = Card { id: 100020288, ..plain };
+        assert_eq!(animal.attacking(printed(100020329)).1, Ordering::Less);
+        let bruiser = printed(100020298);
+        assert_eq!(bruiser.attacking(card(Red, 8)).1, Ordering::Greater);
+        assert_eq!(bruiser.duel(&card(Red, 8)), Ordering::Less);
+        let banshee = printed(100020349);
+        let pixie = Card { id: 100020287, ..card(Green, 1) };
+        assert_eq!(banshee.dueling(pixie).power, banshee.power + 4);
+        assert_eq!(banshee.dueling(card(Green, 1)), banshee);
+    }
+
+    #[test]
+    fn only_a_face_up_aura_boosts_the_next_round_and_not_itself() {
+        let mut game = rigged(card(Color::Blue, 2), card(Color::Red, 1));
+        let ninja = printed(100020306);
+        game.sides[1].treasures[1].card = ninja;
+        game.play(0, 0).unwrap();
+        game.play(1, 0).unwrap();
+        let said = game.take(0, 1).unwrap();
+        assert!(texts(&said, 0).iter().any(|s| s.starts_with("TW_Face\t1\t1\t100020306,")));
+        let side = &game.sides[1];
+        assert_eq!(side.in_play(side.hand[0]).power, 13);
+        assert_eq!(side.in_play(ninja), ninja);
+        game.sides[1].treasures[1].taken = true;
+        assert_eq!(game.sides[1].in_play(card(Color::Red, 1)).power, 1);
+    }
+
+    #[test]
+    fn sentry_and_discarding_winners_empty_only_the_named_hand_then_refill() {
+        for (id, empty) in [(100020296, 1), (100020308, 0), (100021388, 0)] {
+            let mut game = rigged(card(Color::Red, 1), card(Color::Green, 2));
+            game.sides[0].hand[0].id = id;
+            game.play(0, 0).unwrap();
+            game.play(1, 0).unwrap();
+            assert!(game.sides[empty].hand.is_empty());
+            assert_eq!(game.sides[1 - empty].hand.len(), 3);
+            game.take(0, 0).unwrap();
+            assert!(game.sides.iter().all(|s| s.hand.len() == 4));
+        }
+    }
+
+    #[test]
+    fn turning_guardians_back_down_erases_remembered_positions_and_preserves_holes() {
+        let mut game = rigged(printed(100020318), card(Color::Red, 1));
+        for t in &mut game.sides[0].treasures {
+            t.up = true;
+            t.seen = true;
+        }
+        game.sides[0].treasures[2].taken = true;
+        game.play(0, 0).unwrap();
+        let reveal = game.play(1, 0).unwrap();
+        assert!(texts(&reveal, 1).contains(&"TW_Board\tdddd\tddtd"));
+        assert!(game.sides[0].treasures.iter().all(|t| t.taken || (!t.up && !t.seen)));
+        assert!(!texts(&reveal, 1).iter().any(|s| s.starts_with("TW_Face\t")));
+    }
+
+    #[test]
+    fn eagle_reveals_to_both_but_admiral_peeks_only_for_the_attacker() {
+        let mut game = rigged(printed(100020285), card(Color::Blue, 1));
+        game.play(0, 0).unwrap();
+        game.play(1, 0).unwrap();
+        let said = game.choose_effect(0, Some(0)).unwrap();
+        for seat in [0, 1] {
+            assert_eq!(texts(&said, seat).iter().filter(|s| s.starts_with("TW_Face\t")).count(), 4);
+        }
+        assert_eq!(game.taken_by(0), 0);
+
+        let mut game = rigged(printed(100020300), card(Color::Red, 1));
+        game.play(0, 0).unwrap();
+        game.play(1, 0).unwrap();
+        let said = game.take(0, 0).unwrap();
+        assert_eq!(texts(&said, 0).iter().filter(|s| s.starts_with("TW_Peek\t")).count(), 3);
+        assert!(!texts(&said, 1).iter().any(|s| s.starts_with("TW_Peek\t")));
+        assert!(game.sides[1].treasures.iter().all(|t| t.seen && !t.up));
+    }
+
+    #[test]
+    fn reveals_choose_another_live_guardian_and_recovery_does_not_replace_the_target() {
+        for (id, colour) in [(100020303, Color::Green), (100021386, Color::Red)] {
+            let mut game = rigged(card(Color::Blue, 9), card(Color::Red, 1));
+            game.sides[0].hand[0].id = id;
+            game.sides[1].treasures[0].card.color = colour;
+            game.sides[1].treasures[1].taken = true;
+            game.sides[1].treasures[3].up = true;
+            game.play(0, 0).unwrap();
+            game.play(1, 0).unwrap();
+            game.take(0, 0).unwrap();
+            let row = &game.sides[1].treasures;
+            assert!(!row[0].up && !row[1].up && row[2].up && row[3].up);
+        }
+
+        let mut game = rigged(printed(100020313), card(Color::Green, 2));
+        for side in &mut game.sides {
+            side.treasures[1].taken = true;
+        }
+        game.sides[1].treasures[0].card = printed(100020326);
+        game.play(0, 0).unwrap();
+        game.play(1, 0).unwrap();
+        game.take(0, 0).unwrap();
+        assert_eq!((game.taken_by(0), game.taken_by(1)), (1, 0));
+        assert!(game.sides[1].treasures[0].taken);
+        assert!(!game.sides[1].treasures[1].taken);
+    }
+
+    #[test]
+    fn a_wizard_recovers_only_after_paying_and_face_up_shaman_boosts_other_trolls() {
+        let mut game = rigged(card(Color::Red, 2), card(Color::Green, 1));
+        game.sides[0].treasures[1].taken = true;
+        game.sides[0].hand[0].id = 100020351;
+        game.sides[0].hand[2] = printed(100021382);
+        game.play(0, 0).unwrap();
+        game.play(1, 0).unwrap();
+        assert_eq!(game.taken_by(1), 1);
+        game.choose_effect(0, Some(1)).unwrap();
+        assert_eq!(game.taken_by(1), 0);
+        assert_eq!(game.sides[0].hand.len(), 2);
+
+        let side = &mut game.sides[0];
+        let shaman = printed(100020324);
+        side.treasures[0].card = shaman;
+        side.treasures[0].up = true;
+        let troll = printed(100020313);
+        assert_eq!(side.in_play(troll).power, troll.power + 12);
+        assert_eq!(side.in_play(shaman), shaman);
+        assert_eq!(side.in_play(card(Color::Green, 2)).power, 2);
+    }
+
+    #[test]
+    fn bixie_losing_and_troublemaker_defending_expose_the_attackers_side() {
+        let mut game = rigged(card(Color::Green, 1), printed(100020322));
+        game.sides[1].treasures[0].card = printed(100020339);
+        game.play(0, 0).unwrap();
+        game.play(1, 0).unwrap();
+        let exposed = |g: &Match| g.sides[0].treasures.iter().filter(|t| t.up).count();
+        assert_eq!(exposed(&game), 1);
+        game.take(0, 0).unwrap();
+        assert_eq!(exposed(&game), 2);
+        assert!(game.sides[1].treasures.iter().all(|t| !t.up));
     }
 
     #[test]

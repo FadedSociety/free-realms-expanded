@@ -1268,17 +1268,9 @@ impl ArenaSim {
         step: f32,
         out: &mut EncounterOutcome,
     ) {
-        let away = facing(t.position, s.position).unwrap_or([1., 0., 0.]);
-        let directions = [away, [away[2], 0.0, -away[0]], [-away[2], 0.0, away[0]]];
-        let next = directions.into_iter().find_map(|d| {
-            let [x, y, z] = s.position;
-            let raw = [x + d[0] * step, y, z + d[2] * step];
-            if horizontal_distance(raw, actor.position) > leash {
-                return None;
-            }
-            walk_step(t.ground, s.position, raw).map(|p| (p, d))
-        });
-        let Some((next, heading)) = next else {
+        let Some((next, heading)) = retreat_step(
+            t.ground, s.position, t.position, actor.position, leash, step,
+        ) else {
             self.stop(actor.guid, out);
             return;
         };
@@ -1349,6 +1341,34 @@ impl ArenaSim {
             }
         }
     }
+}
+
+/// At the home radius even a tangent ends outside the circle. Project each
+/// candidate back onto the leash before checking the floor and swept path.
+pub(super) fn retreat_step(
+    ground: &Ground, from: [f32; 3], player: [f32; 3], home: [f32; 3], leash: f32, step: f32,
+) -> Option<([f32; 3], [f32; 3])> {
+    let away = facing(player, from).unwrap_or([1., 0., 0.]);
+    let directions = [away, [away[2], 0., -away[0]], [-away[2], 0., away[0]]];
+    directions.into_iter().find_map(|d| {
+        let mut to = [from[0] + d[0] * step, from[1], from[2] + d[2] * step];
+        let radius = horizontal_distance(to, home);
+        if radius > leash {
+            // A chaser may already be past its spawn radius. Never snap it home.
+            if horizontal_distance(from, home) > leash { return None; }
+            let scale = (leash - 0.001).max(0.) / radius;
+            for axis in [0, 2] {
+                to[axis] = home[axis] + (to[axis] - home[axis]) * scale;
+            }
+            if horizontal_distance(to, home) > leash
+                || horizontal_distance(to, player) <= horizontal_distance(from, player)
+            {
+                return None;
+            }
+        }
+        let heading = facing(from, to)?;
+        walk_step(ground, from, to).map(|next| (next, heading))
+    })
 }
 
 /// Close, same-target melee pursuers each own a sector. The first approach sets the

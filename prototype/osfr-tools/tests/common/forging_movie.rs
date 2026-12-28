@@ -61,7 +61,7 @@ pub fn drive_board<T>(
         let mut idle = String::from("OnIdleMsg\t");
         for y in 0..14 {
             for x in 0..14 {
-                if (401..=405).contains(&a.board[y * 14 + x]) || a.board[y * 14 + x] == 606 {
+                if matches!(a.board[y * 14 + x], 401..=405 | 601..=627) {
                     idle += &format!("{x},{y},");
                 }
             }
@@ -70,7 +70,7 @@ pub fn drive_board<T>(
         let a = current(player);
         if let Some((x, y)) = (0..13)
             .flat_map(|y| (0..14).map(move |x| (x, y)))
-            .find(|&(x, y)| a.board[y * 14 + x] == 606 && a.board[(y + 1) * 14 + x] == 100)
+            .find(|&(x, y)| matches!(a.board[y * 14 + x], 601..=627) && a.board[(y + 1) * 14 + x] == 100)
         {
             send(player, &format!("OnLevelEventMsg\t50\t{x}\t{y}"));
             continue;

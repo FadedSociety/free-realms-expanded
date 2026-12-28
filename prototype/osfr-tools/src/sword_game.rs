@@ -326,7 +326,7 @@ impl SwordGame {
             return self.movie(instance, packet, now_ms, payer).map(Some);
         }
         let start = matches!(packet.get(..3), Some([39, 0, 5]));
-        if !matches!(packet.get(..3), Some([39, 0, 5..=7])) && packet != [26, 0, 42, 0] {
+        if !matches!(packet.get(..3), Some([39, 0, 5..=7 | 46])) && packet != [26, 0, 42, 0] {
             return Ok(None);
         }
         let mut runs = self.runs.clone();
@@ -390,7 +390,7 @@ impl SwordGame {
             (["FRServer_ReadyForGameData"], Some(_)) => {
                 SwordOutcome::refused("the game's data was already sent")
             }
-            (["FRServer_ScoreSet", total], Some(_)) => {
+            (["FRServer_ScoreSet", total], Some(_)) if !play.stopped && play.completed < rounds => {
                 // The round being scored has not been reported complete yet.
                 match checked_total(total, &play, play.completed + 1) {
                     Ok(total) => {
@@ -400,7 +400,7 @@ impl SwordGame {
                     Err(reason) => SwordOutcome::refused(reason),
                 }
             }
-            (["FRServer_CompleteLevel"], Some(_)) if play.completed < rounds => {
+            (["FRServer_CompleteLevel"], Some(_)) if !play.stopped && play.completed < rounds => {
                 play.completed += 1;
                 SwordOutcome::ack()
             }
@@ -464,6 +464,11 @@ impl SwordGame {
         let total = checked_total(total, play, play.completed)?;
         if !play.stopped {
             return Err("the last round has not ended");
+        }
+        // The movie sends the same nTotalScore in ScoreSet and GameWon. A timeout
+        // does not add to it, and StopLevel closes the last scoring opportunity.
+        if total != play.score {
+            return Err("the final score differs from the reported rounds");
         }
         if rounds - play.completed >= content.lives {
             return Err("more rounds were missed than there are lives");
@@ -565,7 +570,10 @@ mod tests {
 
     /// A started game with its data sent at 1,000 ms.
     fn playing() -> (SwordGame, i32) {
-        let mut game = SwordGame::new(content()).unwrap();
+        start(SwordGame::new(content()).unwrap())
+    }
+
+    fn start(mut game: SwordGame) -> (SwordGame, i32) {
         game.begin().unwrap().unwrap();
         let instance = game.runs.current_instance_id().unwrap();
         game.route_with(&lifecycle(5, instance), 0, None).unwrap();
@@ -640,7 +648,11 @@ mod tests {
 
     #[test]
     fn a_full_game_wins_with_both_goals() {
-        let (mut game, instance) = playing();
+        let rewards = minigame::MinigameRewards::load(
+            &PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content"),
+        )
+        .unwrap();
+        let (mut game, instance) = start(SwordGame::new(content()).unwrap().with_rewards(rewards));
         let out = play_to_end(&mut game, instance, 6, 3_000);
         assert!(won(&out) && out.refused.is_none());
         assert!(
@@ -652,6 +664,14 @@ mod tests {
             let [panel, _] = minigame::goal_done_packets(goal);
             assert!(out.replies.contains(&panel), "goal {goal}");
         }
+        assert!(out.replies.iter().any(|p| p.starts_with(&[39, 0, 45])));
+        let stop = lifecycle(46, instance);
+        let ack = game.route_with(&stop, 61_000, None).unwrap().unwrap();
+        assert!(ack.accepted && ack.reward_state.is_none() && ack.reward_packets.is_empty());
+        let twice = game.route_with(&stop, 61_100, None).unwrap().unwrap();
+        assert!(!twice.accepted && game.is_active());
+        game.route_with(&[26, 0, 42, 0], 62_000, None).unwrap();
+        assert!(game.begin().unwrap().is_some());
     }
 
     #[test]
@@ -676,6 +696,24 @@ mod tests {
         let out = play_to_end(&mut game, instance, 3, 3_000);
         assert!(!won(&out) && out.refused.is_some());
         assert!(texts(&out).iter().any(|text| text == "OnGameLostMsg"));
+    }
+
+    #[test]
+    fn the_last_stop_locks_the_completed_rounds_and_score() {
+        let (mut game, instance) = playing();
+        for n in 1..=4 {
+            let score = format!("FRServer_ScoreSet\t{}", n * 3_000);
+            assert!(say(&mut game, instance, &score, 5_000).accepted);
+            assert!(say(&mut game, instance, "FRServer_CompleteLevel", 5_000).accepted);
+        }
+        assert!(say(&mut game, instance, "FRServer_StopLevel\t6\t1", 59_000).accepted);
+        for late in ["FRServer_ScoreSet\t18000", "FRServer_CompleteLevel"] {
+            assert!(!say(&mut game, instance, late, 59_100).accepted);
+        }
+        // Within the four-round maximum, but above the reported 12,000.
+        let out = say(&mut game, instance, "FRServer_GameWon\t18000\t0", 60_000);
+        assert!(!won(&out) && out.refused.is_some());
+        assert!(out.reward_state.is_none() && out.reward_packets.is_empty());
     }
 
     #[test]

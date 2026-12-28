@@ -132,10 +132,13 @@ impl Pickups {
                 continue;
             };
             let [x, z] = self.settings.spots[spot];
-            let grabber = players
-                .iter()
-                .find(|(_, at)| (at[0] - x).hypot(at[2] - z) <= self.settings.reach);
-            if let Some(&(player, _)) = grabber {
+            if self.clock < expires {
+                let Some(&(player, _)) = players
+                    .iter()
+                    .find(|(_, at)| (at[0] - x).hypot(at[2] - z) <= self.settings.reach)
+                else {
+                    continue;
+                };
                 records.push(SoccerPacket::AcquirePickUp {
                     flag: spot as u8,
                     value: self.settings.duration,
@@ -146,8 +149,6 @@ impl Pickups {
                     kind: kind.kind,
                     duration: self.settings.duration,
                 });
-            } else if self.clock < expires {
-                continue;
             }
             records.push(record(0, kind, spot, [x, z], 0.0));
             self.live[spot] = None;

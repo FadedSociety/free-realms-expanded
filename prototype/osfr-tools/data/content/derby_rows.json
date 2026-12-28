@@ -278,6 +278,15 @@
     },
     "bw_dm_arena": {
       "barriers": [
+        [[259.2,189],[246.4,191.9],[234,195.7],[223.3,202.6],[213.1,210.3],[204.1,219.6],[198.5,231.2],
+         [194,243.4],[192.4,256.4],[193.8,269.4],[198.5,281.5],[204.5,291.3],[213,301],[222.7,311],
+         [234,317.1],[246.4,320.8],[259.2,322.1],[259.2,331.9],[310.8,332.2],[345.9,332.2],[368.8,329],
+         [389.7,318.5],[406.4,301.7],[417.1,280.3],[420.9,256.5],[417.1,232.7],[406.4,211.3],[389.7,194.5],
+         [368.8,184],[356.3,180.9],[347.6,178.7],[347.1,188.5],[310.7,189],[259.2,189]],
+        [[239,211.9],[234.1,212.8],[229.4,214.3],[224.7,216.2],[222.5,217.4],[218.3,220],[214.7,223.4],
+         [211.4,227.2],[208.5,231.3],[206.1,235.7],[204.2,240.4],[202.7,245.2],[201.8,250.2],[201.4,255.3],
+         [201.5,260.4],[202.2,265.4],[203.4,270.3],[205.1,275.1],[207.2,279.6],[209.9,283.9],[213,287.8],
+         [216.4,291.4],[220.4,294.4],[224.8,296.8],[229.4,298.8]],
         [[258,192],[291,194],[302,189],[313,194],[336,190],[340,194],[350,188],[373,193],[380,198]],
         [[388,203],[391,207]], [[399,213],[412,232],[415,246],[412,265]],
         [[408,283],[398,298]], [[392,305],[389,308]], [[381,313],[362,324],[326,323]],
@@ -288,28 +297,28 @@
       "cell_m": 8,
       "columns": 31,
       "chassis_y": [
-        1.3, 1.3, 1.3, 1.3, 1.3, 22.6, 22.6, 22.6, 21.2, 20.4, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 8.2, 8.2, 8.1, 7.9, 7.8, 8.3, 8.9, 8.9, 8.9, 9.2, 9.9, 10.7,
-        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 22.6, 22.6, 21.2, 20.4, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 8.2, 8.2, 8.0, 7.9, 7.8, 8.3, 8.9, 8.9, 9.2, 9.9, 10.7, 11.5,
-        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 21.8, 19.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 8.2, 8.0, 7.8, 8.0, 8.6, 8.9, 9.2, 9.9, 10.7, 11.5, 12.3,
-        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 22.2, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 7.4, 8.1, 8.0, 8.3, 8.7, 9.3, 9.9, 10.7, 11.5, 12.3, 12.9,
-        28.7, 1.3, 1.3, 1.3, 1.3, 27.9, 25.1, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 7.6, 8.3, 8.5, 9.3, 9.8, 10.1, 10.9, 11.5, 12.3, 12.9, 12.9,
-        28.7, 28.7, 1.3, 26.5, 25.0, 22.8, 19.7, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 7.2, 8.6, 9.3, 10.4, 11.4, 11.7, 11.7, 12.4, 12.9, 13.5, 13.5,
-        27.8, 29.1, 28.4, 23.0, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 7.3, 8.9, 10.1, 11.6, 12.8, 13.5, 13.4, 12.6, 13.5, 13.5, 14.2,
-        27.8, 27.8, 24.7, 19.4, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 7.3, 8.3, 10.1, 12.0, 13.9, 14.1, 13.7, 13.6, 13.7, 14.2, 14.2,
-        27.0, 25.9, 22.6, 1.3, 1.3, 1.3, 1.3, 2.1, 2.1, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 6.3, 8.5, 9.6, 11.9, 13.0, 13.8, 13.6, 13.6, 13.8, 14.3, 14.3,
-        25.2, 23.7, 21.2, 1.3, 1.3, 1.3, 2.2, 3.7, 3.7, 3.7, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.8, 5.3, 9.2, 10.7, 12.0, 12.8, 13.4, 13.7, 14.0, 14.5, 15.1,
-        28.3, 25.7, 19.9, 1.3, 1.3, 1.3, 2.8, 3.7, 3.7, 3.7, 1.7, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.8, 9.6, 9.8, 10.8, 11.6, 12.5, 13.3, 14.2, 15.2, 15.2,
-        26.9, 24.0, 20.4, 1.3, 1.3, 1.3, 2.6, 3.7, 3.7, 3.7, 1.5, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 4.8, 9.0, 9.5, 10.5, 11.4, 12.2, 13.1, 14.0, 15.1, 15.1,
-        26.5, 26.1, 22.9, 1.3, 1.3, 1.3, 1.3, 2.4, 2.4, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.6, 2.3, 2.9, 4.4, 8.6, 8.6, 9.4, 10.3, 11.2, 12.1, 12.9, 13.8, 14.3, 14.3,
-        28.8, 28.8, 25.5, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.1, 3.4, 4.6, 5.8, 6.8, 7.7, 8.4, 9.2, 10.0, 10.9, 11.8, 12.6, 13.6, 14.1, 14.1,
-        29.4, 29.4, 27.3, 22.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.1, 4.1, 5.2, 6.3, 7.2, 8.0, 8.8, 9.7, 10.6, 11.4, 12.2, 13.2, 13.2, 14.1,
-        27.4, 27.4, 27.4, 26.5, 24.0, 20.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.1, 4.1, 5.2, 6.2, 6.9, 7.6, 8.5, 9.3, 10.1, 10.9, 11.8, 12.3, 13.2, 13.2,
-        27.4, 27.4, 27.9, 28.5, 25.9, 22.5, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.0, 4.1, 5.2, 6.2, 6.8, 7.2, 8.0, 8.8, 9.6, 10.5, 11.5, 11.5, 12.3, 12.3,
-        27.4, 27.9, 28.5, 1.3, 1.3, 1.3, 21.5, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.0, 4.1, 5.2, 6.2, 6.6, 6.9, 7.5, 8.3, 9.2, 10.2, 10.8, 11.5, 11.5, 11.5,
-        27.9, 28.5, 1.3, 1.3, 1.3, 24.8, 24.1, 21.9, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.0, 4.1, 5.2, 6.2, 6.4, 6.6, 7.1, 8.0, 9.0, 9.5, 10.2, 10.8, 11.5, 11.5,
-        28.5, 1.3, 1.3, 1.3, 24.8, 24.1, 23.4, 23.8, 23.0, 19.0, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.1, 4.1, 5.2, 6.1, 6.3, 6.4, 7.0, 7.4, 8.5, 9.5, 9.5, 10.2, 10.8, 11.5,
-        1.3, 1.3, 1.3, 24.8, 24.1, 23.4, 23.8, 23.8, 23.0, 22.9, 19.9, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.1, 4.1, 5.2, 5.7, 6.3, 6.4, 6.5, 7.4, 8.5, 8.5, 9.5, 9.5, 10.2, 10.8,
-        1.3, 1.3, 1.3, 24.1, 23.4, 23.8, 23.8, 23.8, 22.1, 22.1, 22.1, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.1, 4.1, 5.2, 5.7, 6.3, 6.4, 6.5, 6.5, 7.4, 8.5, 9.5, 9.5, 9.5, 10.2
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 8.2, 8.2, 8.1, 7.9, 7.8, 8.3, 8.9, 8.9, 8.9, 9.2, 9.9, 10.7,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 8.2, 8.2, 8.0, 7.9, 7.8, 8.3, 8.9, 8.9, 9.2, 9.9, 10.7, 11.5,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 8.2, 8.0, 7.8, 8.0, 8.6, 8.9, 9.2, 9.9, 10.7, 11.5, 12.3,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 7.4, 8.1, 8.0, 8.3, 8.7, 9.3, 9.9, 10.7, 11.5, 12.3, 12.9,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 7.6, 8.3, 8.5, 9.3, 9.8, 10.1, 10.9, 11.5, 12.3, 12.9, 12.9,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 7.2, 8.6, 9.3, 10.4, 11.4, 11.7, 11.7, 12.4, 12.9, 13.5, 13.5,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 7.3, 8.9, 10.1, 11.6, 12.8, 13.5, 13.4, 12.6, 13.5, 13.5, 14.2,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 7.3, 8.3, 10.1, 12.0, 13.9, 14.1, 13.7, 13.6, 13.7, 14.2, 14.2,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.1, 2.1, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 6.3, 8.5, 9.6, 11.9, 13.0, 13.8, 13.6, 13.6, 13.8, 14.3, 14.3,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.2, 3.7, 3.7, 3.7, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.8, 5.3, 9.2, 10.7, 12.0, 12.8, 13.4, 13.7, 14.0, 14.5, 15.1,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.8, 3.7, 3.7, 3.7, 1.7, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.8, 9.6, 9.8, 10.8, 11.6, 12.5, 13.3, 14.2, 15.2, 15.2,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.6, 3.7, 3.7, 3.7, 1.5, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 4.8, 9.0, 9.5, 10.5, 11.4, 12.2, 13.1, 14.0, 15.1, 15.1,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.4, 2.4, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.6, 2.3, 2.9, 4.4, 8.6, 8.6, 9.4, 10.3, 11.2, 12.1, 12.9, 13.8, 14.3, 14.3,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.1, 3.4, 4.6, 5.8, 6.8, 7.7, 8.4, 9.2, 10.0, 10.9, 11.8, 12.6, 13.6, 14.1, 14.1,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.1, 4.1, 5.2, 6.3, 7.2, 8.0, 8.8, 9.7, 10.6, 11.4, 12.2, 13.2, 13.2, 14.1,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.1, 4.1, 5.2, 6.2, 6.9, 7.6, 8.5, 9.3, 10.1, 10.9, 11.8, 12.3, 13.2, 13.2,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.0, 4.1, 5.2, 6.2, 6.8, 7.2, 8.0, 8.8, 9.6, 10.5, 11.5, 11.5, 12.3, 12.3,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.0, 4.1, 5.2, 6.2, 6.6, 6.9, 7.5, 8.3, 9.2, 10.2, 10.8, 11.5, 11.5, 11.5,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.0, 4.1, 5.2, 6.2, 6.4, 6.6, 7.1, 8.0, 9.0, 9.5, 10.2, 10.8, 11.5, 11.5,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.1, 4.1, 5.2, 6.1, 6.3, 6.4, 7.0, 7.4, 8.5, 9.5, 9.5, 10.2, 10.8, 11.5,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.1, 4.1, 5.2, 5.7, 6.3, 6.4, 6.5, 7.4, 8.5, 8.5, 9.5, 9.5, 10.2, 10.8,
+        1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 1.3, 2.0, 3.1, 4.1, 5.2, 5.7, 6.3, 6.4, 6.5, 6.5, 7.4, 8.5, 9.5, 9.5, 9.5, 10.2
       ]
     }
   },
@@ -319,7 +328,7 @@
       "aggression_pct": 65,
       "climb_boost_grade_pct": 12,
       "climb_max_grade_pct": 100,
-      "npcs": [9500001021, 9000000391, 9000000289, 9500000731, 9000000183],
+      "npcs": [9500001021, 9000000391, 9000000289],
       "rules": {
         "time_limit_ms": 240000,
         "score_target": null
@@ -338,8 +347,12 @@
       },
       "source": [
         {
+          "kind": "reconstructed",
+          "evidence": "(R) Wildwood free play: Wildwood turnstile and Mad Jack. Crash Davis at Thunder Falls keeps the same fallback: no distinct Thunder Falls free-play entry in the Games window or lobby. Quest challenges take priority."
+        },
+        {
           "kind": "client",
-          "evidence": "Resources/MiniGameData.txt row 39 '39^11^37938^37938^9869^1^0^^0^0^0^^0^' is TYPE 11, NAME_ID 37938 (Wildwood Demo Derby): the default package's own row (derby_entry.json game_id 39), entered from every derby gate (derby_gates.json)."
+          "evidence": "Resources/MiniGameData.txt row 39 '39^11^37938^37938^9869^1^0^^0^0^0^^0^' is TYPE 11, NAME_ID 37938 (Wildwood Demo Derby): the default package's own row (derby_entry.json game_id 39)."
         },
         {
           "kind": "video",
@@ -376,7 +389,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) NPC assignment: derby_gates.json lists the four arena drivers 9000000391, 9000000289, 9500000731 and 9000000183, but which arena each driver runs is not recovered, so every gate may enter row 604. Unset fields inherit derby_entry.json: the same vehicle, rules, pickups and 25 coin / 10 Demo Derby Driver XP completion reward as the default row 39. L931: the server drives the seven AI cars, as live (opus/minigames/derby.md: every AI car's 34/5 came from the server, about 19 Hz); the same tunables as the other rows, and default_npc_driving does the same for row 39."
+          "evidence": "(R) Every trainer offers the challenge when its quest is active. Without a matching objective the trainer offers the local free-play arena."
         },
         {
           "kind": "wiki",
@@ -396,7 +409,7 @@
       "aggression_pct": 65,
       "climb_boost_grade_pct": 12,
       "climb_max_grade_pct": 100,
-      "npcs": [9000000391, 9000000289, 9500000731, 9000000183],
+      "npcs": [9500000731],
       "rules": {
         "time_limit_ms": 240000,
         "score_target": null
@@ -447,6 +460,10 @@
         "human_chasers": 1
       },
       "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Regional solo match for Burt 'Wrecking' Crewe at Frost Ridge (trainer and portal location, Demolition Derby Driver guide). An open challenge still takes priority."
+        },
         {
           "kind": "client",
           "evidence": "Games window row 67 (data/content/activity_catalogue.json, entry type 2, ContentId 40) names this MiniGameData row; its tutorial_activity_id is 1047 (ContentId 289)."
@@ -522,7 +539,7 @@
     },
     {
       "game_id": 41,
-      "npcs": [9000000391, 9000000289, 9500000731, 9000000183],
+      "npcs": [9000000183],
       "rules": {
         "time_limit_ms": 240000,
         "score_target": null
@@ -573,6 +590,10 @@
         "human_chasers": 1
       },
       "source": [
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Regional solo match for Rip Ringa at Tangletrack (trainer and portal location, Demolition Derby Driver guide). An open challenge still takes priority."
+        },
         {
           "kind": "client",
           "evidence": "Games window row 68 (data/content/activity_catalogue.json, entry type 2, ContentId 41) names this MiniGameData row; its tutorial_activity_id is 1047 (ContentId 289)."
@@ -648,6 +669,7 @@
     },
     {
       "game_id": 289,
+      "client_script": "RacingTutorial.StartDemoDerbBasics",
       "npcs": [9000000391, 9000000289, 9500000731, 9000000183],
       "rules": {
         "time_limit_ms": 240000,
@@ -676,12 +698,13 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) rule: completion only. The scripted tutorial prompts are unrecovered, so it is an ordinary match; it reports the derby's facts and the quest asks none. (R) NPC drivers: this row sets npc_driving (DerbyService::drive_npcs chases the nearest living car and bumps it) because the placeholder NPCs of the base package stand at a spot no contact can reach, so placement and knock-out would never differ between matches. The numbers are tunables. A match ends at the inherited first-to-22 score or this row's 240 s time limit (R: Sanctuary-BubbaJoeX src/Resources/VehicleGames.json Derby.TimeLimitSeconds is 240; retail clips run 3 to 4 minutes). The row runs on the one arena package; which scene the client shows for this id is unverified."
+          "evidence": "(R) Completion only. ScriptsBase.lua:41879-41886 opens the client’s own Basics driving lesson once the vehicle grid exists. NPC drivers chase and bump live cars. The 240-second ceiling is based on Sanctuary VehicleGames.json and retail match footage; the arena for this lesson remains unverified."
         }
       ]
     },
     {
       "game_id": 290,
+      "client_script": "RacingTutorial.StartDemoDerbAdvanced",
       "npcs": [9000000391, 9000000289, 9500000731, 9000000183],
       "rules": {
         "time_limit_ms": 240000,
@@ -706,7 +729,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) rule: completion only; no score, placement or knock-out bound exists in the client text. The scripted tutorial prompts are unrecovered, so it is an ordinary match. (R) NPC drivers: this row sets npc_driving (DerbyService::drive_npcs chases the nearest living car and bumps it) because the placeholder NPCs of the base package stand at a spot no contact can reach, so placement and knock-out would never differ between matches. The numbers are tunables. A match ends at the inherited first-to-22 score or this row's 240 s time limit (R: Sanctuary-BubbaJoeX src/Resources/VehicleGames.json Derby.TimeLimitSeconds is 240; retail clips run 3 to 4 minutes). The row runs on the one arena package; which scene the client shows for this id is unverified."
+          "evidence": "(R) Completion only. ScriptsBase.lua:41879-41886 opens the client’s own Advanced driving lesson once the vehicle grid exists. NPC drivers chase and bump live cars. The 240-second ceiling is based on Sanctuary VehicleGames.json and retail match footage; the arena for this lesson remains unverified."
         }
       ]
     },
@@ -813,7 +836,7 @@
       "source": [
         {
           "kind": "client",
-          "evidence": "Quest record 3060023 goal texts: 'Take first place against Claudio's minions in Frost Ridge without getting knocked out' (394032) and 'Knock out Claudio The Tank DeMarco' (400904); description 394470 sends the player into the Frost Ridge arena."
+          "evidence": "394034 and 394470 send the player into Frost Ridge to defeat Claudio and his minions. 394032 describes the earlier Turf Tussle, not this challenge."
         },
         {
           "kind": "wiki",
@@ -821,7 +844,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) rule in reported facts: placement 1, no knock-out taken (knocked_out false) and score >= 6. The three named drivers cannot be told apart among the NPC keys, so 'knock out three main drivers' is the score of three knock-outs at the 2-point rate (a 3-point leader knock-out can shorten it; accepted). (R) NPC drivers: this row sets npc_driving (DerbyService::drive_npcs chases the nearest living car and bumps it) because the placeholder NPCs of the base package stand at a spot no contact can reach, so placement and knock-out would never differ between matches. The numbers are tunables. A match ends at the inherited first-to-22 score or this row's 240 s time limit (R: Sanctuary-BubbaJoeX src/Resources/VehicleGames.json Derby.TimeLimitSeconds is 240; retail clips run 3 to 4 minutes). The row runs on the one arena package; which scene the client shows for this id is unverified."
+          "evidence": "(R) Slots 1-3: Claudio 1319 (Legacy Npcs.json 3094), Crew Chief K.C. keeps the second driver's body pending identification, Pit Boss Buck 1303 (Models.txt fairy_m_pit_boss_buck_incar)."
         },
         {
           "kind": "reconstructed",
@@ -832,8 +855,8 @@
           "evidence": "The arena's results board names its drivers: Frost Ridge afyPqIZqD-U_250.00 (Skids Smash 'n' Dash, Ariana Iceblock, Spike Slickclash, J. P. Screecher, Flash Jammer, Erica Diggs, Dani Frostflash); Tangletrack Q5gizyhmuZ0_120.00 and _248.00 (Jammer Blindrush, Kat Darkhollow, Scarlett Slamdash, Jarid Lockgear Jr, Flash Sideswipe, Dee Driftcatcher). Name ids from the client locale; (R) bodies reuse the Wildwood roster's models except Erica Diggs 1311 and J. P. Screecher 1321 (FreeRealms-Legacy Npcs.json)."
         },
         {
-          "kind": "wiki",
-          "evidence": "client strings (L931 notes) 'Taking on the Tank': 1st place, no knock-out; client goal 400904 'Knock out Claudio 'The Tank' DeMarco' (394520), fielded in slot 1 (R, model 1319 from FreeRealms-Legacy Npcs.json row 3094). The other two 'main drivers' are not named by id."
+          "kind": "client",
+          "evidence": "Global.Text 400904, 400906 and 400908 identify the three knockout targets: Claudio DeMarco 394520, Crew Chief K.C. 394518 and Pit Boss Buck 394253."
         },
         {
           "kind": "reconstructed",
@@ -871,12 +894,12 @@
           "model_id": 1319
         },
         {
-          "name_string_id": 19357,
+          "name_string_id": 394518,
           "model_id": 888
         },
         {
-          "name_string_id": 19352,
-          "model_id": 870
+          "name_string_id": 394253,
+          "model_id": 1303
         },
         {
           "name_string_id": 19351,
@@ -897,9 +920,10 @@
       ],
       "goal": {
         "max_placement": 1,
-        "max_knockouts_taken": 0,
         "named_knockouts": {
-          "394520": 1
+          "394520": 1,
+          "394518": 1,
+          "394253": 1
         }
       }
     },
@@ -1189,6 +1213,7 @@
     },
     {
       "game_id": 627,
+      "last_kart_standing": true,
       "npcs": [9000000391, 9000000289, 9500000731, 9000000183],
       "rules": {
         "time_limit_ms": 240000,
@@ -1246,7 +1271,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) rule: completion only. 'All-or-nothing' reads as a winner-takes-all derby, but no bound is certified; the row reports score, placement and knock-out for a later quest to ask. (R) NPC drivers: this row sets npc_driving (DerbyService::drive_npcs chases the nearest living car and bumps it) because the placeholder NPCs of the base package stand at a spot no contact can reach, so placement and knock-out would never differ between matches. The numbers are tunables. A match ends at the inherited first-to-22 score or this row's 240 s time limit (R: Sanctuary-BubbaJoeX src/Resources/VehicleGames.json Derby.TimeLimitSeconds is 240; retail clips run 3 to 4 minutes). The row runs on the one arena package; which scene the client shows for this id is unverified."
+          "evidence": "(R) Global.Text 401460: the last driver with a kart still running wins the Frost Ridge Invitational. One life per kart; the score is how many opponents the driver outlasted. Keep the arena clock as a ceiling and use net damage to break ties. Goal 394134 asks to compete, not necessarily win."
         },
         {
           "kind": "reconstructed",
@@ -1500,20 +1525,16 @@
           "evidence": "Resources/MiniGameData.txt row 609 is TYPE 11, NAME_ID 393301, DESCRIPTION_ID 394464."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) rule: completion only on the one arena package; which arena and which rivals the row's text names are not modelled, and no score, placement or knock-out bound is certified. NPC assignment and driving as the other hosted rows."
+          "kind": "client",
+          "evidence": "Global.Text 395063 'Score 8 points' between Willow (395062) and Nash (395064)."
         },
         {
           "kind": "wiki",
-          "evidence": "fanbyte 'Dealing Damage': Score 9 points; place in the top 3."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) The goal is server-owned (DerbyGoal): the finished match credits the quest only when every bound is met; the match pays its completion either way and the player may replay it."
+          "evidence": "FR_Quest:Demo_Derby:_Dealing_Damage: Score 8 pts, Place in Top 3. The separate minigame page says 9 but 8 matches the client."
         }
       ],
       "goal": {
-        "min_score": 9,
+        "min_score": 8,
         "max_placement": 3
       }
     },
@@ -1597,7 +1618,7 @@
       "npcs": [9000000391, 9000000289, 9500000731, 9000000183],
       "rules": {
         "time_limit_ms": 240000,
-        "score_target": null
+        "score_target": 9
       },
       "pickups": null,
       "completion_reward_coins": null,
@@ -1617,16 +1638,8 @@
           "evidence": "Resources/MiniGameData.txt row 611 is TYPE 11, NAME_ID 393304, DESCRIPTION_ID 394466."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) rule: completion only on the one arena package; which arena and which rivals the row's text names are not modelled, and no score, placement or knock-out bound is certified. NPC assignment and driving as the other hosted rows."
-        },
-        {
           "kind": "wiki",
-          "evidence": "fanbyte 'Seeking a Sponsor': Score 9 points."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) The goal is server-owned (DerbyGoal): the finished match credits the quest only when every bound is met; the match pays its completion either way and the player may replay it."
+          "evidence": "FR_Quest:Demo_Derby:_Seeking_a_Sponsor: Score 9 points (game ends at 9 pts). Client goal 395065 agrees with the score."
         }
       ],
       "goal": {
@@ -1784,7 +1797,40 @@
         "time_limit_ms": 240000,
         "score_target": null
       },
-      "pickups": null,
+      "pickups": [
+        {
+          "id": 1,
+          "definition_id": 469,
+          "kind": "health",
+          "position_bits": [1130430464, 1121189888, 1129119744, 1065353216],
+          "unknown_floats_bits": [1069547520, 1374],
+          "response_parameters_bits": [0, 0, 0]
+        },
+        {
+          "id": 2,
+          "definition_id": 469,
+          "kind": "health",
+          "position_bits": [1132396544, 1121189888, 1129119744, 1065353216],
+          "unknown_floats_bits": [1069547520, 1374],
+          "response_parameters_bits": [0, 0, 0]
+        },
+        {
+          "id": 3,
+          "definition_id": 943,
+          "kind": "boost",
+          "position_bits": [1130758144, 1120927744, 1133903872, 1065353216],
+          "unknown_floats_bits": [1069547520, 1349],
+          "response_parameters_bits": [0, 0, 0]
+        },
+        {
+          "id": 4,
+          "definition_id": 486,
+          "kind": "shield",
+          "position_bits": [1132396544, 1120927744, 1133740032, 1065353216],
+          "unknown_floats_bits": [1069547520, 1274],
+          "response_parameters_bits": [0, 0, 0]
+        }
+      ],
       "completion_reward_coins": null,
       "completion_reward_xp": null,
       "npc_driving": {
@@ -1802,10 +1848,73 @@
           "evidence": "Resources/MiniGameData.txt row 613 is TYPE 11, NAME_ID 393308, DESCRIPTION_ID 393348."
         },
         {
+          "kind": "wiki",
+          "evidence": "FR_Quest:Demo_Derby:_Only_the_Strong (Frost Ridge): place in the top 3 and score 12 points. Client 393348 names the arena; 395067 and 401604 match the goals."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) rule: completion only on the one arena package; which arena and which rivals the row's text names are not modelled, and no score, placement or knock-out bound is certified. NPC assignment and driving as the other hosted rows."
+          "evidence": "(R) Same Frost Ridge snow arena, grid, power-ups and field as Defeating Diggs. Standard roster visible in afyPqIZqD-U at 250 s; challenge-specific slots unfilmed."
         }
-      ]
+      ],
+      "scene": {
+        "envelope_flag": 1,
+        "scene": "sh_dm_arena",
+        "type_id": 2,
+        "position": [240.0, 102.0, 310.0, 1.0],
+        "rotation": [0.0, 0.0, 1.0, 0.0],
+        "sky": "sky_snowhill24.xml",
+        "tutorial": false,
+        "unknown": 3,
+        "id": 0,
+        "update_radius": 0.0,
+        "geometry_id": 102,
+        "override_update_radius": true,
+        "wait_for_zone_ready": false
+      },
+      "start_transform_bits": [3212836864, 0, 2769105202, 0, 0, 1065353216, 0, 0, 621621554, 0, 3212836864, 0, 1131413504, 1120665600, 1134231552, 1065353216],
+      "npc_start_transform_bits": [
+        [1055193390, 0, 3211065646, 0, 0, 1065353216, 0, 0, 1063581998, 0, 1055193390, 0, 1130758144, 1121320960, 1129447424, 1065353216],
+        [1055193390, 0, 1063581998, 0, 0, 1065353216, 0, 0, 3211065646, 0, 1055193390, 0, 1132068864, 1121189888, 1129447424, 1065353216],
+        [1058642330, 0, 1061997773, 0, 0, 1065353216, 0, 0, 3209481421, 0, 1058642330, 0, 1132593152, 1121452032, 1128792064, 1065353216],
+        [1058642330, 0, 3209481421, 0, 0, 1065353216, 0, 0, 1061997773, 0, 1058642330, 0, 1130102784, 1121583104, 1128792064, 1065353216],
+        [3212689693, 0, 3188151789, 0, 0, 1065353216, 0, 0, 1040668141, 0, 3212689693, 0, 1130758144, 1120927744, 1133576192, 1065353216],
+        [3212689693, 0, 1040668141, 0, 0, 1065353216, 0, 0, 3188151789, 0, 3212689693, 0, 1132068864, 1120927744, 1133576192, 1065353216],
+        [1065353216, 0, 2147483648, 0, 0, 1065353216, 0, 0, 0, 0, 1065353216, 0, 1131413504, 1121189888, 1129775104, 1065353216]
+      ],
+      "npc_drivers": [
+        {
+          "name_string_id": 19354,
+          "model_id": 1331
+        },
+        {
+          "name_string_id": 19357,
+          "model_id": 888
+        },
+        {
+          "name_string_id": 19352,
+          "model_id": 870
+        },
+        {
+          "name_string_id": 19351,
+          "model_id": 1321
+        },
+        {
+          "name_string_id": 19353,
+          "model_id": 891
+        },
+        {
+          "name_string_id": 19355,
+          "model_id": 1311
+        },
+        {
+          "name_string_id": 19356,
+          "model_id": 870
+        }
+      ],
+      "goal": {
+        "min_score": 12,
+        "max_placement": 3
+      }
     },
     {
       "game_id": 614,
@@ -1814,7 +1923,40 @@
         "time_limit_ms": 240000,
         "score_target": null
       },
-      "pickups": null,
+      "pickups": [
+        {
+          "id": 1,
+          "definition_id": 469,
+          "kind": "health",
+          "position_bits": [1130430464, 1121189888, 1129119744, 1065353216],
+          "unknown_floats_bits": [1069547520, 1374],
+          "response_parameters_bits": [0, 0, 0]
+        },
+        {
+          "id": 2,
+          "definition_id": 469,
+          "kind": "health",
+          "position_bits": [1132396544, 1121189888, 1129119744, 1065353216],
+          "unknown_floats_bits": [1069547520, 1374],
+          "response_parameters_bits": [0, 0, 0]
+        },
+        {
+          "id": 3,
+          "definition_id": 943,
+          "kind": "boost",
+          "position_bits": [1130758144, 1120927744, 1133903872, 1065353216],
+          "unknown_floats_bits": [1069547520, 1349],
+          "response_parameters_bits": [0, 0, 0]
+        },
+        {
+          "id": 4,
+          "definition_id": 486,
+          "kind": "shield",
+          "position_bits": [1132396544, 1120927744, 1133740032, 1065353216],
+          "unknown_floats_bits": [1069547520, 1274],
+          "response_parameters_bits": [0, 0, 0]
+        }
+      ],
       "completion_reward_coins": null,
       "completion_reward_xp": null,
       "npc_driving": {
@@ -1832,10 +1974,72 @@
           "evidence": "Resources/MiniGameData.txt row 614 is TYPE 11, NAME_ID 393309, DESCRIPTION_ID 394469."
         },
         {
+          "kind": "wiki",
+          "evidence": "FR_Quest:Demo_Derby:_Turf_Tussle (Frost Ridge): finish in first place. The player reports winning after three knockouts despite the giver's no-knockout instruction (394032)."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) rule: completion only on the one arena package; which arena and which rivals the row's text names are not modelled, and no score, placement or knock-out bound is certified. NPC assignment and driving as the other hosted rows."
+          "evidence": "(R) Same Frost Ridge snow arena, grid, power-ups and field as Defeating Diggs. Standard roster visible in afyPqIZqD-U at 250 s; challenge-specific slots unfilmed."
         }
-      ]
+      ],
+      "scene": {
+        "envelope_flag": 1,
+        "scene": "sh_dm_arena",
+        "type_id": 2,
+        "position": [240.0, 102.0, 310.0, 1.0],
+        "rotation": [0.0, 0.0, 1.0, 0.0],
+        "sky": "sky_snowhill24.xml",
+        "tutorial": false,
+        "unknown": 3,
+        "id": 0,
+        "update_radius": 0.0,
+        "geometry_id": 102,
+        "override_update_radius": true,
+        "wait_for_zone_ready": false
+      },
+      "start_transform_bits": [3212836864, 0, 2769105202, 0, 0, 1065353216, 0, 0, 621621554, 0, 3212836864, 0, 1131413504, 1120665600, 1134231552, 1065353216],
+      "npc_start_transform_bits": [
+        [1055193390, 0, 3211065646, 0, 0, 1065353216, 0, 0, 1063581998, 0, 1055193390, 0, 1130758144, 1121320960, 1129447424, 1065353216],
+        [1055193390, 0, 1063581998, 0, 0, 1065353216, 0, 0, 3211065646, 0, 1055193390, 0, 1132068864, 1121189888, 1129447424, 1065353216],
+        [1058642330, 0, 1061997773, 0, 0, 1065353216, 0, 0, 3209481421, 0, 1058642330, 0, 1132593152, 1121452032, 1128792064, 1065353216],
+        [1058642330, 0, 3209481421, 0, 0, 1065353216, 0, 0, 1061997773, 0, 1058642330, 0, 1130102784, 1121583104, 1128792064, 1065353216],
+        [3212689693, 0, 3188151789, 0, 0, 1065353216, 0, 0, 1040668141, 0, 3212689693, 0, 1130758144, 1120927744, 1133576192, 1065353216],
+        [3212689693, 0, 1040668141, 0, 0, 1065353216, 0, 0, 3188151789, 0, 3212689693, 0, 1132068864, 1120927744, 1133576192, 1065353216],
+        [1065353216, 0, 2147483648, 0, 0, 1065353216, 0, 0, 0, 0, 1065353216, 0, 1131413504, 1121189888, 1129775104, 1065353216]
+      ],
+      "npc_drivers": [
+        {
+          "name_string_id": 19354,
+          "model_id": 1331
+        },
+        {
+          "name_string_id": 19357,
+          "model_id": 888
+        },
+        {
+          "name_string_id": 19352,
+          "model_id": 870
+        },
+        {
+          "name_string_id": 19351,
+          "model_id": 1321
+        },
+        {
+          "name_string_id": 19353,
+          "model_id": 891
+        },
+        {
+          "name_string_id": 19355,
+          "model_id": 1311
+        },
+        {
+          "name_string_id": 19356,
+          "model_id": 870
+        }
+      ],
+      "goal": {
+        "max_placement": 1
+      }
     },
     {
       "game_id": 617,

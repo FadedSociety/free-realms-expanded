@@ -854,6 +854,7 @@ const SCENES: [(u64, &str, u32, [f32; 3], f32, f32, bool); 6] = [
 #[test]
 fn the_shipped_spots_carry_the_six_hole_scenes() {
     let json: Value = serde_json::from_str(SPOTS_JSON).unwrap();
+    let content: Value = serde_json::from_str(FishingService::content_json()).unwrap();
     let rows = json["spots"].as_array().unwrap();
     assert_eq!(rows.len(), SCENES.len());
     let floats = |value: &Value| -> Vec<f32> {
@@ -870,13 +871,21 @@ fn the_shipped_spots_carry_the_six_hole_scenes() {
         assert_eq!(scene["name"], json!(name));
         assert_eq!(scene["zone_id"], json!(zone));
         assert_eq!(floats(&scene["spawn_position"]), spawn, "{name}");
-        // L933: the arrival heading as a Y-axis quaternion (R).
+        // Native 125 takes a horizontal facing. Zero X/Z left Reed's visitors
+        // staring at the rock wall, with the closest school behind the camera.
         let rotation = floats(&scene["spawn_rotation"]);
-        assert_eq!((rotation[0], rotation[2]), (0.0, 0.0), "{name} (R)");
-        assert!(
-            (rotation[1].powi(2) + rotation[3].powi(2) - 1.0).abs() < 1e-4,
-            "{name}: a unit Y-axis rotation"
-        );
+        assert_eq!((rotation[1], rotation[3]), (0.0, 0.0), "{name}");
+        assert!((rotation[0].hypot(rotation[2]) - 1.0).abs() < 1e-4, "{name}");
+        let area = content["areas"].as_array().unwrap().iter()
+            .find(|a| a["key"] == row["area"]).unwrap();
+        let (dx, dz) = area["schools"].as_array().unwrap().iter()
+            .map(|school| {
+                let p = floats(&school["position"]);
+                (p[0] - spawn[0], p[2] - spawn[2])
+            })
+            .min_by(|a, b| a.0.hypot(a.1).total_cmp(&b.0.hypot(b.1))).unwrap();
+        let alignment = (rotation[0] * dx + rotation[2] * dz) / dx.hypot(dz);
+        assert!(alignment > 0.999, "{name}: arrive facing the nearest school");
         assert_eq!(scene["water_y"].as_f64().unwrap() as f32, water, "{name}");
         assert_eq!(
             scene["underwater_bed_x"].as_f64().unwrap() as f32,
@@ -1281,6 +1290,71 @@ fn unrelated_packets_and_other_players_are_not_routed() {
 }
 
 #[test]
+fn reentering_the_hole_does_not_replay_the_first_bite() {
+    let mut continuous = Round::started(true);
+    let mut returning = Round::started(true);
+    for n in 0..3 {
+        let at = T0 + n * 10_000;
+        if n != 0 {
+            returning.service.leave(PLAYER).unwrap();
+            returning.start();
+        }
+        let expected = catch_card(&continuous.catch(at).replies);
+        let actual = catch_card(&returning.catch(at).replies);
+        assert_eq!((actual.at_20, actual.at_3c), (expected.at_20, expected.at_3c));
+    }
+}
+
+#[test]
+fn a_lure_follows_the_timed_effect_across_visits_but_not_logout() {
+    let mut round = Round::started(true);
+    let key = FishingService::lure_key_for_item(68_164).unwrap();
+    round.service.set_lure(PLAYER, Some(key)).unwrap();
+    round.service.leave(PLAYER).unwrap();
+    assert!(round.service.set_lure(PLAYER, Some("frostflies")).is_err());
+    round.start();
+    assert_eq!(round.service.lure_key(PLAYER), Some(key));
+
+    // Compare the same sequence of open-water rolls, with and without the magnet.
+    let mut plain = Round::started(true);
+    let found_treasure = (0..32).any(|n| {
+        let at = T0 + n * 10_000;
+        let unbaited = plain.catch(at);
+        let baited = round.catch(at);
+        !catch_card(&unbaited.replies).at_1c && catch_card(&baited.replies).at_1c
+    });
+    assert!(found_treasure, "magnet never turned a swimmer into a chest");
+
+    round.service.leave(PLAYER).unwrap();
+    round.service.set_lure(PLAYER, None).unwrap();
+    round.start();
+    assert_eq!(round.service.lure_key(PLAYER), None, "expired between trips");
+    round.service.set_lure(PLAYER, Some("frostflies")).unwrap();
+    round.service.disconnect(PLAYER);
+    round.start();
+    assert_eq!(round.service.lure_key(PLAYER), None, "logout ends the effect");
+}
+
+#[test]
+fn a_cast_retry_delivering_the_banner_cannot_also_start_a_new_line() {
+    let mut round = Round::started(true);
+    let cast = cast_at(10.0);
+    round.send(&cast, T0).unwrap();
+    round.service.tick(PLAYER, T0 + bite_ms()).unwrap();
+    round.service.tick(PLAYER, T0 + hook_ms()).unwrap();
+    let now = T0 + hook_ms() + 1;
+    assert!(round.send(&reel(), now).unwrap().unwrap().paid);
+    let due = now + landed_ms();
+    let retry = round.send(&cast, due).unwrap().unwrap();
+    assert!(!retry.paid);
+    assert_eq!(ids(&retry.replies).iter().filter(|&&id| id == (138, 14)).count(), 2);
+    assert!(!ids(&retry.replies).contains(&(138, 8)));
+    assert_eq!(round.fish_held(), 1);
+    assert!(round.catch(due).paid);
+    assert_eq!(round.fish_held(), 2);
+}
+
+#[test]
 fn only_sizes_with_an_item_are_caught() {
     // Bind only the medium size: every catch must be a medium (grade 2), never a missing size.
     let fixture = Fixture::new();
@@ -1299,6 +1373,12 @@ fn only_sizes_with_an_item_are_caught() {
     }
     let mut edited_json = json.clone();
     edited_json["items"] = Value::Object(items);
+    // A previous trip used all shipped sizes. None may leak into the new visit.
+    let rewards = RewardState::new(fixture.inventory(), profiles(true), 1_000);
+    service
+        .enter(&spots_with(|_| {}), REED, PLAYER, 0, SPOT, false, 20, rewards)
+        .unwrap();
+    service.leave(PLAYER).unwrap();
     let spots = FishingSpots::parse(&serde_json::to_vec(&edited_json).unwrap()).unwrap();
     let rewards = RewardState::new(fixture.inventory(), profiles(true), 1_000);
     service
@@ -1324,13 +1404,23 @@ fn only_sizes_with_an_item_are_caught() {
     let mut grades = BTreeSet::new();
     for n in 0..40u64 {
         let at = T0 + 100 + n * 10_000;
-        route(&mut service, &cast_at(10.0), at + 10);
+        let cast = route(&mut service, &cast_at(10.0), at + 10);
+        let ServerPacket::SpawnFishRun { run } =
+            ServerPacket::decode_known(Sub::SpawnFishRun, &cast.replies[1][4..]).unwrap()
+        else {
+            panic!("expected a fish run");
+        };
         service.tick(PLAYER, at + 10 + bite_ms()).unwrap();
         service.tick(PLAYER, at + 10 + hook_ms()).unwrap();
         let caught = route(&mut service, &reel(), at + 20 + hook_ms());
         assert!(caught.paid, "cast {n} paid");
         let held = service.tick(PLAYER, at + 20 + hook_ms() + landed_ms()).unwrap();
-        grades.insert(catch_card(&held.replies).at_3c);
+        let card = catch_card(&held.replies);
+        if !card.at_1c {
+            assert_eq!(run.fish[1].size_grade, card.at_3c, "size changed after the bite");
+            assert_eq!(run.fish[1].model as u32, card.at_50);
+        }
+        grades.insert(card.at_3c);
     }
     assert_eq!(
         grades,

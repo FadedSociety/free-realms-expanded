@@ -15,142 +15,3887 @@
     "undiscovered": "disabled"
   },
   "points": [
-    {"id": 3, "name": "Snowhill", "name_id": 3961, "location_id": 281, "position": [51.391, 30.987, 363.156], "spawn": [51.391, 30.987, 363.156], "heading": 1.487, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 210020, "atlas": "sacredgrove", "unknown_15": 60},
-    {"id": 4, "name": "Briarwood", "name_id": 18140, "location_id": 282, "position": [-808.386, -21.029, 1631.789], "spawn": [-808.386, -21.029, 1631.789], "heading": 0.14, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 210021, "atlas": "sacredgrove", "unknown_15": 90},
-    {"id": 5, "name": "Sanctuary", "name_id": 3499, "location_id": 283, "position": [-1414.636, -27.631, 351.567], "spawn": [-1414.636, -27.631, 351.567], "heading": 2.247, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 210022, "atlas": "sacredgrove", "unknown_15": 20},
-    {"id": 6, "name": "Greenwood Forest", "name_id": 428995, "location_id": 221686, "position": [-1587.1395, -44.37643, -547.8314], "spawn": [-1582.568, -45.32353, -546.7941], "heading": -0.21685, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 581, "atlas": "sacredgrove", "unknown_15": 30},
-    {"id": 7, "name": "Cobblestone Village", "name_id": 18142, "location_id": 285, "position": [-1904.46, -39.79, 413.316], "spawn": [-1904.46, -39.79, 413.316], "heading": 0.596, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210023, "atlas": "sacredgrove", "unknown_15": 10},
-    {"id": 8, "name": "Shrouded Glade", "name_id": 3502, "location_id": 11292, "position": [1.167, 41.038, 1114.959], "spawn": [1.167, 41.038, 1114.959], "heading": 2.477, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 210024, "atlas": "sacredgrove", "unknown_15": 85},
-    {"id": 9, "name": "Lakeshore", "name_id": 18899, "location_id": 11293, "position": [-733.952, 9.09, 945.973], "spawn": [-733.9340209960938, 9.086000442504883, 945.948974609375], "heading": -2.673, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 210025, "atlas": "sacredgrove", "unknown_15": 60, "facing": [0.9876689314842224, 0.0, -0.15655702352523804], "spawn_source": "original server reply, p2.pcap frame 457"},
-    {"id": 10, "name": "Briarheart", "name_id": 4029, "location_id": 11294, "position": [44.487, -30.922, 2804.612], "spawn": [44.487, -30.922, 2804.612], "heading": -0.876, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 210026, "atlas": "sacredgrove", "unknown_15": 95},
-    {"id": 11, "name": "Cooking Table", "name_id": 2061, "location_id": 644, "position": [89.0, 42.0, 1020.0], "spawn": [90.713486, 41.215576, 1021.5279], "heading": 2.5, "icon_id": 7546, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 646, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 12, "name": "Wugachug", "name_id": 3505, "location_id": 11296, "position": [-70.419, 38.789, -445.165], "spawn": [-70.419, 38.789, -445.165], "heading": 0.643, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 210027, "atlas": "sacredgrove", "unknown_15": 45},
-    {"id": 13, "name": "Seaside", "name_id": 3501, "location_id": 11297, "position": [-636.96, 9.31, -1041.615], "spawn": [-636.96, 9.31, -1041.615], "heading": 2.06, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 210028, "atlas": "sacredgrove", "unknown_15": 40},
-    {"id": 14, "name": "Merry Vale", "name_id": 4428, "location_id": 11298, "position": [-1179.131, -34.879, -434.421], "spawn": [-1179.131, -34.879, -434.421], "heading": 1.538, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 210029, "atlas": "sacredgrove", "unknown_15": 35},
-    {"id": 15, "name": "Lavender Coast Pass", "name_id": 41393, "location_id": 11299, "position": [-2124.768, -23.903, -292.377], "spawn": [-2125.430908203125, -23.694000244140625, -292.1239929199219], "heading": 1.694, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 210030, "atlas": "sacredgrove", "unknown_15": 30, "facing": [0.9285891056060791, 0.0, -0.37110957503318787], "spawn_source": "original server reply, packets_4.pcapng frame 9626"},
-    {"id": 16, "name": "Blackspore", "name_id": 3500, "location_id": 17569, "position": [-2140.764, -32.948, 1041.53], "spawn": [-2140.764, -32.948, 1041.53], "heading": 0.712, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 210031, "atlas": "sacredgrove", "unknown_15": 80},
-    {"id": 17, "name": "Highroad Junction", "name_id": 103715, "location_id": 200709, "position": [-444.471, -3.885, 186.237], "spawn": [-444.471, -3.885, 186.237], "heading": -1.218, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 200709, "atlas": "sacredgrove", "unknown_15": 55},
-    {"id": 18, "name": "Stillwater Crossing", "name_id": 103701, "location_id": 200710, "position": [-1264.574, -49.042, 784.906], "spawn": [-1264.574, -49.042, 784.906], "heading": -0.304, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 210033, "atlas": "sacredgrove", "unknown_15": 60},
-    {"id": 20, "name": "Perry's Pasture", "name_id": 22776, "location_id": 623, "position": [-71.964, 11.04, 226.4], "spawn": [-71.964, 11.04, 226.4], "heading": 1.561, "icon_id": 7555, "notification_type": 6, "sub_name_id": 382862, "unknown_11": 0, "breadcrumb_quest_id": 1808, "teleport_location_id": 210034, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 21, "name": "Chugaroot Farm", "name_id": 382811, "location_id": 624, "position": [58.901, 29.872, -345.668], "spawn": [58.901, 29.872, -345.668], "heading": 0.42, "icon_id": 7555, "notification_type": 6, "sub_name_id": 382863, "unknown_11": 0, "breadcrumb_quest_id": 1807, "teleport_location_id": 210035, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 22, "name": "Lakeshore Fields", "name_id": 382812, "location_id": 625, "position": [-797.42, 5.235, 938.269], "spawn": [-797.42, 5.235, 938.269], "heading": 2.835, "icon_id": 7555, "notification_type": 6, "sub_name_id": 382864, "unknown_11": 0, "breadcrumb_quest_id": 1809, "teleport_location_id": 210036, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 23, "name": "Farnum's Farm", "name_id": 382813, "location_id": 626, "position": [-2161.46, -31.96, 371.82], "spawn": [-2161.46, -31.96, 371.82], "heading": -1.797, "icon_id": 7555, "notification_type": 6, "sub_name_id": 382865, "unknown_11": 0, "breadcrumb_quest_id": 1806, "teleport_location_id": 210037, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 24, "name": "Queensfields", "name_id": 7262, "location_id": 627, "position": [-1490.254, -35.049, 409.188], "spawn": [-1490.254, -35.049, 409.188], "heading": 0.24, "icon_id": 7555, "notification_type": 6, "sub_name_id": 382866, "unknown_11": 0, "breadcrumb_quest_id": 1805, "teleport_location_id": 210038, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 25, "name": "Brambleback Farm", "name_id": 7126, "location_id": 628, "position": [-708.851, -44.946, 2069.161], "spawn": [-708.851, -44.946, 2069.161], "heading": -0.938, "icon_id": 7555, "notification_type": 6, "sub_name_id": 382867, "unknown_11": 0, "breadcrumb_quest_id": 1810, "teleport_location_id": 210039, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 28, "name": "Dartmoor Quarry", "name_id": 382819, "location_id": 631, "position": [-449.88, 26.369, -9.106], "spawn": [-449.88, 26.369, -9.106], "heading": 1.563, "icon_id": 7561, "notification_type": 6, "sub_name_id": 382870, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210042, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 30, "name": "Singing Crystal Mines", "name_id": 4806, "location_id": 633, "position": [407.055, 47.112, 345.557], "spawn": [407.055, 47.112, 345.557], "heading": -1.183, "icon_id": 7561, "notification_type": 6, "sub_name_id": 382872, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210044, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 31, "name": "Wildwood Speedway", "name_id": 18206, "location_id": 2569, "position": [-2267.635, -16.33359, 585.4462], "spawn": [-2229.615966796875, -22.37299919128418, 582.02099609375], "heading": -1.3558, "icon_id": 14, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1801, "teleport_location_id": 210045, "atlas": "sacredgrove", "unknown_15": 0, "facing": [-0.989963710308075, 0.0, 0.14132161438465118], "spawn_source": "original server reply, packets_4.pcapng frame 10623"},
-    {"id": 32, "name": "Thunder Falls Speedway", "name_id": 3606, "location_id": 202678, "position": [-915.60803, -39.1328, 1203.7272], "spawn": [-915.60803, -39.1328, 1203.7272], "heading": 0.73532, "icon_id": 14, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1803, "teleport_location_id": 210046, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 33, "name": "Frost Ridge Speedway", "name_id": 382855, "location_id": 15729, "position": [-233.04828, 1.18629, -50.43592], "spawn": [-233.04828, 1.18629, -50.43592], "heading": 1.50844, "icon_id": 14, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1802, "teleport_location_id": 210047, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 34, "name": "Tangletrack Speedway", "name_id": 382856, "location_id": 202681, "position": [-273.78687, -58.82937, 1951.8916], "spawn": [-273.78687, -58.82937, 1951.8916], "heading": 2.2423, "icon_id": 14, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1804, "teleport_location_id": 210048, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 35, "name": "Briarwood Tower Defense", "name_id": 382878, "location_id": 634, "position": [-661.165, -70.824, 2269.309], "spawn": [-661.165, -70.824, 2269.309], "heading": 1.563, "icon_id": 7582, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1815, "teleport_location_id": 210049, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 36, "name": "Bixie Tower Defense", "name_id": 382879, "location_id": 635, "position": [-1272.684, -14.268, 291.862], "spawn": [-1272.684, -14.268, 291.862], "heading": -2.857, "icon_id": 7579, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1813, "teleport_location_id": 210050, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 37, "name": "Penguin Tower Defense", "name_id": 382881, "location_id": 636, "position": [287.48, 24.895, 352.977], "spawn": [287.48, 24.895, 352.977], "heading": -2.288, "icon_id": 7588, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1814, "teleport_location_id": 210051, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 38, "name": "Garden Tower Defense", "name_id": 382882, "location_id": 637, "position": [-2070.558, -55.287, 210.402], "spawn": [-2070.558, -55.287, 210.402], "heading": 2.979, "icon_id": 7585, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1812, "teleport_location_id": 210052, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 39, "name": "Sandstorm Speedway", "name_id": 401623, "location_id": 208369, "position": [34.4962, -14.7574, -1188.9478], "spawn": [34.4962, -14.7574, -1188.9478], "heading": 0.87331, "icon_id": 14, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1880, "teleport_location_id": 210053, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 40, "name": "Checkers & Chess", "name_id": 382885, "location_id": 8854, "position": [-755.5508, -0.00576, 840.79816], "spawn": [-755.5796, 0.17786, 843.7119], "heading": -2.036829, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210054, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 41, "name": "Checkers & Chess", "name_id": 382885, "location_id": 200558, "position": [46.71793, 39.60086, 1135.3673], "spawn": [48.962, 39.601, 1136.87], "heading": -2.68484, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210055, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model"},
-    {"id": 42, "name": "Checkers & Chess", "name_id": 382885, "location_id": 200519, "position": [-2154.941, -56.52817, 229.35889], "spawn": [-2154.635, -56.532, 226.8], "heading": 3.032775, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210056, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model"},
-    {"id": 43, "name": "Checkers & Chess", "name_id": 382885, "location_id": 200965, "position": [-447.2686, -3.35836, -1200.1073], "spawn": [-449.693, -3.369, -1198.811], "heading": -0.36423, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210057, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model"},
-    {"id": 44, "name": "Checkers & Chess", "name_id": 382885, "location_id": 200567, "position": [92.53994, 31.62422, -466.48236], "spawn": [94.24405, 32.009445, -464.31583], "heading": -0.02258, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210058, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 45, "name": "Checkers & Chess", "name_id": 382885, "location_id": 200729, "position": [-1100.1327, -39.94212, -463.2913], "spawn": [-1102.543, -39.942, -462.149], "heading": 1.192658, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210059, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model"},
-    {"id": 46, "name": "Checkers & Chess", "name_id": 382885, "location_id": 200575, "position": [-339.3621, 0.308314, -667.3594], "spawn": [-341.89, 0.343, -667.197], "heading": -1.49064, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210060, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model"},
-    {"id": 47, "name": "Checkers & Chess", "name_id": 382885, "location_id": 200578, "position": [-471.35242, 9.840247, 784.50934], "spawn": [-468.846, 9.842, 784.572], "heading": 1.526359, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210061, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model"},
-    {"id": 48, "name": "Checkers & Chess", "name_id": 382885, "location_id": 200582, "position": [-2081.44, -32.23664, 1090.9961], "spawn": [-2079.407, -32.202, 1091.346], "heading": 1.745709, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210062, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model"},
-    {"id": 49, "name": "Checkers & Chess", "name_id": 382885, "location_id": 200726, "position": [-1402.9706, -32.80105, 585.0563], "spawn": [-1400.559, -32.801, 585.793], "heading": 1.298753, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210063, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model"},
-    {"id": 50, "name": "Checkers & Chess", "name_id": 382885, "location_id": 201497, "position": [-1094.5751, 5.473087, 414.86145], "spawn": [-1093.585, 5.476, 416.888], "heading": 0.555952, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210064, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model"},
-    {"id": 51, "name": "Checkers & Chess", "name_id": 382885, "location_id": 202374, "position": [30.42595, 61.47729, 1227.8445], "spawn": [28.447, 61.563, 1226.309], "heading": -1.74294, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210065, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model"},
-    {"id": 52, "name": "Arachnia's Lair", "name_id": 2273, "location_id": 925, "position": [-790.88934, -71.68879, 2153.0903], "spawn": [-788.039, -71.763, 2152.442], "heading": -1.37445, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210066, "atlas": "sacredgrove", "unknown_15": 0, "facing": [-0.975129, 0.0, 0.221636], "spawn_source": "(R) Face the web from the public path, close enough to keep X on the gate after cancelling. Farther back Drixi takes focus; behind the web Xander does."},
-    {"id": 53, "name": "Hot Springs Haven", "name_id": 3269, "location_id": 934, "position": [264.56537, 50.78422, 169.9138], "spawn": [264.56537, 50.78422, 169.9138], "heading": -1.23209, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210067, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 54, "name": "Bandit Hideout", "name_id": 5172, "location_id": 1130, "position": [-1698.971, -5.099, -574.389], "spawn": [-1703.6, -6.1, -574.77], "heading": 0.0, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210068, "atlas": "sacredgrove", "unknown_15": 0, "facing": [0.99542, 0.0, 0.09556], "spawn_source": "(R) Stand west of the barricade on the path looking into the hideout."},
-    {"id": 55, "name": "Tavern Cellar", "name_id": 5493, "location_id": 1133, "position": [-419.0894, 18.80167, -246.09895], "spawn": [-420.28998, 17.148489, -241.41159], "heading": -0.11835, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210069, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 56, "name": "The Snarling Hedges", "name_id": 21188, "location_id": 17018, "position": [-901.3755, -49.95998, 1835.9248], "spawn": [-901.3755, -49.95998, 1835.9248], "heading": 0.587079, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210070, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 57, "name": "Snowy Canyon", "name_id": 4229, "location_id": 1247, "position": [421.3285, 84.54652, 643.1281], "spawn": [421.287, 85.55, 648.63], "heading": -0.00789, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210071, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"},
-    {"id": 58, "name": "The Bat Cave!", "name_id": 6456, "location_id": 1515, "position": [496.56793, 47.07198, 357.09985], "spawn": [494.09744, 47.11174, 354.46637], "heading": -2.19911, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210072, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 59, "name": "Frostfang Caverns", "name_id": 5698, "location_id": 1631, "position": [92.81789, 66.33743, 554.8647], "spawn": [92.75995, 65.63276, 550.32733], "heading": -2.94524, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210073, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 60, "name": "Robgoblin Treasure Trove", "name_id": 5697, "location_id": 1632, "position": [-537.5324, 26.03942, 772.46216], "spawn": [-533.809, 27.039, 768.414], "heading": -0.74367, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210074, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.8: 5.5 m behind the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52). The forward direction runs up a slope, so the arrival is reversed."},
-    {"id": 61, "name": "Deep Mines", "name_id": 5699, "location_id": 2026, "position": [489.98856, 47.29089, 273.6612], "spawn": [489.98856, 47.29089, 273.6612], "heading": -1.40635, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210075, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 62, "name": "Bixie Hive", "name_id": 5702, "location_id": 2039, "position": [-1445.6755, -38.34243, 49.8923], "spawn": [-1446.284, -37.29, 52.77], "heading": -1.68449, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210076, "atlas": "sacredgrove", "unknown_15": 0, "facing": [0.206879, 0.0, -0.978367], "spawn_source": "(R) Guest 20261228T081958Z-443ad2aa: the pin itself landed on the steps with no X prompt. Backing down to the path 2.94 m away exposed Bixie Hive, X opened its card and Go entered the hive. Face the door from that spot."},
-    {"id": 63, "name": "Forgotten Caves", "name_id": 5703, "location_id": 2040, "position": [-912.1867, -63.6597, 399.10583], "spawn": [-917.026, -63.6597, 401.720], "heading": -1.0755, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210077, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) L1246: 5.5 m in front of the dungeon's gate along its heading, at its own floor (a cave under Sanctuary); the reference spot was the gate's own, where the player could walk neither forward nor back natively (testers' notes A52)"},
-    {"id": 64, "name": "Danger Peaks", "name_id": 5711, "location_id": 2041, "position": [-1433.58, -13.73, -904.22], "spawn": [-1431.66, -13.515, -908.19], "heading": 2.683, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210078, "atlas": "sacredgrove", "unknown_15": 0, "facing": [-0.43535, 0.0, 0.90026], "spawn_source": "(R) Face the gate from the path by the guard. The captured pin leaves the player behind the corral fence."},
-    {"id": 65, "name": "Forest Troll Fort", "name_id": 5708, "location_id": 2043, "position": [-433.5397, -0.11074, 1345.5323], "spawn": [-433.5397, -0.11074, 1345.5323], "heading": -2.42983, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210079, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 66, "name": "Briarheart Caverns", "name_id": 5707, "location_id": 2044, "position": [-39.80192, -0.00425, 2904.154], "spawn": [-37.412594, -0.507698, 2902.978], "heading": 2.65563, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210080, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 67, "name": "Trail of Betrayal", "name_id": 5706, "location_id": 2045, "position": [-546.11505, -39.05046, 2591.9375], "spawn": [-550.029, -38.05, 2588.071], "heading": -2.35114, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210081, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"},
-    {"id": 68, "name": "Highroad Hijinx", "name_id": 5710, "location_id": 2046, "position": [-2182.3503, -36.54442, 141.07704], "spawn": [-2182.3503, -36.54442, 141.07704], "heading": -0.44669, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210082, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 69, "name": "Floren Forest", "name_id": 5705, "location_id": 2047, "position": [-223.1258, 3.543965, -804.55], "spawn": [-224.64024, 3.586713, -802.21405], "heading": -0.565728, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210083, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 70, "name": "Mugwort's Hollow", "name_id": 5704, "location_id": 2048, "position": [-115.59605, 20.982553, 800.9705], "spawn": [-120.945, 21.98, 802.265], "heading": -1.333226, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210084, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"},
-    {"id": 71, "name": "Briar Patch", "name_id": 5078, "location_id": 10112, "position": [-407.724, -54.931015, 2097.3948], "spawn": [-410.8, -55.947, 2091.15], "heading": 0.962367, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210085, "atlas": "sacredgrove", "unknown_15": 0, "facing": [0.443329, 0.0, 0.896359], "spawn_source": "(R) Face the thorn gate from the road outside its collision shell, closer to the door prompt than to Sven. The Atlas pin remains at its captured position."},
-    {"id": 72, "name": "Croaking Vale", "name_id": 18219, "location_id": 9193, "position": [-319.8196, -102.04988, 2593.831], "spawn": [-320.195, -101.05, 2599.317], "heading": -0.068286, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210086, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"},
-    {"id": 73, "name": "Howling Hills", "name_id": 6488, "location_id": 2357, "position": [387.37256, 117.92403, -16.92501], "spawn": [384.05, 118.92, -12.545], "heading": -0.64806, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210087, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"},
-    {"id": 74, "name": "Dark Spore Depths", "name_id": 4469, "location_id": 2364, "position": [-649.0293, -50.775303, 2506.9497], "spawn": [-645.62, -52.27, 2504.98], "heading": 2.211096, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210088, "atlas": "sacredgrove", "unknown_15": 0, "facing": [-0.901, 0.0, 0.43382], "spawn_source": "(R) Face the gate from the walkable slope above the entrance path (0mJBW1a0EIc 834s)."},
-    {"id": 75, "name": "Mushroom Cavern", "name_id": 4187, "location_id": 2365, "position": [-67.66821, -30.3359, 2313.7883], "spawn": [-67.66821, -30.3359, 2313.7883], "heading": -2.12248, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210089, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 76, "name": "Bristlewood Glade", "name_id": 5701, "location_id": 2366, "position": [-385.92633, -68.03617, 1871.8076], "spawn": [-384.756, -67.04, 1866.437], "heading": 2.926351, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210090, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"},
-    {"id": 77, "name": "Vale of the Ancients", "name_id": 18143, "location_id": 2367, "position": [-850.7995, -61.67808, 2307.195], "spawn": [-856.3, -60.68, 2307.182], "heading": -1.57396, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210091, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"},
-    {"id": 78, "name": "Treeleaf's Retreat", "name_id": 5133, "location_id": 2451, "position": [-712.79144, -49.828957, 1752.5306], "spawn": [-714.5876, -49.959984, 1749.8772], "heading": -0.897927, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210092, "atlas": "sacredgrove", "unknown_15": 0, "facing": [0.560964, 0.0, 0.82784], "spawn_source": "(R) Keep the landing on the road from Jenny Greenteeth and face the iron gate as in fU5DUPYeUGk 32–34s. Inheriting the prior heading can face the hedge instead."},
-    {"id": 79, "name": "Grexan's Camp", "name_id": 162, "location_id": 3026, "position": [-680.3766, 44.23315, 1489.3203], "spawn": [-685.1098, 42.848465, 1492.9368], "heading": 2.3182, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210093, "atlas": "sacredgrove", "unknown_15": 0, "facing": [0.794366, 0.0, -0.607439], "spawn_source": "(R) Keep the walk-up spot and face the web from outside the camp."},
-    {"id": 80, "name": "Darvon's Descent", "name_id": 7697, "location_id": 5672, "position": [-903.47687, -47.86855, 239.3372], "spawn": [-903.767, -47.55, 243.14], "heading": -3.13717, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210094, "atlas": "sacredgrove", "unknown_15": 0, "facing": [0.123843, 0.0, -0.992302], "spawn_source": "(R) Stand on the Memorial Caverns plank 2.2 m back from FabledRealms.map road_graph node 1276 toward 1274, facing the interaction point on the approach side of the fence."},
-    {"id": 82, "name": "Sweetwater Climb", "name_id": 71769, "location_id": 14052, "position": [145.90443, 37.941364, -469.97418], "spawn": [145.90443, 37.941364, -469.97418], "heading": 2.8937, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210096, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 83, "name": "Den of Secrets", "name_id": 71770, "location_id": 14053, "position": [-803.671, -51.344, -678.601], "spawn": [-803.671, -51.344, -678.601], "heading": -0.834, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210097, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 84, "name": "Cray Caves", "name_id": 71694, "location_id": 14055, "position": [-45.17574, -31.04914, -1172.1061], "spawn": [-45.1, -32.008, -1175.63], "heading": 0.01899, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210098, "atlas": "sacredgrove", "unknown_15": 0, "facing": [-0.02272, 0.0, 0.99974], "spawn_source": "(R) Face into the cave from the path, not from behind the fence beside Acade Vulgari."},
-    {"id": 85, "name": "Cracked Claw Caverns", "name_id": 71771, "location_id": 14056, "position": [-2267.6985, -29.34597, 896.0162], "spawn": [-2265.079, -31.238, 900.852], "heading": -2.64521, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210099, "atlas": "sacredgrove", "unknown_15": 0, "facing": [-0.476248, 0.0, -0.879311], "spawn_source": "(R) The heading points into the cave. Stand 5.5 m back, facing the gate, on the boardwalk side of the FabledRealms_12_-36 barricade. Zone 0 ground -31.738 plus the travel lift; sh_generic_board_01 runs out to (-2262.5, 903.69)."},
-    {"id": 86, "name": "Tanglewood Fort", "name_id": 23555, "location_id": 14057, "position": [-360.27728, -83.08238, 2403.6824], "spawn": [-361.16, -83.1565, 2400.39], "heading": 0.72159, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210100, "atlas": "sacredgrove", "unknown_15": 0, "facing": [-0.050860, 0.0, 0.998706], "spawn_source": "(R) Face the existing palisade from the approach, closer to its target than to Lieutenant Snibug."},
-    {"id": 87, "name": "Sheep Watch", "name_id": 71772, "location_id": 14062, "position": [-2114.0537, -57.04427, 279.46436], "spawn": [-2114.0537, -57.04427, 279.46436], "heading": -0.03663, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210101, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 88, "name": "Haunted Mines", "name_id": 5700, "location_id": 18310, "position": [-2587.9473, -19.11012, 1024.189], "spawn": [-2587.9473, -19.11012, 1024.189], "heading": -1.97721, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210102, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 89, "name": "Hewey's Escape", "name_id": 102010, "location_id": 20103, "position": [-447.57938, -0.67554, 326.00995], "spawn": [-447.57938, -0.67554, 326.00995], "heading": -2.79147, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210103, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 90, "name": "Misty Mountain", "name_id": 71773, "location_id": 200312, "position": [158.58415, 44.722233, 1075.0023], "spawn": [162.277, 45.722, 1070.927], "heading": 2.405411, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210104, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.7: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"},
-    {"id": 93, "name": "Bristlewood", "name_id": 3203, "location_id": 207256, "position": [-532.374, -66.509, 2217.561], "spawn": [-532.374, -66.509, 2217.561], "heading": 1.135, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 210107, "atlas": "sacredgrove", "unknown_15": 95},
-    {"id": 94, "name": "Cooking Table", "name_id": 2061, "location_id": 8247, "position": [-464.4943, 9.46841, 772.88635], "spawn": [-463.352, 9.473, 775.063], "heading": 0.49578, "icon_id": 7546, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1811, "teleport_location_id": 210108, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Cooking Table) along its heading; the old spot was inside the table model"},
-    {"id": 95, "name": "Cooking Table", "name_id": 2061, "location_id": 8826, "position": [-1244.5033, -14.29801, 404.81802], "spawn": [-1243.546, -14.342, 402.729], "heading": 2.58452, "icon_id": 7546, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1811, "teleport_location_id": 210109, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Cooking Table) along its heading; the old spot was inside the table model"},
-    {"id": 96, "name": "Cooking Table", "name_id": 2061, "location_id": 8828, "position": [-815.1627, 1.858939, 840.8381], "spawn": [-817.655, 1.859, 841.031], "heading": -1.493516, "icon_id": 7546, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1811, "teleport_location_id": 210110, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Cooking Table) along its heading; the old spot was inside the table model"},
-    {"id": 97, "name": "Cooking Table", "name_id": 2061, "location_id": 8829, "position": [-1950.1106, -39.96606, -605.36633], "spawn": [-1949.415, -39.926, -602.995], "heading": 0.301185, "icon_id": 7546, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1811, "teleport_location_id": 210111, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Cooking Table) along its heading; the old spot was inside the table model"},
-    {"id": 98, "name": "Cooking Table", "name_id": 2061, "location_id": 8830, "position": [-1830.388, -41.14931, 430.96234], "spawn": [-1830.0981, -42.23454, 433.4054], "heading": 0.259827, "icon_id": 7546, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1811, "teleport_location_id": 210112, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 99, "name": "Cooking Table", "name_id": 2061, "location_id": 8833, "position": [200.45657, 23.015923, 353.35336], "spawn": [198.28, 23.016, 352.123], "heading": -2.085271, "icon_id": 7546, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1811, "teleport_location_id": 210113, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Cooking Table) along its heading; the old spot was inside the table model"},
-    {"id": 100, "name": "Cooking Table", "name_id": 2061, "location_id": 11429, "position": [-1033.7535, -30.043013, -541.8398], "spawn": [-1034.518, -31.049, -544.34], "heading": -2.939857, "icon_id": 7546, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1811, "teleport_location_id": 210114, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Cooking Table) along its heading; the old spot was inside the table model"},
-    {"id": 101, "name": "Cooking Table", "name_id": 2061, "location_id": 18815, "position": [-447.97003, -87.990845, 2298.0803], "spawn": [-445.471, -88.289, 2297.26], "heading": 1.45, "icon_id": 7546, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1811, "teleport_location_id": 210115, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) 2.5 m times table scale 1.27 from object 1254798035, on the open side clear of Chugilda and the sacks."},
-    {"id": 102, "name": "Cooking Table", "name_id": 2061, "location_id": 20102, "position": [-507.45856, -4.64466, 165.37996], "spawn": [-508.62592, -5.481638, 163.71758], "heading": -1.62981, "icon_id": 7546, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1811, "teleport_location_id": 210116, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 103, "name": "Cooking Table", "name_id": 2061, "location_id": 200707, "position": [-1256.3536, -58.379536, 863.0094], "spawn": [-1256.1167, -59.183544, 865.0731], "heading": 1.040654, "icon_id": 7546, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1811, "teleport_location_id": 210117, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 104, "name": "Sam Potts", "name_id": 74093, "location_id": 10323, "position": [-1290.0687, -14.91131, 291.80383], "spawn": [-1290.0687, -14.91131, 291.80383], "heading": 1.08519, "icon_id": 12161, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210118, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 109, "name": "Jili", "name_id": 7607, "location_id": 1941, "position": [-1217.5159, -14.341942, 453.04944], "spawn": [-1217.5159, -14.341942, 453.04944], "heading": -1.479956, "icon_id": 12161, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210123, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 110, "name": "Poe Tatters", "name_id": 38111, "location_id": 14061, "position": [-1282.9117, -14.34194, 353.48657], "spawn": [-1282.9117, -14.34194, 353.48657], "heading": -3.09744, "icon_id": 12161, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210124, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 114, "name": "Cooking Table", "name_id": 2061, "location_id": 12901, "position": [90.36, 33.16, -357.51], "spawn": [92.497, 33.583, -354.833], "heading": 0.674, "icon_id": 7546, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1811, "teleport_location_id": 210128, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) 2.5 m times table scale 1.37 from object 1254787517, on the open side opposite the cooking tent."},
-    {"id": 115, "name": "Checkers & Chess", "name_id": 382885, "location_id": 208367, "position": [-569.113, -52.795, 2549.382], "spawn": [-570.776, -54.076, 2551.307], "heading": -0.742, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210129, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model"},
-    {"id": 116, "name": "Checkers & Chess", "name_id": 382885, "location_id": 208375, "position": [266.242, 27.37, 475.972], "spawn": [266.85004, 26.104029, 473.59186], "heading": -1.172, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210130, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 117, "name": "Snowhill Soccer Field", "name_id": 407110, "location_id": 207771, "position": [-145.95377, -6.12704, 259.3836], "spawn": [-145.95377, -6.12704, 259.3836], "heading": -3.01945, "icon_id": 1317, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1881, "teleport_location_id": 210131, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 118, "name": "Checkers & Chess", "name_id": 382885, "location_id": 200719, "position": [-59.850487, 6.122627, 337.09293], "spawn": [-55.905075, 5.02117, 337.5573], "heading": 2.258657, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 210132, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 119, "name": "Bone Bog Cemetery", "name_id": 414849, "location_id": 210900, "position": [-2386.5818, -23.78794, 1236.6423], "spawn": [-2386.5818, -23.78794, 1236.6423], "heading": -0.15856, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 210953, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 120, "name": "Sacred Grove Shallows", "name_id": 408591, "location_id": 209486, "position": [-1322.9724, -64.82256, 905.15906], "spawn": [-1317.0, -65.0, 894.0], "heading": -0.561379, "icon_id": 21061, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 653, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 121, "name": "Cursed Graveyard!", "name_id": 115822, "location_id": 200708, "position": [-1160.3678, -40.6939, 744.34753], "spawn": [-1160.3678, -40.6939, 744.34753], "heading": -0.46408, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 215393, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 122, "name": "Checkers & Chess", "name_id": 382885, "location_id": 220302, "position": [-56.82748, -51.222416, 2740.9648], "spawn": [-57.856, -51.221, 2743.278], "heading": -0.448383, "icon_id": 1311, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 1799, "teleport_location_id": 220302, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model"},
-    {"id": 123, "name": "Launch Pads", "name_id": 426528, "location_id": 459, "position": [-591.961, 2.407, -1133.201], "spawn": [-591.961, 2.407, -1133.201], "heading": -1.855, "icon_id": 28411, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 459, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 124, "name": "Launch Pads", "name_id": 426528, "location_id": 461, "position": [96.778, 26.132, 297.871], "spawn": [96.778, 26.132, 297.871], "heading": 2.522, "icon_id": 28411, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 461, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 125, "name": "Launch Pads", "name_id": 426528, "location_id": 462, "position": [-772.325, -6.138, 785.134], "spawn": [-772.325, -6.138, 785.134], "heading": -1.855, "icon_id": 28411, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 462, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 126, "name": "Launch Pads", "name_id": 426528, "location_id": 463, "position": [-998.931, -36.209, -255.435], "spawn": [-998.931, -36.209, -255.435], "heading": 1.864, "icon_id": 28411, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 463, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 127, "name": "Rainbow Lake", "name_id": 93710, "location_id": 209488, "position": [-718.06885, -6.88701, 789.2786], "spawn": [-721.8116, -7.90434, 786.9479], "heading": 0.77712, "icon_id": 21061, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 654, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 128, "name": "Darklit Lagoon", "name_id": 408604, "location_id": 209484, "position": [-715.84015, -68.77992, 2409.3086], "spawn": [-710.2161, -69.68167, 2400.617], "heading": -0.54261, "icon_id": 21061, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 220388, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 129, "name": "Brambleback's Bayou", "name_id": 408599, "location_id": 209485, "position": [-536.3314, -74.24706, 2025.3947], "spawn": [-532.2052, -75.18044, 2027.9241], "heading": 2.65185, "icon_id": 21061, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 220389, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 130, "name": "Wintery Basin", "name_id": 408622, "location_id": 209498, "position": [384.4602, 98.177055, 123.68239], "spawn": [384.4602, 98.177055, 123.68239], "heading": 0.054736, "icon_id": 21061, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 220391, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 131, "name": "Frostbitten Banks", "name_id": 408640, "location_id": 209499, "position": [127.42763, 25.90476, 398.15472], "spawn": [128.8179931640625, 22.524999618530273, 390.7090148925781], "heading": 1.50342, "icon_id": 21061, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 220390, "atlas": "sacredgrove", "unknown_15": 0, "facing": [-0.19572824239730835, 0.0, 0.9806581735610962], "spawn_source": "original server reply, packets_3.pcapng frame 5395"},
-    {"id": 132, "name": "Pirate's Plunder", "name_id": 427834, "location_id": 220996, "position": [-476.35446, -43.30268, -1329.7334], "spawn": [-477.36664, -44.96954, -1326.6348], "heading": -0.27094, "icon_id": 30449, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 22, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 133, "name": "Treasure War", "name_id": 6949, "location_id": 223151, "position": [-1466.6982, -38.99342, -530.22424], "spawn": [-1485.102, -39.535, -530.559], "heading": 1.32072, "icon_id": 34871, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 223714, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.3: 3 m in front of Jackson Strongarm; the old spot was 15 m inside the stadium"},
-    {"id": 134, "name": "Spiralmint Patch", "name_id": 434696, "location_id": 224723, "position": [-567.214, 1.649, 115.041], "spawn": [-567.214, 1.649, 115.041], "heading": -3.0, "icon_id": 35578, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 224723, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 135, "name": "Bumbleberry Patch", "name_id": 434698, "location_id": 224724, "position": [-1676.497, -15.399, 123.509], "spawn": [-1676.497, -15.399, 123.509], "heading": -2.0, "icon_id": 35578, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 224724, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 136, "name": "Wildroot Patch", "name_id": 434699, "location_id": 224725, "position": [-2128.362, -31.576, 698.578], "spawn": [-2128.362, -31.576, 698.578], "heading": 2.953, "icon_id": 35578, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 224725, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 137, "name": "Spot the Difference", "name_id": 436321, "location_id": 225227, "position": [-1144.6514, -30.94746, -386.01028], "spawn": [-1145.293, -30.943, -388.439], "heading": -2.88559, "icon_id": 37346, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 225227, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Spot the Difference) along its heading; the old spot was inside the table model"},
-    {"id": 138, "name": "Spot the Difference", "name_id": 436321, "location_id": 225228, "position": [-1313.8291, -15.344327, 291.77377], "spawn": [-1316.252, -15.344, 291.16], "heading": -1.81902, "icon_id": 37346, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 225228, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Spot the Difference) along its heading; the old spot was inside the table model"},
-    {"id": 139, "name": "Spot the Difference", "name_id": 436321, "location_id": 225232, "position": [-588.5535, 1.078349, -1148.4408], "spawn": [-589.506, 1.078, -1150.76], "heading": -2.747651, "icon_id": 37346, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 225232, "atlas": "sacredgrove", "unknown_15": 0, "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Spot the Difference) along its heading; the old spot was inside the table model"},
-    {"id": 140, "name": "Halloween Harry", "name_id": 415047, "location_id": 225235, "position": [-1309.381, -15.32, 301.756], "spawn": [-1309.381, -15.32, 301.756], "heading": -3.001, "icon_id": 22377, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 225235, "atlas": "sacredgrove", "unknown_15": 0, "live_event": "halloween"},
-    {"id": 146, "name": "The Rumbledome", "name_id": 439064, "location_id": 256670, "position": [428.47153, 71.52556, 1840.5303], "spawn": [428.47153, 71.52556, 1840.5303], "heading": 2.204849, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 256665, "atlas": "sunstone", "unknown_15": 0},
-    {"id": 147, "name": "Precursor Ruins", "name_id": 402780, "location_id": 209974, "position": [419.8682, 8.108963, 2222.9663], "spawn": [419.8682, 8.108963, 2222.9663], "heading": 0.148159, "icon_id": 39857, "notification_type": 10, "sub_name_id": 651, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 256667, "atlas": "sunstone", "unknown_15": 0},
-    {"id": 148, "name": "Sandscale Oasis", "name_id": 439065, "location_id": 256671, "position": [631.5846, 81.366646, 1760.9073], "spawn": [631.5846, 81.366646, 1760.9073], "heading": -0.087886, "icon_id": 11970, "notification_type": 3, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 256669, "atlas": "sunstone", "unknown_15": 0},
-    {"id": 149, "name": "Smelting & Forging", "name_id": 1692, "location_id": 257747, "position": [574.93256, 88.93266, 1978.0752], "spawn": [574.93256, 88.93266, 1978.0752], "heading": 0.048741, "icon_id": 7569, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 2103, "atlas": "sunstone", "unknown_15": 0},
-    {"id": 150, "name": "Smelting & Forging", "name_id": 1693, "location_id": 257882, "position": [903.6693, -0.93243, 1975.7606], "spawn": [903.6693, -0.93243, 1975.7606], "heading": 1.95223, "icon_id": 7569, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 2104, "atlas": "sunstone", "unknown_15": 0},
-    {"id": 151, "name": "Rumble Ridge", "name_id": 1694, "location_id": 258102, "position": [500.98178, 71.54963, 1779.0615], "spawn": [500.98178, 70.25963, 1775.0615], "heading": 0.29514, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 2105, "atlas": "sunstone", "unknown_15": 100},
-    {"id": 152, "name": "Sunstone Valley", "name_id": 1695, "location_id": 258103, "position": [902.0522, 3.663198, 2235.3176], "spawn": [908.7650146484375, 1.7120000123977661, 2234.1279296875], "heading": -2.782342, "icon_id": 1345, "notification_type": 7, "sub_name_id": 382845, "unknown_11": 651, "breadcrumb_quest_id": 0, "teleport_location_id": 2106, "atlas": "sunstone", "unknown_15": 100, "facing": [-0.9692094922065735, 0.0, 0.24623750150203705], "spawn_source": "original server reply, packets_3.pcapng frame 456"},
-    {"id": 153, "name": "Sunstone Valley (comic book)", "requires_stone": 152, "name_id": 0, "location_id": 0, "position": [902.0522, 3.663198, 2235.3176], "spawn": [908.7650146484375, 1.7120000123977661, 2234.1279296875], "facing": [-0.9692094922065735, 0.0, 0.24623750150203705], "heading": 0.0, "icon_id": 0, "notification_type": 0, "sub_name_id": 0, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 1431, "atlas": "", "unknown_15": 0, "spawn_source": "(R) the client's sunstone comic teleports to id 153 (ScriptsBase ComicBook:TeleportPlayer); the reference row has no position, so it arrives at the Sunstone Valley warpstone"},
-    {"id": 155, "name": "Mysterious Merchant", "name_id": 440942, "location_id": 1872, "position": [129.655, 28.593, 296.775], "spawn": [129.65499877929688, 28.593000411987305, 296.7749938964844], "heading": 2.865, "icon_id": 40647, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 1872, "atlas": "sacredgrove", "unknown_15": 0, "facing": [0.27307939529418945, 0.0, -0.9619914889335632], "spawn_source": "original server reply, p2.pcap frame 1302"},
-    {"id": 160, "name": "Banker", "name_id": 441416, "location_id": 258357, "position": [-1283.139, -14.0, 337.387], "spawn": [-1283.139, -14.0, 337.387], "heading": -0.478, "icon_id": 894, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 258357, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 161, "name": "Banker", "name_id": 441416, "location_id": 258358, "position": [202.673, 28.0, 417.93], "spawn": [202.673, 28.0, 417.93], "heading": -1.155, "icon_id": 894, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 258358, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 162, "name": "Banker", "name_id": 441416, "location_id": 258359, "position": [-408.143, 11.0, -1140.247], "spawn": [-408.143, 11.0, -1140.247], "heading": 2.098, "icon_id": 894, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 258359, "atlas": "sacredgrove", "unknown_15": 0},
-    {"id": 163, "name": "Candi Ivy", "name_id": 419832, "location_id": 1445, "position": [225.495, 23.384, 398.523], "spawn": [225.495, 23.384, 398.523], "heading": 1.101, "icon_id": 28294, "notification_type": 6, "sub_name_id": 382845, "unknown_11": 0, "breadcrumb_quest_id": 0, "teleport_location_id": 1445, "atlas": "sacredgrove", "unknown_15": 0, "live_event": "snow_days"}
+    {
+      "id": 3,
+      "name": "Snowhill",
+      "name_id": 3961,
+      "location_id": 281,
+      "position": [
+        51.391,
+        30.987,
+        363.156
+      ],
+      "spawn": [
+        51.391,
+        30.987,
+        363.156
+      ],
+      "heading": 1.487,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210020,
+      "atlas": "sacredgrove",
+      "unknown_15": 60
+    },
+    {
+      "id": 4,
+      "name": "Briarwood",
+      "name_id": 18140,
+      "location_id": 282,
+      "position": [
+        -808.386,
+        -21.029,
+        1631.789
+      ],
+      "spawn": [
+        -808.386,
+        -21.029,
+        1631.789
+      ],
+      "heading": 0.14,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210021,
+      "atlas": "sacredgrove",
+      "unknown_15": 90
+    },
+    {
+      "id": 5,
+      "name": "Sanctuary",
+      "name_id": 3499,
+      "location_id": 283,
+      "position": [
+        -1414.636,
+        -27.631,
+        351.567
+      ],
+      "spawn": [
+        -1414.636,
+        -27.631,
+        351.567
+      ],
+      "heading": 2.247,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210022,
+      "atlas": "sacredgrove",
+      "unknown_15": 20
+    },
+    {
+      "id": 6,
+      "name": "Greenwood Forest",
+      "name_id": 428995,
+      "location_id": 221686,
+      "position": [
+        -1587.1395,
+        -44.37643,
+        -547.8314
+      ],
+      "spawn": [
+        -1582.568,
+        -45.32353,
+        -546.7941
+      ],
+      "heading": -0.21685,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 581,
+      "atlas": "sacredgrove",
+      "unknown_15": 30
+    },
+    {
+      "id": 7,
+      "name": "Cobblestone Village",
+      "name_id": 18142,
+      "location_id": 285,
+      "position": [
+        -1904.46,
+        -39.79,
+        413.316
+      ],
+      "spawn": [
+        -1904.46,
+        -39.79,
+        413.316
+      ],
+      "heading": 0.596,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210023,
+      "atlas": "sacredgrove",
+      "unknown_15": 10
+    },
+    {
+      "id": 8,
+      "name": "Shrouded Glade",
+      "name_id": 3502,
+      "location_id": 11292,
+      "position": [
+        1.167,
+        41.038,
+        1114.959
+      ],
+      "spawn": [
+        1.167,
+        41.038,
+        1114.959
+      ],
+      "heading": 2.477,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210024,
+      "atlas": "sacredgrove",
+      "unknown_15": 85
+    },
+    {
+      "id": 9,
+      "name": "Lakeshore",
+      "name_id": 18899,
+      "location_id": 11293,
+      "position": [
+        -733.952,
+        9.09,
+        945.973
+      ],
+      "spawn": [
+        -733.9340209960938,
+        9.086000442504883,
+        945.948974609375
+      ],
+      "heading": -2.673,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210025,
+      "atlas": "sacredgrove",
+      "unknown_15": 60,
+      "facing": [
+        0.9876689314842224,
+        0.0,
+        -0.15655702352523804
+      ],
+      "spawn_source": "original server reply, p2.pcap frame 457"
+    },
+    {
+      "id": 10,
+      "name": "Briarheart",
+      "name_id": 4029,
+      "location_id": 11294,
+      "position": [
+        44.487,
+        -30.922,
+        2804.612
+      ],
+      "spawn": [
+        44.487,
+        -30.922,
+        2804.612
+      ],
+      "heading": -0.876,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210026,
+      "atlas": "sacredgrove",
+      "unknown_15": 95
+    },
+    {
+      "id": 11,
+      "name": "Cooking Table",
+      "name_id": 2061,
+      "location_id": 644,
+      "position": [
+        89.0,
+        42.0,
+        1020.0
+      ],
+      "spawn": [
+        90.713486,
+        41.215576,
+        1021.5279
+      ],
+      "facing": [
+        -0.7360707,
+        0.0,
+        -0.6769047
+      ],
+      "heading": 2.5,
+      "icon_id": 7546,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 646,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Keep the landing and face the Cooking Table."
+    },
+    {
+      "id": 12,
+      "name": "Wugachug",
+      "name_id": 3505,
+      "location_id": 11296,
+      "position": [
+        -70.419,
+        38.789,
+        -445.165
+      ],
+      "spawn": [
+        -70.419,
+        38.789,
+        -445.165
+      ],
+      "heading": 0.643,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210027,
+      "atlas": "sacredgrove",
+      "unknown_15": 45
+    },
+    {
+      "id": 13,
+      "name": "Seaside",
+      "name_id": 3501,
+      "location_id": 11297,
+      "position": [
+        -636.96,
+        9.31,
+        -1041.615
+      ],
+      "spawn": [
+        -636.96,
+        9.31,
+        -1041.615
+      ],
+      "heading": 2.06,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210028,
+      "atlas": "sacredgrove",
+      "unknown_15": 40
+    },
+    {
+      "id": 14,
+      "name": "Merry Vale",
+      "name_id": 4428,
+      "location_id": 11298,
+      "position": [
+        -1179.131,
+        -34.879,
+        -434.421
+      ],
+      "spawn": [
+        -1179.131,
+        -34.879,
+        -434.421
+      ],
+      "heading": 1.538,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210029,
+      "atlas": "sacredgrove",
+      "unknown_15": 35
+    },
+    {
+      "id": 15,
+      "name": "Lavender Coast Pass",
+      "name_id": 41393,
+      "location_id": 11299,
+      "position": [
+        -2124.768,
+        -23.903,
+        -292.377
+      ],
+      "spawn": [
+        -2125.430908203125,
+        -23.694000244140625,
+        -292.1239929199219
+      ],
+      "heading": 1.694,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210030,
+      "atlas": "sacredgrove",
+      "unknown_15": 30,
+      "facing": [
+        0.9285891056060791,
+        0.0,
+        -0.37110957503318787
+      ],
+      "spawn_source": "original server reply, packets_4.pcapng frame 9626"
+    },
+    {
+      "id": 16,
+      "name": "Blackspore",
+      "name_id": 3500,
+      "location_id": 17569,
+      "position": [
+        -2140.764,
+        -32.948,
+        1041.53
+      ],
+      "spawn": [
+        -2140.764,
+        -32.948,
+        1041.53
+      ],
+      "heading": 0.712,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210031,
+      "atlas": "sacredgrove",
+      "unknown_15": 80
+    },
+    {
+      "id": 17,
+      "name": "Highroad Junction",
+      "name_id": 103715,
+      "location_id": 200709,
+      "position": [
+        -444.471,
+        -3.885,
+        186.237
+      ],
+      "spawn": [
+        -444.471,
+        -3.885,
+        186.237
+      ],
+      "heading": -1.218,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 200709,
+      "atlas": "sacredgrove",
+      "unknown_15": 55
+    },
+    {
+      "id": 18,
+      "name": "Stillwater Crossing",
+      "name_id": 103701,
+      "location_id": 200710,
+      "position": [
+        -1264.574,
+        -49.042,
+        784.906
+      ],
+      "spawn": [
+        -1264.574,
+        -49.042,
+        784.906
+      ],
+      "heading": -0.304,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210033,
+      "atlas": "sacredgrove",
+      "unknown_15": 60
+    },
+    {
+      "id": 20,
+      "name": "Perry's Pasture",
+      "name_id": 22776,
+      "location_id": 623,
+      "position": [
+        -71.964,
+        11.04,
+        226.4
+      ],
+      "spawn": [
+        -75.305,
+        11.0,
+        226.85
+      ],
+      "facing": [
+        -0.8205369,
+        0.0,
+        -0.5715936
+      ],
+      "heading": 1.561,
+      "icon_id": 7555,
+      "notification_type": 6,
+      "sub_name_id": 382862,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1808,
+      "teleport_location_id": 210034,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face the perrys-pastures Harvesting bushel (terrain object 1254789833) from ground clear of the surrounding crops."
+    },
+    {
+      "id": 21,
+      "name": "Chugaroot Farm",
+      "name_id": 382811,
+      "location_id": 624,
+      "position": [
+        58.901,
+        29.872,
+        -345.668
+      ],
+      "spawn": [
+        57.308,
+        29.951,
+        -335.27
+      ],
+      "facing": [
+        0.7506249,
+        0.0,
+        -0.6607286
+      ],
+      "heading": 0.42,
+      "icon_id": 7555,
+      "notification_type": 6,
+      "sub_name_id": 382863,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1807,
+      "teleport_location_id": 210035,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face the chugaroot-farm Harvesting bushel (terrain object 1254787430) from ground clear of the surrounding crops."
+    },
+    {
+      "id": 22,
+      "name": "Lakeshore Fields",
+      "name_id": 382812,
+      "location_id": 625,
+      "position": [
+        -797.42,
+        5.235,
+        938.269
+      ],
+      "spawn": [
+        -796.678,
+        5.2,
+        932.878
+      ],
+      "facing": [
+        -0.5723067,
+        0.0,
+        -0.8200396
+      ],
+      "heading": 2.835,
+      "icon_id": 7555,
+      "notification_type": 6,
+      "sub_name_id": 382864,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1809,
+      "teleport_location_id": 210036,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face the lakesfield Harvesting bushel (terrain object 1254791343) from ground clear of the surrounding crops."
+    },
+    {
+      "id": 23,
+      "name": "Farnum's Farm",
+      "name_id": 382813,
+      "location_id": 626,
+      "position": [
+        -2161.46,
+        -31.96,
+        371.82
+      ],
+      "spawn": [
+        -2156.852,
+        -32.0,
+        383.113
+      ],
+      "facing": [
+        0.7270941,
+        0.0,
+        -0.6865378
+      ],
+      "heading": -1.797,
+      "icon_id": 7555,
+      "notification_type": 6,
+      "sub_name_id": 382865,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1806,
+      "teleport_location_id": 210037,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face the farnums-farm Harvesting bushel (terrain object 1254768112) from ground clear of the surrounding crops."
+    },
+    {
+      "id": 24,
+      "name": "Queensfields",
+      "name_id": 7262,
+      "location_id": 627,
+      "position": [
+        -1490.254,
+        -35.049,
+        409.188
+      ],
+      "spawn": [
+        -1500.53,
+        -35.0,
+        402.358
+      ],
+      "facing": [
+        -0.885839,
+        0.0,
+        -0.4639927
+      ],
+      "heading": 0.24,
+      "icon_id": 7555,
+      "notification_type": 6,
+      "sub_name_id": 382866,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1805,
+      "teleport_location_id": 210038,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face the queensfields Harvesting bushel (terrain object 1254769517) from ground clear of the surrounding crops."
+    },
+    {
+      "id": 25,
+      "name": "Brambleback Farm",
+      "name_id": 7126,
+      "location_id": 628,
+      "position": [
+        -708.851,
+        -44.946,
+        2069.161
+      ],
+      "spawn": [
+        -712.901,
+        -45.2,
+        2066.001
+      ],
+      "facing": [
+        0.8227044,
+        0.0,
+        -0.5684693
+      ],
+      "heading": -0.938,
+      "icon_id": 7555,
+      "notification_type": 6,
+      "sub_name_id": 382867,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1810,
+      "teleport_location_id": 210039,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face the thorny-tillage Harvesting bushel (terrain object 1254797420) from ground clear of the surrounding crops."
+    },
+    {
+      "id": 28,
+      "name": "Dartmoor Quarry",
+      "name_id": 382819,
+      "location_id": 631,
+      "position": [
+        -449.88,
+        26.369,
+        -9.106
+      ],
+      "spawn": [
+        -449.88,
+        26.369,
+        -9.106
+      ],
+      "heading": 1.563,
+      "icon_id": 7561,
+      "notification_type": 6,
+      "sub_name_id": 382870,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210042,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 30,
+      "name": "Singing Crystal Mines",
+      "name_id": 4806,
+      "location_id": 633,
+      "position": [
+        407.055,
+        47.112,
+        345.557
+      ],
+      "spawn": [
+        407.055,
+        47.112,
+        345.557
+      ],
+      "heading": -1.183,
+      "icon_id": 7561,
+      "notification_type": 6,
+      "sub_name_id": 382872,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210044,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 31,
+      "name": "Wildwood Speedway",
+      "name_id": 18206,
+      "location_id": 2569,
+      "position": [
+        -2267.635,
+        -16.33359,
+        585.4462
+      ],
+      "spawn": [
+        -2229.615966796875,
+        -22.37299919128418,
+        582.02099609375
+      ],
+      "heading": -1.3558,
+      "icon_id": 14,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1801,
+      "teleport_location_id": 210045,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        -0.989963710308075,
+        0.0,
+        0.14132161438465118
+      ],
+      "spawn_source": "original server reply, packets_4.pcapng frame 10623"
+    },
+    {
+      "id": 32,
+      "name": "Thunder Falls Speedway",
+      "name_id": 3606,
+      "location_id": 202678,
+      "position": [
+        -915.60803,
+        -39.1328,
+        1203.7272
+      ],
+      "spawn": [
+        -913.604,
+        -37.985,
+        1194.84
+      ],
+      "facing": [
+        0.2201467,
+        0.0,
+        -0.9754668
+      ],
+      "heading": 0.73532,
+      "icon_id": 14,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1803,
+      "teleport_location_id": 210046,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Approach Chase Wheeler from the marker side, 2.85 m from the gate on open ground."
+    },
+    {
+      "id": 33,
+      "name": "Frost Ridge Speedway",
+      "name_id": 382855,
+      "location_id": 15729,
+      "position": [
+        -233.04828,
+        1.18629,
+        -50.43592
+      ],
+      "spawn": [
+        -235.016,
+        1.1,
+        -48.632
+      ],
+      "facing": [
+        -0.7370484,
+        0.0,
+        0.67584
+      ],
+      "heading": 1.50844,
+      "icon_id": 14,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1802,
+      "teleport_location_id": 210047,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Approach Mustang Alli from the marker side, 2.85 m from the gate on open ground."
+    },
+    {
+      "id": 34,
+      "name": "Tangletrack Speedway",
+      "name_id": 382856,
+      "location_id": 202681,
+      "position": [
+        -273.78687,
+        -58.82937,
+        1951.8916
+      ],
+      "spawn": [
+        -276.079,
+        -59.315,
+        1961.983
+      ],
+      "facing": [
+        -0.2214573,
+        0.0,
+        0.9751701
+      ],
+      "heading": 2.2423,
+      "icon_id": 14,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1804,
+      "teleport_location_id": 210048,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Approach Cale Yardbird from the marker side, 2.85 m from the gate on open ground."
+    },
+    {
+      "id": 35,
+      "name": "Briarwood Tower Defense",
+      "name_id": 382878,
+      "location_id": 634,
+      "position": [
+        -661.165,
+        -70.824,
+        2269.309
+      ],
+      "spawn": [
+        -663.191,
+        -70.5,
+        2280.173
+      ],
+      "facing": [
+        -0.1833479,
+        0.0,
+        0.9830481
+      ],
+      "heading": 1.563,
+      "icon_id": 7582,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1815,
+      "teleport_location_id": 210049,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face Easy Briarwood Defense from its open side."
+    },
+    {
+      "id": 36,
+      "name": "Bixie Tower Defense",
+      "name_id": 382879,
+      "location_id": 635,
+      "position": [
+        -1272.684,
+        -14.268,
+        291.862
+      ],
+      "spawn": [
+        -1273.56,
+        -14.302,
+        287.03
+      ],
+      "facing": [
+        -0.9753993,
+        0.0,
+        -0.2204455
+      ],
+      "heading": -2.857,
+      "icon_id": 7579,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1813,
+      "teleport_location_id": 210050,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face Easy Bixie Defense from its open side."
+    },
+    {
+      "id": 37,
+      "name": "Penguin Tower Defense",
+      "name_id": 382881,
+      "location_id": 636,
+      "position": [
+        287.48,
+        24.895,
+        352.977
+      ],
+      "spawn": [
+        291.555,
+        25.354,
+        357.938
+      ],
+      "facing": [
+        0.9814706,
+        0.0,
+        -0.191613
+      ],
+      "heading": -2.288,
+      "icon_id": 7588,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1814,
+      "teleport_location_id": 210051,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face Easy Penguin Defense from its open side."
+    },
+    {
+      "id": 38,
+      "name": "Garden Tower Defense",
+      "name_id": 382882,
+      "location_id": 637,
+      "position": [
+        -2070.558,
+        -55.287,
+        210.402
+      ],
+      "spawn": [
+        -2063.648,
+        -54.71,
+        205.094
+      ],
+      "facing": [
+        0.7930921,
+        0.0,
+        -0.6091017
+      ],
+      "heading": 2.979,
+      "icon_id": 7585,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1812,
+      "teleport_location_id": 210052,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face Easy Garden Defense from its open side."
+    },
+    {
+      "id": 39,
+      "name": "Sandstorm Speedway",
+      "name_id": 401623,
+      "location_id": 208369,
+      "position": [
+        34.4962,
+        -14.7574,
+        -1188.9478
+      ],
+      "spawn": [
+        29.588,
+        -15.1,
+        -1204.985
+      ],
+      "facing": [
+        -0.2925559,
+        0.0,
+        -0.9562484
+      ],
+      "heading": 0.87331,
+      "icon_id": 14,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1880,
+      "teleport_location_id": 210053,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Approach Spud Edgins from the marker side, 2.85 m from the gate on open ground."
+    },
+    {
+      "id": 40,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 8854,
+      "position": [
+        -755.5508,
+        -0.00576,
+        840.79816
+      ],
+      "spawn": [
+        -755.5796,
+        0.17786,
+        843.7119
+      ],
+      "facing": [
+        0.0098837,
+        0.0,
+        -0.9999512
+      ],
+      "heading": -2.036829,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210054,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face the game table, not the map marker."
+    },
+    {
+      "id": 41,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 200558,
+      "position": [
+        46.71793,
+        39.60086,
+        1135.3673
+      ],
+      "spawn": [
+        48.962,
+        39.601,
+        1136.87
+      ],
+      "facing": [
+        -0.8222136,
+        0.0,
+        -0.569179
+      ],
+      "heading": -2.68484,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210055,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model. (R) Face the game table, not the map marker."
+    },
+    {
+      "id": 42,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 200519,
+      "position": [
+        -2154.941,
+        -56.52817,
+        229.35889
+      ],
+      "spawn": [
+        -2154.635,
+        -56.532,
+        226.8
+      ],
+      "facing": [
+        -0.1088112,
+        0.0,
+        0.9940624
+      ],
+      "heading": 3.032775,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210056,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model. (R) Face the game table, not the map marker."
+    },
+    {
+      "id": 43,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 200965,
+      "position": [
+        -447.2686,
+        -3.35836,
+        -1200.1073
+      ],
+      "spawn": [
+        -449.693,
+        -3.369,
+        -1198.811
+      ],
+      "facing": [
+        0.8274313,
+        0.0,
+        -0.5615669
+      ],
+      "heading": -0.36423,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210057,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model. (R) Face the game table, not the map marker."
+    },
+    {
+      "id": 44,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 200567,
+      "position": [
+        92.53994,
+        31.62422,
+        -466.48236
+      ],
+      "spawn": [
+        94.24405,
+        32.009445,
+        -464.31583
+      ],
+      "facing": [
+        -0.5523136,
+        0.0,
+        -0.8336364
+      ],
+      "heading": -0.02258,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210058,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face the game table, not the map marker."
+    },
+    {
+      "id": 45,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 200729,
+      "position": [
+        -1100.1327,
+        -39.94212,
+        -463.2913
+      ],
+      "spawn": [
+        -1102.543,
+        -39.942,
+        -462.149
+      ],
+      "facing": [
+        0.8995508,
+        0.0,
+        -0.4368161
+      ],
+      "heading": 1.192658,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210059,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model. (R) Face the game table, not the map marker."
+    },
+    {
+      "id": 46,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 200575,
+      "position": [
+        -339.3621,
+        0.308314,
+        -667.3594
+      ],
+      "spawn": [
+        -341.89,
+        0.343,
+        -667.197
+      ],
+      "facing": [
+        0.9967819,
+        0.0,
+        -0.0801618
+      ],
+      "heading": -1.49064,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210060,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model. (R) Face the game table, not the map marker."
+    },
+    {
+      "id": 47,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 200578,
+      "position": [
+        -471.35242,
+        9.840247,
+        784.50934
+      ],
+      "spawn": [
+        -468.846,
+        9.842,
+        784.572
+      ],
+      "facing": [
+        -0.9990189,
+        0.0,
+        -0.0442862
+      ],
+      "heading": 1.526359,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210061,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model. (R) Face the game table, not the map marker."
+    },
+    {
+      "id": 48,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 200582,
+      "position": [
+        -2081.44,
+        -32.23664,
+        1090.9961
+      ],
+      "spawn": [
+        -2079.407,
+        -32.202,
+        1091.346
+      ],
+      "facing": [
+        -0.981009,
+        0.0,
+        -0.1939622
+      ],
+      "heading": 1.745709,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210062,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model. (R) Face the game table, not the map marker."
+    },
+    {
+      "id": 49,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 200726,
+      "position": [
+        -1402.9706,
+        -32.80105,
+        585.0563
+      ],
+      "spawn": [
+        -1400.559,
+        -32.801,
+        585.793
+      ],
+      "facing": [
+        -0.9632481,
+        0.0,
+        -0.2686134
+      ],
+      "heading": 1.298753,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210063,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model. (R) Face the game table, not the map marker."
+    },
+    {
+      "id": 50,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 201497,
+      "position": [
+        -1094.5751,
+        5.473087,
+        414.86145
+      ],
+      "spawn": [
+        -1093.585,
+        5.476,
+        416.888
+      ],
+      "facing": [
+        -0.2387696,
+        0.0,
+        -0.9710763
+      ],
+      "heading": 0.555952,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210064,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model. (R) Face the game table, not the map marker."
+    },
+    {
+      "id": 51,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 202374,
+      "position": [
+        30.42595,
+        61.47729,
+        1227.8445
+      ],
+      "spawn": [
+        28.447,
+        61.563,
+        1226.309
+      ],
+      "facing": [
+        0.9906562,
+        0.0,
+        0.136383
+      ],
+      "heading": -1.74294,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210065,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model. (R) Face the game table, not the map marker."
+    },
+    {
+      "id": 52,
+      "name": "Arachnia's Lair",
+      "name_id": 2273,
+      "location_id": 925,
+      "position": [
+        -790.88934,
+        -71.68879,
+        2153.0903
+      ],
+      "spawn": [
+        -788.039,
+        -71.763,
+        2152.442
+      ],
+      "heading": -1.37445,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210066,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        -0.975129,
+        0.0,
+        0.221636
+      ],
+      "spawn_source": "(R) Face the web from the public path, close enough to keep X on the gate after cancelling. Farther back Drixi takes focus; behind the web Xander does."
+    },
+    {
+      "id": 53,
+      "name": "Hot Springs Haven",
+      "name_id": 3269,
+      "location_id": 934,
+      "position": [
+        264.56537,
+        50.78422,
+        169.9138
+      ],
+      "spawn": [
+        264.56537,
+        50.78422,
+        169.9138
+      ],
+      "heading": -1.23209,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210067,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 54,
+      "name": "Bandit Hideout",
+      "name_id": 5172,
+      "location_id": 1130,
+      "position": [
+        -1698.971,
+        -5.099,
+        -574.389
+      ],
+      "spawn": [
+        -1703.6,
+        -6.1,
+        -574.77
+      ],
+      "heading": 0.0,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210068,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        0.99542,
+        0.0,
+        0.09556
+      ],
+      "spawn_source": "(R) Stand west of the barricade on the path looking into the hideout."
+    },
+    {
+      "id": 55,
+      "name": "Tavern Cellar",
+      "name_id": 5493,
+      "location_id": 1133,
+      "position": [
+        -419.0894,
+        18.80167,
+        -246.09895
+      ],
+      "spawn": [
+        -420.28998,
+        17.148489,
+        -241.41159
+      ],
+      "heading": -0.11835,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210069,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 56,
+      "name": "The Snarling Hedges",
+      "name_id": 21188,
+      "location_id": 17018,
+      "position": [
+        -901.3755,
+        -49.95998,
+        1835.9248
+      ],
+      "spawn": [
+        -901.3755,
+        -49.95998,
+        1835.9248
+      ],
+      "heading": 0.587079,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210070,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 57,
+      "name": "Snowy Canyon",
+      "name_id": 4229,
+      "location_id": 1247,
+      "position": [
+        421.3285,
+        84.54652,
+        643.1281
+      ],
+      "spawn": [
+        421.287,
+        85.55,
+        648.63
+      ],
+      "heading": -0.00789,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210071,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"
+    },
+    {
+      "id": 58,
+      "name": "The Bat Cave!",
+      "name_id": 6456,
+      "location_id": 1515,
+      "position": [
+        496.56793,
+        47.07198,
+        357.09985
+      ],
+      "spawn": [
+        494.09744,
+        47.11174,
+        354.46637
+      ],
+      "heading": -2.19911,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210072,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 59,
+      "name": "Frostfang Caverns",
+      "name_id": 5698,
+      "location_id": 1631,
+      "position": [
+        92.81789,
+        66.33743,
+        554.8647
+      ],
+      "spawn": [
+        92.75995,
+        65.63276,
+        550.32733
+      ],
+      "heading": -2.94524,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210073,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 60,
+      "name": "Robgoblin Treasure Trove",
+      "name_id": 5697,
+      "location_id": 1632,
+      "position": [
+        -537.5324,
+        26.03942,
+        772.46216
+      ],
+      "spawn": [
+        -533.809,
+        27.039,
+        768.414
+      ],
+      "heading": -0.74367,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210074,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.8: 5.5 m behind the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52). The forward direction runs up a slope, so the arrival is reversed."
+    },
+    {
+      "id": 61,
+      "name": "Deep Mines",
+      "name_id": 5699,
+      "location_id": 2026,
+      "position": [
+        489.98856,
+        47.29089,
+        273.6612
+      ],
+      "spawn": [
+        489.98856,
+        47.29089,
+        273.6612
+      ],
+      "heading": -1.40635,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210075,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 62,
+      "name": "Bixie Hive",
+      "name_id": 5702,
+      "location_id": 2039,
+      "position": [
+        -1445.6755,
+        -38.34243,
+        49.8923
+      ],
+      "spawn": [
+        -1446.284,
+        -37.29,
+        52.77
+      ],
+      "heading": -1.68449,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210076,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        0.206879,
+        0.0,
+        -0.978367
+      ],
+      "spawn_source": "(R) Guest 20261228T081958Z-443ad2aa: the pin itself landed on the steps with no X prompt. Backing down to the path 2.94 m away exposed Bixie Hive, X opened its card and Go entered the hive. Face the door from that spot."
+    },
+    {
+      "id": 63,
+      "name": "Forgotten Caves",
+      "name_id": 5703,
+      "location_id": 2040,
+      "position": [
+        -912.1867,
+        -63.6597,
+        399.10583
+      ],
+      "spawn": [
+        -917.026,
+        -63.6597,
+        401.72
+      ],
+      "heading": -1.0755,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210077,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) L1246: 5.5 m in front of the dungeon's gate along its heading, at its own floor (a cave under Sanctuary); the reference spot was the gate's own, where the player could walk neither forward nor back natively (testers' notes A52)"
+    },
+    {
+      "id": 64,
+      "name": "Danger Peaks",
+      "name_id": 5711,
+      "location_id": 2041,
+      "position": [
+        -1433.58,
+        -13.73,
+        -904.22
+      ],
+      "spawn": [
+        -1431.66,
+        -13.515,
+        -908.19
+      ],
+      "heading": 2.683,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210078,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        -0.43535,
+        0.0,
+        0.90026
+      ],
+      "spawn_source": "(R) Face the gate from the path by the guard. The captured pin leaves the player behind the corral fence."
+    },
+    {
+      "id": 65,
+      "name": "Forest Troll Fort",
+      "name_id": 5708,
+      "location_id": 2043,
+      "position": [
+        -433.5397,
+        -0.11074,
+        1345.5323
+      ],
+      "spawn": [
+        -433.5397,
+        -0.11074,
+        1345.5323
+      ],
+      "heading": -2.42983,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210079,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 66,
+      "name": "Briarheart Caverns",
+      "name_id": 5707,
+      "location_id": 2044,
+      "position": [
+        -39.80192,
+        -0.00425,
+        2904.154
+      ],
+      "spawn": [
+        -37.412594,
+        -0.507698,
+        2902.978
+      ],
+      "heading": 2.65563,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210080,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 67,
+      "name": "Trail of Betrayal",
+      "name_id": 5706,
+      "location_id": 2045,
+      "position": [
+        -546.11505,
+        -39.05046,
+        2591.9375
+      ],
+      "spawn": [
+        -550.029,
+        -38.05,
+        2588.071
+      ],
+      "heading": -2.35114,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210081,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"
+    },
+    {
+      "id": 68,
+      "name": "Highroad Hijinx",
+      "name_id": 5710,
+      "location_id": 2046,
+      "position": [
+        -2182.3503,
+        -36.54442,
+        141.07704
+      ],
+      "spawn": [
+        -2182.3503,
+        -36.54442,
+        141.07704
+      ],
+      "heading": -0.44669,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210082,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 69,
+      "name": "Floren Forest",
+      "name_id": 5705,
+      "location_id": 2047,
+      "position": [
+        -223.1258,
+        3.543965,
+        -804.55
+      ],
+      "spawn": [
+        -224.64024,
+        3.586713,
+        -802.21405
+      ],
+      "heading": -0.565728,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210083,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 70,
+      "name": "Mugwort's Hollow",
+      "name_id": 5704,
+      "location_id": 2048,
+      "position": [
+        -115.59605,
+        20.982553,
+        800.9705
+      ],
+      "spawn": [
+        -120.945,
+        21.98,
+        802.265
+      ],
+      "heading": -1.333226,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210084,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"
+    },
+    {
+      "id": 71,
+      "name": "Briar Patch",
+      "name_id": 5078,
+      "location_id": 10112,
+      "position": [
+        -407.724,
+        -54.931015,
+        2097.3948
+      ],
+      "spawn": [
+        -410.8,
+        -55.947,
+        2091.15
+      ],
+      "heading": 0.962367,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210085,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        0.443329,
+        0.0,
+        0.896359
+      ],
+      "spawn_source": "(R) Face the thorn gate from the road outside its collision shell, closer to the door prompt than to Sven. The Atlas pin remains at its captured position."
+    },
+    {
+      "id": 72,
+      "name": "Croaking Vale",
+      "name_id": 18219,
+      "location_id": 9193,
+      "position": [
+        -319.8196,
+        -102.04988,
+        2593.831
+      ],
+      "spawn": [
+        -320.195,
+        -101.05,
+        2599.317
+      ],
+      "heading": -0.068286,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210086,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"
+    },
+    {
+      "id": 73,
+      "name": "Howling Hills",
+      "name_id": 6488,
+      "location_id": 2357,
+      "position": [
+        387.37256,
+        117.92403,
+        -16.92501
+      ],
+      "spawn": [
+        384.05,
+        118.92,
+        -12.545
+      ],
+      "heading": -0.64806,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210087,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"
+    },
+    {
+      "id": 74,
+      "name": "Dark Spore Depths",
+      "name_id": 4469,
+      "location_id": 2364,
+      "position": [
+        -649.0293,
+        -50.775303,
+        2506.9497
+      ],
+      "spawn": [
+        -645.62,
+        -52.27,
+        2504.98
+      ],
+      "heading": 2.211096,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210088,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        -0.901,
+        0.0,
+        0.43382
+      ],
+      "spawn_source": "(R) Face the gate from the walkable slope above the entrance path (0mJBW1a0EIc 834s)."
+    },
+    {
+      "id": 75,
+      "name": "Mushroom Cavern",
+      "name_id": 4187,
+      "location_id": 2365,
+      "position": [
+        -67.66821,
+        -30.3359,
+        2313.7883
+      ],
+      "spawn": [
+        -67.66821,
+        -30.3359,
+        2313.7883
+      ],
+      "heading": -2.12248,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210089,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 76,
+      "name": "Bristlewood Glade",
+      "name_id": 5701,
+      "location_id": 2366,
+      "position": [
+        -385.92633,
+        -68.03617,
+        1871.8076
+      ],
+      "spawn": [
+        -384.756,
+        -67.04,
+        1866.437
+      ],
+      "heading": 2.926351,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210090,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"
+    },
+    {
+      "id": 77,
+      "name": "Vale of the Ancients",
+      "name_id": 18143,
+      "location_id": 2367,
+      "position": [
+        -850.7995,
+        -61.67808,
+        2307.195
+      ],
+      "spawn": [
+        -856.3,
+        -60.68,
+        2307.182
+      ],
+      "heading": -1.57396,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210091,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) L1230: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"
+    },
+    {
+      "id": 78,
+      "name": "Treeleaf's Retreat",
+      "name_id": 5133,
+      "location_id": 2451,
+      "position": [
+        -712.79144,
+        -49.828957,
+        1752.5306
+      ],
+      "spawn": [
+        -714.5876,
+        -49.959984,
+        1749.8772
+      ],
+      "heading": -0.897927,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210092,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        0.560964,
+        0.0,
+        0.82784
+      ],
+      "spawn_source": "(R) Keep the landing on the road from Jenny Greenteeth and face the iron gate as in fU5DUPYeUGk 32–34s. Inheriting the prior heading can face the hedge instead."
+    },
+    {
+      "id": 79,
+      "name": "Grexan's Camp",
+      "name_id": 162,
+      "location_id": 3026,
+      "position": [
+        -680.3766,
+        44.23315,
+        1489.3203
+      ],
+      "spawn": [
+        -685.1098,
+        42.848465,
+        1492.9368
+      ],
+      "heading": 2.3182,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210093,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        0.794366,
+        0.0,
+        -0.607439
+      ],
+      "spawn_source": "(R) Keep the walk-up spot and face the web from outside the camp."
+    },
+    {
+      "id": 80,
+      "name": "Darvon's Descent",
+      "name_id": 7697,
+      "location_id": 5672,
+      "position": [
+        -903.47687,
+        -47.86855,
+        239.3372
+      ],
+      "spawn": [
+        -903.767,
+        -47.55,
+        243.14
+      ],
+      "heading": -3.13717,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210094,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        0.123843,
+        0.0,
+        -0.992302
+      ],
+      "spawn_source": "(R) Stand on the Memorial Caverns plank 2.2 m back from FabledRealms.map road_graph node 1276 toward 1274, facing the interaction point on the approach side of the fence."
+    },
+    {
+      "id": 82,
+      "name": "Sweetwater Climb",
+      "name_id": 71769,
+      "location_id": 14052,
+      "position": [
+        145.90443,
+        37.941364,
+        -469.97418
+      ],
+      "spawn": [
+        145.90443,
+        37.941364,
+        -469.97418
+      ],
+      "heading": 2.8937,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210096,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 83,
+      "name": "Den of Secrets",
+      "name_id": 71770,
+      "location_id": 14053,
+      "position": [
+        -803.671,
+        -51.344,
+        -678.601
+      ],
+      "spawn": [
+        -803.671,
+        -51.344,
+        -678.601
+      ],
+      "heading": -0.834,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210097,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 84,
+      "name": "Cray Caves",
+      "name_id": 71694,
+      "location_id": 14055,
+      "position": [
+        -45.17574,
+        -31.04914,
+        -1172.1061
+      ],
+      "spawn": [
+        -45.1,
+        -32.008,
+        -1175.63
+      ],
+      "heading": 0.01899,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210098,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        -0.02272,
+        0.0,
+        0.99974
+      ],
+      "spawn_source": "(R) Face into the cave from the path, not from behind the fence beside Acade Vulgari."
+    },
+    {
+      "id": 85,
+      "name": "Cracked Claw Caverns",
+      "name_id": 71771,
+      "location_id": 14056,
+      "position": [
+        -2267.6985,
+        -29.34597,
+        896.0162
+      ],
+      "spawn": [
+        -2265.079,
+        -31.238,
+        900.852
+      ],
+      "heading": -2.64521,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210099,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        -0.476248,
+        0.0,
+        -0.879311
+      ],
+      "spawn_source": "(R) The heading points into the cave. Stand 5.5 m back, facing the gate, on the boardwalk side of the FabledRealms_12_-36 barricade. Zone 0 ground -31.738 plus the travel lift; sh_generic_board_01 runs out to (-2262.5, 903.69)."
+    },
+    {
+      "id": 86,
+      "name": "Tanglewood Fort",
+      "name_id": 23555,
+      "location_id": 14057,
+      "position": [
+        -360.27728,
+        -83.08238,
+        2403.6824
+      ],
+      "spawn": [
+        -361.16,
+        -83.1565,
+        2400.39
+      ],
+      "heading": 0.72159,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210100,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        -0.05086,
+        0.0,
+        0.998706
+      ],
+      "spawn_source": "(R) Face the existing palisade from the approach, closer to its target than to Lieutenant Snibug."
+    },
+    {
+      "id": 87,
+      "name": "Sheep Watch",
+      "name_id": 71772,
+      "location_id": 14062,
+      "position": [
+        -2114.0537,
+        -57.04427,
+        279.46436
+      ],
+      "spawn": [
+        -2114.0537,
+        -57.04427,
+        279.46436
+      ],
+      "heading": -0.03663,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210101,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 88,
+      "name": "Haunted Mines",
+      "name_id": 5700,
+      "location_id": 18310,
+      "position": [
+        -2587.9473,
+        -19.11012,
+        1024.189
+      ],
+      "spawn": [
+        -2587.9473,
+        -19.11012,
+        1024.189
+      ],
+      "heading": -1.97721,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210102,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 89,
+      "name": "Hewey's Escape",
+      "name_id": 102010,
+      "location_id": 20103,
+      "position": [
+        -447.57938,
+        -0.67554,
+        326.00995
+      ],
+      "spawn": [
+        -447.57938,
+        -0.67554,
+        326.00995
+      ],
+      "heading": -2.79147,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210103,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 90,
+      "name": "Misty Mountain",
+      "name_id": 71773,
+      "location_id": 200312,
+      "position": [
+        158.58415,
+        44.722233,
+        1075.0023
+      ],
+      "spawn": [
+        162.277,
+        45.722,
+        1070.927
+      ],
+      "heading": 2.405411,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210104,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.7: 5.5 m in front of the dungeon's gate along its heading and 1 m up; the reference spot was the gate's own, inside the gate model (testers' notes A52)"
+    },
+    {
+      "id": 93,
+      "name": "Bristlewood",
+      "name_id": 3203,
+      "location_id": 207256,
+      "position": [
+        -532.374,
+        -66.509,
+        2217.561
+      ],
+      "spawn": [
+        -532.374,
+        -66.509,
+        2217.561
+      ],
+      "heading": 1.135,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210107,
+      "atlas": "sacredgrove",
+      "unknown_15": 95
+    },
+    {
+      "id": 94,
+      "name": "Cooking Table",
+      "name_id": 2061,
+      "location_id": 8247,
+      "position": [
+        -464.4943,
+        9.46841,
+        772.88635
+      ],
+      "spawn": [
+        -463.352,
+        9.473,
+        775.063
+      ],
+      "facing": [
+        -0.4756233,
+        0.0,
+        -0.8796491
+      ],
+      "heading": 0.49578,
+      "icon_id": 7546,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1811,
+      "teleport_location_id": 210108,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Cooking Table) along its heading; the old spot was inside the table model. Face the cooking table."
+    },
+    {
+      "id": 95,
+      "name": "Cooking Table",
+      "name_id": 2061,
+      "location_id": 8826,
+      "position": [
+        -1244.5033,
+        -14.29801,
+        404.81802
+      ],
+      "spawn": [
+        -1243.546,
+        -14.342,
+        402.729
+      ],
+      "facing": [
+        -0.2779522,
+        0.0,
+        0.9605949
+      ],
+      "heading": 2.58452,
+      "icon_id": 7546,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1811,
+      "teleport_location_id": 210109,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Cooking Table) along its heading; the old spot was inside the table model. Face the cooking table."
+    },
+    {
+      "id": 96,
+      "name": "Cooking Table",
+      "name_id": 2061,
+      "location_id": 8828,
+      "position": [
+        -815.1627,
+        1.858939,
+        840.8381
+      ],
+      "spawn": [
+        -817.655,
+        1.859,
+        841.031
+      ],
+      "facing": [
+        0.9970181,
+        0.0,
+        -0.0771676
+      ],
+      "heading": -1.493516,
+      "icon_id": 7546,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1811,
+      "teleport_location_id": 210110,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Cooking Table) along its heading; the old spot was inside the table model. Face the cooking table."
+    },
+    {
+      "id": 97,
+      "name": "Cooking Table",
+      "name_id": 2061,
+      "location_id": 8829,
+      "position": [
+        -1950.1106,
+        -39.96606,
+        -605.36633
+      ],
+      "spawn": [
+        -1949.415,
+        -39.926,
+        -602.995
+      ],
+      "facing": [
+        -0.2967829,
+        0.0,
+        -0.954945
+      ],
+      "heading": 0.301185,
+      "icon_id": 7546,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1811,
+      "teleport_location_id": 210111,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Cooking Table) along its heading; the old spot was inside the table model. Face the cooking table."
+    },
+    {
+      "id": 98,
+      "name": "Cooking Table",
+      "name_id": 2061,
+      "location_id": 8830,
+      "position": [
+        -1830.388,
+        -41.14931,
+        430.96234
+      ],
+      "spawn": [
+        -1830.0981,
+        -42.23454,
+        433.4054
+      ],
+      "facing": [
+        -0.1458499,
+        0.0,
+        -0.9893067
+      ],
+      "heading": 0.259827,
+      "icon_id": 7546,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1811,
+      "teleport_location_id": 210112,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Keep the landing and face the Cooking Table."
+    },
+    {
+      "id": 99,
+      "name": "Cooking Table",
+      "name_id": 2061,
+      "location_id": 8833,
+      "position": [
+        200.45657,
+        23.015923,
+        353.35336
+      ],
+      "spawn": [
+        198.28,
+        23.016,
+        352.123
+      ],
+      "facing": [
+        0.8705415,
+        0.0,
+        0.4920951
+      ],
+      "heading": -2.085271,
+      "icon_id": 7546,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1811,
+      "teleport_location_id": 210113,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Cooking Table) along its heading; the old spot was inside the table model. Face the cooking table."
+    },
+    {
+      "id": 100,
+      "name": "Cooking Table",
+      "name_id": 2061,
+      "location_id": 11429,
+      "position": [
+        -1033.7535,
+        -30.043013,
+        -541.8398
+      ],
+      "spawn": [
+        -1034.518,
+        -31.049,
+        -544.34
+      ],
+      "facing": [
+        0.1999992,
+        0.0,
+        0.9797961
+      ],
+      "heading": -2.939857,
+      "icon_id": 7546,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1811,
+      "teleport_location_id": 210114,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Cooking Table) along its heading; the old spot was inside the table model. Face the cooking table."
+    },
+    {
+      "id": 101,
+      "name": "Cooking Table",
+      "name_id": 2061,
+      "location_id": 18815,
+      "position": [
+        -447.97003,
+        -87.990845,
+        2298.0803
+      ],
+      "spawn": [
+        -445.471,
+        -88.289,
+        2297.26
+      ],
+      "facing": [
+        -0.9927138,
+        0.0,
+        -0.1204958
+      ],
+      "heading": 1.45,
+      "icon_id": 7546,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1811,
+      "teleport_location_id": 210115,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) 2.5 m times table scale 1.27 from object 1254798035, on the open side clear of Chugilda and the sacks. Face the cooking table."
+    },
+    {
+      "id": 102,
+      "name": "Cooking Table",
+      "name_id": 2061,
+      "location_id": 20102,
+      "position": [
+        -507.45856,
+        -4.64466,
+        165.37996
+      ],
+      "spawn": [
+        -508.62592,
+        -5.481638,
+        163.71758
+      ],
+      "facing": [
+        0.6478016,
+        0.0,
+        0.7618091
+      ],
+      "heading": -1.62981,
+      "icon_id": 7546,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1811,
+      "teleport_location_id": 210116,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Keep the landing and face the Cooking Table."
+    },
+    {
+      "id": 103,
+      "name": "Cooking Table",
+      "name_id": 2061,
+      "location_id": 200707,
+      "position": [
+        -1256.3536,
+        -58.379536,
+        863.0094
+      ],
+      "spawn": [
+        -1256.1167,
+        -59.183544,
+        865.0731
+      ],
+      "facing": [
+        -0.0956561,
+        0.0,
+        -0.9954144
+      ],
+      "heading": 1.040654,
+      "icon_id": 7546,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1811,
+      "teleport_location_id": 210117,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Keep the landing and face the Cooking Table."
+    },
+    {
+      "id": 104,
+      "name": "Sam Potts",
+      "name_id": 74093,
+      "location_id": 10323,
+      "position": [
+        -1290.0687,
+        -14.91131,
+        291.80383
+      ],
+      "spawn": [
+        -1290.0687,
+        -14.91131,
+        291.80383
+      ],
+      "heading": 1.08519,
+      "icon_id": 12161,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210118,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 109,
+      "name": "Jili",
+      "name_id": 7607,
+      "location_id": 1941,
+      "position": [
+        -1217.5159,
+        -14.341942,
+        453.04944
+      ],
+      "spawn": [
+        -1217.5159,
+        -14.341942,
+        453.04944
+      ],
+      "heading": -1.479956,
+      "icon_id": 12161,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210123,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 110,
+      "name": "Poe Tatters",
+      "name_id": 38111,
+      "location_id": 14061,
+      "position": [
+        -1282.9117,
+        -14.34194,
+        353.48657
+      ],
+      "spawn": [
+        -1282.9117,
+        -14.34194,
+        353.48657
+      ],
+      "heading": -3.09744,
+      "icon_id": 12161,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210124,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 114,
+      "name": "Cooking Table",
+      "name_id": 2061,
+      "location_id": 12901,
+      "position": [
+        90.36,
+        33.16,
+        -357.51
+      ],
+      "spawn": [
+        92.497,
+        33.583,
+        -354.833
+      ],
+      "facing": [
+        -0.6240942,
+        0.0,
+        -0.7813491
+      ],
+      "heading": 0.674,
+      "icon_id": 7546,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1811,
+      "teleport_location_id": 210128,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) 2.5 m times table scale 1.37 from object 1254787517, on the open side opposite the cooking tent. Face the cooking table."
+    },
+    {
+      "id": 115,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 208367,
+      "position": [
+        -569.113,
+        -52.795,
+        2549.382
+      ],
+      "spawn": [
+        -570.776,
+        -54.076,
+        2551.307
+      ],
+      "facing": [
+        0.6756558,
+        0.0,
+        -0.7372172
+      ],
+      "heading": -0.742,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210129,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model. (R) Face the game table, not the map marker."
+    },
+    {
+      "id": 116,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 208375,
+      "position": [
+        266.242,
+        27.37,
+        475.972
+      ],
+      "spawn": [
+        266.85004,
+        26.104029,
+        473.59186
+      ],
+      "facing": [
+        -0.3157077,
+        0.0,
+        0.9488565
+      ],
+      "heading": -1.172,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210130,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face the game table, not the map marker."
+    },
+    {
+      "id": 117,
+      "name": "Snowhill Soccer Field",
+      "name_id": 407110,
+      "location_id": 207771,
+      "position": [
+        -145.95377,
+        -6.12704,
+        259.3836
+      ],
+      "spawn": [
+        -152.526,
+        -5.489,
+        251.157
+      ],
+      "facing": [
+        -0.6241207,
+        0.0,
+        -0.7813279
+      ],
+      "heading": -3.01945,
+      "icon_id": 1317,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1881,
+      "teleport_location_id": 210131,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Approach Right Side Soccer Gate from the marker side, 2.85 m from the gate on open ground."
+    },
+    {
+      "id": 118,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 200719,
+      "position": [
+        -59.850487,
+        6.122627,
+        337.09293
+      ],
+      "spawn": [
+        -55.905075,
+        5.02117,
+        337.5573
+      ],
+      "facing": [
+        -0.9931446,
+        0.0,
+        -0.1168919
+      ],
+      "heading": 2.258657,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 210132,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face the game table, not the map marker."
+    },
+    {
+      "id": 119,
+      "name": "Bone Bog Cemetery",
+      "name_id": 414849,
+      "location_id": 210900,
+      "position": [
+        -2386.5818,
+        -23.78794,
+        1236.6423
+      ],
+      "spawn": [
+        -2386.5818,
+        -23.78794,
+        1236.6423
+      ],
+      "heading": -0.15856,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 210953,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 120,
+      "name": "Sacred Grove Shallows",
+      "name_id": 408591,
+      "location_id": 209486,
+      "position": [
+        -1322.9724,
+        -64.82256,
+        905.15906
+      ],
+      "spawn": [
+        -1321.845,
+        -65.721,
+        898.776
+      ],
+      "facing": [
+        0.9970655,
+        0.0,
+        0.0765535
+      ],
+      "heading": -0.561379,
+      "icon_id": 21061,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 653,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face Reed Stillwater from the settled native menu position (20261227T104717Z)."
+    },
+    {
+      "id": 121,
+      "name": "Cursed Graveyard!",
+      "name_id": 115822,
+      "location_id": 200708,
+      "position": [
+        -1160.3678,
+        -40.6939,
+        744.34753
+      ],
+      "spawn": [
+        -1160.3678,
+        -40.6939,
+        744.34753
+      ],
+      "heading": -0.46408,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 215393,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 122,
+      "name": "Checkers & Chess",
+      "name_id": 382885,
+      "location_id": 220302,
+      "position": [
+        -56.82748,
+        -51.222416,
+        2740.9648
+      ],
+      "spawn": [
+        -57.856,
+        -51.221,
+        2743.278
+      ],
+      "facing": [
+        0.4333649,
+        0.0,
+        -0.9012185
+      ],
+      "heading": -0.448383,
+      "icon_id": 1311,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 1799,
+      "teleport_location_id": 220302,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Checkers & Chess) along its heading; the old spot was inside the table model. (R) Face the game table, not the map marker."
+    },
+    {
+      "id": 123,
+      "name": "Launch Pads",
+      "name_id": 426528,
+      "location_id": 459,
+      "position": [
+        -591.961,
+        2.407,
+        -1133.201
+      ],
+      "spawn": [
+        -591.961,
+        2.407,
+        -1133.201
+      ],
+      "heading": -1.855,
+      "icon_id": 28411,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 459,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 124,
+      "name": "Launch Pads",
+      "name_id": 426528,
+      "location_id": 461,
+      "position": [
+        96.778,
+        26.132,
+        297.871
+      ],
+      "spawn": [
+        96.778,
+        26.132,
+        297.871
+      ],
+      "heading": 2.522,
+      "icon_id": 28411,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 461,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 125,
+      "name": "Launch Pads",
+      "name_id": 426528,
+      "location_id": 462,
+      "position": [
+        -772.325,
+        -6.138,
+        785.134
+      ],
+      "spawn": [
+        -772.325,
+        -6.138,
+        785.134
+      ],
+      "heading": -1.855,
+      "icon_id": 28411,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 462,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 126,
+      "name": "Launch Pads",
+      "name_id": 426528,
+      "location_id": 463,
+      "position": [
+        -998.931,
+        -36.209,
+        -255.435
+      ],
+      "spawn": [
+        -998.931,
+        -36.209,
+        -255.435
+      ],
+      "heading": 1.864,
+      "icon_id": 28411,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 463,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 127,
+      "name": "Rainbow Lake",
+      "name_id": 93710,
+      "location_id": 209488,
+      "position": [
+        -718.06885,
+        -6.88701,
+        789.2786
+      ],
+      "spawn": [
+        -711.3309,
+        -5.5636,
+        795.69
+      ],
+      "facing": [
+        0.997057,
+        0.0,
+        0.0766635
+      ],
+      "heading": 0.77712,
+      "icon_id": 21061,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 654,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face Selvi Slowreel from the settled native menu position (20261227T104717Z)."
+    },
+    {
+      "id": 128,
+      "name": "Darklit Lagoon",
+      "name_id": 408604,
+      "location_id": 209484,
+      "position": [
+        -715.84015,
+        -68.77992,
+        2409.3086
+      ],
+      "spawn": [
+        -712.6453,
+        -70.0685,
+        2404.1653
+      ],
+      "facing": [
+        0.99706,
+        0.0,
+        0.076625
+      ],
+      "heading": -0.54261,
+      "icon_id": 21061,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 220388,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face Lila Darklure from the settled native menu position (20261227T104717Z)."
+    },
+    {
+      "id": 129,
+      "name": "Brambleback's Bayou",
+      "name_id": 408599,
+      "location_id": 209485,
+      "position": [
+        -536.3314,
+        -74.24706,
+        2025.3947
+      ],
+      "spawn": [
+        -533.0917,
+        -76.0954,
+        2024.0508
+      ],
+      "facing": [
+        0.9770089,
+        0.0,
+        -0.2131985
+      ],
+      "heading": 2.65185,
+      "icon_id": 21061,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 220389,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face Brambleback's Bayou from the settled native menu position (20261227T104717Z)."
+    },
+    {
+      "id": 130,
+      "name": "Wintery Basin",
+      "name_id": 408622,
+      "location_id": 209498,
+      "position": [
+        384.4602,
+        98.177055,
+        123.68239
+      ],
+      "spawn": [
+        377.52,
+        98.1771,
+        129.173
+      ],
+      "facing": [
+        0.9970435,
+        0.0,
+        0.0768395
+      ],
+      "heading": 0.054736,
+      "icon_id": 21061,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 220391,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face Cap'n Sigmundr from the settled native menu position (20261227T104717Z)."
+    },
+    {
+      "id": 131,
+      "name": "Frostbitten Banks",
+      "name_id": 408640,
+      "location_id": 209499,
+      "position": [
+        127.42763,
+        25.90476,
+        398.15472
+      ],
+      "spawn": [
+        128.8179931640625,
+        22.524999618530273,
+        390.7090148925781
+      ],
+      "heading": 1.50342,
+      "icon_id": 21061,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 220390,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        -0.19572824239730835,
+        0.0,
+        0.9806581735610962
+      ],
+      "spawn_source": "original server reply, packets_3.pcapng frame 5395"
+    },
+    {
+      "id": 132,
+      "name": "Pirate's Plunder",
+      "name_id": 427834,
+      "location_id": 220996,
+      "position": [
+        -476.35446,
+        -43.30268,
+        -1329.7334
+      ],
+      "spawn": [
+        -477.36664,
+        -44.96954,
+        -1326.6348
+      ],
+      "facing": [
+        0.3173894,
+        0.0,
+        -0.9482953
+      ],
+      "heading": -0.27094,
+      "icon_id": 30449,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 22,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Keep the dock landing; face the registration book beside Jolly Roger."
+    },
+    {
+      "id": 133,
+      "name": "Treasure War",
+      "name_id": 6949,
+      "location_id": 223151,
+      "position": [
+        -1466.6982,
+        -38.99342,
+        -530.22424
+      ],
+      "spawn": [
+        -1482.4603,
+        -39.2857,
+        -527.9883
+      ],
+      "facing": [
+        0.1427223,
+        0.0,
+        -0.9897628
+      ],
+      "heading": 1.32072,
+      "icon_id": 34871,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 223714,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Face Jackson Strongarm from the settled native menu position (20261227T104717Z)."
+    },
+    {
+      "id": 134,
+      "name": "Spiralmint Patch",
+      "name_id": 434696,
+      "location_id": 224723,
+      "position": [
+        -567.214,
+        1.649,
+        115.041
+      ],
+      "spawn": [
+        -567.214,
+        1.649,
+        115.041
+      ],
+      "heading": -3.0,
+      "icon_id": 35578,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 224723,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 135,
+      "name": "Bumbleberry Patch",
+      "name_id": 434698,
+      "location_id": 224724,
+      "position": [
+        -1676.497,
+        -15.399,
+        123.509
+      ],
+      "spawn": [
+        -1676.497,
+        -15.399,
+        123.509
+      ],
+      "heading": -2.0,
+      "icon_id": 35578,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 224724,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 136,
+      "name": "Wildroot Patch",
+      "name_id": 434699,
+      "location_id": 224725,
+      "position": [
+        -2128.362,
+        -31.576,
+        698.578
+      ],
+      "spawn": [
+        -2128.362,
+        -31.576,
+        698.578
+      ],
+      "heading": 2.953,
+      "icon_id": 35578,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 224725,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 137,
+      "name": "Spot the Difference",
+      "name_id": 436321,
+      "location_id": 225227,
+      "position": [
+        -1144.6514,
+        -30.94746,
+        -386.01028
+      ],
+      "spawn": [
+        -1145.5,
+        -30.85,
+        -383.6
+      ],
+      "facing": [
+        0.3320937,
+        0.0,
+        -0.9432464
+      ],
+      "heading": -2.88559,
+      "icon_id": 37346,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 225227,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) Merry Vale: face the telescope from the level approach. Its heading side is a 53 degree drop."
+    },
+    {
+      "id": 138,
+      "name": "Spot the Difference",
+      "name_id": 436321,
+      "location_id": 225228,
+      "position": [
+        -1313.8291,
+        -15.344327,
+        291.77377
+      ],
+      "spawn": [
+        -1316.252,
+        -15.344,
+        291.16
+      ],
+      "facing": [
+        0.9693804,
+        0.0,
+        0.2455638
+      ],
+      "heading": -1.81902,
+      "icon_id": 37346,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 225228,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Spot the Difference) along its heading; the old spot was inside the table model"
+    },
+    {
+      "id": 139,
+      "name": "Spot the Difference",
+      "name_id": 436321,
+      "location_id": 225232,
+      "position": [
+        -588.5535,
+        1.078349,
+        -1148.4408
+      ],
+      "spawn": [
+        -589.506,
+        1.078,
+        -1150.76
+      ],
+      "facing": [
+        0.3799091,
+        0.0,
+        0.9250238
+      ],
+      "heading": -2.747651,
+      "icon_id": 37346,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 225232,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "spawn_source": "(R) A88 16.1: 2.5 m in front of the table (npc Spot the Difference) along its heading; the old spot was inside the table model"
+    },
+    {
+      "id": 140,
+      "name": "Halloween Harry",
+      "name_id": 415047,
+      "location_id": 225235,
+      "position": [
+        -1309.381,
+        -15.32,
+        301.756
+      ],
+      "spawn": [
+        -1309.381,
+        -15.32,
+        301.756
+      ],
+      "heading": -3.001,
+      "icon_id": 22377,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 225235,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "live_event": "halloween"
+    },
+    {
+      "id": 146,
+      "name": "The Rumbledome",
+      "name_id": 439064,
+      "location_id": 256670,
+      "position": [
+        428.47153,
+        71.52556,
+        1840.5303
+      ],
+      "spawn": [
+        428.47153,
+        71.52556,
+        1840.5303
+      ],
+      "heading": 2.204849,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 256665,
+      "atlas": "sunstone",
+      "unknown_15": 0
+    },
+    {
+      "id": 147,
+      "name": "Precursor Ruins",
+      "name_id": 402780,
+      "location_id": 209974,
+      "position": [
+        419.8682,
+        8.108963,
+        2222.9663
+      ],
+      "spawn": [
+        419.8682,
+        8.108963,
+        2222.9663
+      ],
+      "heading": 0.148159,
+      "icon_id": 39857,
+      "notification_type": 10,
+      "sub_name_id": 651,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 256667,
+      "atlas": "sunstone",
+      "unknown_15": 0
+    },
+    {
+      "id": 148,
+      "name": "Sandscale Oasis",
+      "name_id": 439065,
+      "location_id": 256671,
+      "position": [
+        631.5846,
+        81.366646,
+        1760.9073
+      ],
+      "spawn": [
+        631.5846,
+        81.366646,
+        1760.9073
+      ],
+      "heading": -0.087886,
+      "icon_id": 11970,
+      "notification_type": 3,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 256669,
+      "atlas": "sunstone",
+      "unknown_15": 0
+    },
+    {
+      "id": 149,
+      "name": "Smelting & Forging",
+      "name_id": 1692,
+      "location_id": 257747,
+      "position": [
+        574.93256,
+        88.93266,
+        1978.0752
+      ],
+      "spawn": [
+        574.93256,
+        88.93266,
+        1978.0752
+      ],
+      "facing": [
+        0.327741,
+        0.0,
+        0.9447676
+      ],
+      "heading": 0.048741,
+      "icon_id": 7569,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 2103,
+      "atlas": "sunstone",
+      "unknown_15": 0,
+      "spawn_source": "(R) Keep the landing and face the Sunstone Forge."
+    },
+    {
+      "id": 150,
+      "name": "Smelting & Forging",
+      "name_id": 1693,
+      "location_id": 257882,
+      "position": [
+        903.6693,
+        -0.93243,
+        1975.7606
+      ],
+      "spawn": [
+        903.6693,
+        -0.93243,
+        1975.7606
+      ],
+      "facing": [
+        0.9951293,
+        0.0,
+        -0.0985786
+      ],
+      "heading": 1.95223,
+      "icon_id": 7569,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 2104,
+      "atlas": "sunstone",
+      "unknown_15": 0,
+      "spawn_source": "(R) Keep the landing and face the Scrapsmith Anvil."
+    },
+    {
+      "id": 151,
+      "name": "Rumble Ridge",
+      "name_id": 1694,
+      "location_id": 258102,
+      "position": [
+        500.98178,
+        71.54963,
+        1779.0615
+      ],
+      "spawn": [
+        500.98178,
+        70.25963,
+        1775.0615
+      ],
+      "heading": 0.29514,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 2105,
+      "atlas": "sunstone",
+      "unknown_15": 100
+    },
+    {
+      "id": 152,
+      "name": "Sunstone Valley",
+      "name_id": 1695,
+      "location_id": 258103,
+      "position": [
+        902.0522,
+        3.663198,
+        2235.3176
+      ],
+      "spawn": [
+        908.7650146484375,
+        1.7120000123977661,
+        2234.1279296875
+      ],
+      "heading": -2.782342,
+      "icon_id": 1345,
+      "notification_type": 7,
+      "sub_name_id": 382845,
+      "unknown_11": 651,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 2106,
+      "atlas": "sunstone",
+      "unknown_15": 100,
+      "facing": [
+        -0.9692094922065735,
+        0.0,
+        0.24623750150203705
+      ],
+      "spawn_source": "original server reply, packets_3.pcapng frame 456"
+    },
+    {
+      "id": 153,
+      "name": "Sunstone Valley (comic book)",
+      "requires_stone": 152,
+      "name_id": 0,
+      "location_id": 0,
+      "position": [
+        902.0522,
+        3.663198,
+        2235.3176
+      ],
+      "spawn": [
+        908.7650146484375,
+        1.7120000123977661,
+        2234.1279296875
+      ],
+      "facing": [
+        -0.9692094922065735,
+        0.0,
+        0.24623750150203705
+      ],
+      "heading": 0.0,
+      "icon_id": 0,
+      "notification_type": 0,
+      "sub_name_id": 0,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 1431,
+      "atlas": "",
+      "unknown_15": 0,
+      "spawn_source": "(R) the client's sunstone comic teleports to id 153 (ScriptsBase ComicBook:TeleportPlayer); the reference row has no position, so it arrives at the Sunstone Valley warpstone"
+    },
+    {
+      "id": 155,
+      "name": "Mysterious Merchant",
+      "name_id": 440942,
+      "location_id": 1872,
+      "position": [
+        129.655,
+        28.593,
+        296.775
+      ],
+      "spawn": [
+        129.65499877929688,
+        28.593000411987305,
+        296.7749938964844
+      ],
+      "heading": 2.865,
+      "icon_id": 40647,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 1872,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "facing": [
+        0.27307939529418945,
+        0.0,
+        -0.9619914889335632
+      ],
+      "spawn_source": "original server reply, p2.pcap frame 1302"
+    },
+    {
+      "id": 160,
+      "name": "Banker",
+      "name_id": 441416,
+      "location_id": 258357,
+      "position": [
+        -1283.139,
+        -14.0,
+        337.387
+      ],
+      "spawn": [
+        -1283.139,
+        -14.0,
+        337.387
+      ],
+      "heading": -0.478,
+      "icon_id": 894,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 258357,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 161,
+      "name": "Banker",
+      "name_id": 441416,
+      "location_id": 258358,
+      "position": [
+        202.673,
+        28.0,
+        417.93
+      ],
+      "spawn": [
+        202.673,
+        28.0,
+        417.93
+      ],
+      "heading": -1.155,
+      "icon_id": 894,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 258358,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 162,
+      "name": "Banker",
+      "name_id": 441416,
+      "location_id": 258359,
+      "position": [
+        -408.143,
+        11.0,
+        -1140.247
+      ],
+      "spawn": [
+        -408.143,
+        11.0,
+        -1140.247
+      ],
+      "heading": 2.098,
+      "icon_id": 894,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 258359,
+      "atlas": "sacredgrove",
+      "unknown_15": 0
+    },
+    {
+      "id": 163,
+      "name": "Candi Ivy",
+      "name_id": 419832,
+      "location_id": 1445,
+      "position": [
+        225.495,
+        23.384,
+        398.523
+      ],
+      "spawn": [
+        225.495,
+        23.384,
+        398.523
+      ],
+      "heading": 1.101,
+      "icon_id": 28294,
+      "notification_type": 6,
+      "sub_name_id": 382845,
+      "unknown_11": 0,
+      "breadcrumb_quest_id": 0,
+      "teleport_location_id": 1445,
+      "atlas": "sacredgrove",
+      "unknown_15": 0,
+      "live_event": "snow_days"
+    }
   ]
 }

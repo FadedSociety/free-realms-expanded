@@ -236,6 +236,7 @@ fn moving_merchant_updates_the_pin_and_announces_the_same_town_once() {
 fn every_point_is_a_teleport_that_lands_on_walkable_ground() {
     let terrain = Arc::new(terrain_support::load());
     let grid = terrain.grid(0).expect("zone 0 heights");
+    let tables = extra_rows(309); // sg_gametable_01.adr
     let mut game = game();
     game.set_terrain(Some(Arc::clone(&terrain)));
     // 2026-12-20 13:00 UTC: Snow Days is active and the merchant is at his captured Snowhill stop.
@@ -284,6 +285,37 @@ fn every_point_is_a_teleport_that_lands_on_walkable_ground() {
             .map(vec3)
             .unwrap_or_else(|| at(START).rotation);
         assert_eq!(to.rotation, facing, "{id} {name}: arrival facing");
+        if matches!(name, "Spot the Difference" | "Checkers & Chess") {
+            let [x, _, z] = to.position;
+            let [tx, _, tz] = if name == "Checkers & Chess" {
+                // The Atlas marker can be over a metre from the clickable actor.
+                let [px, _, pz] = vec3(&point["position"]);
+                let table = tables.iter().find(|row| {
+                    let [tx, _, tz] = vec3(&row["position"]);
+                    (tx - px).hypot(tz - pz) < 2.0
+                }).unwrap_or_else(|| panic!("{id}: no board table at marker"));
+                // Atlas-linked tables stand on the ground, unlike the two
+                // unmapped boards on platforms. Marker Y is not the floor.
+                let [tx, ty, tz] = vec3(&table["position"]);
+                let gap = ty - grid.height_at(tx, tz).unwrap();
+                assert!(gap.abs() < 0.1, "{id}: board base {gap:.3} m from ground");
+                let actor = table["spawn_guid"].as_u64().unwrap();
+                let menu = game.handle_in_world(&click(actor), &at(to.position), now + 1).unwrap();
+                assert!(menu.replies.iter().any(|p| p.starts_with(&[26, 0, 9, 0])
+                    && p[4..12] == actor.to_le_bytes()), "{id}: table unreachable on arrival");
+                [tx, ty, tz]
+            } else {
+                vec3(&point["position"])
+            };
+            // A ground-level arrival can still slide off a steep rock.
+            let slope = terrain_support::slope_degrees(grid, x, z);
+            assert!(slope <= 25.0, "{id}: {name} arrival on a {slope} degree slope");
+            let [fx, _, fz] = to.rotation;
+            assert!(
+                (tx - x) * fx + (tz - z) * fz > 0.99 * (tx - x).hypot(tz - z),
+                "{id}: arrival looks away from {name}"
+            );
+        }
         match grid.height_at(spawn[0], spawn[2]) {
             // Deeper than 3 m under the highest surface: a cave mouth, kept at its own floor.
             Some(ground) if ground - spawn[1] > 3.0 => {

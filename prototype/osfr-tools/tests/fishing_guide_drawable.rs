@@ -73,6 +73,7 @@ struct Spot {
     npc: u64,
     area: String,
     game_id: i32,
+    zone: u32,
     name_id: u64,
 }
 
@@ -85,6 +86,7 @@ fn spots() -> Vec<Spot> {
             npc: spot["npc"].as_u64().unwrap(),
             area: spot["area"].as_str().unwrap().to_string(),
             game_id: spot["game_id"].as_i64().unwrap() as i32,
+            zone: spot["scene"]["zone_id"].as_u64().unwrap() as u32,
             name_id: spot["name_id"].as_u64().unwrap(),
         })
         .collect()
@@ -397,8 +399,11 @@ fn each_guide_opens_its_spot_and_starts_the_matching_trip() {
     for spot in spots() {
         let npc = spot.npc;
         player.at(npc);
+        let origin = player.character.clone();
         let (option, instance, game_id) = player.take_trip(npc);
         assert_eq!(game_id, spot.game_id, "{} offers its own game", spot.area);
+        assert_eq!(player.character.zone_id, spot.zone);
+        assert_eq!(player.game.scene_return(), Some(origin.clone()));
 
         // An open trip is the busy activity: no other menu or second trip starts.
         player.refused(&interact(actor(npc)), "a menu while busy");
@@ -406,7 +411,33 @@ fn each_guide_opens_its_spot_and_starts_the_matching_trip() {
 
         let go = player.send(&lifecycle(5, instance));
         assert!(find(&go.replies, &[41, 0, 2]).is_some());
+        let registered = player.send(&register(ACTOR));
+        let register = find(&registered.replies, &[138, 0, 3, 0]).expect("registered");
+        let rows = fishing_packets::register_fish_rows(register);
+        assert!(rows.iter().any(|row| row.catchable), "{}: novice fish", spot.area);
+        for row in rows {
+            let name = &locale()[&u64::from(row.name_id)];
+            let hint = &locale()[&u64::from(row.lure_hint_id)];
+            assert!(hint.starts_with(&format!("The {name} ")), "{name}: {hint}");
+        }
+        let before = player.fish_held();
+        let cast = player.send(&cast_at(ACTOR, player.character.position, 10.0));
+        assert!(find(&cast.replies, &[138, 0, 18, 0]).is_some());
+        let at = player.now;
+        for delay in [bite_ms(), hook_ms()] {
+            player.game.tick(&player.character, at + delay).unwrap();
+        }
+        player.now = at + hook_ms();
+        player.send(&reel(ACTOR));
+        assert_eq!(player.fish_held(), before + 1, "{}: one paid catch", spot.area);
+        player.now += landed_ms();
+        let landed = player.game.tick(&player.character, player.now).unwrap();
+        let results = landed.replies.iter().filter(|p| p.starts_with(&[138, 0, 14, 0]));
+        assert_eq!(results.count(), 2, "{}: pull-up and catch card", spot.area);
         player.quit(instance);
+        assert_eq!(player.character.zone_id, origin.zone_id);
+        assert_eq!(player.character.position, origin.position);
+        assert!(player.game.scene_return().is_none());
         assert!(player.is_free(npc), "{}: quit frees the player", spot.area);
 
         // Out of range: the click is refused and nothing starts.

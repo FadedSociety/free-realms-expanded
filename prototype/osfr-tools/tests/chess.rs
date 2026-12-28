@@ -486,6 +486,10 @@ fn fools_mate_emits_checkmate_and_settles_one_reward_once() {
         .unwrap();
     assert_eq!(lost.state, Some(RunState::Lost));
     assert!(lost.reward_packets.is_empty());
+    for replies in [&won.replies, &lost.replies] {
+        assert!(!replies.iter().any(|p| p.starts_with(&[39, 0, 14])));
+        assert_eq!(replies.iter().filter(|p| p.starts_with(&[39, 0, 18])).count(), 1);
+    }
 }
 
 #[test]
@@ -1229,6 +1233,9 @@ fn hosted_content() -> ChessContent {
 fn a_hosted_game_shares_one_table_between_two_services() {
     const ROOM: u64 = 7;
     let content = hosted_content();
+    let [pawns, queen, elite] = [93580, 93588, 47811].map(|name| {
+        content.goals.iter().find(|goal| goal.name_id == name).unwrap().id
+    });
     let mut white = ChessService::with_seed(content.clone(), 1).unwrap();
     let mut black = ChessService::with_seed(content, 2).unwrap();
     let (started, white_run) = white.begin_hosted(101, ROOM, 0).unwrap();
@@ -1282,6 +1289,26 @@ fn a_hosted_game_shares_one_table_between_two_services() {
     assert!(!relay.is_empty(), "black hears it");
     let (refused, _) = say(&mut white, 101, text(white_run, "OnMoveMsg\t51\t35"));
     assert!(!refused.accepted, "it is black's turn");
+
+    // Scandinavian: 1.e4 d5 2.exd5 Qxd5 3.Nc3 Qe4+ 4.Nxe4. A capture
+    // advances only the mover; losing a queen fails only its owner's elite goal.
+    say(&mut black, 202, text(black_run, "OnMoveMsg\t11\t27"));
+    let (taken, relay) = say(&mut white, 101, text(white_run, "OnMoveMsg\t36\t27"));
+    for packet in minigame::goal_progress_packets(pawns, 1) {
+        assert!(taken.replies.contains(&packet));
+        assert!(!relay.iter().any(|m| m.packet == packet));
+    }
+    say(&mut black, 202, text(black_run, "OnMoveMsg\t3\t27"));
+    say(&mut white, 101, text(white_run, "OnMoveMsg\t57\t42"));
+    say(&mut black, 202, text(black_run, "OnMoveMsg\t27\t36"));
+    let (taken, relay) = say(&mut white, 101, text(white_run, "OnMoveMsg\t42\t36"));
+    for packet in minigame::goal_done_packets(queen) {
+        assert!(taken.replies.contains(&packet));
+    }
+    for packet in minigame::goal_failed_packets(elite) {
+        assert!(!taken.replies.contains(&packet));
+        assert!(relay.iter().any(|m| m.player_id == 202 && m.packet == packet));
+    }
 }
 
 fn movie_packet(instance: i32, message: &str) -> Vec<u8> {

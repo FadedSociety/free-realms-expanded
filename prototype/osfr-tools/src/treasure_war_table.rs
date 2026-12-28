@@ -5,10 +5,12 @@
 //!
 //! The movie is our own, so the text is too (tab separated, the name first):
 //! - Client to server: `TW_Ready` (the movie is up, or wants the whole table again), `TW_Play
-//!   <hand slot>`, `TW_Take <treasure slot>`, and `FRServer_GameOver` once it has shown the
+//!   <hand slot>`, `TW_Take <treasure slot>`, `TW_Pick <slot|pass>` for printed effects,
+//!   and `FRServer_GameOver` once it has shown the
 //!   verdict, which settles the run.
 //! - Server to client: `TW_Names <name id> <picture>` (0 0 for another player), then whatever
-//!   `Match::snapshot` says: `TW_Hand`, `TW_Board`, `TW_Duel`, `TW_Flip`, `TW_Phase`.
+//!   `Match::snapshot` says: `TW_Hand`, `TW_Board`, `TW_Face`, `TW_Duel`, `TW_Phase`,
+//!   plus the attack's `TW_Flip` and a private `TW_Peek` when a card permits it.
 //!
 //! A message that is not the seat's to send changes nothing and is answered with the whole
 //! table, so a movie that fell out of step recovers.
@@ -18,8 +20,8 @@
 //! `win_coins` and a loss or a quit nothing, and that a lobby game pays like a solo one.
 use crate::{
     chess::ChessMessage,
-    minigame::{self, Goal, MinigameRuns, RunMode, RunSpec, RunState},
-    music_game::{Finish, MusicOutcome as TableOutcome, field, payload_packet},
+    minigame::{self, Goal, MinigameRuns, RunMode, RunSpec, RunState, payload_packet},
+    music_game::{Finish, MusicOutcome as TableOutcome, field},
     power_ups::Rng,
     rewards::RewardState,
     tower_defense::win_grant,
@@ -39,6 +41,7 @@ enum Request {
     Ready,
     Play(usize),
     Take(usize),
+    Pick(Option<usize>),
     GameOver,
 }
 
@@ -48,6 +51,8 @@ fn parse(text: &str) -> Option<Request> {
         ["TW_Ready"] => Some(Request::Ready),
         ["TW_Play", slot] => slot.parse().ok().map(Request::Play),
         ["TW_Take", slot] => slot.parse().ok().map(Request::Take),
+        ["TW_Pick", "pass"] => Some(Request::Pick(None)),
+        ["TW_Pick", slot] => slot.parse().ok().map(|i| Request::Pick(Some(i))),
         ["FRServer_GameOver"] => Some(Request::GameOver),
         _ => None,
     }
@@ -380,6 +385,8 @@ impl TreasureWarTable {
         *self = staged;
         let mut out = TableOutcome::from_run(offered);
         out.replies.extend(started.replies);
+        // Let 39/17 fire Lobby:GameIsLaunching before destroying the client's list.
+        out.replies.push(crate::lobby_wire::close());
         Ok(Some((out, instance)))
     }
 
@@ -508,6 +515,7 @@ impl TreasureWarTable {
             }
             Request::Play(slot) => said = game.play(0, slot).unwrap_or_else(|| game.snapshot(0)),
             Request::Take(slot) => said = game.take(0, slot).unwrap_or_else(|| game.snapshot(0)),
+            Request::Pick(slot) => said = game.choose_effect(0, slot).unwrap_or_else(|| game.snapshot(0)),
         }
         // The solo table is empty at each choose prompt (JYoSoRzyLrI 192s, 232s).
         if game.waiting() == [false, true] {
@@ -543,11 +551,16 @@ impl TreasureWarTable {
                     return Ok(TableOutcome::default());
                 };
                 game.release(player);
-                return self.settle(instance, won, now_ms, payer);
+                let settled = self.settle(instance, won, now_ms, payer)?;
+                // The result window still owns its run until close, but it must
+                // no longer borrow a room that the World can now retire.
+                self.hosted = None;
+                return Ok(settled);
             }
             Request::Ready => game.ready(player)?,
             Request::Play(slot) => game.play(player, slot)?,
             Request::Take(slot) => game.take(player, slot)?,
+            Request::Pick(slot) => game.act(player, |game, seat| game.choose_effect(seat, slot))?,
         };
         let (mine, theirs) =
             (messages.into_iter()).partition::<Vec<_>, _>(|message| message.player_id == player);
@@ -645,6 +658,12 @@ mod tests {
             .map(str::to_owned)
     }
 
+    fn pick_effect(heard: &[String]) -> String {
+        let prompt = heard.iter().rev().find(|t| t.starts_with("TW_Phase\t")).unwrap();
+        let slot = prompt.split('\t').nth(5).unwrap().find('y').unwrap();
+        format!("TW_Pick\t{slot}")
+    }
+
     /// Plays the seat's side with the first legal move each time, until the movie's verdict.
     fn play_out(table: &mut TreasureWarTable, mut heard: Vec<String>) -> bool {
         for _ in 0..2_000 {
@@ -659,6 +678,7 @@ mod tests {
                     let theirs = board.split('\t').nth(2).unwrap();
                     format!("TW_Take\t{}", theirs.find('d').unwrap())
                 }
+                Some("swap" | "replace" | "discard" | "steal") => pick_effect(&heard),
                 Some("won") => return true,
                 Some("lost") => return false,
                 other => panic!("the game waits on nobody: {other:?} in {heard:?}"),
@@ -750,7 +770,7 @@ mod tests {
         assert_eq!(ready.iter().filter(|line| line.starts_with("TW_Duel")).collect::<Vec<_>>(),
             vec!["TW_Duel\t-\t-\t0"]);
         assert_eq!(texts(&say(&mut table, "TW_Ready", 15)), ready);
-        for bad in ["TW_Take\t0", "TW_Play\t99"] {
+        for bad in ["TW_Take\t0", "TW_Play\t99", "TW_Pick\tpass", "TW_Pick\t0"] {
             let heard = texts(&say(&mut table, bad, 20));
             let hand = |texts: &[String]| {
                 texts
@@ -1048,6 +1068,7 @@ mod tests {
                         board.split('\t').nth(2).unwrap().find('d').unwrap()
                     )
                 }
+                Some("swap" | "replace" | "discard" | "steal") => pick_effect(&seen[seat]),
                 other => panic!("seat {seat} is waited on in {other:?}"),
             };
             let table = if seat == 0 { &mut alpha } else { &mut beta };

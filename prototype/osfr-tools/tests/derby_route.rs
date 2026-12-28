@@ -541,6 +541,27 @@ fn drive_to_results(
 }
 
 #[test]
+fn stalled_solo_staging_returns_to_the_world_unpaid_and_allows_a_new_offer() {
+    let fixture = GameplayFixture::new();
+    let character = routed_character();
+    let mut game = Gameplay::load(&fixture.path, None).unwrap();
+    let before = game.state().inventory.coins;
+    let instance = enter_derby(&mut game, &character, 1_000);
+    game.handle_in_world(&start_request(instance), &character, 1_300).unwrap();
+    register_and_npc(&mut game, &character, 1_000);
+    game.tick(&character, 1_500).unwrap();
+    // Out-of-order readiness cannot keep the match open indefinitely.
+    game.handle_in_world(&phase(8), &character, 121_499).unwrap();
+    assert!(game.derby_active());
+    let expired = game.tick(&character, 121_500).unwrap();
+    assert!(expired.replies.iter().any(|p| p.starts_with(&[39, 0, 19])));
+    assert!(!game.derby_active());
+    assert_eq!(game.state().inventory.coins, before);
+    assert!(game.state().derby.is_none());
+    assert_ne!(enter_derby(&mut game, &character, 122_000), instance);
+}
+
+#[test]
 fn npc_entry_reaches_running_results_and_closes_once() {
     let fixture = Fixture::new();
     let mut gateway = DerbyGateway::load(&fixture.path, None).unwrap().unwrap();

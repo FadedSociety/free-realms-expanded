@@ -301,7 +301,7 @@ fn junction_shows_the_farmer_and_plant_separately_without_a_second_bear_or_vale_
     assert_eq!(actors[&9_000_000_145].model_id, 878, "Mercy in the pet trainer outfit");
     let bear = actors[&100_000_003_753];
     assert_eq!(bear.hide_nameplate, 1);
-    assert_eq!(bear.texture_alias, "hewey");
+    assert_eq!((bear.texture_alias.as_str(), bear.tint_alias.as_str()), ("normal", "brownbear"));
     assert!(bear.rotation[0] > 0. && bear.rotation[2] > 0., "face the baskets, not the rope");
     let robbie = actors[&9_500_000_318];
     assert!(robbie.rotation[0] > 0. && robbie.rotation[2] > 0., "face the arch, not the tents");

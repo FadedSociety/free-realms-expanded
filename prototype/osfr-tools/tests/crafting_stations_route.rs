@@ -492,6 +492,40 @@ fn a_wrong_job_recipe_request_changes_nothing() {
     assert_eq!(sent(&outcome), [missing_job()]);
 }
 
+// A release already has the item table. Reloading its save against the older
+// opening capture would switch campaigns in the middle of the transaction.
+fn item_overlay(content: &std::path::Path, name: &str) -> Option<PathBuf> {
+    (!content.join("item-table.json").is_file()).then(|| content_copy::opening_with_release_items(name))
+}
+
+#[test]
+fn recipe_cards_name_the_product_even_when_the_movie_is_borrowed() {
+    let (chef, content, reference) = gateway_at(&CASES[0], WORLD_COOKING_TABLE);
+    let overlay = item_overlay(&content, "recipe-card-titles");
+    let content = overlay.as_ref().unwrap_or(&content);
+    let (miner, _, _) = gateway_at(&CASES[1], WORLD_FORGE);
+    // Same ingredients and game for both dishes. The opening keeps its own
+    // activity title; Three Leaf Omelette uses ClientItemDefinition 21810.
+    for (base, recipe, game_id, title) in [
+        (&chef, 70, 46_i32, 386023_i32),
+        (&chef, 168, 46, 38648),
+        (&miner, COPPER_RECIPE, 77, 386068),
+    ] {
+        let (mut player, _) = reload(base, content, &reference, |save| {
+            save.gameplay.as_mut().unwrap().learned_recipes.insert(recipe as u32);
+        });
+        let packets = sent(&book_start(&mut player, recipe));
+        let card = packets.iter().find(|p| p.starts_with(&[39, 0, 16])).unwrap();
+        assert_eq!(card[11..15], game_id.to_le_bytes());
+        assert_eq!(card[15..19], title.to_le_bytes());
+        if recipe == 168 {
+            assert_eq!(card[19..23], 1009_i32.to_le_bytes());
+            assert_eq!(card[23..27], 47439_i32.to_le_bytes());
+        }
+    }
+    if let Some(dir) = overlay { fs::remove_dir_all(dir).unwrap(); }
+}
+
 /// A job the player has is one start away: live switched at the offer (`-zp-94_-ImE_24.00`).
 #[test]
 fn a_recipe_of_another_owned_job_switches_into_it_and_starts() {
@@ -590,7 +624,7 @@ fn atlas_tables_have_a_reachable_interaction_at_arrival() {
     let content = std::env::temp_dir().join(format!("osfr-atlas-tables-{}", std::process::id()));
     content_copy::copy_release(&content);
     let mut state = Gameplay::load(&content, None).unwrap().state();
-    state.profiles.as_mut().unwrap().unlocked.insert(CraftingJob::Chef.profile_id());
+    state.profiles.as_mut().unwrap().unlocked.extend(CraftingJob::ALL.map(CraftingJob::profile_id));
     let mut game = Gameplay::load(&content, Some(state)).unwrap();
     let mut here = Gateway::reference_state(&paths().1).unwrap();
     here.zone_id = 0;
@@ -599,9 +633,11 @@ fn atlas_tables_have_a_reachable_interaction_at_arrival() {
     let atlas: Value = serde_json::from_slice(&fs::read(content.join("travel.json")).unwrap()).unwrap();
     let mut now = 2_000;
     for point in atlas["points"].as_array().unwrap() {
-        let (model, reply): (_, &[u8]) = match point["name_id"].as_i64() {
-            Some(2061) => (419, &[26, 0, 25, 0, 10]),
-            Some(382885) => (309, &[26, 0, 9, 0]),
+        let targets: &[(i32, &[u8])] = match point["name_id"].as_i64() {
+            Some(2061) => &[(419, &[26, 0, 25, 0, 10])],
+            Some(382885) => &[(309, &[26, 0, 9, 0])],
+            // Each Sunstone "Smelting & Forging" marker serves two distinct books.
+            Some(1692 | 1693) => &[(1733, &[26, 0, 25, 0, 9]), (4010, &[26, 0, 25, 0, 12])],
             _ => continue,
         };
         let id = point["id"].as_i64().unwrap() as i32;
@@ -610,16 +646,18 @@ fn atlas_tables_have_a_reachable_interaction_at_arrival() {
         let trip = game.handle_in_world(&request, &here, now).unwrap();
         here.position = trip.relocation.unwrap_or_else(|| panic!("no travel to {id}")).position;
         let (_, packets) = world.shared_view(0, here.position, &[], &Default::default()).unwrap();
-        let mut nearby = packets.iter()
-            .filter(|p| p.starts_with(&[35, 0, 2, 0]))
-            .map(|p| startup_world::parse_add_npc(p).unwrap())
-            .filter(|a| a.model_id == model && a.position.iter().zip(here.position)
-                .map(|(a, b)| (a - b).powi(2)).sum::<f32>() <= 7.0_f32.powi(2));
-        let table = nearby.next().unwrap_or_else(|| panic!("no table at {id}"));
-        assert!(nearby.next().is_none(), "duplicate table at {id}");
-        let click = [&[26, 0, 8, 0][..], &table.actor_id.to_le_bytes(), &[0]].concat();
-        let out = game.handle_in_world(&click, &here, now + 1).unwrap();
-        assert!(out.replies.iter().any(|p| inner(p).starts_with(reply)), "no interaction at {id}");
+        for &(model, reply) in targets {
+            let mut nearby = packets.iter()
+                .filter(|p| p.starts_with(&[35, 0, 2, 0]))
+                .map(|p| startup_world::parse_add_npc(p).unwrap())
+                .filter(|a| a.model_id == model && a.position.iter().zip(here.position)
+                    .map(|(a, b)| (a - b).powi(2)).sum::<f32>() <= 7.0_f32.powi(2));
+            let table = nearby.next().unwrap_or_else(|| panic!("no model {model} at {id}"));
+            assert!(nearby.next().is_none(), "duplicate model {model} at {id}");
+            let click = [&[26, 0, 8, 0][..], &table.actor_id.to_le_bytes(), &[0]].concat();
+            let out = game.handle_in_world(&click, &here, now + 1).unwrap();
+            assert!(out.replies.iter().any(|p| inner(p).starts_with(reply)), "model {model} at {id}");
+        }
     }
     fs::remove_dir_all(content).unwrap();
 }
@@ -689,7 +727,9 @@ fn merchants_sell_the_missing_patterns_and_the_matching_station_teaches_them() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
     let mut npcs = NpcInteraction::load(&root.join("npcs"), &root.join("stores.json")).unwrap();
     // The captured opening inventory alone lacks most of these cards. A release loads both.
-    let content = content_copy::opening_with_release_items("merchant-patterns");
+    let base = paths().0;
+    let overlay = item_overlay(&base, "merchant-patterns");
+    let content = overlay.as_ref().unwrap_or(&base);
     let stock: &[(&Case, u64, &[(i32, u32)])] = &[
         // Assistant Chef Edward, Tennin, Seppa and Ishi. Includes all six Cooking with Cloo dishes.
         (&CASES[0], 9_000_000_016, &[
@@ -708,7 +748,7 @@ fn merchants_sell_the_missing_patterns_and_the_matching_station_teaches_them() {
         let menu = npcs.interact(merchant, zone, position, None).unwrap();
         let option = menu.options.iter().find(|o| o.action == NpcAction::Shop).unwrap();
         let (gateway, _, reference) = gateway_at(case, case.station);
-        let (mut player, _) = reload(&gateway, &content, &reference, |save| {
+        let (mut player, _) = reload(&gateway, content, &reference, |save| {
             // Location carries a regional NPC label; the client plays on continent 0.
             save.character.zone_id = 0;
             save.character.position = position;
@@ -736,7 +776,7 @@ fn merchants_sell_the_missing_patterns_and_the_matching_station_teaches_them() {
         }
         let bought = player.snapshot().gameplay.unwrap();
         assert_eq!(bought.inventory.coins, 10_000 - 540 * cards.len() as u32);
-        let (mut player, _) = reload(&player, &content, &reference, |save| {
+        let (mut player, _) = reload(&player, content, &reference, |save| {
             save.character.zone_id = 0;
             save.character.position = case.station;
         });
@@ -751,7 +791,7 @@ fn merchants_sell_the_missing_patterns_and_the_matching_station_teaches_them() {
             assert!(after.learned_recipes.contains(&recipe), "card {card} teaches {recipe}");
         }
     }
-    fs::remove_dir_all(content).unwrap();
+    if let Some(dir) = overlay { fs::remove_dir_all(dir).unwrap(); }
 }
 
 #[test]

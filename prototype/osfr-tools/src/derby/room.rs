@@ -21,7 +21,7 @@ impl DerbyService {
         if let Some(limit) = time_limit_ms.filter(|limit| *limit > 0) {
             self.rules.time_limit_ms = Some(limit);
         }
-        self.lobby_deadline_ms = None;
+        self.start_deadline = None;
     }
 
     /// (R) Bound a human's pose travel: a car that moves faster than `max_speed_mps` between two
@@ -70,7 +70,7 @@ impl DerbyService {
             return false;
         }
         self.phase = DerbyPhase::Starting;
-        self.lobby_deadline_ms = None;
+        self.start_deadline = None;
         true
     }
 
@@ -106,6 +106,7 @@ impl DerbyService {
             }
             DerbyPhase::WaitingForState(_) => actions.extend(self.advance_phase()?),
             DerbyPhase::Countdown => actions.extend(self.advance_countdown(now_ms)?),
+            DerbyPhase::Running if self.elimination_over() => actions.extend(self.finish_match(now_ms)?),
             DerbyPhase::CloseEnabled if self.closed.len() == self.human_count() => {
                 self.phase = DerbyPhase::Closed;
             }

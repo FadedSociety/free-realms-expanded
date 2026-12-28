@@ -320,6 +320,8 @@ pub struct Gameplay {
     pirates: Option<Box<pirates_arena::PirateArena>>,
     pirates_link: Box<pirates_arena::PiratesLink>, // the World's queued matches; never saved
     garage: Option<Box<kart_garage::Garage>>,
+    /// ScoreScreen defers the map until the destination world has loaded.
+    pending_arena_hud: bool,
     character_name: String,
     /// T765: the session's Trading Card Game launches (type-16 runs and one-time tickets).
     card_launches: Option<crate::card_game::Launches>,
@@ -1190,6 +1192,7 @@ impl Gameplay {
         {
             return Err(invalid("multiple active minigames in snapshot"));
         }
+        let treasure_war = treasure_war_table::load_treasure_war(npc_content)?;
         let lobby_path = [directory, bundled_npc_content.as_path()]
             .map(|folder| folder.join("kart_lobby.json"))
             .into_iter()
@@ -1210,7 +1213,8 @@ impl Gameplay {
                 if bytes.len() > MAX_LOBBY_CONTENT {
                     return Err(invalid("kart lobby content exceeds 256 KiB"));
                 }
-                let body = serde_json::from_slice(&bytes).map_err(invalid)?;
+                let mut body = serde_json::from_slice(&bytes).map_err(invalid)?;
+                treasure_war_table::register_lobby(&treasure_war, &mut body)?;
                 Some(Arc::from(
                     kart_lobby_native::encode_inner(&body).map_err(invalid)?,
                 ))
@@ -1281,7 +1285,6 @@ impl Gameplay {
         let music = music_table::load_music(npc_content)?;
         let (sword, spot) = (sword_table::load_sword(npc_content)?, spot_table::load_spot(npc_content)?);
         let tower_defense = tower_defense_table::load_tower_defense(npc_content)?;
-        let treasure_war = treasure_war_table::load_treasure_war(npc_content)?;
         let ship_combat = crate::ship_combat::Content::load(npc_content)?.map(Arc::new);
         let pets = crate::pets::PetService::bundled_content()?;
         if let (Some(menu), Some(world)) = (&mut npc_interaction, &mut npc_visibility) {
@@ -1453,6 +1456,7 @@ impl Gameplay {
             pirates: None,
             pirates_link: Box::default(),
             garage: None,
+            pending_arena_hud: false,
             character_name: String::new(),
             card_launches,
             earned_cards,
@@ -1765,6 +1769,7 @@ impl Gameplay {
         self.job_center_panel = None;
         self.opening_focus = None;
         self.tracked_pin = crate::quest_journal::Tracker::default();
+        self.pending_arena_hud = false;
         self.harley = None;
         self.reset_invasion_input();
         if self.mitch.is_some() {
@@ -1942,6 +1947,21 @@ impl Gameplay {
         self.inventory.patch_gender(template, gender)
     }
 
+    fn leave_arena_scene(&mut self, back: &CharacterState, out: &mut Outcome) -> io::Result<()> {
+        out.scene_zoning = Some(self.world_zoning(back)?);
+        self.pending_arena_hud = true;
+        Ok(())
+    }
+
+    fn restore_arena_hud(&mut self, out: &mut Outcome) -> io::Result<()> {
+        // Only Loaded (10) confirms that MiniMap:Show can use the world atlas.
+        // Ready (13) and the score movie's close still see the old arena.
+        if std::mem::take(&mut self.pending_arena_hud) {
+            out.replies.push(crate::base_ui::execute_script("HUD.showMain", &[])?);
+        }
+        Ok(())
+    }
+
     pub fn initialize_world(
         &mut self,
         character: &CharacterState,
@@ -1963,7 +1983,7 @@ impl Gameplay {
         if self.fishing_hole.is_some() {
             return self.fishing_scene_loaded(character, now_ms);
         }
-        if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded()) {
+        if let Some(replies) = self.housing_loaded().or_else(|| self.minigame_scene_loaded(now_ms)) {
             return Ok(Outcome { replies, ..Outcome::default() });
         }
         if let Some(soccer) = self.soccer.as_mut() {
@@ -1996,6 +2016,7 @@ impl Gameplay {
             self.sync_client_objectives(&mut out);
             self.append_achievement_definitions(&mut out);
             self.sync_achievement_at_login(&mut out)?;
+            self.restore_arena_hud(&mut out)?;
             return Ok(out);
         };
         let mut out = Outcome::default();
@@ -2091,6 +2112,7 @@ impl Gameplay {
         self.sync_client_objectives(&mut out);
         self.append_achievement_definitions(&mut out);
         self.sync_achievement_at_login(&mut out)?;
+        self.restore_arena_hud(&mut out)?;
         Ok(out)
     }
 
@@ -2242,34 +2264,8 @@ impl Gameplay {
                 *self = staged;
                 return Ok(returned);
             }
-            let claim = if let Some(profiles) = &mut staged.profiles {
-                kart.claim_reward_with_event(
-                    &mut staged.inventory,
-                    profiles,
-                    staged.consumable_effects.boost(),
-                )?
-            } else {
-                crate::kart_gateway::KartRewardClaim::default()
-            };
-            let result = claim.result();
-            replies.extend(claim.replies);
-            // The save decision is the type's: a clock-only racing tick writes nothing.
-            let changed = before.changed_for_save(kart.state());
-            let mut out = Outcome {
-                replies,
-                changed,
-                ..Default::default()
-            };
-            if let Some(minigame_id) = claim.minigame_id {
-                staged.credit_minigame(
-                    minigame_id,
-                    result,
-                    &mut out,
-                )?;
-                staged.npc_quest_profiles_changed(&mut out)?;
-                // T229: the paid finish is the one-shot completion record.
-                staged.pay_earned_station_cash(EarnSource::KartRace, &mut out)?;
-            }
+            let mut out = Outcome { replies, ..Default::default() };
+            staged.settle_kart(before, &mut out)?;
             *self = staged;
             return Ok(out);
         }
@@ -2629,25 +2625,18 @@ impl Gameplay {
         if staged.forging.is_some() {
             for id in [910006, 910015] {
                 if !accepted_before.contains(&id) && accepted(&staged, id) {
-                    let forging = staged.forging.as_ref().ok_or_else(|| unloaded("forging"))?;
-                    let mut supplies = forging.opening_requirements().to_vec();
-                    if id == 910015 {
-                        // The reinforcement step first requires smelting.
-                        // Give its inputs, rather than free bars that would
-                        // bypass that native movie. This repeat grant is local.
-                        supplies.retain(|(definition, _)| *definition != 21785);
-                        supplies.extend(
-                            staged
-                                .smelting
-                                .as_ref()
-                                .ok_or_else(|| invalid("reinforcement requires smelting content"))?
-                                .opening_requirements()
-                                .iter()
-                                .copied(),
-                        );
-                    }
-                    staged.grant_reward(0, &supplies, &mut out)?;
-                    if id == 910015 {
+                    // Your First Weapon (revision 27815) grants five planks and
+                    // five fasteners. Recipe 11 consumes only two and four.
+                    const SUPPLIES: [(i32, u32); 4] = [(21785, 10), (2752, 5), (55, 5), (56, 5)];
+                    if id == 910006 {
+                        staged.grant_reward(0, &SUPPLIES, &mut out)?;
+                    } else {
+                        // Reinforcement replaces the bars with the inputs to its smelting step.
+                        let smelting = staged.smelting.as_ref()
+                            .ok_or_else(|| invalid("reinforcement requires smelting content"))?;
+                        let mut supplies = smelting.opening_requirements().to_vec();
+                        supplies.extend_from_slice(&SUPPLIES[1..]);
+                        staged.grant_reward(0, &supplies, &mut out)?;
                         out.replies.push(chat::system("Local reinforcement supplies are reconstructed; the original repeat-quest material grant was not recovered."));
                     }
                 }
@@ -2905,6 +2894,32 @@ impl Gameplay {
         Ok(Some(out))
     }
 
+    // A tick or a player packet can cross the finish line. Only quest credit needs
+    // a MiniGameData row; a paid standalone race still earns the same currency.
+    fn settle_kart(
+        &mut self,
+        before: crate::kart_gateway::KartGatewayState,
+        out: &mut Outcome,
+    ) -> io::Result<()> {
+        let kart = self.kart_entry.as_mut().ok_or_else(|| unloaded("kart"))?;
+        let claim = if let Some(profiles) = &mut self.profiles {
+            kart.claim_reward_with_event(&mut self.inventory, profiles, self.consumable_effects.boost())?
+        } else {
+            crate::kart_gateway::KartRewardClaim::default()
+        };
+        out.changed = before.changed_for_save(kart.state());
+        let result = claim.result();
+        out.replies.extend(claim.replies);
+        if claim.paid {
+            if let Some(id) = claim.minigame_id {
+                self.credit_minigame(id, result, out)?;
+            }
+            self.npc_quest_profiles_changed(out)?;
+            self.pay_earned_station_cash(EarnSource::KartRace, out)?;
+        }
+        Ok(())
+    }
+
     fn handle_kart_entry(
         &mut self,
         inner: &[u8],
@@ -2937,30 +2952,14 @@ impl Gameplay {
             // Captured return frame44446 clears racing bit10 (0x401 ->1).
             out.replies
                 .push(crate::kart_gateway::player_status(return_location.guid, 1));
-            out.scene_zoning = Some(self.world_zoning(&return_location)?);
+            self.leave_arena_scene(&return_location, &mut out)?;
             out.changed = true;
             return Ok(out);
         }
         if inner.starts_with(&[33, 0]) || inner.starts_with(&[41, 0, 108, 0]) {
             let before = kart.state().clone();
             out.replies = kart.handle(inner, now_ms)?;
-            let mut minigame = None;
-            if let Some(profiles) = &mut self.profiles {
-                let claim = kart.claim_reward_with_event(
-                    &mut self.inventory,
-                    profiles,
-                    self.consumable_effects.boost(),
-                )?;
-                minigame = claim.minigame_id.map(|id| (id, claim.result()));
-                out.replies.extend(claim.replies);
-            }
-            out.changed = before.changed_for_save(kart.state());
-            if let Some((minigame_id, result)) = minigame {
-                self.credit_minigame(minigame_id, result, &mut out)?;
-                self.npc_quest_profiles_changed(&mut out)?;
-                // T229: the paid finish is the one-shot completion record.
-                self.pay_earned_station_cash(EarnSource::KartRace, &mut out)?;
-            }
+            self.settle_kart(before, &mut out)?;
             return Ok(out);
         }
         if inner == [102, 0, 1, 0] {
@@ -3410,7 +3409,7 @@ impl Gameplay {
         if self.encounter.is_none() {
             return Ok(());
         }
-        out.scene_zoning = Some(self.world_zoning(&session.return_character(character))?);
+        self.leave_arena_scene(&session.return_character(character), out)?;
         out.changed = true;
         Ok(())
     }

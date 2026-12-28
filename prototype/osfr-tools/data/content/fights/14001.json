@@ -14,9 +14,21 @@
   "place": {
     "zone": 1235,
     "arena": "sg_cliffs_of_insanity",
-    "arrive": [128, 49.6, 230.5],
-    "heading": [-0.931, 0, -0.365],
-    "exit_door": [258, 29.42, 195.6],
+    "arrive": [
+      128,
+      49.6,
+      230.5
+    ],
+    "heading": [
+      -0.931,
+      0,
+      -0.365
+    ],
+    "exit_door": [
+      258,
+      29.42,
+      195.6
+    ],
     "exit_requires_use": true
   },
   "rules": {
@@ -93,7 +105,21 @@
         }
       }
     },
-    "tent_guard": {"definition_id": 950001, "name": "Shadow Talon Ninja", "name_id": 15568, "model_id": 395, "rank": "minion", "nameplate": "hidden", "behaviour": {"notice": 18, "stance": {"move": "chase", "attack": "peaks_ninja_slash"}}},
+    "tent_guard": {
+      "definition_id": 950001,
+      "name": "Shadow Talon Ninja",
+      "name_id": 15568,
+      "model_id": 395,
+      "rank": "minion",
+      "nameplate": "hidden",
+      "behaviour": {
+        "notice": 18,
+        "stance": {
+          "move": "chase",
+          "attack": "peaks_ninja_slash"
+        }
+      }
+    },
     "shadow_talon_master": {
       "definition_id": 950004,
       "name": "Shadow Talon Master",
@@ -155,11 +181,31 @@
     }
   },
   "actors": {
-    "courier": {"definition": "courier", "at": [109.2, 53.86, 223.5], "heading": 0.023},
-    "receiver": {"definition": "receiver", "at": [109.3, 53.2, 227.8], "heading": -3.118},
+    "courier": {
+      "definition": "courier",
+      "at": [
+        109.2,
+        53.86,
+        223.5
+      ],
+      "heading": 0.023
+    },
+    "receiver": {
+      "definition": "receiver",
+      "at": [
+        109.3,
+        53.2,
+        227.8
+      ],
+      "heading": -3.118
+    },
     "cage_1": {
       "definition": "bird_cage",
-      "at": [-12.8, 65.11, 167.6],
+      "at": [
+        -12.8,
+        65.11,
+        167.6
+      ],
       "heading": 2.067,
       "tags": [
         "captive"
@@ -171,7 +217,11 @@
     },
     "cage_2": {
       "definition": "bird_cage",
-      "at": [-1.6, 65.54, 157],
+      "at": [
+        -1.6,
+        65.54,
+        157
+      ],
       "heading": -1.416,
       "tags": [
         "captive"
@@ -183,7 +233,11 @@
     },
     "cage_3": {
       "definition": "bird_cage",
-      "at": [-15.5, 65.88, 159.8],
+      "at": [
+        -15.5,
+        65.88,
+        159.8
+      ],
       "heading": 1.677,
       "tags": [
         "captive"
@@ -195,7 +249,11 @@
     },
     "cage_4": {
       "definition": "bird_cage",
-      "at": [-4, 65.75, 149.5],
+      "at": [
+        -4,
+        65.75,
+        149.5
+      ],
       "heading": -1.966,
       "tags": [
         "captive"
@@ -207,7 +265,11 @@
     },
     "cage_5": {
       "definition": "bird_cage",
-      "at": [-18.5, 65.6, 141],
+      "at": [
+        -18.5,
+        65.6,
+        141
+      ],
       "heading": 1.751,
       "tags": [
         "captive"
@@ -219,7 +281,11 @@
     },
     "cage_6": {
       "definition": "bird_cage",
-      "at": [-20.8, 65.68, 134.2],
+      "at": [
+        -20.8,
+        65.68,
+        134.2
+      ],
       "heading": 1.454,
       "tags": [
         "captive"
@@ -231,7 +297,11 @@
     },
     "cage_7": {
       "definition": "bird_cage",
-      "at": [-20.5, 65.7, 126.5],
+      "at": [
+        -20.5,
+        65.7,
+        126.5
+      ],
       "heading": 1.637,
       "tags": [
         "captive"
@@ -243,7 +313,11 @@
     },
     "cage_8": {
       "definition": "bird_cage",
-      "at": [-8.5, 66.27, 139.4],
+      "at": [
+        -8.5,
+        66.27,
+        139.4
+      ],
       "heading": -1.82,
       "tags": [
         "captive"
@@ -255,7 +329,11 @@
     },
     "cage_9": {
       "definition": "bird_cage",
-      "at": [-5, 66.78, 143.1],
+      "at": [
+        -5,
+        66.78,
+        143.1
+      ],
       "heading": -1.585,
       "tags": [
         "captive"
@@ -267,7 +345,11 @@
     },
     "cage_10": {
       "definition": "bird_cage",
-      "at": [-15.1, 66.11, 118],
+      "at": [
+        -15.1,
+        66.11,
+        118
+      ],
       "heading": 1.571,
       "tags": [
         "captive"
@@ -279,7 +361,11 @@
     },
     "fork_1": {
       "definition": "shadow_talon_ninja",
-      "at": [60.2, 65.6, 180],
+      "at": [
+        60.2,
+        65.6,
+        180
+      ],
       "heading": 1.001,
       "behaviour": {
         "notice": 12,
@@ -306,86 +392,706 @@
         ]
       }
     },
-    "fork_2": {"definition": "shadow_talon_ninja", "at": [61, 65.6, 185], "heading": 1.571},
-    "fork_3": {"definition": "swordsman", "at": [57.4, 65.65, 177.4], "heading": 0.949},
-    "fork_4": {"definition": "swordsman", "at": [57, 65.56, 183.4], "heading": 1.426},
-    "fork_5": {"definition": "shadow_talon_ninja", "at": [54.8, 65.62, 181.6], "heading": 1.319},
-    "fork_6": {"definition": "swordsman", "at": [52, 65.8, 178], "heading": 1.158},
-    "stockade_1": {"definition": "swordsman", "at": [27, 65.7, 171], "heading": 1.19},
-    "stockade_2": {"definition": "swordsman", "at": [26, 65.7, 176], "heading": 2.034},
-    "stockade_3": {"definition": "shadow_talon_ninja", "at": [23.5, 65.7, 171], "heading": 1.34},
-    "stockade_4": {"definition": "shadow_talon_ninja", "at": [23.4, 65.77, 176.1], "heading": 1.917},
-    "stockade_5": {"definition": "swordsman", "at": [21, 65.5, 173.5], "heading": 1.616},
-    "stockade_6": {"definition": "swordsman", "at": [20, 65.63, 170.7], "heading": 1.381},
-    "stockade_7": {"definition": "shadow_talon_ninja", "at": [18, 65.48, 175.8], "heading": 1.768},
-    "stockade_8": {"definition": "shadow_talon_ninja", "at": [16.5, 65.59, 170.1], "heading": 1.386},
-    "stockade_9": {"definition": "swordsman", "at": [15.5, 65.45, 174.3], "heading": 1.649},
-    "lower_1": {"definition": "swordsman", "at": [-8, 65.7, 170], "heading": 2.129},
-    "lower_2": {"definition": "shadow_talon_ninja", "at": [-8, 65.26, 167.3], "heading": 1.851},
-    "lower_3": {"definition": "swordsman", "at": [-7.6, 64.47, 163.7], "heading": 1.401},
-    "lower_4": {"definition": "shadow_talon_ninja", "at": [-9.6, 64.75, 165.5], "heading": 1.623},
-    "lower_5": {"definition": "shadow_talon_ninja", "at": [-11.3, 64.84, 162.6], "heading": 1.362},
-    "lower_6": {"definition": "swordsman", "at": [-7, 64.8, 159.8], "heading": 0.932},
-    "lower_7": {"definition": "swordsman", "at": [-5, 65.12, 156.9], "heading": 0.553},
-    "lower_8": {"definition": "shadow_talon_ninja", "at": [-8.5, 64.97, 154.5], "heading": 0.681},
-    "lower_9": {"definition": "swordsman", "at": [-12, 65.5, 160], "heading": 1.176},
-    "outer_1": {"definition": "swordsman", "at": [-15, 65.6, 141], "heading": 0.507},
-    "outer_2": {"definition": "shadow_talon_ninja", "at": [-13.5, 65.65, 137.3], "heading": 0.269},
-    "outer_3": {"definition": "swordsman", "at": [-17.5, 65.6, 135.5], "heading": 0.477},
-    "outer_4": {"definition": "shadow_talon_ninja", "at": [-14.8, 65.61, 133.3], "heading": 0.28},
-    "outer_5": {"definition": "swordsman", "at": [-12.6, 65.84, 128], "heading": 0.118},
-    "outer_6": {"definition": "shadow_talon_ninja", "at": [-11, 66.1, 124.3], "heading": 0.039},
-    "outer_7": {"definition": "swordsman", "at": [-13.8, 65.74, 122.2], "heading": 0.136},
-    "bend_1": {"definition": "shadow_talon_ninja", "at": [41, 66.7, 84], "heading": -1.064},
-    "bend_2": {"definition": "swordsman", "at": [43, 66.8, 81], "heading": -0.942},
-    "bend_3": {"definition": "shadow_talon_ninja", "at": [44, 66.0, 84], "heading": -1.176},
-    "bend_4": {"definition": "swordsman", "at": [46, 66.2, 80], "heading": -0.999},
-    "bend_5": {"definition": "swordsman", "at": [48, 66.85, 71.5], "heading": -0.741},
-    "bend_6": {"definition": "shadow_talon_ninja", "at": [50, 66.0, 77], "heading": -0.983},
-    "bend_7": {"definition": "swordsman", "at": [51, 66.26, 73.4], "heading": -0.883},
-    "bend_8": {"definition": "shadow_talon_ninja", "at": [53, 66.4, 68.9], "heading": -0.807},
-    "bend_9": {"definition": "swordsman", "at": [54, 65.9, 74.2], "heading": -0.979},
-    "bend_10": {"definition": "shadow_talon_ninja", "at": [55.5, 65.95, 71], "heading": -0.917},
-    "pass_1": {"definition": "shadow_talon_ninja", "at": [88, 60.97, 58.3], "heading": -1.245},
-    "pass_2": {"definition": "swordsman", "at": [92.3, 60.79, 54.1], "heading": -1.06},
-    "fire_1": {"definition": "swordsman", "at": [124, 50.88, 54.6], "heading": -1.444},
-    "fire_2": {"definition": "shadow_talon_ninja", "at": [128, 50.3, 59], "heading": -1.768},
-    "fire_3": {"definition": "swordsman", "at": [132, 50.1, 55], "heading": -1.518},
-    "ledge_1": {"definition": "swordsman", "at": [165, 50.1, 31], "heading": -1.48},
-    "ledge_2": {"definition": "swordsman", "at": [164, 50.08, 34.2], "heading": -1.787},
-    "ledge_3": {"definition": "shadow_talon_ninja", "at": [167.4, 50.0, 35], "heading": -1.791},
-    "ledge_4": {"definition": "swordsman", "at": [169, 50.1, 30], "heading": -1.438},
-    "ledge_5": {"definition": "shadow_talon_ninja", "at": [172, 50.0, 35.7], "heading": -1.774},
-    "camp_1": {"definition": "swordsman", "at": [171, 45.4, 55], "heading": -2.521},
-    "camp_2": {"definition": "shadow_talon_ninja", "at": [171, 45.4, 62], "heading": -2.799},
-    "camp_3": {"definition": "shadow_talon_ninja", "at": [174, 45.4, 56.4], "heading": -2.381},
-    "camp_4": {"definition": "swordsman", "at": [177.8, 45.5, 56], "heading": -2.167},
-    "camp_5": {"definition": "shadow_talon_ninja", "at": [181, 45.4, 58], "heading": -2.159},
-    "camp_6": {"definition": "swordsman", "at": [185, 46.1, 60], "heading": -2.134},
-    "junction_1": {"definition": "swordsman", "at": [160, 34.2, 134], "heading": -3.017},
-    "junction_2": {"definition": "swordsman", "at": [164, 33.96, 135.2], "heading": -2.644},
-    "junction_3": {"definition": "shadow_talon_ninja", "at": [156.5, 34.13, 136.6], "heading": 2.91},
-    "junction_4": {"definition": "shadow_talon_ninja", "at": [167.5, 33.55, 138], "heading": -2.525},
-    "junction_5": {"definition": "swordsman", "at": [162.5, 33.25, 138.5], "heading": -2.869},
-    "junction_6": {"definition": "swordsman", "at": [158, 33.4, 140], "heading": 3.07},
-    "junction_7": {"definition": "shadow_talon_ninja", "at": [153.6, 34.14, 141], "heading": 2.796},
-    "junction_8": {"definition": "swordsman", "at": [165.5, 32.9, 142], "heading": -2.756},
-    "junction_9": {"definition": "shadow_talon_ninja", "at": [161.6, 32.96, 143.3], "heading": -2.992},
-    "junction_10": {"definition": "shadow_talon_ninja", "at": [157.2, 33.38, 144], "heading": 3.042},
-    "junction_11": {"definition": "shadow_talon_ninja", "at": [167.8, 33.12, 145.2], "heading": -2.712},
-    "junction_12": {"definition": "swordsman", "at": [163, 33.26, 146.8], "heading": -2.952},
-    "climb_1": {"definition": "shadow_talon_ninja", "at": [190, 31.8, 144], "heading": -1.373},
-    "climb_2": {"definition": "swordsman", "at": [194, 31.2, 147.5], "heading": -1.842},
-    "climb_3": {"definition": "swordsman", "at": [194.7, 31.02, 151.8], "heading": -2.182},
-    "climb_4": {"definition": "shadow_talon_ninja", "at": [191, 32.53, 153.7], "heading": -2.538},
-    "flags_1": {"definition": "swordsman", "at": [235, 30.8, 178], "heading": -2.078},
-    "flags_2": {"definition": "swordsman", "at": [241, 31.29, 182.1], "heading": -2.116},
-    "flags_3": {"definition": "shadow_talon_ninja", "at": [242.2, 30.88, 188.5], "heading": -2.334},
-    "master_1": {"definition": "shadow_talon_master", "at": [28.5, 67.75, 92], "heading": -0.92},
-    "master_2": {"definition": "shadow_talon_master", "at": [191, 31.6, 149], "heading": -2.065},
+    "fork_2": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        61,
+        65.6,
+        185
+      ],
+      "heading": 1.571
+    },
+    "fork_3": {
+      "definition": "swordsman",
+      "at": [
+        57.4,
+        65.65,
+        177.4
+      ],
+      "heading": 0.949
+    },
+    "fork_4": {
+      "definition": "swordsman",
+      "at": [
+        57,
+        65.56,
+        183.4
+      ],
+      "heading": 1.426
+    },
+    "fork_5": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        54.8,
+        65.62,
+        181.6
+      ],
+      "heading": 1.319
+    },
+    "fork_6": {
+      "definition": "swordsman",
+      "at": [
+        52,
+        65.8,
+        178
+      ],
+      "heading": 1.158
+    },
+    "stockade_1": {
+      "definition": "swordsman",
+      "at": [
+        27,
+        65.7,
+        171
+      ],
+      "heading": 1.19
+    },
+    "stockade_2": {
+      "definition": "swordsman",
+      "at": [
+        26,
+        65.7,
+        176
+      ],
+      "heading": 2.034
+    },
+    "stockade_3": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        23.5,
+        65.7,
+        171
+      ],
+      "heading": 1.34
+    },
+    "stockade_4": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        23.4,
+        65.77,
+        176.1
+      ],
+      "heading": 1.917
+    },
+    "stockade_5": {
+      "definition": "swordsman",
+      "at": [
+        21,
+        65.5,
+        173.5
+      ],
+      "heading": 1.616
+    },
+    "stockade_6": {
+      "definition": "swordsman",
+      "at": [
+        20,
+        65.63,
+        170.7
+      ],
+      "heading": 1.381
+    },
+    "stockade_7": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        18,
+        65.48,
+        175.8
+      ],
+      "heading": 1.768
+    },
+    "stockade_8": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        16.5,
+        65.59,
+        170.1
+      ],
+      "heading": 1.386
+    },
+    "stockade_9": {
+      "definition": "swordsman",
+      "at": [
+        15.5,
+        65.45,
+        174.3
+      ],
+      "heading": 1.649
+    },
+    "lower_1": {
+      "definition": "swordsman",
+      "at": [
+        -8,
+        65.7,
+        170
+      ],
+      "heading": 2.129
+    },
+    "lower_2": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        -8,
+        65.26,
+        167.3
+      ],
+      "heading": 1.851
+    },
+    "lower_3": {
+      "definition": "swordsman",
+      "at": [
+        -7.6,
+        64.47,
+        163.7
+      ],
+      "heading": 1.401
+    },
+    "lower_4": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        -9.6,
+        64.75,
+        165.5
+      ],
+      "heading": 1.623
+    },
+    "lower_5": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        -11.3,
+        64.84,
+        162.6
+      ],
+      "heading": 1.362
+    },
+    "lower_6": {
+      "definition": "swordsman",
+      "at": [
+        -7,
+        64.8,
+        159.8
+      ],
+      "heading": 0.932
+    },
+    "lower_7": {
+      "definition": "swordsman",
+      "at": [
+        -5,
+        65.12,
+        156.9
+      ],
+      "heading": 0.553
+    },
+    "lower_8": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        -8.5,
+        64.97,
+        154.5
+      ],
+      "heading": 0.681
+    },
+    "lower_9": {
+      "definition": "swordsman",
+      "at": [
+        -12,
+        65.5,
+        160
+      ],
+      "heading": 1.176
+    },
+    "outer_1": {
+      "definition": "swordsman",
+      "at": [
+        -15,
+        65.6,
+        141
+      ],
+      "heading": 0.507
+    },
+    "outer_2": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        -13.5,
+        65.65,
+        137.3
+      ],
+      "heading": 0.269
+    },
+    "outer_3": {
+      "definition": "swordsman",
+      "at": [
+        -17.5,
+        65.6,
+        135.5
+      ],
+      "heading": 0.477
+    },
+    "outer_4": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        -14.8,
+        65.61,
+        133.3
+      ],
+      "heading": 0.28
+    },
+    "outer_5": {
+      "definition": "swordsman",
+      "at": [
+        -12.6,
+        65.84,
+        128
+      ],
+      "heading": 0.118
+    },
+    "outer_6": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        -11,
+        66.1,
+        124.3
+      ],
+      "heading": 0.039
+    },
+    "outer_7": {
+      "definition": "swordsman",
+      "at": [
+        -13.8,
+        65.74,
+        122.2
+      ],
+      "heading": 0.136
+    },
+    "bend_1": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        41,
+        66.7,
+        84
+      ],
+      "heading": -1.064
+    },
+    "bend_2": {
+      "definition": "swordsman",
+      "at": [
+        43,
+        66.8,
+        81
+      ],
+      "heading": -0.942
+    },
+    "bend_3": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        44,
+        66.0,
+        84
+      ],
+      "heading": -1.176
+    },
+    "bend_4": {
+      "definition": "swordsman",
+      "at": [
+        46,
+        66.2,
+        80
+      ],
+      "heading": -0.999
+    },
+    "bend_5": {
+      "definition": "swordsman",
+      "at": [
+        48,
+        66.85,
+        71.5
+      ],
+      "heading": -0.741
+    },
+    "bend_6": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        50,
+        66.0,
+        77
+      ],
+      "heading": -0.983
+    },
+    "bend_7": {
+      "definition": "swordsman",
+      "at": [
+        51,
+        66.26,
+        73.4
+      ],
+      "heading": -0.883
+    },
+    "bend_8": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        53,
+        66.4,
+        68.9
+      ],
+      "heading": -0.807
+    },
+    "bend_9": {
+      "definition": "swordsman",
+      "at": [
+        54,
+        65.9,
+        74.2
+      ],
+      "heading": -0.979
+    },
+    "bend_10": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        55.5,
+        65.95,
+        71
+      ],
+      "heading": -0.917
+    },
+    "pass_1": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        88,
+        60.97,
+        58.3
+      ],
+      "heading": -1.245
+    },
+    "pass_2": {
+      "definition": "swordsman",
+      "at": [
+        92.3,
+        60.79,
+        54.1
+      ],
+      "heading": -1.06
+    },
+    "fire_1": {
+      "definition": "swordsman",
+      "at": [
+        124,
+        50.88,
+        54.6
+      ],
+      "heading": -1.444
+    },
+    "fire_2": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        128,
+        50.3,
+        59
+      ],
+      "heading": -1.768
+    },
+    "fire_3": {
+      "definition": "swordsman",
+      "at": [
+        132,
+        50.1,
+        55
+      ],
+      "heading": -1.518
+    },
+    "ledge_1": {
+      "definition": "swordsman",
+      "at": [
+        165,
+        50.1,
+        31
+      ],
+      "heading": -1.48
+    },
+    "ledge_2": {
+      "definition": "swordsman",
+      "at": [
+        164,
+        50.08,
+        34.2
+      ],
+      "heading": -1.787
+    },
+    "ledge_3": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        167.4,
+        50.0,
+        35
+      ],
+      "heading": -1.791
+    },
+    "ledge_4": {
+      "definition": "swordsman",
+      "at": [
+        169,
+        50.1,
+        30
+      ],
+      "heading": -1.438
+    },
+    "ledge_5": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        172,
+        50.0,
+        35.7
+      ],
+      "heading": -1.774
+    },
+    "camp_1": {
+      "definition": "swordsman",
+      "at": [
+        171,
+        45.4,
+        55
+      ],
+      "heading": -2.521
+    },
+    "camp_2": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        171,
+        45.4,
+        62
+      ],
+      "heading": -2.799
+    },
+    "camp_3": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        174,
+        45.4,
+        56.4
+      ],
+      "heading": -2.381
+    },
+    "camp_4": {
+      "definition": "swordsman",
+      "at": [
+        177.8,
+        45.5,
+        56
+      ],
+      "heading": -2.167
+    },
+    "camp_5": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        181,
+        45.4,
+        58
+      ],
+      "heading": -2.159
+    },
+    "camp_6": {
+      "definition": "swordsman",
+      "at": [
+        185,
+        46.1,
+        60
+      ],
+      "heading": -2.134
+    },
+    "junction_1": {
+      "definition": "swordsman",
+      "at": [
+        160,
+        34.2,
+        134
+      ],
+      "heading": -3.017
+    },
+    "junction_2": {
+      "definition": "swordsman",
+      "at": [
+        164,
+        33.96,
+        135.2
+      ],
+      "heading": -2.644
+    },
+    "junction_3": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        156.5,
+        34.13,
+        136.6
+      ],
+      "heading": 2.91
+    },
+    "junction_4": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        167.5,
+        33.55,
+        138
+      ],
+      "heading": -2.525
+    },
+    "junction_5": {
+      "definition": "swordsman",
+      "at": [
+        162.5,
+        33.25,
+        138.5
+      ],
+      "heading": -2.869
+    },
+    "junction_6": {
+      "definition": "swordsman",
+      "at": [
+        158,
+        33.4,
+        140
+      ],
+      "heading": 3.07
+    },
+    "junction_7": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        153.6,
+        34.14,
+        141
+      ],
+      "heading": 2.796
+    },
+    "junction_8": {
+      "definition": "swordsman",
+      "at": [
+        165.5,
+        32.9,
+        142
+      ],
+      "heading": -2.756
+    },
+    "junction_9": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        161.6,
+        32.96,
+        143.3
+      ],
+      "heading": -2.992
+    },
+    "junction_10": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        157.2,
+        33.38,
+        144
+      ],
+      "heading": 3.042
+    },
+    "junction_11": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        167.8,
+        33.12,
+        145.2
+      ],
+      "heading": -2.712
+    },
+    "junction_12": {
+      "definition": "swordsman",
+      "at": [
+        163,
+        33.26,
+        146.8
+      ],
+      "heading": -2.952
+    },
+    "climb_1": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        190,
+        31.8,
+        144
+      ],
+      "heading": -1.373
+    },
+    "climb_2": {
+      "definition": "swordsman",
+      "at": [
+        194,
+        31.2,
+        147.5
+      ],
+      "heading": -1.842
+    },
+    "climb_3": {
+      "definition": "swordsman",
+      "at": [
+        194.7,
+        31.02,
+        151.8
+      ],
+      "heading": -2.182
+    },
+    "climb_4": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        191,
+        32.53,
+        153.7
+      ],
+      "heading": -2.538
+    },
+    "flags_1": {
+      "definition": "swordsman",
+      "at": [
+        235,
+        30.8,
+        178
+      ],
+      "heading": -2.078
+    },
+    "flags_2": {
+      "definition": "swordsman",
+      "at": [
+        241,
+        31.29,
+        182.1
+      ],
+      "heading": -2.116
+    },
+    "flags_3": {
+      "definition": "shadow_talon_ninja",
+      "at": [
+        242.2,
+        30.88,
+        188.5
+      ],
+      "heading": -2.334
+    },
+    "master_1": {
+      "definition": "shadow_talon_master",
+      "at": [
+        28.5,
+        67.75,
+        92
+      ],
+      "heading": -0.92
+    },
+    "master_2": {
+      "definition": "shadow_talon_master",
+      "at": [
+        191,
+        31.6,
+        149
+      ],
+      "heading": -2.065
+    },
     "tent_1": {
       "definition": "ninja_tent",
-      "at": [97, 59.74, 55.3],
+      "at": [
+        97,
+        59.74,
+        55.3
+      ],
       "heading": -1.249,
       "behaviour": {
         "mode": "stationary",
@@ -427,10 +1133,28 @@
         ]
       }
     },
-    "tent_1_guard": {"definition": "tent_guard", "at": [97, 59.74, 55.3], "heading": -1.249, "dormant": true, "tags": ["brood", "tent_1_pack", "replenishing"]},
+    "tent_1_guard": {
+      "definition": "tent_guard",
+      "at": [
+        97,
+        59.74,
+        55.3
+      ],
+      "heading": -1.249,
+      "dormant": true,
+      "tags": [
+        "brood",
+        "tent_1_pack",
+        "replenishing"
+      ]
+    },
     "tent_2": {
       "definition": "ninja_tent",
-      "at": [192.5, 46.3, 63.8],
+      "at": [
+        192.5,
+        46.3,
+        63.8
+      ],
       "heading": -1.889,
       "behaviour": {
         "mode": "stationary",
@@ -472,17 +1196,39 @@
         ]
       }
     },
-    "tent_2_guard": {"definition": "tent_guard", "at": [192.5, 46.3, 63.8], "heading": -1.889, "dormant": true, "tags": ["brood", "tent_2_pack", "replenishing"]},
+    "tent_2_guard": {
+      "definition": "tent_guard",
+      "at": [
+        192.5,
+        46.3,
+        63.8
+      ],
+      "heading": -1.889,
+      "dormant": true,
+      "tags": [
+        "brood",
+        "tent_2_pack",
+        "replenishing"
+      ]
+    },
     "boss": {
       "definition": "taka",
-      "at": [282, 28.2, 215],
+      "at": [
+        282,
+        28.2,
+        215
+      ],
       "heading": -2.159,
       "boss": true
     }
   },
   "points": {
     "delivery": [
-      [109, 53.54, 225.6]
+      [
+        109,
+        53.54,
+        225.6
+      ]
     ]
   },
   "waves": [],
@@ -566,36 +1312,163 @@
     "coins": 25,
     "job_xp": 50,
     "wheel": [
-      {"item_id": 75386, "name_id": 131130, "icon_id": 1199, "job": 2},
-      {"item_id": 75409, "name_id": 131153, "icon_id": 3717, "job": 2},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 2},
-      {"item_id": 75321, "name_id": 131065, "icon_id": 1199, "job": 11},
-      {"item_id": 75344, "name_id": 131088, "icon_id": 3717, "job": 11},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 11},
-      {"item_id": 75516, "name_id": 131260, "icon_id": 1199, "job": 12},
-      {"item_id": 75539, "name_id": 131283, "icon_id": 3717, "job": 12},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 12},
-      {"item_id": 75123, "name_id": 132007, "icon_id": 3099, "job": 32},
-      {"item_id": 75451, "name_id": 131195, "icon_id": 1199, "job": 32},
-      {"item_id": 75474, "name_id": 131218, "icon_id": 3717, "job": 32},
-      {"item_id": 76333, "name_id": 133341, "icon_id": 5448, "job": 32},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 32},
-      {"item_id": 75003, "name_id": 131887, "icon_id": 3110, "job": 35},
-      {"item_id": 75191, "name_id": 130935, "icon_id": 1199, "job": 35},
-      {"item_id": 75214, "name_id": 130958, "icon_id": 3717, "job": 35},
-      {"item_id": 75747, "name_id": 132755, "icon_id": 2394, "job": 35},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 35},
-      {"item_id": 75256, "name_id": 131000, "icon_id": 1199, "job": 43},
-      {"item_id": 75279, "name_id": 131023, "icon_id": 3717, "job": 43},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3, "job": 43},
-      {"item_id": 11005, "name_id": 422906, "icon_id": 726, "quantity": 3}
+      {
+        "item_id": 75386,
+        "name_id": 131130,
+        "icon_id": 1199,
+        "job": 2
+      },
+      {
+        "item_id": 75409,
+        "name_id": 131153,
+        "icon_id": 3717,
+        "job": 2
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 2
+      },
+      {
+        "item_id": 75321,
+        "name_id": 131065,
+        "icon_id": 1199,
+        "job": 11
+      },
+      {
+        "item_id": 75344,
+        "name_id": 131088,
+        "icon_id": 3717,
+        "job": 11
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 11
+      },
+      {
+        "item_id": 75516,
+        "name_id": 131260,
+        "icon_id": 1199,
+        "job": 12
+      },
+      {
+        "item_id": 75539,
+        "name_id": 131283,
+        "icon_id": 3717,
+        "job": 12
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 12
+      },
+      {
+        "item_id": 75123,
+        "name_id": 132007,
+        "icon_id": 3099,
+        "job": 32
+      },
+      {
+        "item_id": 75451,
+        "name_id": 131195,
+        "icon_id": 1199,
+        "job": 32
+      },
+      {
+        "item_id": 75474,
+        "name_id": 131218,
+        "icon_id": 3717,
+        "job": 32
+      },
+      {
+        "item_id": 76333,
+        "name_id": 133341,
+        "icon_id": 5448,
+        "job": 32
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 32
+      },
+      {
+        "item_id": 75003,
+        "name_id": 131887,
+        "icon_id": 3110,
+        "job": 35
+      },
+      {
+        "item_id": 75191,
+        "name_id": 130935,
+        "icon_id": 1199,
+        "job": 35
+      },
+      {
+        "item_id": 75214,
+        "name_id": 130958,
+        "icon_id": 3717,
+        "job": 35
+      },
+      {
+        "item_id": 75747,
+        "name_id": 132755,
+        "icon_id": 2394,
+        "job": 35
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 35
+      },
+      {
+        "item_id": 75256,
+        "name_id": 131000,
+        "icon_id": 1199,
+        "job": 43
+      },
+      {
+        "item_id": 75279,
+        "name_id": 131023,
+        "icon_id": 3717,
+        "job": 43
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3,
+        "job": 43
+      },
+      {
+        "item_id": 11005,
+        "name_id": 422906,
+        "icon_id": 726,
+        "quantity": 3
+      }
     ],
     "drops": [],
     "wheel_coins": 1
   },
   "source": [
-    {"kind": "capture", "evidence": "client-baseline-20261227T015255Z: fight 14001 loaded sg_cliffs_of_insanity. Active run and world_ready at zone 1235 (server-stdout.log:13,14); client requested sg_cliffs_of_insanity resources. Arrival only, not a roster or clear check."},
-    {"kind": "reconstructed", "evidence": "(R) Fight 14001 needs one native load of sg_cliffs_of_insanity with this roster. Server replay does not verify client rendering."},
+    {
+      "kind": "capture",
+      "evidence": "client-baseline-20261227T015255Z: fight 14001 loaded sg_cliffs_of_insanity. Active run and world_ready at zone 1235 (server-stdout.log:13,14); client requested sg_cliffs_of_insanity resources. Arrival only, not a roster or clear check."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Fight 14001 needs one native load of sg_cliffs_of_insanity with this roster. Server replay does not verify client rendering."
+    },
     {
       "kind": "video",
       "evidence": "ueiE9mSpkIY 70–144s: arrival above the cages, five knockouts and Goals (2): defeat Taka and release ten caged birds. 154–160s: pale ninjas at the log, Fetch! and white throws. 198–218s: fighting near the banners, smoke, guards and a melee swing."

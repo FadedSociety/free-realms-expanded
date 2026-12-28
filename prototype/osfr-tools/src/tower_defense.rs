@@ -967,6 +967,28 @@ mod tests {
         assert_eq!(td.levels[&453].stages, 10);
     }
 
+    #[test]
+    fn fishy_situation_basic_does_not_finish_at_the_easy_cutoff() {
+        let mut td = TowerDefense::new(&content()).unwrap();
+        let short = start(&mut td, 450);
+        clear_stages(&mut td, short, 10);
+        let early = say(&mut td, short, "FRServer_GameWon\t120000", 60_000);
+        assert_eq!(result(&early).unwrap()[15], 0);
+        td.route_with(&[26, 0, 42, 0], 61_000, None).unwrap();
+
+        let replay = start(&mut td, 450);
+        for tower in 1..=3 {
+            let build = format!("FRServer_TowerBuilt\t{tower}\t180");
+            let upgrade = format!("FRServer_TowerUpgraded\t{tower}\t181\t1");
+            say(&mut td, replay, &build, 2_500);
+            let progress = say(&mut td, replay, &upgrade, 2_600);
+            assert_eq!(ticks(&progress).contains(&(47, 3, 3, 0)), tower == 3);
+        }
+        clear_stages(&mut td, replay, 25);
+        let won = say(&mut td, replay, "FRServer_GameWon\t300000", 60_000);
+        assert_eq!(result(&won).unwrap()[15], 1);
+    }
+
     /// A win meets the Primary and an unbroken "don't build", ahead of the result.
     #[test]
     fn a_win_settles_the_goals_before_the_result() {

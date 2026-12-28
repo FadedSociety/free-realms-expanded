@@ -807,8 +807,6 @@ fn cold_water_sentries_follow_each_viewers_credit_abandon_and_return() {
     assert_eq!(draw(&mut done, &sleeper, OTHER_SLEEPER), SLEEP_ON_GROUND);
 }
 
-/// Check the session draw, including the sleeping dwarf by the blocked rails
-/// and Bruno Battlerock standing at his stall among the working miners.
 #[test]
 fn little_j_hides_only_for_the_searcher_and_returns_on_abandon() {
     use npc_quest_chain::{
@@ -901,6 +899,8 @@ fn snowhill_news_gate_and_bath_keep_their_own_surfaces_and_prompts() {
     assert!(news.iter().any(|s| s.model_id == 468 && s.position[2] > 374.0));
 }
 
+/// Check the session draw, including the sleeping dwarf by the blocked rails
+/// and Bruno Battlerock standing at his stall among the working miners.
 #[test]
 fn the_snowhill_miners_swing_their_picks_in_the_session_view() {
     let mut game = shipped();

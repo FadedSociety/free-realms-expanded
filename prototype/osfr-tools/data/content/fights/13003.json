@@ -17,7 +17,11 @@
       84.69,
       233.94
     ],
-    "heading": [-0.42, 0, 0.908],
+    "heading": [
+      -0.42,
+      0,
+      0.908
+    ],
     "exit_door": [
       118.69,
       79.75,
@@ -27,7 +31,9 @@
   },
   "rules": {
     "knockouts": 5,
-    "wire": {"lives": true},
+    "wire": {
+      "lives": true
+    },
     "group_max": 4,
     "time_limit_s": 0,
     "retry": true,
@@ -104,7 +110,10 @@
       "model_id": 211,
       "rank": "minion",
       "behaviour": {
-        "stance": {"move": "chase", "attack": "bixie_mage_cast"}
+        "stance": {
+          "move": "chase",
+          "attack": "bixie_mage_cast"
+        }
       }
     },
     "incoming_warrior": {
@@ -129,7 +138,10 @@
         "notice": 110,
         "chase_limit": 110,
         "move_speed": 5,
-        "stance": {"move": "chase", "attack": "bixie_mage_cast"}
+        "stance": {
+          "move": "chase",
+          "attack": "bixie_mage_cast"
+        }
       }
     },
     "drone_fauzz": {
@@ -236,10 +248,54 @@
     }
   },
   "actors": {
-    "approach_1": {"definition": "bixie_soldier", "at": [302, 83.2, 261.4], "heading": 2.002, "tags": ["guards"]},
-    "approach_2": {"definition": "bixie_soldier", "at": [303, 82.99, 264], "heading": 2.002, "tags": ["guards"]},
-    "approach_3": {"definition": "bixie_soldier", "at": [297.7, 83.97, 258.5], "heading": 2.002, "tags": ["guards"]},
-    "approach_4": {"definition": "bixie_soldier", "at": [297.7, 84.02, 265.7], "heading": 2.002, "tags": ["guards"]},
+    "approach_1": {
+      "definition": "bixie_soldier",
+      "at": [
+        302,
+        83.2,
+        261.4
+      ],
+      "heading": 2.002,
+      "tags": [
+        "guards"
+      ]
+    },
+    "approach_2": {
+      "definition": "bixie_soldier",
+      "at": [
+        303,
+        82.99,
+        264
+      ],
+      "heading": 2.002,
+      "tags": [
+        "guards"
+      ]
+    },
+    "approach_3": {
+      "definition": "bixie_soldier",
+      "at": [
+        297.7,
+        83.97,
+        258.5
+      ],
+      "heading": 2.002,
+      "tags": [
+        "guards"
+      ]
+    },
+    "approach_4": {
+      "definition": "bixie_soldier",
+      "at": [
+        297.7,
+        84.02,
+        265.7
+      ],
+      "heading": 2.002,
+      "tags": [
+        "guards"
+      ]
+    },
     "g1": {
       "definition": "bixie_soldier",
       "at": [
@@ -288,8 +344,30 @@
         "guards"
       ]
     },
-    "ledge_mage_1": {"definition": "bixie_battlemage", "at": [272, 80, 264], "heading": 2.002, "tags": ["guards"]},
-    "ledge_mage_2": {"definition": "bixie_battlemage", "at": [273, 80.02, 268.5], "heading": 2.002, "tags": ["guards"]},
+    "ledge_mage_1": {
+      "definition": "bixie_battlemage",
+      "at": [
+        272,
+        80,
+        264
+      ],
+      "heading": 2.002,
+      "tags": [
+        "guards"
+      ]
+    },
+    "ledge_mage_2": {
+      "definition": "bixie_battlemage",
+      "at": [
+        273,
+        80.02,
+        268.5
+      ],
+      "heading": 2.002,
+      "tags": [
+        "guards"
+      ]
+    },
     "g5": {
       "definition": "bixie_soldier",
       "at": [
@@ -326,9 +404,42 @@
         "guards"
       ]
     },
-    "junction_1": {"definition": "bixie_soldier", "at": [257.1, 79.91, 291.2], "heading": 2.44, "tags": ["guards"]},
-    "junction_2": {"definition": "bixie_soldier", "at": [254.6, 80.04, 286.6], "heading": 2.44, "tags": ["guards"]},
-    "junction_mage": {"definition": "bixie_battlemage", "at": [252.1, 80.14, 294.1], "heading": 2.44, "tags": ["guards"]},
+    "junction_1": {
+      "definition": "bixie_soldier",
+      "at": [
+        257.1,
+        79.91,
+        291.2
+      ],
+      "heading": 2.44,
+      "tags": [
+        "guards"
+      ]
+    },
+    "junction_2": {
+      "definition": "bixie_soldier",
+      "at": [
+        254.6,
+        80.04,
+        286.6
+      ],
+      "heading": 2.44,
+      "tags": [
+        "guards"
+      ]
+    },
+    "junction_mage": {
+      "definition": "bixie_battlemage",
+      "at": [
+        252.1,
+        80.14,
+        294.1
+      ],
+      "heading": 2.44,
+      "tags": [
+        "guards"
+      ]
+    },
     "g8": {
       "definition": "bixie_soldier",
       "at": [
@@ -389,9 +500,42 @@
         "guards"
       ]
     },
-    "side_guard": {"definition": "bixie_soldier", "at": [282.5, 80.05, 304.7], "heading": -1.955, "tags": ["guards"]},
-    "side_mage_1": {"definition": "bixie_battlemage", "at": [296.1, 82.12, 307.6], "heading": -1.955, "tags": ["guards"]},
-    "side_mage_2": {"definition": "bixie_battlemage", "at": [293.6, 81.65, 312.9], "heading": -1.955, "tags": ["guards"]},
+    "side_guard": {
+      "definition": "bixie_soldier",
+      "at": [
+        282.5,
+        80.05,
+        304.7
+      ],
+      "heading": -1.955,
+      "tags": [
+        "guards"
+      ]
+    },
+    "side_mage_1": {
+      "definition": "bixie_battlemage",
+      "at": [
+        296.1,
+        82.12,
+        307.6
+      ],
+      "heading": -1.955,
+      "tags": [
+        "guards"
+      ]
+    },
+    "side_mage_2": {
+      "definition": "bixie_battlemage",
+      "at": [
+        293.6,
+        81.65,
+        312.9
+      ],
+      "heading": -1.955,
+      "tags": [
+        "guards"
+      ]
+    },
     "g13": {
       "definition": "unruly_elite",
       "at": [
@@ -405,14 +549,102 @@
         "elite"
       ]
     },
-    "g14": {"definition": "bixie_soldier", "at": [249.9, 80.77, 334], "heading": 2.82, "tags": ["guards"]},
-    "g15": {"definition": "bixie_soldier", "at": [245.7, 80.48, 336.1], "heading": 2.82, "tags": ["guards"]},
-    "tunnel_1_guard_1": {"definition": "bixie_soldier", "at": [257.7, 80.95, 343.5], "heading": 2.82, "tags": ["guards"]},
-    "tunnel_1_guard_2": {"definition": "bixie_soldier", "at": [254.8, 80.88, 337.9], "heading": 2.82, "tags": ["guards"]},
-    "tunnel_1_guard_3": {"definition": "bixie_soldier", "at": [253.8, 80.54, 340.3], "heading": 2.82, "tags": ["guards"]},
-    "tunnel_1_guard_4": {"definition": "bixie_soldier", "at": [252.7, 80.5, 345.3], "heading": 2.82, "tags": ["guards"]},
-    "tunnel_1_guard_5": {"definition": "bixie_soldier", "at": [246.4, 80.34, 341], "heading": 2.82, "tags": ["guards"]},
-    "tunnel_1_guard_6": {"definition": "bixie_soldier", "at": [242.8, 80.2, 340], "heading": 2.82, "tags": ["guards"]},
+    "g14": {
+      "definition": "bixie_soldier",
+      "at": [
+        249.9,
+        80.77,
+        334
+      ],
+      "heading": 2.82,
+      "tags": [
+        "guards"
+      ]
+    },
+    "g15": {
+      "definition": "bixie_soldier",
+      "at": [
+        245.7,
+        80.48,
+        336.1
+      ],
+      "heading": 2.82,
+      "tags": [
+        "guards"
+      ]
+    },
+    "tunnel_1_guard_1": {
+      "definition": "bixie_soldier",
+      "at": [
+        257.7,
+        80.95,
+        343.5
+      ],
+      "heading": 2.82,
+      "tags": [
+        "guards"
+      ]
+    },
+    "tunnel_1_guard_2": {
+      "definition": "bixie_soldier",
+      "at": [
+        254.8,
+        80.88,
+        337.9
+      ],
+      "heading": 2.82,
+      "tags": [
+        "guards"
+      ]
+    },
+    "tunnel_1_guard_3": {
+      "definition": "bixie_soldier",
+      "at": [
+        253.8,
+        80.54,
+        340.3
+      ],
+      "heading": 2.82,
+      "tags": [
+        "guards"
+      ]
+    },
+    "tunnel_1_guard_4": {
+      "definition": "bixie_soldier",
+      "at": [
+        252.7,
+        80.5,
+        345.3
+      ],
+      "heading": 2.82,
+      "tags": [
+        "guards"
+      ]
+    },
+    "tunnel_1_guard_5": {
+      "definition": "bixie_soldier",
+      "at": [
+        246.4,
+        80.34,
+        341
+      ],
+      "heading": 2.82,
+      "tags": [
+        "guards"
+      ]
+    },
+    "tunnel_1_guard_6": {
+      "definition": "bixie_soldier",
+      "at": [
+        242.8,
+        80.2,
+        340
+      ],
+      "heading": 2.82,
+      "tags": [
+        "guards"
+      ]
+    },
     "g16": {
       "definition": "bixie_soldier",
       "at": [
@@ -461,13 +693,90 @@
         "guards"
       ]
     },
-    "crossing_guard": {"definition": "bixie_soldier", "at": [196, 81.92, 333], "heading": 0.918, "tags": ["guards"]},
-    "tunnel_2_guard_1": {"definition": "bixie_soldier", "at": [207.8, 81.2, 305.5], "heading": 0.55, "tags": ["guards"]},
-    "tunnel_2_guard_2": {"definition": "bixie_soldier", "at": [205.4, 81.67, 302.3], "heading": 0.55, "tags": ["guards"]},
-    "tunnel_2_guard_3": {"definition": "bixie_soldier", "at": [205.4, 81.13, 306.9], "heading": 0.55, "tags": ["guards"]},
-    "tunnel_2_guard_4": {"definition": "bixie_soldier", "at": [201.1, 80.26, 309.8], "heading": 0.55, "tags": ["guards"]},
-    "tunnel_2_mage_1": {"definition": "bixie_battlemage", "at": [201.8, 81.31, 304.1], "heading": 0.55, "tags": ["guards"]},
-    "tunnel_2_mage_2": {"definition": "bixie_battlemage", "at": [199.5, 81.97, 300.5], "heading": 0.55, "tags": ["guards"]},
+    "crossing_guard": {
+      "definition": "bixie_soldier",
+      "at": [
+        196,
+        81.92,
+        333
+      ],
+      "heading": 0.918,
+      "tags": [
+        "guards"
+      ]
+    },
+    "tunnel_2_guard_1": {
+      "definition": "bixie_soldier",
+      "at": [
+        207.8,
+        81.2,
+        305.5
+      ],
+      "heading": 0.55,
+      "tags": [
+        "guards"
+      ]
+    },
+    "tunnel_2_guard_2": {
+      "definition": "bixie_soldier",
+      "at": [
+        205.4,
+        81.67,
+        302.3
+      ],
+      "heading": 0.55,
+      "tags": [
+        "guards"
+      ]
+    },
+    "tunnel_2_guard_3": {
+      "definition": "bixie_soldier",
+      "at": [
+        205.4,
+        81.13,
+        306.9
+      ],
+      "heading": 0.55,
+      "tags": [
+        "guards"
+      ]
+    },
+    "tunnel_2_guard_4": {
+      "definition": "bixie_soldier",
+      "at": [
+        201.1,
+        80.26,
+        309.8
+      ],
+      "heading": 0.55,
+      "tags": [
+        "guards"
+      ]
+    },
+    "tunnel_2_mage_1": {
+      "definition": "bixie_battlemage",
+      "at": [
+        201.8,
+        81.31,
+        304.1
+      ],
+      "heading": 0.55,
+      "tags": [
+        "guards"
+      ]
+    },
+    "tunnel_2_mage_2": {
+      "definition": "bixie_battlemage",
+      "at": [
+        199.5,
+        81.97,
+        300.5
+      ],
+      "heading": 0.55,
+      "tags": [
+        "guards"
+      ]
+    },
     "g20": {
       "definition": "unruly_elite",
       "at": [
@@ -517,8 +826,30 @@
         "guards"
       ]
     },
-    "elite_guard_1": {"definition": "bixie_soldier", "at": [183, 81.22, 361.7], "heading": 2.864, "tags": ["guards"]},
-    "elite_guard_2": {"definition": "bixie_soldier", "at": [184.8, 80.66, 366], "heading": 2.864, "tags": ["guards"]},
+    "elite_guard_1": {
+      "definition": "bixie_soldier",
+      "at": [
+        183,
+        81.22,
+        361.7
+      ],
+      "heading": 2.864,
+      "tags": [
+        "guards"
+      ]
+    },
+    "elite_guard_2": {
+      "definition": "bixie_soldier",
+      "at": [
+        184.8,
+        80.66,
+        366
+      ],
+      "heading": 2.864,
+      "tags": [
+        "guards"
+      ]
+    },
     "g24": {
       "definition": "bixie_soldier",
       "at": [
@@ -567,9 +898,42 @@
         "guards"
       ]
     },
-    "bend_guard": {"definition": "bixie_soldier", "at": [171, 80.01, 413.7], "heading": 2.943, "tags": ["guards"]},
-    "bend_mage_1": {"definition": "bixie_battlemage", "at": [170.9, 79.89, 424.7], "heading": 2.943, "tags": ["guards"]},
-    "bend_mage_2": {"definition": "bixie_battlemage", "at": [167.7, 79.81, 421.9], "heading": 2.943, "tags": ["guards"]},
+    "bend_guard": {
+      "definition": "bixie_soldier",
+      "at": [
+        171,
+        80.01,
+        413.7
+      ],
+      "heading": 2.943,
+      "tags": [
+        "guards"
+      ]
+    },
+    "bend_mage_1": {
+      "definition": "bixie_battlemage",
+      "at": [
+        170.9,
+        79.89,
+        424.7
+      ],
+      "heading": 2.943,
+      "tags": [
+        "guards"
+      ]
+    },
+    "bend_mage_2": {
+      "definition": "bixie_battlemage",
+      "at": [
+        167.7,
+        79.81,
+        421.9
+      ],
+      "heading": 2.943,
+      "tags": [
+        "guards"
+      ]
+    },
     "g28": {
       "definition": "bixie_soldier",
       "at": [
@@ -618,8 +982,30 @@
         "guards"
       ]
     },
-    "basin_guard_1": {"definition": "bixie_soldier", "at": [148.1, 79.77, 420.5], "heading": 1.749, "tags": ["guards"]},
-    "basin_guard_2": {"definition": "bixie_soldier", "at": [146.7, 80.05, 430.9], "heading": 1.749, "tags": ["guards"]},
+    "basin_guard_1": {
+      "definition": "bixie_soldier",
+      "at": [
+        148.1,
+        79.77,
+        420.5
+      ],
+      "heading": 1.749,
+      "tags": [
+        "guards"
+      ]
+    },
+    "basin_guard_2": {
+      "definition": "bixie_soldier",
+      "at": [
+        146.7,
+        80.05,
+        430.9
+      ],
+      "heading": 1.749,
+      "tags": [
+        "guards"
+      ]
+    },
     "g32": {
       "definition": "bixie_soldier",
       "at": [
@@ -668,10 +1054,54 @@
         "guards"
       ]
     },
-    "pass_guard_1": {"definition": "bixie_soldier", "at": [109.6, 79.78, 401.4], "heading": 0.848, "tags": ["guards"]},
-    "pass_guard_2": {"definition": "bixie_soldier", "at": [106.4, 80.58, 399.2], "heading": 0.848, "tags": ["guards"]},
-    "pass_mage_1": {"definition": "bixie_battlemage", "at": [115.3, 78.7, 394.6], "heading": 0.848, "tags": ["guards"]},
-    "pass_mage_2": {"definition": "bixie_battlemage", "at": [108.5, 80.13, 395.7], "heading": 0.848, "tags": ["guards"]},
+    "pass_guard_1": {
+      "definition": "bixie_soldier",
+      "at": [
+        109.6,
+        79.78,
+        401.4
+      ],
+      "heading": 0.848,
+      "tags": [
+        "guards"
+      ]
+    },
+    "pass_guard_2": {
+      "definition": "bixie_soldier",
+      "at": [
+        106.4,
+        80.58,
+        399.2
+      ],
+      "heading": 0.848,
+      "tags": [
+        "guards"
+      ]
+    },
+    "pass_mage_1": {
+      "definition": "bixie_battlemage",
+      "at": [
+        115.3,
+        78.7,
+        394.6
+      ],
+      "heading": 0.848,
+      "tags": [
+        "guards"
+      ]
+    },
+    "pass_mage_2": {
+      "definition": "bixie_battlemage",
+      "at": [
+        108.5,
+        80.13,
+        395.7
+      ],
+      "heading": 0.848,
+      "tags": [
+        "guards"
+      ]
+    },
     "g36": {
       "definition": "bixie_soldier",
       "at": [
@@ -722,7 +1152,11 @@
       ],
       "behaviour": {
         "mode": "stationary",
-        "summon_outlet": {"animation": 2001, "effect": 16303, "forward_m": 1.75},
+        "summon_outlet": {
+          "animation": 2001,
+          "effect": 16303,
+          "forward_m": 1.75
+        },
         "stance": {
           "move": "hold",
           "attack": null
@@ -843,7 +1277,12 @@
       ],
       "behaviour": {
         "mode": "stationary",
-        "summon_outlet": {"animation": 2001, "effect": 16303, "forward_m": 1.75, "up_m": 1.05},
+        "summon_outlet": {
+          "animation": 2001,
+          "effect": 16303,
+          "forward_m": 1.75,
+          "up_m": 1.05
+        },
         "stance": {
           "move": "hold",
           "attack": null
@@ -952,11 +1391,17 @@
     },
     "boss": {
       "definition": "drone_fauzz",
-      "at": [145.2, 80.59, 426.0],
+      "at": [
+        145.2,
+        80.59,
+        426.0
+      ],
       "heading": 1.749,
       "boss": true,
       "dormant": true,
-      "tags": ["fauzz_party"],
+      "tags": [
+        "fauzz_party"
+      ],
       "behaviour": {
         "notice": 110,
         "chase_limit": 110,
@@ -966,15 +1411,27 @@
     },
     "fauzz_guard": {
       "definition": "incoming_warrior",
-      "at": [143.2, 80.59, 425.0],
+      "at": [
+        143.2,
+        80.59,
+        425.0
+      ],
       "dormant": true,
-      "tags": ["fauzz_party"]
+      "tags": [
+        "fauzz_party"
+      ]
     },
     "fauzz_mage": {
       "definition": "incoming_mage",
-      "at": [147.2, 80.79, 427.0],
+      "at": [
+        147.2,
+        80.79,
+        427.0
+      ],
       "dormant": true,
-      "tags": ["fauzz_party"]
+      "tags": [
+        "fauzz_party"
+      ]
     },
     "speaker": {
       "definition": "bixie_queen",
@@ -1066,9 +1523,16 @@
     },
     "captive_5": {
       "definition": "frightened_bixie_worker",
-      "at": [149.5, 80.09, 430.5],
+      "at": [
+        149.5,
+        80.09,
+        430.5
+      ],
       "heading": -1.345,
-      "tags": ["captive", "captive_5"],
+      "tags": [
+        "captive",
+        "captive_5"
+      ],
       "pose": {
         "animation": 1152,
         "effect": 2,
@@ -1084,14 +1548,36 @@
         357.1
       ]
     ],
-    "queen_approach": [[113.1, 81.48, 357.1]],
+    "queen_approach": [
+      [
+        113.1,
+        81.48,
+        357.1
+      ]
+    ],
     "queen_hearts": [
-      [116.61, 81.13, 356.62],
-      [115.1, 80.51, 361.1]
+      [
+        116.61,
+        81.13,
+        356.62
+      ],
+      [
+        115.1,
+        80.51,
+        361.1
+      ]
     ],
     "return_hearts": [
-      [113.59, 79.14, 395.51],
-      [133.1, 79.34, 417.1]
+      [
+        113.59,
+        79.14,
+        395.51
+      ],
+      [
+        133.1,
+        79.34,
+        417.1
+      ]
     ]
   },
   "waves": [
@@ -1104,9 +1590,30 @@
         }
       },
       "spawn": [
-        {"definition": "bixie_soldier", "at": [111.1, 80.85, 363.1]},
-        {"definition": "bixie_soldier", "at": [115.1, 80.23, 363.1]},
-        {"definition": "bixie_battlemage", "at": [113.1, 80.47, 365.1]}
+        {
+          "definition": "bixie_soldier",
+          "at": [
+            111.1,
+            80.85,
+            363.1
+          ]
+        },
+        {
+          "definition": "bixie_soldier",
+          "at": [
+            115.1,
+            80.23,
+            363.1
+          ]
+        },
+        {
+          "definition": "bixie_battlemage",
+          "at": [
+            113.1,
+            80.47,
+            365.1
+          ]
+        }
       ]
     },
     {
@@ -1118,8 +1625,22 @@
         }
       },
       "spawn": [
-        {"definition": "incoming_warrior", "at": [112.2, 79.35, 394.0]},
-        {"definition": "incoming_mage", "at": [111.2, 79.74, 397.0]}
+        {
+          "definition": "incoming_warrior",
+          "at": [
+            112.2,
+            79.35,
+            394.0
+          ]
+        },
+        {
+          "definition": "incoming_mage",
+          "at": [
+            111.2,
+            79.74,
+            397.0
+          ]
+        }
       ]
     },
     {
@@ -1132,9 +1653,30 @@
         }
       },
       "spawn": [
-        {"definition": "incoming_warrior", "at": [132.42, 79.45, 418.06]},
-        {"definition": "incoming_warrior", "at": [136.42, 79.23, 418.06]},
-        {"definition": "incoming_mage", "at": [134.42, 79.34, 420.06]}
+        {
+          "definition": "incoming_warrior",
+          "at": [
+            132.42,
+            79.45,
+            418.06
+          ]
+        },
+        {
+          "definition": "incoming_warrior",
+          "at": [
+            136.42,
+            79.23,
+            418.06
+          ]
+        },
+        {
+          "definition": "incoming_mage",
+          "at": [
+            134.42,
+            79.34,
+            420.06
+          ]
+        }
       ]
     }
   ],
@@ -1259,10 +1801,20 @@
     },
     {
       "id": "thanks_5",
-      "when": {"talked": {"tag": "captive_5"}},
+      "when": {
+        "talked": {
+          "tag": "captive_5"
+        }
+      },
       "once": true,
       "do": [
-        {"say": {"text_id": 130474}, "on": "captive_5", "wait_ms": 1000}
+        {
+          "say": {
+            "text_id": 130474
+          },
+          "on": "captive_5",
+          "wait_ms": 1000
+        }
       ]
     },
     {
@@ -1282,7 +1834,11 @@
           },
           "on": "speaker"
         },
-        { "quest_goal": { "id": "queen_rescued" } }
+        {
+          "quest_goal": {
+            "id": "queen_rescued"
+          }
+        }
       ]
     },
     {
@@ -1418,51 +1974,255 @@
     "job_xp": 228,
     "bonus_item_on_completion": true,
     "bonus_by_job": {
-      "2": [76208, 76209, 76210, 76211, 76212, 76213],
-      "11": [76078, 76079, 76080, 76081, 76082, 76083],
-      "12": [76386, 76389, 76390, 76393],
-      "32": [76318, 76319, 76320, 76321, 76322, 76323],
-      "35": [75732, 75733, 75734, 75735, 75736, 75737],
-      "43": [75853, 75854, 75855, 75856, 75857, 75858]
+      "2": [
+        76208,
+        76209,
+        76210,
+        76211,
+        76212,
+        76213
+      ],
+      "11": [
+        76078,
+        76079,
+        76080,
+        76081,
+        76082,
+        76083
+      ],
+      "12": [
+        76386,
+        76389,
+        76390,
+        76393
+      ],
+      "32": [
+        76318,
+        76319,
+        76320,
+        76321,
+        76322,
+        76323
+      ],
+      "35": [
+        75732,
+        75733,
+        75734,
+        75735,
+        75736,
+        75737
+      ],
+      "43": [
+        75853,
+        75854,
+        75855,
+        75856,
+        75857,
+        75858
+      ]
     },
     "wheel": [
-      {"item_id": 75091, "name_id": 131975, "icon_id": 3229, "job": 2},
-      {"item_id": 76211, "name_id": 133219, "icon_id": 2497, "job": 2},
-      {"item_id": 75380, "name_id": 131124, "icon_id": 1209, "job": 2},
-      {"item_id": 75408, "name_id": 131152, "icon_id": 3717, "job": 2},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 2},
-      {"item_id": 75061, "name_id": 131945, "icon_id": 3133, "job": 11},
-      {"item_id": 76081, "name_id": 133089, "icon_id": 5346, "job": 11},
-      {"item_id": 75315, "name_id": 131059, "icon_id": 1209, "job": 11},
-      {"item_id": 75343, "name_id": 131087, "icon_id": 3717, "job": 11},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 11},
-      {"item_id": 75151, "name_id": 132035, "icon_id": 3158, "job": 12},
-      {"item_id": 76381, "name_id": 133389, "icon_id": 5044, "job": 12},
-      {"item_id": 75510, "name_id": 131254, "icon_id": 1209, "job": 12},
-      {"item_id": 75538, "name_id": 131282, "icon_id": 3717, "job": 12},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 12},
-      {"item_id": 75121, "name_id": 132005, "icon_id": 3120, "job": 32},
-      {"item_id": 76314, "name_id": 133322, "icon_id": 2517, "job": 32},
-      {"item_id": 75445, "name_id": 131189, "icon_id": 1209, "job": 32},
-      {"item_id": 75473, "name_id": 131217, "icon_id": 3717, "job": 32},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 32},
-      {"item_id": 75001, "name_id": 131885, "icon_id": 3104, "job": 35},
-      {"item_id": 75735, "name_id": 132743, "icon_id": 4948, "job": 35},
-      {"item_id": 75185, "name_id": 130929, "icon_id": 1209, "job": 35},
-      {"item_id": 75213, "name_id": 130957, "icon_id": 3717, "job": 35},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 35},
-      {"item_id": 75031, "name_id": 131915, "icon_id": 3131, "job": 43},
-      {"item_id": 75849, "name_id": 132857, "icon_id": 4989, "job": 43},
-      {"item_id": 75250, "name_id": 130994, "icon_id": 1209, "job": 43},
-      {"item_id": 75278, "name_id": 131022, "icon_id": 3717, "job": 43},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3, "job": 43},
-      {"item_id": 2173, "name_id": 422909, "icon_id": 730, "quantity": 3}
+      {
+        "item_id": 75091,
+        "name_id": 131975,
+        "icon_id": 3229,
+        "job": 2
+      },
+      {
+        "item_id": 76211,
+        "name_id": 133219,
+        "icon_id": 2497,
+        "job": 2
+      },
+      {
+        "item_id": 75380,
+        "name_id": 131124,
+        "icon_id": 1209,
+        "job": 2
+      },
+      {
+        "item_id": 75408,
+        "name_id": 131152,
+        "icon_id": 3717,
+        "job": 2
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 2
+      },
+      {
+        "item_id": 75061,
+        "name_id": 131945,
+        "icon_id": 3133,
+        "job": 11
+      },
+      {
+        "item_id": 76081,
+        "name_id": 133089,
+        "icon_id": 5346,
+        "job": 11
+      },
+      {
+        "item_id": 75315,
+        "name_id": 131059,
+        "icon_id": 1209,
+        "job": 11
+      },
+      {
+        "item_id": 75343,
+        "name_id": 131087,
+        "icon_id": 3717,
+        "job": 11
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 11
+      },
+      {
+        "item_id": 75151,
+        "name_id": 132035,
+        "icon_id": 3158,
+        "job": 12
+      },
+      {
+        "item_id": 76381,
+        "name_id": 133389,
+        "icon_id": 5044,
+        "job": 12
+      },
+      {
+        "item_id": 75510,
+        "name_id": 131254,
+        "icon_id": 1209,
+        "job": 12
+      },
+      {
+        "item_id": 75538,
+        "name_id": 131282,
+        "icon_id": 3717,
+        "job": 12
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 12
+      },
+      {
+        "item_id": 75121,
+        "name_id": 132005,
+        "icon_id": 3120,
+        "job": 32
+      },
+      {
+        "item_id": 76314,
+        "name_id": 133322,
+        "icon_id": 2517,
+        "job": 32
+      },
+      {
+        "item_id": 75445,
+        "name_id": 131189,
+        "icon_id": 1209,
+        "job": 32
+      },
+      {
+        "item_id": 75473,
+        "name_id": 131217,
+        "icon_id": 3717,
+        "job": 32
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 32
+      },
+      {
+        "item_id": 75001,
+        "name_id": 131885,
+        "icon_id": 3104,
+        "job": 35
+      },
+      {
+        "item_id": 75735,
+        "name_id": 132743,
+        "icon_id": 4948,
+        "job": 35
+      },
+      {
+        "item_id": 75185,
+        "name_id": 130929,
+        "icon_id": 1209,
+        "job": 35
+      },
+      {
+        "item_id": 75213,
+        "name_id": 130957,
+        "icon_id": 3717,
+        "job": 35
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 35
+      },
+      {
+        "item_id": 75031,
+        "name_id": 131915,
+        "icon_id": 3131,
+        "job": 43
+      },
+      {
+        "item_id": 75849,
+        "name_id": 132857,
+        "icon_id": 4989,
+        "job": 43
+      },
+      {
+        "item_id": 75250,
+        "name_id": 130994,
+        "icon_id": 1209,
+        "job": 43
+      },
+      {
+        "item_id": 75278,
+        "name_id": 131022,
+        "icon_id": 3717,
+        "job": 43
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3,
+        "job": 43
+      },
+      {
+        "item_id": 2173,
+        "name_id": 422909,
+        "icon_id": 730,
+        "quantity": 3
+      }
     ],
     "drops": [],
     "wheel_coins": 68
   },
   "source": [
-    {"kind": "reconstructed", "evidence": "(R) Fight 13003 needs one native load of sg_bixie_hive with this roster. Server replay does not verify client rendering."},
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Fight 13003 needs one native load of sg_bixie_hive with this roster. Server replay does not verify client rendering."
+    },
     {
       "kind": "video",
       "evidence": "PkDgb0sfUD8 112: 112 collected coins, 228 stars, separate 68 wheel coins and 126 member bonus. NxCRMj7CYrM 848–1146: two 56 pickups total 112, then +126 at clear; 342 stars with the star buff. 5_U-uAzDuR4 58 and 122 shows two 28s instead. Do not pay those piles again or add the wheel slot to every win."
@@ -1642,6 +2402,22 @@
     {
       "kind": "reconstructed",
       "evidence": "(R) The Brawler hits the broad mouth of each Bixie Tunnel (5_U-uAzDuR4/00064-00066, 00106). A 2.5 m footprint lets the 3 m click reach the rim where the client stopped 5.11-5.41 m from the first tunnel's centre (native run 20261212T225557Z)."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Tunnel mouths face the filmed approaches. First floor from client-baseline-20261129T220328Z near 240.8/348.4 (Y 80.23); second Y estimated from nearby ledge at 201.25/298.11 in client-baseline-20261129T224422Z. Verify both bases and mouth directions in the client. Dormant drones retain their offsets from the tunnels."
+    },
+    {
+      "kind": "video",
+      "evidence": "5_U-uAzDuR4 64-66/106 s, YiiSNx4cjZw 58-62/84-96 s and PkDgb0sfUD8 38-40 s: marked Bixie Tunnels have a red down arrow above their bar. (R) Composite 16391, emitter 22220, arrow_combat_overhead_red.xml at 6 m for model 1906. Wall decoration is not a combat target."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Worker rescue: 5_U-uAzDuR4 at 40, 76, 82, 164 s and client 130474; owner observed standing under stars. Both gatherer ADRs (219/210) lack prone and get-up clips. Use the male combat Bixie body (220, pack_04/002620.adr) as an ally with AnimationGroups.xml 1152 com_death_static_01 and 1403 com_get_up. Rise before speaking, disappear after the line. Body substitution and timing reconstructed."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Finale: 12 m approach, three incoming packs of 3/2/3 on the return route. Each must fall and have started at least 9/7/6 seconds earlier before the next pack or boss; timing between the faster and slower runs. Two more escort Fauzz from the basin. Only reinforcements and Fauzz notice and chase out to 110 m at 5 m/s: intercept them on the way back as in the combat update, or let them reach the Queen."
     }
   ]
 }

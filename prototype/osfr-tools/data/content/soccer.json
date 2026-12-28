@@ -28,6 +28,7 @@
     {
       "id": 43,
       "arena": "sh",
+      "quest_match": { "quest_id": 3140004, "game_id": 322 },
       "name_id": 37945,
       "description_id": 37948,
       "icon_id": 20992,
@@ -67,7 +68,7 @@
       "difficulty": 1,
       "encounter_id": 4,
       "quest_only": true,
-      "source": "MiniGameData row 322 (type 12, name Global.Text 402582 Snowy Scrimmage). Objective text 402838 'Beat the Snowspurs'; 407268 calls it a friendly practice match. (R) win only. Quest 3140004 is authored against Games row 43; this row credits when an objective names 322."
+      "source": "MiniGameData row 322 (type 12, Global.Text 402582 Snowy Scrimmage). 402838 'Beat the Snowspurs'; 407268 calls it a friendly practice match. (R) Landon's quest 3140004 uses this encounter at Snowhill while its objective 441183 'Win a Snowhill Soccer minigame' credits row 43."
     },
     {
       "id": 323,
@@ -104,7 +105,7 @@
       "difficulty": 3,
       "encounter_id": 7,
       "quest_only": true,
-      "source": "MiniGameData row 325 (type 12, name 402598 Sidekicks Steal). Objective 402958 'Beat the Mud Hoppers'; bonus 406461 'Steal the ball 10 times' is not measured. (R) win only."
+      "source": "MiniGameData row 325 (type 12, name 402598 Sidekicks Steal). Objective 402958 'Beat the Mud Hoppers'; bonus 406461 'Steal the ball 10 times'. (R) win only."
     },
     {
       "id": 326,
@@ -116,7 +117,7 @@
       "difficulty": 1,
       "encounter_id": 8,
       "quest_only": true,
-      "source": "MiniGameData row 326 (type 12, name 402606 Slowing The Snowspurs). Objective 406475 'Beat the Snowspurs'; bonus 406473 'Don't get knocked down 15 times' is not measured. (R) win only."
+      "source": "MiniGameData row 326 (type 12, name 402606 Slowing The Snowspurs). Objective 406475 'Beat the Snowspurs'; bonus 406473 'Don't get knocked down 15 times'. Quest 3140008 requires the win, then return to Eddie."
     },
     {
       "id": 327,
@@ -152,7 +153,7 @@
       "difficulty": 2,
       "encounter_id": 11,
       "quest_only": true,
-      "source": "MiniGameData row 329 (type 12, name 414908 Power Game). Objective 402842 'Beat the Goalbusters'; bonus 414973 'Steal the ball 5 times' is not measured. (R) win only."
+      "source": "MiniGameData row 329 (type 12, name 414908 Power Game). Objective 402842 'Beat the Goalbusters'; bonus 414973 'Steal the ball 5 times'. Quest 3140010 requires the win, then return to Eddie."
     },
     {
       "id": 330,

@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "The live server's activity lists (167/1/1 entry types 1 and 2) in the community captures packets_2.pcapng frames 21203 and 21150 (2014-03-30); the same rows appear in p2, p3, p12 and the racing and demo derby captures. Games window rows only (client Resources/ActivityCategories.txt tiles); dated featured windows left out. A recommended_set_id is a client Resources/RequirementSets.txt row; content_id is the client MiniGameData.txt row of an entry_type 2 row and the battle's own id on a battle row.",
+  "source": "The live server's activity lists (167/1/1 entry types 1 and 2) in the community captures packets_2.pcapng frames 21203 and 21150 (2014-03-30); the same rows appear in p2, p3, p12 and the racing and demo derby captures. Games window rows only (client Resources/ActivityCategories.txt tiles); dated featured windows left out. A recommended_set_id is a client Resources/RequirementSets.txt row; content_id is the client MiniGameData.txt row of an entry_type 2 row and the battle's own id on a battle row. (R) 33 entries use their own shipped thumbnail in the detail pane: 29 unavailable detail textures (Power Charmed Wand and tower defense) are missing from the community client and the launcher unavailable list confirms their manifest keys.",
   "rows": [
     {
       "entry_type": 1,
@@ -1765,7 +1765,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 1,
       "content_id": 142,
-      "detail_image": "power_charmed_wand_detail.dds",
+      "detail_image": "power_charmed_wand_thumb.dds",
       "thumbnail_image": "power_charmed_wand_thumb.dds",
       "members_only": false
     },
@@ -3152,7 +3152,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 1,
       "content_id": 358,
-      "detail_image": "farm3_easy_detail.dds",
+      "detail_image": "farm3_easy_thumb.dds",
       "thumbnail_image": "farm3_easy_thumb.dds",
       "members_only": true
     },
@@ -3209,7 +3209,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 1,
       "content_id": 360,
-      "detail_image": "bixies2_easy_detail.dds",
+      "detail_image": "bixies2_easy_thumb.dds",
       "thumbnail_image": "bixies2_easy_thumb.dds",
       "members_only": true
     },
@@ -3228,7 +3228,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 1,
       "content_id": 352,
-      "detail_image": "penguin3_easy_detail.dds",
+      "detail_image": "penguin3_easy_thumb.dds",
       "thumbnail_image": "penguin3_easy_thumb.dds",
       "members_only": true
     },
@@ -3304,7 +3304,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 1,
       "content_id": 456,
-      "detail_image": "bixies1_easy_detail.dds",
+      "detail_image": "bixies1_easy_thumb.dds",
       "thumbnail_image": "bixies1_easy_thumb.dds",
       "members_only": false
     },
@@ -3323,7 +3323,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 1,
       "content_id": 359,
-      "detail_image": "bixies1_easy_detail.dds",
+      "detail_image": "bixies1_easy_thumb.dds",
       "thumbnail_image": "bixies1_easy_thumb.dds",
       "members_only": true
     },
@@ -3342,7 +3342,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 1,
       "content_id": 353,
-      "detail_image": "briarwood1_easy_detail.dds",
+      "detail_image": "briarwood1_easy_thumb.dds",
       "thumbnail_image": "briarwood1_easy_thumb.dds",
       "members_only": true
     },
@@ -3361,7 +3361,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 1,
       "content_id": 452,
-      "detail_image": "briarwood1_easy_detail.dds",
+      "detail_image": "briarwood1_easy_thumb.dds",
       "thumbnail_image": "briarwood1_easy_thumb.dds",
       "members_only": false
     },
@@ -3418,7 +3418,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 3,
       "content_id": 251,
-      "detail_image": "penguin2_medium_detail.dds",
+      "detail_image": "penguin2_medium_thumb.dds",
       "thumbnail_image": "penguin2_medium_thumb.dds",
       "members_only": true
     },
@@ -3437,7 +3437,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 3,
       "content_id": 258,
-      "detail_image": "farm3_medium_detail.dds",
+      "detail_image": "farm3_medium_thumb.dds",
       "thumbnail_image": "farm3_medium_thumb.dds",
       "members_only": true
     },
@@ -3475,7 +3475,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 3,
       "content_id": 256,
-      "detail_image": "farm1_medium_detail.dds",
+      "detail_image": "farm1_medium_thumb.dds",
       "thumbnail_image": "farm1_medium_thumb.dds",
       "members_only": true
     },
@@ -3494,7 +3494,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 3,
       "content_id": 257,
-      "detail_image": "farm2_medium_detail.dds",
+      "detail_image": "farm2_medium_thumb.dds",
       "thumbnail_image": "farm2_medium_thumb.dds",
       "members_only": true
     },
@@ -3532,7 +3532,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 3,
       "content_id": 260,
-      "detail_image": "bixies2_medium_detail.dds",
+      "detail_image": "bixies2_medium_thumb.dds",
       "thumbnail_image": "bixies2_medium_thumb.dds",
       "members_only": true
     },
@@ -3551,7 +3551,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 3,
       "content_id": 457,
-      "detail_image": "bixies2_medium_detail.dds",
+      "detail_image": "bixies2_medium_thumb.dds",
       "thumbnail_image": "bixies2_medium_thumb.dds",
       "members_only": false
     },
@@ -3570,7 +3570,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 3,
       "content_id": 252,
-      "detail_image": "penguin3_medium_detail.dds",
+      "detail_image": "penguin3_medium_thumb.dds",
       "thumbnail_image": "penguin3_medium_thumb.dds",
       "members_only": true
     },
@@ -3589,7 +3589,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 3,
       "content_id": 451,
-      "detail_image": "penguin2_medium_detail.dds",
+      "detail_image": "penguin2_medium_thumb.dds",
       "thumbnail_image": "penguin2_medium_thumb.dds",
       "members_only": false
     },
@@ -3608,7 +3608,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 3,
       "content_id": 250,
-      "detail_image": "penguin1_medium_detail.dds",
+      "detail_image": "penguin1_medium_thumb.dds",
       "thumbnail_image": "penguin1_medium_thumb.dds",
       "members_only": true
     },
@@ -3627,7 +3627,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 3,
       "content_id": 254,
-      "detail_image": "briarwood2_medium_detail.dds",
+      "detail_image": "briarwood2_medium_thumb.dds",
       "thumbnail_image": "briarwood2_medium_thumb.dds",
       "members_only": true
     },
@@ -3646,7 +3646,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 3,
       "content_id": 259,
-      "detail_image": "bixies1_medium_detail.dds",
+      "detail_image": "bixies1_medium_thumb.dds",
       "thumbnail_image": "bixies1_medium_thumb.dds",
       "members_only": true
     },
@@ -3665,7 +3665,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 3,
       "content_id": 253,
-      "detail_image": "briarwood1_medium_detail.dds",
+      "detail_image": "briarwood1_medium_thumb.dds",
       "thumbnail_image": "briarwood1_medium_thumb.dds",
       "members_only": true
     },
@@ -3684,7 +3684,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 3,
       "content_id": 255,
-      "detail_image": "briarwood3_medium_detail.dds",
+      "detail_image": "briarwood3_medium_thumb.dds",
       "thumbnail_image": "briarwood3_medium_thumb.dds",
       "members_only": true
     },
@@ -3703,7 +3703,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 3,
       "content_id": 261,
-      "detail_image": "bixies3_medium_detail.dds",
+      "detail_image": "bixies3_medium_thumb.dds",
       "thumbnail_image": "bixies3_medium_thumb.dds",
       "members_only": true
     },
@@ -3722,7 +3722,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 5,
       "content_id": 151,
-      "detail_image": "penguin2_hard_detail.dds",
+      "detail_image": "penguin2_hard_thumb.dds",
       "thumbnail_image": "penguin2_hard_thumb.dds",
       "members_only": false
     },
@@ -3760,7 +3760,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 5,
       "content_id": 156,
-      "detail_image": "farm1_hard_detail.dds",
+      "detail_image": "farm1_hard_thumb.dds",
       "thumbnail_image": "farm1_hard_thumb.dds",
       "members_only": false
     },
@@ -3779,7 +3779,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 5,
       "content_id": 157,
-      "detail_image": "farm2_hard_detail.dds",
+      "detail_image": "farm2_hard_thumb.dds",
       "thumbnail_image": "farm2_hard_thumb.dds",
       "members_only": false
     },
@@ -3798,7 +3798,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 5,
       "content_id": 160,
-      "detail_image": "bixies2_hard_detail.dds",
+      "detail_image": "bixies2_hard_thumb.dds",
       "thumbnail_image": "bixies2_hard_thumb.dds",
       "members_only": false
     },
@@ -3817,7 +3817,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 5,
       "content_id": 152,
-      "detail_image": "penguin3_hard_detail.dds",
+      "detail_image": "penguin3_hard_thumb.dds",
       "thumbnail_image": "penguin3_hard_thumb.dds",
       "members_only": false
     },
@@ -3836,7 +3836,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 5,
       "content_id": 150,
-      "detail_image": "penguin1_hard_detail.dds",
+      "detail_image": "penguin1_hard_thumb.dds",
       "thumbnail_image": "penguin1_hard_thumb.dds",
       "members_only": false
     },
@@ -3855,7 +3855,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 5,
       "content_id": 154,
-      "detail_image": "briarwood2_hard_detail.dds",
+      "detail_image": "briarwood2_hard_thumb.dds",
       "thumbnail_image": "briarwood2_hard_thumb.dds",
       "members_only": false
     },
@@ -3874,7 +3874,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 5,
       "content_id": 159,
-      "detail_image": "bixies1_hard_detail.dds",
+      "detail_image": "bixies1_hard_thumb.dds",
       "thumbnail_image": "bixies1_hard_thumb.dds",
       "members_only": false
     },
@@ -3893,7 +3893,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 5,
       "content_id": 153,
-      "detail_image": "briarwood1_hard_detail.dds",
+      "detail_image": "briarwood1_hard_thumb.dds",
       "thumbnail_image": "briarwood1_hard_thumb.dds",
       "members_only": false
     },
@@ -3912,7 +3912,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 5,
       "content_id": 155,
-      "detail_image": "briarwood3_hard_detail.dds",
+      "detail_image": "briarwood3_hard_thumb.dds",
       "thumbnail_image": "briarwood3_hard_thumb.dds",
       "members_only": false
     },
@@ -3931,7 +3931,7 @@
       "tutorial_activity_id": 0,
       "difficulty": 5,
       "content_id": 161,
-      "detail_image": "bixies3_hard_detail.dds",
+      "detail_image": "bixies3_hard_thumb.dds",
       "thumbnail_image": "bixies3_hard_thumb.dds",
       "members_only": false
     },

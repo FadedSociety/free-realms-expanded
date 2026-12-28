@@ -509,11 +509,14 @@ impl Gameplay {
             refuse("collection_node_no_entry", &mut out);
             return Ok(out);
         };
-        // (R) Building a Better Bow adds a quest item to an otherwise ledger-only
-        // Archer roll. It is not the catalogue identity of the bow strings.
-        let item = match (item, entry) {
-            (None, 1615) if crate::coin_shop::quest_stock_available(45_094, self.npc_quests.as_ref()) => Some(45_094),
-            _ => item,
+        // (R) Archer Materials entry 1615 has no unique item link. Only after
+        // validating the roll, grant the string for Building a Better Bow's live step.
+        let item = if item.is_none() && entry == 1615 && fight.is_some()
+            && crate::coin_shop::quest_stock_available(45_094, self.npc_quests.as_ref())
+        {
+            Some(45_094)
+        } else {
+            item
         };
         let grant: Vec<(i32, u32)> = item.map(|item| (item, 1)).into_iter().collect();
         // Same start gate as the Type8 path: a grant that cannot be stored changes nothing.

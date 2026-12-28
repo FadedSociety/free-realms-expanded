@@ -385,118 +385,365 @@
           "model_id": 710,
           "name_id": 76703,
           "drop_table": [
-            {"item_definition_id": 23571, "weight": 1},
-            {"item_definition_id": 23572, "weight": 1},
-            {"item_definition_id": 23573, "weight": 1},
-            {"item_definition_id": 23574, "weight": 1},
-            {"item_definition_id": 23575, "weight": 1},
-            {"item_definition_id": 23576, "weight": 1},
-            {"item_definition_id": 23577, "weight": 1},
-            {"item_definition_id": 23578, "weight": 1},
-            {"item_definition_id": 23580, "weight": 1},
-            {"item_definition_id": 23581, "weight": 1},
-            {"item_definition_id": 23582, "weight": 1},
-            {"item_definition_id": 23583, "weight": 1},
-            {"item_definition_id": 23584, "weight": 1},
-            {"item_definition_id": 23585, "weight": 1},
-            {"item_definition_id": 23586, "weight": 1}
+            {
+              "item_definition_id": 23571,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23572,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23573,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23574,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23575,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23576,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23577,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23578,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23580,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23581,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23582,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23583,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23584,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23585,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23586,
+              "weight": 1
+            }
           ]
         },
         "11": {
           "model_id": 706,
           "name_id": 76705,
           "drop_table": [
-            {"item_definition_id": 23595, "weight": 1},
-            {"item_definition_id": 23596, "weight": 1},
-            {"item_definition_id": 23597, "weight": 1},
-            {"item_definition_id": 23598, "weight": 1},
-            {"item_definition_id": 23599, "weight": 1},
-            {"item_definition_id": 23600, "weight": 1},
-            {"item_definition_id": 23601, "weight": 1},
-            {"item_definition_id": 23602, "weight": 1},
-            {"item_definition_id": 23603, "weight": 1},
-            {"item_definition_id": 23604, "weight": 1},
-            {"item_definition_id": 23605, "weight": 1},
-            {"item_definition_id": 23606, "weight": 1},
-            {"item_definition_id": 23607, "weight": 1},
-            {"item_definition_id": 23608, "weight": 1},
-            {"item_definition_id": 23609, "weight": 1}
+            {
+              "item_definition_id": 23595,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23596,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23597,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23598,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23599,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23600,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23601,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23602,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23603,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23604,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23605,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23606,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23607,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23608,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23609,
+              "weight": 1
+            }
           ]
         },
         "12": {
           "model_id": 718,
           "name_id": 76725,
           "drop_table": [
-            {"item_definition_id": 23851, "weight": 1},
-            {"item_definition_id": 23852, "weight": 1},
-            {"item_definition_id": 23853, "weight": 1},
-            {"item_definition_id": 23854, "weight": 1},
-            {"item_definition_id": 23855, "weight": 1},
-            {"item_definition_id": 23856, "weight": 1},
-            {"item_definition_id": 23857, "weight": 1},
-            {"item_definition_id": 23858, "weight": 1},
-            {"item_definition_id": 23860, "weight": 1},
-            {"item_definition_id": 23861, "weight": 1},
-            {"item_definition_id": 23862, "weight": 1},
-            {"item_definition_id": 23863, "weight": 1},
-            {"item_definition_id": 23864, "weight": 1},
-            {"item_definition_id": 23865, "weight": 1},
-            {"item_definition_id": 23866, "weight": 1}
+            {
+              "item_definition_id": 23851,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23852,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23853,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23854,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23855,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23856,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23857,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23858,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23860,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23861,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23862,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23863,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23864,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23865,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23866,
+              "weight": 1
+            }
           ]
         },
         "32": {
           "model_id": 716,
           "name_id": 76711,
           "drop_table": [
-            {"item_definition_id": 23707, "weight": 1},
-            {"item_definition_id": 23708, "weight": 1},
-            {"item_definition_id": 23709, "weight": 1},
-            {"item_definition_id": 23710, "weight": 1},
-            {"item_definition_id": 23711, "weight": 1},
-            {"item_definition_id": 23712, "weight": 1},
-            {"item_definition_id": 23713, "weight": 1},
-            {"item_definition_id": 23714, "weight": 1},
-            {"item_definition_id": 23716, "weight": 1},
-            {"item_definition_id": 23717, "weight": 1},
-            {"item_definition_id": 23718, "weight": 1}
+            {
+              "item_definition_id": 23707,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23708,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23709,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23710,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23711,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23712,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23713,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23714,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23716,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23717,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23718,
+              "weight": 1
+            }
           ]
         },
         "35": {
           "model_id": 696,
           "name_id": 76715,
           "drop_table": [
-            {"item_definition_id": 23731, "weight": 1},
-            {"item_definition_id": 23732, "weight": 1},
-            {"item_definition_id": 23733, "weight": 1},
-            {"item_definition_id": 23734, "weight": 1},
-            {"item_definition_id": 23735, "weight": 1},
-            {"item_definition_id": 23736, "weight": 1},
-            {"item_definition_id": 23737, "weight": 1},
-            {"item_definition_id": 23738, "weight": 1},
-            {"item_definition_id": 0, "collection_entry_id": 1615, "weight": 1},
-            {"item_definition_id": 23741, "weight": 1},
-            {"item_definition_id": 23742, "weight": 1},
-            {"item_definition_id": 23743, "weight": 1},
-            {"item_definition_id": 23744, "weight": 1},
-            {"item_definition_id": 23745, "weight": 1},
-            {"item_definition_id": 23746, "weight": 1}
+            {
+              "item_definition_id": 23731,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23732,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23733,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23734,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23735,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23736,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23737,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23738,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 0,
+              "collection_entry_id": 1615,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23741,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23742,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23743,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23744,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23745,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23746,
+              "weight": 1
+            }
           ]
         },
         "43": {
           "model_id": 704,
           "name_id": 76721,
           "drop_table": [
-            {"item_definition_id": 23803, "weight": 1},
-            {"item_definition_id": 23804, "weight": 1},
-            {"item_definition_id": 23805, "weight": 1},
-            {"item_definition_id": 23806, "weight": 1},
-            {"item_definition_id": 23807, "weight": 1},
-            {"item_definition_id": 23808, "weight": 1},
-            {"item_definition_id": 23809, "weight": 1},
-            {"item_definition_id": 23810, "weight": 1},
-            {"item_definition_id": 23811, "weight": 1},
-            {"item_definition_id": 23812, "weight": 1},
-            {"item_definition_id": 23814, "weight": 1}
+            {
+              "item_definition_id": 23803,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23804,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23805,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23806,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23807,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23808,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23809,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23810,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23811,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23812,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23814,
+              "weight": 1
+            }
           ]
         }
       },
@@ -518,54 +765,108 @@
           "model_id": 711,
           "name_id": 76703,
           "drop_table": [
-            {"item_definition_id": 23588, "weight": 1},
-            {"item_definition_id": 23589, "weight": 1},
-            {"item_definition_id": 23590, "weight": 1}
+            {
+              "item_definition_id": 23588,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23589,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23590,
+              "weight": 1
+            }
           ]
         },
         "11": {
           "model_id": 707,
           "name_id": 76705,
           "drop_table": [
-            {"item_definition_id": 23611, "weight": 1},
-            {"item_definition_id": 23612, "weight": 1},
-            {"item_definition_id": 23614, "weight": 1}
+            {
+              "item_definition_id": 23611,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23612,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23614,
+              "weight": 1
+            }
           ]
         },
         "12": {
           "model_id": 719,
           "name_id": 76725,
           "drop_table": [
-            {"item_definition_id": 23867, "weight": 1},
-            {"item_definition_id": 23869, "weight": 1},
-            {"item_definition_id": 23870, "weight": 1}
+            {
+              "item_definition_id": 23867,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23869,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23870,
+              "weight": 1
+            }
           ]
         },
         "32": {
           "model_id": 717,
           "name_id": 76711,
           "drop_table": [
-            {"item_definition_id": 23723, "weight": 1},
-            {"item_definition_id": 23725, "weight": 1},
-            {"item_definition_id": 23726, "weight": 1}
+            {
+              "item_definition_id": 23723,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23725,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23726,
+              "weight": 1
+            }
           ]
         },
         "35": {
           "model_id": 697,
           "name_id": 76715,
           "drop_table": [
-            {"item_definition_id": 23747, "weight": 1},
-            {"item_definition_id": 23748, "weight": 1},
-            {"item_definition_id": 23749, "weight": 1}
+            {
+              "item_definition_id": 23747,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23748,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23749,
+              "weight": 1
+            }
           ]
         },
         "43": {
           "model_id": 705,
           "name_id": 76721,
           "drop_table": [
-            {"item_definition_id": 23820, "weight": 1},
-            {"item_definition_id": 23821, "weight": 1},
-            {"item_definition_id": 23822, "weight": 1}
+            {
+              "item_definition_id": 23820,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23821,
+              "weight": 1
+            },
+            {
+              "item_definition_id": 23822,
+              "weight": 1
+            }
           ]
         }
       },
@@ -33816,28 +34117,49 @@
       "id": 1403401,
       "pool_key": "snowy-canyon-materials",
       "zone_definition_id": 1231,
-      "position": [266, 37.037, 202],
+      "position": [
+        266,
+        37.037,
+        202
+      ],
       "heading": 0,
       "source_tag": "video:gRREic6P_0k 190-192",
-      "source_tags": {"position": "(R) First crate on the treasure spur beside the separate Treasure Chest.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) First crate on the treasure spur beside the separate Treasure Chest.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1403402,
       "pool_key": "snowy-canyon-materials",
       "zone_definition_id": 1231,
-      "position": [267, 37.722, 194],
+      "position": [
+        267,
+        37.722,
+        194
+      ],
       "heading": 0,
       "source_tag": "video:gRREic6P_0k 194",
-      "source_tags": {"position": "(R) Second crate at the far end of the treasure spur.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Second crate at the far end of the treasure spur.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1403403,
       "pool_key": "snowy-canyon-materials",
       "zone_definition_id": 1231,
-      "position": [97, 37.093, 66],
+      "position": [
+        97,
+        37.093,
+        66
+      ],
       "heading": 0,
       "source_tag": "video:gdqH5fByUWY 88",
-      "source_tags": {"position": "(R) Inside the fenced camp between barrels and the pine.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Inside the fenced camp between barrels and the pine.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1401201,
@@ -33923,7 +34245,11 @@
       "id": 1407501,
       "pool_key": "briar-patch-materials",
       "zone_definition_id": 1219,
-      "position": [167, -7.096, 267.5],
+      "position": [
+        167,
+        -7.096,
+        267.5
+      ],
       "heading": 0,
       "source_tag": "video:aqvZX0lVUhY 114–122s",
       "source_tags": {
@@ -33935,154 +34261,273 @@
       "id": 1301601,
       "pool_key": "den-of-secrets-materials",
       "zone_definition_id": 1205,
-      "position": [292, 10.969, 226],
+      "position": [
+        292,
+        10.969,
+        226
+      ],
       "heading": 0,
       "source_tag": "video:1e4IR2W2Pfc 28s",
-      "source_tags": {"position": "(R) Player radar fitted to mv_den_of_secrets and mesh floor. Brawler Materials near the inner cultists, below the two chest routes.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to mv_den_of_secrets and mesh floor. Brawler Materials near the inner cultists, below the two chest routes.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1301901,
       "pool_key": "forgotten-caves-materials",
       "zone_definition_id": 1213,
-      "position": [441, 20.066, 372],
+      "position": [
+        441,
+        20.066,
+        372
+      ],
       "heading": 0,
       "source_tag": "video:2cKVOrWqWQU 462s",
-      "source_tags": {"position": "(R) Player radar fitted to sg_changeling_caverns and mesh floor. Ninja Materials in the Forgotten Caves segment, on the approach to the first pack.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to sg_changeling_caverns and mesh floor. Ninja Materials in the Forgotten Caves segment, on the approach to the first pack.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1305001,
       "pool_key": "trail-of-betrayal-materials",
       "zone_definition_id": 1224,
-      "position": [205, 44.611, 196],
+      "position": [
+        205,
+        44.611,
+        196
+      ],
       "heading": 0,
       "source_tag": "video:Z4I-azmLhZs 36s",
-      "source_tags": {"position": "(R) Player radar fitted to bw_trail_of_betrayal and mesh floor. Brawler Materials beside the webs and palisade, not at the bonfire chest.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to bw_trail_of_betrayal and mesh floor. Brawler Materials beside the webs and palisade, not at the bonfire chest.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1400301,
       "pool_key": "briarheart-caverns-materials",
       "zone_definition_id": 1215,
-      "position": [3, 22.557, -144],
+      "position": [
+        3,
+        22.557,
+        -144
+      ],
       "heading": 0,
       "source_tag": "video:YJF00ORul9I 28s",
-      "source_tags": {"position": "(R) Player radar fitted to bw_briarheart_caverns and mesh floor. Archer Materials at the first bend.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to bw_briarheart_caverns and mesh floor. Archer Materials at the first bend.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1400302,
       "pool_key": "briarheart-caverns-materials",
       "zone_definition_id": 1215,
-      "position": [-154, 19.148, -255],
+      "position": [
+        -154,
+        19.148,
+        -255
+      ],
       "heading": 0,
       "source_tag": "video:_n1ZmxV-KNQ 214s",
-      "source_tags": {"position": "(R) Player radar fitted to bw_briarheart_caverns and mesh floor. Warrior Materials by the pit.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to bw_briarheart_caverns and mesh floor. Warrior Materials by the pit.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1400303,
       "pool_key": "briarheart-caverns-materials",
       "zone_definition_id": 1215,
-      "position": [-227, 18.104, -155],
+      "position": [
+        -227,
+        18.104,
+        -155
+      ],
       "heading": 0,
       "source_tag": "video:_n1ZmxV-KNQ 400–418s",
-      "source_tags": {"position": "(R) Player radar fitted to bw_briarheart_caverns and mesh floor. Warrior Materials during the fight on the wolf platform. Repeated prompts treated as one site.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to bw_briarheart_caverns and mesh floor. Warrior Materials during the fight on the wolf platform. Repeated prompts treated as one site.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1400304,
       "pool_key": "briarheart-caverns-rare-materials",
       "zone_definition_id": 1215,
-      "position": [-193, 10.357, -154],
+      "position": [
+        -193,
+        10.357,
+        -154
+      ],
       "heading": 0,
       "source_tag": "video:_n1ZmxV-KNQ 468–470s",
-      "source_tags": {"position": "(R) Player radar fitted to bw_briarheart_caverns and mesh floor. Warrior Materials on the floor below the boss; Axe Essence of Water.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to bw_briarheart_caverns and mesh floor. Warrior Materials on the floor below the boss; Axe Essence of Water.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1404101,
       "pool_key": "robgoblin-treasure-trove-materials",
       "zone_definition_id": 1208,
-      "position": [178, 20.008, 204],
+      "position": [
+        178,
+        20.008,
+        204
+      ],
       "heading": 0,
       "source_tag": "video:WuTrZmFvTmI 78–82s",
-      "source_tags": {"position": "(R) Player radar fitted to sg_robgoblin_trove and mesh floor. Warrior Materials beside the stacked boxes; Warrior Story pg. 3.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to sg_robgoblin_trove and mesh floor. Warrior Materials beside the stacked boxes; Warrior Story pg. 3.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1404102,
       "pool_key": "robgoblin-treasure-trove-materials",
       "zone_definition_id": 1208,
-      "position": [161.5, 20.107, 202.5],
+      "position": [
+        161.5,
+        20.107,
+        202.5
+      ],
       "heading": 0,
       "source_tag": "video:WuTrZmFvTmI 86–88s; WAuFAJdCCo4 458–460s",
-      "source_tags": {"position": "(R) Player radar fitted to sg_robgoblin_trove and mesh floor. Second Warrior Materials prompt by the fire; Ninja Materials here yielded a Pommel.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to sg_robgoblin_trove and mesh floor. Second Warrior Materials prompt by the fire; Ninja Materials here yielded a Pommel.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1404201,
       "pool_key": "snarling-hedges-materials",
       "zone_definition_id": 1217,
-      "position": [629, -0.076, 419],
+      "position": [
+        629,
+        -0.076,
+        419
+      ],
       "heading": 0,
       "source_tag": "video:8COnkBTNgfw 254–256s",
-      "source_tags": {"position": "(R) Player radar fitted to bw_snarling_hedges and mesh floor. Ninja Materials on the upper path before the descent; Sword Sharpener.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to bw_snarling_hedges and mesh floor. Ninja Materials on the upper path before the descent; Sword Sharpener.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1404202,
       "pool_key": "snarling-hedges-materials",
       "zone_definition_id": 1217,
-      "position": [638, -30.0, 249],
+      "position": [
+        638,
+        -30.0,
+        249
+      ],
       "heading": 0,
       "source_tag": "video:8COnkBTNgfw 310–312s",
-      "source_tags": {"position": "(R) Player radar fitted to bw_snarling_hedges and mesh floor. Ninja Materials among the bears on the maze floor; Sword Comfort Grip.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to bw_snarling_hedges and mesh floor. Ninja Materials among the bears on the maze floor; Sword Comfort Grip.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1404401,
       "pool_key": "bat-cave-materials",
       "zone_definition_id": 1207,
-      "position": [404, 79.73, 289],
+      "position": [
+        404,
+        79.73,
+        289
+      ],
       "heading": 0,
       "source_tag": "video:R-92eVzRIGM 50s",
-      "source_tags": {"position": "(R) Player radar fitted to sh_bat_cave and mesh floor. Brawler Materials beside the green crystals at the ledge.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to sh_bat_cave and mesh floor. Brawler Materials beside the green crystals at the ledge.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1407201,
       "pool_key": "haunted-mines-materials",
       "zone_definition_id": 1214,
-      "position": [47, 15.619, 32],
+      "position": [
+        47,
+        15.619,
+        32
+      ],
       "heading": 0,
       "source_tag": "video:6uz1SKXbUtQ 74s",
-      "source_tags": {"position": "(R) Player radar fitted to sg_haunted_mines_150 and mesh floor. Ninja Materials at the bend beside the spider eggs.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to sg_haunted_mines_150 and mesh floor. Ninja Materials at the bend beside the spider eggs.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1407202,
       "pool_key": "haunted-mines-rare-materials",
       "zone_definition_id": 1214,
-      "position": [165, 20.0, 139],
+      "position": [
+        165,
+        20.0,
+        139
+      ],
       "heading": 0,
       "source_tag": "video:6uz1SKXbUtQ 352–360s",
-      "source_tags": {"position": "(R) Player radar fitted to sg_haunted_mines_150 and mesh floor. Ninja Materials with a second line consistent with Rare Collection beside the green vats, on the road floor.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to sg_haunted_mines_150 and mesh floor. Ninja Materials with a second line consistent with Rare Collection beside the green vats, on the road floor.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1407203,
       "pool_key": "haunted-mines-materials",
       "zone_definition_id": 1214,
-      "position": [227, 20.596, 135],
+      "position": [
+        227,
+        20.596,
+        135
+      ],
       "heading": 0,
       "source_tag": "video:6uz1SKXbUtQ 422–448s",
-      "source_tags": {"position": "(R) Player radar fitted to sg_haunted_mines_150 and mesh floor. Ninja Materials during the Foreman fight, repeated within one interaction radius.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to sg_haunted_mines_150 and mesh floor. Ninja Materials during the Foreman fight, repeated within one interaction radius.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1407901,
       "pool_key": "darvons-descent-materials",
       "zone_definition_id": 1234,
-      "position": [402, 14.008, 324],
+      "position": [
+        402,
+        14.008,
+        324
+      ],
       "heading": 0,
       "source_tag": "video:7CQfL2pduVk 178s",
-      "source_tags": {"position": "(R) Player radar fitted to sg_changeling_caverns_return and mesh floor. Ninja Materials beneath the third gallery, not the Treasure Chest at 164–166s above.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) Player radar fitted to sg_changeling_caverns_return and mesh floor. Ninja Materials beneath the third gallery, not the Treasure Chest at 164–166s above.",
+        "heading": "(R) Default facing."
+      }
     },
     {
       "id": 1405701,
       "pool_key": "arachnias-lair-materials",
       "zone_definition_id": 1216,
-      "position": [190, -10.2, 264],
+      "position": [
+        190,
+        -10.2,
+        264
+      ],
       "heading": 0,
       "source_tag": "video:xvWj10Yav6o 222-224",
-      "source_tags": {"position": "(R) By the two nests below bw_spiderweb_03 at 191.3, -9.7, 268.8.", "heading": "(R) Default facing."}
+      "source_tags": {
+        "position": "(R) By the two nests below bw_spiderweb_03 at 191.3, -9.7, 268.8.",
+        "heading": "(R) Default facing."
+      }
     }
   ],
   "gaps": {

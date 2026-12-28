@@ -9,7 +9,7 @@
 //! computer side's moves; a client `OnMoveComputerMsg` is never trusted.
 
 use crate::{
-    minigame::{Activity, ActivityFinish, MinigameRuns, RunOutcome},
+    minigame::{self, Activity, ActivityFinish, MinigameRuns, RunOutcome},
     power_ups::Rng,
     rewards::{RewardGrant, RewardState},
 };
@@ -1036,6 +1036,32 @@ pub struct ChessMessage {
     pub packet: Vec<u8>,
 }
 
+/// The board movies only animate moves. The Goals panel and the offer's
+/// objective record both need updates, and a finished count must not tick twice.
+pub(crate) fn count_goal(
+    id: u32,
+    total: u32,
+    before: u8,
+    after: u8,
+    mut emit: impl FnMut([Vec<u8>; 2]),
+) {
+    let target = total.max(1);
+    if before == after || u32::from(before) >= target {
+        return;
+    }
+    let count = u32::from(after).min(target);
+    if total > 1 {
+        emit(minigame::goal_progress_packets(id, count));
+    }
+    if count == target {
+        emit(minigame::goal_done_packets(id));
+    }
+}
+
+pub(crate) fn board_message(player_id: u64, packet: Vec<u8>) -> ChessMessage {
+    ChessMessage { player_id, packet, text: String::new() }
+}
+
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct ChessOutcome {
     pub accepted: bool,
@@ -1071,6 +1097,9 @@ pub struct ChessTable {
     white: ChessParticipant,
     black: Option<ChessParticipant>,
     position: Position,
+    // Captured by each side, indexed by Kind::code. Counting the move rather
+    // than missing pieces distinguishes promotions and en passant.
+    captures: [[u8; 7]; 2],
     phase: TablePhase,
     connected: HashSet<u64>,
     ready: HashSet<u64>,
@@ -1135,6 +1164,7 @@ impl ChessTable {
             white,
             black,
             position: Position::start(),
+            captures: [[0; 7]; 2],
             phase: TablePhase::Waiting,
             connected: HashSet::new(),
             ready: HashSet::new(),
@@ -1171,6 +1201,7 @@ impl ChessTable {
             white,
             black: Some(black),
             position: Position::start(),
+            captures: [[0; 7]; 2],
             phase: TablePhase::Waiting,
             connected: HashSet::new(),
             ready: HashSet::new(),
@@ -1549,6 +1580,48 @@ impl ChessTable {
         None
     }
 
+    pub(crate) fn lost_queen(&self, player: u64) -> bool {
+        self.side_for_player(player).is_some_and(|side| {
+            self.captures[side.opponent().code() as usize][Kind::Queen.code() as usize] != 0
+        })
+    }
+
+    /// Match the actual offered Global.Text rows, not their positions in chess.json.
+    fn capture_goals(
+        &self,
+        before: [[u8; 7]; 2],
+        goals: &[minigame::Goal],
+        messages: &mut Vec<ChessMessage>,
+    ) {
+        if self.captures == before {
+            return;
+        }
+        for side in [Side::White, Side::Black] {
+            let Some(seat) = self.participant_for_side(side) else { continue };
+            let mut emit = |pair: [Vec<u8>; 2]| {
+                messages.extend(pair.map(|p| board_message(seat.player_id, p)));
+            };
+            for goal in goals {
+                let kind = match goal.name_id {
+                    93580 => Kind::Pawn,
+                    93586 => Kind::Bishop,
+                    93588 => Kind::Queen,
+                    47811 => {
+                        let other = side.opponent().code() as usize;
+                        if before[other][Kind::Queen.code() as usize] == 0 && self.lost_queen(seat.player_id) {
+                            emit(minigame::goal_failed_packets(goal.id));
+                        }
+                        continue;
+                    }
+                    _ => continue,
+                };
+                let s = side.code() as usize;
+                let k = kind.code() as usize;
+                count_goal(goal.id, goal.total, before[s][k], self.captures[s][k], &mut emit);
+            }
+        }
+    }
+
     fn invalid_move(&self, player_id: u64) -> io::Result<ChessOutcome> {
         let mut out = ChessOutcome {
             accepted: false,
@@ -1576,6 +1649,10 @@ impl ChessTable {
             .position
             .apply(&mv)
             .map_err(|_| invalid("move became illegal before application"))?;
+        if let Some(kind) = outcome.captured {
+            let mover = self.position.side_to_move().opponent();
+            self.captures[mover.code() as usize][kind.code() as usize] += 1;
+        }
         let mut out = ChessOutcome {
             accepted: true,
             changed: true,
@@ -1872,6 +1949,10 @@ impl Activity for ChessFinishActivity {
     fn finish(&self) -> Option<ActivityFinish> {
         Some(self.result)
     }
+    fn movie_verdict_sent(&self) -> bool {
+        // Draws also have a terminal message: OnGameStoppedMsg.
+        true
+    }
 }
 
 #[derive(Clone)]
@@ -2027,6 +2108,16 @@ impl ChessTables {
         player_id: u64,
         packet: &[u8],
     ) -> io::Result<ChessOutcome> {
+        self.handle_payload_with_goals(table_id, player_id, packet, &[])
+    }
+
+    pub(crate) fn handle_payload_with_goals(
+        &mut self,
+        table_id: u64,
+        player_id: u64,
+        packet: &[u8],
+        goals: &[minigame::Goal],
+    ) -> io::Result<ChessOutcome> {
         let table = self
             .tables
             .get_mut(&table_id)
@@ -2035,7 +2126,10 @@ impl ChessTables {
             .participant(player_id)
             .ok_or_else(|| invalid("player is not seated at chess table"))?;
         let message = parse_payload_packet(participant.instance_id, packet)?;
-        table.handle_text(player_id, &message)
+        let before = table.captures;
+        let mut out = table.handle_text(player_id, &message)?;
+        table.capture_goals(before, goals, &mut out.messages);
+        Ok(out)
     }
 
     /// Lend a table the World owns to this set for one message.

@@ -1111,6 +1111,10 @@ impl Gateway {
         if let Some(identity) = &self.identity {
             look.first_name.clone_from(&identity.first_name);
             look.last_name.clone_from(&identity.last_name);
+        } else {
+            // Direct login uses the same literal name as the client's self-data.
+            look.first_name.clone_from(&self.self_data_template.name.first);
+            look.last_name.clone_from(&self.self_data_template.name.last);
         }
         if let Some(appearance) = self.current_look(self.gameplay.as_deref()) {
             look.customization_ids = appearance.portrait_ids();
@@ -1574,7 +1578,7 @@ impl Gateway {
                         }
                         return Err(invalid("position before world initialization"));
                     }
-                    if gameplay.as_deref().is_some_and(Gameplay::pirates_active) {
+                    if gameplay.as_deref().is_some_and(Gameplay::pirates_at_sea) {
                         // L963: the ship owns movement; the client parks its hidden character at
                         // the origin, which is no move to validate (or to snap back).
                         let why = Some("ship_combat_owns_movement".into());

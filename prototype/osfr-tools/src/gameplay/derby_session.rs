@@ -188,9 +188,8 @@ impl Gameplay {
         Ok(out)
     }
 
-    /// Route the native derby records while this session owns a match. The results phase pays the
-    /// flat completion reward (once per match instance); the final 26/42 Close only retires the
-    /// match and restores the job. An early, malformed or replayed record changes nothing.
+    /// Route the native records while this session owns a match. Each driver settles the
+    /// published results once, even if another driver advanced the room to Close first.
     pub(super) fn handle_derby(
         &mut self,
         inner: &[u8],
@@ -198,13 +197,22 @@ impl Gameplay {
         now_ms: u64,
     ) -> io::Result<Outcome> {
         let mut out = Outcome::default();
+        // Another seat can advance the room through both results states before
+        // this driver's next tick. Settle before a Close can retire their seat.
+        let quit = inner.starts_with(&[39, 0, 6]);
+        let cancel = inner.starts_with(&[39, 0, 7]);
+        if (quit || cancel || inner == [26, 0, 42, 0])
+            && self.derby_phase() == Some(crate::derby::DerbyPhase::CloseEnabled)
+        {
+            self.pay_derby_completion(character, &mut out)?;
+        }
         // The caller routes here only while `derby_active()`.
         let Some(derby) = self.derby.as_mut() else {
             return Ok(out);
         };
         if inner == [26, 0, 42, 0] {
             if derby.phase() != Some(crate::derby::DerbyPhase::CloseEnabled) {
-                return self.cancel_derby(inner, character);
+                return self.cancel_derby(inner, character, out);
             }
             if !derby.close(inner)? {
                 return Ok(out);
@@ -220,14 +228,15 @@ impl Gameplay {
         }
         // L958: a quit in the race ends it through the results screen, unpaid; its Close returns
         // the player as at a race end.
-        if let Some(replies) = derby.forfeit(inner, now_ms)? {
-            out.replies = replies;
+        if quit && let Some(replies) = derby.forfeit(inner, now_ms)?
+        {
+            out.replies.extend(replies);
             out.changed = true;
             return Ok(out);
         }
         // Client quit is 39/6; the pending-game cancel at 009bef50 is 39/7.
-        if inner.starts_with(&[39, 0, 6]) || inner.starts_with(&[39, 0, 7]) {
-            return self.cancel_derby(inner, character);
+        if quit || cancel {
+            return self.cancel_derby(inner, character, out);
         }
         if inner.starts_with(&[39, 0, 5]) {
             let before = derby.phase();
@@ -332,8 +341,12 @@ impl Gameplay {
         }
     }
 
-    fn cancel_derby(&mut self, inner: &[u8], character: &CharacterState) -> io::Result<Outcome> {
-        let mut out = Outcome::default();
+    fn cancel_derby(
+        &mut self,
+        inner: &[u8],
+        character: &CharacterState,
+        mut out: Outcome,
+    ) -> io::Result<Outcome> {
         let Some(derby) = self.derby.as_mut() else {
             return Ok(out);
         };
@@ -342,7 +355,7 @@ impl Gameplay {
             return Ok(out);
         }
         let previous_job = derby.exit();
-        out.replies = removals;
+        out.replies.extend(removals);
         self.leave_activity_job(previous_job, character.guid, &mut out)?;
         out.replies
             .push(crate::kart_gateway::player_status(character.guid, 1));
@@ -363,7 +376,7 @@ impl Gameplay {
             .as_mut()
             .and_then(crate::derby_gateway::DerbyGateway::leave_arena);
         if let Some(back) = back {
-            out.scene_zoning = Some(self.world_zoning(&back)?);
+            self.leave_arena_scene(&back, out)?;
         }
         Ok(())
     }

@@ -12,13 +12,17 @@
 //
 // Server text, tab separated (src/treasure_war_table.rs):
 //   TW_Names <name id> <picture>      the opponent; 0 0 is another player
-//   TW_Hand <card>...                 card = art id,name id,colour,power
+//   TW_Hand <card>...                 card = art id,name id,colour,power[,rule id]
+//   TW_Face <side> <slot> <card>      a persistent face-up guardian
+//   TW_Peek <slot> <card>             a private look at an opponent's treasure
 //   TW_Board <mine> <theirs>          one letter a treasure: d face down, t taken
 //   TW_Duel <mine> <theirs> <result>  - none, ? face down; 0 none, 1 won, 2 lost, 3 tie
 //   TW_Flip <side> <slot> <card> <taken>   side 0 is my treasure, 1 theirs
 //   TW_Phase <name> <text id> <mine taken> <theirs taken>
-//            name: choose, wait, attack, defend, waiting, won, lost
-// Out: TW_Ready, TW_Play <hand slot>, TW_Take <treasure slot>, FRServer_GameOver.
+//            name: choose, wait, attack, defend, waiting, won, lost; discard,
+//            swap, replace and steal append a private eligibility mask and rule id.
+// Out: TW_Ready, TW_Play <hand slot>, TW_Take <treasure slot>, TW_Pick <slot|pass>,
+//      FRServer_GameOver.
 
 var STAGE_W = 800;
 var STAGE_H = 600;
@@ -36,6 +40,10 @@ var busyUntil = 0;
 var phase = "";
 var heard = false;
 var overSent = false;
+var stopped = false;
+var paused = false;
+var pausedAt = 0;
+var choices = "";
 var layers = {};
 
 function send(text) {
@@ -79,11 +87,13 @@ function setString(tf, id, fallback) {
    if (Number(id) <= 0) {
       return;
    }
+   // MiniGameFlash.commands.StringById can invoke OnString synchronously.
    if (wanted[key] == undefined) {
-      wanted[key] = [];
+      wanted[key] = [tf];
       fscommand("FR_event", "StringById(" + key + ")");
+   } else {
+      wanted[key].push(tf);
    }
-   wanted[key].push(tf);
 }
 
 _root.OnString = function(id, text) {
@@ -138,12 +148,22 @@ function picture(parent, name, file, x, y, w, h) {
    return holder;
 }
 
+// All 82 card atlases are 512 x 256; only columns [24,321) hold the portrait.
+// Crop the padded bitmap inside its own clip so it cannot cover the next card.
+function cardPicture(parent, card, x, y, w, h) {
+   var frame = parent.createEmptyMovieClip("portrait", parent.getNextHighestDepth());
+   var crop = frame.createEmptyMovieClip("crop", 1);
+   box(crop, x, y, w, h, 0, 0, 100);
+   var art = picture(frame, "art", card.art + ".dds", x - 24 * w / 297, y, 512 * w / 297, h);
+   art.setMask(crop);
+}
+
 function parseCard(token) {
    var p = token.split(",");
    if (p.length < 4) {
       return null;
    }
-   return {art:p[0], nameId:p[1], colour:Number(p[2]), power:p[3]};
+   return {art:p[0], nameId:p[1], colour:Number(p[2]), power:p[3], rule:p[4]};
 }
 
 // A face-up card, a face-down one (card null), or an empty slot (card undefined).
@@ -151,11 +171,11 @@ function drawCard(parent, name, x, y, card) {
    var mc = parent.createEmptyMovieClip(name, parent.getNextHighestDepth());
    mc._x = x;
    mc._y = y;
-   if (card == undefined) {
+   if (card === undefined) {
       box(mc, 0, 0, CARD_W, CARD_H, 0x000000, 0x8A7A55, 20);
       return mc;
    }
-   if (card == null) {
+   if (card === null) {
       box(mc, 0, 0, CARD_W, CARD_H, 0x5B3A1E, 0xE0C070, 100);
       box(mc, 10, 10, CARD_W - 20, CARD_H - 20, 0x7A4E28, 0xE0C070, 100);
       setText(label(mc, "q", 0, 46, CARD_W, 50, 34, 0xE0C070, "center"), "?");
@@ -163,7 +183,7 @@ function drawCard(parent, name, x, y, card) {
    }
    box(mc, 0, 0, CARD_W, CARD_H, COLOURS[card.colour], 0xFFFFFF, 100);
    box(mc, 6, 30, CARD_W - 12, 78, 0x1B1B1B, 0xFFFFFF, 100);
-   picture(mc, "art", card.art + ".dds", 8, 32, CARD_W - 16, 74);
+   cardPicture(mc, card, 8, 32, CARD_W - 16, 74);
    setText(label(mc, "power", 4, 2, 44, 26, 18, 0xFFFFFF, "left"), COLOUR_NAMES[card.colour] + card.power);
    setString(label(mc, "title", 4, 110, CARD_W - 8, 36, 11, 0xFFFFFF, "center"), card.nameId, "");
    return mc;
@@ -173,9 +193,9 @@ function drawChest(parent, name, x, y) {
    var mc = parent.createEmptyMovieClip(name, parent.getNextHighestDepth());
    mc._x = x;
    mc._y = y;
-   box(mc, 0, 0, 78, 100, 0x000000, 0x8A7A55, 25);
-   box(mc, 14, 50, 50, 30, 0x7A4E28, 0xE0C070, 100);
-   box(mc, 14, 28, 50, 12, 0x5B3A1E, 0xE0C070, 100);
+   box(mc, 0, 0, 78, 80, 0x000000, 0x8A7A55, 25);
+   box(mc, 14, 40, 50, 26, 0x7A4E28, 0xE0C070, 100);
+   box(mc, 14, 20, 50, 12, 0x5B3A1E, 0xE0C070, 100);
    return mc;
 }
 
@@ -183,8 +203,9 @@ function drawBack(parent, name, x, y) {
    var mc = parent.createEmptyMovieClip(name, parent.getNextHighestDepth());
    mc._x = x;
    mc._y = y;
-   box(mc, 0, 0, 78, 100, 0x5B3A1E, 0xE0C070, 100);
-   box(mc, 8, 8, 62, 84, 0x7A4E28, 0xE0C070, 100);
+   box(mc, 0, 0, 78, 80, 0x5B3A1E, 0xE0C070, 100);
+   box(mc, 8, 8, 62, 64, 0x7A4E28, 0xE0C070, 100);
+   setText(label(mc, "q", 0, 22, 78, 36, 24, 0xE0C070, "center"), "?");
    return mc;
 }
 
@@ -193,6 +214,7 @@ function showBackdrop() {
    box(mc, 0, 0, STAGE_W, STAGE_H, 0x1F3A2B, 0xE0C070, 100);
    box(mc, 130, 70, 540, 300, 0x17402B, 0x8A7A55, 100);
    setString(label(mc, "title", 200, 8, 400, 34, 24, 0xE0C070, "center"), 6949, "Treasure War");
+   setText(label(mc, "wheel", 144, 76, 512, 28, 14, 0xFFFFFF, "center"), "Red beats green, green beats blue, blue beats red");
 }
 
 function showNames(nameId, image) {
@@ -206,6 +228,26 @@ function showNames(nameId, image) {
    }
 }
 
+function canClick() {
+   return !paused && !stopped && !overSent && queue.length == 0 && getTimer() >= busyUntil;
+}
+
+function pick(command, slot) {
+   if (canClick()) {
+      hint(0);
+      phase = "sent";
+      send(command + "\t" + slot);
+   }
+}
+
+function hint(id) {
+   var mc = layer("hintBox", 9);
+   if (Number(id) > 0) {
+      box(mc, 142, 306, 516, 58, 0x152C26, 0xE0C070, 100);
+      setString(label(mc, "rule", 148, 311, 504, 50, 13, 0xFFFFFF, "center"), id, "");
+   }
+}
+
 function showHand(tokens) {
    var mc = layer("hand", 6);
    var count = tokens.length - 1;
@@ -215,22 +257,52 @@ function showHand(tokens) {
       var card = parseCard(tokens[i]);
       if (card != null) {
          var clip = drawCard(mc, "card" + i, left + (i - 1) * (CARD_W + 14), 440, card);
-         clip.slot = i - 1;
-         clip.onRollOver = function() {
-            this._y = 424;
-         };
-         clip.onRollOut = function() {
-            this._y = 440;
-         };
-         clip.onRelease = function() {
-            if (phase == "choose") {
-               phase = "sent";
-               send("TW_Play\t" + this.slot);
-            }
-         };
+          clip.slot = i - 1;
+          clip.rule = card.rule;
+          clip.onRollOver = function() {
+             this._y = 424;
+             if (phase == "choose") {
+                hint(this.rule);
+             }
+          };
+          clip.onRollOut = function() {
+             this._y = 440;
+             if (phase == "choose") {
+                hint(0);
+             }
+          };
+          clip.onRelease = function() {
+             if (phase == "choose") {
+                pick("TW_Play", this.slot);
+             } else if ((phase == "discard" || phase == "swap") && choices.charAt(this.slot) == "y") {
+                pick("TW_Pick", this.slot);
+             }
+          };
       }
       i = i + 1;
    }
+}
+
+function bindTreasure(clip, slot, side) {
+   clip.slot = slot;
+   clip.side = side;
+   clip.onRelease = function() {
+      if (this.side == 1 && phase == "attack") {
+         pick("TW_Take", this.slot);
+      } else if (((this.side == 0 && phase == "replace") || (this.side == 1 && phase == "steal")) && choices.charAt(this.slot) == "y") {
+         pick("TW_Pick", this.slot);
+      }
+   };
+}
+
+function showFace(side, slot, token) {
+   var mc = layers.board[(Number(side) == 1 ? "theirs" : "mine") + slot];
+   mc.clear();
+   mc.q.removeTextField();
+   var card = parseCard(token);
+   box(mc, 0, 0, 78, 80, COLOURS[card.colour], 0xFFFFFF, 100);
+   cardPicture(mc, card, 5, 25, 68, 49);
+   setText(label(mc, "power", 0, 1, 78, 23, 15, 0xFFFFFF, "center"), COLOUR_NAMES[card.colour] + card.power);
 }
 
 function showBoard(mine, theirs) {
@@ -240,7 +312,7 @@ function showBoard(mine, theirs) {
       if (mine.charAt(i) == "t") {
          drawChest(mc, "mine" + i, 26, 84 + i * 86);
       } else {
-         drawBack(mc, "mine" + i, 26, 84 + i * 86);
+         bindTreasure(drawBack(mc, "mine" + i, 26, 84 + i * 86), i, 0);
       }
       i = i + 1;
    }
@@ -249,14 +321,7 @@ function showBoard(mine, theirs) {
       if (theirs.charAt(i) == "t") {
          drawChest(mc, "theirs" + i, 696, 84 + i * 86);
       } else {
-         var clip = drawBack(mc, "theirs" + i, 696, 84 + i * 86);
-         clip.slot = i;
-         clip.onRelease = function() {
-            if (phase == "attack") {
-               phase = "sent";
-               send("TW_Take\t" + this.slot);
-            }
-         };
+         bindTreasure(drawBack(mc, "theirs" + i, 696, 84 + i * 86), i, 1);
       }
       i = i + 1;
    }
@@ -285,20 +350,41 @@ function showFlip(side, slot, token, taken) {
    var mc = layer("flip", 8);
    var x = (Number(side) == 1) ? 580 : 122;
    drawCard(mc, "card", x, 84 + Number(slot) * 60, parseCard(token));
+   if (taken == "peek") {
+      return;
+   }
    var word = (Number(taken) == 1) ? "TAKEN" : "SAFE";
    var tint = ((Number(taken) == 1) == (Number(side) == 1)) ? 0x7CFC7C : 0xFF8A7A;
    setText(label(mc, "word", 200, 262, 400, 40, 26, tint, "center"), word);
 }
 
-function showPhase(name, textId, mine, theirs) {
+function showPhase(name, textId, mine, theirs, mask, rule) {
    phase = name;
+   choices = mask == undefined ? "" : mask;
+   hint(rule);
+   var i = 0;
+   while (i < choices.length) {
+      if (name == "swap" || name == "discard") {
+         layers.hand["card" + (i + 1)]._alpha = choices.charAt(i) == "y" ? 100 : 35;
+      }
+      i = i + 1;
+   }
    if (layers.flip != undefined) {
       layers.flip.removeMovieClip();
       delete layers.flip;
    }
    var mc = layer("prompt", 7);
    box(mc, 180, 380, 440, 44, 0x000000, 0xE0C070, 60);
-   setString(label(mc, "text", 186, 390, 428, 30, 15, 0xFFFFFF, "center"), textId, "");
+   var promptWidth = name == "discard" ? 328 : 428;
+   setString(label(mc, "text", 186, 390, promptWidth, 30, 15, 0xFFFFFF, "center"), textId, "");
+   if (name == "discard") {
+      var pass = mc.createEmptyMovieClip("pass", mc.getNextHighestDepth());
+      box(pass, 520, 384, 94, 36, 0x7A4E28, 0xE0C070, 100);
+      setString(label(pass, "word", 520, 390, 94, 26, 15, 0xFFFFFF, "center"), 429897, "Pass");
+      pass.onRelease = function() {
+         pick("TW_Pick", "pass");
+      };
+   }
    setText(label(mc, "score", 250, 40, 300, 24, 14, 0xE0C070, "center"), mine + " - " + theirs);
    if (name == "won" || name == "lost") {
       box(mc, 340, 300, 120, 40, 0x7A4E28, 0xE0C070, 100);
@@ -314,7 +400,7 @@ function showPhase(name, textId, mine, theirs) {
 }
 
 function gameOver() {
-   if (!overSent) {
+   if (!stopped && !paused && !overSent) {
       overSent = true;
       send("FRServer_GameOver");
    }
@@ -330,6 +416,11 @@ function handle(payload) {
       showHand(f);
    } else if (name == "TW_Board") {
       showBoard(f[1], f[2]);
+   } else if (name == "TW_Face") {
+      showFace(f[1], f[2], f[3]);
+   } else if (name == "TW_Peek") {
+      showFlip(1, f[1], f[2], "peek");
+      return FLIP_PAUSE;
    } else if (name == "TW_Duel") {
       showDuel(f[1], f[2], f[3]);
       if (Number(f[3]) > 0) {
@@ -339,7 +430,7 @@ function handle(payload) {
       showFlip(f[1], f[2], f[3], f[4]);
       return FLIP_PAUSE;
    } else if (name == "TW_Phase") {
-      showPhase(f[1], f[2], f[3], f[4]);
+      showPhase(f[1], f[2], f[3], f[4], f[5], f[6]);
    } else if (name == "TW_Over") {
       gameOver();
    }
@@ -347,7 +438,7 @@ function handle(payload) {
 }
 
 _root.OnMessage = function(payload) {
-   if (payload == undefined) {
+   if (stopped || payload == undefined || String(payload).substr(0, 3) != "TW_") {
       return;
    }
    heard = true;
@@ -358,19 +449,37 @@ _root.getResizeInfo = function() {
    fscommand("FR_event", "Resize( " + STAGE_W + "," + STAGE_H + ")");
 };
 _root.OnTutorialClosed = function() {
-   send("TW_Ready");
+   if (!stopped && !heard) {
+      send("TW_Ready");
+   }
 };
+// ScriptsBase.lua quitGame sends Ui.EndMiniGame after this callback. Stop
+// the movie clock so a delayed acknowledgement cannot settle a concession.
 _root.QuitGame = function() {
+   stopped = true;
+   queue.length = 0;
+   phase = "";
 };
-_root.OnEndGame = function() {
-};
+_root.OnEndGame = _root.QuitGame;
+_root.OnDisconnect = _root.QuitGame;
 _root.PauseGame = function() {
+   if (!paused) {
+      pausedAt = getTimer();
+      paused = true;
+   }
 };
 _root.ResumeGame = function() {
+   if (paused && busyUntil > pausedAt) {
+      busyUntil += getTimer() - pausedAt;
+   }
+   paused = false;
 };
 
 var ticks = 0;
 _root.onEnterFrame = function() {
+   if (stopped || paused) {
+      return;
+   }
    ticks = ticks + 1;
    // Until the server has spoken, ask for the table about every two seconds.
    if (!heard && ticks % 60 == 30) {

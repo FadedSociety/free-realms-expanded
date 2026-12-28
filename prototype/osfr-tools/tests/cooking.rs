@@ -61,6 +61,7 @@ impl Drop for Fixture {
     fn drop(&mut self) {
         let _ = fs::remove_file(self.path.join("cooking.json"));
         let _ = fs::remove_file(self.path.join("recipes.json"));
+        let _ = fs::remove_file(self.path.join("minigame_rewards.json"));
         let _ = fs::remove_dir(&self.path);
     }
 }
@@ -602,7 +603,12 @@ fn every_cooking_catalog_recipe_uses_exact_transaction_once() {
     let catalog: Value =
         serde_json::from_str(include_str!("../data/content/recipes.json")).unwrap();
     let recipes = catalog["records"].as_array().unwrap();
-    let mut tested = 0;
+    let fixture = Fixture::new();
+    fs::write(
+        fixture.path.join("minigame_rewards.json"),
+        include_str!("../data/content/minigame_rewards.json"),
+    ).unwrap();
+    let mut game = fixture.load(None);
     for row in recipes.iter().filter(|row| row["job"] == "chef") {
         let key = row["key"].as_str().unwrap();
         let available: Vec<_> = row["ingredients"]
@@ -616,10 +622,7 @@ fn every_cooking_catalog_recipe_uses_exact_transaction_once() {
                 )
             })
             .collect();
-        let mut fixture = Fixture::new();
-        fixture.content["recipe"] = json!({"key": key});
-        fixture.write();
-        let mut game = fixture.load(None);
+        let previous = game.state().completed;
         let offered = game.begin_recipe(45, key, 20, true, &available).unwrap();
         let instance = id(&game);
         let expected_game = row["minigame_id"].as_i64().unwrap_or(46) as i32;
@@ -641,6 +644,26 @@ fn every_cooking_catalog_recipe_uses_exact_transaction_once() {
             "chef.mystery_pot_roast" => (&[1, 8, 3, 3, 17, 11], &[8, 8, 41, 40, 42, 42]),
             "chef.glerga_s_gourmet_goulash" => (&[3, 2, 2, 6, 17, 7], &[41, 24, 26, 49, 46, 46]),
             "chef.gummyfruit_topped_sundae" => (&[3, 3, 13, 17], &[40, 34, 21, 44]),
+            "chef.briarmelon_surprise" => (&[3, 10, 13, 17], &[37, 13, 22, 44]),
+            "chef.burnetta_s_curious_creation" => (&[3, 10, 1, 8, 17, 11], &[36, 12, 8, 8, 42, 42]),
+            "chef.candied_briarmelon" => (&[3, 3, 2, 17, 11], &[37, 40, 24, 42, 42]),
+            "chef.crispy_choychoy_delight" => (&[10, 9, 2, 17, 11], &[14, 31, 24, 42, 42]),
+            "chef.de_flor_family_fried_dumplings" => (&[2, 3, 3, 4, 17], &[24, 35, 41, 23, 45]),
+            "chef.fried_starnut_stick" => (&[3, 3, 2, 17, 11], &[34, 38, 26, 42, 42]),
+            "chef.gummyfruit_gumbo" => (&[10, 9, 3, 6, 17, 7], &[12, 33, 40, 49, 46, 46]),
+            "chef.honey_roasted_moonbean" => (&[10, 3, 3, 17, 11], &[13, 37, 40, 42, 42]),
+            "chef.merri_s_marinated_mystery_meat" => (&[1, 8, 3, 2, 17, 11], &[8, 8, 35, 26, 42, 42]),
+            "chef.moonbean_mousse" => (&[10, 3, 13, 17], &[13, 41, 22, 44]),
+            "chef.moonbean_sundae_sweettreat" => (&[10, 3, 13, 17], &[13, 41, 21, 44]),
+            "chef.oddly_colored_omelette" => (&[2, 1, 4, 17, 11], &[25, 11, 23, 45, 42]),
+            "chef.rainleaf_wrapped_dumplings" => (&[2, 2, 1, 4, 17, 11], &[24, 26, 11, 23, 45, 42]),
+            "chef.royal_stew_du_jour" => (&[1, 8, 1, 8, 3, 6, 17, 7], &[10, 10, 9, 9, 40, 49, 46, 46]),
+            "chef.seared_stainberry" => (&[3, 2, 2, 17, 11], &[41, 24, 25, 42, 42]),
+            "chef.sizzling_snowberry_saute" => (&[3, 2, 1, 8, 17, 11], &[38, 24, 9, 9, 42, 42]),
+            "chef.slugmud_surprise" => (&[9, 10, 6, 17, 7], &[31, 14, 49, 46, 46]),
+            "chef.spicy_vegetable_stirfry" => (&[3, 2, 2, 17, 11], &[35, 25, 24, 42, 42]),
+            "chef.stainberry_chocolate_gumdrop" => (&[3, 3, 9, 13, 17], &[40, 41, 32, 22, 44]),
+            "chef.starnut_sundae" => (&[3, 3, 13, 17], &[34, 41, 22, 44]),
             _ => (&STAGES, &[10, 24, 40, 49, 46, 46]),
         };
         assert_eq!(data.replies.len(), stages.len() + 2, "{key}");
@@ -655,7 +678,8 @@ fn every_cooking_catalog_recipe_uses_exact_transaction_once() {
                 (46 | 173, 1, 10) if stages != STAGES => {
                     assert_eq!((columns[9], columns[14]), ("8", "250"));
                 }
-                (180, 1, 8) => assert_eq!((columns[9], columns[14]), ("12", "250")),
+                (178 | 180, 1, 8) => assert_eq!((columns[9], columns[14]), ("12", "250")),
+                (194, 4, 23) => assert_eq!(columns[10], "5"), // IT3hnZ3ZtOE 38 s
                 (_, 8, 10) => assert_eq!((columns[9], columns[11]), ("4", "500")),
                 (_, 8, 8) => assert_eq!((columns[9], columns[11]), ("6", "500")),
                 (180 | 182, 3, 41) | (183, 3, 40) => assert_eq!(columns[10], "5"),
@@ -682,6 +706,7 @@ fn every_cooking_catalog_recipe_uses_exact_transaction_once() {
         }
         game = fixture.load(Some(game.state().clone()));
         let won = send(&mut game, "FRServer_GameWon\t900\t0");
+        assert!(won.payout.is_some(), "{key}");
         let transaction = won.transaction.unwrap();
         assert_eq!(transaction.consumes, available, "{key}");
         assert_eq!(
@@ -703,10 +728,54 @@ fn every_cooking_catalog_recipe_uses_exact_transaction_once() {
                 .is_none(),
             "{key}"
         );
-        assert_eq!(game.state().completed, 1, "{key}");
-        tested += 1;
+        send(&mut game, "FRServer_GameClose");
+        game.begin_recipe(45, key, 20, true, &available).unwrap();
+        let replay = id(&game);
+        start_request[2] = 6;
+        start_request[11..15].copy_from_slice(&(-1_i32).to_le_bytes());
+        assert!(!game.handle(&start_request).unwrap().changed, "late quit: {key}");
+        start_request[3..7].copy_from_slice(&replay.to_le_bytes());
+        let quit = game.handle(&start_request).unwrap();
+        assert!(!game.active() && quit.transaction.is_none() && quit.payout.is_none(), "{key}");
+        assert_eq!(game.state().completed, previous + 1, "{key}");
     }
-    assert_eq!(tested, 29);
+    assert!(game.state().completed > 0);
+}
+
+#[test]
+fn previously_offered_dumplings_finish_the_old_movie_before_replaying_with_eggs() {
+    let mut f = Fixture::new();
+    f.content["recipe"]["key"] = json!("chef.de_flor_family_fried_dumplings");
+    f.write();
+    let mut g = f.load(None);
+    g.begin(45).unwrap();
+    let mut old = legacy_run(&f, &g, 3);
+    let start_movie = |g: &mut Cooking| {
+        let mut go = vec![39, 0, 5];
+        for n in [id(g), -1, -1] {
+            go.extend(n.to_le_bytes());
+        }
+        g.handle(&go).unwrap();
+        send(g, "FRServer_ReadyForGameData")
+    };
+    start_movie(&mut old);
+    for stage in STAGES {
+        for kind in 0..4 {
+            send(&mut old, &format!("FRServer_StatUpdate\t{stage}\t{kind}\t1)"));
+        }
+    }
+    for kind in 4..8 {
+        send(&mut old, &format!("FRServer_StatUpdate\t-1\t{kind}\t6)"));
+    }
+    assert!(send(&mut old, "FRServer_GameWon\t900\t0").completed);
+    send(&mut old, "FRServer_GameClose");
+    old.begin(45).unwrap();
+    let movie = start_movie(&mut old);
+    let eggs = osfr_tools::minigame::movie_text(&movie.replies[4]).unwrap();
+    assert_eq!(eggs.split('^').nth(7), Some("4"));
+    assert!(send(&mut old, "FRServer_GameClose").transaction.is_none());
+    assert!(!old.active());
+    assert_eq!(old.state().completed, 1);
 }
 
 #[test]

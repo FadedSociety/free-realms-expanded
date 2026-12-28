@@ -5,7 +5,7 @@
 //! The run counter and reward snapshot must be saved together before packets
 //! are sent by the eventual gateway integration.
 
-use crate::rewards::{ItemGrant, RewardBundleRow, RewardGrant, RewardState, apply_grant};
+use crate::rewards::{GrantFailure, ItemGrant, RewardBundleRow, RewardGrant, RewardState, apply_grant};
 use serde::{Deserialize, Serialize};
 use std::{collections::BTreeMap, fs, io, path::Path};
 
@@ -616,6 +616,12 @@ pub struct ActivityFinish {
 pub trait Activity {
     fn score(&self) -> u32;
     fn finish(&self) -> Option<ActivityFinish>;
+
+    /// Board movies acknowledge a verdict sent on the last move. Sending it
+    /// again during settlement makes the client send a second GameOver.
+    fn movie_verdict_sent(&self) -> bool {
+        false
+    }
 }
 
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
@@ -1202,9 +1208,8 @@ impl MinigameRuns {
         }
         let score = activity.score();
         let score_i32 = i32::try_from(score).map_err(invalid)?;
-        // L937: an in-world run has no movie to tell, so its sequence starts at the 39/18.
         let mut replies = Vec::new();
-        if run.spec.mode != RunMode::InWorld {
+        if run.spec.mode != RunMode::InWorld && !activity.movie_verdict_sent() {
             replies.push(payload_packet(
                 instance_id,
                 run.spec.game_id,
@@ -1225,32 +1230,42 @@ impl MinigameRuns {
         )?);
         // The wheel lands on a slot the winner can wear, ahead of 39/19 so the score screen holds
         // its index before the spin; the slot pays inside the win's own grant.
-        let prize = (wheel.filter(|_| result.won))
+        let mut prize = (wheel.filter(|_| result.won))
             .map(|wheel| match settlement {
                 Some((state, _)) => wheel.for_player(&state.inventory, state.gender),
                 None => wheel.clone(),
             })
             .filter(Wheel::shows)
             .and_then(|wheel| wheel.prize(instance_id));
-        if let Some(prize) = &prize {
-            let at = replies.len().saturating_sub(1);
-            replies.insert(at, wheel_land_packet(instance_id, run.spec.game_id, prize));
-        }
-        let mut prized = settlement.map(|(_, grant)| grant.clone());
-        if let (Some(grant), Some(prize)) = (prized.as_mut(), &prize) {
-            grant.coins = grant.coins.saturating_add(prize.coins());
-            if let Some((definition_id, count)) = prize.item() {
-                grant.items.push(ItemGrant { definition_id, count });
-            }
-        }
-
-        let (reward_state, reward_packets) = if let (Some((state, _)), Some(grant)) = (settlement, &prized) {
+        let (reward_state, reward_packets) = if let Some((state, base)) = settlement {
             let key = format!("minigame-run:{instance_id}");
-            let (next, packets) = apply_grant(state, grant, &key)?;
+            let pay = |landing: Option<&Prize>| {
+                let Some(slot) = landing else { return apply_grant(state, base, &key) };
+                let mut grant = base.clone();
+                grant.coins = grant.coins.checked_add(slot.coins()).ok_or(GrantFailure::WireRange)?;
+                if let Some((definition_id, count)) = slot.item() {
+                    grant.items.push(ItemGrant { definition_id, count });
+                }
+                apply_grant(state, &grant, &key)
+            };
+            let mut paid = pay(prize.as_ref());
+            // An item can stop fitting between the preview and GameOver. Only substitute
+            // the advertised coin slot, never discard a mandatory part of the base grant.
+            if matches!(paid, Err(GrantFailure::BagFull | GrantFailure::BadItem))
+                && matches!(prize, Some(Prize::Item(_)))
+            {
+                prize = wheel.filter(|w| w.coins > 0).map(|w| Prize::Coins(w.coins));
+                paid = pay(prize.as_ref());
+            }
+            let (next, packets) = paid?;
             (Some(next), packets)
         } else {
             (None, Vec::new())
         };
+        if let Some(prize) = &prize {
+            let at = replies.len().saturating_sub(1);
+            replies.insert(at, wheel_land_packet(instance_id, run.spec.game_id, prize));
+        }
 
         let terminal = if result.won {
             RunState::Won

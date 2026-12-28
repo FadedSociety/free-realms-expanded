@@ -11,11 +11,12 @@
 //! collectible tile. The six town games are client MiniGameData 376-381 (type 8), the live Games
 //! window rows 414, 415, 416, 567, 1037 and 1038.
 //!
-//! Reconstructed (R): which four items each town asks for, the board tuning (the farming
-//! board's) and the payout, which is no item and Postman XP per sorted run like the Miner's and
-//! Chef's. The Games window and a town postbox's Mail Sorting row (`gameplay/npc/mailbox.rs`, the
-//! same gates) start it; there is no gathering node. L106: its rows ask the live Postman rank
-//! floors (`rank_floor`).
+//! Seaside (vcRIx8EficY 0:08) shows four bags of 20. The town pages distinguish the first
+//! level from the all-level bonus. (R) Use the five levels named in Global.Text 37726,
+//! re-dealing the town's board with more locks and time per level. The community
+//! MatchThreeLevelData rows suggest this progression, not the retail boards or count.
+//! No mail items are granted; the win pays the earned goals and wheel once. Games and the
+//! town postbox (`gameplay/npc/mailbox.rs`) share the Postman rank gates.
 
 /// L106: the Postman rank a town's sorting asks. The live Games window rows carried
 /// RequirementSets 7/8/9 (Seaside 415 and Merry Vale 1038: 7; Wugachug 416: 8; Snowhill 567 and
@@ -54,7 +55,7 @@ pub fn load(directory: &Path, saved: Option<Type8State>) -> io::Result<Type8Engi
             "mail sorting content does not bind the Postman job",
         ));
     }
-    // A sorted run pays XP only; a board with item outputs would fail at its win instead.
+    // Sorted letters aren't inventory items; a board with outputs would fail at its win.
     if engine.games().any(|(_, spec)| !spec.outputs.is_empty()) {
         return Err(io::Error::new(
             io::ErrorKind::InvalidData,

@@ -728,6 +728,10 @@
         ],
         "position": [
           {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI 408–414s: Advance Scout Herbert against the cliff near the Iron Vein and roasting spit. Approach line matches Global.Text 1884."
+          },
+          {
             "kind": "reconstructed",
             "evidence": "(R) Match the two films’ static minimap dots to Glugmort 3474 and the return ranges. Terrain from zone_0.hgt. Face the approach. Green archer 214 chugawug_m_greenwood_archer_01.adr matches the quiver and tunic; exact pose and XYZ unknown."
           }
@@ -958,6 +962,10 @@
           }
         ],
         "position": [
+          {
+            "kind": "video",
+            "evidence": "U64bIZ85IKI 440–446s: Advance Scout Hilda at the base of the blue rise beside the tree and patrols. Approach line matches Global.Text 36569."
+          },
           {
             "kind": "reconstructed",
             "evidence": "(R) Match the two films’ static minimap dots to Glugmort 3474 and the return ranges. Terrain from zone_0.hgt. Face the approach. Green archer 215 chugawug_f_greenwood_archer_01.adr matches the quiver and tunic; exact pose and XYZ unknown."
@@ -29686,15 +29694,15 @@
       "services_reason": "Starts timed activity 265.",
       "position": [
         68.5,
-        60.87,
-        1181.4
+        60.9,
+        1182.4
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.9632806738371298,
         0.0,
-        0.2684964495331087
+        0.0,
+        1.0
       ],
       "placement": "unanchored",
       "placement_source": "reconstructed_unanchored_default",
@@ -29713,7 +29721,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) position replaced by the video archive index; medium-confidence solve; the Legacy position was [76.22441, 61.77683, 1199.034]"
+          "evidence": "(R) Face the path 1 m inside the video estimate to keep all three boxes clear of the wall. The Legacy position was [76.22441, 61.77683, 1199.034]."
         }
       ],
       "field_sources": {

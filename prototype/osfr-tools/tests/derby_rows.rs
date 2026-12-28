@@ -624,6 +624,7 @@ fn duplicated_rows_and_the_default_id_are_rejected() {
         Some(90_000)
     );
     assert!(gateway.rows_for(CRASH).next().is_none(), "the override's NPCs");
+    assert!(gateway.admit(CRASH, false).is_err(), "no implicit fallback to the excluded row");
     assert_eq!(
         gateway.rows_for(MAD_JACK).next().map(|row| row.game_id()),
         Some(DEFAULT_GAME)
@@ -815,15 +816,10 @@ fn shipped_rows_are_hosted_at_the_four_gates() {
             .collect::<Vec<_>>(),
         SHIPPED_ROWS
     );
-    for gate in [MAD_JACK, CRASH, BURT, RIP] {
-        assert_eq!(
-            gateway
-                .rows_for(gate)
-                .map(|row| row.game_id())
-                .collect::<Vec<_>>(),
-            SHIPPED_ROWS,
-            "gate {gate}"
-        );
+    for (gate, local) in [(MAD_JACK, 39), (CRASH, 39), (BURT, 40), (RIP, 41)] {
+        let at_gate = gateway.rows_for(gate).map(|row| row.game_id());
+        let expected = SHIPPED_ROWS.into_iter().filter(|&id| !(39..=41).contains(&id) || id == local);
+        assert!(at_gate.eq(expected), "gate {gate} offers its arena and the journal rows");
     }
     assert!(gateway.rows_for(NOT_A_GATE).next().is_none());
 }
@@ -1222,10 +1218,13 @@ fn shipped_quest_rows_run_driven_matches_on_the_clock() {
         assert!(row.npc_driving().is_some(), "row {}", row.game_id());
         let rules = &row.package().rules;
         assert_eq!(rules.time_limit_ms, Some(240_000), "row {}", row.game_id());
-        // Retail high scores reach 50 in one match (`nb5-qin8zz0_154.00`): the clock alone ends
-        // it, except the Wildwood Derby 1000 (626), whose client text 394481 says the first to 22
-        // points wins.
-        let target = (row.game_id() == 626).then_some(22);
+        // Free play reaches 50 in one match (nb5-qin8zz0_154.00). Only the sponsor
+        // challenge (Fanbyte) and Wildwood Derby 1000 (394481) end on a score.
+        let target = match row.game_id() {
+            611 => Some(9),
+            626 => Some(22),
+            _ => None,
+        };
         assert_eq!(rules.score_target, target, "row {}", row.game_id());
     }
 }
@@ -1261,6 +1260,8 @@ fn arena_rows_play_in_their_own_arena_with_their_roster() {
         replies.extend(gateway_send(&mut gateway, &LOADED, NOW + 2));
         assert_eq!(offer_game_id(&replies), game);
         let instance = offer_instance(&replies);
+        assert_ne!(gateway.state().zone_id, 0, "arena coordinates must not select an overworld area");
+        assert_eq!(gateway.state().zone_id, instance as u32);
         let key = ParticipantKey(guid);
         gateway_send(&mut gateway, &start_request(instance), NOW + 300);
         let setup = gateway_send(&mut gateway, &register_for(key), NOW + 400);
@@ -1328,6 +1329,13 @@ fn games_window_play_starts_the_row_chosen() {
         let panel: i32 = match game { 40 => 9871, 41 => 9867, _ => 9869 };
         assert_eq!(&offer[19..23], &panel.to_le_bytes(), "arena art for {live_row}");
         assert!(gateway.gameplay().unwrap().derby_active());
+        let instance = offer_instance(&replies);
+        gateway_send(&mut gateway, &start_request(instance), NOW + 300);
+        let register = register_for(ParticipantKey(guid));
+        let setup = gateway_send(&mut gateway, &register, NOW + 400);
+        let lesson = osfr_tools::base_ui::execute_script("RacingTutorial.StartDemoDerbBasics", &[]).unwrap();
+        assert_eq!(setup.contains(&lesson), game == 289);
+        assert!(!gateway_send(&mut gateway, &register, NOW + 401).contains(&lesson));
     }
 }
 
@@ -1409,6 +1417,39 @@ fn driven_row_finishes_on_the_clock_and_credits_its_own_id() {
     assert_eq!(ledger(&gateway), vec![instance]);
 }
 
+#[test]
+fn invitational_wrecks_stay_out_and_the_survivor_ends_the_derby() {
+    let guid = 931_627;
+    let fixture = derby_fixture(guid);
+    patch_derby_quest(&fixture, &[627], 1);
+    let (_, position) = npc_location(CRASH);
+    let mut gateway = fixture.session(guid, position, None);
+    let character = gateway.state().clone();
+    accept_license(gateway.gameplay_mut().unwrap(), &character);
+    let (instance, row) = enter_derby(&mut gateway, CRASH, NOW);
+    assert_eq!(row, 627);
+    let (key, npcs) = start_and_ready(&mut gateway, instance, row, NOW);
+    let mut now = NOW + 2_900;
+    gateway_send(&mut gateway, &pose(key), now);
+    ram(&mut gateway, key, npcs[0], &mut now);
+    now += 7_000;
+    let waited = gateway.tick_at(now).unwrap();
+    assert!(!waited.replies.iter().any(|p| p[7..].starts_with(&[34, 0, 18])));
+    for (index, &npc) in npcs.iter().enumerate().skip(1) {
+        assert_eq!(gateway.gameplay().unwrap().derby_phase(), Some(DerbyPhase::Running));
+        let hit = ram(&mut gateway, key, npc, &mut now);
+        let player_score = hit.iter().find_map(|p| match decode_inner(p).ok()? {
+            DerbyMessage::VehicleState(state) if state.key == key => Some(state.score),
+            _ => None,
+        });
+        assert_eq!(player_score, Some((index + 1) as u32), "opponents outlasted, not KO points");
+    }
+    assert!(now < NOW + FINISH_AT);
+    assert_eq!(gateway.gameplay().unwrap().derby_phase(), Some(DerbyPhase::Results));
+    assert_eq!(ledger(&gateway), [instance]);
+    assert_eq!(counts(gateway.gameplay().unwrap(), LICENSE_TO_DRIVE), [1]);
+}
+
 /// A goal row met through play: Paws 'n Claws Smash-a-thon (616, Frost Ridge: score 12, top 3)
 /// is entered at a gate by its open objective, zones into `sh_dm_arena`, and eleven knock-outs
 /// meet the goal, so the clocked finish credits it.
@@ -1468,6 +1509,8 @@ fn the_shipped_derby_plays_in_its_arena_and_returns_to_the_world() {
     );
     let zone = |gateway: &Gateway| gateway.gameplay().unwrap().current_zone().unwrap().name;
     assert_eq!(zone(&gateway), "sg_dm_arena");
+    assert_ne!(gateway.state().zone_id, 0);
+    assert_eq!(gateway.snapshot().character.zone_id, 0, "never save the arena as home");
     let arrival = gateway.state().position;
     assert_eq!(gateway.gameplay().unwrap().current_zone().unwrap().position, arrival);
     gateway_send(&mut gateway, &READY, NOW + 2);
@@ -1562,7 +1605,10 @@ fn the_shipped_derby_plays_in_its_arena_and_returns_to_the_world() {
     for word in [instance, -1, -1] {
         quit.extend(word.to_le_bytes());
     }
-    gateway_send(&mut gateway, &quit, NOW + FINISH_AT + RESULTS_HOLD_MS + 1_100);
+    let close = NOW + FINISH_AT + RESULTS_HOLD_MS + 1_100;
+    let hud = osfr_tools::base_ui::execute_script("HUD.showMain", &[]).unwrap();
+    assert!(!loaded.contains(&hud), "the arena has no world atlas");
+    assert!(!gateway_send(&mut gateway, &quit, close).contains(&hud));
     assert!(!gateway.gameplay().unwrap().derby_active());
     assert_ne!(
         zone(&gateway),
@@ -1574,4 +1620,9 @@ fn the_shipped_derby_plays_in_its_arena_and_returns_to_the_world() {
         world,
         "back at the pose kept at entry"
     );
+    assert_eq!(gateway.state().zone_id, 0);
+    assert!(!gateway_send(&mut gateway, &READY, close + 1).contains(&hud));
+    let world = gateway_send(&mut gateway, &LOADED, close + 2);
+    assert_eq!(world.iter().filter(|p| **p == hud).count(), 1);
+    assert!(!gateway_send(&mut gateway, &LOADED, close + 3).contains(&hud));
 }

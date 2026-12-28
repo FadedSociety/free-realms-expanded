@@ -728,6 +728,8 @@ fn complete_chapter(game: &mut Gameplay, character: &CharacterState, now: &mut u
 fn chapter_drives_npc_and_combat_paths_and_restores_pending_turnin() {
     let (mut game, mut character) = fresh_game();
     let mut now = 1_000;
+    // Include the initial rank achievement sync in the pre-reconnect snapshot.
+    game.initialize_world(&character, now).unwrap();
     let carlos = npc_position("cobblestone_village.json", CARLOS);
     let jones = npc_position("cobblestone_village.json", JONES);
     let sabastian = npc_position("blackspore_swamp.json", SABASTIAN);

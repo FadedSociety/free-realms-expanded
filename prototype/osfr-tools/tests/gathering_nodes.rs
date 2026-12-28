@@ -2029,6 +2029,38 @@ fn shipped_world() -> (PathBuf, Gameplay) {
     (dir, game)
 }
 
+/// The regional Atlas icons can be among decorative plants, well away from the
+/// terrain bushel that opens Harvesting. Click the actor sent after travel.
+#[test]
+fn farm_atlas_arrivals_face_a_bushel_that_starts_the_local_game() {
+    let fixture = Fixture::new(PLOT).with_shipped_harvesting().with_release_items();
+    let content = node_content::content_dir();
+    fs::copy(content.join("travel.json"), fixture.directory.join("travel.json")).unwrap();
+    let nodes = GatheringNodes::load(&content).unwrap().unwrap();
+    let state = fixture.state(true, true);
+    for (point, region) in [(20, 115), (21, 113), (22, 117), (23, 111), (24, 109), (25, 119)] {
+        let mut gateway = fixture.gateway_at(state.clone(), &fixture.node, 300.0);
+        let travel = send(&mut gateway, &[90, 0, point, 0, 0, 0], 6_000);
+        let visible = tick(&mut gateway, 6_100);
+        let at = gateway.snapshot().character;
+        let bushel = inners(&travel).into_iter().chain(inners(&visible))
+            .filter_map(|packet| parse_add_npc(packet).ok())
+            .find(|npc| {
+                let dx = npc.position[0] - at.position[0];
+                let dz = npc.position[2] - at.position[2];
+                let distance = dx.hypot(dz);
+                nodes.game_id(npc.actor_id) == Some(region)
+                    && npc.terrain_object_id != 0
+                    && (2.0..=3.0).contains(&distance)
+                    && dx * at.rotation[0] + dz * at.rotation[2] > distance * 0.99
+            })
+            .unwrap_or_else(|| panic!("{point}: no local bushel ahead at {:?}", at.position));
+        let offered = click(&mut gateway, bushel.actor_id, 6_200);
+        let game = harvesting::region(region).unwrap();
+        assert_eq!(started_game(&offered), (region, game.name_id, game.description_id));
+    }
+}
+
 /// C10: the bushels of the three farms that had none (Farnum's Farm, Wugachug's Chugaroot Farm,
 /// Brambleback's Thorny Tillage) start their own farm's game for a Chef, and a player without the
 /// Chef job is refused on the same click with the job line, nothing saved.
@@ -2245,6 +2277,25 @@ fn play(gateway: &mut Gateway, row: u32, now_ms: u64) -> GatewayOutcome {
     packet.extend(row.to_le_bytes());
     packet.extend(0_u32.to_le_bytes());
     send(gateway, &packet, now_ms)
+}
+
+#[test]
+fn games_win_before_the_next_idle_tick_does_not_spend_a_cancelled_plot() {
+    let fixture = Fixture::new(PLOT);
+    let mut gateway = fixture.ready();
+    let guid = fixture.node.guid;
+    click(&mut gateway, guid, 2_000);
+    let cancelled = active(&gateway, PLOT).unwrap() as i32;
+    send(&mut gateway, &frame(6, cancelled, -1), 2_100);
+    play(&mut gateway, 410, 2_101);
+    let id = active(&gateway, PLOT).unwrap() as i32;
+    assert_ne!(id, cancelled);
+    win(&mut gateway, PLOT, id, 2_200);
+    assert_eq!(ore(&gateway, PLOT), vec![1; PLOT.goals]);
+    send(&mut gateway, &CLOSE, 3_100);
+    assert!(!removed(&tick(&mut gateway, 3_200), guid));
+    click(&mut gateway, guid, 3_300);
+    assert_eq!(active(&gateway, PLOT), Some(i64::from(id) + 1));
 }
 
 /// L100: Play on a live harvest row starts that row's game 60 m from every node, under the

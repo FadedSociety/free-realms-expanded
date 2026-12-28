@@ -339,26 +339,22 @@ impl Gameplay {
         Ok(())
     }
 
-    /// Begins one gather game on the caller's staged clone: `game` is the node's Harvesting
-    /// game, `None` the engine's own. The engine starts first; only then is the shared clock
-    /// stamped and the outcome applied. A failed begin therefore leaves no clock or engine
-    /// state behind.
-    /// (R) A dig site's board, picked from its own menu: an Artifact Hunt run under the site's
-    /// MiniGameData id, in whatever job the player is in. Refused while busy with something else.
+    /// Both the public tripod and its quest menu use the Games window admission
+    /// checks. Artifact Hunt needs Adventurer unlocked but keeps the equipped job.
     pub(super) fn begin_dig_site(
         &mut self,
         game: u32,
-        guid: u64,
+        character: &CharacterState,
         now_ms: u64,
     ) -> io::Result<Outcome> {
-        let mut out = Outcome::default();
+        use crate::activity_portal::Kind;
         if self.warp_blocker().is_some() {
-            out.replies.push(chat::system(&crate::activity_portal::Refusal::Busy.message()));
-            return Ok(out);
+            return Ok(Outcome {
+                replies: vec![chat::system("Finish what you are doing first.")],
+                ..Outcome::default()
+            });
         }
-        let game = i32::try_from(game).map_err(|_| invalid("dig site game id out of range"))?;
-        self.begin_gather_in_job(Gather::Artifact, Some(game), guid, now_ms, &mut out)?;
-        Ok(out)
+        self.begin_portal_game(game, Kind::Gather { gather: Gather::Artifact }, character, now_ms)
     }
 
     /// A gather run in its job. The offer goes out before the job change: a start screen that
@@ -390,6 +386,10 @@ impl Gameplay {
         Ok(())
     }
 
+    /// Begins one gather game on the caller's staged clone: `game` is the node's Harvesting
+    /// game, `None` the engine's own. The engine starts first; only then is the shared clock
+    /// stamped and the outcome applied. A failed begin therefore leaves no clock or engine
+    /// state behind.
     pub(super) fn begin_gather(
         &mut self,
         gather: Gather,
@@ -601,26 +601,35 @@ impl Gameplay {
                 forging: self.forging.as_mut(),
             },
         );
-        // Only a started craft owns the flag; a refused start (Busy) leaves the running one's.
-        if started.is_ok() {
-            self.games_window_craft = anywhere;
-        }
-        match started {
-            Ok(crate::recipe_book::Started::Cooking(result)) => {
-                self.apply_craft(CraftingJob::Chef, result, character, out)?
-            }
-            Ok(crate::recipe_book::Started::Smelting(result)) => {
-                self.apply_craft(CraftingJob::Miner, result, character, out)?
-            }
+        let (job, mut result) = match started {
+            Ok(crate::recipe_book::Started::Cooking(result)) => (CraftingJob::Chef, result),
+            Ok(crate::recipe_book::Started::Smelting(result)) => (CraftingJob::Miner, result),
             Ok(crate::recipe_book::Started::Forging(result)) => {
                 self.forging_tick_ms = Some(now_ms);
-                self.apply_craft(CraftingJob::Blacksmith, result, character, out)?
+                (CraftingJob::Blacksmith, result)
             }
             Err(refusal) => {
                 out.replies.push(refusal.feedback());
                 return Ok(false);
             }
+        };
+        // Only a started craft owns the flag; a refused start (Busy) leaves the running one's.
+        self.games_window_craft = anywhere;
+        // (R) Some reconstructed recipes borrow another product's movie (e.g.
+        // Three Leaf Omelette runs game 46). The 39/16 card should still show
+        // the product in the recipe book. The opening recipes have their own cards.
+        if let Some((key, opening)) = self.craft_recipe_keys(job)
+            && key != opening
+            && let Some(recipe) = self.recipe_catalog.by_key(key)
+            && matches!(recipe.field_sources.get("minigame_id"), Some(crate::recipes::SourceTag::Reconstructed(_)))
+            && let Ok(item) = self.inventory.presentation(recipe.output.definition_id)
+        {
+            let card = &mut result.replies[0];
+            card[15..19].copy_from_slice(&item.name_id.to_le_bytes());
+            card[19..23].copy_from_slice(&item.icon_id.to_le_bytes());
+            card[23..27].copy_from_slice(&item.description_id.to_le_bytes());
         }
+        self.apply_craft(job, result, character, out)?;
         Ok(true)
     }
 
@@ -976,6 +985,12 @@ impl Gameplay {
         result: Type8Outcome,
         out: &mut Outcome,
     ) -> io::Result<()> {
+        // Clear the node on close, before a Games-window run can inherit it on the same tick.
+        if result.changed && self.type8(gather).is_some_and(|engine| !engine.active())
+            && let Some(nodes) = self.gathering_nodes.as_mut()
+        {
+            nodes.cancel();
+        }
         if result.changed && matches!(gather, Gather::Artifact)
             && let Some(event) = self.artifact_hunt.as_mut().and_then(crate::artifact_hunt::settle_bowls)
         {

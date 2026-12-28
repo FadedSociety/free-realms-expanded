@@ -21,9 +21,21 @@
   "place": {
     "zone": 1243,
     "arena": "sg_random_encounter_creek",
-    "arrive": [110, 0.677, 212],
-    "heading": [0.7071, 0, -0.7071],
-    "exit_door": [164, 0.229, 151]
+    "arrive": [
+      110,
+      0.677,
+      212
+    ],
+    "heading": [
+      0.7071,
+      0,
+      -0.7071
+    ],
+    "exit_door": [
+      164,
+      0.229,
+      151
+    ]
   },
   "rules": {
     "knockouts": 10,
@@ -53,7 +65,21 @@
         "chase_limit": 12,
         "attack_ms": 2300,
         "rules": [
-          {"id": "fishin_hole", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 73605, "how": "bubble"}}]}
+          {
+            "id": "fishin_hole",
+            "when": {
+              "engaged": {}
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 73605,
+                  "how": "bubble"
+                }
+              }
+            ]
+          }
         ]
       }
     },
@@ -71,7 +97,21 @@
         "chase_limit": 12,
         "attack_ms": 2300,
         "rules": [
-          {"id": "go_fish", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 73552, "how": "bubble"}}]}
+          {
+            "id": "go_fish",
+            "when": {
+              "engaged": {}
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 73552,
+                  "how": "bubble"
+                }
+              }
+            ]
+          }
         ]
       }
     },
@@ -84,17 +124,94 @@
     }
   },
   "actors": {
-    "tree_1": {"definition": "robgoblin_fishmonger", "at": [124, -0.213, 198]},
-    "tree_2": {"definition": "robgoblin_fishmonger", "at": [127, -0.372, 196]},
-    "approach": {"definition": "robgoblin_fishmonger", "at": [138, -0.84, 196]},
-    "near_bank": {"definition": "robgoblin_fisherman", "at": [143, -0.883, 198]},
-    "crossing": {"definition": "robgoblin_fisherman", "at": [157, -0.105, 180]},
-    "landing": {"definition": "robgoblin_fishmonger", "at": [166, -0.148, 174]},
-    "fallen_log": {"definition": "robgoblin_fisherman", "at": [172, 1.101, 174]},
-    "far_tree": {"definition": "robgoblin_fisherman", "at": [178, 1.372, 157]},
-    "waterfall": {"definition": "robgoblin_fisherman", "at": [132, -0.207, 142]},
-    "upstream_bridge": {"definition": "robgoblin_fisherman", "at": [127, -0.159, 153]},
-    "far_bank": {"definition": "robgoblin_fisherman", "at": [155, 0.292, 156]}
+    "tree_1": {
+      "definition": "robgoblin_fishmonger",
+      "at": [
+        124,
+        -0.213,
+        198
+      ]
+    },
+    "tree_2": {
+      "definition": "robgoblin_fishmonger",
+      "at": [
+        127,
+        -0.372,
+        196
+      ]
+    },
+    "approach": {
+      "definition": "robgoblin_fishmonger",
+      "at": [
+        138,
+        -0.84,
+        196
+      ]
+    },
+    "near_bank": {
+      "definition": "robgoblin_fisherman",
+      "at": [
+        143,
+        -0.883,
+        198
+      ]
+    },
+    "crossing": {
+      "definition": "robgoblin_fisherman",
+      "at": [
+        157,
+        -0.105,
+        180
+      ]
+    },
+    "landing": {
+      "definition": "robgoblin_fishmonger",
+      "at": [
+        166,
+        -0.148,
+        174
+      ]
+    },
+    "fallen_log": {
+      "definition": "robgoblin_fisherman",
+      "at": [
+        172,
+        1.101,
+        174
+      ]
+    },
+    "far_tree": {
+      "definition": "robgoblin_fisherman",
+      "at": [
+        178,
+        1.372,
+        157
+      ]
+    },
+    "waterfall": {
+      "definition": "robgoblin_fisherman",
+      "at": [
+        132,
+        -0.207,
+        142
+      ]
+    },
+    "upstream_bridge": {
+      "definition": "robgoblin_fisherman",
+      "at": [
+        127,
+        -0.159,
+        153
+      ]
+    },
+    "far_bank": {
+      "definition": "robgoblin_fisherman",
+      "at": [
+        155,
+        0.292,
+        156
+      ]
+    }
   },
   "points": {},
   "waves": [],
@@ -103,7 +220,9 @@
       "id": "main",
       "kind": "defeat",
       "text_id": 73164,
-      "target": {"all": true},
+      "target": {
+        "all": true
+      },
       "primary": true
     }
   ],
@@ -309,8 +428,14 @@
     "wheel_coins": 8
   },
   "source": [
-    {"kind": "reconstructed", "evidence": "(R) Fight 14087 in sg_random_encounter_creek needs one native load at the current arrival. client-baseline-20261130T083537Z landed 71.3 m away from the current entry; do not count it as a match."},
-    {"kind": "reconstructed", "evidence": "(R) Fight 14087 needs one native load of sg_random_encounter_creek with this roster. Server replay does not verify client rendering."},
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Fight 14087 in sg_random_encounter_creek needs one native load at the current arrival. client-baseline-20261130T083537Z landed 71.3 m away from the current entry; do not count it as a match."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Fight 14087 needs one native load of sg_random_encounter_creek with this roster. Server replay does not verify client rendering."
+    },
     {
       "kind": "client",
       "evidence": "Global.Text 71695 'Robgoblin Creek!' (title), 73036 (card), 73164 'Defeat all the Robgoblins!', 73039 Robgoblin Fisherman, 73605 and 73552 (speech); icon 11209."

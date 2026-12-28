@@ -116,6 +116,11 @@ pub struct DerbyGatewayContent {
 struct DerbyRowContent {
     game_id: i32,
     npcs: Vec<u64>,
+    /// One life per kart. The native score column counts opponents outlasted.
+    #[serde(default)]
+    last_kart_standing: bool,
+    #[serde(default)]
+    client_script: Option<String>,
     /// The rule keys this row changes (L931: a partial object merged over the default rules; a full
     /// `DerbyRules` object replaces every key as before).
     #[serde(default)]
@@ -172,6 +177,8 @@ struct DerbyRowsFile {
 #[derive(Clone, Debug)]
 pub struct DerbyRow {
     package: Arc<DerbyGatewayContent>,
+    last_kart_standing: bool,
+    lesson: Option<Vec<u8>>,
     /// Validated once at load; empty for a legacy package with no authored placements.
     start_grid: Arc<[[u32; 16]]>,
     npcs: Vec<u64>,
@@ -206,6 +213,7 @@ impl DerbyRow {
             Some("bw_dm_arena") => service.panel_image_id = 9867,
             _ => {} // The base package is Wildwood.
         }
+        service.last_kart_standing = self.last_kart_standing;
         service.aggression_pct = self.aggression_pct;
         service.climb_boost_grade_pct = self.climb_boost_grade_pct;
         service.climb_max_grade_pct = self.climb_max_grade_pct;
@@ -522,6 +530,11 @@ fn resolve_row(
     };
     let start_grid = validate_content(&package)
         .map_err(|error| invalid(format!("derby row {}: {error}", row.game_id)))?;
+    if row.last_kart_standing && (package.rules.score_target.is_some() || package.rules.max_drivers < 2) {
+        return Err(invalid(format!(
+            "derby row {}: last_kart_standing needs opponents and no score target", row.game_id
+        )));
+    }
     check_driving(row.npc_driving, &package.rules, row.game_id)?;
     let aggression_pct = row.aggression_pct.unwrap_or(crate::derby::DEFAULT_AGGRESSION_PCT);
     if aggression_pct > 100 {
@@ -537,6 +550,14 @@ fn resolve_row(
     }
     Ok(DerbyRow {
         package: Arc::new(package),
+        last_kart_standing: row.last_kart_standing,
+        lesson: match row.client_script.as_deref() {
+            None => None,
+            Some(script @ ("RacingTutorial.StartDemoDerbBasics" | "RacingTutorial.StartDemoDerbAdvanced")) => {
+                Some(crate::base_ui::execute_script(script, &[])?)
+            }
+            Some(_) => return Err(invalid(format!("invalid derby lesson for row {}", row.game_id))),
+        },
         start_grid,
         npcs: row.npcs,
         npc_driving: row.npc_driving,
@@ -723,6 +744,8 @@ impl DerbyGateway {
             0,
             default_row.unwrap_or_else(|| DerbyRow {
                 package: Arc::clone(&content),
+                last_kart_standing: false,
+                lesson: None,
                 start_grid,
                 npcs: gate_npcs,
                 npc_driving: default_npc_driving,
@@ -807,11 +830,9 @@ impl DerbyGateway {
 
     /// Ordinary-entry admission. `busy` is computed by gameplay before any state is staged.
     pub fn admit(&self, npc_id: u64, busy: bool) -> Result<(), DerbyEntryDenied> {
-        if !self
-            .gates
-            .as_ref()
-            .is_some_and(|gates| gates.npcs.contains(&npc_id))
-        {
+        // A default row override can omit a listed gate. Never let an empty
+        // selection fall through to begin_row(None) and bypass that restriction.
+        if self.rows_for(npc_id).next().is_none() {
             return Err(DerbyEntryDenied::NotAGate);
         }
         self.admit_play(busy)
@@ -948,7 +969,16 @@ impl DerbyGateway {
         let actions = staged
             .handle_client(owner, inner, now_ms)
             .map_err(|error| invalid(error.to_string()))?;
-        let replies = self.deliver(&actions, owner)?;
+        // The demo HUD needs the vehicles. Repeated registration and respawns
+        // must not reopen the lesson once the field has entered the ready state.
+        let first_grid = service.phase() == DerbyPhase::Starting
+            && staged.phase() == DerbyPhase::WaitingForState(3);
+        let mut replies = self.deliver(&actions, owner)?;
+        if first_grid && let Some(lesson) = self.rows.iter().find(|r| r.game_id() == staged.game_id())
+                .and_then(|r| r.lesson.as_ref())
+        {
+            replies.push(lesson.clone());
+        }
         self.service = Some(staged);
         Ok(replies)
     }
@@ -1041,11 +1071,17 @@ impl DerbyGateway {
     /// instance, so the same match never yields a second claim. `None` when the match is not
     /// finished or was already taken; the reward amount plays no part (see `completion_grant`).
     pub fn take_completion(&mut self) -> Option<i32> {
+        if self.hosted_lost() {
+            return None;
+        }
         let instance = self
             .service
             .as_ref()
             // L958: a forfeited race shows the results but is not a completion.
-            .filter(|service| service.phase() == DerbyPhase::Results && !service.forfeited())
+            .filter(|service| {
+                matches!(service.phase(), DerbyPhase::Results | DerbyPhase::CloseEnabled)
+                    && !service.forfeited()
+            })
             .map(DerbyService::instance_id)?;
         if instance <= 0 || self.paid_matches.contains(&instance) {
             return None;
@@ -1145,7 +1181,11 @@ impl DerbyGateway {
         start: &mut Vec<Vec<u8>>,
     ) -> Option<ZoneTransition> {
         let mut scene = self.active_package().scene.clone()?;
-        if let Some(slot) = self.service.as_ref().and_then(|s| s.grid_transform(ParticipantKey(character.guid))) {
+        // Like kart tracks, packaged arenas have a placeholder id of zero.
+        // Leaving it there maps grid coordinates to overworld regions and NPCs.
+        let service = self.service.as_ref()?;
+        scene.id = service.instance_id();
+        if let Some(slot) = service.grid_transform(ParticipantKey(character.guid)) {
             scene.position[..3].copy_from_slice(&[12, 13, 14].map(|i| f32::from_bits(slot[i])));
             // As on a return to the world (gameplay/housing.rs), op31 carries XYZ facing.
             scene.rotation = [8, 9, 10, 11].map(|i| f32::from_bits(slot[i]));

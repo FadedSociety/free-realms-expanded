@@ -68,9 +68,11 @@ pub struct Game {
     /// `finish_minigame` objective names it (see [`Content::credited_row`]).
     #[serde(default)]
     pub quest_only: bool,
+    /// An open objective can name a public field instead of its quest encounter.
+    #[serde(default)]
+    pub(crate) quest_match: Option<QuestMatch>,
     /// L932 (R): a win counts for the quest only when the other team scored at most this many
-    /// goals. Tackles, steals, dodges and knockdowns are not measured, so rows whose bonus goals
-    /// ask for them credit on the win alone.
+    /// goals. The scoreboard's optional action bonuses are not quest requirements.
     #[serde(default)]
     pub max_conceded: Option<u32>,
     /// Which of `arenas` the row plays on; with none, the captured pitch.
@@ -87,6 +89,13 @@ pub struct Game {
     /// Evidence for the row's win condition; documentation only.
     #[serde(default, rename = "source")]
     _source: String,
+}
+
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Eq)]
+#[serde(deny_unknown_fields)]
+pub(crate) struct QuestMatch {
+    pub quest_id: u32,
+    pub game_id: u32,
 }
 
 impl Game {
@@ -537,6 +546,9 @@ impl Content {
     /// legal spot on this pitch.
     fn validate_pitch(&self) -> io::Result<()> {
         SoccerService::new(self.config(), self.policy())?;
+        if self.match_config.physics.max_tick < 0.001 {
+            return Err(invalid("soccer physics step must accommodate one clock millisecond"));
+        }
         self.entry_scene()?;
         // The player spawns at the entry position, so the authority must take it
         // as a first position: on the pitch and one step from the kickoff.
@@ -581,6 +593,7 @@ impl Content {
                 HalfPolicySetting::KeepSides => HalfPolicy::KeepSides,
             },
             bot_ai: settings.bot_ai,
+            difficulty: 1,
             ball: settings.ball,
         }
     }
@@ -615,7 +628,8 @@ impl Content {
     }
 
     fn service(&self, game: &Game) -> io::Result<SoccerService> {
-        let mut service = SoccerService::new(self.config(), self.policy())?;
+        let config = MatchConfig { difficulty: game.difficulty, ..self.config() };
+        let mut service = SoccerService::new(config, self.policy())?;
         service.set_loss_percent(self.reward.loss_percent);
         service.set_offer_card(game.offer_card()?);
         if let Some(setup) = self.setup()? {
@@ -643,6 +657,12 @@ impl Content {
                 || game.id > i32::MAX as u32
                 || game.encounter_id <= 0
                 || self.games[..index].iter().any(|other| other.id == game.id)
+                || game.quest_match.is_some_and(|variant| {
+                    variant.quest_id == 0 || game.quest_only || game.client_script.is_some()
+                        || !self.game(variant.game_id).is_some_and(|target| {
+                            target.quest_only && target.client_script.is_none()
+                        })
+                })
                 || (game.client_script.as_deref()).is_some_and(|s| !crate::base_ui::valid_script(s))
             {
                 return Err(invalid("soccer game ids/encounters are invalid"));
@@ -739,8 +759,20 @@ impl Session {
         character: &CharacterState,
         xp: Option<u32>,
     ) -> io::Result<Self> {
+        Self::begin_match(content, activity_id, activity_id, character, xp)
+    }
+
+    /// Keep the objective's id on 39/16 and 39/18 while using the chosen encounter's
+    /// own card, field, lineup and rules. Normally the two ids are identical.
+    pub(crate) fn begin_match(
+        content: &Content,
+        match_id: u32,
+        credit_id: u32,
+        character: &CharacterState,
+        xp: Option<u32>,
+    ) -> io::Result<Self> {
         let game = content
-            .game(activity_id)
+            .game(match_id)
             .cloned()
             .ok_or_else(|| invalid("soccer activity is not configured"))?;
         let content = &content.for_game(&game)?;
@@ -763,7 +795,7 @@ impl Session {
         let pending = with_bot_bodies(&service, &content.bot_bodies(), character.guid, &roster)?;
         let offered = service.offer_minigame(
             character.guid,
-            game.id as i32,
+            credit_id as i32,
             game.encounter_id,
             content.grant(&game, character.guid, xp),
         )?;
@@ -845,7 +877,9 @@ impl Session {
         if guid != self.human {
             return Err(invalid("soccer lifecycle owner mismatch"));
         }
-        if self.clock.is_none() && !self.offer.is_empty() {
+        // Entering an arena is not a start. A stale or guessed 39/5 must not
+        // consume the held roster or launch the tutorial before Loaded.
+        if !self.offer.is_empty() && (self.clock.is_none() || inner.starts_with(&[39, 0, 5])) {
             return Ok(LifecycleResult::default());
         }
         let mut service = (*self.service).clone();
@@ -961,8 +995,8 @@ impl Session {
         if outcome.accepted {
             let [home, away] = service.score();
             result.credit = match service.session_team(guid) {
-                Some((0, _)) => self.game.counts(away),
-                Some(_) => self.game.counts(home),
+                Some((0, _)) => home > away && self.game.counts(away),
+                Some(_) => away > home && self.game.counts(home),
                 None => false,
             };
             self.settled = true;
@@ -1009,11 +1043,16 @@ impl MatchClock {
         let mut last_tick_ms = self.last_tick_ms;
         if service.phase() == MatchPhase::Running {
             let previous = self.last_tick_ms.unwrap_or(now_ms);
-            let elapsed = now_ms.saturating_sub(previous).min(250);
+            let mut elapsed = now_ms.saturating_sub(previous).min(250);
             last_tick_ms = Some(previous.max(now_ms));
-            if elapsed > 0 {
-                let events = Arc::make_mut(service).tick(elapsed as f32 / 1000.0)?;
+            // The gateway's delay cap is independent of the pitch's integration
+            // step. Stop at the whistle; no leftover time belongs to a restart.
+            let max_ms = (service.authority().config().physics.max_tick * 1000.0) as u64;
+            while elapsed > 0 && service.phase() == MatchPhase::Running {
+                let step = elapsed.min(max_ms);
+                let events = Arc::make_mut(service).tick(step as f32 / 1000.0)?;
                 replies.extend(events.iter().map(ServiceEvent::inner));
+                elapsed -= step;
             }
         }
         // L946: a goal's celebration (3.1 s live, 17 to 18) and the half-time board (R) hold play.
@@ -1063,7 +1102,7 @@ fn lobby_plan(options: &[(u32, u32)]) -> Result<LobbyPlan, ()> {
         match (key, value) {
             (17, 30..=32) => game = 42 + (value - 30),
             (13, 14 | 15) => auto_start = value == 14,
-            // Difficulty is the offer's display, not authority over AI stats or rewards.
+            // The chosen tier changes defensive tactics, never bot stats or prizes.
             (2, 4) => difficulty = 1,
             (2, 26) => difficulty = 2,
             (2, 5) => difficulty = 3,
@@ -1403,6 +1442,7 @@ mod tests {
         let home = HostedSoccer::new(&content, 10, &options, &[1, 2]).unwrap();
         let other = HostedSoccer::new(&content, 11, &options, &[3, 4]).unwrap();
         assert_eq!((home.game.id, home.game.difficulty), (43, 2));
+        assert_eq!(home.service().authority().config().difficulty, 2);
         assert_eq!(home.scene_id(), other.scene_id(), "a second room reuses the field metadata");
         assert!(!home.seated(3) && !other.seated(1));
         for bad in [&[(17, 70)][..], &[(17, 322)], &[(17, 30), (17, 31)], &[(16, 6)]] {
@@ -1414,6 +1454,7 @@ mod tests {
     fn halftime_excludes_paused_time_and_cannot_resume_an_abandoned_solo_match() {
         let mut content = shipped();
         content.match_config.half_seconds = 0.25;
+        content.match_config.physics.max_tick = 0.125;
         let human = CharacterState {
             guid: 0x10,
             zone_id: 0,
@@ -1428,7 +1469,13 @@ mod tests {
             packet.extend([0xff; 8]);
             packet
         };
+        let early = session.handle_lifecycle(human.guid, &request(5), 800).unwrap();
+        assert!(early.replies.is_empty());
+        assert_eq!(session.run_state(), Some(RunState::Offered));
+        let loaded = session.loaded_replies();
+        assert!(loaded.iter().any(|p| p.starts_with(&[39, 0, 16])));
         session.handle_lifecycle(human.guid, &request(5), 1000).unwrap();
+        // Both 125 ms steps fit in the same gateway update.
         session.tick(1250).unwrap();
         assert_eq!(session.phase(), MatchPhase::HalfTime);
         let resume = 1250 + HALF_TIME_MS;

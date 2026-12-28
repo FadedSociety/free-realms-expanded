@@ -453,11 +453,7 @@ fn a_kart_driver_accept_without_an_offer_changes_nothing() {
 }
 
 #[test]
-fn a_turn_in_menu_option_cannot_skip_the_talk_objective() {
-    // The row's `quests_accepted` binding (the explicit hand-in) puts a 26/9
-    // TurnInQuest option, labelled with the quest title, on Petal's menu while the
-    // quest is active. Selecting it before the Talk objective is complete must be
-    // refused, leave the save untouched, and keep the open menu usable.
+fn petal_only_offers_talk_before_the_hand_in_is_earned() {
     let quest = sponsorship();
     let fixture = Fixture::new().with_bulk_quests();
     let mut game = after_icy_perfection(&fixture, KART_DRIVER);
@@ -465,23 +461,15 @@ fn a_turn_in_menu_option_cannot_skip_the_talk_objective() {
     let mut now = 1_000;
     MAP.accept(&mut game, CHARACTER, &quest, &mut now);
     let menu = interact(&mut game, &petal, PETAL, now);
-    let turn_in = menu_option(&menu, CARD[0]);
+    assert_eq!(npc_quest_chain::find_menu_option(&menu, CARD[0]), None);
     let talk = menu_option(&menu, TALK_LABEL);
+    // A stale hand-in selection must not complete the Talk objective.
     let before = saved(&game);
-    let refused = send(&mut game, &petal, &npc_select(PETAL, turn_in), now + 1);
-    assert!(!refused.changed, "an incomplete turn-in changed gameplay");
-    assert!(
-        !refused
-            .replies
-            .iter()
-            .any(|reply| has_family(reply, 49, 13, None)),
-        "an incomplete turn-in opened the 49/13 end screen"
-    );
-    assert_eq!(
-        saved(&game),
-        before,
-        "the incomplete turn-in changed the serialized state"
-    );
+    if let Ok(refused) = game.handle_in_world(&npc_select(PETAL, 2), &petal, now + 1) {
+        assert!(!refused.changed);
+        assert!(!refused.replies.iter().any(|p| has_family(p, 49, 13, None)));
+    }
+    assert_eq!(saved(&game), before);
     assert_eq!(quest_status(&game, QUEST), QuestStatus::Active);
     assert_eq!(pending_turnin(&game), None);
     // The rejected selection did not consume the menu: its Talk option still runs.

@@ -233,6 +233,7 @@ fn short_queue_state(seed: u32, queue_len: usize) -> Type8State {
             reshuffles: 0,
             end_sent: false,
             best_chain: 0,
+            tile_order: Vec::new(),
         }),
     }
 }

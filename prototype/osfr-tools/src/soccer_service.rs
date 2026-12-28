@@ -422,8 +422,8 @@ pub enum ServiceEvent {
         scale: f32,
         previous: u64,
     },
-    /// R scoreboard step; the candidate wire carries `[a, b, a + b]`.
-    Goal { score: [u32; 2] },
+    /// Goal effect on the pitch. The running score travels separately in 76/5.
+    Goal { end: u32, scoring_team: u32 },
     /// R sub-13 impulse candidate for an accepted kick/pass. `vector` is the
     /// server unit direction (`w` zero); `charge` uses the client-proven
     /// `aux / 255`; `power`, `action` and `value_c` mapping remain R.
@@ -541,8 +541,8 @@ impl ServiceEvent {
                 scale: *scale,
                 previous: *previous,
             },
-            ServiceEvent::Goal { score } => SoccerPacket::GoalMade {
-                fields: [score[0], score[1], score[0] + score[1]],
+            ServiceEvent::Goal { end, scoring_team } => SoccerPacket::GoalMade {
+                fields: [0, *end, *scoring_team],
             },
             ServiceEvent::Impulse {
                 vector,
@@ -714,6 +714,7 @@ fn role(bot: bool, team: u32, slot: u32) -> String {
 /// 76/5 words 4..11, team pairs: shots, knockdowns, dodges, steals (SoccerState.as).
 /// Retail 6917, 7192 and 8031 raise words 9, 5 and 11 respectively for team 1.
 const SHOTS: usize = 0;
+const KNOCKDOWNS: usize = 1;
 const DODGES: usize = 2;
 const STEALS: usize = 3;
 /// What a lost match pays: `percent` of the win's coins and job XP, or `None` for nothing at all.
@@ -730,6 +731,7 @@ fn played_grant(win: &RewardGrant, percent: u32) -> Option<RewardGrant> {
 
 /// 76/15: the clean slide steal at 8031 adds one to word 1 and 25,000 to the score,
 /// not a second credit for a knockdown. Jukes at 6917/9157 and the goal at 9507 pin 2/3.
+const PLAYER_KNOCKDOWNS: usize = 0;
 const PLAYER_STEALS: usize = 1;
 const PLAYER_DODGES: usize = 2;
 const PLAYER_GOALS: usize = 3;
@@ -860,8 +862,8 @@ impl SoccerService {
     }
 
     /// L945: the player's own tackle (a client 76/14 StealTackle or SlideTackleStart). A tackle in
-    /// reach of an opposing carrier steals the ball and knocks the carrier down; anything else
-    /// (out of reach, no carrier, not in play) changes nothing.
+    /// reach of an opposing carrier steals the ball. A slide can also trip a field player
+    /// without taking the ball (Goal Stopper); one slide can only land once.
     pub fn player_tackle(&mut self, player: u64) -> io::Result<Vec<ServiceEvent>> {
         if !self.sessions.contains_key(&player) || self.authority.phase() != MatchPhase::Running {
             return Ok(Vec::new());
@@ -876,23 +878,36 @@ impl SoccerService {
             return Ok(Vec::new());
         }
         self.slide_ready.insert(player, now + SLIDE_COOLDOWN);
+        self.sliding.insert(player, now + PLAYER_SLIDE_WINDOW);
         let mut events = self.land_tackle(player)?;
-        if events.is_empty() {
-            self.sliding.insert(player, now + PLAYER_SLIDE_WINDOW);
-        } else if self.setup.is_some() {
+        if !events.is_empty() && self.setup.is_some() {
             // Delayed contacts instead share the tick's scoreboard update.
             events.push(self.step(12, self.player_count()));
         }
         Ok(events)
     }
 
-    // Check at slide start and again at contact: either player can change state in between.
-    // Only bots respect the additional protection window after a steal.
     fn tackle_blocked(&self, player: u64, now: f32) -> bool {
-        self.bot_memory.get(&player).is_some_and(|m| now < m.down_until)
-            || self.authority.possession()
-                .and_then(|carrier| self.bot_memory.get(&carrier))
-                .is_some_and(|m| now < m.dodge_until)
+        self.authority.possession() == Some(player)
+            || self.bot_memory.get(&player).is_some_and(|m| now < m.down_until)
+    }
+
+    // (R) The nearest opponent in actual slide range, not the extra lag allowance
+    // for taking the ball. A dodge protects its owner, not the entire side.
+    fn trip_target(&self, player: u64, now: f32) -> Option<u64> {
+        let tackler = self.authority.player(player)?;
+        let at = tackler.position?;
+        self.authority.players().filter_map(|(id, state)| {
+            if state.team == tackler.team || state.slot == crate::soccer_bots::KEEPER_SLOT
+                || self.authority.possession() == Some(id)
+                || self.bot_memory.get(&id).is_some_and(|m| now < m.down_until || now < m.dodge_until)
+            {
+                return None;
+            }
+            let other = state.position?;
+            let gap = (at[0] - other[0]).hypot(at[2] - other[2]);
+            (gap <= crate::soccer_bots::TACKLE_REACH).then_some((id, gap))
+        }).min_by(|a, b| a.1.total_cmp(&b.1)).map(|(id, _)| id)
     }
 
     /// L955: the player's tackle against the carrier as things stand; nothing when it misses. A
@@ -900,8 +915,17 @@ impl SoccerService {
     fn land_tackle(&mut self, player: u64) -> io::Result<Vec<ServiceEvent>> {
         let now = self.authority.server_time();
         let reach = crate::soccer_bots::TACKLE_REACH + PLAYER_TACKLE_LAG;
-        let Some(victim) = self.authority.tackle(player, reach)? else {
-            return Ok(Vec::new());
+        let dodged = self.authority.possession()
+            .and_then(|carrier| self.bot_memory.get(&carrier))
+            .is_some_and(|m| now < m.dodge_until);
+        let steal = if dodged { None } else { self.authority.tackle(player, reach)? };
+        let Some(victim) = steal else {
+            let Some(opponent) = self.trip_target(player, now) else {
+                return Ok(Vec::new());
+            };
+            self.sliding.remove(&player);
+            crate::soccer_bots::knock_down(&mut self.bot_memory, player, opponent, now);
+            return Ok(self.count(player, &[KNOCKDOWNS], &[PLAYER_KNOCKDOWNS]));
         };
         self.sliding.remove(&player);
         crate::soccer_bots::won_by_tackle(&mut self.bot_memory, player, victim, now);
@@ -1202,7 +1226,11 @@ impl SoccerService {
             });
         }
         self.bots_filled = true;
-        events.extend(self.line_up_humans()?);
+        // Only the solo opener uses the scene's spawn. Subsequent kickoffs must
+        // move the human with the bots (retail 76/1, frames 9511–9547).
+        if self.lobby {
+            events.extend(self.line_up_humans()?);
+        }
         let lined = crate::soccer_bots::line_up(&mut self.authority, &self.bots)?;
         events.extend(snapped(self.bot_poses(lined, true, 0.0)));
         Ok(events)
@@ -1211,7 +1239,7 @@ impl SoccerService {
     /// Seed the movement budget at each field player's own spot, not the single
     /// solo spawn. A restart or a side change moves the same players together.
     fn line_up_humans(&mut self) -> io::Result<Vec<ServiceEvent>> {
-        if !self.lobby {
+        if !self.bots_filled || !self.authority.config().bot_ai {
             return Ok(Vec::new());
         }
         let players = self.humans().collect();
@@ -1760,9 +1788,15 @@ impl SoccerService {
                     .authority
                     .player(player)
                     .is_some_and(|bot| bot.slot == crate::soccer_bots::KEEPER_SLOT);
-                if kind == KickKind::Shot && !keeper {
-                    self.count(player, &[SHOTS], &[]);
-                    shot = true;
+                if !keeper {
+                    // A field player is still following through after a block. Without this
+                    // two nearby bots can intercept and re-kick on every simulation tick.
+                    self.bot_memory.entry(player).or_default().down_until =
+                        self.authority.server_time() + KICK_HOLD;
+                    if kind == KickKind::Shot {
+                        self.count(player, &[SHOTS], &[]);
+                        shot = true;
+                    }
                 }
                 if self.setup.is_some() {
                     // L955: a kick ends any slide still playing (its states would cut the kick).
@@ -1817,7 +1851,7 @@ impl SoccerService {
                 continue;
             }
             let landed = self.land_tackle(player)?;
-            if !landed.is_empty() {
+            if self.authority.possession() == Some(player) {
                 // Its free and acquire are out: the change below must not send them again.
                 before_possession = self.authority.possession();
                 previous_holder = self.last_holder;
@@ -1828,7 +1862,7 @@ impl SoccerService {
         let toucher = self.authority.last_touch();
         let carried = self.authority.ball_velocity();
         let passed_to = self.authority.live_pass();
-        // A diving keeper is stationary, not knocked down: it can still make the save.
+        // Keepers can save during a dive. Field players must finish getting up or kicking.
         let memory = &self.bot_memory;
         self.authority.advance_with(dt, |id, slot| {
             slot == crate::soccer_bots::KEEPER_SLOT
@@ -1859,13 +1893,17 @@ impl SoccerService {
         events.extend(counted);
         if self.authority.score() != before_score {
             let after = self.authority.score();
-            self.tally.last_goal_team = Some(u32::from(after[1] != before_score[1]));
-            events.push(ServiceEvent::Goal { score: after });
+            let scored = u32::from(after[1] != before_score[1]);
+            self.tally.last_goal_team = Some(scored);
+            // Retail frame 9507: the ball crosses +x at 253.81, goal end 1.
+            events.push(ServiceEvent::Goal {
+                end: u32::from(self.authority.attack_sign(scored) > 0.0),
+                scoring_team: scored,
+            });
             if self.setup.is_some() {
                 // L948: as live, the goal's ball carries the scoring team and leaves play, still
                 // moving (the client plays it into the net).
                 self.ball_live = false;
-                let scored = u32::from(after[1] != before_score[1]);
                 events.push(self.ball(scored as u8, carried, false));
                 // L949: as live, the conceding side's field bots are disappointed (states 48-50).
                 let downcast: Vec<(u64, u32)> = self
@@ -1882,7 +1920,10 @@ impl SoccerService {
                     events.push(self.show(bot, state, DISAPPOINTED_HOLD));
                 }
             }
-            if let Some(scorer) = toucher {
+            // An own goal changes the team score, not the defender's personal goal total.
+            if let Some(scorer) = toucher
+                && self.authority.player(scorer).is_some_and(|p| p.team == scored)
+            {
                 events.extend(self.count(scorer, &[], &[PLAYER_GOALS]));
             }
             events.extend(self.stages(&[16, 17]));
@@ -2059,8 +2100,8 @@ impl SoccerService {
         }
         words[12] = state;
         words[13] = players;
-        // As sent live: 1 once kicked off; 17 leaves its 0xFFFFFFFF at the first goal.
-        words[16] = u32::from(self.kicked_off);
+        // Retail frames 6302/6421/6452: word 16 flips at step 11, not after step 12.
+        words[16] = u32::from(self.kicked_off || matches!(state, 11 | 12));
         words[17] = if self.tally.last_goal_team.is_some() { 0 } else { u32::MAX };
         ServiceEvent::Setup(SoccerPacket::UpdateGameState { words })
     }
@@ -2188,14 +2229,18 @@ impl SoccerService {
                     // and goes out as the server moves it (76/4).
                     self.ball_effect = kick_style(kind == KickKind::Shot, request.aux).1;
                     self.ball_sent_at = self.authority.server_time();
-                    return Ok(vec![
+                    let mut events = vec![
                         ServiceEvent::FreeBall {
                             position: self.authority.ball_position(),
                             scale: FREE_BALL_SCALE,
                             previous: request.player,
                         },
                         self.ball(IN_PLAY, self.authority.ball_velocity(), false),
-                    ]);
+                    ];
+                    if kind == KickKind::Shot {
+                        events.push(self.step(12, self.player_count()));
+                    }
+                    return Ok(events);
                 }
                 Ok(vec![ServiceEvent::Impulse {
                     player: request.player,

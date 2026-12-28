@@ -3,7 +3,7 @@
 use std::collections::BTreeMap;
 
 pub const BOSS: u64 = 9_500_000_724;
-pub const CHEST: u64 = 100_000_095_467;
+pub const CHEST: u64 = 100_000_095_468;
 // 2fhn8kePbKQ 354/510/1254/2154; NJHypBoFXY4 0/156/186/198/294.
 // (R) Quarter-hour alignment, end of the ordinary attack, failure deadline,
 // health, throw recovery and chest lifetime are reconstructed, not a fixed win time.

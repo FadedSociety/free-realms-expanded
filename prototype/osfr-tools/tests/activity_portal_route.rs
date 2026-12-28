@@ -19,6 +19,10 @@ use std::{fs, path::PathBuf};
 mod content_copy;
 #[path = "common/field_battle_fixture.rs"]
 mod field_battle_fixture;
+#[path = "support/fishing_packets.rs"]
+mod fishing_packets;
+#[path = "support/scratch.rs"]
+mod scratch;
 use field_battle_fixture::{battles, decode_list};
 
 const LAKESHORE: [f32; 3] = [-733.952, 9.09, 945.973];
@@ -623,4 +627,294 @@ fn reload_battles_keeps_chess_soccer_and_card_rows() {
         at_startup,
         "reload publishes the startup list"
     );
+}
+
+mod release_matrix {
+    use super::*;
+    use field_battle_fixture::{go, i32_at, read_json, switch_job};
+    use fishing_packets::lifecycle;
+    use osfr_tools::{
+        activity_portal::{LiveRow, load_live},
+        inventory::Inventory,
+        profiles::load_curves,
+        recipes::RecipeCatalog,
+    };
+    use serde_json::Value;
+    use std::{collections::BTreeMap, path::Path};
+
+    // Client 00be63e0 / 00cea720: a replacement list per tunnel, then a strip per category.
+    // The shared decoder checks the variable-length rows, including the hidden field battles.
+    fn menu(out: &Outcome, live: &[LiveRow]) -> BTreeMap<u32, bool> {
+        let packets = lists(out);
+        assert_eq!(packets.len(), 2);
+        let mut expected_rows: BTreeMap<_, _> = live.iter().map(|row| (row.id, row)).collect();
+        let mut joins = BTreeMap::new();
+        for (entry, packet) in [1, 2].into_iter().zip(packets) {
+            assert_eq!(i32_at(packet, 4), entry);
+            let mut offset = 12;
+            for row in decode_list(packet) {
+                if row.category == 99 {
+                    continue; // The server-only field rows follow the live rows.
+                }
+                let id = row.id;
+                let expected = expected_rows
+                    .remove(&id)
+                    .unwrap_or_else(|| panic!("unknown or repeated activity {id} in Games"));
+                assert_eq!(expected.entry_type, entry as u32, "tunnel for {id}");
+                assert_eq!(row.category, expected.category, "tile for {id}");
+                assert_eq!(row.name, expected.name_id, "name for {id}");
+                assert_eq!(row.title, expected.display_name_id, "title for {id}");
+                assert_eq!(row.icon, expected.image_set_id, "icon for {id}");
+                assert_eq!(
+                    row.description, expected.display_description_id,
+                    "detail for {id}"
+                );
+                assert_eq!(row.difficulty, expected.difficulty, "difficulty for {id}");
+                // No featured windows. TutorialActivityId follows their count and ContentId
+                // follows both length-prefixed art filenames and Difficulty.
+                let end = offset + 78 + expected.detail_image.len() + expected.thumbnail_image.len();
+                assert_eq!(i32_at(packet, offset + 36), entry, "entry for {id}");
+                assert_eq!(
+                    i32_at(packet, offset + 49) as u32,
+                    expected.tutorial_activity_id,
+                    "tutorial for {id}"
+                );
+                assert_eq!(
+                    i32_at(packet, end - 12) as u32,
+                    expected.content_id,
+                    "content for {id}"
+                );
+                offset = end;
+                joins.insert(id, row.can_join);
+            }
+        }
+        assert!(expected_rows.is_empty(), "missing rows: {:?}", expected_rows.keys());
+        for row in live.iter().filter(|r| r.tutorial_activity_id != 0) {
+            assert!(joins.contains_key(&row.tutorial_activity_id), "missing tutorial for {}", row.id);
+        }
+        joins
+    }
+
+    // Build one eligible save. Each Play gets its own session clone, so a single craft's
+    // ingredients suffice and no preceding match, job switch, or reward can affect another row.
+    fn trained(root: &Path, fresh: &Gameplay, player: &CharacterState) -> Gameplay {
+        let mut save = fresh.state();
+        let jobs = save.profiles.as_mut().unwrap();
+        let curves = load_curves(root).unwrap();
+        for job in [COMBAT_JOB, 4, 14, 16, 45, 48] {
+            jobs.unlocked.insert(job);
+            jobs.experience.insert(job, curves[&job].xp_for(20));
+        }
+        let mut ingredients = BTreeMap::new();
+        for recipe in RecipeCatalog::load_runtime(root).unwrap().records {
+            if let (Some(id), Some(_)) = (recipe.recipe_id, recipe.minigame_id) {
+                save.learned_recipes.insert(id);
+                for item in recipe.ingredients {
+                    let count = ingredients.entry(item.definition_id).or_insert(0);
+                    *count = (*count).max(item.count);
+                }
+            }
+        }
+        let mut bag = Inventory::load(root, Some(save.inventory)).unwrap();
+        bag.grant_bundle(0, &ingredients.into_iter().collect::<Vec<_>>()).unwrap();
+        save.inventory = bag.state().clone();
+        let mut game = Gameplay::load(root, Some(save)).unwrap();
+        game.initialize_world(player, 500).unwrap();
+        game.handle_in_world(&switch_job(COMBAT_JOB), player, 600).unwrap();
+        assert_eq!(game.active_profile(), Some(COMBAT_JOB));
+        game
+    }
+
+    fn packet<'a>(out: &'a Outcome, head: &[u8], id: u32) -> &'a [u8] {
+        let mut matches = out.replies.iter().filter(|p| p.starts_with(head));
+        let reply = matches.next().unwrap_or_else(|| {
+            panic!("activity {id}: missing {head:?}; {}", chat_text(out))
+        });
+        assert!(matches.next().is_none(), "activity {id}: repeated {head:?}");
+        reply
+    }
+
+    fn refused(fresh: &Gameplay, player: &CharacterState, row: &LiveRow) {
+        let id = row.id;
+        let mut game = fresh.clone();
+        let out = game.handle_in_world(&play(id), player, 1_000).unwrap();
+        assert!(!out.changed && out.zoning.is_none() && out.scene_zoning.is_none(), "{id}");
+        assert_eq!(game.state(), fresh.state(), "refused Play changed save for {id}");
+        match row.category {
+            10 => assert!(chat_text(&out).contains("Switch to a combat job"), "{id}"),
+            16 => assert!(chat_text(&out).contains("without a car"), "{id}"),
+            26 => assert!(chat_text(&out).contains("Treasure War is not open yet.")),
+            // 147/2 JoinFailedYouAreMissingProfile (client CodeStringMappings.txt).
+            _ => assert_eq!(&packet(&out, &[147, 0, 2], id)[3..], &116_214u32.to_le_bytes(), "{id}"),
+        }
+    }
+
+    fn arrive(player: &CharacterState, game: &Gameplay) -> CharacterState {
+        let zone = game.current_zone().unwrap();
+        CharacterState {
+            guid: player.guid,
+            zone_id: zone.zone_id,
+            position: zone.position,
+            rotation: zone.rotation,
+        }
+    }
+
+    // The client reads a count and bundle ids: inline on vehicle cards, in 39/44 otherwise.
+    const BOTH_SCROLLS: [u8; 12] = [2, 0, 0, 0, 78, 0, 0, 0, 81, 0, 0, 0];
+
+    // The garage waits for Go before zoning. Karts instead register on Ready, before Loaded;
+    // their 41/108 carries the player GUID (not the battle card's trailing zero).
+    fn drive(game: &mut Gameplay, player: &CharacterState, row: &LiveRow, mut out: Outcome, karts: &Value) {
+        let id = row.id;
+        game.dress_offers(&mut out.replies, 0, <[u8]>::to_vec, false);
+        let details = packet(&out, &[41, 0, 114, 0], id);
+        assert!(details.ends_with(&BOTH_SCROLLS), "vehicle Buy panel for {id}");
+        let mut start = go(details);
+        start[12..20].copy_from_slice(&player.guid.to_le_bytes());
+        if row.entry_type == 1 {
+            assert!(out.scene_zoning.is_none());
+            assert_eq!(&packet(&out, &[41, 0, 107, 0], id)[4..12], &details[4..12]);
+            let entered = game.handle_in_world(&start, player, 1_100).unwrap();
+            assert_eq!(entered.scene_zoning.as_ref().unwrap().scene, "sg_racing_garage");
+            assert_eq!(&packet(&entered, &[41, 0, 2, 0], id)[4..12], &details[4..12]);
+            return;
+        }
+        let kart = karts["rows"].as_array().unwrap().iter()
+            .find(|k| k["game_id"] == row.content_id).unwrap();
+        assert_eq!(out.scene_zoning.as_ref().unwrap().scene, kart["track"].as_str().unwrap(), "{id}");
+        let before_ads = details.len() - BOTH_SCROLLS.len();
+        assert_eq!(i32_at(details, before_ads - 19) as u32, row.content_id, "{id}");
+        let active = game.state().kart_entry.unwrap().active.unwrap();
+        assert_eq!(active.row, Some(row.content_id), "{id}");
+        let driver = arrive(player, game);
+        let ready = game.kart_ready_stream().unwrap().unwrap();
+        assert!(ready.iter().any(|p| p.starts_with(&[41, 0, 2, 0]) && p[4..12] == details[4..12]));
+        let mut register = vec![33, 0, 9, 0];
+        register.extend(player.guid.to_le_bytes());
+        register.extend([0; 8]);
+        let grid = game.handle_in_world(&register, &driver, 1_100).unwrap();
+        packet(&grid, &[33, 0, 34, 0], id);
+        assert!(grid.replies.iter().any(|p| p.starts_with(&[33, 0, 11, 0])), "{id}");
+        let loaded = game.initialize_world(&driver, 1_200).unwrap();
+        assert_eq!(&packet(&loaded, &[41, 0, 107, 0], id)[4..12], &details[4..12]);
+        let started = game.handle_in_world(&start, &driver, 1_300).unwrap();
+        assert_eq!(&packet(&started, &[39, 0, 17], id)[3..7], &details[4..8]);
+        if let Some(script) = kart["client_script"].as_str() {
+            assert!(!grid.replies.iter().any(|p| p.starts_with(&[47, 0, 7])));
+            let launch = packet(&started, &[47, 0, 7], id);
+            assert_eq!(&launch[7..7 + script.len()], script.as_bytes(), "{id}");
+        }
+    }
+
+    fn start_offer(game: &mut Gameplay, player: &CharacterState, id: u32, expected: u32, mut out: Outcome, card: bool) {
+        game.dress_offers(&mut out.replies, 0, <[u8]>::to_vec, false);
+        let offer = packet(&out, &[39, 0, 16], id);
+        let ad = packet(&out, &[39, 0, 44], id);
+        assert_eq!(&ad[3..15], &offer[3..15], "Buy panel attached to wrong offer for {id}");
+        assert_eq!(&ad[19..], &BOTH_SCROLLS, "Buy panel for {id}");
+        let instance = i32_at(offer, 3);
+        assert_eq!(i32_at(offer, 11) as u32, expected, "39/16 for {id}");
+        if card {
+            // The type-16 client's Start button is enabled by the ticket, not the offer.
+            let ticket = game.handle_in_world(&lifecycle(37, instance), player, 1_300).unwrap();
+            assert_eq!(&packet(&ticket, &[39, 0, 40], id)[3..15], &offer[3..15]);
+        }
+        let started = game.handle_in_world(&lifecycle(5, instance), player, 1_400).unwrap();
+        assert_eq!(&packet(&started, &[39, 0, 17], id)[3..15], &offer[3..15], "Go for {id}");
+    }
+
+    #[test]
+    fn release_games_window_routes_every_live_play() {
+        let scratch = scratch::Scratch::new("games-matrix");
+        let root = scratch.path();
+        content_copy::copy_release(root);
+        let player = Gameplay::initial_character(root, CharacterState { guid: 7_105, ..character() }).unwrap();
+        let live = load_live(root).unwrap();
+        let mut tiles: Vec<_> = live.iter().map(|r| r.category).collect();
+        tiles.sort_unstable();
+        tiles.dedup();
+        assert_eq!(tiles, [10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 26]);
+        let doors = read_json(&root.join("entrances.json"));
+        let soccer = read_json(&root.join("soccer.json"));
+        let ships = read_json(&root.join("ship_combat.json"));
+        let karts = read_json(&root.join("kart_rows.json"));
+        let mail = read_json(&root.join("mail_sorting.json"));
+        let mut fresh = Gameplay::load(root, None).unwrap();
+        let entry = fresh.initialize_world(&player, 500).unwrap();
+        let initial = menu(&entry, &live);
+        let mut eligible = trained(root, &fresh, &player);
+        let refreshed = eligible.handle_in_world(&REFRESH, &player, 900).unwrap();
+        let unlocked = menu(&refreshed, &live);
+        let treasure = live.iter().find(|r| r.id == 1078).unwrap();
+        assert_eq!((treasure.category, treasure.content_id), (26, 727));
+        assert!(live.iter().any(|r| (r.id, r.category, r.content_id) == (1048, 16, 277)));
+
+        for row in &live {
+            let id = row.id;
+            let postman = row.category == 18 && (mail["game_id"] == row.content_id
+                || mail["games"].as_array().unwrap().iter().any(|g| g["game_id"] == row.content_id));
+            let locked = matches!(row.category, 10 | 12 | 14 | 15 | 19 | 21 | 26)
+                || postman || (row.category == 16 && row.entry_type == 1);
+            assert_eq!(initial[&id], !locked, "new player: tile {} row {id}", row.category);
+            assert_eq!(unlocked[&id], row.category != 26, "trained player: tile {} row {id}", row.category);
+            if locked {
+                refused(&fresh, &player, row);
+            }
+            if row.category == 26 {
+                continue; // The shipping refusal above and the private open fixture below.
+            }
+            let mut game = if locked { eligible.clone() } else { fresh.clone() };
+            let played = game.handle_in_world(&play(id), &player, 1_000)
+                .unwrap_or_else(|err| panic!("Play {id}: {err}"));
+            match row.category {
+                10 => {
+                    // Play goes straight to the fight behind the named door, not the field
+                    // battle it might count as. There is no extra Go on this path.
+                    let door = doors["entrances"].as_array().unwrap().iter()
+                        .find(|d| d["kind"] == "door" && d["name_id"] == row.name_id).unwrap();
+                    let zone = played.zoning.as_ref().unwrap_or_else(|| panic!("battle {id}: {}", chat_text(&played)));
+                    assert_eq!(door["scene"], zone.name, "arena for {id}");
+                    let active = game.state().encounter.unwrap().active.unwrap();
+                    assert_eq!(door["fight"], active.encounter_id, "fight for {id}");
+                    assert_eq!(active.return_location, player, "return for {id}");
+                }
+                16 if row.entry_type == 1 || karts["rows"].as_array().unwrap().iter()
+                    .any(|k| k["game_id"] == row.content_id) =>
+                {
+                    drive(&mut game, &player, row, played, &karts);
+                }
+                13 | 16 | 20 | 22 => {
+                    let scene = &played.scene_zoning.as_ref()
+                        .unwrap_or_else(|| panic!("scene {id}: {}", chat_text(&played))).scene;
+                    let expected = match row.category {
+                        // Standalone Gameplay plays a solo map; the World owns the queue.
+                        20 => ships["arenas"].as_array().unwrap().iter().find(|a| a["scene"] == *scene)
+                            .unwrap()["minigame_id"].as_u64().unwrap() as u32,
+                        // Live soccer ContentIds are not the service's match ids.
+                        22 => soccer["games"].as_array().unwrap().iter().find(|s| s["name_id"] == row.name_id)
+                            .unwrap()["id"].as_u64().unwrap() as u32,
+                        _ => row.content_id,
+                    };
+                    let visitor = arrive(&player, &game);
+                    let loaded = game.initialize_world(&visitor, 1_200).unwrap();
+                    start_offer(&mut game, &visitor, id, expected, loaded, false);
+                }
+                11 | 12 | 14 | 15 | 17 | 18 | 19 | 21 | 23 | 24 => {
+                    start_offer(&mut game, &player, id, row.content_id, played, row.category == 11);
+                }
+                other => panic!("unmapped Games tile {other}, activity {id}"),
+            }
+        }
+
+        // Open only the disposable release copy, after both shipping menus and refusal.
+        let path = root.join("treasure_war.json");
+        let mut config = read_json(&path);
+        config["open"] = Value::Bool(true);
+        fs::write(path, serde_json::to_vec(&config).unwrap()).unwrap();
+        let mut qa = Gameplay::load(root, None).unwrap();
+        let entry = qa.initialize_world(&player, 500).unwrap();
+        assert!(menu(&entry, &live)[&treasure.id]);
+        let offered = qa.handle_in_world(&play(treasure.id), &player, 1_000).unwrap();
+        start_offer(&mut qa, &player, treasure.id, treasure.content_id, offered, false);
+    }
 }

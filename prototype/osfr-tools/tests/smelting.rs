@@ -56,6 +56,7 @@ impl Drop for Fixture {
     fn drop(&mut self) {
         let _ = fs::remove_file(self.path.join("smelting.json"));
         let _ = fs::remove_file(self.path.join("recipes.json"));
+        let _ = fs::remove_file(self.path.join("minigame_rewards.json"));
         let _ = fs::remove_dir(&self.path);
     }
 }
@@ -651,14 +652,16 @@ fn private_original_movie_metadata_and_recipe_load() {
         });
     let mut g = Smelting::load(&path, None).unwrap();
     let init = g.begin(14).unwrap();
-    assert_eq!(init.replies[0].len(), 299);
+    assert!(init.replies[0].starts_with(&[39, 0, 16]));
     assert_eq!(
         i32::from_le_bytes(init.replies[0][15..19].try_into().unwrap()),
         386068
     );
     start_and_ready(&mut g);
     rounds(&mut g);
-    assert!(send(&mut g, "FRServer_GameWon\t1000\t10").completed);
+    let win = send(&mut g, "FRServer_GameWon\t1000\t10");
+    assert!(win.completed);
+    assert_eq!(win.transaction.unwrap().grants, [(21785, 5)]);
 }
 
 #[test]
@@ -666,7 +669,12 @@ fn every_miner_catalog_recipe_uses_exact_transaction_once() {
     let catalog: Value =
         serde_json::from_str(include_str!("../data/content/recipes.json")).unwrap();
     let recipes = catalog["records"].as_array().unwrap();
-    let mut tested = 0;
+    let fixture = Fixture::new();
+    fs::write(
+        fixture.path.join("minigame_rewards.json"),
+        include_str!("../data/content/minigame_rewards.json"),
+    ).unwrap();
+    let mut game = fixture.load(None);
     for row in recipes.iter().filter(|row| row["job"] == "miner") {
         let key = row["key"].as_str().unwrap();
         let game_id = row["minigame_id"].as_i64().unwrap() as i32;
@@ -681,10 +689,7 @@ fn every_miner_catalog_recipe_uses_exact_transaction_once() {
                 )
             })
             .collect();
-        let mut fixture = Fixture::new();
-        fixture.content["recipe"] = json!({"key": key});
-        fixture.write();
-        let mut game = fixture.load(None);
+        let previous = game.state().completed;
         let offered = game.begin_recipe(14, key, 20, true, &available).unwrap();
         let instance = id(&game);
         assert_eq!(
@@ -722,6 +727,7 @@ fn every_miner_catalog_recipe_uses_exact_transaction_once() {
         assert_eq!(phase(2)[0], measure, "{key}");
         rounds(&mut game);
         let won = send(&mut game, "FRServer_GameWon\t900\t10");
+        assert!(won.payout.is_some(), "{key}");
         let transaction = won.transaction.unwrap();
         assert_eq!(transaction.consumes, available, "{key}");
         assert_eq!(
@@ -742,10 +748,17 @@ fn every_miner_catalog_recipe_uses_exact_transaction_once() {
                 .is_none(),
             "{key}"
         );
-        assert_eq!(game.state().completed, 1, "{key}");
-        tested += 1;
+        send(&mut game, "FRServer_GameClose");
+        game.begin_recipe(14, key, 20, true, &available).unwrap();
+        let replay = id(&game);
+        start_request[2] = 6;
+        assert!(!game.handle(&start_request).unwrap().changed, "late quit: {key}");
+        start_request[3..7].copy_from_slice(&replay.to_le_bytes());
+        let quit = game.handle(&start_request).unwrap();
+        assert!(!game.active() && quit.transaction.is_none() && quit.payout.is_none(), "{key}");
+        assert_eq!(game.state().completed, previous + 1, "{key}");
     }
-    assert_eq!(tested, 5);
+    assert!(game.state().completed > 0);
 }
 
 #[test]

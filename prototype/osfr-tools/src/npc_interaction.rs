@@ -449,6 +449,9 @@ struct ActiveInteraction {
     /// (R) The 26/3 this Talk actually sent, so a 26/6 can only replay what the client was
     /// shown. Cleared with the interaction.
     dialogue: Option<OpenDialogue>,
+    /// The client echoes EndDialog while handing off to another page or a menu.
+    /// Only the next 26/4 belongs to that handoff, not to the player leaving.
+    close_echo_expected: bool,
 }
 
 /// The rows one Talk 26/3 carried and the page body behind each explainer row.
@@ -461,11 +464,6 @@ struct OpenDialogue {
     rows: Vec<[u32; 5]>,
     /// The explainer rows among them, with the body each one opens.
     pages: Vec<ExplainTopic>,
-    /// (R) T844: a page replay answered the row with the dialog close, and the client
-    /// echoes that close (handler `00aa0870` -> `009f6890` sends its own 26/4 while it
-    /// hides) before the page 26/3 can be shown again. That echo is not the player
-    /// leaving, so it must not end the interaction; the next 26/4 is the player's.
-    close_echo_expected: bool,
 }
 
 #[derive(Deserialize)]
@@ -980,6 +978,10 @@ impl NpcInteraction {
         unknown
     }
 
+    pub(crate) fn has_challenges(&self, npc: u64) -> bool {
+        self.content.challenge_gates.contains_key(&npc)
+    }
+
     /// L937: list each `(giver, challenge id, label locale id)` in the giver's menu. Returns the
     /// givers that are not NPC content, like [`Self::set_race_gates`].
     pub fn set_challenge_gates(&mut self, offers: &[(u64, u32, u32)]) -> Vec<u64> {
@@ -1146,6 +1148,7 @@ impl NpcInteraction {
             options: options.clone(),
             shop_open: false,
             dialogue: None,
+            close_echo_expected: false,
         });
         Ok(InteractionMenu {
             npc_id,
@@ -1221,7 +1224,13 @@ impl NpcInteraction {
             NpcAction::BuyCardPack { item_id, coins } => {
                 Ok(NpcSelection::BuyCardPack { item_id, coins })
             }
-            NpcAction::DigSite { game } => Ok(NpcSelection::DigSite(game)),
+            NpcAction::DigSite { game } => {
+                // An abandoned or advanced quest can leave its old menu on screen.
+                if !quests.as_deref().is_some_and(|q| q.wants_dig(npc_id, game)) {
+                    return Err(NpcInteractionError::InvalidOption);
+                }
+                Ok(NpcSelection::DigSite(game))
+            }
             NpcAction::Fish => Ok(NpcSelection::Fish),
             NpcAction::TowerDefense { game } => Ok(NpcSelection::TowerDefense(game)),
             NpcAction::Pirates { arena } => Ok(NpcSelection::Pirates(arena)),
@@ -1481,8 +1490,8 @@ impl NpcInteraction {
                 runtime_guid,
                 rows,
                 pages,
-                close_echo_expected: false,
             });
+            active.close_echo_expected = false;
         }
     }
 
@@ -1507,7 +1516,7 @@ impl NpcInteraction {
             .iter()
             .find(|topic| topic.response_id == response_id)?
             .body_string_id;
-        dialogue.close_echo_expected = true;
+        active.close_echo_expected = true;
         Some(DialoguePage {
             content_key: active.npc_id,
             runtime_guid: dialogue.runtime_guid,
@@ -1534,15 +1543,18 @@ impl NpcInteraction {
         self.foreign_click
     }
 
-    /// (R) T844: consume the client's echo of the dialog close the server sent to re-show
-    /// a greeter page. The reliable channel delivers that echo before the re-shown dialog
-    /// can send another 26/6, so the first close after a page is the echo and the next one
-    /// is the player leaving. A close with no page replay pending is never swallowed.
+    /// A postbox replaces its dialogue with this actor's 26/9. Even an automatic
+    /// single-option 26/10 arrives after the client echoes the preceding close.
+    pub(crate) fn expect_menu_close_echo(&mut self, actor: u64) {
+        if let Some(active) = &mut self.active
+            && active.runtime_guid == Some(actor)
+        {
+            active.close_echo_expected = true;
+        }
+    }
+
     pub(crate) fn take_dialog_close_echo(&mut self) -> bool {
-        self.active
-            .as_mut()
-            .and_then(|active| active.dialogue.as_mut())
-            .is_some_and(|dialogue| std::mem::take(&mut dialogue.close_echo_expected))
+        self.active.as_mut().is_some_and(|active| std::mem::take(&mut active.close_echo_expected))
     }
 
     /// End the offered menu once its choice committed. Refused choices keep it
@@ -1612,16 +1624,17 @@ impl NpcInteraction {
         active_job: Option<i32>,
     ) -> Option<u32> {
         let candidates = self.quest_candidates(npc_id, quests);
-        let in_job = |id: u32| {
-            active_job.is_none_or(|active| {
-                quests
-                    .required_profile(id)
-                    .is_none_or(|job| job == active)
-            })
+        // New quests precede replays. Within each group a matching job beats
+        // an unrestricted quest (Merigold's Chef request vs. her general intro).
+        // Without a selected job keep the giver's own order.
+        let rank = |id: u32| {
+            let priority = match active_job.zip(quests.required_profile(id)) {
+                Some((active, job)) if active == job => 0,
+                None => 1,
+                Some(_) => 2,
+            };
+            (quests.state().is_done(id), priority)
         };
-        // QF: a quest never done comes before a repeatable quest's next run, so a daily quest
-        // does not hide its giver's new ones; then the active job's quests first.
-        let rank = |id: u32| (quests.state().is_done(id), !in_job(id));
         (candidates.into_iter())
             .filter(|id| quests.can_offer(*id, npc_id))
             .min_by_key(|id| rank(*id))
@@ -1761,9 +1774,10 @@ impl NpcInteraction {
                 packs.iter().map(|&(item_id, name, coins)| (NpcAction::BuyCardPack { item_id, coins }, name)),
             );
         }
-        // (R) Likewise a dig: its row shows once the quest has reached the game step.
+        // A tripod has no speaker. Its single named action also performs the site click.
         if let (Some(&(game, name)), Some(engine)) = (self.content.dig_sites.get(&npc.npc_id), quests) {
-            if engine.wants_minigame(game) {
+            if engine.wants_dig(npc.npc_id, game) {
+                options.retain(|(action, _)| !matches!(action, NpcAction::Talk));
                 options.push((NpcAction::DigSite { game }, name));
             }
         }
@@ -1798,6 +1812,11 @@ impl NpcInteraction {
             .into_iter()
             .flatten()
         {
+            if options.iter().any(|(action, text)| {
+                *text == label && matches!(action, NpcAction::TurnInQuest { .. })
+            }) {
+                continue; // The completed quest has priority over a same-name replay.
+            }
             if id == crate::world_challenge::SHOOSHBOOMING {
                 options.retain(|(action, _)| !matches!(action, NpcAction::Talk));
                 if !crate::world_challenge::summit_unlocked(quests) {

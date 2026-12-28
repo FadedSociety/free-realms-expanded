@@ -245,12 +245,42 @@
       "animation_id": 2140,
       "source": "9YtorempHmc 03:24–26 and Dsk5NVq5YMU 04:18–22: legs out, back to the crate under the rope-bound arch. Crate 3617 directly behind him. dwarf_miner_m.adr amb_loop_05 sleep_sitting, not a pick swing."
     },
-    {"guid": 100000001974, "name": "Mojo", "animation_id": 1, "source": "eyC471gB4pY 4:28, 4:34, 4:48: stands with tail raised by the gate. Lazy Cat is the subtitle, not the crouching stalk pose."},
-    {"guid": 100000033417, "name": "Mistress Kala Mari", "keep_height": "On the raised pavement beside Ruby, 0.03 m below her and 0.77 m above the underlying ground grid.", "source": "vijdqjgQVvQ 3:54–4:02, same paved planter edge as Ruby (9500000527); FabledRealms.lua:3641."},
-    {"guid": 100000002978, "name": "Playground boy", "animation_id": 2100, "source": "4pEM5UFXWO4 5:20–5:24 and 5:46: legs forward on grass; model 689 amb_loop_01 is the seated child loop."},
-    {"guid": 100000003314, "name": "Dartmoor spur miner", "animation_id": 2100, "source": "Emmie UQNUNJ8mn6k 3:58: green shirt braced toward the exposed bank, flying chips at helmet height. Minimap near (-471,-112), not the TNT terrace. (R) mininghigh_loop for the raised impact, not inspectingrocks_loop."},
-    {"guid": 100000003301, "name": "Dartmoor wall miner", "animation_id": 2100, "source": "UQNUNJ8mn6k 104, kR06mJMnVSk 50–52, jFtFeInuKAU 46–48: active pick and flying chips on left wall above timber bend, not rock inspection. (R) High mining for the raised wall crystal."},
-    {"guid": 100000003302, "name": "Dartmoor overlook miner", "animation_id": 2110, "source": "UQNUNJ8mn6k 108–114: bent low impact with chips on right lip beyond rail. jFtFeInuKAU 50 shows raised backswing at same lip. (R) Low mining matches impact height."},
+    {
+      "guid": 100000001974,
+      "name": "Mojo",
+      "animation_id": 1,
+      "source": "eyC471gB4pY 4:28, 4:34, 4:48: stands with tail raised by the gate. Lazy Cat is the subtitle, not the crouching stalk pose."
+    },
+    {
+      "guid": 100000033417,
+      "name": "Mistress Kala Mari",
+      "keep_height": "On the raised pavement beside Ruby, 0.03 m below her and 0.77 m above the underlying ground grid.",
+      "source": "vijdqjgQVvQ 3:54–4:02, same paved planter edge as Ruby (9500000527); FabledRealms.lua:3641."
+    },
+    {
+      "guid": 100000002978,
+      "name": "Playground boy",
+      "animation_id": 2100,
+      "source": "4pEM5UFXWO4 5:20–5:24 and 5:46: legs forward on grass; model 689 amb_loop_01 is the seated child loop."
+    },
+    {
+      "guid": 100000003314,
+      "name": "Dartmoor spur miner",
+      "animation_id": 2100,
+      "source": "Emmie UQNUNJ8mn6k 3:58: green shirt braced toward the exposed bank, flying chips at helmet height. Minimap near (-471,-112), not the TNT terrace. (R) mininghigh_loop for the raised impact, not inspectingrocks_loop."
+    },
+    {
+      "guid": 100000003301,
+      "name": "Dartmoor wall miner",
+      "animation_id": 2100,
+      "source": "UQNUNJ8mn6k 104, kR06mJMnVSk 50–52, jFtFeInuKAU 46–48: active pick and flying chips on left wall above timber bend, not rock inspection. (R) High mining for the raised wall crystal."
+    },
+    {
+      "guid": 100000003302,
+      "name": "Dartmoor overlook miner",
+      "animation_id": 2110,
+      "source": "UQNUNJ8mn6k 108–114: bent low impact with chips on right lip beyond rail. jFtFeInuKAU 50 shows raised backswing at same lip. (R) Low mining matches impact height."
+    },
     {
       "guid": 100000004075,
       "name": null,
@@ -583,7 +613,6 @@
       "source": "FabledRealms_0_-20.gcnk, sg_shop_sidewalk_02.adr: both rendered and collision surfaces at Y -14.264."
     },
     {
-
       "guid": 9500000448,
       "name": "Bellis",
       "keep_height": "stands level with the 2014 placement wc_table_02.adr (2.2 m away, -0.02 m), 0.8 m above the baked floor: that is its floor, which the bake has no collision for",
@@ -4003,7 +4032,6 @@
       ],
       "source": "sg_practicedummy_nodes_01.adr: no walk, run, emote, fidget or combat clip"
     },
-
     {
       "model_ids": [
         419
@@ -4376,7 +4404,6 @@
       ],
       "source": "sh_sign01_fisherman.agr: no walk, run, emote, fidget or combat clip"
     },
-
     {
       "model_ids": [
         1049
@@ -5259,7 +5286,6 @@
       ],
       "source": "hsg_wanted_poster_01.adr: no walk, run, emote, fidget or combat clip"
     },
-
     {
       "model_ids": [
         4222
@@ -5284,7 +5310,6 @@
       ],
       "source": "hoverring_m_copter.adr: no walk, run, emote, fidget or combat clip"
     },
-
     {
       "model_ids": [
         4470
@@ -5374,6 +5399,30 @@
         4735
       ],
       "source": "hsg_rock_lump.adr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
+        2068
+      ],
+      "source": "hsg_trampoline_med_01.adr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
+        3199
+      ],
+      "source": "panthera_m_tiger_lava.adr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
+        3208
+      ],
+      "source": "panthera_m_sabertooth_stone.adr: no walk, run, emote, fidget or combat clip"
+    },
+    {
+      "model_ids": [
+        4448
+      ],
+      "source": "cybercycle_m_default.adr: no walk, run, emote, fidget or combat clip"
     }
   ]
 }

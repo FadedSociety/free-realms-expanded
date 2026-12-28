@@ -521,19 +521,23 @@ fn the_shipped_package_loads_and_offers_from_all_four_drivers() {
     // offers the derby, not because a test check noticed a missing file.
     let content = Shipped::new();
     let state = Gameplay::load(&content.0, None).unwrap().state();
-    for driver in [MAD_JACK, CRASH, BURT, RIP] {
+    for (driver, row, arena) in [
+        (DERBY_GATE, 39_i32, "sg_dm_arena"),
+        (MAD_JACK, 39, "sg_dm_arena"),
+        (CRASH, 39, "sg_dm_arena"),
+        (BURT, 40, "sh_dm_arena"),
+        (RIP, 41, "bw_dm_arena"),
+    ] {
         let mut gateway = gateway_at(&content, state.clone(), npc_position(driver));
         let menu = bodies(&click(&mut gateway, driver, NOW));
         let option = menu_option(&menu, DERBY_LABEL)
             .unwrap_or_else(|| panic!("driver {driver} offers the derby"));
         let entered = choose(&mut gateway, driver, option, NOW + 100);
         assert!(entered.gameplay_changed, "driver {driver}");
-        assert!(
-            arena_loaded(&mut gateway, &entered, NOW + 150)
-                .iter()
-                .any(|packet| packet.starts_with(&[39, 0, 16])),
-            "driver {driver} sends the native 39/16 offer"
-        );
+        let loaded = arena_loaded(&mut gateway, &entered, NOW + 150);
+        let offer = loaded.iter().find(|p| p.starts_with(&[39, 0, 16])).unwrap();
+        assert_eq!(offer[11..15], row.to_le_bytes(), "driver {driver}");
+        assert_eq!(gateway.gameplay().unwrap().current_zone().unwrap().name, arena);
         assert!(gateway.gameplay().unwrap().derby_active());
         // Retire the offer before the next driver so every gate is entered exactly once.
         let retired = gateway

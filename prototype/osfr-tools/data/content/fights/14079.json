@@ -15,9 +15,21 @@
   "place": {
     "zone": 1234,
     "arena": "sg_changeling_caverns_return",
-    "arrive": [258, 20.659, 339],
-    "heading": [1, 0, 0],
-    "exit_door": [377, 7.334, 194],
+    "arrive": [
+      258,
+      20.659,
+      339
+    ],
+    "heading": [
+      1,
+      0,
+      0
+    ],
+    "exit_door": [
+      377,
+      7.334,
+      194
+    ],
     "exit_requires_use": true
   },
   "rules": {
@@ -35,270 +47,1488 @@
   },
   "kinds": {
     "changeling": {
-      "definition_id": 1407901, "name": "Changeling", "name_id": 76118, "model_id": 239,
-      "rank": "minion", "nameplate": "hidden", "behaviour": {"notice": 11}
+      "definition_id": 1407901,
+      "name": "Changeling",
+      "name_id": 76118,
+      "model_id": 239,
+      "rank": "minion",
+      "nameplate": "hidden",
+      "behaviour": {
+        "notice": 11
+      }
     },
     "changeling_bruiser": {
-      "definition_id": 950190, "name": "Changeling Bruiser", "power_up_table": "darvon_bruiser", "name_id": 16785, "model_id": 239,
-      "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 12}
+      "definition_id": 950190,
+      "name": "Changeling Bruiser",
+      "power_up_table": "darvon_bruiser",
+      "name_id": 16785,
+      "model_id": 239,
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 12
+      }
     },
     "changeling_arcanus": {
-      "definition_id": 1301901, "name": "Changeling Arcanus", "name_id": 16181, "model_id": 234,
-      "rank": "normal", "nameplate": "normal", "behaviour": {"notice": 12}
+      "definition_id": 1301901,
+      "name": "Changeling Arcanus",
+      "name_id": 16181,
+      "model_id": 234,
+      "rank": "normal",
+      "nameplate": "normal",
+      "behaviour": {
+        "notice": 12
+      }
     },
     "bat": {
-      "definition_id": 1303201, "name": "Bat", "name_id": 2241, "model_id": 28, "texture_alias": "bat3",
-      "rank": "minion", "nameplate": "hidden", "behaviour": {"notice": 13, "move_speed": 7.5}
+      "definition_id": 1303201,
+      "name": "Bat",
+      "name_id": 2241,
+      "model_id": 28,
+      "texture_alias": "bat3",
+      "rank": "minion",
+      "nameplate": "hidden",
+      "behaviour": {
+        "notice": 13,
+        "move_speed": 7.5
+      }
     },
     "chest": {
-      "definition_id": 1407905, "name": "Treasure Chest", "name_id": 5091, "model_id": 151,
-      "rank": "object", "side": "ally",
+      "definition_id": 1407905,
+      "name": "Treasure Chest",
+      "name_id": 5091,
+      "model_id": 151,
+      "rank": "object",
+      "side": "ally",
       "interact": {
-        "cursor": 17, "single_use": true,
-        "chest": {"blocked_text_id": 424598, "open_animation": 1111, "opened_pose": 1301, "effect": 5596, "coins": 13, "announce_blocked": true, "blocked_while_targeted": true}
+        "cursor": 17,
+        "single_use": true,
+        "chest": {
+          "blocked_text_id": 424598,
+          "open_animation": 1111,
+          "opened_pose": 1301,
+          "effect": 5596,
+          "coins": 13,
+          "announce_blocked": true,
+          "blocked_while_targeted": true
+        }
       }
     },
     "cage": {
-      "definition_id": 1407902, "name": "Pixie Cage", "name_id": 20845, "model_id": 244,
-      "rank": "object", "max_health": 1, "nameplate": "hidden", "tags": ["cages"],
-      "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}
+      "definition_id": 1407902,
+      "name": "Pixie Cage",
+      "name_id": 20845,
+      "model_id": 244,
+      "rank": "object",
+      "max_health": 1,
+      "nameplate": "hidden",
+      "tags": [
+        "cages"
+      ],
+      "behaviour": {
+        "mode": "stationary",
+        "stance": {
+          "move": "hold",
+          "attack": null
+        }
+      }
     },
     "pixie": {
-      "definition_id": 1407903, "name": "Captured Pixie", "name_id": 73673, "model_id": 41,
-      "rank": "normal", "side": "ally", "nameplate": "hidden"
+      "definition_id": 1407903,
+      "name": "Captured Pixie",
+      "name_id": 73673,
+      "model_id": 41,
+      "rank": "normal",
+      "side": "ally",
+      "nameplate": "hidden"
     },
     "warning": {
-      "definition_id": 1407904, "name": "Darvon", "name_id": 17031, "model_id": 240,
-      "rank": "normal", "side": "ally", "nameplate": "normal"
+      "definition_id": 1407904,
+      "name": "Darvon",
+      "name_id": 17031,
+      "model_id": 240,
+      "rank": "normal",
+      "side": "ally",
+      "nameplate": "normal"
     },
     "darvon": {
-      "definition_id": 950192, "name": "Darvon", "name_id": 17031, "model_id": 240,
-      "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "boss_bar_hit_to_results": true,
+      "definition_id": 950192,
+      "name": "Darvon",
+      "name_id": 17031,
+      "model_id": 240,
+      "rank": "dungeon_boss",
+      "boss": true,
+      "nameplate": "normal",
+      "boss_bar_hit_to_results": true,
       "behaviour": {
         "notice": 10,
         "rules": [
-          {"id": "ninja", "when": {"engaged": {}}, "once": true, "do": [
-            {"say": {"text_id": 94176, "how": "bubble"}}
-          ]},
-          {"id": "bladestorm", "when": {"every": {"ms": 1000, "first_ms": 12000}},
-            "if": [{"target_within": 5}], "cooldown_ms": 20000, "do": [
-              {"signal": {"name": "storm"}},
-              {"stance": {"move": "hold", "attack": null}},
-              {"attack": {"id": "darvon_bladestorm"}},
-              {"attack": {"id": "darvon_bladestorm", "wait_ms": 2000}},
-              {"attack": {"id": "darvon_bladestorm", "wait_ms": 2000}},
-              {"attack": {"id": "darvon_bladestorm", "wait_ms": 2000}},
-              {"stance": {"move": "chase", "attack": "melee", "wait_ms": 2000}}
-          ]}
+          {
+            "id": "ninja",
+            "when": {
+              "engaged": {}
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 94176,
+                  "how": "bubble"
+                }
+              }
+            ]
+          },
+          {
+            "id": "bladestorm",
+            "when": {
+              "every": {
+                "ms": 1000,
+                "first_ms": 12000
+              }
+            },
+            "if": [
+              {
+                "target_within": 5
+              }
+            ],
+            "cooldown_ms": 20000,
+            "do": [
+              {
+                "signal": {
+                  "name": "storm"
+                }
+              },
+              {
+                "stance": {
+                  "move": "hold",
+                  "attack": null
+                }
+              },
+              {
+                "attack": {
+                  "id": "darvon_bladestorm"
+                }
+              },
+              {
+                "attack": {
+                  "id": "darvon_bladestorm",
+                  "wait_ms": 2000
+                }
+              },
+              {
+                "attack": {
+                  "id": "darvon_bladestorm",
+                  "wait_ms": 2000
+                }
+              },
+              {
+                "attack": {
+                  "id": "darvon_bladestorm",
+                  "wait_ms": 2000
+                }
+              },
+              {
+                "stance": {
+                  "move": "chase",
+                  "attack": "melee",
+                  "wait_ms": 2000
+                }
+              }
+            ]
+          }
         ]
       }
     }
   },
   "actors": {
-    "entry_1": {"definition": "changeling", "at": [289, 18.981, 336], "heading": -1.57},
-    "entry_2": {"definition": "changeling", "at": [292, 19.536, 341], "heading": -1.57},
-    "entry_3": {"definition": "changeling", "at": [294, 19.523, 337], "heading": -1.57},
-    "ledge_1": {"definition": "changeling", "at": [288, 24.135, 362], "heading": 3.14},
-    "ledge_2": {"definition": "changeling", "at": [291, 24.297, 366], "heading": 3.14},
-    "ledge_3": {"definition": "changeling", "at": [289, 24.509, 370], "heading": 3.14},
-    "rim_1": {"definition": "changeling", "at": [292, 24.737, 382], "heading": 3.14},
-    "rim_2": {"definition": "changeling", "at": [295, 24.815, 385], "heading": 3.14},
-    "pit_bruiser": {"definition": "changeling_bruiser", "at": [268, 17.225, 384], "heading": 1.57},
-    "pit_1": {"definition": "changeling", "at": [263, 17.036, 387], "heading": 1.57},
-    "pit_2": {"definition": "changeling", "at": [260, 17.225, 384], "heading": 1.57},
-    "cage_1": {"definition": "cage", "at": "pit"},
-    "pixie_1": {"definition": "pixie", "at": [276, 17.314, 393], "dormant": true},
-
-    "sentries_1": {"definition": "changeling_bruiser", "at": "sentries", "heading": -1.57},
-    "sentries_2": {"definition": "changeling_bruiser", "at": [323, 22.704, 374], "heading": -1.57},
-    "descent": {"definition": "changeling", "at": [334, 17.311, 358]},
-    "alcove_mage": {"definition": "changeling_arcanus", "at": [334, 12.668, 338]},
-    "alcove_bat": {"definition": "bat", "at": [332, 13.113, 330]},
-    "cage_2": {"definition": "cage", "at": "alcove"},
-    "pixie_2": {"definition": "pixie", "at": [320, 13.62, 330], "dormant": true},
-    "bend_1": {"definition": "changeling", "at": [354, 12.471, 324], "heading": -1.57},
-    "bend_2": {"definition": "changeling", "at": [358, 12.82, 319]},
-    "bend_3": {"definition": "changeling", "at": [354, 13.175, 312]},
-    "bend_4": {"definition": "changeling", "at": [358, 13.931, 308]},
-    "bend_5": {"definition": "changeling", "at": [360, 16.261, 291]},
-
-    "rise_1": {"definition": "changeling_bruiser", "at": [393, 20.732, 288], "heading": -1.57},
-    "rise_2": {"definition": "changeling_bruiser", "at": [398, 20.785, 291], "heading": -1.57},
-    "gallery_mage_1": {"definition": "changeling_arcanus", "at": [386, 24.871, 310], "heading": 3.14},
-    "gallery_chest": {"definition": "chest", "at": [396, 24.395, 328], "heading": 3.14},
-    "gallery_bat": {"definition": "bat", "at": [395, 24.363, 331], "heading": 3.14},
-    "gallery_mage_2": {"definition": "changeling_arcanus", "at": [399, 24.397, 329], "heading": 3.14},
-    "cage_3": {"definition": "cage", "at": "gallery"},
-    "pixie_3": {"definition": "pixie", "at": [388, 24.972, 332], "dormant": true},
-    "loop": {"definition": "changeling", "at": [430, 16.301, 303]},
-    "loop_bat": {"definition": "bat", "at": [428, 16.537, 297]},
-    "loop_mage": {"definition": "changeling_arcanus", "at": [427, 19.156, 290]},
-
-    "warning": {"definition": "warning", "at": "warning", "dormant": true, "scale": 1.3},
-    "slope_1": {"definition": "changeling", "at": [409, 20.538, 243]},
-    "slope_2": {"definition": "changeling", "at": [406, 16.084, 234]},
-    "slope_bruiser": {"definition": "changeling_bruiser", "at": [408, 11.958, 227]},
-    "slope_3": {"definition": "changeling", "at": [409, 10.756, 222]},
-    "turn_1": {"definition": "changeling", "at": [414, 12.384, 200]},
-    "turn_2": {"definition": "changeling", "at": [417, 13.304, 193]},
-    "turn_bat": {"definition": "bat", "at": [420, 13.999, 187]},
-    "turn_mage": {"definition": "changeling_arcanus", "at": [421, 14.281, 181]},
-    "hall_bruiser": {
-      "definition": "changeling_bruiser", "at": [390, 7.791, 177], "heading": 1.57,
-      "behaviour": {"notice": 12, "rules": [
-        {"id": "rock", "when": {"every": {"ms": 1000, "first_ms": 7000}},
-          "if": [{"target_within": 4}], "cooldown_ms": 9500, "do": [
-            {"attack": {"id": "changeling_rock_strike"}},
-            {"say": {"text_id": 93775, "how": "bubble"}}
-        ]}
-      ]}
+    "entry_1": {
+      "definition": "changeling",
+      "at": [
+        289,
+        18.981,
+        336
+      ],
+      "heading": -1.57
     },
-    "hall_1": {"definition": "changeling", "at": [383, 7.27, 183], "heading": 1.57},
-    "hall_2": {"definition": "changeling", "at": [373, 7.366, 186], "heading": 1.57},
-    "boss": {"definition": "darvon", "at": [374, 8.539, 233], "heading": 3.14, "scale": 1.3, "boss": true},
-    "cage_4": {"definition": "cage", "at": "balcony"},
-    "pixie_4": {"definition": "pixie", "at": [361, 19.264, 231], "dormant": true},
-
-    "upper_bruiser": {"definition": "changeling_bruiser", "at": [372, 25.407, 258], "heading": 3.14},
-    "upper_mage_1": {"definition": "changeling_arcanus", "at": [360, 22.016, 261], "heading": 1.57},
-    "upper_mage_2": {"definition": "changeling_arcanus", "at": [358, 22.162, 255], "heading": 1.57},
-    "upper_bat": {"definition": "bat", "at": [334, 20.316, 245], "heading": 1.57},
-    "upper_1": {"definition": "changeling", "at": [332, 19.395, 258], "heading": 1.57},
-    "upper_2": {"definition": "changeling", "at": [329, 19.395, 267], "heading": 1.57},
-    "upper_3": {"definition": "changeling", "at": [326, 19.395, 260], "heading": 1.57},
-    "return_1": {"definition": "changeling", "at": [305, 22.177, 259], "heading": 1.57},
-    "return_2": {"definition": "changeling", "at": [293, 24.638, 258], "heading": 1.57},
-    "return_3": {"definition": "changeling", "at": [291, 24.484, 265], "heading": 1.57},
-    "spur_mage_1": {"definition": "changeling_arcanus", "at": [275, 13.859, 303], "heading": 3.14},
-    "spur_mage_2": {"definition": "changeling_arcanus", "at": [259, 15.279, 304], "heading": 3.14}
+    "entry_2": {
+      "definition": "changeling",
+      "at": [
+        292,
+        19.536,
+        341
+      ],
+      "heading": -1.57
+    },
+    "entry_3": {
+      "definition": "changeling",
+      "at": [
+        294,
+        19.523,
+        337
+      ],
+      "heading": -1.57
+    },
+    "ledge_1": {
+      "definition": "changeling",
+      "at": [
+        288,
+        24.135,
+        362
+      ],
+      "heading": 3.14
+    },
+    "ledge_2": {
+      "definition": "changeling",
+      "at": [
+        291,
+        24.297,
+        366
+      ],
+      "heading": 3.14
+    },
+    "ledge_3": {
+      "definition": "changeling",
+      "at": [
+        289,
+        24.509,
+        370
+      ],
+      "heading": 3.14
+    },
+    "rim_1": {
+      "definition": "changeling",
+      "at": [
+        292,
+        24.737,
+        382
+      ],
+      "heading": 3.14
+    },
+    "rim_2": {
+      "definition": "changeling",
+      "at": [
+        295,
+        24.815,
+        385
+      ],
+      "heading": 3.14
+    },
+    "pit_bruiser": {
+      "definition": "changeling_bruiser",
+      "at": [
+        268,
+        17.225,
+        384
+      ],
+      "heading": 1.57
+    },
+    "pit_1": {
+      "definition": "changeling",
+      "at": [
+        263,
+        17.036,
+        387
+      ],
+      "heading": 1.57
+    },
+    "pit_2": {
+      "definition": "changeling",
+      "at": [
+        260,
+        17.225,
+        384
+      ],
+      "heading": 1.57
+    },
+    "cage_1": {
+      "definition": "cage",
+      "at": "pit"
+    },
+    "pixie_1": {
+      "definition": "pixie",
+      "at": [
+        276,
+        17.314,
+        393
+      ],
+      "dormant": true
+    },
+    "sentries_1": {
+      "definition": "changeling_bruiser",
+      "at": "sentries",
+      "heading": -1.57
+    },
+    "sentries_2": {
+      "definition": "changeling_bruiser",
+      "at": [
+        323,
+        22.704,
+        374
+      ],
+      "heading": -1.57
+    },
+    "descent": {
+      "definition": "changeling",
+      "at": [
+        334,
+        17.311,
+        358
+      ]
+    },
+    "alcove_mage": {
+      "definition": "changeling_arcanus",
+      "at": [
+        334,
+        12.668,
+        338
+      ]
+    },
+    "alcove_bat": {
+      "definition": "bat",
+      "at": [
+        332,
+        13.113,
+        330
+      ]
+    },
+    "cage_2": {
+      "definition": "cage",
+      "at": "alcove"
+    },
+    "pixie_2": {
+      "definition": "pixie",
+      "at": [
+        320,
+        13.62,
+        330
+      ],
+      "dormant": true
+    },
+    "bend_1": {
+      "definition": "changeling",
+      "at": [
+        354,
+        12.471,
+        324
+      ],
+      "heading": -1.57
+    },
+    "bend_2": {
+      "definition": "changeling",
+      "at": [
+        358,
+        12.82,
+        319
+      ]
+    },
+    "bend_3": {
+      "definition": "changeling",
+      "at": [
+        354,
+        13.175,
+        312
+      ]
+    },
+    "bend_4": {
+      "definition": "changeling",
+      "at": [
+        358,
+        13.931,
+        308
+      ]
+    },
+    "bend_5": {
+      "definition": "changeling",
+      "at": [
+        360,
+        16.261,
+        291
+      ]
+    },
+    "rise_1": {
+      "definition": "changeling_bruiser",
+      "at": [
+        393,
+        20.732,
+        288
+      ],
+      "heading": -1.57
+    },
+    "rise_2": {
+      "definition": "changeling_bruiser",
+      "at": [
+        398,
+        20.785,
+        291
+      ],
+      "heading": -1.57
+    },
+    "gallery_mage_1": {
+      "definition": "changeling_arcanus",
+      "at": [
+        386,
+        24.871,
+        310
+      ],
+      "heading": 3.14
+    },
+    "gallery_chest": {
+      "definition": "chest",
+      "at": [
+        396,
+        24.395,
+        328
+      ],
+      "heading": 3.14
+    },
+    "gallery_bat": {
+      "definition": "bat",
+      "at": [
+        395,
+        24.363,
+        331
+      ],
+      "heading": 3.14
+    },
+    "gallery_mage_2": {
+      "definition": "changeling_arcanus",
+      "at": [
+        399,
+        24.397,
+        329
+      ],
+      "heading": 3.14
+    },
+    "cage_3": {
+      "definition": "cage",
+      "at": "gallery"
+    },
+    "pixie_3": {
+      "definition": "pixie",
+      "at": [
+        388,
+        24.972,
+        332
+      ],
+      "dormant": true
+    },
+    "loop": {
+      "definition": "changeling",
+      "at": [
+        430,
+        16.301,
+        303
+      ]
+    },
+    "loop_bat": {
+      "definition": "bat",
+      "at": [
+        428,
+        16.537,
+        297
+      ]
+    },
+    "loop_mage": {
+      "definition": "changeling_arcanus",
+      "at": [
+        427,
+        19.156,
+        290
+      ]
+    },
+    "warning": {
+      "definition": "warning",
+      "at": "warning",
+      "dormant": true,
+      "scale": 1.3
+    },
+    "slope_1": {
+      "definition": "changeling",
+      "at": [
+        409,
+        20.538,
+        243
+      ]
+    },
+    "slope_2": {
+      "definition": "changeling",
+      "at": [
+        406,
+        16.084,
+        234
+      ]
+    },
+    "slope_bruiser": {
+      "definition": "changeling_bruiser",
+      "at": [
+        408,
+        11.958,
+        227
+      ]
+    },
+    "slope_3": {
+      "definition": "changeling",
+      "at": [
+        409,
+        10.756,
+        222
+      ]
+    },
+    "turn_1": {
+      "definition": "changeling",
+      "at": [
+        414,
+        12.384,
+        200
+      ]
+    },
+    "turn_2": {
+      "definition": "changeling",
+      "at": [
+        417,
+        13.304,
+        193
+      ]
+    },
+    "turn_bat": {
+      "definition": "bat",
+      "at": [
+        420,
+        13.999,
+        187
+      ]
+    },
+    "turn_mage": {
+      "definition": "changeling_arcanus",
+      "at": [
+        421,
+        14.281,
+        181
+      ]
+    },
+    "hall_bruiser": {
+      "definition": "changeling_bruiser",
+      "at": [
+        390,
+        7.791,
+        177
+      ],
+      "heading": 1.57,
+      "behaviour": {
+        "notice": 12,
+        "rules": [
+          {
+            "id": "rock",
+            "when": {
+              "every": {
+                "ms": 1000,
+                "first_ms": 7000
+              }
+            },
+            "if": [
+              {
+                "target_within": 4
+              }
+            ],
+            "cooldown_ms": 9500,
+            "do": [
+              {
+                "attack": {
+                  "id": "changeling_rock_strike"
+                }
+              },
+              {
+                "say": {
+                  "text_id": 93775,
+                  "how": "bubble"
+                }
+              }
+            ]
+          }
+        ]
+      }
+    },
+    "hall_1": {
+      "definition": "changeling",
+      "at": [
+        383,
+        7.27,
+        183
+      ],
+      "heading": 1.57
+    },
+    "hall_2": {
+      "definition": "changeling",
+      "at": [
+        373,
+        7.366,
+        186
+      ],
+      "heading": 1.57
+    },
+    "boss": {
+      "definition": "darvon",
+      "at": [
+        374,
+        8.539,
+        233
+      ],
+      "heading": 3.14,
+      "scale": 1.3,
+      "boss": true
+    },
+    "cage_4": {
+      "definition": "cage",
+      "at": "balcony"
+    },
+    "pixie_4": {
+      "definition": "pixie",
+      "at": [
+        361,
+        19.264,
+        231
+      ],
+      "dormant": true
+    },
+    "upper_bruiser": {
+      "definition": "changeling_bruiser",
+      "at": [
+        372,
+        25.407,
+        258
+      ],
+      "heading": 3.14
+    },
+    "upper_mage_1": {
+      "definition": "changeling_arcanus",
+      "at": [
+        360,
+        22.016,
+        261
+      ],
+      "heading": 1.57
+    },
+    "upper_mage_2": {
+      "definition": "changeling_arcanus",
+      "at": [
+        358,
+        22.162,
+        255
+      ],
+      "heading": 1.57
+    },
+    "upper_bat": {
+      "definition": "bat",
+      "at": [
+        334,
+        20.316,
+        245
+      ],
+      "heading": 1.57
+    },
+    "upper_1": {
+      "definition": "changeling",
+      "at": [
+        332,
+        19.395,
+        258
+      ],
+      "heading": 1.57
+    },
+    "upper_2": {
+      "definition": "changeling",
+      "at": [
+        329,
+        19.395,
+        267
+      ],
+      "heading": 1.57
+    },
+    "upper_3": {
+      "definition": "changeling",
+      "at": [
+        326,
+        19.395,
+        260
+      ],
+      "heading": 1.57
+    },
+    "return_1": {
+      "definition": "changeling",
+      "at": [
+        305,
+        22.177,
+        259
+      ],
+      "heading": 1.57
+    },
+    "return_2": {
+      "definition": "changeling",
+      "at": [
+        293,
+        24.638,
+        258
+      ],
+      "heading": 1.57
+    },
+    "return_3": {
+      "definition": "changeling",
+      "at": [
+        291,
+        24.484,
+        265
+      ],
+      "heading": 1.57
+    },
+    "spur_mage_1": {
+      "definition": "changeling_arcanus",
+      "at": [
+        275,
+        13.859,
+        303
+      ],
+      "heading": 3.14
+    },
+    "spur_mage_2": {
+      "definition": "changeling_arcanus",
+      "at": [
+        259,
+        15.279,
+        304
+      ],
+      "heading": 3.14
+    }
   },
   "points": {
-    "pit": [[277, 17.29, 395]],
-    "sentries": [[318, 23.714, 372]],
-    "alcove": [[318, 13.615, 330]],
-    "gallery": [[387, 24.986, 334]],
-    "warning": [[409, 23.101, 254]],
-    "balcony": [[360, 19.408, 233]]
+    "pit": [
+      [
+        277,
+        17.29,
+        395
+      ]
+    ],
+    "sentries": [
+      [
+        318,
+        23.714,
+        372
+      ]
+    ],
+    "alcove": [
+      [
+        318,
+        13.615,
+        330
+      ]
+    ],
+    "gallery": [
+      [
+        387,
+        24.986,
+        334
+      ]
+    ],
+    "warning": [
+      [
+        409,
+        23.101,
+        254
+      ]
+    ],
+    "balcony": [
+      [
+        360,
+        19.408,
+        233
+      ]
+    ]
   },
   "waves": [],
   "objectives": [
-    {"id": "main", "kind": "defeat", "text_id": 17033, "target": {"actor": "boss"}, "primary": true},
-    {"id": "bonus", "kind": "destroy", "text_id": 16799, "target": {"tag": "cages"}, "count": 4, "bonus": true}
+    {
+      "id": "main",
+      "kind": "defeat",
+      "text_id": 17033,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    },
+    {
+      "id": "bonus",
+      "kind": "destroy",
+      "text_id": 16799,
+      "target": {
+        "tag": "cages"
+      },
+      "count": 4,
+      "bonus": true
+    }
   ],
   "script": [
-    {"id": "intruders", "when": {"player_within": {"point": "sentries", "m": 10}}, "once": true,
-      "if": [{"tag_alive": {"tag": "actor:sentries_1", "min": 1}}], "do": [
-        {"on": "actor:sentries_1", "say": {"text_id": 45229, "how": "bubble"}}
-    ]},
-    {"id": "lair", "when": {"player_within": {"point": "warning", "m": 12}}, "once": true,
-      "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "do": [
-        {"wake": {"tag": "actor:warning"}},
-        {"on": "actor:warning", "say": {"text_id": 385614, "how": "bubble"}, "wait_ms": 350},
-        {"on": "actor:warning", "say": {"text_id": 385614, "how": "notice_yellow"}},
-        {"on": "actor:warning", "leave": {}, "wait_ms": 5500}
-    ]},
-    {"id": "storm_calls", "when": {"signal": {"name": "storm"}}, "do": [
-      {"on": "actor:boss", "say": {"text_id": 94171, "how": "red"}},
-      {"on": "actor:boss", "effect": {"id": 15678, "attach": true}},
-      {"on": "actor:boss", "say": {"text_id": 94218, "how": "red"}, "wait_ms": 8000},
-      {"on": "actor:boss", "effect": {"id": 16159, "attach": true}}
-    ]},
-    {"id": "help_1", "when": {"player_within": {"point": "pit", "m": 8}}, "once": true,
-      "if": [{"tag_alive": {"tag": "actor:cage_1", "min": 1}}], "do": [
-        {"on": "actor:cage_1", "say": {"text_id": 18172, "how": "bubble"}}
-    ]},
-    {"id": "help_2", "when": {"player_within": {"point": "alcove", "m": 8}}, "once": true,
-      "if": [{"tag_alive": {"tag": "actor:cage_2", "min": 1}}], "do": [
-        {"on": "actor:cage_2", "say": {"text_id": 18172, "how": "bubble"}}
-    ]},
-    {"id": "help_3", "when": {"player_within": {"point": "gallery", "m": 8}}, "once": true,
-      "if": [{"tag_alive": {"tag": "actor:cage_3", "min": 1}}], "do": [
-        {"on": "actor:cage_3", "say": {"text_id": 18172, "how": "bubble"}}
-    ]},
-    {"id": "help_4", "when": {"player_within": {"point": "balcony", "m": 8}}, "once": true,
-      "if": [{"tag_alive": {"tag": "actor:cage_4", "min": 1}}], "do": [
-        {"on": "actor:cage_4", "say": {"text_id": 18172, "how": "bubble"}}
-    ]},
-    {"id": "free_1", "when": {"died": {"tag": "actor:cage_1"}}, "once": true, "do": [
-      {"wake": {"tag": "actor:pixie_1"}},
-      {"on": "actor:pixie_1", "say": {"text_id": 18173, "how": "bubble"}, "wait_ms": 350},
-      {"on": "actor:pixie_1", "leave": {}, "wait_ms": 2300}
-    ]},
-    {"id": "free_2", "when": {"died": {"tag": "actor:cage_2"}}, "once": true, "do": [
-      {"wake": {"tag": "actor:pixie_2"}},
-      {"on": "actor:pixie_2", "say": {"text_id": 18173, "how": "bubble"}, "wait_ms": 350},
-      {"on": "actor:pixie_2", "leave": {}, "wait_ms": 2300}
-    ]},
-    {"id": "free_3", "when": {"died": {"tag": "actor:cage_3"}}, "once": true, "do": [
-      {"wake": {"tag": "actor:pixie_3"}},
-      {"on": "actor:pixie_3", "say": {"text_id": 18173, "how": "bubble"}, "wait_ms": 350},
-      {"on": "actor:pixie_3", "leave": {}, "wait_ms": 2300}
-    ]},
-    {"id": "free_4", "when": {"died": {"tag": "actor:cage_4"}}, "once": true, "do": [
-      {"wake": {"tag": "actor:pixie_4"}},
-      {"on": "actor:pixie_4", "say": {"text_id": 18173, "how": "bubble"}, "wait_ms": 350},
-      {"on": "actor:pixie_4", "leave": {}, "wait_ms": 2300}
-    ]}
+    {
+      "id": "intruders",
+      "when": {
+        "player_within": {
+          "point": "sentries",
+          "m": 10
+        }
+      },
+      "once": true,
+      "if": [
+        {
+          "tag_alive": {
+            "tag": "actor:sentries_1",
+            "min": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "on": "actor:sentries_1",
+          "say": {
+            "text_id": 45229,
+            "how": "bubble"
+          }
+        }
+      ]
+    },
+    {
+      "id": "lair",
+      "when": {
+        "player_within": {
+          "point": "warning",
+          "m": 12
+        }
+      },
+      "once": true,
+      "if": [
+        {
+          "tag_alive": {
+            "tag": "actor:boss",
+            "min": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:warning"
+          }
+        },
+        {
+          "on": "actor:warning",
+          "say": {
+            "text_id": 385614,
+            "how": "bubble"
+          },
+          "wait_ms": 350
+        },
+        {
+          "on": "actor:warning",
+          "say": {
+            "text_id": 385614,
+            "how": "notice_yellow"
+          }
+        },
+        {
+          "on": "actor:warning",
+          "leave": {},
+          "wait_ms": 5500
+        }
+      ]
+    },
+    {
+      "id": "storm_calls",
+      "when": {
+        "signal": {
+          "name": "storm"
+        }
+      },
+      "do": [
+        {
+          "on": "actor:boss",
+          "say": {
+            "text_id": 94171,
+            "how": "red"
+          }
+        },
+        {
+          "on": "actor:boss",
+          "effect": {
+            "id": 15678,
+            "attach": true
+          }
+        },
+        {
+          "on": "actor:boss",
+          "say": {
+            "text_id": 94218,
+            "how": "red"
+          },
+          "wait_ms": 8000
+        },
+        {
+          "on": "actor:boss",
+          "effect": {
+            "id": 16159,
+            "attach": true
+          }
+        }
+      ]
+    },
+    {
+      "id": "help_1",
+      "when": {
+        "player_within": {
+          "point": "pit",
+          "m": 8
+        }
+      },
+      "once": true,
+      "if": [
+        {
+          "tag_alive": {
+            "tag": "actor:cage_1",
+            "min": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "on": "actor:cage_1",
+          "say": {
+            "text_id": 18172,
+            "how": "bubble"
+          }
+        }
+      ]
+    },
+    {
+      "id": "help_2",
+      "when": {
+        "player_within": {
+          "point": "alcove",
+          "m": 8
+        }
+      },
+      "once": true,
+      "if": [
+        {
+          "tag_alive": {
+            "tag": "actor:cage_2",
+            "min": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "on": "actor:cage_2",
+          "say": {
+            "text_id": 18172,
+            "how": "bubble"
+          }
+        }
+      ]
+    },
+    {
+      "id": "help_3",
+      "when": {
+        "player_within": {
+          "point": "gallery",
+          "m": 8
+        }
+      },
+      "once": true,
+      "if": [
+        {
+          "tag_alive": {
+            "tag": "actor:cage_3",
+            "min": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "on": "actor:cage_3",
+          "say": {
+            "text_id": 18172,
+            "how": "bubble"
+          }
+        }
+      ]
+    },
+    {
+      "id": "help_4",
+      "when": {
+        "player_within": {
+          "point": "balcony",
+          "m": 8
+        }
+      },
+      "once": true,
+      "if": [
+        {
+          "tag_alive": {
+            "tag": "actor:cage_4",
+            "min": 1
+          }
+        }
+      ],
+      "do": [
+        {
+          "on": "actor:cage_4",
+          "say": {
+            "text_id": 18172,
+            "how": "bubble"
+          }
+        }
+      ]
+    },
+    {
+      "id": "free_1",
+      "when": {
+        "died": {
+          "tag": "actor:cage_1"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:pixie_1"
+          }
+        },
+        {
+          "on": "actor:pixie_1",
+          "say": {
+            "text_id": 18173,
+            "how": "bubble"
+          },
+          "wait_ms": 350
+        },
+        {
+          "on": "actor:pixie_1",
+          "leave": {},
+          "wait_ms": 2300
+        }
+      ]
+    },
+    {
+      "id": "free_2",
+      "when": {
+        "died": {
+          "tag": "actor:cage_2"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:pixie_2"
+          }
+        },
+        {
+          "on": "actor:pixie_2",
+          "say": {
+            "text_id": 18173,
+            "how": "bubble"
+          },
+          "wait_ms": 350
+        },
+        {
+          "on": "actor:pixie_2",
+          "leave": {},
+          "wait_ms": 2300
+        }
+      ]
+    },
+    {
+      "id": "free_3",
+      "when": {
+        "died": {
+          "tag": "actor:cage_3"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:pixie_3"
+          }
+        },
+        {
+          "on": "actor:pixie_3",
+          "say": {
+            "text_id": 18173,
+            "how": "bubble"
+          },
+          "wait_ms": 350
+        },
+        {
+          "on": "actor:pixie_3",
+          "leave": {},
+          "wait_ms": 2300
+        }
+      ]
+    },
+    {
+      "id": "free_4",
+      "when": {
+        "died": {
+          "tag": "actor:cage_4"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:pixie_4"
+          }
+        },
+        {
+          "on": "actor:pixie_4",
+          "say": {
+            "text_id": 18173,
+            "how": "bubble"
+          },
+          "wait_ms": 350
+        },
+        {
+          "on": "actor:pixie_4",
+          "leave": {},
+          "wait_ms": 2300
+        }
+      ]
+    }
   ],
   "rewards": {
     "job_xp": 364,
     "bonus_item_on_completion": true,
     "bonus_by_job": {
-      "35": [75762, 75763, 75764, 75765, 75766, 75767, 75768, 75769, 75770, 75771, 75772, 75773],
-      "43": [75883, 75884, 75885, 75886, 75887, 75888, 75889, 75890, 75891, 75892, 75893, 75894],
-      "11": [76108, 76109, 76110, 76111, 76112, 76113, 76114, 76115, 76116, 76117, 76118, 76119],
-      "2": [76238, 76239, 76240, 76241, 76242, 76243, 76244, 76245, 76246, 76247, 76248, 76249],
-      "32": [76348, 76349, 76350, 76351, 76352, 76353, 76354, 76355, 76356, 76357, 76358, 76359],
-      "12": [76426, 76429, 76430, 76433, 76434, 76437, 76438, 76441]
+      "35": [
+        75762,
+        75763,
+        75764,
+        75765,
+        75766,
+        75767,
+        75768,
+        75769,
+        75770,
+        75771,
+        75772,
+        75773
+      ],
+      "43": [
+        75883,
+        75884,
+        75885,
+        75886,
+        75887,
+        75888,
+        75889,
+        75890,
+        75891,
+        75892,
+        75893,
+        75894
+      ],
+      "11": [
+        76108,
+        76109,
+        76110,
+        76111,
+        76112,
+        76113,
+        76114,
+        76115,
+        76116,
+        76117,
+        76118,
+        76119
+      ],
+      "2": [
+        76238,
+        76239,
+        76240,
+        76241,
+        76242,
+        76243,
+        76244,
+        76245,
+        76246,
+        76247,
+        76248,
+        76249
+      ],
+      "32": [
+        76348,
+        76349,
+        76350,
+        76351,
+        76352,
+        76353,
+        76354,
+        76355,
+        76356,
+        76357,
+        76358,
+        76359
+      ],
+      "12": [
+        76426,
+        76429,
+        76430,
+        76433,
+        76434,
+        76437,
+        76438,
+        76441
+      ]
     },
     "wheel": [
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
-      {"item_id": 75103, "name_id": 131987, "icon_id": 3100, "job": 2},
-      {"item_id": 75388, "name_id": 131132, "icon_id": 1201, "job": 2},
-      {"item_id": 75422, "name_id": 131166, "icon_id": 3721, "job": 2},
-      {"item_id": 76247, "name_id": 133255, "icon_id": 5387, "job": 2},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
-      {"item_id": 75073, "name_id": 131957, "icon_id": 3149, "job": 11},
-      {"item_id": 75323, "name_id": 131067, "icon_id": 1201, "job": 11},
-      {"item_id": 75357, "name_id": 131101, "icon_id": 3721, "job": 11},
-      {"item_id": 76117, "name_id": 133125, "icon_id": 3562, "job": 11},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
-      {"item_id": 76438, "name_id": 133446, "icon_id": 5050, "job": 12},
-      {"item_id": 75163, "name_id": 132047, "icon_id": 3162, "job": 12},
-      {"item_id": 75518, "name_id": 131262, "icon_id": 1201, "job": 12},
-      {"item_id": 75552, "name_id": 131296, "icon_id": 3721, "job": 12},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
-      {"item_id": 76357, "name_id": 133365, "icon_id": 5444, "job": 32},
-      {"item_id": 75133, "name_id": 132017, "icon_id": 3127, "job": 32},
-      {"item_id": 75453, "name_id": 131197, "icon_id": 1201, "job": 32},
-      {"item_id": 75487, "name_id": 131231, "icon_id": 3721, "job": 32},
-      {"item_id": 75193, "name_id": 130937, "icon_id": 1201, "job": 35},
-      {"item_id": 75227, "name_id": 130971, "icon_id": 3721, "job": 35},
-      {"item_id": 75013, "name_id": 131897, "icon_id": 3105, "job": 35},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
-      {"item_id": 75771, "name_id": 132779, "icon_id": 3413, "job": 35},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
-      {"item_id": 75043, "name_id": 131927, "icon_id": 3128, "job": 43},
-      {"item_id": 75258, "name_id": 131002, "icon_id": 1201, "job": 43},
-      {"item_id": 75292, "name_id": 131036, "icon_id": 3721, "job": 43},
-      {"item_id": 75892, "name_id": 132900, "icon_id": 5000, "job": 43},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973}
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 2
+      },
+      {
+        "item_id": 75103,
+        "name_id": 131987,
+        "icon_id": 3100,
+        "job": 2
+      },
+      {
+        "item_id": 75388,
+        "name_id": 131132,
+        "icon_id": 1201,
+        "job": 2
+      },
+      {
+        "item_id": 75422,
+        "name_id": 131166,
+        "icon_id": 3721,
+        "job": 2
+      },
+      {
+        "item_id": 76247,
+        "name_id": 133255,
+        "icon_id": 5387,
+        "job": 2
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 11
+      },
+      {
+        "item_id": 75073,
+        "name_id": 131957,
+        "icon_id": 3149,
+        "job": 11
+      },
+      {
+        "item_id": 75323,
+        "name_id": 131067,
+        "icon_id": 1201,
+        "job": 11
+      },
+      {
+        "item_id": 75357,
+        "name_id": 131101,
+        "icon_id": 3721,
+        "job": 11
+      },
+      {
+        "item_id": 76117,
+        "name_id": 133125,
+        "icon_id": 3562,
+        "job": 11
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 12
+      },
+      {
+        "item_id": 76438,
+        "name_id": 133446,
+        "icon_id": 5050,
+        "job": 12
+      },
+      {
+        "item_id": 75163,
+        "name_id": 132047,
+        "icon_id": 3162,
+        "job": 12
+      },
+      {
+        "item_id": 75518,
+        "name_id": 131262,
+        "icon_id": 1201,
+        "job": 12
+      },
+      {
+        "item_id": 75552,
+        "name_id": 131296,
+        "icon_id": 3721,
+        "job": 12
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 32
+      },
+      {
+        "item_id": 76357,
+        "name_id": 133365,
+        "icon_id": 5444,
+        "job": 32
+      },
+      {
+        "item_id": 75133,
+        "name_id": 132017,
+        "icon_id": 3127,
+        "job": 32
+      },
+      {
+        "item_id": 75453,
+        "name_id": 131197,
+        "icon_id": 1201,
+        "job": 32
+      },
+      {
+        "item_id": 75487,
+        "name_id": 131231,
+        "icon_id": 3721,
+        "job": 32
+      },
+      {
+        "item_id": 75193,
+        "name_id": 130937,
+        "icon_id": 1201,
+        "job": 35
+      },
+      {
+        "item_id": 75227,
+        "name_id": 130971,
+        "icon_id": 3721,
+        "job": 35
+      },
+      {
+        "item_id": 75013,
+        "name_id": 131897,
+        "icon_id": 3105,
+        "job": 35
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 35
+      },
+      {
+        "item_id": 75771,
+        "name_id": 132779,
+        "icon_id": 3413,
+        "job": 35
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 43
+      },
+      {
+        "item_id": 75043,
+        "name_id": 131927,
+        "icon_id": 3128,
+        "job": 43
+      },
+      {
+        "item_id": 75258,
+        "name_id": 131002,
+        "icon_id": 1201,
+        "job": 43
+      },
+      {
+        "item_id": 75292,
+        "name_id": 131036,
+        "icon_id": 3721,
+        "job": 43
+      },
+      {
+        "item_id": 75892,
+        "name_id": 132900,
+        "icon_id": 5000,
+        "job": 43
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973
+      }
     ],
     "drops": [],
     "wheel_coins": 132
   },
   "source": [
-    {"kind": "capture", "evidence": "Combat guest 20261228T070453Z-70a56fd9: 57 defeats; fourth cage after the boss awarded the Archer quiver. Guest 20261228T073227Z-2f0cb75f with room collision: upper-deck pursuers stayed at Y24.41 when the player fell to Y14.02. Chest paid 13 once. Eight-second storm ends in blue; discharge appears wider than filmed. Assisted checkpoint travel."},
-    {"kind": "video", "evidence": "7CQfL2pduVk 40 and 138s: 13 coins after Bruisers. 164–166s: Treasure Chest prompt at the third cage, not the materials below the gallery at 178s. 0zaBCoCATxA 134–162s: a different Mystery Chest near the boss, manual exit, Ninja wheel and Power Shard of Vitality IV."},
-    {"kind": "wiki", "evidence": "Darvon's Descent revision 49144 lines 30–92: up to 364 Stars, 229 member coins, 132 on the wheel. Fourth rescue grants one random matching piece from Bobtailed/Bodkin, Barnburner/Stick and Move, Hydrostatic/Pressure Wave, Kanja/Sensei, High Initiative/Threat Range or Adherent/Disciple."},
-    {"kind": "reconstructed", "evidence": "(R) Use the Stars ceiling without a historical score curve; no separate flat coin grant. Gender-neutral tier IV slots; color odds unknown. Upper deck radar fit, chest facing, lock and opening follow Mushroom Cavern. Chest payout not visible; estimate one Bruiser purse."},
-    {"kind": "capture", "evidence": "client-baseline-20261228T050443Z: fight 14079 loaded sg_changeling_caverns_return (server-stdout.log:362–363,539–542, zone 1234). Archer 20, invulnerable, checkpoint travel, real hotbar, X exit, wheel and return. Three rescues, Darvon, then the balcony rescue with the exit already open. Before correction a new storm began one second after the end call, with blue arcs but no white column."},
-    {"kind": "reconstructed", "evidence": "(R) Fight 14079 needs one native load of sg_changeling_caverns_return with this roster. Server replay does not verify client rendering."},
-    {"kind": "client", "evidence": "Global.Text 7697, 94598; goals 17033 and 16799; 16798 and 16800 specify destroying cages. Names 76118, 16785, 16181, 2241, 17031, 20845 and 73673. Calls 45229, 385614, 93775, 94176, 94171, 94218, 18172 and 18173. Models.txt 244 sg_changeling_fairy_cage_01, 234 Changeling Male Mage, 240 Changeling ninja male."},
-    {"kind": "video", "evidence": "7CQfL2pduVk 0–46s opening contacts, drop, Bruiser and 1/4; 62–72s two Bruisers; 78–100s Arcanus and 2/4. 106–136s small attackers and two Bruisers. 142–162s winged attackers, Arcanus, cage hit and 3/4 while the room is still hostile. 190s Arcanus, 202–210s Darvon warns without a boss bar. 214–230s Bruiser and Arcanus, 250–266s Bruiser, stun and taunt."},
-    {"kind": "video", "evidence": "7CQfL2pduVk 282–284s Darvon's ninja challenge, no bar; 288s damaged bar. 296–306s Bladestorm call, white column, repeated -740 and end call. 312–322s main checked, empty bar retained, exit marker and door with 3/4 Pixies. 338–398s more Bruiser and Arcanus encounters. 442–444s balcony rescue, destroy-the-cage plea, thanks and bonus check. No results or return transition shown."},
-    {"kind": "reconstructed", "evidence": "(R) Radar mosaic at 0, 42, 92, 130, 204, 312, 338, 404 and 444s registered to L1612 combined collision walkable faces (+Z right, -X up): 1234 sg_changeling_caverns_return fits the fork, rooms and return passage, unlike 1213. Its static cage clusters match the first three rescues. Coordinates and headings approximate; floor heights from zone_1234.obs. Gallery above the lower passage; last cage on the furnished Y19 balcony, not the Y8 boss floor."},
-    {"kind": "reconstructed", "evidence": "(R) 7CQfL2pduVk 296–304s white funnel, blue arcs near the end, no second call before defeat at 312s. Approximate with 15678 on the caster replaced by finite 16159 at the end; preserve the initial 12s approach between storms. Standing groups, not clear-all waves: radar contacts remain after the main check. Overlapping contacts obscure exact pack sizes and unlabelled identities. Changeling fighters, Bat from fight 13032, Arcanus from 13019, Bruiser rock strike, warning stand-in, timings, attack radii, Bladestorm pulses, one-hit cages and brief fairy model 41 releases are reconstructions. Manual exit permits backtracking. Native visuals and final transition unverified."},
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this dungeon's own, from our guide record data/content/dungeons/darvon_s_descent.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {
+      "kind": "capture",
+      "evidence": "Combat guest 20261228T070453Z-70a56fd9: 57 defeats; fourth cage after the boss awarded the Archer quiver. Guest 20261228T073227Z-2f0cb75f with room collision: upper-deck pursuers stayed at Y24.41 when the player fell to Y14.02. Chest paid 13 once. Eight-second storm ends in blue; discharge appears wider than filmed. Assisted checkpoint travel."
+    },
+    {
+      "kind": "video",
+      "evidence": "7CQfL2pduVk 40 and 138s: 13 coins after Bruisers. 164–166s: Treasure Chest prompt at the third cage, not the materials below the gallery at 178s. 0zaBCoCATxA 134–162s: a different Mystery Chest near the boss, manual exit, Ninja wheel and Power Shard of Vitality IV."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "Darvon's Descent revision 49144 lines 30–92: up to 364 Stars, 229 member coins, 132 on the wheel. Fourth rescue grants one random matching piece from Bobtailed/Bodkin, Barnburner/Stick and Move, Hydrostatic/Pressure Wave, Kanja/Sensei, High Initiative/Threat Range or Adherent/Disciple."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Use the Stars ceiling without a historical score curve; no separate flat coin grant. Gender-neutral tier IV slots; color odds unknown. Upper deck radar fit, chest facing, lock and opening follow Mushroom Cavern. Chest payout not visible; estimate one Bruiser purse."
+    },
+    {
+      "kind": "capture",
+      "evidence": "client-baseline-20261228T050443Z: fight 14079 loaded sg_changeling_caverns_return (server-stdout.log:362–363,539–542, zone 1234). Archer 20, invulnerable, checkpoint travel, real hotbar, X exit, wheel and return. Three rescues, Darvon, then the balcony rescue with the exit already open. Before correction a new storm began one second after the end call, with blue arcs but no white column."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Fight 14079 needs one native load of sg_changeling_caverns_return with this roster. Server replay does not verify client rendering."
+    },
+    {
+      "kind": "client",
+      "evidence": "Global.Text 7697, 94598; goals 17033 and 16799; 16798 and 16800 specify destroying cages. Names 76118, 16785, 16181, 2241, 17031, 20845 and 73673. Calls 45229, 385614, 93775, 94176, 94171, 94218, 18172 and 18173. Models.txt 244 sg_changeling_fairy_cage_01, 234 Changeling Male Mage, 240 Changeling ninja male."
+    },
+    {
+      "kind": "video",
+      "evidence": "7CQfL2pduVk 0–46s opening contacts, drop, Bruiser and 1/4; 62–72s two Bruisers; 78–100s Arcanus and 2/4. 106–136s small attackers and two Bruisers. 142–162s winged attackers, Arcanus, cage hit and 3/4 while the room is still hostile. 190s Arcanus, 202–210s Darvon warns without a boss bar. 214–230s Bruiser and Arcanus, 250–266s Bruiser, stun and taunt."
+    },
+    {
+      "kind": "video",
+      "evidence": "7CQfL2pduVk 282–284s Darvon's ninja challenge, no bar; 288s damaged bar. 296–306s Bladestorm call, white column, repeated -740 and end call. 312–322s main checked, empty bar retained, exit marker and door with 3/4 Pixies. 338–398s more Bruiser and Arcanus encounters. 442–444s balcony rescue, destroy-the-cage plea, thanks and bonus check. No results or return transition shown."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Radar mosaic at 0, 42, 92, 130, 204, 312, 338, 404 and 444s registered to L1612 combined collision walkable faces (+Z right, -X up): 1234 sg_changeling_caverns_return fits the fork, rooms and return passage, unlike 1213. Its static cage clusters match the first three rescues. Coordinates and headings approximate; floor heights from zone_1234.obs. Gallery above the lower passage; last cage on the furnished Y19 balcony, not the Y8 boss floor."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) 7CQfL2pduVk 296–304s white funnel, blue arcs near the end, no second call before defeat at 312s. Approximate with 15678 on the caster replaced by finite 16159 at the end; preserve the initial 12s approach between storms. Standing groups, not clear-all waves: radar contacts remain after the main check. Overlapping contacts obscure exact pack sizes and unlabelled identities. Changeling fighters, Bat from fight 13032, Arcanus from 13019, Bruiser rock strike, warning stand-in, timings, attack radii, Bladestorm pulses, one-hit cages and brief fairy model 41 releases are reconstructions. Manual exit permits backtracking. Native visuals and final transition unverified."
+    },
+    {
+      "kind": "wiki",
+      "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this dungeon's own, from our guide record data/content/dungeons/darvon_s_descent.json (dungeon_data.rewards.prize_wheels, one list per class from its wiki page, and the wheel's coin slot). Each class spins its own list. It replaces every earlier note in this record about the prize wheel or its prizes."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Standing groups, not clear-all waves: radar contacts remain after the main check. Overlapping contacts obscure exact pack sizes and unlabelled identities. Changeling fighters, Bat from fight 13032, Arcanus from 13019, Bruiser rock strike, warning stand-in, timings, attack radii, Bladestorm pulses, one-hit cages and brief fairy model 41 releases are reconstructions. Manual exit permits backtracking. Native visuals and final transition unverified."
+    }
   ]
 }

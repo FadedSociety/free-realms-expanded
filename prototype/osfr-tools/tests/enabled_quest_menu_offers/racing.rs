@@ -11,7 +11,7 @@ use std::sync::LazyLock;
 
 pub(super) fn route(q: &RawQuest) -> bool {
     q.objectives.iter().any(|o| o["kind"] == "finish_minigame"
-        && matches!(o["minigame_id"].as_u64(), Some(28 | 37 | 628..=655)))
+        && matches!(o["minigame_id"].as_u64(), Some(28 | 37 | 277 | 628..=655)))
 }
 
 fn racing_fixture() -> Fixture {
@@ -121,6 +121,7 @@ impl Client {
         let goal = &quest.objectives[index];
         let row = goal["minigame_id"].as_u64().unwrap() as u32;
         let (scene, gate) = match row {
+            277 => ("sg_kt_track", 9_500_000_759), // Mustang teaches on Wildwood, not her home track.
             28 | 628..=634 => ("sg_kt_track", 9_500_001_020),
             37 | 635..=641 => ("sh_kt_track", 9_500_000_759),
             642..=648 => ("sg_kt_track2", 9_000_000_273),
@@ -140,7 +141,7 @@ impl Client {
         self.at = start;
         // First miss by one millisecond, or come last. A paid race isn't necessarily a win.
         if quest.id == 3957715 { assert_eq!(row, 37); }
-        for n in u32::from(matches!(row, 28 | 37))..=wins {
+        for n in u32::from(matches!(row, 28 | 37 | 277))..=wins {
             let menu = self.send(npc_interact(actor)).unwrap();
             let option = menu_option(&menu, DEFAULT_MENU_STRING_ID);
             let opened = self.send(npc_select(actor, option)).unwrap();
@@ -153,7 +154,8 @@ impl Client {
             register.extend([0; 8]);
             let grid = self.send(register).unwrap();
             let cars = grid.replies.iter().filter(|p| p.starts_with(&[33, 0, 11, 0])).count();
-            assert_eq!(cars, if deadline.is_some() { 1 } else { 8 }, "row {row} grid");
+            let expected = if deadline.is_some() { 1 } else if row == 277 { 6 } else { 8 };
+            assert_eq!(cars, expected, "row {row} grid");
             let mut go = vec![41, 0, 108, 0];
             go.extend(ctx.encounter_id.to_le_bytes());
             go.extend(ctx.instance_id.to_le_bytes());
@@ -163,7 +165,7 @@ impl Client {
             let green = countdown.countdown_started_ms + course.green - countdown.countdown_offset_ms;
             self.now = green;
             self.game.tick(&self.at, self.now).unwrap();
-            let laps = if matches!(row, 631 | 638 | 645 | 652) { 1 } else { course.race.laps };
+            let laps = if matches!(row, 277 | 631 | 638 | 645 | 652) { 1 } else { course.race.laps };
             let mut last = course.race.start_position;
             // Trina asks for a finish, not a victory: come last on purpose.
             let target = deadline.map(|t| t + u64::from(n == 0))

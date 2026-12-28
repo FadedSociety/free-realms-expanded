@@ -157,7 +157,7 @@ pub struct BotMemory {
     pub tackle_ready_at: f32,
     /// A successful slide must finish before the carrier can shoot or pass.
     pub sliding_until: f32,
-    /// A knocked-down bot neither moves nor tackles until this server time.
+    /// Recovering from a knockdown, dive or kick: no movement or tackles until this server time.
     pub down_until: f32,
     /// L942: a grabbed power-up (until, factor): Speed scales the run speeds, Toughness the knockdown time.
     pub speed_boost: Option<(f32, f32)>,
@@ -434,8 +434,8 @@ pub fn step(
         let (Some(position), true) = (state.position, state.slot != KEEPER_SLOT) else {
             continue;
         };
-        // A knocked-down bot cannot chase; the next nearest teammate goes instead.
-        if !bots.contains(&id) || memory.get(&id).is_some_and(|m| now < m.down_until) {
+        // A downed or sliding bot cannot chase; the next nearest teammate goes instead.
+        if !bots.contains(&id) || memory.get(&id).is_some_and(|m| now < m.down_until || now < m.sliding_until) {
             continue;
         }
         let distance = flat_distance(position, chase_at(position));
@@ -473,13 +473,49 @@ pub fn step(
     {
         chaser[(state.team & 1) as usize] = Some((target, 0.0));
     }
+    // (R) Don't send every defender after an off-ball runner on a breakaway.
+    // While one presses, another cuts off the shot. Stronger sides start covering
+    // further up the pitch; the first tier retains the original one-on-one marking.
+    let cover = carrier.and_then(|(id, player)| {
+        let difficulty = authority.config().difficulty.min(5);
+        if difficulty < 2 || player.slot == KEEPER_SLOT {
+            return None;
+        }
+        let from = player.position?;
+        let goal = authority.attack_goal(player.team);
+        let distance = flat_distance(from, goal);
+        let depth = authority.config().bounds.half_x * (0.25 + 0.15 * difficulty as f32);
+        if distance > depth {
+            return None;
+        }
+        let intercept = toward(from, goal, (distance * 0.5).min(5.0)).0;
+        let pressing = chaser[(player.team ^ 1) as usize]?.0;
+        let mut closest = None;
+        let mut best = f32::INFINITY;
+        for &bot in bots {
+            let Some(p) = authority.player(bot) else { continue };
+            if p.team == player.team || p.slot == KEEPER_SLOT || bot == pressing
+                || memory.get(&bot).is_some_and(|m| now < m.down_until || now < m.sliding_until)
+            {
+                continue;
+            }
+            let Some(at) = p.position else { continue };
+            let gap = flat_distance(at, intercept);
+            if gap < best {
+                best = gap;
+                closest = Some((id, bot, intercept));
+            }
+        }
+        closest
+    });
     for &bot in bots {
         let chasing = chaser.iter().flatten().any(|(id, _)| *id == bot);
         let mind = memory.entry(bot).or_default();
         mind.chasing = chasing;
         // L956: a chaser or the carrier marks nobody (a stale man would be taken back later).
-        if chasing || authority.possession() == Some(bot) {
+        if chasing || authority.possession() == Some(bot) || cover.is_some_and(|(_, id, _)| id == bot) {
             mind.mark = None;
+            mind.support_spot = None;
         }
     }
     let roster: Vec<(u64, u32, u32, [f32; 3])> = authority
@@ -859,6 +895,20 @@ pub fn step(
                 }
                 continue;
             }
+        }
+        // A tackle or pass earlier in this step can already have ended this threat.
+        if let Some((carrier, defender, intercept)) = cover
+            && defender == bot && holder == Some(carrier)
+        {
+            if flat_distance(at, intercept) <= SUPPORT_ARRIVE {
+                events.push(stopped(bot, at, ball));
+            } else {
+                let speed = SPRINT_SPEED * pace;
+                let (next, facing) = toward(at, intercept, speed * dt);
+                authority.place_server_player(bot, next)?;
+                events.push(BotEvent::Moved { player: bot, position: next, facing, speed });
+            }
+            continue;
         }
         // A loose ball: the chaser runs to it (the match gives possession on contact).
         if holder.is_none() && chasing {

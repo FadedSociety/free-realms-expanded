@@ -336,6 +336,7 @@ impl Client {
             // must not pass Lucca's goal. One perfect fruit hit suffices on #2.
             let miss = id == 45 && serving != 2;
             let mut rounds = 0u32;
+            let mut missed = 0;
             for packet in &data.replies {
                 let row = osfr_tools::minigame::movie_text(packet).unwrap();
                 if !row.starts_with("OnPhaseDataMsg\t") {
@@ -343,13 +344,15 @@ impl Client {
                 }
                 let stage: i32 = row.split('^').nth(7).unwrap().parse().unwrap();
                 rounds += 1;
+                // Fried Starnut Stick prepares both Starnut and Snowberry.
+                missed += u32::from(miss && stage == 3);
                 for kind in 0..4 {
                     let n = u32::from(!(miss && stage == 3 && kind == 2));
                     self.send(text(&format!("FRServer_StatUpdate\t{stage}\t{kind}\t{n})"))).unwrap();
                 }
             }
             for kind in 4..8 {
-                let n = rounds - u32::from(miss && kind == 7);
+                let n = if kind == 7 { rounds - missed } else { rounds };
                 self.send(text(&format!("FRServer_StatUpdate\t-1\t{kind}\t{n})"))).unwrap();
             }
             if id == 45 {

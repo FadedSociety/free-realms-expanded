@@ -15,9 +15,21 @@
   "place": {
     "zone": 1215,
     "arena": "bw_briarheart_caverns",
-    "arrive": [-24.544, 25.024, -78.739],
-    "heading": [0.64, 0, -0.768],
-    "exit_door": [-202.402, 18.146, -175.259],
+    "arrive": [
+      -24.544,
+      25.024,
+      -78.739
+    ],
+    "heading": [
+      0.64,
+      0,
+      -0.768
+    ],
+    "exit_door": [
+      -202.402,
+      18.146,
+      -175.259
+    ],
     "exit_requires_use": true,
     "fall_below": 4
   },
@@ -36,291 +48,2186 @@
   },
   "kinds": {
     "changeling": {
-      "definition_id": 950009, "name": "Changeling Marauder", "name_id": 15996, "model_id": 239,
-      "rank": "minion", "nameplate": "hidden", "tags": ["cavern"], "behaviour": {"notice": 11}
+      "definition_id": 950009,
+      "name": "Changeling Marauder",
+      "name_id": 15996,
+      "model_id": 239,
+      "rank": "minion",
+      "nameplate": "hidden",
+      "tags": [
+        "cavern"
+      ],
+      "behaviour": {
+        "notice": 11
+      }
     },
     "changeling_berserker": {
-      "definition_id": 950010, "name": "Changeling Berserker", "name_id": 15997, "model_id": 238,
-      "rank": "tough", "nameplate": "normal", "tags": ["cavern"],
-      "behaviour": {"notice": 12, "rules": [
-        {"id": "rock", "when": {"every": {"ms": 1000}}, "if": [{"target_within": 4}], "cooldown_ms": 9500, "do": [{"attack": {"id": "changeling_rock_strike"}}]}
-      ]}
+      "definition_id": 950010,
+      "name": "Changeling Berserker",
+      "name_id": 15997,
+      "model_id": 238,
+      "rank": "tough",
+      "nameplate": "normal",
+      "tags": [
+        "cavern"
+      ],
+      "behaviour": {
+        "notice": 12,
+        "rules": [
+          {
+            "id": "rock",
+            "when": {
+              "every": {
+                "ms": 1000
+              }
+            },
+            "if": [
+              {
+                "target_within": 4
+              }
+            ],
+            "cooldown_ms": 9500,
+            "do": [
+              {
+                "attack": {
+                  "id": "changeling_rock_strike"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "warning": {
-      "definition_id": 1400302, "name": "Geomancer Hailstorm", "name_id": 16000, "model_id": 234,
-      "rank": "normal", "side": "ally", "nameplate": "normal"
+      "definition_id": 1400302,
+      "name": "Geomancer Hailstorm",
+      "name_id": 16000,
+      "model_id": 234,
+      "rank": "normal",
+      "side": "ally",
+      "nameplate": "normal"
     },
     "retreating_hailstorm": {
-      "definition_id": 1400303, "name": "Geomancer Hailstorm", "name_id": 16000, "model_id": 234,
-      "rank": "elite", "nameplate": "normal", "tags": ["cavern"], "death_effect_id": 5332,
-      "behaviour": {"notice": 14, "rules": [
-        {"id": "retreat", "when": {"died": {}}, "once": true, "do": [{"say": {"text_id": 419783, "how": "red"}}]}
-      ]}
+      "definition_id": 1400303,
+      "name": "Geomancer Hailstorm",
+      "name_id": 16000,
+      "model_id": 234,
+      "rank": "elite",
+      "nameplate": "normal",
+      "tags": [
+        "cavern"
+      ],
+      "death_effect_id": 5332,
+      "behaviour": {
+        "notice": 14,
+        "rules": [
+          {
+            "id": "retreat",
+            "when": {
+              "died": {}
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 419783,
+                  "how": "red"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "geomancer_hailstorm": {
-      "definition_id": 950011, "name": "Geomancer Hailstorm", "name_id": 16000, "model_id": 234,
-      "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "tags": ["cavern"], "boss_bar_hit_to_results": true,
-      "behaviour": {"notice": 13, "rules": [
-        {"id": "challenge", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 93351, "how": "bubble"}}]},
-        {"id": "burn", "when": {"every": {"ms": 1000, "first_ms": 9000}}, "if": [{"target_within": 5}], "cooldown_ms": 18000, "do": [{"say": {"text_id": 93389, "how": "bubble"}}, {"attack": {"id": "hailstorm_fire"}}]},
-        {"id": "earth", "when": {"health_below": {"pct": 20}}, "once": true, "do": [{"say": {"text_id": 93603, "how": "bubble"}}, {"attack": {"id": "hailstorm_earthquake"}}]}
-      ]}
+      "definition_id": 950011,
+      "name": "Geomancer Hailstorm",
+      "name_id": 16000,
+      "model_id": 234,
+      "rank": "dungeon_boss",
+      "boss": true,
+      "nameplate": "normal",
+      "tags": [
+        "cavern"
+      ],
+      "boss_bar_hit_to_results": true,
+      "behaviour": {
+        "notice": 13,
+        "rules": [
+          {
+            "id": "challenge",
+            "when": {
+              "engaged": {}
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 93351,
+                  "how": "bubble"
+                }
+              }
+            ]
+          },
+          {
+            "id": "burn",
+            "when": {
+              "every": {
+                "ms": 1000,
+                "first_ms": 9000
+              }
+            },
+            "if": [
+              {
+                "target_within": 5
+              }
+            ],
+            "cooldown_ms": 18000,
+            "do": [
+              {
+                "say": {
+                  "text_id": 93389,
+                  "how": "bubble"
+                }
+              },
+              {
+                "attack": {
+                  "id": "hailstorm_fire"
+                }
+              }
+            ]
+          },
+          {
+            "id": "earth",
+            "when": {
+              "health_below": {
+                "pct": 20
+              }
+            },
+            "once": true,
+            "do": [
+              {
+                "say": {
+                  "text_id": 93603,
+                  "how": "bubble"
+                }
+              },
+              {
+                "attack": {
+                  "id": "hailstorm_earthquake"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "wolf": {
-      "definition_id": 930071, "name": "Wolf", "name_id": 374, "model_id": 3284,
-      "rank": "normal", "nameplate": "hidden", "tags": ["cavern"], "behaviour": {"notice": 18, "stance": {"move": "chase", "attack": "bite"}}
+      "definition_id": 930071,
+      "name": "Wolf",
+      "name_id": 374,
+      "model_id": 3284,
+      "rank": "normal",
+      "nameplate": "hidden",
+      "tags": [
+        "cavern"
+      ],
+      "behaviour": {
+        "notice": 18,
+        "stance": {
+          "move": "chase",
+          "attack": "bite"
+        }
+      }
     },
     "earth_elemental": {
-      "definition_id": 1400305, "name": "Earth Elemental", "name_id": 15882, "model_id": 88, "texture_alias": "brownpink",
-      "rank": "normal", "nameplate": "normal", "overhead_effect_id": 5032,
-      "behaviour": {"notice": 14, "rules": [
-        {"id": "shock", "when": {"every": {"ms": 1000}}, "if": [{"target_within": 6}], "cooldown_ms": 9500, "do": [{"attack": {"id": "hailstorm_earthquake"}}]}
-      ]}
+      "definition_id": 1400305,
+      "name": "Earth Elemental",
+      "name_id": 15882,
+      "model_id": 88,
+      "texture_alias": "brownpink",
+      "rank": "normal",
+      "nameplate": "normal",
+      "overhead_effect_id": 5032,
+      "behaviour": {
+        "notice": 14,
+        "rules": [
+          {
+            "id": "shock",
+            "when": {
+              "every": {
+                "ms": 1000
+              }
+            },
+            "if": [
+              {
+                "target_within": 6
+              }
+            ],
+            "cooldown_ms": 9500,
+            "do": [
+              {
+                "attack": {
+                  "id": "hailstorm_earthquake"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "water_elemental": {
-      "definition_id": 1400306, "name": "Water Elemental", "name_id": 15880, "model_id": 141,
-      "rank": "normal", "nameplate": "normal", "overhead_effect_id": 5102,
-      "behaviour": {"notice": 14, "rules": [
-        {"id": "burst", "when": {"every": {"ms": 1000}}, "if": [{"target_within": 5}], "cooldown_ms": 9500, "do": [{"attack": {"id": "ice_clap"}}]}
-      ]}
+      "definition_id": 1400306,
+      "name": "Water Elemental",
+      "name_id": 15880,
+      "model_id": 141,
+      "rank": "normal",
+      "nameplate": "normal",
+      "overhead_effect_id": 5102,
+      "behaviour": {
+        "notice": 14,
+        "rules": [
+          {
+            "id": "burst",
+            "when": {
+              "every": {
+                "ms": 1000
+              }
+            },
+            "if": [
+              {
+                "target_within": 5
+              }
+            ],
+            "cooldown_ms": 9500,
+            "do": [
+              {
+                "attack": {
+                  "id": "ice_clap"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "fire_elemental": {
-      "definition_id": 1400307, "name": "Fire Elemental", "name_id": 15879, "model_id": 139,
-      "rank": "normal", "nameplate": "normal", "overhead_effect_id": 5031,
-      "behaviour": {"notice": 14, "rules": [
-        {"id": "heat", "when": {"every": {"ms": 1000}}, "if": [{"target_within": 5}], "cooldown_ms": 9500, "do": [{"attack": {"id": "hailstorm_fire"}}]}
-      ]}
+      "definition_id": 1400307,
+      "name": "Fire Elemental",
+      "name_id": 15879,
+      "model_id": 139,
+      "rank": "normal",
+      "nameplate": "normal",
+      "overhead_effect_id": 5031,
+      "behaviour": {
+        "notice": 14,
+        "rules": [
+          {
+            "id": "heat",
+            "when": {
+              "every": {
+                "ms": 1000
+              }
+            },
+            "if": [
+              {
+                "target_within": 5
+              }
+            ],
+            "cooldown_ms": 9500,
+            "do": [
+              {
+                "attack": {
+                  "id": "hailstorm_fire"
+                }
+              }
+            ]
+          }
+        ]
+      }
     },
     "air_elemental": {
-      "definition_id": 1400308, "name": "Air Elemental", "name_id": 15881, "model_id": 3317,
-      "rank": "normal", "nameplate": "normal", "overhead_effect_id": 5030,
-      "behaviour": {"notice": 14, "stance": {"move": "chase", "attack": "bite"}}
+      "definition_id": 1400308,
+      "name": "Air Elemental",
+      "name_id": 15881,
+      "model_id": 3317,
+      "rank": "normal",
+      "nameplate": "normal",
+      "overhead_effect_id": 5030,
+      "behaviour": {
+        "notice": 14,
+        "stance": {
+          "move": "chase",
+          "attack": "bite"
+        }
+      }
     },
     "chest": {
-      "definition_id": 1400304, "name": "Treasure Chest", "name_id": 5091, "model_id": 151,
-      "rank": "object", "side": "ally",
-      "interact": {"cursor": 17, "single_use": true, "chest": {"announce_blocked": true, "blocked_text_id": 424597, "open_animation": 1111, "opened_pose": 1301, "effect": 5596, "coins": 9}}
+      "definition_id": 1400304,
+      "name": "Treasure Chest",
+      "name_id": 5091,
+      "model_id": 151,
+      "rank": "object",
+      "side": "ally",
+      "interact": {
+        "cursor": 17,
+        "single_use": true,
+        "chest": {
+          "announce_blocked": true,
+          "blocked_text_id": 424597,
+          "open_animation": 1111,
+          "opened_pose": 1301,
+          "effect": 5596,
+          "coins": 9
+        }
+      }
     }
   },
   "points": {
-    "warning": [[13.721, 19.865, -127.864]],
-    "basin": [[-28.763, 7.397, -240.787]],
-    "rise": [[-57.2, 18.771, -194.778]],
-    "fork": [[-164.51, 19.363, -213.034]],
-    "bridge": [[-201.832, 18.146, -173.146]],
-    "guards": [[-136.675, 19.496, -226.303]]
+    "warning": [
+      [
+        13.721,
+        19.865,
+        -127.864
+      ]
+    ],
+    "basin": [
+      [
+        -28.763,
+        7.397,
+        -240.787
+      ]
+    ],
+    "rise": [
+      [
+        -57.2,
+        18.771,
+        -194.778
+      ]
+    ],
+    "fork": [
+      [
+        -164.51,
+        19.363,
+        -213.034
+      ]
+    ],
+    "bridge": [
+      [
+        -201.832,
+        18.146,
+        -173.146
+      ]
+    ],
+    "guards": [
+      [
+        -136.675,
+        19.496,
+        -226.303
+      ]
+    ]
   },
   "actors": {
-    "entrance_1": {"definition": "changeling", "at": [-8.313, 14.239, -98.781], "heading": -0.7},
-    "entrance_2": {"definition": "changeling", "at": [-7.989, 14.575, -102.297], "heading": -0.7},
-    "entrance_3": {"definition": "changeling", "at": [-8.119, 14.612, -104.437], "heading": -0.7},
-    "entrance_4": {"definition": "changeling", "at": [-6.905, 14.933, -107.989], "heading": -0.7},
-    "entrance_5": {"definition": "changeling", "at": [1.128, 14.053, -99.323], "heading": -0.9},
-    "entrance_6": {"definition": "changeling", "at": [2.346, 14.711, -104.269], "heading": -0.9},
-    "entrance_7": {"definition": "changeling", "at": [-0.319, 14.909, -107.089], "heading": -0.9},
-    "entrance_8": {"definition": "changeling", "at": [-0.928, 14.227, -98.249], "heading": -0.9},
-    "warning": {"definition": "warning", "at": "warning", "heading": -0.6, "dormant": true},
-    "bend_1": {"definition": "changeling", "at": [4.398, 22.435, -141.984], "heading": 0.6},
-    "bend_2": {"definition": "changeling", "at": [-6.702, 23.276, -148.376], "heading": 0.7},
-    "bend_3": {"definition": "changeling", "at": [-4.247, 23.093, -149.316], "heading": 0.7},
-    "bend_4": {"definition": "changeling", "at": [-1.357, 23.077, -150.192], "heading": 0.6},
-    "bend_5": {"definition": "changeling", "at": [-2.794, 23.117, -153.923], "heading": 0.6},
-    "bend_6": {"definition": "changeling", "at": [1.053, 23.117, -154.727], "heading": 0.5},
-    "bend_guard": {"definition": "changeling_berserker", "at": [-9.519, 23.174, -158.858], "heading": 0.5},
-    "bend_7": {"definition": "changeling", "at": [-10.656, 23.188, -163.442], "heading": 0.4},
-    "bend_8": {"definition": "changeling", "at": [-7.067, 22.579, -168.031]},
-    "bend_9": {"definition": "changeling", "at": [-13.65, 22.63, -170.573]},
-    "slope_1": {"definition": "changeling", "at": [-10.373, 10.381, -195.495]},
-    "slope_2": {"definition": "changeling", "at": [-10.095, 12.064, -188.629]},
-    "slope_3": {"definition": "changeling", "at": [-3.996, 10.741, -194.742]},
-    "slope_4": {"definition": "changeling", "at": [-4.136, 11.94, -189.734]},
-    "slope_5": {"definition": "changeling", "at": [-7.655, 11.139, -206.103]},
-    "slope_6": {"definition": "changeling", "at": [-11.51, 11.37, -208.172]},
-    "slope_7": {"definition": "changeling", "at": [-6.772, 11.805, -212.124]},
-    "slope_8": {"definition": "changeling", "at": [-6.905, 12.33, -216.247]},
-    "slope_9": {"definition": "changeling", "at": [-0.076, 12.884, -219.724], "heading": -0.4},
-    "slope_10": {"definition": "changeling", "at": [-3.892, 13.127, -221.5], "heading": -0.4},
-    "slope_11": {"definition": "changeling", "at": [3.742, 13.43, -223.906], "heading": -0.4},
-    "slope_12": {"definition": "changeling", "at": [1.313, 13.866, -226.829], "heading": -0.4},
-    "basin_1": {"definition": "changeling", "at": [-21.987, 7.592, -247.493], "heading": 0.9},
-    "basin_2": {"definition": "changeling", "at": [-23.005, 8.401, -235.466], "heading": 1.2},
-    "basin_3": {"definition": "changeling", "at": [-33.465, 7.258, -239.261], "heading": 1.2},
-    "basin_4": {"definition": "changeling", "at": [-30.982, 7.402, -235.293], "heading": 1.3},
-    "basin": {"definition": "retreating_hailstorm", "at": "basin", "heading": 1.1},
-    "basin_wolf": {"definition": "wolf", "at": [-26.6, 7.558, -241], "heading": 1.1, "dormant": true},
-    "low_1": {"definition": "changeling", "at": [-27.832, 8.027, -219.151], "heading": 3.14},
-    "low_2": {"definition": "changeling", "at": [-35.642, 7.967, -204.966], "heading": 2.6},
-    "low_3": {"definition": "changeling", "at": [-39.203, 7.472, -208.52], "heading": 2.5},
-    "low_4": {"definition": "changeling", "at": [-45.493, 7.481, -210.542], "heading": 2.4},
-    "low_5": {"definition": "changeling", "at": [-37.872, 8.213, -200.157], "heading": 2.7},
-    "low_6": {"definition": "changeling", "at": [-40.11, 7.997, -200.619], "heading": 2.7},
-    "low_7": {"definition": "changeling", "at": [-38.154, 8.015, -202.921], "heading": 2.7},
-    "low_8": {"definition": "changeling", "at": [-46.723, 8.164, -204.728], "heading": 2.5},
-    "low_guard": {"definition": "changeling_berserker", "at": [-43.049, 8.348, -194.076], "heading": 2.7},
-    "rise_left": {"definition": "changeling_berserker", "at": [-53.902, 18.937, -194.261], "heading": 1.57},
-    "rise": {"definition": "retreating_hailstorm", "at": "rise", "heading": 1.57, "dormant": true},
-    "rise_right": {"definition": "changeling_berserker", "at": [-59.799, 18.64, -195.86], "heading": 1.57},
-    "pass_1": {"definition": "changeling", "at": [-87.398, 15.854, -194.625], "heading": 1.57},
-    "pass_2": {"definition": "changeling", "at": [-87.622, 15.685, -197.456], "heading": 1.57},
-    "pass_3": {"definition": "changeling", "at": [-86.826, 15.417, -200.762], "heading": 1.57},
-    "pass_4": {"definition": "changeling", "at": [-83.138, 16.05, -197.1], "heading": 1.57},
-    "pass_5": {"definition": "changeling", "at": [-98.918, 15.533, -206.061], "heading": 0.9},
-    "pass_6": {"definition": "changeling", "at": [-97.611, 15.303, -209.043], "heading": 0.9},
-    "pass_7": {"definition": "changeling", "at": [-94.502, 15.394, -209.955], "heading": 0.9},
-    "pass_8": {"definition": "changeling", "at": [-93.166, 15.376, -204.764], "heading": 0.9},
-    "pass_9": {"definition": "changeling", "at": [-94.425, 15.537, -201.639], "heading": 0.9},
-    "pass_10": {"definition": "changeling", "at": [-111.045, 16.969, -227.234], "heading": 0.8},
-    "pass_11": {"definition": "changeling", "at": [-110.226, 16.845, -225.468], "heading": 0.8},
-    "pass_12": {"definition": "changeling", "at": [-114.401, 16.958, -221.551], "heading": 0.8},
-    "pass_13": {"definition": "changeling", "at": [-121.19, 16.808, -222.679], "heading": 1.4},
-    "pass_14": {"definition": "changeling", "at": [-121.487, 16.793, -227.07], "heading": 1.4},
-    "fork_1": {"definition": "changeling", "at": [-131.929, 19.473, -222.862], "heading": 1.57},
-    "fork_2": {"definition": "changeling", "at": [-131.87, 19.108, -225.406], "heading": 1.57},
-    "fork_3": {"definition": "changeling", "at": [-131.362, 19.043, -229.573], "heading": 1.57},
-    "fork_4": {"definition": "changeling", "at": [-133.692, 19.489, -232.551], "heading": 1.57},
-    "fork_guard": {"definition": "changeling_berserker", "at": "guards", "heading": 1.57},
-    "fork_guard_2": {"definition": "changeling_berserker", "at": [-141.273, 19.576, -226.806], "heading": 1.57},
-    "fork_5": {"definition": "changeling", "at": [-137.376, 20.704, -218.606], "heading": 2.5},
-    "fork_6": {"definition": "changeling", "at": [-143.542, 19.815, -214.9], "heading": 2.5},
-    "fork_7": {"definition": "changeling", "at": [-144.877, 19.955, -209.854], "heading": 2.5},
-    "fork_8": {"definition": "changeling", "at": [-153.906, 19.988, -207.439], "heading": 1.6},
-    "fork_left": {"definition": "changeling_berserker", "at": [-164.694, 19.515, -209.67], "heading": 1.57},
-    "fork": {"definition": "retreating_hailstorm", "at": "fork", "heading": 1.57, "dormant": true},
-    "fork_right": {"definition": "changeling_berserker", "at": [-164.699, 19.529, -216.444], "heading": 1.57},
-    "fork_9": {"definition": "changeling", "at": [-159.637, 20.17, -221.551], "heading": 1.1},
-    "climb_1": {"definition": "changeling", "at": [-166.267, 26.211, -236.075]},
-    "climb_2": {"definition": "changeling", "at": [-162.756, 25.982, -235.627]},
-    "climb_3": {"definition": "changeling", "at": [-160.461, 26.095, -239.228]},
-    "ledge_1": {"definition": "changeling", "at": [-129.241, 32.096, -244.861], "heading": -1.57, "tags": ["treasure"]},
-    "ledge_2": {"definition": "changeling", "at": [-134.622, 32.096, -242.432], "heading": -1.57, "tags": ["treasure"]},
-    "ledge_3": {"definition": "changeling", "at": [-129.983, 32.096, -239.868], "heading": -1.57, "tags": ["treasure"]},
-    "ledge_4": {"definition": "changeling", "at": [-128.645, 32.096, -233.323], "heading": -1.57, "tags": ["treasure"]},
-    "ledge_guard": {"definition": "changeling_berserker", "at": [-129.412, 32.003, -227.796], "heading": -1.57, "tags": ["treasure"]},
-    "ledge_5": {"definition": "changeling", "at": [-130.264, 31.588, -224.102], "heading": -1.57, "tags": ["treasure"]},
-    "chest": {"definition": "chest", "at": [-135.497, 32.094, -232.528], "guarded_by": "treasure", "heading": -1.57},
-    "pit_1": {"definition": "changeling", "at": [-154.57, 19.184, -243.339], "heading": 1.2},
-    "pit_2": {"definition": "changeling", "at": [-153.34, 19.354, -238.553], "heading": 1.2},
-    "pit_guard": {"definition": "changeling_berserker", "at": [-149.313, 19.537, -248.703], "heading": 1.2},
-    "pit_3": {"definition": "changeling", "at": [-146.9, 19.627, -248.7], "heading": 1.2},
-    "pit_4": {"definition": "changeling", "at": [-154.679, 19.192, -250.667], "heading": 1.2},
-    "approach_1": {"definition": "changeling", "at": [-196.77, 16.938, -187.458], "heading": 2.8},
-    "approach_2": {"definition": "changeling", "at": [-200.593, 16.676, -190.172], "heading": 2.8},
-    "approach_3": {"definition": "changeling", "at": [-203.452, 16.696, -189.769], "heading": 2.8},
-    "approach_4": {"definition": "changeling", "at": [-207.978, 17.044, -188.013], "heading": 2.8},
-    "approach_5": {"definition": "changeling", "at": [-208.079, 16.417, -190.941], "heading": 2.8},
-    "approach_6": {"definition": "changeling", "at": [-209.441, 15.817, -193.995], "heading": 2.8},
-    "approach_left": {"definition": "changeling_berserker", "at": [-198.553, 16.985, -187.454], "heading": 2.8},
-    "approach_right": {"definition": "changeling_berserker", "at": [-205.131, 17.405, -185.2], "heading": 2.8},
-    "bridge_guard": {"definition": "changeling_berserker", "at": [-206.534, 18.148, -171.543], "heading": 3.14},
-    "bridge": {"definition": "retreating_hailstorm", "at": "bridge", "heading": 3.14, "dormant": true},
-    "earth": {"definition": "earth_elemental", "at": "basin", "heading": 1.1, "dormant": true},
-    "water": {"definition": "water_elemental", "at": "rise", "heading": 1.57, "dormant": true},
-    "fire": {"definition": "fire_elemental", "at": "fork", "heading": 1.57, "dormant": true},
-    "air": {"definition": "air_elemental", "at": "bridge", "heading": 3.14, "dormant": true},
-    "boss": {"definition": "geomancer_hailstorm", "at": [-223.342, 18.146, -152.922], "heading": 2.33, "dormant": true, "boss": true},
-    "wolf_1": {"definition": "wolf", "at": [-223.542, 18.146, -147.984], "heading": 2.33, "tags": ["pack"], "dormant": true},
-    "wolf_2": {"definition": "wolf", "at": [-220.503, 18.146, -147.789], "heading": 2.33, "tags": ["pack"], "dormant": true},
-    "wolf_3": {"definition": "wolf", "at": [-225.878, 18.146, -157.491], "heading": 2.33, "tags": ["pack"], "dormant": true},
-    "rear_1": {"definition": "changeling", "at": [-210, 18.156, -166], "heading": -0.8, "dormant": true, "tags": ["rear"], "behaviour": {"notice": 35, "chase_limit": 40}},
-    "rear_2": {"definition": "changeling", "at": [-208, 18.164, -168], "heading": -0.8, "dormant": true, "tags": ["rear"], "behaviour": {"notice": 35, "chase_limit": 40}},
-    "rear_3": {"definition": "changeling", "at": [-206, 18.182, -167], "heading": -0.8, "dormant": true, "tags": ["rear"], "behaviour": {"notice": 35, "chase_limit": 40}},
-    "rear_4": {"definition": "changeling", "at": [-209, 18.159, -164], "heading": -0.8, "dormant": true, "tags": ["rear"], "behaviour": {"notice": 35, "chase_limit": 40}},
-    "rear_left": {"definition": "changeling_berserker", "at": [-207, 18.16, -170], "heading": -0.8, "dormant": true, "tags": ["rear"], "behaviour": {"notice": 35, "chase_limit": 40}},
-    "rear_right": {"definition": "changeling_berserker", "at": [-205, 18.162, -169], "heading": -0.8, "dormant": true, "tags": ["rear"], "behaviour": {"notice": 35, "chase_limit": 40}},
-    "below_1": {"definition": "changeling", "at": [-222.249, 10.397, -169.272], "heading": 1.57},
-    "below_2": {"definition": "changeling", "at": [-219.547, 10.397, -171.217], "heading": 1.57},
-    "below_3": {"definition": "changeling", "at": [-215.828, 10.397, -173.17], "heading": 1.57},
-    "below_4": {"definition": "changeling", "at": [-203.414, 10.397, -158.053], "heading": 3.14},
-    "below_5": {"definition": "changeling", "at": [-199.208, 10.397, -155.967], "heading": 3.14},
-    "below_6": {"definition": "changeling", "at": [-193.336, 10.397, -162.278], "heading": 3.14},
-    "below_guard": {"definition": "changeling_berserker", "at": [-197.056, 10.397, -159.376], "heading": 3.14}
+    "entrance_1": {
+      "definition": "changeling",
+      "at": [
+        -8.313,
+        14.239,
+        -98.781
+      ],
+      "heading": -0.7
+    },
+    "entrance_2": {
+      "definition": "changeling",
+      "at": [
+        -7.989,
+        14.575,
+        -102.297
+      ],
+      "heading": -0.7
+    },
+    "entrance_3": {
+      "definition": "changeling",
+      "at": [
+        -8.119,
+        14.612,
+        -104.437
+      ],
+      "heading": -0.7
+    },
+    "entrance_4": {
+      "definition": "changeling",
+      "at": [
+        -6.905,
+        14.933,
+        -107.989
+      ],
+      "heading": -0.7
+    },
+    "entrance_5": {
+      "definition": "changeling",
+      "at": [
+        1.128,
+        14.053,
+        -99.323
+      ],
+      "heading": -0.9
+    },
+    "entrance_6": {
+      "definition": "changeling",
+      "at": [
+        2.346,
+        14.711,
+        -104.269
+      ],
+      "heading": -0.9
+    },
+    "entrance_7": {
+      "definition": "changeling",
+      "at": [
+        -0.319,
+        14.909,
+        -107.089
+      ],
+      "heading": -0.9
+    },
+    "entrance_8": {
+      "definition": "changeling",
+      "at": [
+        -0.928,
+        14.227,
+        -98.249
+      ],
+      "heading": -0.9
+    },
+    "warning": {
+      "definition": "warning",
+      "at": "warning",
+      "heading": -0.6,
+      "dormant": true
+    },
+    "bend_1": {
+      "definition": "changeling",
+      "at": [
+        4.398,
+        22.435,
+        -141.984
+      ],
+      "heading": 0.6
+    },
+    "bend_2": {
+      "definition": "changeling",
+      "at": [
+        -6.702,
+        23.276,
+        -148.376
+      ],
+      "heading": 0.7
+    },
+    "bend_3": {
+      "definition": "changeling",
+      "at": [
+        -4.247,
+        23.093,
+        -149.316
+      ],
+      "heading": 0.7
+    },
+    "bend_4": {
+      "definition": "changeling",
+      "at": [
+        -1.357,
+        23.077,
+        -150.192
+      ],
+      "heading": 0.6
+    },
+    "bend_5": {
+      "definition": "changeling",
+      "at": [
+        -2.794,
+        23.117,
+        -153.923
+      ],
+      "heading": 0.6
+    },
+    "bend_6": {
+      "definition": "changeling",
+      "at": [
+        1.053,
+        23.117,
+        -154.727
+      ],
+      "heading": 0.5
+    },
+    "bend_guard": {
+      "definition": "changeling_berserker",
+      "at": [
+        -9.519,
+        23.174,
+        -158.858
+      ],
+      "heading": 0.5
+    },
+    "bend_7": {
+      "definition": "changeling",
+      "at": [
+        -10.656,
+        23.188,
+        -163.442
+      ],
+      "heading": 0.4
+    },
+    "bend_8": {
+      "definition": "changeling",
+      "at": [
+        -7.067,
+        22.579,
+        -168.031
+      ]
+    },
+    "bend_9": {
+      "definition": "changeling",
+      "at": [
+        -13.65,
+        22.63,
+        -170.573
+      ]
+    },
+    "slope_1": {
+      "definition": "changeling",
+      "at": [
+        -10.373,
+        10.381,
+        -195.495
+      ]
+    },
+    "slope_2": {
+      "definition": "changeling",
+      "at": [
+        -10.095,
+        12.064,
+        -188.629
+      ]
+    },
+    "slope_3": {
+      "definition": "changeling",
+      "at": [
+        -3.996,
+        10.741,
+        -194.742
+      ]
+    },
+    "slope_4": {
+      "definition": "changeling",
+      "at": [
+        -4.136,
+        11.94,
+        -189.734
+      ]
+    },
+    "slope_5": {
+      "definition": "changeling",
+      "at": [
+        -7.655,
+        11.139,
+        -206.103
+      ]
+    },
+    "slope_6": {
+      "definition": "changeling",
+      "at": [
+        -11.51,
+        11.37,
+        -208.172
+      ]
+    },
+    "slope_7": {
+      "definition": "changeling",
+      "at": [
+        -6.772,
+        11.805,
+        -212.124
+      ]
+    },
+    "slope_8": {
+      "definition": "changeling",
+      "at": [
+        -6.905,
+        12.33,
+        -216.247
+      ]
+    },
+    "slope_9": {
+      "definition": "changeling",
+      "at": [
+        -0.076,
+        12.884,
+        -219.724
+      ],
+      "heading": -0.4
+    },
+    "slope_10": {
+      "definition": "changeling",
+      "at": [
+        -3.892,
+        13.127,
+        -221.5
+      ],
+      "heading": -0.4
+    },
+    "slope_11": {
+      "definition": "changeling",
+      "at": [
+        3.742,
+        13.43,
+        -223.906
+      ],
+      "heading": -0.4
+    },
+    "slope_12": {
+      "definition": "changeling",
+      "at": [
+        1.313,
+        13.866,
+        -226.829
+      ],
+      "heading": -0.4
+    },
+    "basin_1": {
+      "definition": "changeling",
+      "at": [
+        -21.987,
+        7.592,
+        -247.493
+      ],
+      "heading": 0.9
+    },
+    "basin_2": {
+      "definition": "changeling",
+      "at": [
+        -23.005,
+        8.401,
+        -235.466
+      ],
+      "heading": 1.2
+    },
+    "basin_3": {
+      "definition": "changeling",
+      "at": [
+        -33.465,
+        7.258,
+        -239.261
+      ],
+      "heading": 1.2
+    },
+    "basin_4": {
+      "definition": "changeling",
+      "at": [
+        -30.982,
+        7.402,
+        -235.293
+      ],
+      "heading": 1.3
+    },
+    "basin": {
+      "definition": "retreating_hailstorm",
+      "at": "basin",
+      "heading": 1.1
+    },
+    "basin_wolf": {
+      "definition": "wolf",
+      "at": [
+        -26.6,
+        7.558,
+        -241
+      ],
+      "heading": 1.1,
+      "dormant": true
+    },
+    "low_1": {
+      "definition": "changeling",
+      "at": [
+        -27.832,
+        8.027,
+        -219.151
+      ],
+      "heading": 3.14
+    },
+    "low_2": {
+      "definition": "changeling",
+      "at": [
+        -35.642,
+        7.967,
+        -204.966
+      ],
+      "heading": 2.6
+    },
+    "low_3": {
+      "definition": "changeling",
+      "at": [
+        -39.203,
+        7.472,
+        -208.52
+      ],
+      "heading": 2.5
+    },
+    "low_4": {
+      "definition": "changeling",
+      "at": [
+        -45.493,
+        7.481,
+        -210.542
+      ],
+      "heading": 2.4
+    },
+    "low_5": {
+      "definition": "changeling",
+      "at": [
+        -37.872,
+        8.213,
+        -200.157
+      ],
+      "heading": 2.7
+    },
+    "low_6": {
+      "definition": "changeling",
+      "at": [
+        -40.11,
+        7.997,
+        -200.619
+      ],
+      "heading": 2.7
+    },
+    "low_7": {
+      "definition": "changeling",
+      "at": [
+        -38.154,
+        8.015,
+        -202.921
+      ],
+      "heading": 2.7
+    },
+    "low_8": {
+      "definition": "changeling",
+      "at": [
+        -46.723,
+        8.164,
+        -204.728
+      ],
+      "heading": 2.5
+    },
+    "low_guard": {
+      "definition": "changeling_berserker",
+      "at": [
+        -43.049,
+        8.348,
+        -194.076
+      ],
+      "heading": 2.7
+    },
+    "rise_left": {
+      "definition": "changeling_berserker",
+      "at": [
+        -53.902,
+        18.937,
+        -194.261
+      ],
+      "heading": 1.57
+    },
+    "rise": {
+      "definition": "retreating_hailstorm",
+      "at": "rise",
+      "heading": 1.57,
+      "dormant": true
+    },
+    "rise_right": {
+      "definition": "changeling_berserker",
+      "at": [
+        -59.799,
+        18.64,
+        -195.86
+      ],
+      "heading": 1.57
+    },
+    "pass_1": {
+      "definition": "changeling",
+      "at": [
+        -87.398,
+        15.854,
+        -194.625
+      ],
+      "heading": 1.57
+    },
+    "pass_2": {
+      "definition": "changeling",
+      "at": [
+        -87.622,
+        15.685,
+        -197.456
+      ],
+      "heading": 1.57
+    },
+    "pass_3": {
+      "definition": "changeling",
+      "at": [
+        -86.826,
+        15.417,
+        -200.762
+      ],
+      "heading": 1.57
+    },
+    "pass_4": {
+      "definition": "changeling",
+      "at": [
+        -83.138,
+        16.05,
+        -197.1
+      ],
+      "heading": 1.57
+    },
+    "pass_5": {
+      "definition": "changeling",
+      "at": [
+        -98.918,
+        15.533,
+        -206.061
+      ],
+      "heading": 0.9
+    },
+    "pass_6": {
+      "definition": "changeling",
+      "at": [
+        -97.611,
+        15.303,
+        -209.043
+      ],
+      "heading": 0.9
+    },
+    "pass_7": {
+      "definition": "changeling",
+      "at": [
+        -94.502,
+        15.394,
+        -209.955
+      ],
+      "heading": 0.9
+    },
+    "pass_8": {
+      "definition": "changeling",
+      "at": [
+        -93.166,
+        15.376,
+        -204.764
+      ],
+      "heading": 0.9
+    },
+    "pass_9": {
+      "definition": "changeling",
+      "at": [
+        -94.425,
+        15.537,
+        -201.639
+      ],
+      "heading": 0.9
+    },
+    "pass_10": {
+      "definition": "changeling",
+      "at": [
+        -111.045,
+        16.969,
+        -227.234
+      ],
+      "heading": 0.8
+    },
+    "pass_11": {
+      "definition": "changeling",
+      "at": [
+        -110.226,
+        16.845,
+        -225.468
+      ],
+      "heading": 0.8
+    },
+    "pass_12": {
+      "definition": "changeling",
+      "at": [
+        -114.401,
+        16.958,
+        -221.551
+      ],
+      "heading": 0.8
+    },
+    "pass_13": {
+      "definition": "changeling",
+      "at": [
+        -121.19,
+        16.808,
+        -222.679
+      ],
+      "heading": 1.4
+    },
+    "pass_14": {
+      "definition": "changeling",
+      "at": [
+        -121.487,
+        16.793,
+        -227.07
+      ],
+      "heading": 1.4
+    },
+    "fork_1": {
+      "definition": "changeling",
+      "at": [
+        -131.929,
+        19.473,
+        -222.862
+      ],
+      "heading": 1.57
+    },
+    "fork_2": {
+      "definition": "changeling",
+      "at": [
+        -131.87,
+        19.108,
+        -225.406
+      ],
+      "heading": 1.57
+    },
+    "fork_3": {
+      "definition": "changeling",
+      "at": [
+        -131.362,
+        19.043,
+        -229.573
+      ],
+      "heading": 1.57
+    },
+    "fork_4": {
+      "definition": "changeling",
+      "at": [
+        -133.692,
+        19.489,
+        -232.551
+      ],
+      "heading": 1.57
+    },
+    "fork_guard": {
+      "definition": "changeling_berserker",
+      "at": "guards",
+      "heading": 1.57
+    },
+    "fork_guard_2": {
+      "definition": "changeling_berserker",
+      "at": [
+        -141.273,
+        19.576,
+        -226.806
+      ],
+      "heading": 1.57
+    },
+    "fork_5": {
+      "definition": "changeling",
+      "at": [
+        -137.376,
+        20.704,
+        -218.606
+      ],
+      "heading": 2.5
+    },
+    "fork_6": {
+      "definition": "changeling",
+      "at": [
+        -143.542,
+        19.815,
+        -214.9
+      ],
+      "heading": 2.5
+    },
+    "fork_7": {
+      "definition": "changeling",
+      "at": [
+        -144.877,
+        19.955,
+        -209.854
+      ],
+      "heading": 2.5
+    },
+    "fork_8": {
+      "definition": "changeling",
+      "at": [
+        -153.906,
+        19.988,
+        -207.439
+      ],
+      "heading": 1.6
+    },
+    "fork_left": {
+      "definition": "changeling_berserker",
+      "at": [
+        -164.694,
+        19.515,
+        -209.67
+      ],
+      "heading": 1.57
+    },
+    "fork": {
+      "definition": "retreating_hailstorm",
+      "at": "fork",
+      "heading": 1.57,
+      "dormant": true
+    },
+    "fork_right": {
+      "definition": "changeling_berserker",
+      "at": [
+        -164.699,
+        19.529,
+        -216.444
+      ],
+      "heading": 1.57
+    },
+    "fork_9": {
+      "definition": "changeling",
+      "at": [
+        -159.637,
+        20.17,
+        -221.551
+      ],
+      "heading": 1.1
+    },
+    "climb_1": {
+      "definition": "changeling",
+      "at": [
+        -166.267,
+        26.211,
+        -236.075
+      ]
+    },
+    "climb_2": {
+      "definition": "changeling",
+      "at": [
+        -162.756,
+        25.982,
+        -235.627
+      ]
+    },
+    "climb_3": {
+      "definition": "changeling",
+      "at": [
+        -160.461,
+        26.095,
+        -239.228
+      ]
+    },
+    "ledge_1": {
+      "definition": "changeling",
+      "at": [
+        -129.241,
+        32.096,
+        -244.861
+      ],
+      "heading": -1.57,
+      "tags": [
+        "treasure"
+      ]
+    },
+    "ledge_2": {
+      "definition": "changeling",
+      "at": [
+        -134.622,
+        32.096,
+        -242.432
+      ],
+      "heading": -1.57,
+      "tags": [
+        "treasure"
+      ]
+    },
+    "ledge_3": {
+      "definition": "changeling",
+      "at": [
+        -129.983,
+        32.096,
+        -239.868
+      ],
+      "heading": -1.57,
+      "tags": [
+        "treasure"
+      ]
+    },
+    "ledge_4": {
+      "definition": "changeling",
+      "at": [
+        -128.645,
+        32.096,
+        -233.323
+      ],
+      "heading": -1.57,
+      "tags": [
+        "treasure"
+      ]
+    },
+    "ledge_guard": {
+      "definition": "changeling_berserker",
+      "at": [
+        -129.412,
+        32.003,
+        -227.796
+      ],
+      "heading": -1.57,
+      "tags": [
+        "treasure"
+      ]
+    },
+    "ledge_5": {
+      "definition": "changeling",
+      "at": [
+        -130.264,
+        31.588,
+        -224.102
+      ],
+      "heading": -1.57,
+      "tags": [
+        "treasure"
+      ]
+    },
+    "chest": {
+      "definition": "chest",
+      "at": [
+        -135.497,
+        32.094,
+        -232.528
+      ],
+      "guarded_by": "treasure",
+      "heading": -1.57
+    },
+    "pit_1": {
+      "definition": "changeling",
+      "at": [
+        -154.57,
+        19.184,
+        -243.339
+      ],
+      "heading": 1.2
+    },
+    "pit_2": {
+      "definition": "changeling",
+      "at": [
+        -153.34,
+        19.354,
+        -238.553
+      ],
+      "heading": 1.2
+    },
+    "pit_guard": {
+      "definition": "changeling_berserker",
+      "at": [
+        -149.313,
+        19.537,
+        -248.703
+      ],
+      "heading": 1.2
+    },
+    "pit_3": {
+      "definition": "changeling",
+      "at": [
+        -146.9,
+        19.627,
+        -248.7
+      ],
+      "heading": 1.2
+    },
+    "pit_4": {
+      "definition": "changeling",
+      "at": [
+        -154.679,
+        19.192,
+        -250.667
+      ],
+      "heading": 1.2
+    },
+    "approach_1": {
+      "definition": "changeling",
+      "at": [
+        -196.77,
+        16.938,
+        -187.458
+      ],
+      "heading": 2.8
+    },
+    "approach_2": {
+      "definition": "changeling",
+      "at": [
+        -200.593,
+        16.676,
+        -190.172
+      ],
+      "heading": 2.8
+    },
+    "approach_3": {
+      "definition": "changeling",
+      "at": [
+        -203.452,
+        16.696,
+        -189.769
+      ],
+      "heading": 2.8
+    },
+    "approach_4": {
+      "definition": "changeling",
+      "at": [
+        -207.978,
+        17.044,
+        -188.013
+      ],
+      "heading": 2.8
+    },
+    "approach_5": {
+      "definition": "changeling",
+      "at": [
+        -208.079,
+        16.417,
+        -190.941
+      ],
+      "heading": 2.8
+    },
+    "approach_6": {
+      "definition": "changeling",
+      "at": [
+        -209.441,
+        15.817,
+        -193.995
+      ],
+      "heading": 2.8
+    },
+    "approach_left": {
+      "definition": "changeling_berserker",
+      "at": [
+        -198.553,
+        16.985,
+        -187.454
+      ],
+      "heading": 2.8
+    },
+    "approach_right": {
+      "definition": "changeling_berserker",
+      "at": [
+        -205.131,
+        17.405,
+        -185.2
+      ],
+      "heading": 2.8
+    },
+    "bridge_guard": {
+      "definition": "changeling_berserker",
+      "at": [
+        -206.534,
+        18.148,
+        -171.543
+      ],
+      "heading": 3.14
+    },
+    "bridge": {
+      "definition": "retreating_hailstorm",
+      "at": "bridge",
+      "heading": 3.14,
+      "dormant": true
+    },
+    "earth": {
+      "definition": "earth_elemental",
+      "at": "basin",
+      "heading": 1.1,
+      "dormant": true
+    },
+    "water": {
+      "definition": "water_elemental",
+      "at": "rise",
+      "heading": 1.57,
+      "dormant": true
+    },
+    "fire": {
+      "definition": "fire_elemental",
+      "at": "fork",
+      "heading": 1.57,
+      "dormant": true
+    },
+    "air": {
+      "definition": "air_elemental",
+      "at": "bridge",
+      "heading": 3.14,
+      "dormant": true
+    },
+    "boss": {
+      "definition": "geomancer_hailstorm",
+      "at": [
+        -223.342,
+        18.146,
+        -152.922
+      ],
+      "heading": 2.33,
+      "dormant": true,
+      "boss": true
+    },
+    "wolf_1": {
+      "definition": "wolf",
+      "at": [
+        -223.542,
+        18.146,
+        -147.984
+      ],
+      "heading": 2.33,
+      "tags": [
+        "pack"
+      ],
+      "dormant": true
+    },
+    "wolf_2": {
+      "definition": "wolf",
+      "at": [
+        -220.503,
+        18.146,
+        -147.789
+      ],
+      "heading": 2.33,
+      "tags": [
+        "pack"
+      ],
+      "dormant": true
+    },
+    "wolf_3": {
+      "definition": "wolf",
+      "at": [
+        -225.878,
+        18.146,
+        -157.491
+      ],
+      "heading": 2.33,
+      "tags": [
+        "pack"
+      ],
+      "dormant": true
+    },
+    "rear_1": {
+      "definition": "changeling",
+      "at": [
+        -210,
+        18.156,
+        -166
+      ],
+      "heading": -0.8,
+      "dormant": true,
+      "tags": [
+        "rear"
+      ],
+      "behaviour": {
+        "notice": 35,
+        "chase_limit": 40
+      }
+    },
+    "rear_2": {
+      "definition": "changeling",
+      "at": [
+        -208,
+        18.164,
+        -168
+      ],
+      "heading": -0.8,
+      "dormant": true,
+      "tags": [
+        "rear"
+      ],
+      "behaviour": {
+        "notice": 35,
+        "chase_limit": 40
+      }
+    },
+    "rear_3": {
+      "definition": "changeling",
+      "at": [
+        -206,
+        18.182,
+        -167
+      ],
+      "heading": -0.8,
+      "dormant": true,
+      "tags": [
+        "rear"
+      ],
+      "behaviour": {
+        "notice": 35,
+        "chase_limit": 40
+      }
+    },
+    "rear_4": {
+      "definition": "changeling",
+      "at": [
+        -209,
+        18.159,
+        -164
+      ],
+      "heading": -0.8,
+      "dormant": true,
+      "tags": [
+        "rear"
+      ],
+      "behaviour": {
+        "notice": 35,
+        "chase_limit": 40
+      }
+    },
+    "rear_left": {
+      "definition": "changeling_berserker",
+      "at": [
+        -207,
+        18.16,
+        -170
+      ],
+      "heading": -0.8,
+      "dormant": true,
+      "tags": [
+        "rear"
+      ],
+      "behaviour": {
+        "notice": 35,
+        "chase_limit": 40
+      }
+    },
+    "rear_right": {
+      "definition": "changeling_berserker",
+      "at": [
+        -205,
+        18.162,
+        -169
+      ],
+      "heading": -0.8,
+      "dormant": true,
+      "tags": [
+        "rear"
+      ],
+      "behaviour": {
+        "notice": 35,
+        "chase_limit": 40
+      }
+    },
+    "below_1": {
+      "definition": "changeling",
+      "at": [
+        -222.249,
+        10.397,
+        -169.272
+      ],
+      "heading": 1.57
+    },
+    "below_2": {
+      "definition": "changeling",
+      "at": [
+        -219.547,
+        10.397,
+        -171.217
+      ],
+      "heading": 1.57
+    },
+    "below_3": {
+      "definition": "changeling",
+      "at": [
+        -215.828,
+        10.397,
+        -173.17
+      ],
+      "heading": 1.57
+    },
+    "below_4": {
+      "definition": "changeling",
+      "at": [
+        -203.414,
+        10.397,
+        -158.053
+      ],
+      "heading": 3.14
+    },
+    "below_5": {
+      "definition": "changeling",
+      "at": [
+        -199.208,
+        10.397,
+        -155.967
+      ],
+      "heading": 3.14
+    },
+    "below_6": {
+      "definition": "changeling",
+      "at": [
+        -193.336,
+        10.397,
+        -162.278
+      ],
+      "heading": 3.14
+    },
+    "below_guard": {
+      "definition": "changeling_berserker",
+      "at": [
+        -197.056,
+        10.397,
+        -159.376
+      ],
+      "heading": 3.14
+    }
   },
   "objectives": [
-    {"id": "main", "kind": "defeat", "text_id": 16044, "target": {"actor": "boss"}, "primary": true},
-    {"id": "bonus", "kind": "defeat", "text_id": 76355, "target": {"tag": "cavern"}, "bonus": true}
+    {
+      "id": "main",
+      "kind": "defeat",
+      "text_id": 16044,
+      "target": {
+        "actor": "boss"
+      },
+      "primary": true
+    },
+    {
+      "id": "bonus",
+      "kind": "defeat",
+      "text_id": 76355,
+      "target": {
+        "tag": "cavern"
+      },
+      "bonus": true
+    }
   ],
   "script": [
-    {"id": "oakheart", "when": {"signal": {"name": "oakheart_elements"}}, "once": true, "do": [{"phase": {"n": 1}}]},
-    {"id": "summon_earth", "when": {"died": {"tag": "actor:basin"}}, "if": [{"phase": 1}], "once": true, "do": [{"wake": {"tag": "actor:earth"}}]},
-    {"id": "summon_water", "when": {"died": {"tag": "actor:rise"}}, "if": [{"phase": 1}], "once": true, "do": [{"wake": {"tag": "actor:water"}}]},
-    {"id": "summon_fire", "when": {"died": {"tag": "actor:fork"}}, "if": [{"phase": 1}], "once": true, "do": [{"wake": {"tag": "actor:fire"}}]},
-    {"id": "summon_air", "when": {"died": {"tag": "actor:bridge"}}, "if": [{"phase": 1}], "once": true, "do": [{"wake": {"tag": "actor:air"}}]},
-    {"id": "intruders", "when": {"player_within": {"point": "warning", "m": 14}}, "once": true, "do": [
-      {"wake": {"tag": "actor:warning"}},
-      {"on": "actor:warning", "say": {"text_id": 419776, "how": "red"}, "wait_ms": 350},
-      {"on": "actor:warning", "effect": {"id": 5332, "attach": true}, "wait_ms": 3500},
-      {"on": "actor:warning", "leave": {}, "wait_ms": 350}
-    ]},
-    {"id": "first_summon", "when": {"player_within": {"point": "basin", "m": 14}}, "once": true, "do": [{"wake": {"tag": "actor:basin_wolf"}}]},
-    {"id": "to_rise", "when": {"died": {"tag": "actor:basin"}}, "once": true, "do": [{"wake": {"tag": "actor:rise"}}]},
-    {"id": "to_fork", "when": {"died": {"tag": "actor:rise"}}, "once": true, "do": [{"wake": {"tag": "actor:fork"}}]},
-    {"id": "rebuke", "when": {"player_within": {"point": "guards", "m": 12}}, "once": true, "do": [{"on": "actor:fork_guard", "say": {"text_id": 92408, "how": "bubble"}}]},
-    {"id": "to_bridge", "when": {"died": {"tag": "actor:fork"}}, "once": true, "do": [{"wake": {"tag": "actor:bridge"}}]},
-    {"id": "last_stand", "when": {"died": {"tag": "actor:bridge"}}, "once": true, "do": [{"wake": {"tag": "actor:boss"}}]},
-    {"id": "summon_pack", "when": {"health_below": {"tag": "actor:boss", "pct": 100}}, "once": true, "do": [
-      {"wake": {"tag": "pack"}},
-      {"wake": {"tag": "rear"}, "wait_ms": 22000},
-      {"on": "actor:rear_left", "say": {"text_id": 92408, "how": "bubble"}, "wait_ms": 350},
-      {"on": "actor:rear_right", "say": {"text_id": 92409, "how": "bubble"}, "wait_ms": 4500}
-    ]}
+    {
+      "id": "oakheart",
+      "when": {
+        "signal": {
+          "name": "oakheart_elements"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "phase": {
+            "n": 1
+          }
+        }
+      ]
+    },
+    {
+      "id": "summon_earth",
+      "when": {
+        "died": {
+          "tag": "actor:basin"
+        }
+      },
+      "if": [
+        {
+          "phase": 1
+        }
+      ],
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:earth"
+          }
+        }
+      ]
+    },
+    {
+      "id": "summon_water",
+      "when": {
+        "died": {
+          "tag": "actor:rise"
+        }
+      },
+      "if": [
+        {
+          "phase": 1
+        }
+      ],
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:water"
+          }
+        }
+      ]
+    },
+    {
+      "id": "summon_fire",
+      "when": {
+        "died": {
+          "tag": "actor:fork"
+        }
+      },
+      "if": [
+        {
+          "phase": 1
+        }
+      ],
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:fire"
+          }
+        }
+      ]
+    },
+    {
+      "id": "summon_air",
+      "when": {
+        "died": {
+          "tag": "actor:bridge"
+        }
+      },
+      "if": [
+        {
+          "phase": 1
+        }
+      ],
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:air"
+          }
+        }
+      ]
+    },
+    {
+      "id": "intruders",
+      "when": {
+        "player_within": {
+          "point": "warning",
+          "m": 14
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:warning"
+          }
+        },
+        {
+          "on": "actor:warning",
+          "say": {
+            "text_id": 419776,
+            "how": "red"
+          },
+          "wait_ms": 350
+        },
+        {
+          "on": "actor:warning",
+          "effect": {
+            "id": 5332,
+            "attach": true
+          },
+          "wait_ms": 3500
+        },
+        {
+          "on": "actor:warning",
+          "leave": {},
+          "wait_ms": 350
+        }
+      ]
+    },
+    {
+      "id": "first_summon",
+      "when": {
+        "player_within": {
+          "point": "basin",
+          "m": 14
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:basin_wolf"
+          }
+        }
+      ]
+    },
+    {
+      "id": "to_rise",
+      "when": {
+        "died": {
+          "tag": "actor:basin"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:rise"
+          }
+        }
+      ]
+    },
+    {
+      "id": "to_fork",
+      "when": {
+        "died": {
+          "tag": "actor:rise"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:fork"
+          }
+        }
+      ]
+    },
+    {
+      "id": "rebuke",
+      "when": {
+        "player_within": {
+          "point": "guards",
+          "m": 12
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "on": "actor:fork_guard",
+          "say": {
+            "text_id": 92408,
+            "how": "bubble"
+          }
+        }
+      ]
+    },
+    {
+      "id": "to_bridge",
+      "when": {
+        "died": {
+          "tag": "actor:fork"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:bridge"
+          }
+        }
+      ]
+    },
+    {
+      "id": "last_stand",
+      "when": {
+        "died": {
+          "tag": "actor:bridge"
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "actor:boss"
+          }
+        }
+      ]
+    },
+    {
+      "id": "summon_pack",
+      "when": {
+        "health_below": {
+          "tag": "actor:boss",
+          "pct": 100
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "wake": {
+            "tag": "pack"
+          }
+        },
+        {
+          "wake": {
+            "tag": "rear"
+          },
+          "wait_ms": 22000
+        },
+        {
+          "on": "actor:rear_left",
+          "say": {
+            "text_id": 92408,
+            "how": "bubble"
+          },
+          "wait_ms": 350
+        },
+        {
+          "on": "actor:rear_right",
+          "say": {
+            "text_id": 92409,
+            "how": "bubble"
+          },
+          "wait_ms": 4500
+        }
+      ]
+    }
   ],
   "rewards": {
     "coins": 25,
     "job_xp": 311,
     "bonus_item_on_completion": true,
     "bonus_by_job": {
-      "35": [75774, 75775, 75776, 75777, 75778, 75779, 75780, 75781, 75782, 75783, 75784, 75785, 75786, 75787, 75788, 75789, 75790, 75791],
-      "43": [75895, 75896, 75897, 75898, 75899, 75900, 75901, 75902, 75903, 75904, 75905, 75906, 75907, 75908, 75909, 75910, 75911, 75912],
-      "11": [76120, 76121, 76122, 76123, 76124, 76125, 76126, 76127, 76128, 76129, 76130, 76131, 76132, 76133, 76134, 76135, 76136, 76137],
-      "2": [76250, 76251, 76252, 76253, 76254, 76255, 76256, 76257, 76258, 76259, 76260, 76261, 76262, 76263, 76264, 76265, 76266, 76267],
-      "32": [76360, 76361, 76362, 76363, 76364, 76365, 76366, 76367, 76368, 76369, 76370, 76371, 76372, 76373, 76374, 76375, 76376, 76377],
-      "12": [76442, 76445, 76446, 76449, 76450, 76453, 76454, 76457, 76458, 76459, 76460, 76461, 76463]
+      "35": [
+        75774,
+        75775,
+        75776,
+        75777,
+        75778,
+        75779,
+        75780,
+        75781,
+        75782,
+        75783,
+        75784,
+        75785,
+        75786,
+        75787,
+        75788,
+        75789,
+        75790,
+        75791
+      ],
+      "43": [
+        75895,
+        75896,
+        75897,
+        75898,
+        75899,
+        75900,
+        75901,
+        75902,
+        75903,
+        75904,
+        75905,
+        75906,
+        75907,
+        75908,
+        75909,
+        75910,
+        75911,
+        75912
+      ],
+      "11": [
+        76120,
+        76121,
+        76122,
+        76123,
+        76124,
+        76125,
+        76126,
+        76127,
+        76128,
+        76129,
+        76130,
+        76131,
+        76132,
+        76133,
+        76134,
+        76135,
+        76136,
+        76137
+      ],
+      "2": [
+        76250,
+        76251,
+        76252,
+        76253,
+        76254,
+        76255,
+        76256,
+        76257,
+        76258,
+        76259,
+        76260,
+        76261,
+        76262,
+        76263,
+        76264,
+        76265,
+        76266,
+        76267
+      ],
+      "32": [
+        76360,
+        76361,
+        76362,
+        76363,
+        76364,
+        76365,
+        76366,
+        76367,
+        76368,
+        76369,
+        76370,
+        76371,
+        76372,
+        76373,
+        76374,
+        76375,
+        76376,
+        76377
+      ],
+      "12": [
+        76442,
+        76445,
+        76446,
+        76449,
+        76450,
+        76453,
+        76454,
+        76457,
+        76458,
+        76459,
+        76460,
+        76461,
+        76463
+      ]
     },
     "wheel": [
-      {"item_id": 76264, "name_id": 133272, "icon_id": 5380, "job": 2},
-      {"item_id": 76257, "name_id": 133265, "icon_id": 5374, "job": 2},
-      {"item_id": 75412, "name_id": 131156, "icon_id": 3717, "job": 2},
-      {"item_id": 75394, "name_id": 131138, "icon_id": 556, "job": 2},
-      {"item_id": 75115, "name_id": 131999, "icon_id": 3152, "job": 2},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 2},
-      {"item_id": 76134, "name_id": 133142, "icon_id": 5733, "job": 11},
-      {"item_id": 76127, "name_id": 133135, "icon_id": 5334, "job": 11},
-      {"item_id": 75347, "name_id": 131091, "icon_id": 3717, "job": 11},
-      {"item_id": 75329, "name_id": 131073, "icon_id": 556, "job": 11},
-      {"item_id": 75085, "name_id": 131969, "icon_id": 3122, "job": 11},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 11},
-      {"item_id": 76460, "name_id": 133468, "icon_id": 5741, "job": 12},
-      {"item_id": 76451, "name_id": 133459, "icon_id": 5075, "job": 12},
-      {"item_id": 75542, "name_id": 131286, "icon_id": 3717, "job": 12},
-      {"item_id": 75524, "name_id": 131268, "icon_id": 556, "job": 12},
-      {"item_id": 75175, "name_id": 132059, "icon_id": 3160, "job": 12},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 12},
-      {"item_id": 76374, "name_id": 133382, "icon_id": 5796, "job": 32},
-      {"item_id": 76367, "name_id": 133375, "icon_id": 5423, "job": 32},
-      {"item_id": 75477, "name_id": 131221, "icon_id": 3717, "job": 32},
-      {"item_id": 75459, "name_id": 131203, "icon_id": 556, "job": 32},
-      {"item_id": 75145, "name_id": 132029, "icon_id": 3219, "job": 32},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 32},
-      {"item_id": 75788, "name_id": 132796, "icon_id": 4941, "job": 35},
-      {"item_id": 75781, "name_id": 132789, "icon_id": 4936, "job": 35},
-      {"item_id": 75217, "name_id": 130961, "icon_id": 3717, "job": 35},
-      {"item_id": 75199, "name_id": 130943, "icon_id": 556, "job": 35},
-      {"item_id": 75025, "name_id": 131909, "icon_id": 3106, "job": 35},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 35},
-      {"item_id": 75909, "name_id": 132917, "icon_id": 5631, "job": 43},
-      {"item_id": 75902, "name_id": 132910, "icon_id": 4976, "job": 43},
-      {"item_id": 75282, "name_id": 131026, "icon_id": 3717, "job": 43},
-      {"item_id": 75264, "name_id": 131008, "icon_id": 556, "job": 43},
-      {"item_id": 75055, "name_id": 131939, "icon_id": 3126, "job": 43},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973, "job": 43},
-      {"item_id": 10482, "name_id": 6666, "icon_id": 973}
+      {
+        "item_id": 76264,
+        "name_id": 133272,
+        "icon_id": 5380,
+        "job": 2
+      },
+      {
+        "item_id": 76257,
+        "name_id": 133265,
+        "icon_id": 5374,
+        "job": 2
+      },
+      {
+        "item_id": 75412,
+        "name_id": 131156,
+        "icon_id": 3717,
+        "job": 2
+      },
+      {
+        "item_id": 75394,
+        "name_id": 131138,
+        "icon_id": 556,
+        "job": 2
+      },
+      {
+        "item_id": 75115,
+        "name_id": 131999,
+        "icon_id": 3152,
+        "job": 2
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 2
+      },
+      {
+        "item_id": 76134,
+        "name_id": 133142,
+        "icon_id": 5733,
+        "job": 11
+      },
+      {
+        "item_id": 76127,
+        "name_id": 133135,
+        "icon_id": 5334,
+        "job": 11
+      },
+      {
+        "item_id": 75347,
+        "name_id": 131091,
+        "icon_id": 3717,
+        "job": 11
+      },
+      {
+        "item_id": 75329,
+        "name_id": 131073,
+        "icon_id": 556,
+        "job": 11
+      },
+      {
+        "item_id": 75085,
+        "name_id": 131969,
+        "icon_id": 3122,
+        "job": 11
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 11
+      },
+      {
+        "item_id": 76460,
+        "name_id": 133468,
+        "icon_id": 5741,
+        "job": 12
+      },
+      {
+        "item_id": 76451,
+        "name_id": 133459,
+        "icon_id": 5075,
+        "job": 12
+      },
+      {
+        "item_id": 75542,
+        "name_id": 131286,
+        "icon_id": 3717,
+        "job": 12
+      },
+      {
+        "item_id": 75524,
+        "name_id": 131268,
+        "icon_id": 556,
+        "job": 12
+      },
+      {
+        "item_id": 75175,
+        "name_id": 132059,
+        "icon_id": 3160,
+        "job": 12
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 12
+      },
+      {
+        "item_id": 76374,
+        "name_id": 133382,
+        "icon_id": 5796,
+        "job": 32
+      },
+      {
+        "item_id": 76367,
+        "name_id": 133375,
+        "icon_id": 5423,
+        "job": 32
+      },
+      {
+        "item_id": 75477,
+        "name_id": 131221,
+        "icon_id": 3717,
+        "job": 32
+      },
+      {
+        "item_id": 75459,
+        "name_id": 131203,
+        "icon_id": 556,
+        "job": 32
+      },
+      {
+        "item_id": 75145,
+        "name_id": 132029,
+        "icon_id": 3219,
+        "job": 32
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 32
+      },
+      {
+        "item_id": 75788,
+        "name_id": 132796,
+        "icon_id": 4941,
+        "job": 35
+      },
+      {
+        "item_id": 75781,
+        "name_id": 132789,
+        "icon_id": 4936,
+        "job": 35
+      },
+      {
+        "item_id": 75217,
+        "name_id": 130961,
+        "icon_id": 3717,
+        "job": 35
+      },
+      {
+        "item_id": 75199,
+        "name_id": 130943,
+        "icon_id": 556,
+        "job": 35
+      },
+      {
+        "item_id": 75025,
+        "name_id": 131909,
+        "icon_id": 3106,
+        "job": 35
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 35
+      },
+      {
+        "item_id": 75909,
+        "name_id": 132917,
+        "icon_id": 5631,
+        "job": 43
+      },
+      {
+        "item_id": 75902,
+        "name_id": 132910,
+        "icon_id": 4976,
+        "job": 43
+      },
+      {
+        "item_id": 75282,
+        "name_id": 131026,
+        "icon_id": 3717,
+        "job": 43
+      },
+      {
+        "item_id": 75264,
+        "name_id": 131008,
+        "icon_id": 556,
+        "job": 43
+      },
+      {
+        "item_id": 75055,
+        "name_id": 131939,
+        "icon_id": 3126,
+        "job": 43
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973,
+        "job": 43
+      },
+      {
+        "item_id": 10482,
+        "name_id": 6666,
+        "icon_id": 973
+      }
     ],
     "drops": [],
     "wheel_coins": 1115
   },
   "source": [
-    {"kind": "capture", "evidence": "client-baseline-20261228T033820Z: fight 14003 loaded bw_briarheart_caverns (server-stdout.log:245–246, zone 1215) and ran to the exit. Six loads of 254 failed; changeling_elder_m_01_lod0.dme and changeling_elder_m_01.dds are missing. fr_mob_Geomancer_Hailstorm_c134bbfb identifies a male Changeling Wizard."},
-    {"kind": "reconstructed", "evidence": "(R) Fight 14003 needs one native load of bw_briarheart_caverns with this roster. Server replay does not verify client rendering."},
+    {
+      "kind": "capture",
+      "evidence": "client-baseline-20261228T033820Z: fight 14003 loaded bw_briarheart_caverns (server-stdout.log:245–246, zone 1215) and ran to the exit. Six loads of 254 failed; changeling_elder_m_01_lod0.dme and changeling_elder_m_01.dds are missing. fr_mob_Geomancer_Hailstorm_c134bbfb identifies a male Changeling Wizard."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Fight 14003 needs one native load of bw_briarheart_caverns with this roster. Server replay does not verify client rendering."
+    },
     {
       "kind": "client",
       "evidence": "Global.Text 5707, 92504, goals 16044 and 76355, names 15996, 15997, 16000, 374 and 5091. Warnings 419776, 419783, 93351, 93389, 92408, 92409, 93603, chest refusal 424597; attacks 92403–4, 93573–4, 93599."
@@ -369,6 +2276,13 @@
       "kind": "reconstructed",
       "evidence": "(R) The measured route does not account for the group scorecard's 190 opponents; the bonus counts the authored enemies. Guarded chest uses the shared model, poses and effect; the nearby 9-coin pickup is not proven to be its payout. Base coins, time and goal scoring remain estimates. The observed 311-star award is the documented maximum; member coins are separate."
     },
-    {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Briarheart Caverns' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Briarheart_Caverns.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Critical Hit Warrior Guantlets' as 'Critical Hit Warrior Gauntlets'. It replaces every earlier note in this record about the prize wheel or its prizes."}
+    {
+      "kind": "wiki",
+      "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Briarheart Caverns' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Briarheart_Caverns.html). Each class's wheel holds its own items and the shared items; the coins are the page's. (R) The wiki's spelling read as the client's item: 'Critical Hit Warrior Guantlets' as 'Critical Hit Warrior Gauntlets'. It replaces every earlier note in this record about the prize wheel or its prizes."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Gate from entrances.json. Facing, notice, timing, ranks, behavior and exact skins are estimates. Models.txt 239/238 fighters, 254 elder, 3284 generic wolf; elemental colors and vortex not established. Composite 5332 purple swirl-flash approximates the retreat. Only the fifth combat appearance counts as the boss. First wolf offset and six rear attackers use nearby floor points; their origin below the bridge is uncertain. Separate the duplicated pit pair on p.10 by moving the ordinary Changeling east. Rear attackers enter on the bridge about 22s after first damage to arrive near the observed 28s."
+    }
   ]
 }

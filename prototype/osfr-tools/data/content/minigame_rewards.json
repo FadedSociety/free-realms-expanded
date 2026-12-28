@@ -1742,16 +1742,16 @@
             "gender": 1
           },
           {
-            "item_id": 414,
-            "name_id": 8565,
-            "icon_id": 3606,
+            "item_id": 395,
+            "name_id": 8547,
+            "icon_id": 3598,
             "quantity": 1,
             "gender": 2
           },
           {
-            "item_id": 418,
-            "name_id": 8589,
-            "icon_id": 3599,
+            "item_id": 413,
+            "name_id": 2875,
+            "icon_id": 3302,
             "quantity": 1,
             "gender": 2
           },
@@ -1764,7 +1764,7 @@
           }
         ]
       },
-      "source": "fanbyte harvest lab/references/fanbyte-wiki-20261102/pages.jsonl 'Feeling the Beat!' Novice section; (R) no prizes listed for this level, the Musician level's wheel; wheel Coins slot (R) 5, Hack 'n' Slash's recorded slot; goals stay music_game.json's"
+      "source": "Feeling the Beat! Novice, iECU7wt9uvc 10s offer and 65s wheel: Closed-Toe Sandals, Striped Tank Top, Battle Item Mystery Pack and Coins; boys' slots (R) from Fanbyte's Musician list, Coins amount (R) 5."
     },
     {
       "game_id": 202,
@@ -1834,16 +1834,16 @@
             "gender": 1
           },
           {
-            "item_id": 414,
-            "name_id": 8565,
-            "icon_id": 3606,
+            "item_id": 417,
+            "name_id": 8583,
+            "icon_id": 3317,
             "quantity": 1,
             "gender": 2
           },
           {
-            "item_id": 418,
-            "name_id": 8589,
-            "icon_id": 3599,
+            "item_id": 396,
+            "name_id": 8553,
+            "icon_id": 3316,
             "quantity": 1,
             "gender": 2
           },
@@ -1856,7 +1856,7 @@
           }
         ]
       },
-      "source": "fanbyte harvest lab/references/fanbyte-wiki-20261102/pages.jsonl 'Feeling the Beat!' Bandmaster section; (R) no prizes listed for this level, the Musician level's wheel; wheel Coins slot (R) 5, Hack 'n' Slash's recorded slot; goals stay music_game.json's"
+      "source": "Feeling the Beat! Bandmaster, iECU7wt9uvc 153s offer and 222s wheel: Boot-Cut Pointy Pants, Flared Capris, Battle Item Mystery Pack and Coins; boys' slots (R) from Fanbyte's Musician list, Coins amount (R) 5."
     },
     {
       "game_id": 204,
@@ -1880,16 +1880,16 @@
             "gender": 1
           },
           {
-            "item_id": 414,
-            "name_id": 8565,
-            "icon_id": 3606,
+            "item_id": 415,
+            "name_id": 8571,
+            "icon_id": 3318,
             "quantity": 1,
             "gender": 2
           },
           {
-            "item_id": 418,
-            "name_id": 8589,
-            "icon_id": 3599,
+            "item_id": 76497,
+            "name_id": 29950,
+            "icon_id": 5154,
             "quantity": 1,
             "gender": 2
           },
@@ -1902,7 +1902,7 @@
           }
         ]
       },
-      "source": "fanbyte harvest lab/references/fanbyte-wiki-20261102/pages.jsonl 'Feeling the Beat!' Conductor section; (R) no prizes listed for this level, the Musician level's wheel; wheel Coins slot (R) 5, Hack 'n' Slash's recorded slot; goals stay music_game.json's"
+      "source": "Feeling the Beat! Conductor, iECU7wt9uvc 235s offer, 310s wheel, 316s receipt: Flared Pants, striped top (R: Striped Vest paired with the pants in Perry's Pastures), Battle Item Mystery Pack and Coins; boys' slots (R) from Fanbyte's Musician list, Coins amount (R) 5."
     },
     {
       "game_id": 205,
@@ -1926,16 +1926,16 @@
             "gender": 1
           },
           {
-            "item_id": 414,
-            "name_id": 8565,
-            "icon_id": 3606,
+            "item_id": 415,
+            "name_id": 8571,
+            "icon_id": 3318,
             "quantity": 1,
             "gender": 2
           },
           {
-            "item_id": 418,
-            "name_id": 8589,
-            "icon_id": 3599,
+            "item_id": 76497,
+            "name_id": 29950,
+            "icon_id": 5154,
             "quantity": 1,
             "gender": 2
           },
@@ -1948,7 +1948,7 @@
           }
         ]
       },
-      "source": "fanbyte harvest lab/references/fanbyte-wiki-20261102/pages.jsonl 'Feeling the Beat!' Maestro section; (R) no prizes listed for this level, the Musician level's wheel; wheel Coins slot (R) 5, Hack 'n' Slash's recorded slot; goals stay music_game.json's"
+      "source": "Feeling the Beat! Maestro, iECU7wt9uvc 328s offer, 405s wheel, 408s tooltip: Flared Pants, striped top (R: Striped Vest paired with the pants in Perry's Pastures), Battle Item Mystery Pack and Coins; boys' slots (R) from Fanbyte's Musician list, Coins amount (R) 5."
     },
     {
       "game_id": 376,

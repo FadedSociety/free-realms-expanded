@@ -445,10 +445,9 @@ mod tests {
         assert_eq!(limits.schema_version, SCHEMA_VERSION);
         assert!(limits.max_messages > 0 && limits.max_body_chars > 0);
         assert!(limits.send_rate_per_second > 0 && limits.click_range > 0.0);
-        assert_eq!(limits.mailboxes.len(), 5);
-        for postbox in &limits.mailboxes {
-            assert!((376..=381).contains(&postbox.game), "{}", postbox.town);
-        }
+        let mut games: Vec<_> = limits.mailboxes.iter().map(|postbox| postbox.game).collect();
+        games.sort_unstable();
+        assert!(games.into_iter().eq(376..=381), "one postbox per Mail Sorting game");
     }
 
     #[test]

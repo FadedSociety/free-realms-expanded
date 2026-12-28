@@ -68,25 +68,12 @@ impl Gameplay {
         if !(self.spot.as_deref()).is_some_and(SpotGame::is_active) {
             return Ok(None);
         }
-        let rewards = self.reward_snapshot();
+        let rewards = self.table_win_rewards(inner);
         let Some(spot) = self.spot.as_mut() else {
             return Ok(None);
         };
-        let Some(run) = spot.route_with(inner, now_ms, Some((player_id, &rewards)))? else {
-            return Ok(None);
-        };
-        let mut out = Outcome {
-            changed: run.changed,
-            replies: run.replies.clone(),
-            ..Outcome::default()
-        };
-        if let Some(next) = run.reward_state {
-            self.adopt_reward_state(next, &mut out)?;
-        }
-        out.replies.extend(run.reward_packets);
-        if run.replies.iter().any(|p| p.starts_with(&[39, 0, 18])) {
-            self.npc_movie_win(&run.replies, &mut out)?;
-        }
-        Ok(Some(out))
+        let payer = rewards.as_ref().map(|state| (player_id, state));
+        let run = spot.route_with(inner, now_ms, payer)?;
+        self.table_movie_outcome(run)
     }
 }

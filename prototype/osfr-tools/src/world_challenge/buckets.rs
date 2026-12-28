@@ -83,7 +83,7 @@ impl BucketRun {
         for (i, stage) in run.challenge.stages.iter().enumerate() {
             for thing in &run.laid[i] {
                 packets.extend(wire::spawn(thing.guid, stage.model_id, stage.label_id,
-                    thing.position, 0.0, run.tuning.click_range));
+                    thing.position, 0.0, run.tuning.click_range, stage.effect_id));
             }
             for goal in run.challenge.stage_goals(i, stage.count) {
                 packets.push(minigame::goal_row_packet(&goal));

@@ -329,7 +329,18 @@ impl Client {
         let mut elapsed = None;
         for _ in 0..500 {
             if !farm && run.phase == Type8Phase::LevelComplete {
-                break;
+                if b.job != mail_sorting::POSTMAN_PROFILE_ID {
+                    break;
+                }
+                // GameClient.OnLevelSuccess -> OnNextLevelMsg -> BeginLevel.
+                self.send(movie("OnNextLevelMsg")).unwrap();
+                run = self.run(b.job);
+                if run.phase == Type8Phase::Won {
+                    break;
+                }
+                assert_eq!(run.phase, Type8Phase::LevelOffered);
+                self.send(movie("OnStartLevelMsg\t0")).unwrap();
+                run = self.run(b.job);
             }
             assert_eq!(run.phase, Type8Phase::Playing);
             if (farm || mining::is_ore_row(id))
@@ -390,7 +401,11 @@ impl Client {
         }
         assert_eq!(
             run.phase,
-            Type8Phase::LevelComplete,
+            if b.job == mail_sorting::POSTMAN_PROFILE_ID {
+                Type8Phase::Won
+            } else {
+                Type8Phase::LevelComplete
+            },
             "game {id}: {:?}",
             run.collected
         );
@@ -404,7 +419,9 @@ impl Client {
             .iter()
             .map(|o| before(self, o.definition_id))
             .collect();
-        self.send(movie("OnNextLevelMsg")).unwrap();
+        if run.phase == Type8Phase::LevelComplete {
+            self.send(movie("OnNextLevelMsg")).unwrap();
+        }
         let results = self.send(movie("FRServer_GameOver")).unwrap();
         let over = results
             .replies

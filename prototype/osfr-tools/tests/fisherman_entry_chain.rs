@@ -1420,6 +1420,8 @@ fn feed_each_training_penguin_once_then_report_to_valinda_and_lucca() {
     rig.take_end(LUCCA, FEED, 410_276);
     rig.turn_in(FEED, 5, 0);
     let coins = rig.coins();
+    let state = rig.fixture.paid_save(&rig.game, &rig.character, FEED, 1, "penguin training");
+    rig.game = rig.fixture.game(Some(state));
     rig.send(&quest_end_reply(FEED));
     assert_eq!(rig.coins(), coins);
     assert_eq!(rig.status(FEED), QuestStatus::Completed);

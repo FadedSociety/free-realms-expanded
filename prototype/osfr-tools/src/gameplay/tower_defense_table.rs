@@ -70,6 +70,17 @@ impl Gameplay {
         })
     }
 
+    /// Only GameWon can pay in these four movies. Don't copy inventory and job
+    /// profiles for every score frame, wave, or wheel-stop acknowledgement.
+    pub(super) fn table_win_rewards(&self, inner: &[u8]) -> Option<crate::rewards::RewardState> {
+        if !inner.starts_with(&[39, 0, 14]) {
+            return None;
+        }
+        crate::minigame::movie_text(inner)
+            .is_ok_and(|text| text.starts_with("FRServer_GameWon\t"))
+            .then(|| self.reward_snapshot().with_gender(self.gender))
+    }
+
     /// One packet for whichever table game is open, in the order the hub used to ask them one by one.
     pub(super) fn handle_table_games(
         &mut self,
@@ -104,11 +115,12 @@ impl Gameplay {
         if !(self.tower_defense.as_deref()).is_some_and(TowerDefense::is_active) {
             return Ok(None);
         }
-        let rewards = self.reward_snapshot();
+        let rewards = self.table_win_rewards(inner);
         let Some(td) = self.tower_defense.as_deref_mut() else {
             return Ok(None);
         };
-        let Some(mut run) = td.route_with(inner, now_ms, Some((player_id, &rewards)))? else {
+        let payer = rewards.as_ref().map(|state| (player_id, state));
+        let Some(mut run) = td.route_with(inner, now_ms, payer)? else {
             return Ok(None);
         };
         let mut out = Outcome {

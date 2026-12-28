@@ -131,6 +131,25 @@ fn a_gate_offers_the_soccer_lobby_and_enters_snowhill_soccer() {
 }
 
 #[test]
+fn landons_scrimmage_uses_its_own_encounter_but_credits_snowhill() {
+    let fixture = fixture();
+    for (active, name, encounter) in [(false, SOCCER_LABEL, 2_i32), (true, 402_582, 4)] {
+        let mut game = gateway_player(&fixture, RIGHT_GATE, active);
+        let character = at(RIGHT_GATE);
+        let menu = interact(&mut game, &character, RIGHT_GATE, 2_000);
+        let choice = menu_option(&menu, SOCCER_LABEL);
+        let entered = send(&mut game, &character, &npc_select(RIGHT_GATE, choice), 2_100);
+        assert!(entered.scene_zoning.is_some());
+        let loaded = game.initialize_world(&character, 2_200).unwrap();
+        assert_eq!(offered_game(&loaded.replies), SNOWHILL_SOCCER);
+        let card = loaded.replies.iter().find(|p| p.starts_with(&[39, 0, 16])).unwrap();
+        assert_eq!(card[15..19], name.to_le_bytes());
+        let start = loaded.replies.iter().find(|p| p.starts_with(&[41, 0, 107, 0])).unwrap();
+        assert_eq!(start[4..8], encounter.to_le_bytes());
+    }
+}
+
+#[test]
 fn an_open_quest_objective_picks_the_row_the_gate_enters() {
     let fixture = fixture();
     fixture.patch_quest("soccer_star.json", SCRIMMAGE, |record| {
@@ -138,6 +157,30 @@ fn an_open_quest_objective_picks_the_row_the_gate_enters() {
     });
     let mut game = gateway_player(&fixture, RIGHT_GATE, true);
     assert_eq!(enter_by_gate(&mut game, RIGHT_GATE), SLOWING_THE_SNOWSPURS);
+}
+
+#[test]
+fn a_gate_checks_the_selected_and_quest_rows_before_zoning() {
+    for restricted in [SNOWHILL_SOCCER, SLOWING_THE_SNOWSPURS] {
+        let fixture = fixture();
+        fixture.patch_quest("soccer_star.json", SCRIMMAGE, |record| {
+            record["objectives"][0]["minigame_id"] = json!(SLOWING_THE_SNOWSPURS);
+        });
+        let path = fixture.path().join("soccer.json");
+        let mut content: Value = serde_json::from_slice(&fs::read(&path).unwrap()).unwrap();
+        let row = content["games"].as_array_mut().unwrap().iter_mut()
+            .find(|row| row["id"] == restricted).unwrap();
+        row["required_level"] = json!(20);
+        fs::write(path, serde_json::to_vec(&content).unwrap()).unwrap();
+
+        let mut game = gateway_player(&fixture, RIGHT_GATE, true);
+        let character = at(RIGHT_GATE);
+        let menu = interact(&mut game, &character, RIGHT_GATE, 2_000);
+        let choice = menu_option(&menu, SOCCER_LABEL);
+        let out = send(&mut game, &character, &npc_select(RIGHT_GATE, choice), 2_100);
+        assert!(out.scene_zoning.is_none() && !game.is_soccer_active());
+        assert!(!out.replies.is_empty(), "the gate must explain the refusal");
+    }
 }
 
 #[test]

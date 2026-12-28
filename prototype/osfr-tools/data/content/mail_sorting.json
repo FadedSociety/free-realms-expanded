@@ -117,7 +117,7 @@
           "name_id": 92915,
           "category": 4,
           "counts": "levels",
-          "target": 1
+          "target": 5
         },
         {
           "name_id": 92916,
@@ -231,7 +231,7 @@
           "name_id": 92915,
           "category": 4,
           "counts": "levels",
-          "target": 1
+          "target": 5
         },
         {
           "name_id": 102268,
@@ -330,7 +330,7 @@
           "name_id": 92915,
           "category": 4,
           "counts": "levels",
-          "target": 1
+          "target": 5
         },
         {
           "name_id": 102268,
@@ -444,7 +444,7 @@
           "name_id": 92915,
           "category": 4,
           "counts": "levels",
-          "target": 1
+          "target": 5
         },
         {
           "name_id": 102278,
@@ -556,7 +556,7 @@
           "name_id": 92915,
           "category": 4,
           "counts": "levels",
-          "target": 1
+          "target": 5
         },
         {
           "name_id": 92916,
@@ -653,7 +653,7 @@
     "powerup_percent": 5,
     "meter_id": 0,
     "reconstructed_rules": true,
-    "rule_notice": "Recovered: game_mailsorting.gfx is the type-8 match-three movie of game_mining.gfx (identical server network, level, spawn, progression and bin classes; ConfigServer GAME_ID 12), the eight mail items are the client CodeStringMappings mailValue401..408 (Global.Text 40975, 117132-117135, 40979, 117137, 73630), the tutorial (Global.Text 19323) asks four items per level filled by chains of three or more, the six towns are client MiniGameData 376-381 with their name ids and description 35611, the preload list MailsortingAssets.txt and the movie from the client packs. Reconstructed (server tables never shipped): the four items per town, the farming board's shape, duration, quotas and spawn percentages, and the payout (no item; Postman XP per sorted run). The Elite rows' locked-tile rates (R): Wugachug and Snowhill (378, 379) spawn 6% for their 14 unlocks and Shrouded Glade (380) 9% for its 22, so they can be met in the 180 s run; the other towns keep the file's 5%."
+    "rule_notice": "Recovered: game_mailsorting.gfx is the type-8 match-three movie of game_mining.gfx (identical server network, level, spawn, progression and bin classes; ConfigServer GAME_ID 12), the eight mail items are the client CodeStringMappings mailValue401..408 (Global.Text 40975, 117132-117135, 40979, 117137, 73630), the tutorial (Global.Text 19323) asks four items per level filled by chains of three or more, the six towns are client MiniGameData 376-381 with their name ids and description 35611, the preload list MailsortingAssets.txt and the movie from the client packs. Seaside vcRIx8EficY 0:08: level 1, four bags of 20; Fanbyte town pages distinguish primary first level from bonus all levels. (R) Use the five levels named by Global.Text 37725-37726 for that bonus. Re-deal each town's four bags; later layouts unknown. Initial locks: Wugachug and Snowhill 6%, Shrouded Glade 9%, other towns 5%. (R) Add one percentage point of locks and five seconds per level, following the hazard and timer increments in Sanctuary-BubbaJoeX MatchThreeLevelData 3761-3812. Its two or three levels and fewer starting bags disagree with the locale and footage. No bag items paid; goal and wheel rewards from minigame_rewards.json."
   },
   "objectives": [
     {
@@ -678,7 +678,7 @@
       "name_id": 92915,
       "category": 4,
       "counts": "levels",
-      "target": 1
+      "target": 5
     },
     {
       "name_id": 92916,

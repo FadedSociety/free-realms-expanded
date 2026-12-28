@@ -8,7 +8,8 @@
 //!
 //! Every test drives the production seams (`Gameplay::handle_in_world` for the 167/1/2 portal Play,
 //! the family-39/76 requests and the results Close; `Gameplay::tick` for the clock whose
-//! `tick_world` settles the match) with the shipped `soccer.json` rows and a short synthetic match.
+//! `tick_world` settles the match). The all-row run uses the release rules and AI; isolated
+//! packet and edge cases use a shorter synthetic pitch.
 //!
 //! No player names or chat text are embedded.
 
@@ -49,8 +50,14 @@ struct Fixture {
 }
 
 impl Fixture {
-    /// The shipped content with `objective_row` as the quest's only goal, `count` wins of it.
     fn new(objective_row: u32, count: u32) -> Self {
+        let fixture = Self::regulation();
+        fs::write(fixture.dir.join("soccer.json"), short_match_content()).unwrap();
+        patch_quest(&fixture.dir, objective_row, count);
+        fixture
+    }
+
+    fn regulation() -> Self {
         let dir = PathBuf::from(env!("CARGO_TARGET_TMPDIR")).join(format!(
             "l932-{}-{}",
             std::process::id(),
@@ -60,8 +67,7 @@ impl Fixture {
         content_copy::copy_missing(&opening_content(), &dir);
         content_copy::copy_missing(&content_dir(), &dir);
         let _ = fs::remove_file(dir.join("harvesting.json"));
-        fs::write(dir.join("soccer.json"), short_match_content()).unwrap();
-        patch_quest(&dir, objective_row, count);
+        fs::copy(content_dir().join("soccer.json"), dir.join("soccer.json")).unwrap();
         Self { dir }
     }
 }
@@ -244,8 +250,11 @@ fn an_objective_on_the_entered_row_keeps_that_row() {
 }
 
 #[test]
-fn goal_stopper_and_the_double_challenge_credit_their_own_rows() {
-    for (row, wins) in [(GOAL_STOPPER, 1), (CHEETAHS_DOUBLE_CHALLENGE, 2)] {
+fn each_quest_match_credits_its_own_row_and_the_double_challenge_takes_two_wins() {
+    // Synthetic open objectives exercise the row contracts, not availability of the
+    // corresponding story quests in the shipped journal.
+    for row in 322..=333 {
+        let wins = if row == CHEETAHS_DOUBLE_CHALLENGE { 2 } else { 1 };
         let fixture = Fixture::new(row, wins);
         let mut game = player(&fixture, true);
         let character = character();
@@ -259,6 +268,37 @@ fn goal_stopper_and_the_double_challenge_credit_their_own_rows() {
                 .unwrap();
             assert!(closed.scene_zoning.is_some(), "Close returns to the world");
             at = settled + 1_000;
+        }
+    }
+}
+
+/// Exercise all public cards, the scripted tutorial and the quest-only teams
+/// at full length. Only the open objective is synthetic, not the match rules.
+#[test]
+fn every_released_side_plays_both_halves_and_pays_its_own_result_once() {
+    let path = content_dir().join("soccer.json");
+    let content = osfr_tools::soccer_entry::Content::load(&path).unwrap();
+    assert!(content.config().bot_ai);
+    let fixture = Fixture::regulation();
+    for row in content.games() {
+        let wins = if row.id == CHEETAHS_DOUBLE_CHALLENGE { 2 } else { 1 };
+        patch_quest(&fixture.dir, row.id, wins);
+        let mut game = player(&fixture, true);
+        let character = character();
+        let mut at = 1_000;
+        for win in 1..=wins {
+            let before = game.inventory_state().coins;
+            let end = win_regulation(&mut game, &character, at, &content, row);
+            assert_eq!(counts(&game), [win], "row {} after win {win}", row.id);
+            assert_eq!(game.inventory_state().coins, before + 10, "row {}", row.id);
+            let closed = game.handle_in_world(&[26, 0, 42, 0], &character, end + 500).unwrap();
+            assert!(closed.scene_zoning.is_some() && !game.is_soccer_active());
+            at = end + 1_000;
+            game.initialize_world(&character, at).unwrap();
+            game.tick(&character, at + 250).unwrap();
+            assert_eq!(game.inventory_state().coins, before + 10, "paid again on return: {}", row.id);
+            assert_eq!(counts(&game), [win]);
+            at += 500;
         }
     }
 }

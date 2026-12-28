@@ -50,8 +50,8 @@ const WINTER: u32 = 564;
 const WINTER_SPAWN: [f32; 3] = [345.0, 0.48, 259.0];
 const HOLE: u32 = 563;
 const SPAWN: [f32; 3] = [419.0, -62.17, 321.0];
-/// Rainbow Lake's arrival heading -0.165 rad as a Y-axis quaternion (R).
-const SPAWN_ROTATION: [f32; 4] = [0.0, -0.082406, 0.0, 0.996599];
+/// Horizontal facing from the Rainbow Lake bank toward the school at (417, 333).
+const SPAWN_ROTATION: [f32; 4] = [-0.164399, 0.0, 0.986394, 0.0];
 const ACTOR: Handle = Handle {
     id: 0x1122_3344,
     seq: 0x5566_7788,

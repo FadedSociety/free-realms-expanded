@@ -9,8 +9,8 @@
 //!
 //! (R) The seat that goes first is the host, and seat 1 is red, as the movie's solo game has it.
 use crate::{
-    checkers::{self, Board, TURN_END, TURN_START},
-    chess::ChessMessage,
+    checkers::{self, Board, Decision, TURN_END, TURN_START},
+    chess::{ChessMessage, board_message},
 };
 use std::io;
 
@@ -30,7 +30,7 @@ pub struct HostedGame {
     seats: [(u64, i32); 2],
     ready: [bool; 2],
     turn: usize,
-    winner: Option<usize>,
+    decision: Option<Decision>,
     done: [bool; 2],
 }
 
@@ -42,7 +42,7 @@ impl HostedGame {
             seats: [first, second],
             ready: [false; 2],
             turn: 0,
-            winner: None,
+            decision: None,
             done: [false; 2],
         }
     }
@@ -79,12 +79,6 @@ impl HostedGame {
         Ok(())
     }
 
-    fn result(&self, out: &mut Vec<ChessMessage>, winner: usize) -> io::Result<()> {
-        out.push(self.to(winner, "OnGameWonMsg")?);
-        out.push(self.to(1 - winner, "OnGameLostMsg")?);
-        Ok(())
-    }
-
     /// `OnReadyMsg`: this seat's `INIT`, and the first turn once both have sat down. A second
     /// Ready changes nothing: unlike the solo game, the board is not this client's alone.
     pub fn ready(&mut self, player: u64) -> io::Result<Vec<ChessMessage>> {
@@ -94,10 +88,10 @@ impl HostedGame {
         };
         self.ready[seat] = true;
         out.push(self.to(seat, &checkers::message(INIT, &[seat as u8, RED]))?);
-        if let Some(winner) = self.winner {
+        if let Some(decision) = self.decision {
             // A seat that gave up by leaving is done, and may be in another game by now; one
             // the idle limit gave up on is still here, loading.
-            if winner == seat {
+            if decision == Decision::Winner(seat as u8) {
                 out.push(self.to(seat, "OnGameWonMsg")?);
             } else if !self.done[seat] {
                 out.push(self.to(seat, "OnGameLostMsg")?);
@@ -117,10 +111,13 @@ impl HostedGame {
         let Some(seat) = self.seat(player).filter(|seat| *seat == self.turn) else {
             return Ok(out);
         };
-        if self.winner.is_some() || self.ready != [true; 2] {
+        if self.decision.is_some() || self.ready != [true; 2] {
             return Ok(out);
         }
-        let Ok(events) = self.board.play(seat as u8, start, path) else {
+        let seats = &self.seats;
+        let Ok(events) = self.board.play_scored(seat as u8, start, path, true, |side, pair| {
+            out.extend(pair.map(|packet| board_message(seats[side as usize].0, packet)));
+        }) else {
             out.push(self.to(seat, &checkers::message(MOVE_INVALID, &[seat as u8]))?);
             out.push(self.to(seat, &checkers::message(TURN_START, &[seat as u8]))?);
             return Ok(out);
@@ -130,12 +127,17 @@ impl HostedGame {
         }
         self.both(&mut out, &checkers::message(TURN_END, &[seat as u8]))?;
         let next = 1 - seat;
-        if self.board.can_move(next as u8) {
-            self.turn = next;
-            self.both(&mut out, &checkers::message(TURN_START, &[next as u8]))?;
-        } else {
-            self.winner = Some(seat);
-            self.result(&mut out, seat)?;
+        self.decision = self.board.decision_after(seat as u8);
+        match self.decision {
+            Some(Decision::Winner(_)) => {
+                out.push(self.to(seat, "OnGameWonMsg")?);
+                out.push(self.to(next, "OnGameLostMsg")?);
+            }
+            Some(Decision::Draw) => self.both(&mut out, "OnGameLostMsg")?,
+            None => {
+                self.turn = next;
+                self.both(&mut out, &checkers::message(TURN_START, &[next as u8]))?;
+            }
         }
         Ok(out)
     }
@@ -144,10 +146,10 @@ impl HostedGame {
     /// `PLAYERLEFT` would stop it sending the `FRServer_GameOver` that settles it (`OnGameWon`).
     pub fn forfeit(&mut self, player: u64) -> io::Result<Vec<ChessMessage>> {
         let mut out = Vec::new();
-        let Some(seat) = self.seat(player).filter(|_| self.winner.is_none()) else {
+        let Some(seat) = self.seat(player).filter(|_| self.decision.is_none()) else {
             return Ok(out);
         };
-        self.winner = Some(1 - seat);
+        self.decision = Some(Decision::Winner((1 - seat) as u8));
         // A client still loading would lose the message, so `ready` repeats it.
         if self.ready[1 - seat] {
             out.push(self.to(1 - seat, "OnGameWonMsg")?);
@@ -157,7 +159,7 @@ impl HostedGame {
 
     /// The seat the game is waiting on: one still sitting down, or the one to move.
     pub fn waiting_on(&self) -> Option<u64> {
-        if self.winner.is_some() {
+        if self.decision.is_some() {
             return None;
         }
         let seat = self.ready.iter().position(|ready| !ready).unwrap_or(self.turn);
@@ -171,8 +173,12 @@ impl HostedGame {
 
     /// Whether this player won, once the game has a result.
     pub fn won(&self, player: u64) -> Option<bool> {
-        let winner = self.winner?;
-        self.seat(player).map(|seat| seat == winner)
+        let decision = self.decision?;
+        self.seat(player).map(|seat| decision == Decision::Winner(seat as u8))
+    }
+
+    pub(crate) fn kept_elite(&self, player: u64) -> bool {
+        self.seat(player).is_some_and(|seat| self.board.kept_elite(seat))
     }
 
     pub fn is_settled(&self, player: u64) -> bool {

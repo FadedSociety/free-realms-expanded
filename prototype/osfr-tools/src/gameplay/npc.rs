@@ -1232,45 +1232,22 @@ impl Gameplay {
             if let Some(treat) = self.treat_interaction(character, request.target)? {
                 return Ok(Some(treat));
             }
-            let Some((key, at)) = self.content_npc_actor(request.target) else {
-                // The training penguins are already drawn, but have no permanent Talk menu.
-                // Only an outstanding feed step owns this click; never create a second bird.
-                if (100_000_090_046..=100_000_090_050).contains(&request.target) {
-                    let mut out = Outcome::default();
-                    if !self.blocks(|gates| gates.location)
-                        && self.overworld_actor_distance_sq(character, request.target).is_some()
-                        && self.npc_quests.as_ref().is_some_and(|q| q.wants_interaction(request.target))
-                    {
-                        self.npc_quest_event(
-                            crate::quest_engine::QuestEvent::InteractNpc { npc_id: request.target },
-                            &mut out,
-                        )?;
-                    }
-                    return Ok(Some(out));
-                }
-                // T557: a placed cake is the shared registry's to answer, after the commit.
-                if crate::placed_cakes::is_cake(request.target) {
-                    return Ok(Some(self.cake_click(request.target)));
-                }
-                // T538: a click on an actor this router does not own (a player menu or a
-                // world-event actor such as the Voting Box) marks the next 26/6 as that
-                // route's; the open menu itself stays, as the T773 suite pins.
-                if let Some(interaction) = &mut self.npc_interaction {
-                    interaction.set_foreign_click(true);
-                }
-                npc_event(serde_json::json!({
-                    "event": "npc_interact",
-                    "guid": request.target,
-                    "content_key": serde_json::Value::Null,
-                    "outcome": "none",
-                    "reason": "unknown_runtime_guid"
-                }));
-                return Ok(None);
-            };
+            return self.npc_menu_for(request.target, character, now_ms);
+        }
+        Ok(None)
+    }
+
+    fn npc_menu_for(
+        &mut self,
+        target: u64,
+        character: &CharacterState,
+        now_ms: u64,
+    ) -> io::Result<Option<Outcome>> {
+        if let Some((key, at)) = self.content_npc_actor(target) {
             if let Some(refusal) = self.speaker_refusal(key, character) {
                 npc_event(serde_json::json!({
                     "event": "npc_interact",
-                    "guid": request.target,
+                    "guid": target,
                     "content_key": key,
                     "outcome": "refused",
                     "reason": "busy"
@@ -1279,14 +1256,14 @@ impl Gameplay {
             }
             npc_event(serde_json::json!({
                 "event": "npc_interact",
-                "guid": request.target,
+                "guid": target,
                 "content_key": key
             }));
             let snowfight_open = key == crate::snowfight::CALVIN && self.can_queue_snowfight();
             let Some(interaction) = &mut self.npc_interaction else {
                 npc_event(serde_json::json!({
                     "event": "npc_menu",
-                    "guid": request.target,
+                    "guid": target,
                     "content_key": key,
                     "options": [],
                     "outcome": "none",
@@ -1299,7 +1276,7 @@ impl Gameplay {
             // session; it used to end it (native 2026-10-27, Samantha).
             let menu = match interaction.interact_at(
                 key,
-                Some((request.target, at)),
+                Some((target, at)),
                 character.zone_id,
                 character.position,
                 self.npc_quests.as_ref(),
@@ -1308,7 +1285,7 @@ impl Gameplay {
                 Ok(menu) => menu,
                 Err(error) => {
                     npc_event(serde_json::json!({
-                        "event": "npc_menu", "guid": request.target, "content_key": key,
+                        "event": "npc_menu", "guid": target, "content_key": key,
                         "options": [], "outcome": "refused", "reason": refusal_reason(&error)
                     }));
                     return Ok(None);
@@ -1328,9 +1305,9 @@ impl Gameplay {
             }
             if npc_interaction::NpcInteraction::is_traveller(key) {
                 self.quest_conversation = None;
-                return self.travelling_shop(key, request.target, now_ms).map(Some);
+                return self.travelling_shop(key, target, now_ms).map(Some);
             }
-            if let Some(out) = self.fixed_sc_shop(key, request.target, now_ms)? {
+            if let Some(out) = self.fixed_sc_shop(key, target, now_ms)? {
                 self.quest_conversation = None;
                 return Ok(Some(out));
             }
@@ -1379,25 +1356,57 @@ impl Gameplay {
                 .collect();
             npc_event(serde_json::json!({
                 "event": "npc_menu",
-                "guid": request.target,
+                "guid": target,
                 "content_key": key,
                 "options": options
             }));
             let mut packet = menu.packet;
             // (R) The client request target is treated as the runtime actor GUID; the content
             // service uses the stable regional NPC key internally.
-            packet[4..12].copy_from_slice(&request.target.to_le_bytes());
+            packet[4..12].copy_from_slice(&target.to_le_bytes());
             let mut out = Outcome::default();
             // An accepted menu interaction is distinct from the Talk action selected by 26/10.
             self.npc_quest_event(
                 crate::quest_engine::QuestEvent::InteractNpc {
-                    npc_id: request.target,
+                    npc_id: target,
                 },
                 &mut out,
             )?;
             out.replies.push(packet);
             return Ok(Some(out));
         }
+        // The training penguins are already drawn, but have no permanent Talk menu.
+        // Only an outstanding feed step owns this click; never create a second bird.
+        if (100_000_090_046..=100_000_090_050).contains(&target) {
+            let mut out = Outcome::default();
+            if !self.blocks(|gates| gates.location)
+                && self.overworld_actor_distance_sq(character, target).is_some()
+                && self.npc_quests.as_ref().is_some_and(|q| q.wants_interaction(target))
+            {
+                self.npc_quest_event(
+                    crate::quest_engine::QuestEvent::InteractNpc { npc_id: target },
+                    &mut out,
+                )?;
+            }
+            return Ok(Some(out));
+        }
+        // T557: a placed cake is the shared registry's to answer, after the commit.
+        if crate::placed_cakes::is_cake(target) {
+            return Ok(Some(self.cake_click(target)));
+        }
+        // T538: a click on an actor this router does not own (a player menu or a
+        // world-event actor such as the Voting Box) marks the next 26/6 as that
+        // route's; the open menu itself stays, as the T773 suite pins.
+        if let Some(interaction) = &mut self.npc_interaction {
+            interaction.set_foreign_click(true);
+        }
+        npc_event(serde_json::json!({
+            "event": "npc_interact",
+            "guid": target,
+            "content_key": serde_json::Value::Null,
+            "outcome": "none",
+            "reason": "unknown_runtime_guid"
+        }));
         Ok(None)
     }
 
@@ -1527,11 +1536,21 @@ impl Gameplay {
                     // option was offered; the kart service decides admission. Staged, so a
                     // failure after the job switch leaves the player exactly as they were.
                     let busy = self.activity_busy();
-                    match self.kart_entry.as_ref().map(|kart| kart.admit(key, busy)) {
+                    // A trainer can teach on a different course from the local speedway.
+                    // Only the trainer giving the open lesson can replace that gate's race.
+                    let row = self.kart_entry.as_ref().and_then(|kart| {
+                        self.npc_quests.as_ref().and_then(|quests| {
+                            quests.open_finish_minigame_ids().into_iter().find(|&game| {
+                                kart.lesson(game).is_some()
+                                    && quests.quest_ids_for_giver(key)
+                                        .any(|id| quests.quest_wants_minigame(id, game))
+                            })
+                        }).or_else(|| kart.gate_row(key))
+                    });
+                    match self.kart_entry.as_ref().map(|kart| {
+                        kart.admit_gate(key, row, busy, current_unix_seconds())
+                    }) {
                         Some(Ok(())) => {
-                            // P-kart-racing: the gate's own speedway row, so a Snowhill gate
-                            // never starts the Wildwood race.
-                            let row = self.kart_entry.as_ref().and_then(|k| k.gate_row(key));
                             out = self.commit_if_changed(|staged| {
                                 staged.begin_kart_row(character, row)
                             })?;
@@ -1598,7 +1617,10 @@ impl Gameplay {
                 Ok(NpcSelection::DigSite(game)) => {
                     consume_menu = true;
                     npc_event(select_event(runtime_guid, Some(key), option_id, "dig_site"));
-                    out = self.commit_if_changed(|staged| staged.begin_dig_site(game, character.guid, now_ms))?;
+                    out = self.begin_dig_site(game, character, now_ms)?;
+                    if out.changed {
+                        self.npc_quest_event(crate::quest_engine::QuestEvent::TalkToNpc { npc_id: key }, &mut out)?;
+                    }
                     out.replies.insert(0, END_DIALOG_26_4.to_vec());
                 }
                 Ok(NpcSelection::Pirates(arena)) => {

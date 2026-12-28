@@ -3,7 +3,7 @@
 //! `bin/osfr_gateway/room_routing.rs` owns the table.
 use super::*;
 use crate::chess::{ChessMessage, ChessParticipant, ChessTable};
-use crate::hosted_table::{CHECKERS_LOBBY, HostedTable};
+use crate::hosted_table::{CHECKERS_LOBBY, HostedTable, TREASURE_WAR_LOBBY};
 
 impl Gameplay {
     /// The lobby game's offer for this player; `None` when they cannot take it, with a line why.
@@ -15,6 +15,9 @@ impl Gameplay {
         now_ms: u64,
     ) -> io::Result<(Outcome, Option<i32>)> {
         let mut out = Outcome::default();
+        if lobby_type == TREASURE_WAR_LOBBY {
+            return self.begin_hosted_treasure_war(table_id, now_ms);
+        }
         if lobby_type == CHECKERS_LOBBY {
             let Some((table, instance)) = self.checkers.begin_hosted(table_id, now_ms)? else {
                 return Ok((out, None));
@@ -72,7 +75,9 @@ impl Gameplay {
         let chess = self.chess.as_ref().and_then(ChessService::hosted_table);
         let derby = || self.derby.as_ref()?.hosted_room().map(u64::from);
         let pirates = || self.pirates_table().map(u64::from);
-        chess.or(self.checkers.hosted_table()).or_else(derby).or_else(pirates)
+        chess.or(self.checkers.hosted_table())
+            .or_else(|| self.hosted_treasure_war())
+            .or_else(derby).or_else(pirates)
             .or_else(|| self.soccer_room.as_ref().map(|room| u64::from(room.id)))
             .or_else(|| self.snow_seat.as_ref().map(|seat| u64::from(seat.id)))
     }
@@ -97,6 +102,7 @@ impl Gameplay {
                 }
             }
             HostedTable::Checkers(game) => self.checkers.lend(game),
+            HostedTable::TreasureWar(game) => self.lend_treasure_war(*game),
             HostedTable::Derby(derby) => {
                 if let Some(mine) = self.derby.as_mut() {
                     mine.lend(*derby);
@@ -122,6 +128,9 @@ impl Gameplay {
         let board = chess.or(checkers.map(|(game, relay)| (HostedTable::Checkers(game), relay)));
         if let Some(found) = board.or_else(derby) {
             return Some(found);
+        }
+        if let Some((game, relay)) = self.reclaim_treasure_war() {
+            return Some((HostedTable::TreasureWar(Box::new(game)), relay));
         }
         if let Some((table, relay)) = self.reclaim_soccer() {
             return Some((HostedTable::Soccer(table), crate::hosted_table::messages(relay)));

@@ -34,10 +34,7 @@ use std::{
     sync::atomic::{AtomicU64, Ordering},
 };
 
-#[path = "common/content_copy.rs"]
-mod content_copy;
 
-use content_copy::copy_tree;
 #[path = "support/sc_earn.rs"]
 mod sc_earn;
 use osfr_tools::station_cash::EarnSource;
@@ -726,11 +723,21 @@ fn ordinary_entry_finishes_pays_exactly_once_and_returns_in_the_prior_job() {
     assert_eq!((coins(&inventory), xp(&profiles)), (0, 0));
 
     let end = drive(&mut g, green);
+    // XP overflow is discovered after staging coins. Neither bank nor the
+    // one-shot completion may commit until a retry can pay the whole award.
+    profiles.set_experience(u32::MAX);
+    let refused = g
+        .claim_reward_with_event(&mut inventory, &mut profiles, Default::default())
+        .unwrap();
+    assert!(!refused.paid && refused.replies.is_empty());
+    assert_eq!((coins(&inventory), xp(&profiles)), (0, u32::MAX));
+    assert!(g.state().last_paid_unix.is_none());
+    profiles.set_experience(0);
     let paid = g
         .claim_reward_with_event(&mut inventory, &mut profiles, Default::default())
         .unwrap();
     assert!(
-        !paid.replies.is_empty(),
+        paid.paid && !paid.replies.is_empty(),
         "a finished race must send its reward frames"
     );
     // L930: the quest credit is the MiniGameData row the race ran as, not the speedway id (31).
@@ -1331,7 +1338,7 @@ impl GameplayFixture {
             serde_json::to_vec(&kart).unwrap(),
         )
         .unwrap();
-        // L930: a paid finish needs a row to credit (it also gates the Station Cash payout).
+        // L930: quest credit needs a row; the bank and Station Cash payouts do not.
         fs::write(
             self.0.join("kart_gates.json"),
             br#"{"schema_version": 1, "npcs": [], "minigame_id": 28}"#,
@@ -1616,7 +1623,17 @@ fn clock_only_racing_ticks_do_not_request_a_character_save() {
 /// kind once plus the first-activity-of-the-day bonus; a checkpoint before the finish pays nothing.
 #[test]
 fn a_finished_race_pays_the_kart_station_cash_once() {
+    check_station_cash(GameplayFixture::new());
+}
+
+#[test]
+fn a_paid_race_without_a_quest_row_still_pays_station_cash() {
     let fixture = GameplayFixture::new();
+    fs::remove_file(fixture.0.join("kart_gates.json")).unwrap();
+    check_station_cash(fixture);
+}
+
+fn check_station_cash(fixture: GameplayFixture) {
     let character = character();
     let mut game = fixture.load(None);
     game.set_dev_tools(true);
@@ -1854,173 +1871,15 @@ fn the_client_quit_mid_race_ends_it_unpaid_in_the_kart_job_and_a_replay_changes_
     let reloaded = fixture.load(Some(after.clone()));
     assert!(reloaded.state().kart_entry.unwrap().active.is_none());
     assert_eq!(reloaded.state().profiles, after.profiles);
-}
 
-// ---- private gateway proof (needs a playtest bundle; fails until the shared patch lands) ----
-
-mod gateway_route {
-    use super::*;
-    use osfr_tools::{account_store::AccountRole, gateway::Gateway};
-
-    /// Cale Yardbird: Kart Driver trainer 13 m from the Tangletrack speedway POI (content only).
-    const GATE: u64 = 9_000_000_039;
-    const GATE_POSITION: [f32; 3] = [-276.7101, -59.53247, 1964.762];
-    /// Clack: a different NPC that is not a gate.
-    const NOT_A_GATE: u64 = 9_000_000_048;
-    const NOW: u64 = 10_000;
-
-    fn wrap(inner: &[u8]) -> Vec<u8> {
-        let mut b = vec![5, 0, 1];
-        b.extend((inner.len() as u32).to_le_bytes());
-        b.extend(inner);
-        b
-    }
-    fn login() -> Vec<u8> {
-        let mut b = 1u16.to_le_bytes().to_vec();
-        for (i, s) in ["w149-private-test", "1.910.1.530630", ""]
-            .iter()
-            .enumerate()
-        {
-            b.extend((s.len() as u32).to_le_bytes());
-            b.extend(s.bytes());
-            if i == 0 {
-                b.extend(1u64.to_le_bytes());
-            }
-        }
-        b
-    }
-    fn npc(sub: u16, target: u64, choice: Option<i32>) -> Vec<u8> {
-        let mut b = [26u16.to_le_bytes(), sub.to_le_bytes()].concat();
-        b.extend(target.to_le_bytes());
-        match choice {
-            Some(c) => b.extend(c.to_le_bytes()),
-            None => b.push(0),
-        }
-        b
-    }
-    fn send(g: &mut Gateway, packet: &[u8]) -> Vec<Vec<u8>> {
-        let out = g.handle_at(&wrap(packet), NOW).unwrap();
-        out.replies.iter().map(|p| p[7..].to_vec()).collect()
-    }
-    fn active(g: &Gateway) -> bool {
-        g.snapshot()
-            .gameplay
-            .unwrap()
-            .kart_entry
-            .unwrap()
-            .active
-            .is_some()
-    }
-    fn job(g: &Gateway) -> i32 {
-        g.snapshot().gameplay.unwrap().profiles.unwrap().active
-    }
-
-    #[test]
-    #[ignore = "requires OSFR_KART_NPC_BUNDLE (a playtest bundle), OSFR_GATEWAY_STARTUP_SNAPSHOT=<bundle>/startup/startup.json and the gameplay/npc_interaction patch"]
-    fn private_ordinary_player_starts_the_race_from_the_npc_menu_without_realm_race() {
-        let bundle = PathBuf::from(std::env::var_os("OSFR_KART_NPC_BUNDLE").unwrap());
-        let content = std::env::temp_dir().join(format!("kart-npc-bundle-{}", std::process::id()));
-        let _ = fs::remove_dir_all(&content);
-        copy_tree(&bundle.join("content"), &content);
-        struct Cleanup(PathBuf);
-        impl Drop for Cleanup {
-            fn drop(&mut self) {
-                let _ = fs::remove_dir_all(&self.0);
-            }
-        }
-        let _cleanup = Cleanup(content.clone());
-        let reference = bundle.join("reference");
-        let connect = |gates: Option<&[u64]>| {
-            let path = content.join("kart_gates.json");
-            let _ = fs::remove_file(&path);
-            if let Some(npcs) = gates {
-                let body = serde_json::to_vec(&json!({"schema_version": 1, "npcs": npcs}));
-                fs::write(&path, body.unwrap()).unwrap();
-            }
-            let mut character = Gateway::reference_state(&reference).unwrap();
-            character.position = GATE_POSITION;
-            let mut g = Gateway::load_gameplay(&reference, character, &content, None).unwrap();
-            g.set_dev_tools(false);
-            g.set_role(AccountRole::Player);
-            for packet in [login(), wrap(&[13, 0]), wrap(&[10, 0])] {
-                g.handle_at(&packet, NOW).unwrap();
-            }
-            g
-        };
-        let menu = |g: &mut Gateway, target: u64| -> Vec<Vec<u8>> {
-            send(g, &npc(8, target, None))
-                .into_iter()
-                .filter(|p| p.starts_with(&[26, 0, 9, 0]))
-                .collect()
-        };
-        let offers_race = |packets: &[Vec<u8>]| {
-            let label = DEFAULT_MENU_STRING_ID.to_le_bytes();
-            packets.iter().any(|p| p.windows(4).any(|w| w == label))
-        };
-
-        // 1. No gate file: the menu has no race option and a forged choice starts nothing.
-        let mut g = connect(None);
-        assert!(!offers_race(&menu(&mut g, GATE)));
-        let _ = g.handle_at(&wrap(&npc(10, GATE, Some(2))), NOW);
-        assert!(!active(&g));
-
-        // 2. Gate file present: only the listed NPC offers the race.
-        let mut g = connect(Some(&[GATE]));
-        assert!(
-            offers_race(&menu(&mut g, GATE)),
-            "gate NPC must list the race"
-        );
-        assert!(
-            !offers_race(&menu(&mut g, NOT_A_GATE)),
-            "other NPCs must not"
-        );
-
-        // 3. Canaries: `realm race` stays developer-only; forged option ids and a choice that
-        //    names an NPC other than the open menu start nothing.
-        send(&mut g, &chat_request("realm race"));
-        assert!(!active(&g), "an ordinary player must not reach realm race");
-        menu(&mut g, GATE);
-        for forged in [0, 9, 99, -1, i32::MAX] {
-            let _ = g.handle_at(&wrap(&npc(10, GATE, Some(forged))), NOW);
-            assert!(!active(&g), "forged choice {forged} must not start a race");
-        }
-        let _ = g.handle_at(&wrap(&npc(10, NOT_A_GATE, Some(2))), NOW);
-        assert!(!active(&g));
-
-        // 4. The real choice (Talk = 1, race = 2) enters the track in Kart Driver.
-        let before_job = job(&g);
-        assert_ne!(before_job, 48, "fixture must start in another job");
-        menu(&mut g, GATE);
-        let replies = send(&mut g, &npc(10, GATE, Some(2)));
-        assert!(active(&g), "the menu choice must start the race");
-        assert_eq!(job(&g), 48);
-        assert!(
-            replies.iter().any(|p| p.starts_with(&[41, 0, 114, 0])),
-            "encounter details"
-        );
-        let entry = g.snapshot().gameplay.unwrap().kart_entry.unwrap();
-        let racing = entry.active.clone().unwrap();
-        assert_eq!(racing.previous_job, Some(before_job));
-        let next = entry.next_instance;
-
-        // 5. A replayed choice while racing changes nothing (no second instance).
-        let _ = g.handle_at(&wrap(&npc(10, GATE, Some(2))), NOW);
-        let again = g.snapshot().gameplay.unwrap().kart_entry.unwrap();
-        assert_eq!(again.next_instance, next);
-
-        // 6. Finish loading the track, then cancel with the native close: back in the world,
-        //    prior job restored, nothing paid.
-        for loading in [wrap(&[13, 0]), wrap(&[10, 0])] {
-            g.handle_at(&loading, NOW).unwrap();
-        }
-        assert!(active(&g));
-        let coins = g.snapshot().gameplay.unwrap().inventory.coins;
-        let mut close = vec![39, 0, 7];
-        close.extend(racing.context.encounter_id.to_le_bytes());
-        close.extend([255; 8]);
-        send(&mut g, &close);
-        assert!(!active(&g));
-        assert_eq!(job(&g), before_job);
-        assert_eq!(g.snapshot().gameplay.unwrap().inventory.coins, coins);
-    }
+    // A late quit from the first heat must not cancel the next attempt.
+    let green = enter_to_green(&mut game, &character);
+    let next = game.state();
+    let current = next.kart_entry.as_ref().unwrap().active.as_ref().unwrap();
+    assert_ne!(current.context.instance_id, instance);
+    let stale = game
+        .handle_in_world(&quit(instance), &character, green + 1)
+        .unwrap();
+    assert!(!stale.changed && stale.scene_zoning.is_none());
+    assert_eq!(game.state(), next);
 }

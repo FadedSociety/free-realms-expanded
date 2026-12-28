@@ -358,7 +358,7 @@ fn the_two_supplies_count_in_either_order_and_pay_once() {
     assert_eq!(profile_xp(&game, BLACKSMITH), 75); // L926: wiki stars
     assert_eq!(profile_xp(&game, BRAWLER), 0, "XP stays on profile 16");
     assert_eq!(counts(&game, MERCHANDISE), [4, 2, 1]);
-    let mut paid = game.state();
+    let mut paid = fixture.paid_save(&game, &smitty, MERCHANDISE, 1, "smith supplies");
     paid.npc_quests.as_mut().unwrap().quests.get_mut(&MERCHANDISE).unwrap().counts = vec![1, 1];
     game = fixture.game(Some(paid));
     assert_eq!(quest_status(&game, MERCHANDISE), QuestStatus::Completed);

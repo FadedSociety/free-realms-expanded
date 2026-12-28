@@ -47,7 +47,13 @@ impl Gameplay {
         Some((id, engine.title_string_id(id)?))
     }
 
-    /// Close the dialog, then open the Jobs referral or the town's Mail Sorting game.
+    pub(crate) fn postbox_has_challenges(&self, guid: u64) -> bool {
+        self.content_npc_key(guid)
+            .zip(self.npc_interaction.as_ref())
+            .is_some_and(|(key, menu)| menu.has_challenges(key))
+    }
+
+    /// A 26/6 carries only a row id. Recheck its town here, not just on the earlier click.
     pub(super) fn mailbox_choice_26_6(
         &mut self,
         inner: &[u8],
@@ -57,15 +63,32 @@ impl Gameplay {
         if !inner.starts_with(&[26, 0, 6, 0]) {
             return Ok(None);
         }
-        use crate::mail::chat::{Action, decode_response, sorting_game, within_reach};
-        let Ok(response) = npc_interaction::decode_dialogue_response_26_6(inner) else {
+        use crate::mail::chat::{Action, postbox_choice, within_reach};
+        let Some((action, postbox)) = npc_interaction::decode_dialogue_response_26_6(inner)
+            .ok()
+            .and_then(postbox_choice)
+        else {
             return Ok(None);
         };
-        if let Some((Action::Postman, town)) = decode_response(response) {
+        if !within_reach(postbox, character) {
+            return Ok(Some(Outcome::default()));
+        }
+        if action == Action::Challenges {
+            if self.mail_busy() || !self.postbox_has_challenges(postbox.guid) {
+                return Ok(Some(Outcome::default()));
+            }
+            let mut out = self.npc_menu_for(postbox.guid, character, now_ms)?.unwrap_or_default();
+            if out.replies.iter().any(|p| p.starts_with(&[26, 0, 9, 0]))
+                && let Some(interaction) = &mut self.npc_interaction
+            {
+                interaction.expect_menu_close_echo(postbox.guid);
+            }
+            out.replies.insert(0, npc_interaction::encode_dialogue_close_26_4());
+            return Ok(Some(out));
+        }
+        if action == Action::Postman {
             let mut out = Outcome::default();
             if !self.mail_busy()
-                && crate::mail::LIMITS.mailboxes.iter()
-                    .any(|p| p.game as u32 == town && within_reach(p, character))
                 && let Some((quest_id, _)) = self.postman_referral()
                 && let Some(engine) = self.npc_quests.as_mut()
             {
@@ -79,13 +102,10 @@ impl Gameplay {
             }
             return Ok(Some(out));
         }
-        let Some(game) = sorting_game(response).and_then(|game| u32::try_from(game).ok()) else {
-            return Ok(None);
-        };
         let gather = Kind::Gather {
             gather: Gather::Mail,
         };
-        let mut out = self.begin_portal_game(game, gather, character, now_ms)?;
+        let mut out = self.begin_portal_game(postbox.game as u32, gather, character, now_ms)?;
         out.replies
             .insert(0, npc_interaction::encode_dialogue_close_26_4());
         Ok(Some(out))
