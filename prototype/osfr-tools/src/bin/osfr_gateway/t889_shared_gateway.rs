@@ -99,6 +99,31 @@ fn health(table: &Table, guid: u64) -> u32 {
 }
 
 #[test]
+fn raven_reveal_arms_the_field_and_accepts_a_real_attack_choice() {
+    const RAVEN: u64 = 131000950336;
+    let Some(mut table) = table("highroad", [-634., 2.45, 247.2], [BRAWLER]) else {
+        return;
+    };
+    // A real login also ticks the player's own engine, preparing the dungeon
+    // rosters after the shared field has taken ownership of the live enemies.
+    tick_client(&mut table, 0, 1_100);
+    for t in [5_500, 10_000, 14_500, 15_200, 15_350, 15_500] {
+        table.tick(t);
+    }
+    let before = health(&table, RAVEN);
+    assert!(table.server.sessions[&table.keys[0]].known_npcs.contains(&RAVEN));
+    assert_eq!(table.field().target(RAVEN), Some(1));
+    assert!(table.seen[0].iter().any(|p| p.starts_with(&[41, 0, 132, 0]) && p.last() == Some(&1)));
+    let options = table.send(0, &npc(8, RAVEN, None), 15_600);
+    assert!(menu(&options), "missing attack option: {options:?}");
+    table.send(0, &npc(10, RAVEN, Some(103)), 15_700);
+    assert!(health(&table, RAVEN) < before);
+    table.tick(17_600);
+    assert!(table.field().attack_clock(RAVEN).is_some());
+    assert!(table.seen[0].iter().any(|p| p.starts_with(&[32, 0, 7, 0]) && p[4..12] == RAVEN.to_le_bytes()));
+}
+
+#[test]
 fn both_clients_can_open_the_wolf_instance_but_neither_can_hit_its_starter() {
     let Some(mut table) = table("t889-fight", [-1898.204, -50.59, 307.902], [BRAWLER, BRAWLER]) else {
         return;

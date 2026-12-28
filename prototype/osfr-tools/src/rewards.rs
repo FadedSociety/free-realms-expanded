@@ -390,7 +390,7 @@ pub(crate) fn experience_packets(
     packets
 }
 
-fn encode_display_bundle(
+pub(crate) fn encode_display_bundle(
     coins: i32,
     stars: i32,
     row_count: i32,

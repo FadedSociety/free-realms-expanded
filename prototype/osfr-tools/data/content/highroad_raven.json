@@ -1,0 +1,28 @@
+{
+  "schema_version": 1,
+  "raven": {
+    "guid": 131000950336, "definition_id": 930336, "name_id": 5159, "name": "Raven",
+    "model_id": 4510, "texture_alias": "", "nameplate": "prominent",
+    "position": [-635.7705, 2.445744, 247.195], "heading": 1.501029,
+    "max_health": 5376, "damage": 298, "boss": false,
+    "combat_marker": {"kind": 3, "image_id": 24, "name_id": 0, "subtext_id": -1, "hide_overhead": true},
+    "respawn_seconds": 120, "aggro_range": 40, "leash_radius": 76,
+    "behaviour": {
+      "mode": "stationary", "stance": {"move": "hold", "attack": null},
+      "rules": [
+        {"id": "rake", "when": {"every": {"ms": 2000}}, "if": [{"target_within": 4}], "do": [{"attack": {"id": "raven_rake"}}]},
+        {"id": "volley", "when": {"every": {"ms": 2000}}, "if": [{"target_beyond": 4}, {"target_within": 20}], "do": [{"attack": {"id": "raven_volley"}}]},
+        {"id": "barrage", "when": {"every": {"ms": 2000}}, "if": [{"target_beyond": 20}], "do": [{"attack": {"id": "raven_barrage"}}]}
+      ]
+    }
+  },
+  "approach_m": 11,
+  "lift": [-665, 2.405, 251],
+  "perches": [[-645.7, 11.7, 256.8], [-686.8, 10.9, 255.8], [-675.3, 11.7, 271.5], [-682.9, 13.2, 232.6]],
+  "flight_ms": [[3000, 1], [4050, 2], [13200, 1], [18400, 3], [23400, 1], [24600, 0], [43500, 1], [44300, 2], [51200, 1], [52200, 0], [63700, 1], [65700, 2], [83700, 1], [85200, 0]],
+  "source": [
+    {"kind": "video", "evidence": "tS0B1efkBss (2013-08-15) 12.25–26.4: approach, three Queen lines, guard, dark smoke, Raven. 27–29 overhead HP before flight. 30–45 logs rise. 48–60 and 98–106 central green lift. 122–132 Queen's entourage returns and chest grants three items."},
+    {"kind": "client", "evidence": "Highroad 9500000329 model 4472, Guardian 9500000326, Magus 9500000327. Models 4510 harpy_f_raven.adr and 4471 sg_tree_mega_stump_01.adr. Global.Text 5102141–46 selects Rake, moderate Volley or long Barrage. No Mugwort or Awakened variant."},
+    {"kind": "reconstructed", "evidence": "(R) Local IDs. Approach radius, perch centres and departure times estimated from the quarter-second radar trace; brief stops could be waypoints. Heights, scale, ascent, flight interpolation, 120 s reset, lift size and damage policy unmeasured. Approx. 20k HP from 3735 damage removing about a fifth of the bar. 149 damage seen before mitigation is not proven; no fixed hit against all players."}
+  ]
+}

@@ -41,6 +41,7 @@ pub mod kits;
 pub mod pacing;
 mod pickups;
 mod power_up_use;
+pub(crate) mod raven;
 mod restore;
 mod revive;
 pub mod scale;

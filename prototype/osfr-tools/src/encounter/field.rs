@@ -11,7 +11,7 @@ use super::*;
 #[path = "field_camps.rs"]
 mod field_camps;
 #[path = "field_content.rs"]
-mod field_content;
+pub(super) mod field_content;
 
 /// A battle marker's walk (R): four points WANDER_RADIUS around its home at
 /// walking pace, pausing at each (The owner: the Troll Summoner "just walks
@@ -80,7 +80,7 @@ impl FieldEnemy {
         if self.is_starter() { 2 } else { 3 }
     }
 
-    fn reset_motion(&mut self) {
+    pub(super) fn reset_motion(&mut self) {
         self.motion = FieldMotion::Idle;
         self.roam_goal = None;
         self.pause_until = 0;
@@ -172,15 +172,16 @@ impl EncounterEngine {
             .enemies
             .iter()
             .filter(|f| f.present && f.state.health > 0)
-            .map(|f| crate::dev_teleport::Target {
-                guid: f.actor.guid,
-                name: f.actor.name.clone(),
+            .map(|f| (&f.actor, f.state.position))
+            .chain(self.field_sim.homes.iter().map(|actor| (actor, actor.position)))
+            .map(|(actor, position)| crate::dev_teleport::Target {
+                guid: actor.guid,
+                name: actor.name.clone(),
                 zone_id: self.content.world.zone_id,
-                position: f.state.position,
+                position,
                 heading: None,
                 kind: "enemy".into(),
             })
-            .chain(self.field_sim.homes.iter().cloned())
             // An entrance arrives on its own heading's side: without one the arrival followed the
             // player's facing, and from the north it put him in the Bixie Hive (rc-0137).
             .chain(self.drawn_battles().map(|b| crate::dev_teleport::Target {
@@ -794,7 +795,15 @@ impl EncounterEngine {
                         || threat.holds(p.guid)
                             && horizontal_distance(p.position, f.state.position) <= leash)
             };
-            let targets: Vec<&FieldParticipant> = players.iter().filter(valid).collect();
+            let mut targets: Vec<&FieldParticipant> = players.iter().filter(valid).collect();
+            // Forget anyone who left, fell, or got past the leash. A player
+            // temporarily outside the preferred attack band still owns threat.
+            f.threat.retain(|player| targets.iter().any(|p| p.guid == player));
+            // Raven uses Barrage only if no opponent is in reach of another skill
+            // (5102146), even if a distant player has built up more threat.
+            if guid == raven::GUID && targets.iter().any(|p| distance(p.position, f.state.position) <= 20.) {
+                targets.retain(|p| distance(p.position, f.state.position) <= 20.);
+            }
             let player = self.skills.kit.book.taunter(guid, now_ms)
                 .filter(|id| targets.iter().any(|p| p.guid == *id))
                 .or_else(|| threat.pick(targets.iter().map(|p| p.guid), f.target))
@@ -807,9 +816,13 @@ impl EncounterEngine {
                             .then(a.guid.cmp(&b.guid))
                     })
                 });
-            // Forget anyone who left, fell, or got past the leash: it would never catch them.
-            f.threat
-                .retain(|player| targets.iter().any(|p| p.guid == player));
+            // A flying boss holds its current perch between targets. Its own
+            // abandonment clock resets the whole scene, not a ground path home.
+            if guid == raven::GUID && player.is_none() {
+                f.motion = FieldMotion::Idle;
+                f.target = None;
+                continue;
+            }
             let position = player.map_or(home, |p| p.position);
             let delta = player.map_or(f32::MAX, |_| distance(position, f.state.position));
             f.target = player.map(|p| p.guid);
@@ -1066,7 +1079,15 @@ impl EncounterEngine {
                     continue;
                 }
                 self.field_sim.attacks.insert(guid, now_ms);
-                out.replies.push(animation(guid, attack.animation, false));
+                if let Some((ability, launch)) = attack.wire.as_deref().and_then(|key| {
+                    self.wire_state.data.projectile(key, guid, std::iter::once(victim.guid),
+                        attack.animation, attack.projectile_effect, 0)
+                }) {
+                    out.replies.push(wire::cast(guid, victim.guid, ability));
+                    out.replies.push(launch);
+                } else {
+                    out.replies.push(animation(guid, attack.animation, false));
+                }
                 let special = match &attack.special {
                     Some(special) if f.random() < special.chance => Some(special),
                     _ => None,

@@ -341,6 +341,19 @@ impl EncounterEngine {
         engaged: Option<u64>,
         out: &mut EncounterOutcome,
     ) {
+        // Raven's filmed items come from a click, not a level-band payout or
+        // a walk-over roll. A positive definition carries the same opportunity
+        // to each participant; leaving forfeits it in retain_after_leave.
+        let raven = enemy == super::raven::GUID;
+        let (table, reward) = if raven {
+            if definition <= 0 {
+                return;
+            }
+            self.place_raven_chest(now_ms, out);
+            (None, None)
+        } else {
+            (table, reward)
+        };
         if table.is_none() && reward.is_none() && definition <= 0 {
             return;
         }
@@ -363,7 +376,11 @@ impl EncounterEngine {
             .filter(|&(_, last)| now_ms.saturating_sub(last) <= window)
             .map(|(player, _)| player)
             .collect();
-        who.extend(engaged.filter(|&g| g != 0));
+        // (R) Raven uses the field damage window and nearby party rule,
+        // but drawing aggro alone doesn't make a bystander a contributor.
+        if !raven {
+            who.extend(engaged.filter(|&g| g != 0));
+        }
         who.insert(killer);
         who.extend(self.field_sim.party_near(&who, at)); // PB2: group members in reach
         let participants = who.len();
@@ -407,6 +424,9 @@ impl EncounterEngine {
             .unwrap_or_default()
         {
             if now_ms < credit.expires_ms {
+                if credit.kill.0 == super::raven::GUID && credit.definition > 0 {
+                    self.place_raven_chest(credit.kill.1, out);
+                }
                 if let Some(table) = &credit.table {
                     let coin_piles = credit.reward.as_ref().is_none_or(|r| r.coins == 0);
                     self.drop_power_ups(
@@ -525,6 +545,65 @@ mod tests {
             "job_xp": job_xp,
             "source": source(),
         })
+    }
+
+    #[test]
+    fn raven_chest_uses_recent_field_credit_once_and_expires_from_death() {
+        let (dir, mut killer) = shared::tests::engine();
+        fs::remove_dir_all(dir).unwrap();
+        let mut field = killer.take_shared_fields().unwrap();
+        let mut helper = killer.clone();
+        let death = 40_000;
+        let at = [-665., 24., 251.];
+        field.set_parties(BTreeMap::from([
+            (71, (3, at)),
+            (72, (3, [-665., 2., 251.])),
+            (73, (3, [-565., 2., 251.])),
+        ]), 15.);
+        let mut kill = EncounterOutcome::default();
+        killer.with_shared_fields(&mut field, 70, |engine| {
+            engine.credit_field_kill(
+                None, Some(FieldReward { coins: 2, job_xp: 9, loot: None }),
+                930_336, crate::encounter::raven::GUID, at, death,
+                BTreeMap::from([(71, death - 1), (74, 0), (75, death), (76, death)]),
+                Some(77), &mut kill,
+            );
+            Ok(())
+        }).unwrap();
+        assert!(kill.rewards.is_empty(), "no automatic band payout");
+        let chest = |out: &EncounterOutcome| {
+            let mut spawns = out.replies.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]));
+            let actor = crate::startup_world::parse_add_npc(spawns.next().unwrap()).unwrap();
+            assert!(spawns.next().is_none());
+            assert_eq!(actor.name_string_id, 156_971);
+            assert!(is_pickup_guid(actor.actor_id));
+            actor.actor_id
+        };
+        chest(&kill);
+        // 75 left before claim. Neither stale damage (74), aggro alone
+        // (77), a distant group member (73), nor a bystander (78) count.
+        field.retain_casters(&BTreeSet::from([70, 71, 72, 73, 74, 76, 77, 78]), death + 1);
+        let mut other = helper.clone();
+        for player in [70, 73, 74, 75, 77, 78] {
+            let denied = other.shared_effects(&mut field, player, death + 2).unwrap();
+            assert!(denied.defeated.is_empty() && denied.rewards.is_empty());
+            assert_eq!(other.pickup_count(), 0);
+        }
+        let claim = helper.shared_effects(&mut field, 71, death + 1_000).unwrap();
+        let guid = chest(&claim);
+        assert_eq!(claim.defeated, [930_336]);
+        assert!(claim.rewards.is_empty());
+        let replay = helper.shared_effects(&mut field, 71, death + 1_001).unwrap();
+        assert!(replay.defeated.is_empty() && helper.pickup_count() == 1);
+        chest(&other.shared_effects(&mut field, 72, death + 1_002).unwrap());
+        other.bind_run_instance(1, true).unwrap();
+        other.shared_effects(&mut field, 76, death + CREDIT_TTL_MS).unwrap();
+        assert_eq!(other.pickup_count(), 0, "reload and lapsed credit leave no chest");
+        let walked = helper.tick([-665., 2.405, 254.], 2, death + 119_999).unwrap();
+        assert!(walked.rewards.is_empty() && helper.pickup_count() == 1);
+        let expiry = helper.tick(at, 2, death + 120_000).unwrap();
+        assert!(expiry.replies.contains(&remove(guid)));
+        assert_eq!(helper.pickup_count(), 0);
     }
 
     #[test]

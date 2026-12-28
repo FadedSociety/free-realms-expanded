@@ -1683,7 +1683,15 @@ impl Session {
         room_routing::lend(&mut staged_gateway, world);
         house_visits::admit(&mut staged_gateway, sessions, world, message, options);
         travel_routing::lend(&mut staged_gateway, sessions, world, membership, message);
-        let mut outcome = match staged_gateway.handle_at(message, now_ms) {
+        let raven_lift = if previous.zone_id == 0 && staged_gateway.is_world_loaded()
+            && self.plays(previous.guid, options.account_store.is_none())
+        {
+            membership.field_for_player(self.character_guid, previous.zone_id)
+                .and_then(|(_, field)| field.raven_lift())
+        } else {
+            None
+        };
+        let mut outcome = match staged_gateway.handle_at_with_raven_lift(message, now_ms, raven_lift) {
             Ok(outcome) => outcome,
             Err(error) => {
                 if let Some(trace) = &self.trace {
@@ -3041,7 +3049,9 @@ impl Server {
                 .unwrap()
                 .tick_shared_motion(&mut field, &players, now_ms, elapsed)?;
             resync |= out.changed;
-            packets.extend(out.replies.into_iter().filter(|p| field_packet(p)));
+            // Only server-driven motion speech is shared. The recipient filter
+            // still requires a known speaker in this ready field.
+            packets.extend(out.replies.into_iter().filter(|p| field_packet(p) || p.starts_with(&[15, 0, 4, 0])));
             for (key, player) in &active {
                 let damage = hits
                     .iter()

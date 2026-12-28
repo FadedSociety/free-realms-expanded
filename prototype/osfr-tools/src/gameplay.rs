@@ -334,7 +334,7 @@ pub struct Gameplay {
     mitch: Option<Box<mitch::Disguise>>,
     quest_escort: Option<Box<quest_pickups::QuestEscort>>,
     grexan: Option<Box<quest_pickups::grexan::Rescues>>,
-    noggle_flight: Option<noggle_pads::Flight>,
+    pad_flight: Option<noggle_pads::PadFlight>,
     /// (R) World-model station rules. Opening actors and current placements are
     /// resolved at use so a placement reload cannot leave stale coordinates.
     world_station_rules: Vec<crate::recipe_book::WorldStationRule>,
@@ -1021,6 +1021,7 @@ impl Gameplay {
             if path.is_file() {
                 engine.load_field_enemies(&path)?;
                 engine.load_field_camps(npc_content)?;
+                engine.load_highroad(npc_content)?;
                 if let Some(visibility) = npc_visibility.as_mut() {
                     visibility.exclude_actor_guids(engine.field_guids());
                 }
@@ -1422,7 +1423,7 @@ impl Gameplay {
             mitch: None,
             quest_escort: None,
             grexan: None,
-            noggle_flight: None,
+            pad_flight: None,
             world_station_rules,
             game_clock: crate::game_clock::GameClock::load(npc_content)?,
             group_credit: None,
@@ -1721,7 +1722,7 @@ impl Gameplay {
         }
         self.quest_escort = None;
         self.grexan = None;
-        self.noggle_flight = None;
+        self.pad_flight = None;
         self.pending_chest = None;
         self.forging_tick_ms = None;
         self.type8_tick_ms = None;
@@ -1895,7 +1896,7 @@ impl Gameplay {
         if let Some(encounter) = &mut self.encounter {
             encounter.set_player_guid(character.guid);
         }
-        self.noggle_flight = None;
+        self.pad_flight = None;
         self.harley = None;
         // Login catch-up is not a new in-world celebration.
         self.achievement_session.player = None;

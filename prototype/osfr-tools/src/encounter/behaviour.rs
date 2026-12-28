@@ -607,7 +607,11 @@ impl EncounterEngine {
             .iter()
             .flat_map(|d| d.enemies.iter())
             .chain(self.content.world_enemies.iter())
-            .chain(self.field_sim.enemies.iter().map(|f| f.actor.as_ref()));
+            .chain(self.field_sim.enemies.iter().map(|f| f.actor.as_ref()))
+            // The first personal tick prepares battle rosters after the live
+            // field was handed off. Dropping its brains here makes every field
+            // actor fall back to melee, including stationary ranged casters.
+            .chain(self.field_sim.homes.iter().map(Arc::as_ref));
         let arena: BTreeSet<u64> = (self.content.dungeons.iter())
             .flat_map(|d| d.enemies.iter().map(|a| a.guid))
             .collect();

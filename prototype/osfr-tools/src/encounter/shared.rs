@@ -11,6 +11,7 @@ use super::*;
 pub(super) struct FieldSim {
     /// Field enemies: health, presence, motion, roam/leash and respawn clocks.
     pub(super) enemies: Vec<FieldEnemy>,
+    pub(super) grove: Option<raven::Grove>,
     /// Patrols belong to physical actors, not to the battle several of them can start.
     pub(super) wander: BTreeMap<u64, Wander>,
     /// Enemy GUID to its last attack time. `tick_encounter` and `tick_field`
@@ -37,10 +38,9 @@ pub(super) struct FieldSim {
     /// of shared credit; the host sets both each tick (`SharedFieldState::set_parties`).
     pub(super) parties: BTreeMap<u64, (u32, [f32; 3])>,
     pub(super) party_reach_m: f32,
-    /// `realm goto` rows for the enemies this session handed to the shared field, where
-    /// each stood then (its camp), quest-gated ones too: the session no longer holds them
-    /// (rc-0137: `realm goto list kaboomer` found nothing).
-    pub(super) homes: Arc<[crate::dev_teleport::Target]>,
+    /// Immutable definitions stay with the session for `realm goto` and brain
+    /// rebuilds. Only the live enemies move into the shared instance.
+    pub(super) homes: Arc<[Arc<Actor>]>,
 }
 
 impl FieldSim {
@@ -285,6 +285,9 @@ impl SharedFieldState {
     pub fn set_active_quests(&mut self, active: &BTreeSet<u32>, events: &BTreeSet<String>) {
         self.events.clone_from(events);
         for f in &mut self.field_sim.enemies {
+            if f.actor.guid == raven::GUID {
+                continue; // The reveal, not a journal or calendar event, makes Raven visible.
+            }
             let on = in_event(&f.actor, events);
             let eligible =
                 f.quest_ids.is_empty() || f.quest_ids.iter().any(|id| active.contains(id));
@@ -310,7 +313,7 @@ impl SharedFieldState {
     /// (R) Candidates for the common NPC budget. Dead rows are retained only
     /// for existing observers until their committed lethal HP delta is flushed.
     pub fn interest_candidates(&self, hold_deaths: bool) -> Vec<crate::world::NpcInterest> {
-        self.field_sim
+        let mut visible: Vec<_> = self.field_sim
             .enemies
             .iter()
             .filter(|f| f.present && (f.state.health > 0 || hold_deaths))
@@ -328,9 +331,14 @@ impl SharedFieldState {
                 position: self.field_sim.wander.get(&b.spawner.guid).map_or(b.spawner.position, |w| w.position),
                 engaged: false,
             }))
-            .collect()
+            .collect();
+        self.grove_interest(&mut visible);
+        visible
     }
     pub fn initialization(&self, guid: u64) -> io::Result<Vec<Vec<u8>>> {
+        if let Some(packets) = self.grove_scenery(guid) {
+            return Ok(packets);
+        }
         if let Some(f) = self
             .field_sim
             .enemies
@@ -395,16 +403,7 @@ impl EncounterEngine {
         if self.shared_fields.is_some() {
             return None;
         }
-        self.field_sim.homes = (self.field_sim.enemies.iter())
-            .map(|f| crate::dev_teleport::Target {
-                guid: f.actor.guid,
-                name: f.actor.name.clone(),
-                zone_id: self.content.world.zone_id,
-                position: f.actor.position,
-                heading: None,
-                kind: "enemy".into(),
-            })
-            .collect();
+        self.field_sim.homes = self.field_sim.enemies.iter().map(|f| f.actor.clone()).collect();
         // Field-only battles have no separate world actor. Keep their actual
         // field GUIDs, not a second prompt or interaction target for the spawner.
         let battles: Vec<_> = self.battles.iter().filter(|b| !b.field_only).cloned().collect();
@@ -420,6 +419,7 @@ impl EncounterEngine {
             field_sim: FieldSim {
                 enemies: std::mem::take(&mut self.field_sim.enemies),
                 wander: std::mem::take(&mut self.field_sim.wander),
+                grove: self.field_sim.grove.take(),
                 ..FieldSim::default()
             },
             dots: BTreeMap::new(),
@@ -652,6 +652,7 @@ impl EncounterEngine {
             let mut damage = 0;
             let mut hits = Vec::new();
             engine.field_sim.incoming.clear();
+            engine.tick_grove(players, now_ms, &mut out);
             engine.tick_field(
                 [0.; 3],
                 now_ms,

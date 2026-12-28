@@ -12,6 +12,7 @@ use crate::world_events::piece_052 as patrol;
 use std::collections::VecDeque;
 
 pub(super) mod grexan;
+mod raven_chest;
 mod trail_medic;
 
 const CRAY_EGGS: &str = "quest-cray-eggs-q3090030";
@@ -481,6 +482,9 @@ impl Gameplay {
         now_ms: u64,
     ) -> io::Result<Option<Outcome>> {
         if let NodeAction::Interact(inner) = action && crate::encounter::is_pickup_guid(target) {
+            if let Some(out) = self.open_raven_chest(inner, character, target, now_ms)? {
+                return Ok(Some(out));
+            }
             return self.pick_up_quest_drop(inner, character, target);
         }
         let Some(node_type) = self

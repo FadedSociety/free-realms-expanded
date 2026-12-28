@@ -1431,6 +1431,14 @@ impl Gateway {
     }
 
     pub fn handle_at(&mut self, message: &[u8], now_ms: u64) -> io::Result<GatewayOutcome> {
+        self.handle_at_with_raven_lift(message, now_ms, None)
+    }
+
+    /// The host lends the current instance's active whirl for this request
+    /// only. Neither a failed stage nor a later request retains the loan.
+    pub fn handle_at_with_raven_lift(
+        &mut self, message: &[u8], now_ms: u64, raven_lift: Option<[f32; 3]>,
+    ) -> io::Result<GatewayOutcome> {
         self.refresh_role();
         // Decode every child first. Malformed later children cannot partially
         // update a saved character or release half an initialization stream.
@@ -1457,6 +1465,8 @@ impl Gateway {
         let mut expected_discontinuity = self.expected_discontinuity.clone();
         let mut last_movement_ms = self.last_movement_ms;
         let mut impulse = None;
+        let mut raven_landed = false;
+        let mut interrupted = !self.loaded || expected_discontinuity.is_some();
         let (mut logged_in, mut ready, mut loaded) = (self.logged_in, self.ready, self.loaded);
         let mut welcomed = self.welcomed;
         let mut outcome = GatewayOutcome::default();
@@ -1557,15 +1567,20 @@ impl Gateway {
                     let elapsed = last_movement_ms
                         .map(|last| Duration::from_millis(now_ms.saturating_sub(last)))
                         .unwrap_or(Duration::from_secs(1));
+                    interrupted |= !loaded || expected_discontinuity.is_some() || outcome.began_zoning;
+                    let interval = gameplay.as_deref()
+                        .filter(|g| !interrupted || !g.has_raven_motion())
+                        .map_or(elapsed, |g| g.pad_interval(&state, update.position, now_ms, elapsed));
                     let validated = movement::validate(
                         &movement_state,
                         update,
                         state.zone_id,
-                        gameplay.as_deref().map_or(elapsed, |g| g.pad_interval(&state, update.position, now_ms, elapsed)),
+                        interval,
                         Gameplay::speed_modifiers(gameplay.as_deref()),
                         expected_discontinuity,
                     );
                     expected_discontinuity = validated.expected_discontinuity;
+                    interrupted |= validated.reason != movement::Reason::WithinAllowance;
                     match validated.decision {
                         MovementDecision::Ignore => {
                             set_trace(
@@ -1599,6 +1614,7 @@ impl Gateway {
                         }
                         MovementDecision::Accept | MovementDecision::Clamp => {
                             if gameplay.as_deref().is_some_and(|game| game.arena_blocks_step(&state, validated.state.position)) {
+                                interrupted = true;
                                 set_trace(&mut trace, event_index, "rejected", None,
                                     Some("arena_barrier".into()), Some("reject"));
                                 outcome.replies.push(wrapped(&dev_teleport::location_packet(
@@ -1655,6 +1671,10 @@ impl Gateway {
                         }
                     }
                     if let Some(game) = gameplay.as_deref_mut() {
+                        interrupted |= expected_discontinuity.is_some();
+                        if !interrupted && (raven_lift.is_some() || game.has_raven_motion()) {
+                            raven_landed = game.raven_step(&state, raven_lift, now_ms, update.state, jump);
+                        }
                         let result = game.on_location(&state, now_ms)?;
                         outcome.state_changed |= result.changed;
                         outcome.gameplay_changed |= result.changed;
@@ -1898,6 +1918,14 @@ impl Gateway {
                     }
                 }
             }
+        }
+        interrupted |= !loaded || expected_discontinuity.is_some() || outcome.began_zoning;
+        if let Some(game) = gameplay.as_mut().filter(|g| g.needs_raven_finish(interrupted))
+            && let Some(popup) = game.finish_raven_step(
+                &state, raven_lift, now_ms, interrupted, raven_landed,
+            )
+        {
+            outcome.replies.push(wrapped(&popup));
         }
         budget.stage(&outcome.replies[counted_replies..])?;
         self.jump_relay =

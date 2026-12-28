@@ -564,8 +564,10 @@ impl NpcVisibility {
             return Err(invalid("NPC visibility position is not finite"));
         }
         let now_ms = self.season_now_ms();
+        let transformed = shared.iter().any(|npc| npc.guid == crate::encounter::raven::GUID);
         let passive = self.by_zone.get(&zone).into_iter().flatten().filter(|npc| {
-            self.passive_shown(npc, now_ms)
+            !(transformed && crate::encounter::raven::entourage(npc.spawn.actor_id))
+                && self.passive_shown(npc, now_ms)
         });
         let mut candidates: Vec<_> = passive
             .clone()
