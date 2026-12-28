@@ -4,9 +4,8 @@
 //!
 //! Owner, 2026-11-12: "One example of someone not floating but on top of an object is Vladimir
 //! the bat quest guy ... plus the girl sitting next to him ... Thats the kind of stuff that
-//! can't happen." Vladimir, Ladyslipper and Roxana (the girl) stood among the wrecked caravan
-//! (`bw_cart_ransacked_01`, the `quest-merchant-caravan` nodes) that is also placed at the
-//! Sanctuary zone centre. They stood on the terrain, not on a prop top: the fault is the spot.
+//! can't happen." The single roadside caravan belongs by the three Briarwood merchants,
+//! nowhere near Vladimir, Ladyslipper or Roxana in Sanctuary.
 //!
 //! The suite reads the shipped data only (the drawn world table and `quest_nodes.json`), so it
 //! runs without the lab terrain.
@@ -163,11 +162,9 @@ fn overlaps(actors: &[Actor], rows: &HashMap<u64, Row>) -> Vec<(String, String, 
             let distance = gap(body, other);
             if distance < limit {
                 // FRX-33: keep inspecting both actors against every other body and prop.
-                // Petra's proposed move fails the slope rule; Verda and Hildegarde still
-                // lack verified world spots. Don't let either existing gap shrink.
+                // Verda and Hildegarde still lack verified spots. Don't let their gap shrink.
                 let pair = (body.guid.min(other.guid), body.guid.max(other.guid));
-                if matches!(pair, (9_000_000_428, 9_500_000_036) if row.file == "blackspore_swamp" && distance >= 2.451)
-                    || matches!(pair, (9_500_000_933, 9_500_000_963) if row.file == "wilds" && distance >= 2.138)
+                if matches!(pair, (9_500_000_933, 9_500_000_963) if row.file == "wilds" && distance >= 2.138)
                 {
                     eprintln!("unresolved NPC overlap {pair:?}: {distance:.3} m");
                     continue;
@@ -210,13 +207,28 @@ fn guessed_npcs_stand_clear_of_props_and_each_other() {
 /// The owner's example: Vladimir, Ladyslipper and the girl who sat beside them (Roxana) in the
 /// Sanctuary wreck.
 #[test]
-fn vladimir_and_ladyslipper_are_out_of_the_wrecked_wagon() {
-    let (actors, _game) = world();
+fn the_wreck_is_scenery_by_the_three_merchants_not_a_sanctuary_pickup() {
+    let (actors, game) = world();
     let carts: Vec<&Actor> = actors.iter().filter(|a| a.model == 1050).collect();
-    assert!(
-        !carts.is_empty(),
-        "the caravan wreck is placed (bw_cart_ransacked_01)"
-    );
+    assert_eq!(carts.len(), 1, "one permanent caravan, no duplicate quest nodes");
+    let cart = carts[0];
+    let table = game.npc_table().unwrap();
+    let (_, spawn) = table.drawn_spawns()
+        .find(|(_, s)| s.actor_id == cart.guid).unwrap();
+    assert_eq!((spawn.is_interactable, spawn.hide_nameplate, spawn.interact_range), (0, 1, 0));
+    let merchant = |model| {
+        let mut bodies = actors.iter().filter(|a| a.model == model);
+        let actor = bodies.next().expect("missing merchant");
+        assert!(bodies.next().is_none(), "duplicate outdoor merchant");
+        assert!((MIN_PROP_GAP_M..6.0).contains(&gap(actor, cart)));
+        actor.position
+    };
+    let [randall, vittorio, dimitri] = [821, 840, 832].map(merchant);
+    let warp = actors.iter().find(|a| a.guid == 100_000_002_552).unwrap();
+    assert!(cart.position[0] < warp.position[0] && cart.position[2] < warp.position[2]);
+    // Fanbyte 135363: looking south, loose wheel on left and canopy on right.
+    assert!(randall[2] > vittorio[2] && vittorio[2] > dimitri[2]);
+    assert!(vittorio[0] > randall[0] && vittorio[0] > dimitri[0]);
     for (guid, name) in [
         (9_500_000_542_u64, "Vladimir"),
         (9_500_000_503, "Ladyslipper"),

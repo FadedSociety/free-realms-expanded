@@ -37,18 +37,16 @@ const ARCHY: u64 = 9_000_000_015;
 const AVAILABLE: i32 = 2;
 const TURN_IN: i32 = 6;
 const OTHER: u64 = archer_entry::CHARACTER + 1;
-/// Rules of the Road: Tucker Thunderjolt offers it (QF: the wiki's giver, 9000000495), one Talk
-/// to the commissioner Dalton Narrowbrow (9000000295) completes it and he takes the hand-in, then
-/// License to Drive is given by a different NPC (9000000289). All three stand within 50 m.
+/// Rules of the Road: Tucker offers it, Dalton checks the driver in and Crash
+/// takes the hand-in before offering License to Drive. All three stand within 50 m.
 const ROAD_GIVER: u64 = 9_000_000_495;
-const ROAD_HAND_IN: u64 = 9_000_000_295;
-const ROAD_NEXT_GIVER: u64 = 9_000_000_289;
+const DALTON: u64 = 9_000_000_295;
 const RULES_OF_THE_ROAD: u32 = 3_060_004;
 const DERBY_PROFILE: i32 = 49;
 const KART_PROFILE: i32 = 48;
 /// A derby arena driver; `derby_gates.json` lists it and it stands in `wilds.json` beside the
 /// Rules of the Road giver, whose quest is gated on the Demo Derby Driver job.
-const CRASH: u64 = ROAD_NEXT_GIVER;
+const CRASH: u64 = 9_000_000_289;
 /// "Demo Derby": the solo match's row beside the lobby's (`derby_lobby.json`).
 const DERBY_LABEL: u32 = 382_789;
 /// A kart race gate (`kart_gates.json`) in `wilds.json`, with its menu label.
@@ -170,18 +168,20 @@ fn turn_in_clears_and_unlocks() {
     let character = at(ROAD_GIVER, "wilds.json");
     let first = game.update_npc_visibility(&character).unwrap();
     assert!(shown(&first).contains(&(ROAD_GIVER, AVAILABLE)));
-    assert!(!shown(&first).iter().any(|(id, _)| *id == ROAD_NEXT_GIVER));
+    assert!(!shown(&first).iter().any(|(id, _)| *id == CRASH || *id == DALTON));
 
-    offer_and_accept(&mut game, &character, ROAD_GIVER, RULES_OF_THE_ROAD);
-    let character = at(ROAD_HAND_IN, "wilds.json");
-    let talked = archer_entry::talk(&mut game, &character, ROAD_HAND_IN, 2_200);
-    assert!(talked.changed, "the Talk at the commissioner completes the only goal");
-    assert!(
-        !shown(&talked.replies)
-            .iter()
-            .any(|(id, _)| *id == ROAD_NEXT_GIVER),
-        "the next giver waits for the turn-in"
-    );
+    offer(&mut game, &character, ROAD_GIVER, RULES_OF_THE_ROAD, 2_000);
+    let accepted = accept(&mut game, &character, RULES_OF_THE_ROAD, 2_100);
+    assert!(shown(&accepted.replies).contains(&(DALTON, TURN_IN)));
+    assert!(!shown(&accepted.replies).contains(&(CRASH, TURN_IN)));
+    let commissioner = at(DALTON, "wilds.json");
+    let checked_in = archer_entry::talk(&mut game, &commissioner, DALTON, 2_200);
+    assert!(cleared(&checked_in.replies).contains(&DALTON));
+    assert!(shown(&checked_in.replies).contains(&(CRASH, TURN_IN)));
+    let character = at(CRASH, "wilds.json");
+    let talked = archer_entry::talk(&mut game, &character, CRASH, 2_250);
+    assert!(talked.changed);
+    assert!(!shown(&talked.replies).contains(&(CRASH, AVAILABLE)));
     send(
         &mut game,
         &character,
@@ -195,10 +195,10 @@ fn turn_in_clears_and_unlocks() {
         2_400,
     );
     assert!(
-        cleared(&done.replies).contains(&ROAD_HAND_IN),
+        cleared(&done.replies).contains(&CRASH),
         "the hand-in marker goes"
     );
-    assert!(shown(&done.replies).contains(&(ROAD_NEXT_GIVER, AVAILABLE)));
+    assert!(shown(&done.replies).contains(&(CRASH, AVAILABLE)));
     assert_eq!(
         done.replies.last(),
         Some(&vec![26, 0, 4, 0]),
@@ -388,7 +388,7 @@ fn gateway_position_sends_the_marker_after_the_add_npc() {
 }
 
 /// A session in `wilds.json` with the kart and derby packages bound, the shape the shipped
-/// content has: the derby gate stands beside the Rules of the Road hand-in, 24 m from its giver.
+/// content has: Crash is both an arena gate and the Rules of the Road hand-in.
 fn race_fixture(active: i32, stands_at: u64) -> (Fixture, Gameplay, CharacterState) {
     let fixture = Fixture::new();
     for file in [

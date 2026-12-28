@@ -30,12 +30,22 @@ impl EncounterEngine {
 
     pub(super) fn protected_damage(&self, guid: u64, damage: u32) -> u32 {
         let Some(run) = self.fight_run() else { return damage };
-        let Some(link) = run.protection(guid) else { return damage };
         // Full wards already went through shielded() before bonuses and critical hits.
-        if damage == 0 || link.damage_percent == 0 || run.alive(&link.tag) == 0 {
-            return damage;
+        if damage == 0 { return 0; }
+        let mut damage = damage;
+        if let Some(link) = run.protection(guid)
+            && link.damage_percent > 0 && run.alive(&link.tag) > 0
+        {
+            damage = ((u64::from(damage) * u64::from(link.damage_percent) / 100) as u32).max(1);
         }
-        ((u64::from(damage) * u64::from(link.damage_percent) / 100) as u32).max(1)
+        if let Some(pct) = run.health_stop(guid)
+            && let Some((actor, state)) = self.enemy(guid)
+        {
+            // HealthBelow is strictly less than pct, even for exact multiples.
+            let floor = ((u64::from(actor.max_health) * u64::from(pct) - 1) / 100) as u32;
+            damage = damage.min(state.health.saturating_sub(floor));
+        }
+        damage
     }
 
     pub(super) fn strike_landed(
@@ -53,12 +63,15 @@ impl EncounterEngine {
         }
         // (R) Evading field actors cannot be damaged or re-aggroed by attacks
         // (including an old DoT); return-home healing must finish first.
-        if self
-            .field_sim
-            .enemies
-            .iter()
-            .any(|f| f.actor.guid == guid && f.motion == FieldMotion::Returning)
-        {
+        let field_index = if self.state.active.is_none() {
+            self.field_sim
+                .enemies
+                .iter()
+                .position(|f| f.present && f.actor.guid == guid)
+        } else {
+            None
+        };
+        if field_index.is_some_and(|i| self.field_sim.enemies[i].motion == FieldMotion::Returning) {
             return Ok((EncounterOutcome::default(), false));
         }
         let Some((a, s)) = self.enemy(guid) else {
@@ -66,10 +79,9 @@ impl EncounterEngine {
         };
         if s.health == 0
             || distance(position, s.position) > range
-            || swing
-                && self
-                    .last_attack
-                    .is_some_and(|last| now_ms.saturating_sub(last) < self.rules.basic_gate_ms)
+            || swing && (self.last_attack.is_some_and(|last| {
+                now_ms.saturating_sub(last) < self.rules.basic_gate_ms
+            }) || !self.field_sight(position, s.position))
         {
             return Ok((EncounterOutcome::default(), false));
         }
@@ -98,7 +110,11 @@ impl EncounterEngine {
         } else {
             f64::from(damage)
         } as u32;
-        let damage = self.protected_damage(guid, damage);
+        let damage = if damage > 0 && field_index.is_some_and(|i| self.field_sim.enemies[i].rage_until > now_ms) {
+            (damage / 2).max(1)
+        } else {
+            self.protected_damage(guid, damage)
+        };
         let dealt = damage.min(health);
         let hp = health - dealt;
         if let (Some(member), true) = (self.arena.acting, dealt > 0) {
@@ -123,14 +139,6 @@ impl EncounterEngine {
         if swing {
             self.last_attack = Some(now_ms);
         }
-        let field_index = if self.state.active.is_none() {
-            self.field_sim
-                .enemies
-                .iter()
-                .position(|f| f.present && f.actor.guid == guid)
-        } else {
-            None
-        };
         if let Some(i) = field_index {
             self.field_sim.enemies[i].state.health = hp;
             self.field_sim.enemies[i].motion = FieldMotion::Chasing;
@@ -169,6 +177,9 @@ impl EncounterEngine {
             }),
             ..Default::default()
         };
+        if let Some(i) = field_index {
+            self.field_sim.enemies[i].wounded(dealt, now_ms, &mut out);
+        }
         if waiting_for_damage && dealt > 0 {
             out.replies.push(boss_display(guid, true));
             // ScriptsBase.lua:5868 displays Bosses[0]. (R) BJy3sgpdqpw
@@ -216,7 +227,11 @@ impl EncounterEngine {
             // 35/3 queues fall and rest immediately, then waits before fading
             // (0096b520). Explicit KO instead drops the boss bar at once.
             let delay = if keep_body { 10_000 } else { self.rules.death_delay(field_index.is_some()) };
-            self.enemy_death_packets(guid, delay, &mut out.replies);
+            if nekark::part(guid) {
+                nekark::collapse(guid, &mut out.replies);
+            } else {
+                self.enemy_death_packets(guid, delay, &mut out.replies);
+            }
         }
         // A farewell keeps the empty strip, not a second copy of the body.
         if boss && !keep_body && !self.fight_run().is_some_and(|run| {
@@ -234,8 +249,16 @@ impl EncounterEngine {
         if let Some(i) = field_index {
             self.field_sim.moving.remove(&guid);
             self.field_sim.attacks.remove(&guid);
+            if let Some((target, _)) = self.field_sim.drains.remove(&i) {
+                out.replies.push(wire::detach(target, field::drain_tag(i)));
+            }
             let f = &mut self.field_sim.enemies[i];
-            f.respawn_at = Some(now_ms.saturating_add(f.respawn_ms));
+            f.end_rage(out);
+            if nekark::part(guid) {
+                self.field_sim.defeated_part(guid, now_ms);
+            } else {
+                f.respawn_at = Some(now_ms.saturating_add(f.respawn_ms));
+            }
         } else if let (Some(active), Some(d)) = (&self.state.active, self.dungeon()) {
             let (count, goal) = goal_progress(d, active);
             if !directed && !d.completion_only {
@@ -260,7 +283,8 @@ impl EncounterEngine {
             .is_none_or(|a| a.phase == EncounterPhase::Fighting)
         {
             let reward =
-                field_index.and_then(|_| self.field_rewards.reward_for(definition, level));
+                field_index.filter(|_| !nekark::part(guid))
+                    .and_then(|_| self.field_rewards.reward_for(definition, level));
             let engaged = field_index.and_then(|i| self.field_sim.enemies[i].target);
             self.pace_heal_drop(guid, killed_at, now_ms, out);
             self.credit_field_kill(

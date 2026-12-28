@@ -14,8 +14,7 @@ pub(super) fn route(q: &RawQuest) -> bool {
         && matches!(o["minigame_id"].as_u64(), Some(28 | 37 | 628..=655)))
 }
 
-#[test]
-fn kart_orders_finish_on_their_own_track_and_pay_once() {
+fn racing_fixture() -> Fixture {
     let fixture = Fixture::new();
     for file in ["kart_entry.json", "kart_gates.json", "kart_rows.json", "kart_ai.json", "kart_banks.json"] {
         fixture.copy_content(file);
@@ -24,7 +23,68 @@ fn kart_orders_finish_on_their_own_track_and_pay_once() {
     for file in ["profiles.json", "item-table.json", "job_xp_curve.json"] {
         std::fs::copy(content_dir().with_file_name("release").join(file), fixture.path().join(file)).unwrap();
     }
-    check_records(fixture, "Kart Driver", route);
+    fixture
+}
+
+#[test]
+fn kart_orders_finish_on_their_own_track_and_pay_once() {
+    check_records(racing_fixture(), "Kart Driver", route);
+}
+
+#[test]
+fn sg_tour_hands_off_at_the_winning_track_even_after_decline_reload_and_abandon() {
+    let fixture = racing_fixture().with_bulk_quests();
+    let book = shipped();
+    let (state, _) = book.eligible(&fixture.game(None).state(), &[3_080_046]);
+    let (at, wildwood) = book.giver(CHARACTER, 9_500_000_912).unwrap();
+    let (_, frost) = book.giver(CHARACTER, 9_600_000_503).unwrap();
+    let (_, thunder) = book.giver(CHARACTER, 9_600_000_504).unwrap();
+    let mut client = Client::new(fixture.game(Some(state)), at);
+    let nodes = std::cell::OnceCell::new();
+    assert!(client.game.npc_model(frost).is_some());
+    assert!(client.game.npc_model(thunder).is_none());
+    play_route(&mut client, &book.records[&3_080_046], wildwood, &nodes, 1);
+
+    // Stay where the previous leg paid. The next card must come from that same Kade.
+    for (id, actor) in [(3_080_047, frost), (3_080_048, thunder)] {
+        let Step::Offer((_, offer)) = client.step(actor).unwrap() else {
+            panic!("missing local offer for {id}");
+        };
+        assert_eq!(offer.quest_id, id);
+        assert!(client.send(quest_reply(id, false)).unwrap().changed);
+        client.game = fixture.reload_serialized(&client.game);
+        assert!(client.game.npc_model(actor).is_some());
+        client.walk(actor, Some(id)).unwrap();
+        assert!(client.send(quest_reply(id, true)).unwrap().changed);
+        assert!(client.game.npc_model(actor).is_none());
+        assert!(client.send(npc_quest_chain::quest_abandon(id)).unwrap().changed);
+        assert!(client.game.npc_model(actor).is_some());
+        play_route(&mut client, &book.records[&id], actor, &nodes, 1);
+        assert!(client.game.npc_model(actor).is_none());
+    }
+    let (tangletrack, _) = book.giver(CHARACTER, 9_500_000_153).unwrap();
+    assert_eq!(client.at.position, tangletrack.position);
+}
+
+#[test]
+fn unpaid_tour_reports_move_to_the_won_track_without_another_race() {
+    let fixture = racing_fixture().with_bulk_quests();
+    let base = fixture.game(None).state();
+    for (id, recipient) in [(3_080_046, 9_600_000_503), (3_080_047, 9_600_000_504)] {
+        let (mut save, _) = shipped().eligible(&base, &[id]);
+        npc_quest_chain::seed_quest(&mut save, id, QuestStatus::Active, &[1, 1]);
+        let journal = save.npc_quests.as_mut().unwrap();
+        journal.pending_turnin = Some(id);
+        journal.pending_turnin_actor = Some(9_500_000_912);
+        let mut game = fixture.game(Some(save));
+        assert_eq!(game.state().npc_quests.unwrap().pending_turnin_actor, Some(recipient));
+        assert_eq!(quest_status(&game, id), QuestStatus::Active);
+        let (at, actor) = shipped().giver(CHARACTER, recipient).unwrap();
+        assert!(game.npc_model(actor).is_some());
+        npc_quest_chain::send(&mut game, &at, &quest_end_reply(id), 1_000);
+        assert_eq!(quest_status(&game, id), QuestStatus::Completed);
+        assert_eq!(npc_quest_chain::pending_turnin(&game), None);
+    }
 }
 
 struct Course {

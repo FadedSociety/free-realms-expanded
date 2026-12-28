@@ -1,12 +1,5 @@
-//! Matchmaking list/stat replies, the empty in-progress list, and the lobby
-//! close request. The wire codecs and the reconstructed listing policy live in
-//! `crate::matchmaking`; this module only connects them to the activity
-//! catalogue the portal already publishes.
-//!
-//! A join is refused without touching queue, character or session state, but for
-//! Pirate's Plunder's own queue: its 141/3 join and 141/6 cancel stage a request
-//! the World applies after the commit (`pirates_queue_packet`), and its row is
-//! in the list.
+//! The activity catalogue plus hosted queues. Queue 51 is formed by the
+//! staged SharedWorld; the Pirates line applies requests after commit.
 
 use super::*;
 
@@ -20,6 +13,28 @@ impl Gameplay {
         if let Some(out) = self.pirates_queue_packet(inner) {
             return Ok(Some(out));
         }
+        if self.snow_line_stats.is_some() && matches!(crate::matchmaking::snow_request(inner),
+            Some(crate::matchmaking::SnowRequest::Join { .. } | crate::matchmaking::SnowRequest::Answer { .. }))
+        {
+            return Ok(Some(Outcome::default()));
+        }
+        let listings = self.match_listings()?;
+        let Some(result) = crate::matchmaking::route(inner, &listings)
+            .map_err(|error| invalid(error.to_string()))?
+        else {
+            return Ok(None);
+        };
+        let mut out = Outcome {
+            replies: result.replies,
+            ..Outcome::default()
+        };
+        if let Some(refusal) = result.refusal {
+            out.replies.push(chat::system(refusal.message()));
+        }
+        Ok(Some(out))
+    }
+
+    pub(super) fn match_listings(&self) -> io::Result<crate::matchmaking::Listings> {
         let mut listings = crate::matchmaking::Listings::from_activities(self.activities.activities())
             .map_err(|error| invalid(error.to_string()))?;
         if let (Some(rules), Some(stats)) = (self.pirates_queue_rules(), self.pirates_link.line) {
@@ -43,18 +58,10 @@ impl Gameplay {
             );
             listings = listings.with_hosted_queue(row, stats).map_err(|error| invalid(error.to_string()))?;
         }
-        let Some(result) = crate::matchmaking::route(inner, &listings)
-            .map_err(|error| invalid(error.to_string()))?
-        else {
-            return Ok(None);
-        };
-        let mut out = Outcome {
-            replies: result.replies,
-            ..Outcome::default()
-        };
-        if let Some(refusal) = result.refusal {
-            out.replies.push(chat::system(refusal.message()));
+        if let Some(stats) = self.snow_line_stats.filter(|_| self.event_running("snow_days")) {
+            listings = listings.with_hosted_queue(crate::matchmaking::snow_row(), stats)
+                .map_err(|e| invalid(e.to_string()))?;
         }
-        Ok(Some(out))
+        Ok(listings)
     }
 }

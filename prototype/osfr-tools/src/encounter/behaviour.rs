@@ -584,6 +584,15 @@ impl EncounterEngine {
     pub(super) fn rebuild_behaviours(&mut self) -> io::Result<()> {
         for fight in self.fight_state.fights.values() {
             for (name, actor) in &fight.actors {
+                if let Some(hit) = &actor.assist
+                    && let Some(id) = &hit.countered_lob
+                    && !self.brain_state.data.attacks.get(id).is_some_and(|a| {
+                        a.kind == brain::AttackKind::Lob && a.range >= hit.reach && a.wire.is_some()
+                            && a.animation > 0 && a.windup_ms + a.travel_ms < hit.interval_ms
+                    })
+                {
+                    return Err(invalid(&format!("fight {}/actors/{name}/assist/countered_lob: expected an in-range projectile before the counter", fight.id)));
+                }
                 let Some(roll) = &actor.rolling else { continue };
                 if !self.brain_state.data.attacks.get(&roll.attack).is_some_and(|a| {
                     a.kind == brain::AttackKind::Burst && !a.at_target() && a.windup_ms == 0 && a.travel_ms == 0

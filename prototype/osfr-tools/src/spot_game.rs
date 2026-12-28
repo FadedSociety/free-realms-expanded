@@ -327,10 +327,10 @@ impl SpotGame {
             }
             (["FRServer_GameWon", score], Some(sent_ms)) => {
                 match checked_win(score, &play, now_ms.saturating_sub(sent_ms)) {
-                    Ok(score) => self.settle(instance, &play, true, score, now_ms, payer)?,
+                    Ok(score) => self.settle(instance, &play, score, now_ms, payer)?,
                     Err(reason) => SpotOutcome {
                         refused: Some(reason),
-                        ..self.settle(instance, &play, false, 0.0, now_ms, None)?
+                        ..self.settle(instance, &play, 0, now_ms, None)?
                     },
                 }
             }
@@ -338,7 +338,7 @@ impl SpotGame {
             (["FRServer_GameLost", score], _)
                 if *score == "undefined" || parse_score(score).is_some() =>
             {
-                self.settle(instance, &play, false, 0.0, now_ms, None)?
+                self.settle(instance, &play, 0, now_ms, None)?
             }
             _ => SpotOutcome::refused("not a Spot the Difference message"),
         };
@@ -353,16 +353,15 @@ impl SpotGame {
         &mut self,
         instance: i32,
         play: &Play,
-        won: bool,
-        score: f64,
+        score: u32,
         now_ms: u64,
         payer: Option<(u64, &RewardState)>,
     ) -> io::Result<SpotOutcome> {
+        let won = score > 0;
         let elapsed = now_ms.saturating_sub(play.started_ms) / 1000;
         let finish = Finish {
             won,
-            // Bounded by `checked_win`; `as` floors a finite score.
-            score: score as u32,
+            score,
             elapsed_seconds: u32::try_from(elapsed).unwrap_or(u32::MAX),
         };
         let content = &self.content;
@@ -390,15 +389,17 @@ impl SpotGame {
 }
 
 /// A reported win: the score, if everything the server can hold agrees with it.
-fn checked_win(text: &str, play: &Play, since_stage_ms: u64) -> Result<f64, &'static str> {
-    let score = parse_score(text).ok_or("the score is not a number")?;
-    if score <= 0.0 {
+fn checked_win(text: &str, play: &Play, since_stage_ms: u64) -> Result<u32, &'static str> {
+    // ScoreManager.as floors each find and subtracts whole-point penalties. Never
+    // award a win for a fractional claim that would truncate to zero on the card.
+    let score = text.parse::<u32>().map_err(|_| "the score is not a whole number")?;
+    if score == 0 {
         return Err("a win scores something");
     }
     if play.finds < FINDS_PER_ROUND {
         return Err("no round was finished");
     }
-    if score > f64::from(play.finds) * f64::from(play.row.max_find_points) {
+    if score > play.finds.saturating_mul(play.row.max_find_points) || i32::try_from(score).is_err() {
         return Err("the score is beyond what the finds allow");
     }
     if since_stage_ms < u64::from(play.finds / FINDS_PER_ROUND) * ROUND_END_MS {
@@ -546,6 +547,35 @@ mod tests {
             "FRServer_GameWon\t0",
             30_000
         )));
+    }
+
+    #[test]
+    fn a_fractional_claim_cannot_win_a_zero_point_card() {
+        let (mut game, instance, _) = playing(1040);
+        find(&mut game, instance, 5);
+        let out = say(&mut game, instance, "FRServer_GameWon\t0.5", 30_000);
+        assert_eq!(texts(&out), ["OnGameLostMsg"]);
+        let card = out.replies.iter().find(|p| p.starts_with(&[39, 0, 18])).unwrap();
+        assert_eq!(card[15], 0);
+        assert_eq!(field(card, 24), Some(0));
+        assert!(out.reward_state.is_none());
+    }
+
+    #[test]
+    fn timeout_after_a_completed_round_keeps_the_score_until_card_close() {
+        let (mut game, instance, _) = playing(1040);
+        find(&mut game, instance, 5);
+        // The timer restarts on NEXT. The second round may expire without another find.
+        let out = say(&mut game, instance, "FRServer_GameWon\t15585", 165_000);
+        let card = out.replies.iter().find(|p| p.starts_with(&[39, 0, 18])).unwrap();
+        assert_eq!(card[15], 1);
+        assert_eq!(field(card, 24), Some(15_585));
+        for _ in 0..2 {
+            assert!(say(&mut game, instance, "FRServer_GameClose", 166_000).accepted);
+        }
+        assert!(game.begin(1040).unwrap().is_none());
+        game.route_with(&[26, 0, 42, 0], 167_000, None).unwrap();
+        assert!(game.begin(1040).unwrap().is_some());
     }
 
     #[test]

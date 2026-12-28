@@ -212,6 +212,7 @@ pub(in crate::encounter) struct Applied {
 pub(in crate::encounter) struct Book {
     player: StatusSet,
     poison: Option<skills::SkillDot>,
+    hungering_darkness: Option<skills::SkillDot>,
     pub(in crate::encounter) enemies: StatusSet,
 }
 
@@ -229,12 +230,17 @@ impl Book {
         *self = Self::default();
     }
 
-    /// A fresh hit refreshes one poison, never adding another clock or postponing a tick.
+    /// Each periodic rider refreshes only its own clock, without postponing a tick.
     pub fn start_poison(&mut self, rider: &brain::Rider, damage: u32, now_ms: u64) {
+        let slot = match rider.status.as_str() {
+            "poison" => &mut self.poison,
+            "hungering_darkness" => &mut self.hungering_darkness,
+            _ => return,
+        };
         let interval_ms = u64::from(rider.tick_ms);
-        let next_ms = self.poison.as_ref().filter(|dot| now_ms < dot.until_ms)
+        let next_ms = slot.as_ref().filter(|dot| now_ms < dot.until_ms)
             .map_or_else(|| now_ms.saturating_add(interval_ms), |dot| dot.next_ms);
-        self.poison = Some(skills::SkillDot {
+        *slot = Some(skills::SkillDot {
             damage: ((damage as f32 * rider.tick_hit).round() as u32).max(1),
             next_ms,
             until_ms: now_ms.saturating_add(u64::from(rider.ms)),
@@ -243,17 +249,18 @@ impl Book {
     }
 
     pub fn poison_damage(&mut self, now_ms: u64) -> u32 {
-        let Some(dot) = &mut self.poison else { return 0 };
-        if now_ms >= dot.until_ms {
-            self.poison = None;
-            return 0;
+        let mut damage = 0u32;
+        for slot in [&mut self.poison, &mut self.hungering_darkness] {
+            let Some(dot) = slot else { continue };
+            if now_ms >= dot.until_ms {
+                *slot = None;
+            } else if now_ms >= dot.next_ms {
+                // At most one hit per rider after a stalled tick.
+                dot.next_ms = now_ms.saturating_add(dot.interval_ms);
+                damage = damage.saturating_add(dot.damage);
+            }
         }
-        if now_ms < dot.next_ms {
-            return 0;
-        }
-        // Don't burst several hits at once after a stalled tick.
-        dot.next_ms = now_ms.saturating_add(dot.interval_ms);
-        dot.damage
+        damage
     }
 
     pub fn forget(&mut self, guid: u64) {
@@ -546,6 +553,7 @@ impl EncounterEngine {
     /// clearing the book, including on a personal knockout in a shared arena.
     pub(in crate::encounter) fn release_player_statuses(&mut self, replies: &mut Vec<Vec<u8>>) {
         let ticking_poison = self.skills.kit.book.poison.take().is_some();
+        self.skills.kit.book.hungering_darkness = None;
         self.skills.kit.survival_heal = None;
         let guid = self.me();
         let wire = &self.skills.kit.statuses.wire;
@@ -561,7 +569,12 @@ impl EncounterEngine {
             if row.player_model != 0 {
                 replies.push(encode_remove_temporary_appearance(guid));
             }
-            !(state || attached || row.player_model != 0 || (ticking_poison && id == "poison"))
+            let remove = state || attached || row.player_model != 0
+                || (ticking_poison && id == "poison") || id == "hungering_darkness";
+            if remove && row.icon_id > 0 {
+                replies.push(wire::tag_remove(a.tag));
+            }
+            !remove
         });
         if reset {
             replies.push(self.status_state_packet(ME));
@@ -645,4 +658,44 @@ impl EncounterEngine {
             out.replies.push(wire::tag_remove(applied.tag));
         }
     }
+}
+
+#[test]
+fn hungering_darkness_ticks_through_poison_cure_but_not_expiry_or_wipe() {
+    let mut engine = EncounterEngine::load(crate::content::bundled_content(), None).unwrap();
+    let attacks = brain::parse_attacks(&serde_json::json!({
+        "bite": {"riders": [{"status": "poison", "ms": 4000, "tick_ms": 500, "tick_hit": 0.5}]},
+        "skull": {"riders": [{"status": "hungering_darkness", "ms": 6500, "tick_ms": 1000, "tick_hit": 1.0}]}
+    })).unwrap();
+    let hit = |engine: &mut EncounterEngine, attack: &str, damage, now| {
+        let rider = &attacks[attack].riders[0];
+        assert!(engine.apply_status(ME, &rider.status, rider.ms, now, &mut Default::default()));
+        engine.skills.kit.book.start_poison(rider, damage, now);
+    };
+    hit(&mut engine, "skull", 10, 0);
+    hit(&mut engine, "bite", 6, 0);
+    assert_eq!(engine.skills.kit.book.poison_damage(500), 3);
+    hit(&mut engine, "skull", 11, 750);
+    assert_eq!(engine.skills.kit.book.poison_damage(1000), 14);
+    hit(&mut engine, "bite", 8, 1200);
+    assert_eq!(engine.skills.kit.book.poison_damage(1500), 4);
+    assert_eq!(engine.skills.kit.book.poison_damage(2000), 15);
+    engine.cure_poison(&mut Default::default());
+    assert!(!engine.has_status(ME, "poison", 2000));
+    assert!(engine.has_status(ME, "hungering_darkness", 2000));
+    assert!(!engine.skills.kit.book.blocked(ME, "act", 2000));
+    assert_eq!(engine.skills.kit.book.poison_damage(2500), 0);
+    assert_eq!(engine.skills.kit.book.poison_damage(3000), 11);
+    assert_eq!(engine.skills.kit.book.poison_damage(6500), 11);
+    assert!(engine.has_status(ME, "hungering_darkness", 7249));
+    engine.expire_statuses(7250, &mut Default::default());
+    assert!(!engine.has_status(ME, "hungering_darkness", 7250));
+    assert_eq!(engine.skills.kit.book.poison_damage(7500), 0);
+
+    hit(&mut engine, "skull", 10, 8000);
+    hit(&mut engine, "bite", 6, 8000);
+    engine.release_player_statuses(&mut Vec::new());
+    assert!(!engine.has_status(ME, "hungering_darkness", 8000));
+    assert!(!engine.has_status(ME, "poison", 8000));
+    assert_eq!(engine.skills.kit.book.poison_damage(9000), 0);
 }

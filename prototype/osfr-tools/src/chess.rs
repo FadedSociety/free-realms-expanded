@@ -366,7 +366,7 @@ impl Position {
             .map(|s| s.parse().map_err(|_| ChessError::InvalidFen))
             .transpose()?
             .unwrap_or(1);
-        let mut p = Position {
+        Ok(Position {
             squares,
             turn,
             castling,
@@ -374,9 +374,7 @@ impl Position {
             halfmove,
             fullmove,
             history: Vec::new(),
-        };
-        p.history.push(p.key());
-        Ok(p)
+        })
     }
 
     pub fn to_fen(&self) -> String {
@@ -459,7 +457,15 @@ impl Position {
             })
             .map(|i| i as u8)
     }
-    fn key(&self) -> [u8; 67] {
+
+    fn is_en_passant(&self, mv: &ChessMove) -> bool {
+        self.ep == Some(mv.to)
+            && mv.from % 8 != mv.to % 8
+            && self.piece_at(mv.to).is_none()
+            && self.piece_at(mv.from).is_some_and(|piece| piece.kind == Kind::Pawn)
+    }
+
+    fn key(&self, legal: &[ChessMove]) -> [u8; 67] {
         let mut key = [0; 67];
         for (i, p) in self.squares.iter().enumerate() {
             key[i] = p.map_or(0, |x| {
@@ -468,7 +474,13 @@ impl Position {
         }
         key[64] = self.turn.code();
         key[65] = self.castling;
-        key[66] = self.ep.map_or(0, |s| s + 1);
+        // FIDE 9.2.3: a double push distinguishes positions only if a legal
+        // en passant capture exists. An adjacent pawn pinned to its king cannot take.
+        if let Some(target) = self.ep
+            && legal.iter().any(|mv| self.is_en_passant(mv))
+        {
+            key[66] = target + 1;
+        }
         key
     }
     fn attacked_by(&self, s: u8, by: Side) -> bool {
@@ -567,9 +579,7 @@ impl Position {
                 if self.piece_at(m.to).is_some_and(|p| p.kind == Kind::King) {
                     return false;
                 }
-                let mut n = self.clone();
-                n.apply_unchecked(m);
-                !n.in_check(self.turn)
+                !self.after_unchecked(m).in_check(self.turn)
             })
             .collect()
     }
@@ -590,9 +600,9 @@ impl Position {
                 Status::Draw
             };
         }
-        let key = self.key();
+        let key = self.key(&legal);
         if self.halfmove >= 100
-            || self.history.iter().filter(|k| **k == key).count() >= 3
+            || self.history.iter().filter(|k| **k == key).nth(1).is_some()
             || self.insufficient_material()
         {
             Status::Draw
@@ -601,9 +611,9 @@ impl Position {
         }
     }
 
-    /// Half-moves played since the start position (`history` holds the start key plus one per move).
+    /// One prior position per half-move played since the start position.
     pub fn plies(&self) -> u32 {
-        u32::try_from(self.history.len().saturating_sub(1)).unwrap_or(u32::MAX)
+        u32::try_from(self.history.len()).unwrap_or(u32::MAX)
     }
 
     pub fn is_stalemate(&self) -> bool {
@@ -611,9 +621,11 @@ impl Position {
     }
 
     pub fn apply(&mut self, mv: &ChessMove) -> Result<MoveOutcome, ChessError> {
-        if !self.is_legal(mv) {
+        let legal = self.legal_moves();
+        if !legal.contains(mv) {
             return Err(ChessError::IllegalMove);
         }
+        self.history.push(self.key(&legal));
         let captured = self.apply_unchecked(mv);
         Ok(MoveOutcome {
             captured,
@@ -628,12 +640,15 @@ impl Position {
         }
         self.legal_moves()
             .into_iter()
-            .map(|m| {
-                let mut n = self.clone();
-                n.apply_unchecked(&m);
-                n.perft(depth - 1)
-            })
+            .map(|m| self.after_unchecked(&m).perft(depth - 1))
             .sum()
+    }
+
+    /// Legality and perft probes only need the board, not the played game's history.
+    fn after_unchecked(&self, mv: &ChessMove) -> Self {
+        let mut next = Self { history: Vec::new(), ..*self };
+        next.apply_unchecked(mv);
+        next
     }
 
     fn pseudo_moves(&self) -> Vec<ChessMove> {
@@ -887,26 +902,20 @@ impl Position {
             self.fullmove += 1
         }
         self.turn = self.turn.opponent();
-        self.history.push(self.key());
         captured
     }
 
     fn insufficient_material(&self) -> bool {
-        let mut minors = Vec::new();
-        for (i, p) in self.squares.iter().enumerate() {
-            if let Some(p) = p {
-                match p.kind {
-                    Kind::King => {}
-                    Kind::Bishop | Kind::Knight => minors.push((p.kind, i as u8)),
-                    _ => return false,
-                }
-            }
-        }
-        match minors.as_slice() {
-            [] => true,
-            [(_, _)] => true,
-            [(Kind::Bishop, a), (Kind::Bishop, b)] => {
-                ((a % 8 + a / 8) % 2) == ((b % 8 + b / 8) % 2)
+        let mut pieces = self.squares.iter().enumerate().filter_map(|(square, piece)| {
+            piece.filter(|p| p.kind != Kind::King).map(|p| (square, p.kind))
+        });
+        match pieces.next() {
+            None => true,
+            Some((_, Kind::Knight)) => pieces.next().is_none(),
+            // Promotions can leave more than two bishops on the same colour.
+            Some((first, Kind::Bishop)) => {
+                let colour = |square: usize| (square / 8 + square % 8) % 2;
+                pieces.all(|(square, kind)| kind == Kind::Bishop && colour(square) == colour(first))
             }
             _ => false,
         }
@@ -2173,12 +2182,7 @@ fn parse_human_move(position: &Position, fields: &[&str]) -> Option<ChessMove> {
             }
         }
         "OnEnPassantMsg" => {
-            let captured = number(3)?;
-            if piece.kind != Kind::Pawn
-                || from % 8 == to % 8
-                || position.piece_at(to).is_some()
-                || captured != (from / 8) * 8 + to % 8
-            {
+            if number(3)? != (from / 8) * 8 + to % 8 {
                 return None;
             }
             ChessMove {
@@ -2201,6 +2205,11 @@ fn parse_human_move(position: &Position, fields: &[&str]) -> Option<ChessMove> {
             }
         }
     };
+    // ChessEnPassant.UpdateMachine sends a distinct message: a plain move
+    // would leave the captured pawn on the mover's local board.
+    if position.is_en_passant(&mv) != (name == "OnEnPassantMsg") {
+        return None;
+    }
     position.is_legal(&mv).then_some(mv)
 }
 

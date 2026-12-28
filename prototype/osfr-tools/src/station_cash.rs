@@ -894,6 +894,46 @@ pub const DEED_ITEM_TYPE: i32 = 16;
 /// lists under the Rides parent, so content without `mounts.json` keeps its rides.
 pub const RIDE_ITEM_TYPE: i32 = 19;
 
+/// Bundle IDs in the travelling shop are not inventory definition IDs. The
+/// filmed prices are final amounts, not regular Marketplace scale inputs.
+#[derive(Clone, Copy, Debug, Deserialize)]
+pub(crate) struct VisitOffer {
+    pub bundle_id: u32,
+    pub item_id: i32,
+    // The bundle preview can differ from the bag icon; it doesn't set a dye.
+    pub icon_tint: Option<u32>,
+    pub price_sc: u32,
+    pub member_sc: u32,
+    pub available: u32,
+}
+
+#[derive(Clone, Copy, Debug)]
+pub(crate) struct VisitRow {
+    pub listing: Listing,
+    pub member_sc: u32,
+    pub available: u32,
+}
+
+impl VisitOffer {
+    pub(crate) fn resolve(self, inventory: &Inventory) -> Option<VisitRow> {
+        let p = inventory.presentation(self.item_id).ok()?;
+        let listing = Listing {
+            bundle_id: self.bundle_id,
+            item_id: self.item_id,
+            name_id: p.name_id.try_into().ok()?,
+            description_id: p.description_id.try_into().ok()?,
+            icon_id: p.icon_id.try_into().ok()?,
+            icon_tint: self.icon_tint.unwrap_or(p.icon_tint.try_into().ok()?),
+            price: self.price_sc,
+            group: 10_001,
+            deed: false,
+            ride: false,
+            new_item: false,
+        };
+        Some(VisitRow { listing, member_sc: self.member_sc, available: self.available })
+    }
+}
+
 /// The tile and price belong to the listing, even when an order grants several items.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Listing {
@@ -909,9 +949,7 @@ pub struct Listing {
     /// `ImageTintValue` (`009a56d0` cases 6-7). 0 writes an empty string (no icon).
     pub icon_id: u32,
     pub icon_tint: u32,
-    /// The regular Station Cash price, written at +176 (`009a56d0` case 5). The members-only price
-    /// at +268 is written as the same value: no row carries a member SC price, and the client reads
-    /// +268 as the member price, so 0 would be a 100% discount (T744).
+    /// Regular Station Cash price (+176); only travelling offers have a separate member price.
     pub price: u32,
     /// The category group the bundle belongs to: a ride child, Rides, Boombox, or the T657 item
     /// shelf whose id is also its group key.
@@ -940,6 +978,12 @@ pub struct StoreRow {
     pub family: Option<u16>,
     pub category_id: Option<u32>,
 }
+
+// z6seY4ZWU18 02:06–02:12. The two Toy Soldiers have the same name but different clothing.
+pub(crate) const WINTER_DISPLAYS: [(u64, i32); 6] = [
+    (100_000_033_791, 76542), (100_000_033_792, 76545), (100_000_033_793, 76546),
+    (100_000_033_797, 76548), (100_000_033_798, 76607), (100_000_033_799, 76552),
+];
 
 impl Listing {
     /// The player already holds this ride, so a second order is refused and 66/39 marks it
@@ -972,6 +1016,8 @@ pub enum RowKind {
 pub struct Catalogue {
     config: Config,
     listings: Vec<Listing>,
+    /// Party windows quote a member price; only winter outfits also sell in the Marketplace.
+    party_offers: Vec<VisitRow>,
     /// Ride rows that must never be listed (slice 2 rewards).
     earn_only: Vec<Listing>,
 }
@@ -993,6 +1039,7 @@ impl Catalogue {
         rows: impl IntoIterator<Item = StoreRow>,
     ) -> io::Result<Self> {
         config.validate()?;
+        let mut party_offers = Vec::new();
         let mut listings = Vec::new();
         let mut earn_only = Vec::new();
         for row in rows {
@@ -1054,6 +1101,14 @@ impl Catalogue {
                 ride,
                 new_item: config.new_item_ids.contains(&item_id),
             };
+            let merchant_only = crate::world_events::luau::display_sku(item_id);
+            if merchant_only || WINTER_DISPLAYS.iter().any(|&(_, id)| id == item_id) {
+                // Legacy merchant packs: apply 10% before realm scaling. Hula's 299/269
+                // quote (wiki revision 31230) becomes 75/67, not 75/68.
+                let discounted = ((u64::from(sc_price) * 9 + 5) / 10).max(1) as u32;
+                party_offers.push(VisitRow { listing, member_sc: config.scaled_price(discounted)?, available: 0 });
+                if merchant_only { continue; }
+            }
             if kind == RowKind::EarnOnly {
                 earn_only.push(listing);
             } else {
@@ -1073,12 +1128,18 @@ impl Catalogue {
         Ok(Self {
             config,
             listings,
+            party_offers,
             earn_only,
         })
     }
 
     pub fn config(&self) -> &Config {
         &self.config
+    }
+
+    pub(crate) fn party_offer(&self, sku: i32) -> Option<VisitRow> {
+        if !self.config.enabled { return None; }
+        self.party_offers.iter().find(|row| row.listing.item_id == sku).copied()
     }
 
     pub fn listings(&self) -> &[Listing] {
@@ -1475,7 +1536,7 @@ pub fn preview(
     order: &OrderRequest,
     grant_lot: LotGrant,
 ) -> OrderOutcome {
-    let (result, total) = match price(catalogue, wallet, inventory, order) {
+    let (result, total) = match price(catalogue, wallet, inventory, order, None) {
         Ok((listing, _, _, false))
             if listing.deed && grant_lot(listing.item_id, false).is_none() =>
         {
@@ -1502,10 +1563,25 @@ pub fn place_order(
     busy: bool,
     grant_lot: LotGrant,
 ) -> OrderOutcome {
+    place_offer(catalogue, wallet, inventory, order, bag_capacity, busy, grant_lot, None)
+}
+
+/// An authenticated open merchant may supply a seller-only listing. The
+/// Marketplace never resolves such bundles, including on preview or replay.
+pub(crate) fn place_offer(
+    catalogue: &Catalogue,
+    wallet: &mut Wallet,
+    inventory: &mut Inventory,
+    order: &OrderRequest,
+    bag_capacity: usize,
+    busy: bool,
+    grant_lot: LotGrant,
+    offer: Option<&Listing>,
+) -> OrderOutcome {
     if busy {
         return refusal(order, ORDER_FAILURE);
     }
-    let (listing, detail, total, replay) = match price(catalogue, wallet, inventory.state(), order)
+    let (listing, detail, total, replay) = match price(catalogue, wallet, inventory.state(), order, offer)
     {
         Ok(priced) => priced,
         Err(result) => return refusal(order, result),
@@ -1595,6 +1671,7 @@ fn price<'a>(
     wallet: &Wallet,
     inventory: &InventoryState,
     order: &OrderRequest,
+    offer: Option<&'a Listing>,
 ) -> Result<(&'a Listing, OrderDetail, u32, bool), u32> {
     if order.gift || order.coupon || order.details.len() != 1 {
         return Err(ORDER_FAILURE);
@@ -1603,7 +1680,11 @@ fn price<'a>(
     if detail.quantity != 1 || detail.store_id != catalogue.config.store_id {
         return Err(ORDER_FAILURE);
     }
-    let listing = catalogue.listing(detail.bundle_id).ok_or(ORDER_FAILURE)?;
+    let listing = match offer {
+        Some(row) if row.bundle_id == detail.bundle_id => row,
+        Some(_) => return Err(ORDER_FAILURE),
+        None => catalogue.listing(detail.bundle_id).ok_or(ORDER_FAILURE)?,
+    };
     if detail.tint != 0 && catalogue.config.pack_contents.contains_key(&listing.item_id) {
         return Err(ORDER_FAILURE);
     }
@@ -1709,7 +1790,7 @@ pub(crate) fn catalogue_packets_with_groups(
         category_tree_packet(catalogue),
         category_groups_packet(catalogue),
         bundle_groups_packet(catalogue, groups),
-        store_packet(catalogue),
+        store_packet(catalogue, &[]),
     ]
 }
 
@@ -1815,7 +1896,7 @@ fn bundle_groups_packet(catalogue: &Catalogue, groups: &[BundleGroup]) -> Vec<u8
 }
 
 /// 66/5 full store (`00b48700` -> `00b45340`/`00b43170`/`00b41860`).
-fn store_packet(catalogue: &Catalogue) -> Vec<u8> {
+pub(crate) fn store_packet(catalogue: &Catalogue, visit: &[VisitRow]) -> Vec<u8> {
     let config = &catalogue.config;
     let mut bytes = header(OP_STORE);
     put_u32(&mut bytes, 1);
@@ -1825,10 +1906,14 @@ fn store_packet(catalogue: &Catalogue) -> Vec<u8> {
     put_u32(&mut bytes, config.store_description_id);
     put_string(&mut bytes, "");
     put_string(&mut bytes, "");
-    put_i32(&mut bytes, catalogue.listings.len() as i32);
-    for (index, listing) in catalogue.listings.iter().enumerate() {
+    // 66/5 replaces the store. Include the ordinary bundles but keep the visiting
+    // group out of the Marketplace's tree and its order lookup.
+    put_i32(&mut bytes, (catalogue.listings.len() + visit.len()) as i32);
+    let regular = catalogue.listings.iter().map(|item| (item, item.price));
+    let extra = visit.iter().map(|row| (&row.listing, row.member_sc));
+    for (index, (listing, member_price)) in regular.chain(extra).enumerate() {
         put_u32(&mut bytes, listing.bundle_id);
-        bundle_record(&mut bytes, catalogue, listing, index);
+        bundle_record(&mut bytes, catalogue, listing, member_price, index);
     }
     bytes
 }
@@ -1836,7 +1921,7 @@ fn store_packet(catalogue: &Catalogue) -> Vec<u8> {
 /// One bundle record in the reader's order (`00b3da50` then `00b3fa00` then `00b41860`). The
 /// field positions are the client's; the values T657 sets from data are the description, the two
 /// image strings, the price and the sale flag.
-fn bundle_record(bytes: &mut Vec<u8>, catalogue: &Catalogue, listing: &Listing, index: usize) {
+fn bundle_record(bytes: &mut Vec<u8>, catalogue: &Catalogue, listing: &Listing, member_price: u32, index: usize) {
     let config = &catalogue.config;
     put_u32(bytes, listing.bundle_id);
     put_u32(bytes, listing.name_id);
@@ -1900,10 +1985,8 @@ fn bundle_record(bytes: &mut Vec<u8>, catalogue: &Catalogue, listing: &Listing, 
     put_u32(bytes, 0);
     bytes.push(0);
     put_u32(bytes, 0);
-    // +268 MembersOnlyPrice (`009a56d0` case 32). No shipped row has a member SC price, and the
-    // client's member price is this field alone (`MarketplaceDataSource.getMOItemPrice`), so 0
-    // is a 100% member discount. The regular price here means "no discount" (T744 native run).
-    put_u32(bytes, listing.price);
+    // +268 MembersOnlyPrice; zero means free, not "no discount".
+    put_u32(bytes, member_price);
     // +272 SalePrice (`009a56d0` case 10); IsOnSale is 0, so this field is never read as the price.
     put_u32(bytes, 0);
     bytes.push(0);

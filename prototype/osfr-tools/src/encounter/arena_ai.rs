@@ -84,6 +84,8 @@ pub(super) struct RailJump {
     start: u64,
     duration: u64,
     height: f32,
+    // Last wire pose, not the floor used for hit tests and loot.
+    pub(super) airborne_y: f32,
 }
 
 fn rail_entry(run: &director::Run, guid: u64) -> Option<[f32; 3]> {
@@ -206,6 +208,7 @@ impl RailJump {
             start: now,
             duration: (1000. * (travel - approach) / speed).clamp(250., 1500.) as u64,
             height: rail.height,
+            airborne_y: from[1],
         })
     }
 
@@ -234,11 +237,12 @@ impl RailJump {
         std::array::from_fn(|j| self.from[j] + t * (self.to[j] - self.from[j]))
     }
 
-    fn launch(&self, state: &mut EnemyState, zone: u32, out: &mut EncounterOutcome) {
+    fn launch(&mut self, state: &mut EnemyState, zone: u32, out: &mut EncounterOutcome) {
         // Native 0096d370 applies each positive queue entry as a new lift.
         // Supply the initial derivative once; subsequent poses must not relaunch it.
         let rise = self.to[1] - self.from[1] + 4. * self.height;
         state.position = self.from;
+        self.airborne_y = self.from[1];
         out.replies.push(animation(state.guid, 103, false)); // loc_jump
         out.replies.push(crate::jump_relay::relay(
             state.guid,
@@ -252,10 +256,11 @@ impl RailJump {
         out.changed = true;
     }
 
-    fn advance(&self, state: &mut EnemyState, now: u64, out: &mut EncounterOutcome) -> bool {
+    fn advance(&mut self, state: &mut EnemyState, now: u64, out: &mut EncounterOutcome) -> bool {
         let t = (now.saturating_sub(self.start) as f32 / self.duration as f32).min(1.);
         state.position = self.baseline(t);
         let at = self.pose(state.position, t);
+        self.airborne_y = at[1];
         // 0090de90 treats bit 0 as zero speed. Keep the launch moving until
         // touchdown; 0092e860 sets bit 1 when vertical velocity turns negative.
         let vertical = self.to[1] - self.from[1] + 4. * self.height * (1. - 2. * t);
@@ -552,6 +557,11 @@ impl ArenaSim {
             let place = &r.definition().place;
             Some((place.jump_rail.as_ref()?, place.zone))
         });
+        let local_aggro = if t.battle {
+            t.run.and_then(|run| run.definition().pacing.as_ref()).is_some_and(|p| p.local_aggro)
+        } else {
+            t.dungeon
+        };
         let plain = Behaviour::default();
         for actor in actors {
             let guid = actor.guid;
@@ -562,7 +572,7 @@ impl ArenaSim {
                 continue;
             }
             // Finish a launch even if the target turns or a stun arrives mid-flight.
-            if let Some(jump) = self.jumps.get(&guid) {
+            if let Some(jump) = self.jumps.get_mut(&guid) {
                 if self.moving.contains(&guid) {
                     if jump.advance(&mut states[i], now_ms, out) {
                         out.replies.push(animation(guid, 105, false)); // loc_land
@@ -644,14 +654,14 @@ impl ArenaSim {
             // every member of a shared run with packets). A dungeon's guards standing there
             // from the start wait for the closer `notice` (A26: they charged the arrival).
             let chase_limit = if t.battle { f32::INFINITY } else { b.chase_limit };
-            let watching = t.dungeon && !t.battle && !memory.alert;
+            let watching = local_aggro && !memory.alert;
             let notice = if watching { b.notice.min(chase_limit) } else { chase_limit };
             // A trail can pass within notice distance of a guard on the other side of
             // a cave wall. Check sight only on first contact, not after a hit or summon.
             // Unlike the walking sweep, the sight band looks over low corral rails.
             if !memory.is_engaged() && (delta > notice || watching && b.mode == Mode::Melee
                 && t.ground.0.as_ref().is_some_and(|(terrain, zone)| terrain.obstacles()
-                    .segment_blocked(*zone, states[i].position, position, 1.4, 1.65)))
+                    .sight_blocked(*zone, states[i].position, position)))
             {
                 let line = b.patrol_to.map(|end| [actor.position, end]);
                 if let Some(path) = route.or_else(|| line.as_ref().map(|p| p.as_slice()))
@@ -1570,7 +1580,7 @@ impl EncounterEngine {
     /// owner: "you kill those, then keep attacking the summoner") (R).
     pub(super) fn shielded(&self, guid: u64) -> bool {
         if let Some(run) = self.fight_run() {
-            if run.held_back(guid) {
+            if run.held_back(guid) || run.counter_pending(guid) {
                 return true;
             }
             // A summoned guardian can wake or fall between director ticks.

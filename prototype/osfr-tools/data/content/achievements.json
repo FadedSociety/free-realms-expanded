@@ -6389,7 +6389,7 @@
       "name": "Bixie in Your Bonnet",
       "description": "Complete Into the Hive.",
       "threshold": 1,
-      "counter_key": "waiting:quest_title:Into the Hive",
+      "counter_key": "quest_done:3000069",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -6413,7 +6413,7 @@
       "name": "Thugawhomped",
       "description": "Complete Stompenmugg.",
       "threshold": 1,
-      "counter_key": "waiting:quest_title:Stompenmugg",
+      "counter_key": "quest_done:3000075",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -6437,7 +6437,7 @@
       "name": "Jojo's Mojo Dojo",
       "description": "Complete Dojo Mojo.",
       "threshold": 1,
-      "counter_key": "waiting:quest_title:Dojo Mojo",
+      "counter_key": "quest_done:3000080",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -6461,7 +6461,7 @@
       "name": "Tidal Power",
       "description": "Complete Stemming the Tide.",
       "threshold": 1,
-      "counter_key": "waiting:quest_title:Stemming the Tide",
+      "counter_key": "quest_done:3000092",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Bronze Trophy - 5 Points",
@@ -6746,7 +6746,7 @@
     },
     {
       "key": "wiki:achievement:259:united-we-stand",
-      "client_id": 1090519299,
+      "client_id": 1045,
       "client_category_id": 21,
       "name": "United We Stand",
       "description": "Collect all 5 Mechanical Combiner Rides!",
@@ -6758,7 +6758,7 @@
         "trophy_points": 0,
         "title_names": [],
         "client_trophy_id": 10,
-        "item_ids": null,
+        "item_ids": [78398],
         "source_tag": "wiki"
       },
       "wiki_section": "Items",
@@ -7951,7 +7951,7 @@
       "name": "O, Gifting Tree...",
       "description": "Save the Snowhill Gifting Tree and receive its thank you gift.",
       "threshold": 1,
-      "counter_key": "waiting:gifting_tree_saved",
+      "counter_key": "quest_done:3958675",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Gold Trophy - 15 Points; Mini Holiday Tree",
@@ -7974,8 +7974,8 @@
       "client_category_id": 25,
       "name": "Santa's Little Helper",
       "description": "Complete each Snow Days daily quest at least once.",
-      "threshold": 1,
-      "counter_key": "waiting:snow_days_dailies",
+      "threshold": 5,
+      "counter_key": "quest_done:3951040|3958676|3951809|3954907|3952343",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Silver Trophy - 10 Points",
@@ -7999,7 +7999,7 @@
       "name": "Snowballer",
       "description": "Defend Snowhill from the Abominable Snowman and retrieve your reward.",
       "threshold": 1,
-      "counter_key": "waiting:snowball_fighting_win",
+      "counter_key": "abominable_treasure_claimed",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": "Gold Trophy - 15 Points; Green Santa Hat",
@@ -8335,7 +8335,7 @@
       "name": "Let's Get Kraken",
       "description": "Complete Defeat the Kraken.",
       "threshold": 1,
-      "counter_key": "waiting:quest_title:defeat_the_kraken",
+      "counter_key": "quest_done:3000097",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": null,
@@ -8358,8 +8358,8 @@
       "client_category_id": 20,
       "name": "Beach Bum",
       "description": "Complete all Seaside Book Quests.",
-      "threshold": 1,
-      "counter_key": "waiting:quest_book:seaside",
+      "threshold": 11,
+      "counter_key": "quest_done:3000088|3000089|3000090|3000091|3000092|3000093|3000094|3000095|3000096|3000097|3000098",
       "client_trophy_id": null,
       "reward": {
         "wiki_text": null,
@@ -10858,9 +10858,10 @@
     "provenance": "(R) Mapping of wiki text onto the server events and saved state that already exist. Counter keys are data bindings, not recovered original server bindings.",
     "retired_rows": 5,
     "retired_reason": "Pet Trainer was removed 2009-12-14 (fandom Pet_Trainer; fanbyte Obsolete Jobs); its five rank rows have no trigger on purpose (A-V check).",
-    "live_rows": 215,
-    "waiting_rows": 111,
+    "live_rows": 216,
+    "waiting_rows": 110,
     "counter_classes": {
+      "abominable_treasure_claimed": 1,
       "completed_of": 11,
       "consumable_use": 1,
       "dungeon_clear": 32,
@@ -10887,13 +10888,14 @@
       "style_card_equipped": 1,
       "tcg_win": 4,
       "tcg_win_under": 4,
-      "waiting": 111
+      "waiting": 110
     },
-    "counter_vocabulary": "job_rank:<job>, quest_completed_count, dungeon_clear:<dungeon> (needs a fight in the dungeon record), kill:<region>:<enemy name part> (region 0 = anywhere; names from enemies.json and the fight files), minigame_win:<id>|<id> (a winning settle: MinigameResult, or the id-only win of a song/cooking run), pet_trick, consumable_use, tcg_win, tcg_win_under:<s>, join_dance_team:<team>, quest_done:<id> (an enabled quest), completed_of:<nnn>|<nnn> (a sum of other rows), job_rank_max, opening_complete, pets_owned, mounts_owned, mounts_owned_of:<mount id>|<mount id>, recipes_all:blacksmith:lt100; waiting:<event> is raised by a game or hook that does not exist yet (reason table in tests/progression_extras.rs); retired:<reason> has no trigger on purpose.",
+    "counter_vocabulary": "job_rank:<job>, quest_completed_count, dungeon_clear:<dungeon> (needs a fight in the dungeon record), kill:<region>:<enemy name part> (region 0 = anywhere; names from enemies.json and the fight files), minigame_win:<id>|<id> (a winning settle: MinigameResult, or the id-only win of a song/cooking run), pet_trick, consumable_use, tcg_win, tcg_win_under:<s>, join_dance_team:<team>, abominable_treasure_claimed (retrieve the chest reward after defending Snowhill), quest_done:<id>|<id> (distinct enabled quests completed at least once), completed_of:<nnn>|<nnn> (a sum of other rows), job_rank_max, opening_complete, pets_owned, mounts_owned, mounts_owned_of:<mount id>|<mount id>, recipes_all:blacksmith:lt100; waiting:<event> is raised by a game or hook that does not exist yet (reason table in tests/progression_extras.rs); retired:<reason> has no trigger on purpose.",
     "observed_counters": "quest_repeat_completions:<id> and event_repeat_completions:<live_event> count completed repeatable turn-ins, not accepts. style_card_equipped needs a committed look; item_equipped:<item id> needs an owned worn instance (Spectral Spectacles: quest 3957541). house_visited needs foreign lot entry; house_customized a saved wall or floor; house_items_max counts fixtures in one owned lot.",
     "event_notes": "Event counters add amounts. Rows that mean a maximum (tcg_battle_margin, tcg_game_turns, tcg_point_margin) must be raised by a later hook as a value to compare, not as increments. Every group member gets +1 for each battle kill, the same as quest credit (R): in a group of four the 500-kill rows fill four times as fast.",
     "item_rewards": {
       "bound_as_claims": {
+        "S.M.A.C.M. 78398": "row 259; OpenSourceFreeRealms PacketSendSelfToClient.json:79826–79868, client 1045. GU110/117 free mount. (R) Claim window; delivery timing not captured.",
         "Mini Holiday Tree 911083": "row 309",
         "Green Santa Hat 911084": "row 311",
         "Lump of Coal 76623": "row 313",
@@ -10908,8 +10910,7 @@
         "Guild Name Change (row 088)": "a service, not an item (locale 442619)",
         "TCG cards (rows 264, 274, 279, 284, 289, 294, 299)": "card collection, not inventory; no item row",
         "Pumpkin Carver (row 301)": "no item row (locale 5102449)",
-        "Epic Gleam Hero or Epic Gloam Villain outfit (row 317)": "no item row",
-        "S.M.A.C.M. (row 259)": "no mount row; the ride this achievement awards"
+        "Epic Gleam Hero or Epic Gloam Villain outfit (row 317)": "no item row"
       }
     }
   },

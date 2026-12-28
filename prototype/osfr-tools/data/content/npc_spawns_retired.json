@@ -17,6 +17,552 @@
   },
   "records": [
     {
+      "spawn_guid": 100000031513,
+      "legacy_npc_id": 31513,
+      "model_id": 1057,
+      "model_file_name": "sg_dares_instruments_amp_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        325.5495,
+        29.83717,
+        486.5527
+      ],
+      "heading": -1.925117,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:4203; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=31513 (ModelId=1057, ModelFileName=sg_dares_instruments_amp_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Dsk5NVq5YMU 336–346 and gTrzXkzXqLM 104: ordinary blue stage is clear behind the mic. PF1llfCxHoU 144–154 and -P6KQtIi6bI 178–184: 2009 concert cabinets stay after the blue riser exits. Not ordinary or holiday dressing. z6seY4ZWU18 148–152: seasonal drummer 1952 carries the red platform and kit."
+      }
+    },
+    {
+      "spawn_guid": 100000031514,
+      "legacy_npc_id": 31514,
+      "model_id": 1057,
+      "model_file_name": "sg_dares_instruments_amp_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        317.4214,
+        29.80489,
+        492.2244
+      ],
+      "heading": -3.021263,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:4204; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=31514 (ModelId=1057, ModelFileName=sg_dares_instruments_amp_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Dsk5NVq5YMU 336–346 and gTrzXkzXqLM 104: ordinary blue stage is clear behind the mic. PF1llfCxHoU 144–154 and -P6KQtIi6bI 178–184: 2009 concert cabinets stay after the blue riser exits. Not ordinary or holiday dressing. z6seY4ZWU18 148–152: seasonal drummer 1952 carries the red platform and kit."
+      }
+    },
+    {
+      "spawn_guid": 100000032246,
+      "legacy_npc_id": 32246,
+      "model_id": 1855,
+      "model_file_name": "hsg_instruments_drumset_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        322.1841,
+        29.81427,
+        490.191
+      ],
+      "heading": -2.479098,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:4217; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=32246 (ModelId=1855, ModelFileName=hsg_instruments_drumset_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Dsk5NVq5YMU 336–346 and gTrzXkzXqLM 104: ordinary blue stage is clear behind the mic. PF1llfCxHoU 144–154 and -P6KQtIi6bI 178–184: 2009 concert cabinets stay after the blue riser exits. Not ordinary or holiday dressing. z6seY4ZWU18 148–152: seasonal drummer 1952 carries the red platform and kit."
+      }
+    },
+    {
+      "spawn_guid": 100000004386,
+      "legacy_npc_id": 4386,
+      "model_id": 1400,
+      "model_file_name": "dm_eng_usa_frontgear_bbe.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -557.563,
+        -45.263,
+        -1254.38
+      ],
+      "heading": -1.414951,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3051; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4386 (ModelId=1400, ModelFileName=dm_eng_usa_frontgear_bbe.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) South Seaside: Emmie 1YFpGCDQG2w 60–70 and 3-qeS48s4XQ 0–2, nDC7iDonKZM 52–62, LYe038oTFF4 54 show open sand. A lone Derby front gear, not the beach ball beside the net. The two other Legacy copies are track props 3832/4394."
+      }
+    },
+    {
+      "spawn_guid": 100000004495,
+      "legacy_npc_id": 4495,
+      "model_id": 3781,
+      "model_file_name": "hsg_ranchhouse_flag_pole_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -556.7426,
+        -45.49128,
+        -1259.763
+      ],
+      "heading": -2.404648,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3159; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4495 (ModelId=3781, ModelFileName=hsg_ranchhouse_flag_pole_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) South Seaside: Emmie 1YFpGCDQG2w 60–70 and 3-qeS48s4XQ 0–2, nDC7iDonKZM 52–62, LYe038oTFF4 54 show open sand. Nearer of two housing flagpoles in front of the net. Both net posts are already part of the client scene."
+      }
+    },
+    {
+      "spawn_guid": 100000004496,
+      "legacy_npc_id": 4496,
+      "model_id": 3781,
+      "model_file_name": "hsg_ranchhouse_flag_pole_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -558.4922,
+        -45.51248,
+        -1258.68
+      ],
+      "heading": -2.794957,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3160; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4496 (ModelId=3781, ModelFileName=hsg_ranchhouse_flag_pole_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) South Seaside: Emmie 1YFpGCDQG2w 60–70 and 3-qeS48s4XQ 0–2, nDC7iDonKZM 52–62, LYe038oTFF4 54 show open sand. Second housing flagpole 2 m from 4495. No separate poles between the crab and the net."
+      }
+    },
+    {
+      "spawn_guid": 100000005746,
+      "legacy_npc_id": 5746,
+      "model_id": 1939,
+      "model_file_name": "evnt_world_party_luau_campfire_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -558.9871,
+        -45.58033,
+        -1260.327
+      ],
+      "heading": 0.019649,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3449; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=5746 (ModelId=1939, ModelFileName=evnt_world_party_luau_campfire_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) South Seaside: Emmie 1YFpGCDQG2w 60–70 and 3-qeS48s4XQ 0–2, nDC7iDonKZM 52–62, LYe038oTFF4 54 show open sand. Luau campfire by the two housing flagpoles, not a permanent fixture. No embers or bonfire between the crab and the net at night."
+      }
+    },
+    {
+      "spawn_guid": 100000025965,
+      "legacy_npc_id": 25965,
+      "model_id": 1939,
+      "model_file_name": "evnt_world_party_luau_campfire_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -564.6354,
+        -46.61929,
+        -1275.302
+      ],
+      "heading": 0.507435,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:4174; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=25965 (ModelId=1939, ModelFileName=evnt_world_party_luau_campfire_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) South Seaside: Emmie 1YFpGCDQG2w 60–70 and 3-qeS48s4XQ 0–2, nDC7iDonKZM 52–62, LYe038oTFF4 54 show open sand. Luau campfire on the waterline. The pink pile in 3-qeS48s4XQ 2–8 is by the client seaweed pile; it does not establish a permanent fire."
+      }
+    },
+    {
+      "spawn_guid": 100000001229,
+      "legacy_npc_id": 1229,
+      "model_id": 4097,
+      "model_file_name": "mkt_boombox_headbanger_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -562.2723,
+        -45.42957,
+        -1255.674
+      ],
+      "heading": -0.823449,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:28; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1229 (ModelId=4097, ModelFileName=mkt_boombox_headbanger_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside south net: Emmie 1YFpGCDQG2w 64–80, 3-qeS48s4XQ 0–2 and nDC7iDonKZM 24–54 show the man, dog, crab, pixie and open sand, not a permanent model display. Headbanger, not a permanent dance radio or quest trigger."
+      }
+    },
+    {
+      "spawn_guid": 100000003916,
+      "legacy_npc_id": 3916,
+      "model_id": 3812,
+      "model_file_name": "babypony_egg.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -566.3824,
+        -46.12881,
+        -1264.501
+      ],
+      "heading": -2.181253,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2583; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3916 (ModelId=3812, ModelFileName=babypony_egg.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside south net: Emmie 1YFpGCDQG2w 64–80, 3-qeS48s4XQ 0–2 and nDC7iDonKZM 24–54 show the man, dog, crab, pixie and open sand, not a permanent model display. Egg, pony and cub beside the retired adoption props 19939/19941 and stacked pony variants. No hatch or Easter phase established."
+      }
+    },
+    {
+      "spawn_guid": 100000003918,
+      "legacy_npc_id": 3918,
+      "model_id": 3816,
+      "model_file_name": "babypony_f_babypony.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -564.9614,
+        -46.00773,
+        -1263.497
+      ],
+      "heading": -2.21486,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2585; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3918 (ModelId=3816, ModelFileName=babypony_f_babypony.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside south net: Emmie 1YFpGCDQG2w 64–80, 3-qeS48s4XQ 0–2 and nDC7iDonKZM 24–54 show the man, dog, crab, pixie and open sand, not a permanent model display. Egg, pony and cub beside the retired adoption props 19939/19941 and stacked pony variants. No hatch or Easter phase established."
+      }
+    },
+    {
+      "spawn_guid": 100000003934,
+      "legacy_npc_id": 3934,
+      "model_id": 2134,
+      "model_file_name": "hsg_fireworks_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -568.7382,
+        -46.08454,
+        -1261.811
+      ],
+      "heading": 2.769107,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2601; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3934 (ModelId=2134, ModelFileName=hsg_fireworks_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside south net: Emmie 1YFpGCDQG2w 64–80, 3-qeS48s4XQ 0–2 and nDC7iDonKZM 24–54 show the man, dog, crab, pixie and open sand, not a permanent model display. Housing fireworks group; 3934 and 3935 have identical position and heading. No event binding."
+      }
+    },
+    {
+      "spawn_guid": 100000003935,
+      "legacy_npc_id": 3935,
+      "model_id": 2134,
+      "model_file_name": "hsg_fireworks_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -568.7382,
+        -46.08454,
+        -1261.811
+      ],
+      "heading": 2.769107,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2602; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3935 (ModelId=2134, ModelFileName=hsg_fireworks_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside south net: Emmie 1YFpGCDQG2w 64–80, 3-qeS48s4XQ 0–2 and nDC7iDonKZM 24–54 show the man, dog, crab, pixie and open sand, not a permanent model display. Housing fireworks group; 3934 and 3935 have identical position and heading. No event binding."
+      }
+    },
+    {
+      "spawn_guid": 100000003938,
+      "legacy_npc_id": 3938,
+      "model_id": 2138,
+      "model_file_name": "hsg_firecracker_box_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -566.9984,
+        -45.8539,
+        -1260.203
+      ],
+      "heading": 2.618099,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2605; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3938 (ModelId=2138, ModelFileName=hsg_firecracker_box_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside south net: Emmie 1YFpGCDQG2w 64–80, 3-qeS48s4XQ 0–2 and nDC7iDonKZM 24–54 show the man, dog, crab, pixie and open sand, not a permanent model display. Housing fireworks group; 3934 and 3935 have identical position and heading. No event binding."
+      }
+    },
+    {
+      "spawn_guid": 100000004493,
+      "legacy_npc_id": 4493,
+      "model_id": 3227,
+      "model_file_name": "bearcub_m.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -566.1914,
+        -46.07867,
+        -1263.414
+      ],
+      "heading": 0.597739,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3157; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4493 (ModelId=3227, ModelFileName=bearcub_m.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside south net: Emmie 1YFpGCDQG2w 64–80, 3-qeS48s4XQ 0–2 and nDC7iDonKZM 24–54 show the man, dog, crab, pixie and open sand, not a permanent model display. Egg, pony and cub beside the retired adoption props 19939/19941 and stacked pony variants. No hatch or Easter phase established."
+      }
+    },
+    {
+      "spawn_guid": 100000005751,
+      "legacy_npc_id": 5751,
+      "model_id": 3115,
+      "model_file_name": "hsg_chair_throne_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -559.2093,
+        -45.7862,
+        -1264.808
+      ],
+      "heading": 0.076532,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:3450; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=5751 (ModelId=3115, ModelFileName=hsg_chair_throne_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside south net: Emmie 1YFpGCDQG2w 64–80, 3-qeS48s4XQ 0–2 and nDC7iDonKZM 24–54 show the man, dog, crab, pixie and open sand, not a permanent model display. Housing throne, not the small beach chair beside the net."
+      }
+    },
+    {
+      "spawn_guid": 100000026247,
+      "legacy_npc_id": 26247,
+      "model_id": 3115,
+      "model_file_name": "hsg_chair_throne_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -557.6505,
+        -44.70613,
+        -1249.518
+      ],
+      "heading": -2.872281,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:4176; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=26247 (ModelId=3115, ModelFileName=hsg_chair_throne_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside south net: Emmie 1YFpGCDQG2w 64–80, 3-qeS48s4XQ 0–2 and nDC7iDonKZM 24–54 show the man, dog, crab, pixie and open sand, not a permanent model display. Housing throne, not the small beach chair beside the net."
+      }
+    },
+    {
+      "spawn_guid": 100000031505,
+      "legacy_npc_id": 31505,
+      "model_id": 1059,
+      "model_file_name": "human_m_daresben.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        74.7038,
+        26.78268,
+        -412.9334
+      ],
+      "heading": 1.723263,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:4202; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=31505 (ModelId=1059, ModelFileName=human_m_daresben.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Wugachug outside a performance: jIehyPj4RWA 80–86, M58EXMsXqKU 94–102 and mGNUWte3H9Y 108–110 show a bare microphone and speakers, not two permanent copies of Ben or a drum kit. Preserve the equipment and cast here, separate from scheduled Bruce and historical Dares shows."
+      }
+    },
+    {
+      "spawn_guid": 100000032603,
+      "legacy_npc_id": 32603,
+      "model_id": 1059,
+      "model_file_name": "human_m_daresben.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        75.69492,
+        26.78152,
+        -412.9406
+      ],
+      "heading": -1.417143,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:4244; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=32603 (ModelId=1059, ModelFileName=human_m_daresben.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Wugachug outside a performance: jIehyPj4RWA 80–86, M58EXMsXqKU 94–102 and mGNUWte3H9Y 108–110 show a bare microphone and speakers, not two permanent copies of Ben or a drum kit. Preserve the equipment and cast here, separate from scheduled Bruce and historical Dares shows."
+      }
+    },
+    {
+      "spawn_guid": 100000031519,
+      "legacy_npc_id": 31519,
+      "model_id": 1855,
+      "model_file_name": "hsg_instruments_drumset_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        79.38683,
+        26.77092,
+        -412.2419
+      ],
+      "heading": -1.756815,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:4206; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=31519 (ModelId=1855, ModelFileName=hsg_instruments_drumset_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Wugachug outside a performance: jIehyPj4RWA 80–86, M58EXMsXqKU 94–102 and mGNUWte3H9Y 108–110 show a bare microphone and speakers, not two permanent copies of Ben or a drum kit. Preserve the equipment and cast here, separate from scheduled Bruce and historical Dares shows."
+      }
+    },
+    {
+      "spawn_guid": 100000001463,
+      "legacy_npc_id": 1463,
+      "model_id": 4053,
+      "model_file_name": "dwarf_f_factionleader_hammerfist.agr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -935.7619,
+        -38.02927,
+        -1106.821
+      ],
+      "heading": 3.044602,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:230; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1463 (ModelId=4053, ModelFileName=dwarf_f_factionleader_hammerfist.agr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Duplicate of 1462: 0.21 m away, same dwarf_f_factionleader_hammerfist.agr under a different model id, no name or independent phase. Sanctuary-main-20261019 FabledRealms.lua:210–212 keeps the opposing 1461/1462 pair only. XtvRqM7RejE 620–630 does not establish a third leader."
+      }
+    },
+    {
       "spawn_guid": 100000001215,
       "legacy_npc_id": 1215,
       "model_id": 3212,
@@ -17184,6 +17730,686 @@
         "kind": "reference",
         "evidence": "Lxzxrus-Free-Realms-Server@9c5ef6b42a54 src/Scripts/Zone/FabledRealms.lua removes spawnNpcWithGuid(32579); absent from Sanctuary-main-20261019@10f129e",
         "category": "housing-prop"
+      }
+    },
+    {
+      "spawn_guid": 100000001290,
+      "legacy_npc_id": 1290,
+      "model_id": 690,
+      "model_file_name": "humanchild_m_swirltrimbig.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -836.349,
+        57.49322,
+        607.7849
+      ],
+      "heading": 1.669873,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:76; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1290 (ModelId=690, ModelFileName=humanchild_m_swirltrimbig.adr, NameId=None)."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy@9e08202 src/Resources/Npcs.json Id=1290 TextureAlias=3"
+        }
+      ],
+      "position_w": null,
+      "texture_alias": "3",
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Duplicate of 1289: identical model 690 at the same position and heading with a second texture. Sanctuary-main-20261019 FabledRealms.lua:60–63 retains 1289 alone. No phase or separate trail in zzDjokGFOGU 0–30."
+      }
+    },
+    {
+      "spawn_guid": 100000001338,
+      "legacy_npc_id": 1338,
+      "model_id": 730,
+      "model_file_name": "dwarf_blackspore_thief_m.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -924.4094,
+        -40.93231,
+        -1125.155
+      ],
+      "heading": -0.374172,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:116; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1338 (ModelId=730, ModelFileName=dwarf_blackspore_thief_m.adr, NameId=None)."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy@9e08202 src/Resources/Npcs.json Id=1338 TextureAlias=mask"
+        }
+      ],
+      "position_w": null,
+      "texture_alias": "mask",
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside beach: Emmie 1YFpGCDQG2w 412–424 and VOhyjSviNVg 142–150 show open sand, birds and Ghost Ninjas by Kai’s hut, not the coincident thief/ghost, Rocklar, kart and biker display. Preserve the separate Ghost Ninjas 4221 and 4227."
+      }
+    },
+    {
+      "spawn_guid": 100000001339,
+      "legacy_npc_id": 1339,
+      "model_id": 730,
+      "model_file_name": "dwarf_blackspore_thief_m.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -924.4094,
+        -40.93231,
+        -1125.155
+      ],
+      "heading": -0.374172,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:117; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1339 (ModelId=730, ModelFileName=dwarf_blackspore_thief_m.adr, NameId=None)."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy@9e08202 src/Resources/Npcs.json Id=1339 TextureAlias=mask"
+        }
+      ],
+      "position_w": null,
+      "texture_alias": "mask",
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside beach: Emmie 1YFpGCDQG2w 412–424 and VOhyjSviNVg 142–150 show open sand, birds and Ghost Ninjas by Kai’s hut, not the coincident thief/ghost, Rocklar, kart and biker display. Preserve the separate Ghost Ninjas 4221 and 4227."
+      }
+    },
+    {
+      "spawn_guid": 100000001340,
+      "legacy_npc_id": 1340,
+      "model_id": 1054,
+      "model_file_name": "dwarf_m_blacksporethiefghost.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -924.4094,
+        -40.93231,
+        -1125.155
+      ],
+      "heading": -0.374172,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:118; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1340 (ModelId=1054, ModelFileName=dwarf_m_blacksporethiefghost.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside beach: Emmie 1YFpGCDQG2w 412–424 and VOhyjSviNVg 142–150 show open sand, birds and Ghost Ninjas by Kai’s hut, not the coincident thief/ghost, Rocklar, kart and biker display. Preserve the separate Ghost Ninjas 4221 and 4227."
+      }
+    },
+    {
+      "spawn_guid": 100000001341,
+      "legacy_npc_id": 1341,
+      "model_id": 1683,
+      "model_file_name": "rocklar_caster_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -923.482,
+        -40.83248,
+        -1124.93
+      ],
+      "heading": -0.25948,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:119; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1341 (ModelId=1683, ModelFileName=rocklar_caster_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside beach: Emmie 1YFpGCDQG2w 412–424 and VOhyjSviNVg 142–150 show open sand, birds and Ghost Ninjas by Kai’s hut, not the coincident thief/ghost, Rocklar, kart and biker display. Preserve the separate Ghost Ninjas 4221 and 4227."
+      }
+    },
+    {
+      "spawn_guid": 100000001342,
+      "legacy_npc_id": 1342,
+      "model_id": 1640,
+      "model_file_name": "dwarf_m_bikerthug.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -917.7202,
+        -40.12048,
+        -1123.756
+      ],
+      "heading": -0.223784,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:120; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1342 (ModelId=1640, ModelFileName=dwarf_m_bikerthug.adr, NameId=None)."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy@9e08202 src/Resources/Npcs.json Id=1342 TextureAlias=sunstonebikerthug_bald"
+        }
+      ],
+      "position_w": null,
+      "texture_alias": "sunstonebikerthug_bald",
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside beach: Emmie 1YFpGCDQG2w 412–424 and VOhyjSviNVg 142–150 show open sand, birds and Ghost Ninjas by Kai’s hut, not the coincident thief/ghost, Rocklar, kart and biker display. Preserve the separate Ghost Ninjas 4221 and 4227."
+      }
+    },
+    {
+      "spawn_guid": 100000001343,
+      "legacy_npc_id": 1343,
+      "model_id": 1640,
+      "model_file_name": "dwarf_m_bikerthug.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -917.7202,
+        -40.12048,
+        -1123.756
+      ],
+      "heading": -0.223784,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:121; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1343 (ModelId=1640, ModelFileName=dwarf_m_bikerthug.adr, NameId=None)."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy@9e08202 src/Resources/Npcs.json Id=1343 TextureAlias=sunstonebikerthug_bald"
+        }
+      ],
+      "position_w": null,
+      "texture_alias": "sunstonebikerthug_bald",
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside beach: Emmie 1YFpGCDQG2w 412–424 and VOhyjSviNVg 142–150 show open sand, birds and Ghost Ninjas by Kai’s hut, not the coincident thief/ghost, Rocklar, kart and biker display. Preserve the separate Ghost Ninjas 4221 and 4227."
+      }
+    },
+    {
+      "spawn_guid": 100000001345,
+      "legacy_npc_id": 1345,
+      "model_id": 1274,
+      "model_file_name": "kt_kart07_body_bbe.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -916.8593,
+        -39.97543,
+        -1123.193
+      ],
+      "heading": -0.302911,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:123; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1345 (ModelId=1274, ModelFileName=kt_kart07_body_bbe.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside beach: Emmie 1YFpGCDQG2w 412–424 and VOhyjSviNVg 142–150 show open sand, birds and Ghost Ninjas by Kai’s hut, not the coincident thief/ghost, Rocklar, kart and biker display. Preserve the separate Ghost Ninjas 4221 and 4227."
+      }
+    },
+    {
+      "spawn_guid": 100000001346,
+      "legacy_npc_id": 1346,
+      "model_id": 1640,
+      "model_file_name": "dwarf_m_bikerthug.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -918.976,
+        -40.22343,
+        -1123.334
+      ],
+      "heading": -0.285017,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:124; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1346 (ModelId=1640, ModelFileName=dwarf_m_bikerthug.adr, NameId=None)."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy@9e08202 src/Resources/Npcs.json Id=1346 TextureAlias=sunstonebikerthug_bald"
+        }
+      ],
+      "position_w": null,
+      "texture_alias": "sunstonebikerthug_bald",
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Seaside beach: Emmie 1YFpGCDQG2w 412–424 and VOhyjSviNVg 142–150 show open sand, birds and Ghost Ninjas by Kai’s hut, not the coincident thief/ghost, Rocklar, kart and biker display. Preserve the separate Ghost Ninjas 4221 and 4227."
+      }
+    },
+    {
+      "spawn_guid": 100000001839,
+      "legacy_npc_id": 1839,
+      "model_id": 427,
+      "model_file_name": "human_m_chaz_armstrong.agr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2693.917,
+        0.03999999,
+        -81.18288
+      ],
+      "heading": 1.677925,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:598; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1839 (ModelId=427, ModelFileName=human_m_chaz_armstrong.agr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Two unbound identical Chaz models overlap at the west pad, 402 m from scenery. Emmie lhR_LLvTIug 152–158 and 194 shows the separate winged Chaz at Lakeshore Checkers & Chess (9000000043)."
+      }
+    },
+    {
+      "spawn_guid": 100000001840,
+      "legacy_npc_id": 1840,
+      "model_id": 427,
+      "model_file_name": "human_m_chaz_armstrong.agr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2693.917,
+        0.03999999,
+        -81.18288
+      ],
+      "heading": 1.677925,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:599; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1840 (ModelId=427, ModelFileName=human_m_chaz_armstrong.agr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Two unbound identical Chaz models overlap at the west pad, 402 m from scenery. Emmie lhR_LLvTIug 152–158 and 194 shows the separate winged Chaz at Lakeshore Checkers & Chess (9000000043)."
+      }
+    },
+    {
+      "spawn_guid": 100000001842,
+      "legacy_npc_id": 1842,
+      "model_id": 1059,
+      "model_file_name": "human_m_daresben.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2693.079,
+        0.03999999,
+        -33.0954
+      ],
+      "heading": 1.765326,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:601; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1842 (ModelId=1059, ModelFileName=human_m_daresben.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) West-edge model display, not the Snowhill concert. PF1llfCxHoU 42 and -P6KQtIi6bI 48–152 show distinct front musicians and a raised drum kit. DaresConcert areas are at (317,484); the model loops do not separate a shared pivot."
+      }
+    },
+    {
+      "spawn_guid": 100000002319,
+      "legacy_npc_id": 2319,
+      "model_id": 1059,
+      "model_file_name": "human_m_daresben.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2571.022,
+        -0.451268,
+        163.5196
+      ],
+      "heading": -2.003846,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1064; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2319 (ModelId=1059, ModelFileName=human_m_daresben.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) West-edge model display, not the Snowhill concert. PF1llfCxHoU 42 and -P6KQtIi6bI 48–152 show distinct front musicians and a raised drum kit. DaresConcert areas are at (317,484); the model loops do not separate a shared pivot."
+      }
+    },
+    {
+      "spawn_guid": 100000002320,
+      "legacy_npc_id": 2320,
+      "model_id": 1059,
+      "model_file_name": "human_m_daresben.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2571.022,
+        -0.451268,
+        163.5196
+      ],
+      "heading": -2.003846,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1065; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2320 (ModelId=1059, ModelFileName=human_m_daresben.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) West-edge model display, not the Snowhill concert. PF1llfCxHoU 42 and -P6KQtIi6bI 48–152 show distinct front musicians and a raised drum kit. DaresConcert areas are at (317,484); the model loops do not separate a shared pivot."
+      }
+    },
+    {
+      "spawn_guid": 100000002321,
+      "legacy_npc_id": 2321,
+      "model_id": 1060,
+      "model_file_name": "human_m_daresmartin.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2571.022,
+        -0.451268,
+        163.5196
+      ],
+      "heading": -2.003846,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1066; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2321 (ModelId=1060, ModelFileName=human_m_daresmartin.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) West-edge model display, not the Snowhill concert. PF1llfCxHoU 42 and -P6KQtIi6bI 48–152 show distinct front musicians and a raised drum kit. DaresConcert areas are at (317,484); the model loops do not separate a shared pivot."
+      }
+    },
+    {
+      "spawn_guid": 100000002322,
+      "legacy_npc_id": 2322,
+      "model_id": 1061,
+      "model_file_name": "human_m_daresmatt.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2570.753,
+        -0.4737816,
+        163.5674
+      ],
+      "heading": -1.925286,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1067; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2322 (ModelId=1061, ModelFileName=human_m_daresmatt.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) West-edge model display, not the Snowhill concert. PF1llfCxHoU 42 and -P6KQtIi6bI 48–152 show distinct front musicians and a raised drum kit. DaresConcert areas are at (317,484); the model loops do not separate a shared pivot."
+      }
+    },
+    {
+      "spawn_guid": 100000002323,
+      "legacy_npc_id": 2323,
+      "model_id": 1061,
+      "model_file_name": "human_m_daresmatt.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2570.555,
+        -0.4887011,
+        163.635
+      ],
+      "heading": -1.878151,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1068; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2323 (ModelId=1061, ModelFileName=human_m_daresmatt.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) West-edge model display, not the Snowhill concert. PF1llfCxHoU 42 and -P6KQtIi6bI 48–152 show distinct front musicians and a raised drum kit. DaresConcert areas are at (317,484); the model loops do not separate a shared pivot."
+      }
+    },
+    {
+      "spawn_guid": 100000002327,
+      "legacy_npc_id": 2327,
+      "model_id": 1320,
+      "model_file_name": "human_m_claudio_demarco_incar.agr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2572.367,
+        -0.3173321,
+        167.3628
+      ],
+      "heading": -2.118365,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1072; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2327 (ModelId=1320, ModelFileName=human_m_claudio_demarco_incar.agr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Three identical carless driver shells at one point outside the course. Claudio is the Tank opponent in Frost Ridge game 615 (Global.Text 394034, 394470). No passive encounter or linked vehicle."
+      }
+    },
+    {
+      "spawn_guid": 100000002328,
+      "legacy_npc_id": 2328,
+      "model_id": 1320,
+      "model_file_name": "human_m_claudio_demarco_incar.agr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2572.367,
+        -0.3173321,
+        167.3628
+      ],
+      "heading": -2.118365,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1073; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2328 (ModelId=1320, ModelFileName=human_m_claudio_demarco_incar.agr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Three identical carless driver shells at one point outside the course. Claudio is the Tank opponent in Frost Ridge game 615 (Global.Text 394034, 394470). No passive encounter or linked vehicle."
+      }
+    },
+    {
+      "spawn_guid": 100000002329,
+      "legacy_npc_id": 2329,
+      "model_id": 1320,
+      "model_file_name": "human_m_claudio_demarco_incar.agr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2572.367,
+        -0.3173321,
+        167.3628
+      ],
+      "heading": -2.118365,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1074; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2329 (ModelId=1320, ModelFileName=human_m_claudio_demarco_incar.agr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) Three identical carless driver shells at one point outside the course. Claudio is the Tank opponent in Frost Ridge game 615 (Global.Text 394034, 394470). No passive encounter or linked vehicle."
+      }
+    },
+    {
+      "spawn_guid": 100000003719,
+      "legacy_npc_id": 3719,
+      "model_id": 1058,
+      "model_file_name": "sg_dares_instruments_amp_02.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2598.258,
+        -2.940126,
+        402.0997
+      ],
+      "heading": 0.991371,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2398; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3719 (ModelId=1058, ModelFileName=sg_dares_instruments_amp_02.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) West-edge model display, not the Snowhill concert. PF1llfCxHoU 42 and -P6KQtIi6bI 48–152 show distinct front musicians and a raised drum kit. DaresConcert areas are at (317,484); the model loops do not separate a shared pivot."
+      }
+    },
+    {
+      "spawn_guid": 100000003720,
+      "legacy_npc_id": 3720,
+      "model_id": 1059,
+      "model_file_name": "human_m_daresben.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2598.258,
+        -2.940126,
+        402.0997
+      ],
+      "heading": 0.991371,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2399; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3720 (ModelId=1059, ModelFileName=human_m_daresben.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) West-edge model display, not the Snowhill concert. PF1llfCxHoU 42 and -P6KQtIi6bI 48–152 show distinct front musicians and a raised drum kit. DaresConcert areas are at (317,484); the model loops do not separate a shared pivot."
+      }
+    },
+    {
+      "spawn_guid": 100000003721,
+      "legacy_npc_id": 3721,
+      "model_id": 1060,
+      "model_file_name": "human_m_daresmartin.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2598.258,
+        -2.940126,
+        402.0997
+      ],
+      "heading": 0.991371,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2400; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3721 (ModelId=1060, ModelFileName=human_m_daresmartin.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) West-edge model display, not the Snowhill concert. PF1llfCxHoU 42 and -P6KQtIi6bI 48–152 show distinct front musicians and a raised drum kit. DaresConcert areas are at (317,484); the model loops do not separate a shared pivot."
+      }
+    },
+    {
+      "spawn_guid": 100000003722,
+      "legacy_npc_id": 3722,
+      "model_id": 1061,
+      "model_file_name": "human_m_daresmatt.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2598.258,
+        -2.940126,
+        402.0997
+      ],
+      "heading": 0.991371,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2401; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3722 (ModelId=1061, ModelFileName=human_m_daresmatt.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) West-edge model display, not the Snowhill concert. PF1llfCxHoU 42 and -P6KQtIi6bI 48–152 show distinct front musicians and a raised drum kit. DaresConcert areas are at (317,484); the model loops do not separate a shared pivot."
+      }
+    },
+    {
+      "spawn_guid": 100000003723,
+      "legacy_npc_id": 3723,
+      "model_id": 1062,
+      "model_file_name": "bw_boombox_01.adr",
+      "name": null,
+      "name_string_id": null,
+      "position": [
+        -2598.258,
+        -2.940126,
+        402.0997
+      ],
+      "heading": 0.991371,
+      "capture_match": null,
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2402; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3723 (ModelId=1062, ModelFileName=bw_boombox_01.adr, NameId=None)."
+        }
+      ],
+      "position_w": null,
+      "retired": {
+        "kind": "reconstructed",
+        "evidence": "(R) West-edge model display, not the Snowhill concert. PF1llfCxHoU 42 and -P6KQtIi6bI 48–152 show distinct front musicians and a raised drum kit. DaresConcert areas are at (317,484); the model loops do not separate a shared pivot."
       }
     }
   ]

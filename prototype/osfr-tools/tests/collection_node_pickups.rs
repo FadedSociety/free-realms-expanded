@@ -14,6 +14,8 @@
 //! opening package plus a definition for every water-pool drop; node, catalogue and coin
 //! content are the repository's `data/content` unless a test builds a minimal NPC package.
 
+#[path = "common/adventurer.rs"]
+mod adventurer;
 #[path = "common/field_battle_fixture.rs"]
 mod field_battle_fixture;
 #[path = "support/npc_quest_chain.rs"]
@@ -406,6 +408,182 @@ fn dungeon_materials_follow_the_active_job_and_cannot_be_replayed() {
     }
 }
 
+fn collect_junk(
+    game: &mut Gameplay, now: &mut u64, rolls: &mut GatheringNodes, site: &NodeActor, item: u32,
+) {
+    let who = at(site.position);
+    *now += 301_000;
+    game.tick(&who, *now).unwrap();
+    let seed = (0..4096).find(|&seed| {
+        rolls.seed_rolls(seed);
+        rolls.collect_item(site.guid) == Some(item)
+    }).expect("component should be in this pool");
+    game.seed_collection_rolls(seed);
+    assert!(click(game, site.guid, &who, *now + 10).changed, "item {item}");
+}
+
+#[test]
+fn the_last_bronze_medal_can_complete_silver_and_gold_and_pay_one_reusable_badge() {
+    let fixture = PickupFixture::new("medals");
+    fs::copy(bundled().with_file_name("release").join("item-table.json"),
+        fixture.dir().join("item-table.json")).unwrap();
+    let mut game = fixture.load(None);
+    let mut rolls = shipped_nodes();
+    let (common, rare) = (node(586), node(625));
+    let mut now = 1_000;
+    // Leave the Silver and Gold Collection Medals for their predecessor's reward.
+    for first in [3863, 3855, 3847] {
+        for item in first..first + 8 {
+            if matches!(item, 3866 | 3858 | 3854) { continue; }
+            let site = if item - first < 6 { &common } else { &rare };
+            collect_junk(&mut game, &mut now, &mut rolls, site, item);
+        }
+    }
+    let before = game.state();
+    assert!(!collected(&game, 790) && !collected(&game, 798));
+    collect_junk(&mut game, &mut now, &mut rolls, &rare, 3854);
+    let earned = game.state();
+    assert_eq!(state_delta(&before, &earned), [(3854, 1), (3858, 1), (3866, 1), (55831, 1)]);
+    let mut again = fixture.load(Some(earned));
+    let ledger = again.state().progression_extras.unwrap().collections;
+    for set in [108, 109, 110] { assert!(ledger.is_completed(set)); }
+    collect_junk(&mut again, &mut now, &mut rolls, &rare, 3854);
+    assert_eq!(counts(&again.inventory_state().items).get(&55831), Some(&1));
+}
+
+fn earn_keys(
+    game: &mut Gameplay, now: &mut u64, first: u32, first_entry: i32, key: i32,
+) {
+    let mut rolls = shipped_nodes();
+    let common = node(586);
+    let rare = node(625);
+    // Pick the eight components from the shipped junkpiles. Pin only the server roll.
+    for i in 0..8 {
+        let site = if i < 6 { &common } else { &rare };
+        collect_junk(game, now, &mut rolls, site, first + i);
+        assert!(collected(game, first_entry + i as i32), "item {}", first + i);
+        let total = counts(&game.inventory_state().items).get(&key).copied().unwrap_or(0);
+        assert_eq!(total, u32::from(i == 7), "key {key}");
+        if i == 6 && key == 30551 {
+            let locked = click(game, 100_000_103_345, &at([519.69, 50.145, 404.455]), *now + 20);
+            assert!(!locked.changed && said(&locked.replies, "You must have a key"));
+        }
+    }
+}
+
+#[test]
+fn each_region_needs_its_own_key_and_fits_the_original_outfit() {
+    let fixture = PickupFixture::new("explorer-regions");
+    fs::copy(bundled().with_file_name("release").join("item-table.json"),
+        fixture.dir().join("item-table.json")).unwrap();
+    let chests = [
+        (3730, 662, 30550, 100_000_103_001, [-904.6, -44.063, 334.6],
+            &[15319, 17212, 17367, 17615, 17817, 18245][..],
+            &[15319, 15563, 16056, 16241, 16454, 16795][..]),
+        (3738, 670, 30551, 100_000_103_345, [519.69, 50.145, 404.455],
+            &[15334, 17226, 17382, 17630, 17832, 18260][..],
+            &[15334, 15578, 16071, 16256, 16469, 16810][..]),
+        (23539, 1414, 30552, 100_000_103_411, [84.5, -30.0, 2791.5],
+            &[15280, 17267, 17459, 17647, 17931, 18021][..],
+            &[15280, 15375, 15750, 16207, 16480, 16510][..]),
+        (23547, 1422, 30553, 100_000_103_438, [-2304.0, -33.3, 1280.0],
+            &[15277, 17264, 17456, 17644, 17928, 18018][..],
+            &[1454, 15277, 15372, 15747, 16204, 16477, 16507][..]),
+        (23555, 1430, 30554, 100_000_103_457, [-660.7, -46.61, -1093.0],
+            &[15254, 16276, 17157, 17306, 17692, 17792, 18220][..],
+            &[15254, 15663, 15789, 16276, 16705, 17792][..]),
+        (23563, 1438, 27925, 100_000_094_130, [-979.0, 5.575, 331.0],
+            &[15247, 16269, 17150, 17299, 17685, 17785, 18213][..],
+            &[15247, 15656, 15782, 16269, 16698, 17785][..]),
+    ];
+    // Two locks at a time: the first key cannot open the second chest, and neither
+    // opening can overwrite the other receipt or delayed removal on the same player.
+    for pair in chests.chunks_exact(2) {
+        let mut game = fixture.load(None);
+        let mut now = 1_000;
+        for &(first, entry, key, guid, pos, _, _) in pair {
+            let denied = click(&mut game, guid, &at(pos), now + 20);
+            assert!(said(&denied.replies, "You must have a key"));
+            earn_keys(&mut game, &mut now, first, entry, key);
+        }
+        for gender in [1, 2] {
+            let mut identity = adventurer::identity(fixture.dir());
+            identity.gender = gender;
+            let mut player = fixture.load(Some(game.state()));
+            player.apply_identity(&identity).unwrap();
+            let mut time = 200;
+            for &(_, _, _, guid, pos, boys, girls) in pair {
+                let before = player.state();
+                let out = click(&mut player, guid, &at(pos), time);
+                assert!(out.changed, "chest {guid}, gender {gender}");
+                let wanted = if gender == 1 { boys } else { girls };
+                assert!(state_delta(&before, &player.state()).into_iter().eq(wanted.iter().map(|&id| (id, 1))));
+                time += 100;
+            }
+            let mut again = fixture.load(Some(player.state()));
+            again.apply_identity(&identity).unwrap();
+            for &(_, _, _, guid, pos, _, _) in pair {
+                time += 100;
+                let replay = click(&mut again, guid, &at(pos), time);
+                assert!(!replay.changed && said(&replay.replies, "already opened this chest"));
+            }
+        }
+    }
+}
+
+#[test]
+fn fancy_keys_unlock_the_snowhill_outfit_once_not_the_playground_prize() {
+    const CHEST: u64 = 100_000_103_345;
+    const KEY: i32 = 30551;
+    let fixture = PickupFixture::new("snowhill-explorer");
+    fs::copy(bundled().with_file_name("release").join("item-table.json"),
+        fixture.dir().join("item-table.json")).unwrap();
+    let mut game = fixture.load(None);
+    let hill = at([519.69, 50.145, 404.455]);
+    let mut now = 1_000;
+    let denied = click(&mut game, CHEST, &hill, now);
+    assert!(said(&denied.replies, "You must have a key to open this chest."));
+    assert!(!denied.changed);
+    earn_keys(&mut game, &mut now, 3738, 670, KEY);
+    let earned = game.state();
+    for (gender, pieces) in [
+        (1, [15334, 17226, 17382, 17630, 17832, 18260]),
+        (2, [15334, 15578, 16071, 16256, 16469, 16810]),
+    ] {
+        let mut identity = adventurer::identity(fixture.dir());
+        identity.gender = gender;
+        let mut player = fixture.load(Some(earned.clone()));
+        player.apply_identity(&identity).unwrap();
+        let before = player.state();
+        let mut full = before.clone();
+        fill_inventory(&mut full);
+        let mut packed = fixture.load(Some(full));
+        packed.apply_identity(&identity).unwrap();
+        let packed_before = packed.state();
+        let refused = click(&mut packed, CHEST, &hill, 100);
+        assert!(said(&refused.replies, "Your bag is full"));
+        assert_eq!(packed.state(), packed_before);
+        let far = click(&mut player, CHEST, &at([519.69, 50.145, 454.455]), 200);
+        assert!(!far.changed);
+        let paid = click(&mut player, CHEST, &hill, 300);
+        assert!(paid.changed && !removed(&paid.replies, CHEST));
+        assert_eq!(state_delta(&before, &player.state()), pieces.map(|id| (id, 1)));
+        assert_eq!(before.inventory.coins, player.inventory_state().coins);
+        let replay = raw_click(&mut player, CHEST, &hill, 301);
+        assert!(said(&replay.replies, "already opened this chest"));
+        assert!(!replay.changed);
+        let glow = player.tick(&hill, 1_900).unwrap();
+        assert!(glow.replies.iter().any(|p| p.starts_with(&[35, 0, 16, 0])));
+        assert!(removed(&player.tick(&hill, 4_300).unwrap().replies, CHEST));
+        assert!(added(&player.tick(&hill, 15_300).unwrap().replies, CHEST));
+        let paid_state = player.state();
+        let mut again = fixture.load(Some(paid_state.clone()));
+        again.apply_identity(&identity).unwrap();
+        let repeat = click(&mut again, CHEST, &hill, 86_400_300);
+        assert!(said(&repeat.replies, "already opened this chest"));
+        assert_eq!(paid_state.inventory, again.state().inventory);
+    }
+}
 #[test]
 fn a_jobless_player_gets_the_pinned_item_and_its_entry_through_the_real_click() {
     let fixture = PickupFixture::new("collect-node");

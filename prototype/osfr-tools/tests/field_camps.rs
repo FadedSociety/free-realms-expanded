@@ -27,6 +27,7 @@ use field_camp_centres::VERIFIED_CENTRES;
 use field_enemy_fixture::Fixture as EngineFixture;
 use npc_quest_chain::{ADVENTURER, CHARACTER, character_at_for, content_dir, read_json};
 use osfr_tools::gameplay::Gameplay;
+use osfr_tools::startup_world::parse_add_npc;
 use quest_marker_packets::spawn_index;
 use scratch::Scratch;
 use serde_json::{Value, json};
@@ -101,6 +102,33 @@ fn rig() -> (mining_quest_chain::Fixture, Gameplay) {
     (fixture, game)
 }
 
+#[test]
+fn kaboomers_supply_the_smith_without_a_quest_but_sandscales_do_not() {
+    let fixture = mining_quest_chain::Fixture::new();
+    let content = content_dir();
+    for file in ["field_kill_rewards.json", "loot_tables.json"] {
+        fs::copy(content.join(file), fixture.path().join(file)).unwrap();
+    }
+    fs::copy(
+        content.with_file_name("release").join("item-table.json"),
+        fixture.path().join("item-table.json"),
+    ).unwrap();
+    let mut game = fixture.game(BRAWLER, &[ADVENTURER, BRAWLER]);
+    let shinies = |game: &Gameplay| -> u32 {
+        game.inventory_state().items.iter()
+            .filter(|item| item.definition_id == 18173)
+            .map(|item| item.count)
+            .sum()
+    };
+    let mut now = 1_000;
+    assert_eq!(shinies(&game), 0);
+    for (guid, total) in [(100_000_003_888, 0), (100_000_003_936, 1), (100_000_003_937, 2)] {
+        let at = game.known_actors(&character_at_for(CHARACTER, 0, home(guid)))
+            .into_iter().find(|a| a.guid == guid).unwrap().position;
+        assert!(npc_quest_chain::kill_field_enemy(&mut game, at, guid, &mut now));
+        assert_eq!(shinies(&game), total, "after defeating {guid}");
+    }
+}
 #[test]
 fn the_sandscale_camp_fights_and_respawns() {
     let camp = sandscale();
@@ -188,7 +216,9 @@ fn sarkins_defense_requires_real_defeats_and_stops_when_the_quest_ends() {
 #[test]
 fn camp_bodies_are_no_longer_drawn_as_friendly_actors() {
     let camps = camps();
-    let guids: Vec<u64> = camps.iter().flat_map(members).collect();
+    let guids: Vec<u64> = camps.iter()
+        .filter(|c| c["shore_fight"]["passive_outside"] != true)
+        .flat_map(members).collect();
     assert!(guids.len() > 300, "the routed census records");
 
     // Control: without the camp file the same bodies are friendly actors.
@@ -221,13 +251,9 @@ fn every_named_enemy_body_is_routed_unless_it_belongs_elsewhere() {
         "Evil Postman", // The river-fork body starts Return to Sender.
         // L1193: the Legacy body 4115 is the Thugawug Thug! battle's starter (entrances.json).
         "Thugawug Thug!",
-        "Ninja Apprentice",
         "Robgoblin Tinkerer",
         "Robgoblin Mechanic",
         "Robgoblin Shinyseeker",
-        "Mini Necrowart Zombie",
-        "Jintaka",
-        "King of Low Tide",
         "Three of Three",
     ];
     // The census's named enemy records this task routes.
@@ -241,10 +267,16 @@ fn every_named_enemy_body_is_routed_unless_it_belongs_elsewhere() {
         "Sandscale Water Seeker",
         "Cultist Initiate",
         "Fairy Cultist",
+        "Monsterous Necrowart",
         "Cray Snapper",
         "Cray Bubbler",
         "Ghost Ninja",
+        "King of Low Tide",
         "Ghost Ninja Striker",
+        "Ninja Apprentice",
+        "Ninja Ambusher",
+        "Ninja Deceiver",
+        "Jintaka",
         "Floren Leafling",
         "Floren Defender",
         "Bitterleaf",
@@ -275,6 +307,10 @@ fn every_named_enemy_body_is_routed_unless_it_belongs_elsewhere() {
         if matches!(name, "Hooligan" | "Skullz Roughrider") {
             let own_row = field["enemies"].as_array().unwrap().iter().any(|r| r["guid"] == *guid);
             assert_ne!(own_row, taken.contains(guid), "{guid} needs exactly one field owner");
+        }
+        // The cave pack uses 3217; the pair outside uses 73 and has no field role here.
+        if name == "Mini Necrowart Zombie" {
+            assert_eq!(taken.contains(guid), row["model_id"] == 3217, "Mini {guid}");
         }
         if routed.contains(&name) {
             seen.insert(name);
@@ -327,7 +363,7 @@ fn camps_keep_to_their_places_in_the_level_bands() {
     );
     let groups = field["spawn_groups"].as_array().unwrap();
     // Each shipped field actor: its level band (its group's, else its own level) and place.
-    let existing: Vec<(u64, u64, [f32; 2])> = field["enemies"]
+    let existing: Vec<_> = field["enemies"]
         .as_array()
         .unwrap()
         .iter()
@@ -342,10 +378,11 @@ fn camps_keep_to_their_places_in_the_level_bands() {
                     g["level_band"][1].as_u64().unwrap(),
                 ]
             });
-            (lo, hi, xz(&row["position"]))
+            (lo, hi, xz(&row["position"]), row, group)
         })
         .collect();
     let distance = |a: [f32; 2], b: [f32; 2]| (a[0] - b[0]).hypot(a[1] - b[1]);
+    let shipped = EngineFixture::shipped().load();
     let camps = camps();
     for camp in &camps {
         let level = camp["level"].as_u64().unwrap();
@@ -363,15 +400,35 @@ fn camps_keep_to_their_places_in_the_level_bands() {
                     );
                 }
             }
-            for (lo, hi, other) in &existing {
+            for (lo, hi, other, row, group) in &existing {
                 if *lo > level + 2 || level > hi + 2 {
-                    // The shipped field actors share the camps' 12 m leash and 8 m aggro.
                     let need = leash + leash + aggro + CHASE_MARGIN;
-                    assert!(
-                        distance(at, *other) >= need,
-                        "level {level} body {guid} is {:.1} m from a band {lo}-{hi} camp",
-                        distance(at, *other)
-                    );
+                    let horizontal = distance(at, *other);
+                    if horizontal >= need { continue; }
+                    // Stacked caves overlap in XZ. A gated actor on a different
+                    // floor must still be outside actual 3-D pursuit range, even
+                    // when the visiting player has unlocked the fight.
+                    let from = home(guid);
+                    let height = (from[1] - row["position"][1].as_f64().unwrap() as f32).abs();
+                    let pursuit = group.and_then(|g| g["leash_radius"].as_f64()).unwrap_or(f64::INFINITY) as f32;
+                    let quests = row["quest_ids"].as_array();
+                    assert!(quests.is_some_and(|ids| !ids.is_empty()) && height > aggro
+                        && horizontal.hypot(height) > pursuit,
+                        "level {level} body {guid} is {horizontal:.1} m from band {lo}-{hi} with {height:.1} m height difference");
+                    let id = row["guid"].as_u64().unwrap();
+                    let mut e = shipped.clone();
+                    e.set_player_job(BRAWLER, 20);
+                    e.on_zone_ready(BRAWLER, 0).unwrap();
+                    let mut live = e.take_shared_fields().unwrap();
+                    let active = quests.unwrap().iter().map(|q| q.as_u64().unwrap() as u32).collect();
+                    live.set_active_quests(&active, &BTreeSet::new());
+                    let mut p = e.field_participant(101, live.position(id).unwrap(), true);
+                    p.known_npcs = Some(BTreeSet::from([id]));
+                    e.shared_motion(&mut live, std::slice::from_ref(&p), 10_000, 100).unwrap();
+                    assert_eq!(live.target(id), Some(101), "the gated enemy must actually engage");
+                    p.position = from;
+                    let (_, damage) = e.shared_motion(&mut live, &[p], 11_500, 100).unwrap();
+                    assert!(damage.is_empty() && live.target(id).is_none(), "chased onto {guid}'s floor");
                 }
             }
         }
@@ -429,13 +486,35 @@ fn a_refused_camp_file_changes_nothing() {
 }
 
 #[test]
+fn camp_spawns_keep_individual_legacy_headings() {
+    let mut engine = EngineFixture::shipped().load();
+    engine.load_field_camps(&content_dir()).unwrap();
+    let field = engine.take_shared_fields().unwrap();
+
+    // Two Ghost Dwarves in the same camp face different directions.
+    let guids = [100_000_001_496, 100_000_001_497];
+    let headings = guids.map(|guid| EXTRAS[&guid]["heading"].as_f64().unwrap() as f32);
+    assert_ne!(headings[0], headings[1]);
+    for (guid, heading) in guids.into_iter().zip(headings) {
+        let packets = field.initialization(guid).unwrap();
+        let spawn = parse_add_npc(&packets[spawn_index(&packets, guid).unwrap()]).unwrap();
+        let (x, z) = heading.sin_cos();
+        assert_eq!(spawn.rotation, [x, 0.0, z, 0.0], "body {guid}");
+    }
+}
+
+#[test]
 fn camps_load_once_and_survive_a_field_reload() {
     let root = camp_root(|_| {});
     let mut engine = EngineFixture::shipped().load();
     let field_rows = engine.field_guids().len();
     engine.load_field_camps(root.path()).unwrap();
     let camps = camps();
-    let camp_rows: usize = camps.iter().map(|camp| members(camp).count()).sum();
+    let camp_rows: usize = camps.iter().map(|camp| {
+        let shore = &camp["shore_fight"];
+        let paired = shore.is_object() && shore["passive_outside"] != true;
+        members(camp).count() * if paired { 2 } else { 1 }
+    }).sum();
     assert_eq!(engine.field_guids().len(), field_rows + camp_rows);
     // Loading the same camps again would stack duplicates: refused.
     assert!(engine.load_field_camps(root.path()).is_err());

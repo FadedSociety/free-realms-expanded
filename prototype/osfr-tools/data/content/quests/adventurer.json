@@ -1753,12 +1753,12 @@
           "evidence": "(R) T465 exclusion 3000020<->3000022, transitive: neither source pairs Highroad with Stillwater."
         },
         {
-          "kind": "wiki",
-          "evidence": "end_text_string_id 116463: the page's closing line, a client locale id (lab/references/quest-table-20261102/quests.json wiki:fr_quest_introduce_yourself_422b12)."
+          "kind": "video",
+          "evidence": "fktAs_GRrjM at 56s: Raina Rush's Introduce Yourself turn-in shows Global.Text 104100 about her fans and autographs. At 58s she offers The Burden of Fame separately."
         }
       ],
       "enabled": true,
-      "end_text_string_id": 116463
+      "end_text_string_id": 104100
     },
     {
       "id": 3000021,
@@ -1858,11 +1858,11 @@
           "evidence": "T465 exclusion 3000021<->3000022: lab/references/freerealms-wiki/wikitext/8990-23969-57192e22bb75.wiki line 1, 'When you complete one, the other quest becomes unavailable for that player'; the page names the Cobblestone version (Samantha to Ricky Danger) and the Stillwater version (Valerie to Francis Panic)."
         },
         {
-          "kind": "wiki",
-          "evidence": "end_text_string_id 116463: the page's closing line, a client locale id (lab/references/quest-table-20261102/quests.json wiki:fr_quest_introduce_yourself_422b12)."
+          "kind": "video",
+          "evidence": "CRhgVPzBnCg at 2314-2316s: Ricky Danger's Introduce Yourself turn-in shows Global.Text 94388 about the lamp post and fixing his kart. At 2342s he offers Call the Crew! separately."
         }
       ],
-      "end_text_string_id": 116463
+      "end_text_string_id": 94388
     },
     {
       "id": 3000022,
@@ -2598,7 +2598,7 @@
           "npc_id": 9500004865,
           "lines": [
             {
-              "text_id": 140666
+              "text_id": 393178
             }
           ],
           "source": [
@@ -2607,8 +2607,8 @@
               "evidence": "140672 'Confront the Chugawug by Jacque's cafe'; 140671 'Papers'."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) A88 14.3 (lead, 2026-12-08): Bertaboo's line is 140666 '*grrrr...*', the growl in this quest's own string block (140647-140685, just before Pux's line 140667). 140671 'Papers' sits between two step texts and reads as a label, not speech."
+              "kind": "client",
+              "evidence": "393178: the waitress answers the accusation about the old Chugawug guards, referencing Pux. This leads directly to his 393180 reply."
             },
             {
               "kind": "wiki",
@@ -2632,11 +2632,16 @@
           "source": [
             {
               "kind": "client",
-              "evidence": "140685 'Return to Pux'."
+              "evidence": "140685 Return to Pux. 393180: Pux recognizes the waitress and hands over his number; Quills acknowledges the appointment slip in 140675."
             },
             {
               "kind": "wiki",
               "evidence": "fr_quest:Take_a_Number: 'Return to Pux'."
+            }
+          ],
+          "lines": [
+            {
+              "text_id": 393180
             }
           ]
         },
@@ -3235,48 +3240,154 @@
           "id": 1,
           "zone_id": 0,
           "position": [
-            -487.5454,
-            -75.8251,
-            2242.396
+            -863.0691,
+            -50.1183,
+            1693.511
           ],
-          "radius": 8.0,
-          "text_string_id": 90727,
+          "radius": 3.0,
+          "text_string_id": 90740,
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Adventurer.md: Quest line > Part E. Chapter 1 (22 quests), row E5 'Scout out Briarwood and return to Geoffrey with what you learn.' (client description 90727); title id cell ucdt 124479101 / ugdt 3805276719."
+              "evidence": "Global.Text 90740: Scout the entrance of the Hedge Maze."
             },
             {
-              "kind": "legacy-data",
-              "evidence": "data/content/npcs/briarwood.json record npc_id 9500000209 (Sergeant Cargug): placement 'legacy_data', zone 'Briarwood' (zone_id 2), position [-487.5454, -75.8251, 2242.396], roles ['quest_giver'], model 'chugawug_m_sergeantcargug.adr'. world::NpcVisibility draws every positioned legacy_data row in the open-world zone 0 at this authored position."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T377: the scout target is the shipped Sergeant Cargug quest-hub row's own standing point copied verbatim; 8.0 m is the existing T279 authored visit radius. This is a standable NPC hub, not a poi_anchor/unanchored row and not a new coordinate."
+              "kind": "video",
+              "evidence": "ry1nzdYrPKM 00:04–10: Freidi on the right near the flaming bowls."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T403 goal text Global.Text 90727 'Scout out Briarwood and return to Geoffrey with what you learn.': the quest description cited by this objective (the guide row E5 text); the 90726 block has no separate scout goal line."
+              "evidence": "(R) Walkable midpoint of braziers 1254795801/5802, FabledRealms_24_-16.gcnk. Trigger extent estimated; the video shows the route, not credit."
             }
           ]
         },
         {
           "kind": "talk_to_npc",
           "id": 2,
+          "npc_id": 9500000133,
+          "text_string_id": 90742,
+          "lines": [
+            {
+              "text_id": 91225
+            }
+          ],
+          "complete_after_dialogue": true,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90742: Speak to Freidi near the Hedge Maze entrance. Darkthorne dialogue 91225."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Freidi names the creator of the maze; 91224 variant Friedi before 91225, plate 73516. Speaker attribution and Continue based on clue order; not a filmed click."
+            }
+          ]
+        },
+        {
+          "kind": "visit_position",
+          "id": 3,
+          "zone_id": 0,
+          "position": [
+            -817.5608,
+            -52.5067,
+            1912.6678
+          ],
+          "radius": 3.0,
+          "text_string_id": 90748,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90748: Scout the east exit of the Hedge Maze."
+            },
+            {
+              "kind": "video",
+              "evidence": "ry1nzdYrPKM 01:26–32: Driple and Spano flank the opening."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Two metres downhill of the pair on the path. Trigger extent estimated; the video shows the route, not credit."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "npc_id": 9500000199,
+          "text_string_id": 90750,
+          "lines": [
+            {
+              "text_id": 91229
+            }
+          ],
+          "complete_after_dialogue": true,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90750: Speak to Private Spano near the east exit. Darkthorne dialogue 91229."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Spano warns about the army, not his ambient reply to Driple. Speaker attribution and Continue based on clue order; not a filmed click."
+            }
+          ]
+        },
+        {
+          "kind": "visit_position",
+          "id": 5,
+          "zone_id": 0,
+          "position": [
+            -671.2023,
+            -51.3755,
+            1829.59
+          ],
+          "radius": 5.0,
+          "text_string_id": 90752,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90752: Scout the northeast exit of the Hedge Maze."
+            },
+            {
+              "kind": "video",
+              "evidence": "_8sxufKGlTE 01:14–16, 0mJBW1a0EIc 01:34–38: Grimple and Yorble flank the path."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Guard midpoint by FabledRealms.map edge 590–589; FabledRealms_28_-12.gcnk ground. Trigger extent estimated; the video shows the route, not credit."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "npc_id": 9600000323,
+          "text_string_id": 90763,
+          "lines": [
+            {
+              "text_id": 91233
+            }
+          ],
+          "complete_after_dialogue": true,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90763: Speak to Private Grimple near the northeast exit. Darkthorne dialogue 91233."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Grimple speaks of marching, distinct from the exchange with Yorble. Speaker attribution and Continue based on clue order; not a filmed click."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 7,
           "npc_id": 9000000330,
           "text_string_id": 90636,
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Adventurer.md row E5 ends with the return to Geoffrey; the end text 90728 is his reply after the scout, and the giver is NPC 9000000330."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T377: the final step is an ordinary talk_to_npc to the giver, the same shape as T279/T330's hand-in."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T403 goal text Global.Text 90636 'Return to Geoffrey in the Royal Palace': Geoffrey's Royal Palace return line, cited by 3000032 (client 1212212727) in the same chapter."
+              "evidence": "Global.Text 90636: report to Geoffrey in the Royal Palace."
             }
           ]
         }
@@ -3322,28 +3433,16 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T377: E5's goals are the shipped Sergeant Cargug row standing point (npcs/briarwood.json:9500000209) and the return Talk to Geoffrey; no coordinate, spawn or objective kind is invented. E2 (3000030) and E3 (3000031) remain disabled/hollow because their backfilled text describes gathering Ammi Lilies, and no Ammi Lily item or resource exists in the shipped content; this record chains from the playable E4 (3000032) instead and is a later slice."
+          "kind": "wiki",
+          "evidence": "Fanbyte Chapter 1: Rumors of Briarwood, 2018e3: pass each opening, speak to Freidi, Spano and Grimple in order, then report to Geoffrey. Compass labels differ; use the client goals."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 90725–28 offer and return, 90740 through 90763 scout and guard goals."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E4; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T377: the guide's E5 reward cell is unknown; the row uses the W110/T202 small-referral fallback: 8 coins and 20 Adventurer (profile 1) job XP, no item."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T377: ENABLED as the fourth playtest story beat after 3000032. All ids, text, targets and the reward are existing content or shipped rows; this record adds no NPC, spawn, item, battle, selector or save field."
+          "evidence": "(R) T377: trigger positions reconstructed on zone 0 terrain; radius not supplied by the original client."
         }
       ],
       "description_string_id": 90727,
@@ -3362,24 +3461,25 @@
         {
           "kind": "talk_to_npc",
           "id": 1,
-          "npc_id": 9500000650,
-          "text_string_id": 438284,
+          "npc_id": 9500000651,
+          "text_string_id": 90778,
+          "lines": [
+            {
+              "text_id": 91245
+            },
+            {
+              "text_id": 91247
+            }
+          ],
+          "complete_after_dialogue": true,
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Adventurer.md: Quest line > Part E. Chapter 1 (22 quests), row E6: intro 90770 'the instructors in Shrouded Glade will have records of training her' and description 90772 'The druids of Shrouded Glade keep detailed records on those whom they train'; the guide marks E6's text match inferred (dagger)."
-            },
-            {
-              "kind": "legacy-data",
-              "evidence": "data/content/npcs/shrouded_glade.json record npc_id 9500000650 (Arch Druid Camellia): placement 'legacy_data', zone 'Shrouded Glade' (zone_id 12), position [103.6414, 69.12641, 1235.769], roles ['quest_giver'], model 'fairy_archdruid_f.adr'. world::NpcVisibility draws it in the open-world zone 0 at this authored position."
+              "evidence": "Global.Text 90778 names Arestol. 91245 and 91247 describe Darkthorne’s study and her twin Ayani; 90773 reacts to that revelation."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) T377: the guide marks E6's client text inferred (dagger), so the objective link to Arch Druid Camellia is reconstructed from the druid-records lead-in. The shipped druid row is the talk target; no new NPC or spawn."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T403 goal text Global.Text 438284 'Speak to Arch Druid Camellia': the client goal line naming the bound target Arch Druid Camellia; this quest's block goal 90778 names Arestol, whom the server does not bind."
+              "evidence": "(R) Two linked replies at one stop; exact Continue timing not filmed."
             }
           ]
         },
@@ -3391,15 +3491,7 @@
           "source": [
             {
               "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Adventurer.md row E6 returns to Geoffrey; the end text 90773 is his debrief, and the giver is NPC 9000000330."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T377: the final step is an ordinary talk_to_npc to the giver."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) T403 goal text Global.Text 90636 'Return to Geoffrey in the Royal Palace': Geoffrey's Royal Palace return line, cited by 3000032 (client 1212212727) in the same chapter."
+              "evidence": "Global.Text 90636: report to Geoffrey in the Royal Palace."
             }
           ]
         }
@@ -3445,34 +3537,23 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) T377: E6's target links are shipped rows: Arch Druid Camellia (npcs/shrouded_glade.json:9500000650) for the druid records and Geoffrey for the return. The guide marks the client text inferred (dagger), so the objective link is tagged on the objective itself."
+          "kind": "wiki",
+          "evidence": "Fanbyte Chapter 1: Shrouded History 1265c373: Arestol, then Geoffrey. No conversation with Arch Druid Camellia."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 90770–73, 90777–78 and 390507 identify the historian, offer, helper and debrief."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E5; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T377: the guide's E6 reward cell is unknown; the row uses the W110/T202 small-referral fallback: 8 coins and 20 Adventurer (profile 1) job XP, no item."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) T377: ENABLED as the fifth playtest story beat after 3000033 (E5). All ids, text and targets are existing content or shipped rows; this record adds no NPC, spawn, item, battle, selector or save field."
+          "evidence": "(R) T377: keep the two existing story stages; the student-records dialogue is assigned to the historian."
         }
       ],
       "description_string_id": 90772,
       "intro_text_string_id": 90770,
       "end_text_string_id": 90773,
-      "enabled": true
+      "enabled": true,
+      "journal_description_string_id": 90777
     },
     {
       "id": 3000035,
@@ -3483,52 +3564,86 @@
       ],
       "objectives": [
         {
-          "kind": "talk_to_npc",
+          "kind": "any_of",
           "id": 1,
+          "count": 1,
+          "alternatives": [
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9500000509,
+              "lines": [
+                {
+                  "text_id": 91249
+                }
+              ]
+            },
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9000000097,
+              "lines": [
+                {
+                  "text_id": 91251
+                }
+              ]
+            },
+            {
+              "kind": "talk_to_npc",
+              "npc_id": 9500000520,
+              "lines": [
+                {
+                  "text_id": 91253
+                }
+              ]
+            }
+          ],
           "text_string_id": 90807,
           "source": [
             {
+              "kind": "client",
+              "evidence": "Global.Text 90797–90807, 91249/51/53: Sanctuary student Nomi, General Glowlight and Quills. Not Darkthorne herself."
+            },
+            {
               "kind": "wiki",
-              "evidence": "Ask about Darkthorne (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_forgotten_princess_66a775)."
+              "evidence": "Fanbyte The Forgotten Princess f6db1195 names Nomi, with Quills reported as an alternative."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One unsuccessful interview before the historian. Glowlight is an alternative, not a mandatory detour. Original selection and order not filmed."
             }
-          ],
-          "npc_id": 9000000067
+          ]
         },
         {
           "kind": "talk_to_npc",
           "id": 2,
-          "text_string_id": 90798,
-          "source": [
+          "npc_id": 9000000205,
+          "text_string_id": 90807,
+          "lines": [
             {
-              "kind": "wiki",
-              "evidence": "Ask Nomi -- Quills was needed, instead of Nomi for me (Malarcio) (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_forgotten_princess_66a775)."
+              "text_id": 91255
+            },
+            {
+              "text_id": 91257
             }
           ],
-          "npc_id": 9500000509
+          "complete_after_dialogue": true,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 90807 (French and German name Sir Whittington), 91255/57: royal suppression and referral to Geoffrey. 90789 confirms the historian."
+            }
+          ]
         },
         {
           "kind": "talk_to_npc",
           "id": 3,
-          "text_string_id": 90807,
-          "source": [
-            {
-              "kind": "wiki",
-              "evidence": "Ask Sir Whittington (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_forgotten_princess_66a775)."
-            }
-          ],
-          "npc_id": 9000000205
-        },
-        {
-          "kind": "talk_to_npc",
-          "id": 4,
+          "npc_id": 9000000330,
           "text_string_id": 90636,
           "source": [
             {
-              "kind": "wiki",
-              "evidence": "Return to Geoffrey in the Royal Palace (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_forgotten_princess_66a775)."
+              "kind": "client",
+              "evidence": "Global.Text 90636: report to Geoffrey in the Royal Palace."
             }
-          ],
-          "npc_id": 9000000330
+          ]
         }
       ],
       "rewards": [
@@ -3568,30 +3683,19 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E6; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+          "kind": "wiki",
+          "evidence": "Fanbyte The Forgotten Princess f6db1195: Sanctuary enquiry, Sir Whittington, report to Geoffrey, 26 coins and 225 stars."
         },
         {
           "kind": "client",
-          "evidence": "Closing line from the client's own quest block: title 90787 + 2 = 90789, a quest_dialog line that reads as the turn-in reply (lead read, A23)."
+          "evidence": "Global.Text 90786/87/89/94 offer and closing; 90797 helper, 390513 active reminder."
         }
       ],
       "enabled": true,
       "description_string_id": 90794,
       "intro_text_string_id": 90786,
-      "end_text_string_id": 90789
+      "end_text_string_id": 90789,
+      "journal_description_string_id": 90797
     },
     {
       "id": 3000036,
@@ -3602,17 +3706,30 @@
       ],
       "objectives": [
         {
-          "kind": "collect_node",
+          "kind": "visit_position",
           "id": 1,
+          "zone_id": 0,
+          "position": [
+            -908.45,
+            -30.1575,
+            1587.6
+          ],
+          "radius": 6.0,
           "text_string_id": 90824,
           "source": [
             {
+              "kind": "client",
+              "evidence": "Global.Text 90823–24: locate the caravan. 90830 is the separate conversation with Vittorio."
+            },
+            {
               "kind": "wiki",
-              "evidence": "Find the merchant caravan (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_find_the_caravan_56e4b2)."
+              "evidence": "Fanbyte 135364 Caravan Map Location and 135363 Caravan screenshot: down from Briarwood Warpstone, turn right. Randall at the loose wheel, Vittorio at the canopy, Dimitri at the open end."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Search by walking onto the wagon verge. Six-meter reach around Vittorio estimated, not a pickup or a filmed trigger radius."
             }
-          ],
-          "node_type": "quest-merchant-caravan",
-          "quantity": 1
+          ]
         },
         {
           "kind": "talk_to_npc",
@@ -3675,34 +3792,20 @@
           "evidence": "(R) quest id 3000036 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte 956260f8, Chapter 1: Find The Caravan!: membership required to begin, Adventurer job. Ordered goals and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E7; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "Global.Text 90823: Locate the merchant caravan that left for Briarwood. Separate from card 90815 and end text 90816."
         }
       ],
       "description_string_id": 90815,
       "intro_text_string_id": 90813,
       "end_text_string_id": 90816,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90823
     },
     {
       "id": 3000037,
@@ -3720,9 +3823,26 @@
             {
               "kind": "wiki",
               "evidence": "Find Sergeant Cargug (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_weapon_shipment_9e92ce)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93662, 93665: Sergeant Cargug during this shipment."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use Continue for each speech; exact menu timing not recorded."
             }
           ],
-          "npc_id": 9500000209
+          "npc_id": 9500000209,
+          "lines": [
+            {
+              "text_id": 93662
+            },
+            {
+              "text_id": 93665
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -3732,9 +3852,23 @@
             {
               "kind": "wiki",
               "evidence": "Bring Cargug's message and gift to Mumpalot in Wugachug (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_weapon_shipment_9e92ce)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 91424: Mumpalot during this shipment."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use Continue for each speech; exact menu timing not recorded."
             }
           ],
-          "npc_id": 9500000988
+          "npc_id": 9500000988,
+          "lines": [
+            {
+              "text_id": 91424
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -3744,9 +3878,23 @@
             {
               "kind": "wiki",
               "evidence": "Return to Sergeant Cargug in Briarwood (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_weapon_shipment_9e92ce)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93668: Sergeant Cargug during this shipment."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use Continue for each speech; exact menu timing not recorded."
             }
           ],
-          "npc_id": 9500000209
+          "npc_id": 9500000209,
+          "lines": [
+            {
+              "text_id": 93668
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -3809,34 +3957,20 @@
           "evidence": "(R) quest id 3000037 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte 8f4a1494, Chapter 1: The Weapon Shipment: membership required to begin, Adventurer job. Ordered goals and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E8; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "Global.Text 90840: Retrieve the weapon shipment from Sergeant Cargug in Briarwood. Separate from card 90836 and end text 90837."
         }
       ],
       "description_string_id": 90836,
       "intro_text_string_id": 90834,
       "end_text_string_id": 90837,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90840
     },
     {
       "id": 3000038,
@@ -3854,9 +3988,23 @@
             {
               "kind": "wiki",
               "evidence": "Find Quartermaster Bargangle (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_armor_shipment_c10f94)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93751: Quartermaster Bargangle during this shipment."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use Continue for each speech; exact menu timing not recorded."
             }
           ],
-          "npc_id": 9500000201
+          "npc_id": 9500000201,
+          "lines": [
+            {
+              "text_id": 93751
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "finish_minigame",
@@ -3866,6 +4014,10 @@
             {
               "kind": "wiki",
               "evidence": "Test the armor (on PS3, Defeat the Practice Dummy with your combat abilities.) (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_armor_shipment_c10f94)."
+            },
+            {
+              "kind": "video",
+              "evidence": "2OACNzhHYME 00:58–01:10: winning Hack ’n’ Slash advances to Speak with Quartermaster Bargangle, even without the bonus."
             }
           ],
           "minigame_id": 79,
@@ -3879,9 +4031,23 @@
             {
               "kind": "wiki",
               "evidence": "Speak with Quartermaster Bargangle (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_the_armor_shipment_c10f94)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 93755: Quartermaster Bargangle during this shipment."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Use Continue for each speech; exact menu timing not recorded."
             }
           ],
-          "npc_id": 9500000201
+          "npc_id": 9500000201,
+          "lines": [
+            {
+              "text_id": 93755
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -3944,34 +4110,20 @@
           "evidence": "(R) quest id 3000038 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte 4bb3a959, Chapter 1: The Armor Shipment: membership required to begin, Adventurer job. Ordered goals and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E9; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "Global.Text 90855: Retrieve the armor shipment from Quartermaster Bargangle in Briarwood. Separate from card 90851 and end text 90852."
         }
       ],
       "description_string_id": 90851,
       "intro_text_string_id": 90849,
       "end_text_string_id": 90852,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90855
     },
     {
       "id": 3000039,
@@ -4042,34 +4194,20 @@
           "evidence": "(R) quest id 3000039 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte a6634fec, Chapter 1: The Small Wooden Box: membership required to begin, Adventurer job. Ordered goals and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E10; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "Global.Text 90866: Find the Briarwood fort guard who has possession of the wooden box. Separate from card 90862 and end text 90863."
         }
       ],
       "description_string_id": 90862,
       "intro_text_string_id": 90860,
       "end_text_string_id": 90863,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90866
     },
     {
       "id": 3000040,
@@ -4167,42 +4305,24 @@
           "evidence": "(R) quest id 3000040 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte 87e0c4, Chapter 1: There's Fungus Among Us!: membership required to begin, Adventurer job. Ordered goals and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+          "kind": "client",
+          "evidence": "Global.Text 90877: Defeat Fungus Golems in the Mushroom Cavern. Separate from card 90873 and end text 90874."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E11; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "kind": "wiki",
+          "evidence": "Fanbyte 87e0c4: Lieutenant Snibug asks 91454 (Yes/No) before he proposes the Mushroom Cavern errand in 90871."
         }
       ],
       "description_string_id": 90873,
       "intro_text_string_id": 90871,
       "end_text_string_id": 90874,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90877
     },
     {
       "id": 3000041,
@@ -4224,6 +4344,10 @@
             {
               "kind": "reconstructed",
               "evidence": "(R) lab/tools/quest_wire.py: 'Amaranthus' is the boss of fight 13007; winning the fight is the step"
+            },
+            {
+              "kind": "video",
+              "evidence": "Hcgd19OT6Pk 00:00: Snibug sends the player to defeat Amaranthus in Bristlewood Glade. Four Vileblooms are a separate bonus."
             }
           ],
           "encounter_id": 13007
@@ -4299,42 +4423,20 @@
           "evidence": "(R) quest id 3000041 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte 3e475e, Chapter 1: It's Business Time: members required to begin, Adventurer, named contacts and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E12; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "kind": "client",
+          "evidence": "Global.Text 90896: Defeat the floren inside of Bristlewood Glade."
         }
       ],
       "description_string_id": 90888,
       "intro_text_string_id": 90886,
       "end_text_string_id": 90889,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90896
     },
     {
       "id": 3000042,
@@ -4364,9 +4466,23 @@
             {
               "kind": "wiki",
               "evidence": "the gift comes from the named NPC, a talk rather than a ground object"
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94228 pickup topic, 94225: Here you go! One Pink Paws Bowl, already gift-wrapped!"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Inferred from the four pickup lines and stock: Florina bowl, Jennifer conditioner, Twiggi food; Bowawow brush by elimination. Exact attribution unconfirmed."
             }
           ],
-          "npc_id": 9500000482
+          "npc_id": 9500000482,
+          "lines": [
+            {
+              "text_id": 94225
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -4388,9 +4504,23 @@
             {
               "kind": "wiki",
               "evidence": "the gift comes from the named NPC, a talk rather than a ground object"
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94228 pickup topic, 94229: Here's some Party Conditioner, already packaged for delivery!"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Inferred from the four pickup lines and stock: Florina bowl, Jennifer conditioner, Twiggi food; Bowawow brush by elimination. Exact attribution unconfirmed."
             }
           ],
-          "npc_id": 9500000247
+          "npc_id": 9500000247,
+          "lines": [
+            {
+              "text_id": 94229
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -4412,9 +4542,23 @@
             {
               "kind": "wiki",
               "evidence": "the gift comes from the named NPC, a talk rather than a ground object"
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94228 pickup topic, 94241: Here's the Massage Brush that was ordered. I took the liberty of wrapping it up for you. I hope that's all right!"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Inferred from the four pickup lines and stock: Florina bowl, Jennifer conditioner, Twiggi food; Bowawow brush by elimination. Exact attribution unconfirmed."
             }
           ],
-          "npc_id": 9500000328
+          "npc_id": 9500000328,
+          "lines": [
+            {
+              "text_id": 94241
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -4436,9 +4580,23 @@
             {
               "kind": "wiki",
               "evidence": "the gift comes from the named NPC, a talk rather than a ground object"
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 94228 pickup topic, 94231: One bag of Super Pet Food, boxed up and ready to go!"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Inferred from the four pickup lines and stock: Florina bowl, Jennifer conditioner, Twiggi food; Bowawow brush by elimination. Exact attribution unconfirmed."
             }
           ],
-          "npc_id": 9500000720
+          "npc_id": 9500000720,
+          "lines": [
+            {
+              "text_id": 94231
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -4515,42 +4673,24 @@
           "evidence": "(R) quest id 3000042 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte 1f2dc1f3, Chapter 1: Pampered Pets: members required to begin, Adventurer, named contacts and payout."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 91468: Pick up gifts for Darkthorne's pets from vendors around Sacred Grove."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E13; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "evidence": "(R) One shopping list, four different suppliers before returning to Snibug. No purchase or forced route documented. Item/speaker matches below inferred, not filmed."
         }
       ],
       "description_string_id": 91465,
       "intro_text_string_id": 91463,
       "end_text_string_id": 91466,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 91468
     },
     {
       "id": 3000043,
@@ -4606,42 +4746,20 @@
           "evidence": "(R) quest id 3000043 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte bb439b9d, Chapter 1: Report to Captain Chugug: members required to begin, Adventurer, named contacts and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) giver name is unresolved or ambiguous; see npcs_unresolved.json for the explicit reference and reason"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E14; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "kind": "client",
+          "evidence": "Global.Text 90909: Speak with Captain Chugug in Briarheart, beyond Tanglewood Fort."
         }
       ],
       "description_string_id": 90905,
       "intro_text_string_id": 90903,
       "end_text_string_id": 90906,
-      "enabled": true
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90909
     },
     {
       "id": 3000044,
@@ -4722,38 +4840,15 @@
           "evidence": "(R) quest id 3000044 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E15; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "kind": "wiki",
+          "evidence": "Fanbyte df8e00c1, Chapter 1: The Empty Box: members required to begin, Adventurer, named contacts and payout."
         }
       ],
       "description_string_id": 93896,
       "intro_text_string_id": 93894,
       "end_text_string_id": 93897,
-      "enabled": true
+      "enabled": true,
+      "members_only": true
     },
     {
       "id": 3000045,
@@ -4773,7 +4868,13 @@
               "evidence": "Return to Geoffrey in the Royal Palace (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_chapter_1_bearer_of_bad_news_e7cbfe)."
             }
           ],
-          "npc_id": 9000000330
+          "npc_id": 9000000330,
+          "lines": [
+            {
+              "text_id": 90915
+            }
+          ],
+          "complete_after_dialogue": true
         }
       ],
       "rewards": [
@@ -4834,38 +4935,24 @@
           "evidence": "(R) quest id 3000045 is a stable batch key; the guide does not provide a numeric server quest id"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
+          "kind": "wiki",
+          "evidence": "Fanbyte 33def5ec, Chapter 1: Bearer of Bad News: members required to begin, Adventurer, named contacts and payout."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+          "kind": "client",
+          "evidence": "Global.Text 90918: Return to Geoffrey in the Royal Palace and break the news."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row E16; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "kind": "client",
+          "evidence": "Global.Text 94243 precedes 90912 at Vittorio. Geoffrey starts with 90915, then rebukes the player in 140467. Both sequences in Fanbyte 33def5ec."
         }
       ],
       "description_string_id": 90914,
       "intro_text_string_id": 90912,
-      "end_text_string_id": 90915,
-      "enabled": true
+      "end_text_string_id": 140467,
+      "enabled": true,
+      "members_only": true,
+      "journal_description_string_id": 90918
     },
     {
       "id": 3000046,
@@ -5380,9 +5467,23 @@
             {
               "kind": "wiki",
               "evidence": "Find Tilda (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_how_to_clean_98dc41)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 391264: Tilda finds the book held for Roxana at Ladyslipper’s request."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Accept the book after Tilda’s one reply; a separate handoff animation or inventory item is not established."
             }
           ],
-          "npc_id": 9500000718
+          "npc_id": 9500000718,
+          "lines": [
+            {
+              "text_id": 391264
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -5443,30 +5544,24 @@
           "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
+          "kind": "wiki",
+          "evidence": "FR_Quest:How_to_Clean (fr_quest_How_to_Clean_3422b5e1): members only after Chapter 1: Rumors of Briarwood. Roxana → Tilda at Druid Academy → Roxana. Baseball Cap and 12 coins."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
+          "kind": "video",
+          "evidence": "kzQwygvZGos 00:00–00:44: How to Clean tracker says “Get the \"How to Clean\" book from Tilda Timidleaf in Shrouded Glade.” with Find Tilda as the goal (391259, 391260)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "kind": "client",
+          "evidence": "Global.Text 391254, 391256: Roxana’s offer and card summary, distinct from the tracker. 391262 is the return goal and 391257 her reply."
         }
       ],
       "description_string_id": 391256,
       "intro_text_string_id": 391254,
       "end_text_string_id": 391257,
-      "enabled": true
+      "enabled": true,
+      "journal_description_string_id": 391259,
+      "members_only": true
     },
     {
       "id": 3000054,
@@ -5788,12 +5883,17 @@
           "kind": "talk_to_npc",
           "id": 1,
           "npc_id": 9500000941,
-          "dialogue_string_id": 94258,
           "text_string_id": 100080,
+          "lines": [
+            {
+              "text_id": 384144,
+              "response_text_id": 4826
+            }
+          ],
           "source": [
             {
-              "kind": "client",
-              "evidence": "'Convince Shakey at the Wildwood Speedway to send the rest of Ricky's pit crew.' (1842066294); Shakey's reply locale 94258 'Tell Ricky I'll come fix his car'"
+              "kind": "video",
+              "evidence": "CRhgVPzBnCg at 2418-2420s: Shakey at Wildwood Speedway says Global.Text 384144 ('Ricky crashed his kart? Again?') with an Exit response (4826). At 2436s the log confirms Call the Crew! credit for talking to Shakey."
             },
             {
               "kind": "client",
@@ -6105,6 +6205,3085 @@
       "intro_text_string_id": 391071,
       "enabled": true,
       "end_text_string_id": 390257
+    },
+    {
+      "id": 3000064,
+      "title_string_id": 5100108,
+      "intro_text_string_id": 5100107,
+      "description_string_id": 5100109,
+      "journal_description_string_id": 5100112,
+      "end_text_string_id": 5100110,
+      "giver_npc_id": 9500000565,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9500000532,
+          "text_string_id": 5100113,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 00:20 and 01:48–01:58: Speak to Sergeant Larkspur, then the injured guard's hand-in outside Sanctuary."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 2,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 01:58–02:00: 2 coins on the expanded card and receipt; the filmed total, not the wiki's 1 coin plus a separate boost."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100107–5100113: The Way of the Wilds, Queensfields referral, Larkspur's reply and helper."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_the_way_of_the_wilds_ccf8b1.html:175–196: Captain Sunspark in Sanctuary after Visiting the Job Center, followed by Bixie Skirmish."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) 3000064–3000070 and their step numbers are local keys. The opening's Job Center handoff is outside the regional prerequisite list. The Seaside directory's Sunspark is the Sanctuary guard at Legacy spawn 2378."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000065,
+      "title_string_id": 441670,
+      "intro_text_string_id": 441669,
+      "description_string_id": 441671,
+      "journal_description_string_id": 441756,
+      "end_text_string_id": 441672,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3000064
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "model_id": 944711,
+          "count": 9,
+          "text_string_id": 441759,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 02:04–03:16: Defeat Bixie Soldiers 0/9 through completion, Eastern Bixie Fields marker."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 944711 is the Queensfields Soldier definition (Global.Text 440711), not a shared Bixie appearance."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 0Xb2hC8365Y 124, 150, 160, 182, 186s: Eastern Bixie Fields remains on open soil while the Soldiers move. Approximate anchor from minimap registration, not a spawn."
+            }
+          ],
+          "field_location": {
+            "name_id": 442487,
+            "position": [
+              -1479,
+              -33.2,
+              255
+            ]
+          }
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000532,
+          "text_string_id": 441765,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 03:16 and 04:10–04:12: Return to Sergeant Larkspur, then Thanks!"
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 44,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 04:12–04:14: 44 coins displayed and paid, versus 22 on the wiki. The receipt is the full grant."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441669–441672: Bixie Skirmish; 441756, 441759 and 441765 are the Queensfields helper and steps."
+        },
+        {
+          "kind": "video",
+          "evidence": "0Xb2hC8365Y 02:00–02:02: Larkspur offers Bixie Skirmish on completion of The Way of the Wilds."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000066,
+      "title_string_id": 441674,
+      "intro_text_string_id": 441673,
+      "description_string_id": 441675,
+      "journal_description_string_id": 441768,
+      "end_text_string_id": 441676,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3000065
+      ],
+      "objectives": [
+        {
+          "kind": "visit_position",
+          "id": 1,
+          "zone_id": 0,
+          "position": [
+            -1581.3,
+            -29.86475,
+            121.7
+          ],
+          "radius": 10.0,
+          "text_string_id": 441769,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 04:46–04:50: Find the missing caravan checks while riding across the burning wreck."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Mean minimap marker fix at 04:40–04:48, with zone_0.hgt ground height. The 10 m radius allows for the mounted pass about 7 m from the marker; retail bounds unknown."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 100000060037,
+          "text_string_id": 5101117,
+          "dialogue_string_id": 5101114,
+          "complete_after_dialogue": true,
+          "lines": [
+            {
+              "text_id": 5101114,
+              "response_text_id": 5101116
+            }
+          ],
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 04:50–05:04: Confront the Mysterious Stranger on the outcrop; one warning and one reply, Um... okay., before cargo becomes active."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 18891, 5101114, 5101116 and 5101117: name, warning, response and goal."
+            }
+          ]
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "node_type": "quest-caravan-cargo-q3000066",
+          "quantity": 3,
+          "text_string_id": 441771,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 05:04–05:40: Collect the remaining cargo 0/3; separate Caravan Cargo cases by the fire, on the rise and in the cleft."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "npc_id": 9500000532,
+          "text_string_id": 441773,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 05:40 and 06:06–06:10: the third case opens Return to Sergeant Larkspur."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 98,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 04:14 and 06:10: 98 coins on the offer and receipt."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441673–441676: Bixie-B-Gone, including Larkspur's three salvaged cases. Helper 441768, objectives 441769, 5101117, 441771 and 441773."
+        },
+        {
+          "kind": "video",
+          "evidence": "0Xb2hC8365Y 04:14–04:16: Larkspur offers the missing caravan quest after Bixie Skirmish."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000067,
+      "title_string_id": 441678,
+      "intro_text_string_id": 441677,
+      "description_string_id": 441679,
+      "journal_description_string_id": 441776,
+      "end_text_string_id": 441680,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3000066
+      ],
+      "objectives": [
+        {
+          "kind": "use_ability",
+          "id": 1,
+          "ability_id": 441989,
+          "target_actor_kind_id": 944711,
+          "count": 5,
+          "text_string_id": 441777,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 06:24–06:48: Spray Bixie Soldiers 0/5 to checked. The untargeted plume on the road does not advance either counter."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 0Xb2hC8365Y 380–426s: Eastern Bixie Fields, same green ring after individual targets change. Registered against the minimap."
+            }
+          ],
+          "field_location": {
+            "name_id": 442487,
+            "position": [
+              -1479,
+              -33.2,
+              255
+            ]
+          }
+        },
+        {
+          "kind": "use_ability",
+          "id": 2,
+          "ability_id": 441989,
+          "target_actor_kind_id": 944712,
+          "count": 5,
+          "text_string_id": 441779,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 06:32–07:08: Spray Bixie Battlemages advances alongside Soldiers, reaching 3/5 before Soldiers complete."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 0Xb2hC8365Y 380–426s: Eastern Bixie Fields, same green ring after individual targets change. Registered against the minimap."
+            }
+          ],
+          "field_location": {
+            "name_id": 442487,
+            "position": [
+              -1479,
+              -33.2,
+              255
+            ]
+          }
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9500000532,
+          "text_string_id": 441781,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 07:08–07:24: both counters checked, sprayer gone, Return to Sergeant Larkspur."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 52,
+          "items": [
+            {
+              "definition_id": 911314,
+              "count": 3,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "0Xb2hC8365Y 07:20–07:22 and 07:28–07:30: Wild Bixie Bomb x3 on the hand-in and receipt."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) 911314 is the item definition for Global.Text 442077, distinct from the temporary sprayer."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 06:10, 07:20 and 07:28: 52 coins and three bombs."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441677–441680: Spray and Play. The offer and goals 441777/441779 specify Soldiers and Battlemages despite 'Warriors' in the details. Eastern Bixie Fields helper 441776."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The slot 4 sprayer seen in 0Xb2hC8365Y 06:16–07:06 uses the local ability key 441989 after its label; field definitions 944711 and 944712 distinguish affected enemies."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000068,
+      "title_string_id": 441682,
+      "intro_text_string_id": 441681,
+      "description_string_id": 441683,
+      "journal_description_string_id": 441784,
+      "end_text_string_id": 441684,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3000067
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "model_id": 944713,
+          "count": 4,
+          "text_string_id": 441785,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 08:40–08:50: Defeat Bixie Pikemen 0/4 to checked in the Western Bixie Fields, with the lieutenant goal still open."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 0Xb2hC8365Y 460–end and U64bIZ85IKI 0–22s: Western Bixie Fields marker among the flower rows, not a moving target. Minimap registration."
+            }
+          ],
+          "field_location": {
+            "name_id": 442488,
+            "position": [
+              -1440,
+              -36.7,
+              91
+            ]
+          }
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "model_id": 944714,
+          "count": 1,
+          "text_string_id": 441787,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 00:12–00:24: Lieutenant Buzzuz defeated by the north pen's honey vat, then Return to Sergeant Larkspur."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 0Xb2hC8365Y 460–end and U64bIZ85IKI 0–22s: Western Bixie Fields marker among the flower rows, not a moving target. Minimap registration."
+            }
+          ],
+          "field_location": {
+            "name_id": 442488,
+            "position": [
+              -1440,
+              -36.7,
+              91
+            ]
+          }
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9500000532,
+          "text_string_id": 441789,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 00:30–00:40 and 01:34: both combat goals checked, then Larkspur's debrief."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 98,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "0Xb2hC8365Y 07:30 offer and U64bIZ85IKI 01:36–01:38 receipt: 98 coins."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441681–441684: Et Tu, Buzzuz? Western outpost helper 441784 and goals 441785, 441787, 441789."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Western Bixie Fields definitions 944713/944714 correspond to Bixie Pikeman and Lieutenant Buzzuz (Global.Text 440713/440714)."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000069,
+      "title_string_id": 441686,
+      "intro_text_string_id": 441685,
+      "description_string_id": 441687,
+      "journal_description_string_id": 441792,
+      "end_text_string_id": 441688,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3000068
+      ],
+      "objectives": [
+        {
+          "kind": "fight_goal",
+          "id": 1,
+          "fight_id": 13003,
+          "goal": "queen_rescued",
+          "count": 1,
+          "text_string_id": 441793,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 03:08–03:14: Confront the Bixie Queen checks at her first rescue line, before Fauzz."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Fight 13003's queen_rescued marks meeting the Queen at 38625, not the entrance or optional worker rescues."
+            }
+          ]
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 2,
+          "encounter_id": 13003,
+          "text_string_id": 441795,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 03:18–03:20 and 03:46–03:52: Defeat the bixie traitor! checks on the Bixie Hive victory over Drone Fauzz with the worker bonus still 0/4."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9500000532,
+          "text_string_id": 441797,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 04:18 and 05:12–05:14: Return to Sergeant Larkspur, then his reply about Drone Fauzz."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 258,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 01:38 and 05:18–05:20: 258 coins on the offer and receipt, separate from the 252 coins inside the Hive."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441685–441688: Into the Hive. Queensfields battle helper 441792 and goals 441793, 441795, 441797."
+        },
+        {
+          "kind": "video",
+          "evidence": "U64bIZ85IKI 01:34–01:48: Larkspur offers the Hive immediately after the lieutenant's defeat is reported."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000070,
+      "title_string_id": 4420124,
+      "intro_text_string_id": 4420123,
+      "description_string_id": 4420125,
+      "journal_description_string_id": 4420128,
+      "end_text_string_id": 4420126,
+      "giver_npc_id": 9500000532,
+      "prerequisite_quest_ids": [
+        3000069
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9000000334,
+          "text_string_id": 4420129,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 05:20–05:34 and 06:18–06:22: Speak to Glugmort, then his hand-in at the Greenwood camp."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 58,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 05:18 and 06:24–06:26: 58 coins on the offer and receipt before Military Intelligence."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 4420123–4420129: Meet the Greenwood Archers. The card says 'bandit problems' and the tracker says 'bandit problem'."
+        },
+        {
+          "kind": "video",
+          "evidence": "U64bIZ85IKI 05:14–05:20: Larkspur sends the player straight to Glugmort after Into the Hive."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000071,
+      "title_string_id": 441690,
+      "intro_text_string_id": 441689,
+      "description_string_id": 441691,
+      "journal_description_string_id": 441800,
+      "end_text_string_id": 441692,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3000070
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 100000060039,
+          "text_string_id": 441801,
+          "dialogue_string_id": 4420145,
+          "lines": [
+            {
+              "text_id": 4420145,
+              "response_text_id": 4420146
+            }
+          ],
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 06:32 and 06:50–06:54: both scout goals appear together. Advance Scout Herbert checks while Hilda remains open."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Herbert's panel is not visible. The other scout report to Glugmort (Global.Text 4420145, boxes marked T, N, T) and adjacent reply 4420146 fit Herbert; the reply is filmed with Hilda."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 100000060040,
+          "text_string_id": 441803,
+          "dialogue_string_id": 4420147,
+          "lines": [
+            {
+              "text_id": 4420147,
+              "response_text_id": 4420146
+            }
+          ],
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 07:24–07:26: Advance Scout Hilda reports spools of string and matches. Goal Complete appears over her dialogue with the reply It's a mystery!"
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9000000334,
+          "text_string_id": 441805,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 07:26 and 07:40–07:42: both scouts checked, Return to Glugmort, then his reply about both scouts being alive and well."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 152,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 07:46–07:48: Military Intelligence completion and 152 coins received as Glugmort offers Thugawhomp."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441689–441692: Military Intelligence. Wilds South 2-1 marker 441799, helper 441800, goals 441801, 441803 and 441805, scout names 441910 and 441911."
+        },
+        {
+          "kind": "video",
+          "evidence": "U64bIZ85IKI 06:24–06:32: Glugmort offers the two-scout mission after Meet the Greenwood Archers."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The two initially visible reports may be gathered in either order before returning. The filmed route visits Herbert first."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000072,
+      "title_string_id": 441694,
+      "intro_text_string_id": 441693,
+      "description_string_id": 441695,
+      "journal_description_string_id": 441808,
+      "end_text_string_id": 441696,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3000071
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "model_id": 944715,
+          "count": 8,
+          "text_string_id": 441809,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 07:56 and 08:20–09:00: Defeat Bandit Patrolmen 0/8 to checked in the field near the Greenwood Archer camp."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) 944715 identifies the field Bandit Patrolman (Global.Text 440716), separate from the hideout encounter."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) U64bIZ85IKI 480–490s: Bandit Patrol Region in Greenwood. Minimap ring and distance registration; not the lone Patrolman at the Hidden Camp."
+            }
+          ],
+          "field_location": {
+            "name_id": 442489,
+            "position": [
+              -1742,
+              -33,
+              -709
+            ]
+          }
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000334,
+          "text_string_id": 441811,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 09:00 and 09:26–09:28: Return to Glugmort after the patrolmen are checked, then his hand-in about pushing them back."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 58,
+          "items": [
+            {
+              "definition_id": 911315,
+              "count": 3,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "U64bIZ85IKI 07:52 and 09:30–09:32: three Wild Thugawug Decoys on the expanded offer and receipt."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) 911315 is the local item definition for Global.Text 442078, Wild Thugawug Decoy."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 07:52 and 09:28–09:32: 58 coins and three decoys before Scouting the Stompers."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441693–441696: Thugawhomp. Wilds South 2-2 marker 441807, helper 441808 and goals 441809 and 441811."
+        },
+        {
+          "kind": "video",
+          "evidence": "U64bIZ85IKI 07:46–07:52: Glugmort asks for a strike against the nearby bandits after receiving the scouts' reports."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000073,
+      "title_string_id": 441698,
+      "intro_text_string_id": 441697,
+      "description_string_id": 441699,
+      "journal_description_string_id": 441814,
+      "end_text_string_id": 441700,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3000072
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "node_type": "quest-scouting-note-q3000073",
+          "quantity": 4,
+          "text_string_id": 441815,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "U64bIZ85IKI 09:38–09:40: Collect documents 0/4. r3jxLZdlBWI 00:24, 01:00, 01:46 and 02:00: 1/4, 2/4, 3/4 and checked at the Scouting Note prompt."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000334,
+          "text_string_id": 441817,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI 02:00–02:06 and 02:38–02:40: Return to Glugmort follows the fourth note. He reads the reports and the expanded card names the camp to the north."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 118,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI 02:40–02:44: 118 coins on the expanded Scouting the Stompers hand-in and receipt as Glugmort offers Searching the Hideout."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441697–441700: Scouting the Stompers. Wilds South 2-3 marker 441813, bandit tents helper 441814, goals 441815 and 441817, Scouting Note 441912."
+        },
+        {
+          "kind": "video",
+          "evidence": "U64bIZ85IKI 09:30–09:40: Glugmort asks for documents detailing future attacks immediately after Thugawhomp."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000074,
+      "title_string_id": 441702,
+      "intro_text_string_id": 441701,
+      "description_string_id": 441703,
+      "journal_description_string_id": 441820,
+      "end_text_string_id": 441704,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3000073
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "model_id": 1300219,
+          "in_fight": 12360,
+          "count": 1,
+          "text_string_id": 441821,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI 03:28–03:32, 04:38–04:42: Defeat Muggenstomp checks inside Bandit Hideout with Big Bandits still 2/5."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Door 13002 credits the Bandit Hideout kill as 12360; only Muggenstomp qualifies."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000334,
+          "text_string_id": 441823,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI 04:58–05:24: Return to Glugmort after the battle."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 324,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI 02:48 and 05:34: 324 coins on the offer and after reporting, separate from the battle receipt."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441701–441704: Searching the Hideout. Journal 441820; chapter label 441819 is not the display title."
+        },
+        {
+          "kind": "video",
+          "evidence": "r3jxLZdlBWI 02:42–02:50: Glugmort offers Searching the Hideout after the scouting notes."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000075,
+      "title_string_id": 441706,
+      "intro_text_string_id": 441705,
+      "description_string_id": 441707,
+      "journal_description_string_id": 441826,
+      "end_text_string_id": 441708,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3000074
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "model_id": 930043,
+          "count": 1,
+          "text_string_id": 441827,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI 06:04–06:20: the player crosses the Hidden Thugawug Camp marker and defeats Stompenmugg in the open world, with no battle launch."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Definition 930043, not the similarly named Muggenstomp in the Hideout or the nearby Ambusher battle."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) r3jxLZdlBWI 370–378s: the marker by the spits is still 29 m away at the rear. Estimated entrance from Legacy 3524, not the boss home."
+            }
+          ],
+          "field_location": {
+            "name_id": 442490,
+            "position": [
+              -2135.831,
+              -39.4,
+              -83.05
+            ]
+          }
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000334,
+          "text_string_id": 441829,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI 06:20 and 06:42–06:46: Return to Glugmort at the archer camp."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 122,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI 06:46–06:48: 122 coins after the report, matching 35,606 at 06:24 to 35,728 at 08:02. The 18 field coins were earlier."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441705–441708: Stompenmugg. Journal 441826; chapter label 441825 is not the display title."
+        },
+        {
+          "kind": "video",
+          "evidence": "r3jxLZdlBWI 05:34–05:36: Glugmort sends the player after Muggenstomp’s sister."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000076,
+      "title_string_id": 441710,
+      "intro_text_string_id": 441709,
+      "description_string_id": 441711,
+      "journal_description_string_id": 441832,
+      "end_text_string_id": 441712,
+      "giver_npc_id": 9000000334,
+      "prerequisite_quest_ids": [
+        3000075
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9500000294,
+          "text_string_id": 441833,
+          "dialogue_string_id": 4420159,
+          "lines": [
+            {
+              "text_id": 4420159,
+              "response_text_id": 441435
+            }
+          ],
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI 07:08–07:12: Chatty sends the player to Robbie’s side. Okay!"
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000318,
+          "text_string_id": 441835,
+          "dialogue_string_id": 4420161,
+          "lines": [
+            {
+              "text_id": 4420161,
+              "response_text_id": 441435
+            }
+          ],
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI 07:42–07:46: Robbie suggests talking to Counselor Amira. Okay!"
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9500000295,
+          "text_string_id": 441837,
+          "dialogue_string_id": 4420163,
+          "lines": [
+            {
+              "text_id": 4420163,
+              "response_text_id": 441435
+            }
+          ],
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI 08:14–08:16: Counselor Amira points to the lake. Okay!"
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "npc_id": 9500000312,
+          "text_string_id": 441839,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI 08:22–08:46: Jojo takes the package on the dock side of the boulder."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 52,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI 08:46–08:50: 52 coins from Jojo. The costume in the package is for him, not an inventory reward."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441709–441712: Jojo A-go-go. Journal 441832; chapter label 441831 is not the display title."
+        },
+        {
+          "kind": "video",
+          "evidence": "r3jxLZdlBWI 06:48–06:52: Glugmort offers Jojo A-go-go. The three counselor directions unlock in order."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000077,
+      "title_string_id": 441714,
+      "intro_text_string_id": 441713,
+      "description_string_id": 441715,
+      "journal_description_string_id": 441842,
+      "end_text_string_id": 441716,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3000076
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "model_id": 944721,
+          "count": 11,
+          "text_string_id": 441843,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "r3jxLZdlBWI 09:02–09:58 and NtjR5zpRDoQ 00:28–00:54: 0/11, then 9/11 through the Ambusher fights, then 10 and checked back at the Apprentices."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Ninja Outcamp: r3jxLZdlBWI 594–598s and NtjR5zpRDoQ 0–4s, green minimap ring registered on the open ground by the first group."
+            }
+          ],
+          "field_location": {
+            "name_id": 442491,
+            "position": [
+              -1454,
+              -27.8,
+              -844
+            ]
+          }
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000312,
+          "text_string_id": 441845,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NtjR5zpRDoQ 00:54–01:14: Return to Jojo after the eleventh Ninja Apprentice."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 112,
+          "items": [
+            {
+              "definition_id": 911316,
+              "count": 3,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "NtjR5zpRDoQ 01:14–01:18: Wild Ninja Varnishes ×3. The first use is later at 02:24."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) 911316 binds Global.Text 442079 and 442113, ImageSet 8336."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NtjR5zpRDoQ 01:14–01:18: 112 coins and three Wild Ninja Varnishes."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441713–441716: Jojo's Mojo. Journal 441842; chapter label 441841 is not the display title."
+        },
+        {
+          "kind": "video",
+          "evidence": "r3jxLZdlBWI 08:50–08:56: Jojo requests ninja mojo after opening his parcel."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000078,
+      "title_string_id": 441718,
+      "intro_text_string_id": 441717,
+      "description_string_id": 441719,
+      "journal_description_string_id": 441848,
+      "end_text_string_id": 441720,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3000077
+      ],
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "node_type": "quest-obstacle-course-q3000078",
+          "quantity": 5,
+          "text_string_id": 441849,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NtjR5zpRDoQ 02:14–02:36: five separate Obstacle Course Object interactions. No ninja kill or item use required."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000312,
+          "text_string_id": 441851,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NtjR5zpRDoQ 02:36–02:50: Return to Jojo, back to the lake."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 104,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NtjR5zpRDoQ 02:52: receipt for 104 coins underneath the next offer."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441717–441720: Jojo's Dojo. Journal 441848; chapter label 441847 is not the display title."
+        },
+        {
+          "kind": "video",
+          "evidence": "NtjR5zpRDoQ 01:16–01:28: Jojo requests materials for his obstacle course."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000079,
+      "title_string_id": 441722,
+      "intro_text_string_id": 441721,
+      "description_string_id": 441723,
+      "journal_description_string_id": 441854,
+      "end_text_string_id": 441724,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3000078
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "model_id": 930047,
+          "in_fight": 14001,
+          "count": 1,
+          "text_string_id": 441855,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NtjR5zpRDoQ 03:02, 04:56–05:00 and 06:12–06:16: Defeat Taka the Shadow at Danger Peaks; opening cages is a separate bonus."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Danger Peaks door 13012 runs script 14001. Taka has definition 930047; not a cooking or activity number."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000312,
+          "text_string_id": 441857,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NtjR5zpRDoQ 06:22–06:42: leave Danger Peaks and bring the sword to Jojo."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 424,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NtjR5zpRDoQ 06:42–06:46: 424 coins at Jojo, separate from the battle and wheel."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441721–441724: Jojo's Ninjato. Journal 441854; chapter label 441853 is not the display title."
+        },
+        {
+          "kind": "video",
+          "evidence": "NtjR5zpRDoQ 02:52–03:02: Jojo asks for a ninjato."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000080,
+      "title_string_id": 441726,
+      "intro_text_string_id": 441725,
+      "description_string_id": 441727,
+      "journal_description_string_id": 441860,
+      "end_text_string_id": 441728,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3000079
+      ],
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "model_id": 944723,
+          "count": 4,
+          "text_string_id": 441861,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NtjR5zpRDoQ 06:58–07:02: Dojo Mojo, four Deceivers and Jintaka shown together under the Ninja Citadel marker."
+            },
+            {
+              "kind": "video",
+              "evidence": "sRZTndtc-kg 00:00: Dojo Mojo chat history records Ninja Deceivers 1/4 and 2/4."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Ninja Citadel destination at the sg_dojo_01 origin, FabledRealms_-12_-20.gcnk. NtjR5zpRDoQ 420–424s: one broad destination, about 420 m from the lake; not a separate trigger."
+            }
+          ],
+          "field_location": {
+            "name_id": 442492,
+            "position": [
+              -1159.915,
+              -22.925,
+              -728.861
+            ]
+          }
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "model_id": 944724,
+          "count": 1,
+          "text_string_id": 441863,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NtjR5zpRDoQ 06:58–07:02: Dojo Mojo, four Deceivers and Jintaka shown together under the Ninja Citadel marker."
+            },
+            {
+              "kind": "video",
+              "evidence": "RoGlWNilawU 00:00–00:12: Jintaka, Ninja Sensei, outdoors by the dojo steps with an Ambusher nearby."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Ninja Citadel destination at the sg_dojo_01 origin, FabledRealms_-12_-20.gcnk. NtjR5zpRDoQ 420–424s: one broad destination, about 420 m from the lake; not a separate trigger."
+            }
+          ],
+          "field_location": {
+            "name_id": 442492,
+            "position": [
+              -1159.915,
+              -22.925,
+              -728.861
+            ]
+          }
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9500000312,
+          "text_string_id": 441865,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441865 Return to Jojo; 441728 is his reply after Jintaka."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 104,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "NtjR5zpRDoQ 06:58: expanded card lists 104 coins. No hand-in filmed."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441725–441728: Dojo Mojo. Journal 441860; chapter label 441859 is not the display title."
+        },
+        {
+          "kind": "video",
+          "evidence": "NtjR5zpRDoQ 06:58–07:02: Dojo Mojo, four Deceivers and Jintaka shown together under the Ninja Citadel marker."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000081,
+      "title_string_id": 4420174,
+      "intro_text_string_id": 4420173,
+      "description_string_id": 4420175,
+      "journal_description_string_id": 4420180,
+      "end_text_string_id": 4420176,
+      "giver_npc_id": 9500000312,
+      "prerequisite_quest_ids": [
+        3000080
+      ],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9500000424,
+          "text_string_id": 4420181,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "sRZTndtc-kg 00:00–00:16: Merry Vale Mysteries tracks a single Talk to Shaggy Mysterychaser, followed by his Thanks panel."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 24,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "sRZTndtc-kg 00:18: You receive 24 coins, preceding the next offer."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441728, 4420173–4420177 and 4420179–4420181. Jojo offers a lead; Shaggy takes over in Merry Vale."
+        },
+        {
+          "kind": "video",
+          "evidence": "sRZTndtc-kg 00:00–00:16: Merry Vale Mysteries tracks a single Talk to Shaggy Mysterychaser, followed by his Thanks panel."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The handoff follows Jojo’s report on Jintaka. The recording begins at Shaggy, not at the lake."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000082,
+      "title_string_id": 441730,
+      "intro_text_string_id": 441729,
+      "description_string_id": 441731,
+      "journal_description_string_id": 441868,
+      "end_text_string_id": 441732,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3000081
+      ],
+      "objectives": [
+        {
+          "kind": "visit_position",
+          "id": 1,
+          "zone_id": 0,
+          "position": [
+            -917.7,
+            -37.3,
+            -680.38
+          ],
+          "radius": 8.0,
+          "marker_name_id": 441918,
+          "text_string_id": 441869,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "sRZTndtc-kg 00:18–00:34: Merry Vale Mysteries pays 24 at Shaggy, then a separate The Mystery Caravan offer previews 41 coins and opens one Search for clues with a ??? arrow at 267 m."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) HUD distance and bearing at 00:34 from XZ -921.3, -413.1 put the search at the town end of west bridge 1254784666. Terrain height from zone_0.hgt. Proximity and 8 m radius inferred; no observed click or item."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000424,
+          "text_string_id": 441871,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441729–441732, 441867–441871, 441918. The title is The Mystery Caravan; 4420180 belongs to the preceding Jojo referral."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 41,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "sRZTndtc-kg 00:18–00:34: Merry Vale Mysteries pays 24 at Shaggy, then a separate The Mystery Caravan offer previews 41 coins and opens one Search for clues with a ??? arrow at 267 m."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441729–441732, 441867–441871, 441918. The title is The Mystery Caravan; 4420180 belongs to the preceding Jojo referral."
+        },
+        {
+          "kind": "video",
+          "evidence": "sRZTndtc-kg 00:18–00:34: Merry Vale Mysteries pays 24 at Shaggy, then a separate The Mystery Caravan offer previews 41 coins and opens one Search for clues with a ??? arrow at 267 m."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000083,
+      "title_string_id": 441734,
+      "intro_text_string_id": 441733,
+      "description_string_id": 441735,
+      "end_text_string_id": 441736,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3000082
+      ],
+      "journal_description_string_id": 441874,
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "model_id": 944725,
+          "count": 6,
+          "text_string_id": 441875,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441733–441736, 441873–441877, 440726. The only named target is Cultist Initiate, not a Fairy Cultist or a Necrowart."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Local balancing from Sanctuary-BubbaJoeX Resources/Quests.json 2505: six Initiates, 25 coins. Not a retail reward capture. As in the preceding Wilds reports, no unverified job XP."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Lead to the first cave Initiate, field body 100000003241. This is a destination, not a required kill order."
+            }
+          ],
+          "field_location": {
+            "name_id": 440726,
+            "position": [
+              -881.9143,
+              -39.48724,
+              -706.3177
+            ]
+          }
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000424,
+          "text_string_id": 441877,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441733–441736, 441873–441877, 440726. The only named target is Cultist Initiate, not a Fairy Cultist or a Necrowart."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Local balancing from Sanctuary-BubbaJoeX Resources/Quests.json 2505: six Initiates, 25 coins. Not a retail reward capture. As in the preceding Wilds reports, no unverified job XP."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441733–441736, 441873–441877, 440726. The only named target is Cultist Initiate, not a Fairy Cultist or a Necrowart."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local balancing from Sanctuary-BubbaJoeX Resources/Quests.json 2505: six Initiates, 25 coins. Not a retail reward capture. As in the preceding Wilds reports, no unverified job XP."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000084,
+      "title_string_id": 441738,
+      "intro_text_string_id": 441737,
+      "description_string_id": 441739,
+      "end_text_string_id": 441740,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3000083
+      ],
+      "journal_description_string_id": 441880,
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "model_id": 1301613,
+          "in_fight": 13016,
+          "count": 1,
+          "text_string_id": 441883,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441737–441740, 441879–441889: three named kidnappers, then Shaggy. No Shambler, pillar, crystal or Exit goal."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "model_id": 1301614,
+          "in_fight": 13016,
+          "count": 1,
+          "text_string_id": 441885,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441737–441740, 441879–441889: three named kidnappers, then Shaggy. No Shambler, pillar, crystal or Exit goal."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "model_id": 1301619,
+          "in_fight": 13016,
+          "count": 1,
+          "text_string_id": 441887,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441737–441740, 441879–441889: three named kidnappers, then Shaggy. No Shambler, pillar, crystal or Exit goal."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "npc_id": 9500000424,
+          "text_string_id": 441889,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441737–441740, 441879–441889: three named kidnappers, then Shaggy. No Shambler, pillar, crystal or Exit goal."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 60,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Local balancing from Sanctuary-BubbaJoeX Resources/Quests.json 2506: 60 coins. Not a retail reward capture. As in the preceding Wilds reports, no unverified job XP."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441737–441740, 441879–441889: three named kidnappers, then Shaggy. No Shambler, pillar, crystal or Exit goal."
+        },
+        {
+          "kind": "video",
+          "evidence": "8gU90rB6tf8 00:40: three separate kidnapper checks can be partially complete outside the Den."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local balancing from Sanctuary-BubbaJoeX Resources/Quests.json 2506: 60 coins. Not a retail reward capture. As in the preceding Wilds reports, no unverified job XP."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000085,
+      "title_string_id": 441742,
+      "intro_text_string_id": 441741,
+      "description_string_id": 441743,
+      "end_text_string_id": 441744,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3000084
+      ],
+      "journal_description_string_id": 441892,
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9500000405,
+          "text_string_id": 441893,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441741–441744, 441891–441897, 441920, 4420189, 4420191, 4420193: ask Mayor McFairy, remove seals from the cultist caverns, return to the Mayor for the forging."
+            }
+          ],
+          "dialogue_string_id": 4420191,
+          "lines": [
+            {
+              "text_id": 4420191,
+              "response_text_id": 441435
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "collect_node",
+          "id": 2,
+          "node_type": "quest-mysterious-artifact-q3000085",
+          "quantity": 3,
+          "text_string_id": 441895,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "QRvzf2pn6qA 12/32s and XXHNgC7vsLA 16s: Mysterious Artifact tracker. 0f61157aZCo 10s: Mayor’s forging line precedes the next offer."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Local balancing from Sanctuary-BubbaJoeX Resources/Quests.json 2507: three artifacts, 25 coins. Not a retail reward capture. As in the preceding Wilds reports, no unverified job XP."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9500000405,
+          "text_string_id": 441897,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441741–441744, 441891–441897, 441920, 4420189, 4420191, 4420193: ask Mayor McFairy, remove seals from the cultist caverns, return to the Mayor for the forging."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 25,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Local balancing from Sanctuary-BubbaJoeX Resources/Quests.json 2507: three artifacts, 25 coins. Not a retail reward capture. As in the preceding Wilds reports, no unverified job XP."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441741–441744, 441891–441897, 441920, 4420189, 4420191, 4420193: ask Mayor McFairy, remove seals from the cultist caverns, return to the Mayor for the forging."
+        },
+        {
+          "kind": "video",
+          "evidence": "QRvzf2pn6qA 12/32s and XXHNgC7vsLA 16s: Mysterious Artifact tracker. 0f61157aZCo 10s: Mayor’s forging line precedes the next offer."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local balancing from Sanctuary-BubbaJoeX Resources/Quests.json 2507: three artifacts, 25 coins. Not a retail reward capture. As in the preceding Wilds reports, no unverified job XP."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000086,
+      "title_string_id": 441746,
+      "intro_text_string_id": 441745,
+      "description_string_id": 441747,
+      "end_text_string_id": 441748,
+      "giver_npc_id": 9500000405,
+      "prerequisite_quest_ids": [
+        3000085
+      ],
+      "journal_description_string_id": 441900,
+      "objectives": [
+        {
+          "kind": "visit_position",
+          "id": 1,
+          "text_string_id": 441901,
+          "zone_id": 0,
+          "position": [
+            -810.64,
+            -48.764,
+            -708.04
+          ],
+          "radius": 5.5,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441745–48 and 441899–905: Mayor McFairy gives the means, locate the passage, defeat Necronomicus, report to Shaggy. G440729–30 names the Gloam Lord."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Walk across the middle shelf on the approach from the Den, not at the spiral, the entry or the rematch. zone_0.obs CDTA v1 i2175329 floor, 2175082/2175143 sides, 2175584 ceiling. VESH7sGwKkQ 168–212 for route, not server trigger size."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 2,
+          "model_id": 930014,
+          "in_zone": 0,
+          "count": 1,
+          "text_string_id": 441903,
+          "field_location": {
+            "name_id": 440729,
+            "position": [
+              -840.8241,
+              -49.89272,
+              -696.3012
+            ]
+          },
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441745–48 and 441899–905: Mayor McFairy gives the means, locate the passage, defeat Necronomicus, report to Shaggy. G440729–30 names the Gloam Lord."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9500000424,
+          "text_string_id": 441905,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 441745–48 and 441899–905: Mayor McFairy gives the means, locate the passage, defeat Necronomicus, report to Shaggy. G440729–30 names the Gloam Lord."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 80,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Sanctuary-BubbaJoeX Resources/Quests.json 2508, 80 coins. Not a filmed quest receipt. The overworld item drop is separate."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 441745–48 and 441899–905: Mayor McFairy gives the means, locate the passage, defeat Necronomicus, report to Shaggy. G440729–30 names the Gloam Lord."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000087,
+      "title_string_id": 4420198,
+      "intro_text_string_id": 4420197,
+      "description_string_id": 4420199,
+      "end_text_string_id": 4420200,
+      "giver_npc_id": 9500000424,
+      "prerequisite_quest_ids": [
+        3000086
+      ],
+      "journal_description_string_id": 4420202,
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9500000565,
+          "text_string_id": 4420203,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "4420197–4420205: Shaggy sends the player to Captain Sunspark in Sanctuary. G442681: the Southern Wilds history records one ancient pair of boots on return."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 100,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Sanctuary-BubbaJoeX Resources/Quests.json 2533, 100 coins. No verified job XP. G442681 places the ancient boots on return; the class variant is not known."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "4420197–4420205: Shaggy sends the player to Captain Sunspark in Sanctuary. G442681: the Southern Wilds history records one ancient pair of boots on return."
+        },
+        {
+          "kind": "video",
+          "evidence": "4SI-Bc7n0TY 18, USbT8xq59VY 914: history and Archer of Light Boots tooltip. Not a filmed hand-in."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The connected report pays once, not again on zone entry or achievement. One of six pairs on Thanks, using a stable draw, not a recovered selection rule."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000088,
+      "title_string_id": 5100913,
+      "intro_text_string_id": 5100912,
+      "description_string_id": 5100914,
+      "end_text_string_id": 5100915,
+      "giver_npc_id": 9500000565,
+      "prerequisite_quest_ids": [
+        3000087
+      ],
+      "journal_description_string_id": 5100914,
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9500000598,
+          "text_string_id": 5100954,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 354–358: Gilly welcomes the player, explains the letter and points to Duane."
+            }
+          ],
+          "dialogue_string_id": 5101019,
+          "lines": [
+            {
+              "text_id": 5101019,
+              "response_text_id": 422117
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000576,
+          "text_string_id": 5101021,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 378–404: Duane by the chair and palm, then Alonzo is tracked."
+            }
+          ],
+          "dialogue_string_id": 5101031,
+          "lines": [
+            {
+              "text_id": 5101031,
+              "response_text_id": 422117
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9500000548,
+          "text_string_id": 5101023,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 448–474: Alonzo below the rail sends the player to Meloni, not Eni."
+            }
+          ],
+          "dialogue_string_id": 5101033,
+          "lines": [
+            {
+              "text_id": 5101033,
+              "response_text_id": 422117
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "npc_id": 9500000600,
+          "text_string_id": 5101025,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 506–532: Meloni at the fire refers the player to old Seaspray."
+            }
+          ],
+          "dialogue_string_id": 5101035,
+          "lines": [
+            {
+              "text_id": 5101035,
+              "response_text_id": 422117
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "npc_id": 9500000623,
+          "text_string_id": 5101027,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 576–594: Seaspray on the porch, Thanks G5100915, not the alternate G5101037."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 73,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 580 expanded card ×73, 592–594 +73 coins at Seaspray."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "USbT8xq59VY 114–126, 354–594: only the next speaker tracks at a time. The 73-coin receipt precedes Know your Enemy."
+        },
+        {
+          "kind": "client",
+          "evidence": "G5100912–15, 5100952–54, 5101019–27, 5101031–35. Troubled Waters is the chapter title."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Captain Sunspark at the barracks after the Sanctuary report. The recording starts with Tides already accepted, not its unlock or offer."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000089,
+      "title_string_id": 5100917,
+      "intro_text_string_id": 5100916,
+      "description_string_id": 5100918,
+      "end_text_string_id": 5100919,
+      "giver_npc_id": 9500000623,
+      "prerequisite_quest_ids": [
+        3000088
+      ],
+      "journal_description_string_id": 5100918,
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "kinds": [
+            944730,
+            944731
+          ],
+          "in_zone": 0,
+          "count": 10,
+          "text_string_id": 5100958,
+          "field_location": {
+            "name_id": 5101830,
+            "position": [
+              -197.5,
+              -47.67431,
+              -1341.5
+            ]
+          },
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 594–616, 798–876, 998–1004: Seaspray, Defeat Cray 0/10, open water and rock fights, Return to Seaspray, then 122 coins. Boiled Cray I at 824s is independent."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Northern Shores beacon from minimap fit. Ordinary Snappers and Bubblers, not the Cray Caves roster, King, bubbles or Prince."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000623,
+          "text_string_id": 5101052,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 594–616, 798–876, 998–1004: Seaspray, Defeat Cray 0/10, open water and rock fights, Return to Seaspray, then 122 coins. Boiled Cray I at 824s is independent."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 122,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 604, 1000–1004: 122 coins on Thanks, separate from field drops."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "USbT8xq59VY 594–616, 798–876, 998–1004: Seaspray, Defeat Cray 0/10, open water and rock fights, Return to Seaspray, then 122 coins. Boiled Cray I at 824s is independent."
+        },
+        {
+          "kind": "client",
+          "evidence": "G5100916–19, 5100958, 5101052 and 5101830: Know your Enemy, defeat Cray, return to Seaspray, Northern Shores."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889: this chapter introduced open-world combat in Seaside. Cray Snapper and Cray Bubbler revs 46804/46803. Battle mode and these targets established together with USbT8xq59VY, not from the chapter title alone."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000090,
+      "title_string_id": 5100921,
+      "intro_text_string_id": 5100920,
+      "description_string_id": 5100922,
+      "end_text_string_id": 5100923,
+      "giver_npc_id": 9500000623,
+      "prerequisite_quest_ids": [
+        3000089
+      ],
+      "journal_description_string_id": 5100922,
+      "objectives": [
+        {
+          "kind": "visit_position",
+          "id": 1,
+          "text_string_id": 5100964,
+          "zone_id": 0,
+          "position": [
+            -469.7676,
+            -32.44847,
+            -1251.568
+          ],
+          "marker_name_id": 5101076,
+          "radius": 6.0,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 1004–1024 Meet Crabcake; 1034–1062 Find a Friendly Cray completes below the boardwalk, Diggy active; 1092–1102 one answer; 1108–1266 two concurrent ingredient goals. Sunleaf completes before Rainleaf."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Discovery within 6 m of Crabcake below the boardwalk. No click or fight required; the upper deck is a separate height."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9000000070,
+          "text_string_id": 5101054,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 1004–1024 Meet Crabcake; 1034–1062 Find a Friendly Cray completes below the boardwalk, Diggy active; 1092–1102 one answer; 1108–1266 two concurrent ingredient goals. Sunleaf completes before Rainleaf."
+            },
+            {
+              "kind": "client",
+              "evidence": "G5100920–23, 5100964, 5101054–62, 5101108–10, 5101332; G424072 is Diggy’s first reply choice. Visit, ask, gather, return to Diggy, give Crabcake the treat."
+            }
+          ],
+          "dialogue_string_id": 5101062,
+          "lines": [
+            {
+              "text_id": 5101062,
+              "response_text_id": 424072
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "collect_item",
+          "id": 3,
+          "item_id": 2884,
+          "quantity": 3,
+          "text_string_id": 5101056,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 1004–1024 Meet Crabcake; 1034–1062 Find a Friendly Cray completes below the boardwalk, Diggy active; 1092–1102 one answer; 1108–1266 two concurrent ingredient goals. Sunleaf completes before Rainleaf."
+            },
+            {
+              "kind": "client",
+              "evidence": "G5100920–23, 5100964, 5101054–62, 5101108–10, 5101332; G424072 is Diggy’s first reply choice. Visit, ask, gather, return to Diggy, give Crabcake the treat."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count held bundles, not farming samples. Rainleaf 0/3 on the HUD is fainter than Sunleaf 2/3. Three of each handed to Diggy on his return line."
+            }
+          ]
+        },
+        {
+          "kind": "collect_item",
+          "id": 4,
+          "item_id": 2880,
+          "quantity": 3,
+          "text_string_id": 5101108,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 1004–1024 Meet Crabcake; 1034–1062 Find a Friendly Cray completes below the boardwalk, Diggy active; 1092–1102 one answer; 1108–1266 two concurrent ingredient goals. Sunleaf completes before Rainleaf."
+            },
+            {
+              "kind": "client",
+              "evidence": "G5100920–23, 5100964, 5101054–62, 5101108–10, 5101332; G424072 is Diggy’s first reply choice. Visit, ask, gather, return to Diggy, give Crabcake the treat."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Count held bundles, not farming samples. Rainleaf 0/3 on the HUD is fainter than Sunleaf 2/3. Three of each handed to Diggy on his return line."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "npc_id": 9000000070,
+          "text_string_id": 5101110,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "G5100920–23, 5100964, 5101054–62, 5101108–10, 5101332; G424072 is Diggy’s first reply choice. Visit, ask, gather, return to Diggy, give Crabcake the treat."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889 and Crabcake rev 50113: have Diggy make the treat, then Crabcake talks and asks for the pearls."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Acknowledge the dish; completion of this step holds the treat until delivery. No independent recipe or separate tradable item identified."
+            }
+          ],
+          "dialogue_string_id": 5101332,
+          "lines": [
+            {
+              "text_id": 5101332,
+              "response_text_id": 422117
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "npc_id": 9500000568,
+          "text_string_id": 5101058,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "G5100920–23, 5100964, 5101054–62, 5101108–10, 5101332; G424072 is Diggy’s first reply choice. Visit, ask, gather, return to Diggy, give Crabcake the treat."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889 and Crabcake rev 50113: have Diggy make the treat, then Crabcake talks and asks for the pearls."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 147,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 1004–1006 offer shows 147 coins. Delivery later than this film."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "USbT8xq59VY 1004–1024 Meet Crabcake; 1034–1062 Find a Friendly Cray completes below the boardwalk, Diggy active; 1092–1102 one answer; 1108–1266 two concurrent ingredient goals. Sunleaf completes before Rainleaf."
+        },
+        {
+          "kind": "client",
+          "evidence": "G5100920–23, 5100964, 5101054–62, 5101108–10, 5101332; G424072 is Diggy’s first reply choice. Visit, ask, gather, return to Diggy, give Crabcake the treat."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889 and Crabcake rev 50113: have Diggy make the treat, then Crabcake talks and asks for the pearls."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000091,
+      "title_string_id": 5100925,
+      "intro_text_string_id": 5100924,
+      "description_string_id": 5100926,
+      "end_text_string_id": 5100927,
+      "giver_npc_id": 9500000568,
+      "prerequisite_quest_ids": [
+        3000090
+      ],
+      "journal_description_string_id": 5100926,
+      "objectives": [
+        {
+          "kind": "collect_node",
+          "id": 1,
+          "node_type": "quest-cray-pearl-q3000091",
+          "quantity": 2,
+          "text_string_id": 5100968,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100924–27, 5100968, 5101410–19, 5101458/60, 5101490/91: two trips, investigation then purification; Gloam Pearl Character Flag Grant names quest 2579, not an authenticated flag ID."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Two samples and four separate purifications on the measured beach. Crabcake’s answer unlocks Cleanse Pearl for this character. Counts, sites and activation are reconstructed."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000568,
+          "text_string_id": 5101410,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100924–27, 5100968, 5101410–19, 5101458/60, 5101490/91: two trips, investigation then purification; Gloam Pearl Character Flag Grant names quest 2579, not an authenticated flag ID."
+            }
+          ],
+          "dialogue_string_id": 5101416,
+          "lines": [
+            {
+              "text_id": 5101416,
+              "response_text_id": 422117
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "node_type": "quest-cleanse-pearl-q3000091",
+          "quantity": 4,
+          "text_string_id": 5101412,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100924–27, 5100968, 5101410–19, 5101458/60, 5101490/91: two trips, investigation then purification; Gloam Pearl Character Flag Grant names quest 2579, not an authenticated flag ID."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Two samples and four separate purifications on the measured beach. Crabcake’s answer unlocks Cleanse Pearl for this character. Counts, sites and activation are reconstructed."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "npc_id": 9500000568,
+          "text_string_id": 5101414,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100924–27, 5100968, 5101410–19, 5101458/60, 5101490/91: two trips, investigation then purification; Gloam Pearl Character Flag Grant names quest 2579, not an authenticated flag ID."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 147,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No surviving receipt found. Match the preceding multi-part Meet Crabcake preview, USbT8xq59VY 1006; pay once after purification and the second return."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100924–27, 5100968, 5101410–19, 5101458/60, 5101490/91: two trips, investigation then purification; Gloam Pearl Character Flag Grant names quest 2579, not an authenticated flag ID."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889: Crabcake asks for the pearls on the beach to be cleansed. After the return, confront their King."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Two samples and four separate purifications on the measured beach. Crabcake’s answer unlocks Cleanse Pearl for this character. Counts, sites and activation are reconstructed."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000092,
+      "title_string_id": 5100929,
+      "intro_text_string_id": 5100928,
+      "description_string_id": 5100930,
+      "end_text_string_id": 5100931,
+      "giver_npc_id": 9500000568,
+      "prerequisite_quest_ids": [
+        3000091
+      ],
+      "journal_description_string_id": 5100930,
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "kinds": [
+            944729
+          ],
+          "in_zone": 0,
+          "count": 1,
+          "text_string_id": 5100972,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100928–31, 5100972 and 5101568: defeat the corrupted King of Low Tide and report to Crabcake."
+            },
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 814–842, uqxnwGlcDSY 148–186: fight at the rock, not Prince of Low Tide or Oseidon."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000568,
+          "text_string_id": 5101568,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100928–31, 5100972 and 5101568: defeat the corrupted King of Low Tide and report to Crabcake."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 122,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No surviving return receipt found. Match the earlier Seaside combat report, USbT8xq59VY 1002. Independent of the King’s combat drop and Tidal Power."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100928–31, 5100972 and 5101568: defeat the corrupted King of Low Tide and report to Crabcake."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889: Crabcake asks for the pearls on the beach to be cleansed. After the return, confront their King."
+        },
+        {
+          "kind": "video",
+          "evidence": "USbT8xq59VY 814–842, uqxnwGlcDSY 148–186: fight at the rock, not Prince of Low Tide or Oseidon."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000093,
+      "title_string_id": 5100933,
+      "intro_text_string_id": 5100932,
+      "description_string_id": 5100934,
+      "end_text_string_id": 5100935,
+      "giver_npc_id": 9500000568,
+      "prerequisite_quest_ids": [
+        3000092
+      ],
+      "journal_description_string_id": 5100934,
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9500000634,
+          "text_string_id": 5100976,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100932–35, 5100976, 5101566, 5101533 and 5101535: Crabcake sends you to the Great Koodini. Relive the past, then speak with Kai."
+            }
+          ],
+          "dialogue_string_id": 5101566,
+          "lines": [
+            {
+              "text_id": 5101566,
+              "response_text_id": 422117
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "complete_dungeon",
+          "id": 2,
+          "encounter_id": 13135,
+          "text_string_id": 5101533,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "1ps4QFcmi0Q 0–118: History of the Dojo is a playable past mission; two Shadow Talon waves, then return along the entry passage."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Open the memory from Koodini after his reply. Only escaping the playable memory counts; he does not settle it."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "npc_id": 9500000592,
+          "text_string_id": 5101535,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100932–35, 5100976, 5101566, 5101533 and 5101535: Crabcake sends you to the Great Koodini. Relive the past, then speak with Kai."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 122,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No verified final receipt. Use the Seaside battle report (USbT8xq59VY 1002) as a balance estimate; only Kai’s acknowledged report pays this amount."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100932–35, 5100976, 5101566, 5101533 and 5101535: Crabcake sends you to the Great Koodini. Relive the past, then speak with Kai."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889; Crabcake rev 50113, Kai rev 50406, Great Koodini rev 49083. Koodini shows the past. Return to Kai’s hut; fight the ghosts, then expose them with the borrowed stone before entering the present cave."
+        },
+        {
+          "kind": "video",
+          "evidence": "1ps4QFcmi0Q 0–118: History of the Dojo is a playable past mission; two Shadow Talon waves, then return along the entry passage."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Koodini offers the activity at his own position after acknowledgement. Kai answers G5100935 in the present."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000094,
+      "title_string_id": 5100937,
+      "intro_text_string_id": 5100936,
+      "description_string_id": 5100938,
+      "end_text_string_id": 5100939,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3000093
+      ],
+      "journal_description_string_id": 5100938,
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "kinds": [
+            944732,
+            944733,
+            944734
+          ],
+          "in_zone": 0,
+          "count": 10,
+          "text_string_id": 5100980,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100936–39, 5100980, 5101537 and 5101577: Kai asks whether ten ghosts have been defeated. Deadly Blow is the clue, not an extra ability to learn."
+            },
+            {
+              "kind": "video",
+              "evidence": "eyC471gB4pY 1088–1200 and 1276–78, XtvRqM7RejE 624–670: direct fights with Ghost Ninja, Striker and Elite by the dojo. Chapter order from the wiki; no tracker counts shown."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The reminder fits Kai’s first investigation. Count any of the three dojo ranks, not Shadow Talons in the memory or unrelated Ninjas."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000592,
+          "text_string_id": 5101537,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100936–39, 5100980, 5101537 and 5101577: Kai asks whether ten ghosts have been defeated. Deadly Blow is the clue, not an extra ability to learn."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 122,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No verified final receipt. Use the Seaside battle report (USbT8xq59VY 1002) as a balance estimate; only Kai’s acknowledged report pays this amount."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100936–39, 5100980, 5101537 and 5101577: Kai asks whether ten ghosts have been defeated. Deadly Blow is the clue, not an extra ability to learn."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889; Crabcake rev 50113, Kai rev 50406, Great Koodini rev 49083. Koodini shows the past. Return to Kai’s hut; fight the ghosts, then expose them with the borrowed stone before entering the present cave."
+        },
+        {
+          "kind": "video",
+          "evidence": "eyC471gB4pY 1088–1200 and 1276–78, XtvRqM7RejE 624–670: direct fights with Ghost Ninja, Striker and Elite by the dojo. Chapter order from the wiki; no tracker counts shown."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000095,
+      "title_string_id": 5100941,
+      "intro_text_string_id": 5100940,
+      "description_string_id": 5100942,
+      "end_text_string_id": 5100943,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3000094
+      ],
+      "journal_description_string_id": 5100942,
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9500000634,
+          "text_string_id": 5100984,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100940–43, 5100984, 5101580, 5101539–45, 5101582 and 5101848: Koodini lends the Seaside Power Stone, then reacts to the broken stone and unmasked Gloamlings."
+            }
+          ],
+          "dialogue_string_id": 5101580,
+          "lines": [
+            {
+              "text_id": 5101580,
+              "response_text_id": 422117
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "visit_position",
+          "id": 2,
+          "text_string_id": 5101539,
+          "zone_id": 0,
+          "position": [
+            -1065.23,
+            15.87405,
+            -1164.573
+          ],
+          "marker_name_id": 5101848,
+          "radius": 9.0,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100940–43, 5100984, 5101580, 5101539–45, 5101582 and 5101848: Koodini lends the Seaside Power Stone, then reacts to the broken stone and unmasked Gloamlings."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889; Crabcake rev 50113, Kai rev 50406, Great Koodini rev 49083. Koodini shows the past. Return to Kai’s hut; fight the ghosts, then expose them with the borrowed stone before entering the present cave."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) The borrowed stone takes effect on approach to the masked group at the front of the dojo. Loan and breakage live in this quest only. No proven inventory item, cast, activation distance, break timer or quota."
+            }
+          ]
+        },
+        {
+          "kind": "defeat",
+          "id": 3,
+          "kinds": [
+            944735
+          ],
+          "in_zone": 0,
+          "count": 3,
+          "text_string_id": 5101541,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100940–43, 5100984, 5101580, 5101539–45, 5101582 and 5101848: Koodini lends the Seaside Power Stone, then reacts to the broken stone and unmasked Gloamlings."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Three of the nearby exposed group. A ghost, lower cave or unrelated Gloamling defeat cannot count."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "npc_id": 9500000634,
+          "text_string_id": 5101543,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100940–43, 5100984, 5101580, 5101539–45, 5101582 and 5101848: Koodini lends the Seaside Power Stone, then reacts to the broken stone and unmasked Gloamlings."
+            }
+          ],
+          "dialogue_string_id": 5101582,
+          "lines": [
+            {
+              "text_id": 5101582,
+              "response_text_id": 422117
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "npc_id": 9500000592,
+          "text_string_id": 5101545,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100940–43, 5100984, 5101580, 5101539–45, 5101582 and 5101848: Koodini lends the Seaside Power Stone, then reacts to the broken stone and unmasked Gloamlings."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 147,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No verified final receipt. Use the Seaside multi-step preview (USbT8xq59VY 1006) as a balance estimate; only Kai’s acknowledged report pays this amount."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100940–43, 5100984, 5101580, 5101539–45, 5101582 and 5101848: Koodini lends the Seaside Power Stone, then reacts to the broken stone and unmasked Gloamlings."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889; Crabcake rev 50113, Kai rev 50406, Great Koodini rev 49083. Koodini shows the past. Return to Kai’s hut; fight the ghosts, then expose them with the borrowed stone before entering the present cave."
+        },
+        {
+          "kind": "video",
+          "evidence": "oqBVt0Z_bqs 0–6: Kai closes the ghost investigation, offers Unwanted Guests, Go at the boarded cave. QJEHVYJWq1Y 38–56 and oqBVt0Z_bqs 52–60: Return to Kai starts when all three pearls break, before using Exit."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The borrowed stone takes effect on approach to the masked group at the front of the dojo. Loan and breakage live in this quest only. No proven inventory item, cast, activation distance, break timer or quota."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000096,
+      "title_string_id": 5100945,
+      "intro_text_string_id": 5100944,
+      "description_string_id": 5100946,
+      "end_text_string_id": 5100947,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3000095
+      ],
+      "journal_description_string_id": 5100946,
+      "objectives": [
+        {
+          "kind": "fight_goal",
+          "id": 1,
+          "fight_id": 13136,
+          "goal": "orchid_freed",
+          "count": 1,
+          "text_string_id": 5100988,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "oqBVt0Z_bqs 0–6: Kai closes the ghost investigation, offers Unwanted Guests, Go at the boarded cave. QJEHVYJWq1Y 38–56 and oqBVt0Z_bqs 52–60: Return to Kai starts when all three pearls break, before using Exit."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) One rescue signal on the third pearl. Not the two tentacles, a kill of Orchid, a memory exit or an offshore victory."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000592,
+          "text_string_id": 5101547,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100944–47, 5100988, 5101547, 5101842: stop Orchid in the present cave, report to Kai, not the beach fight."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 122,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No verified final receipt. Use the Seaside battle report (USbT8xq59VY 1002) as a balance estimate; only Kai’s acknowledged report pays this amount."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "oqBVt0Z_bqs 0–6: Kai closes the ghost investigation, offers Unwanted Guests, Go at the boarded cave. QJEHVYJWq1Y 38–56 and oqBVt0Z_bqs 52–60: Return to Kai starts when all three pearls break, before using Exit."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889; Crabcake rev 50113, Kai rev 50406, Great Koodini rev 49083. Koodini shows the past. Return to Kai’s hut; fight the ghosts, then expose them with the borrowed stone before entering the present cave."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100944–47, 5100988, 5101547, 5101842: stop Orchid in the present cave, report to Kai, not the beach fight."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000097,
+      "title_string_id": 5100949,
+      "intro_text_string_id": 5100948,
+      "description_string_id": 5100950,
+      "end_text_string_id": 5100951,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3000096
+      ],
+      "journal_description_string_id": 5100950,
+      "objectives": [
+        {
+          "kind": "defeat",
+          "id": 1,
+          "kinds": [
+            944740
+          ],
+          "in_zone": 0,
+          "count": 1,
+          "text_string_id": 5100992,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "XmXY75RsaBw 86–98: Defeat the Kraken, Defeat Nekark and his Tentacles checks and Return to Kai appears during collapse, before the treasure claim. ulQgc4FLiYI 0–84 and XmXY75RsaBw 0–40 show 3, 4, 3 limbs, then the body."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Nekark rev 50128, Kai rev 50406 and Heroes Journal: The Seaside Gloam Invasion rev 49889. The present-day cave precedes the open-water fight."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100948–51, 5100992, 5101549, 5101844. Return text ID by sequence (R)."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "npc_id": 9500000592,
+          "text_string_id": 5101549,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "XmXY75RsaBw 86–98: Defeat the Kraken, Defeat Nekark and his Tentacles checks and Return to Kai appears during collapse, before the treasure claim. ulQgc4FLiYI 0–84 and XmXY75RsaBw 0–40 show 3, 4, 3 limbs, then the body."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 122,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No verified final receipt. Use the Seaside battle report (USbT8xq59VY 1002) as a balance estimate; only Kai’s acknowledged report pays this amount."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "XmXY75RsaBw 86–98: Defeat the Kraken, Defeat Nekark and his Tentacles checks and Return to Kai appears during collapse, before the treasure claim. ulQgc4FLiYI 0–84 and XmXY75RsaBw 0–40 show 3, 4, 3 limbs, then the body."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Nekark rev 50128, Kai rev 50406 and Heroes Journal: The Seaside Gloam Invasion rev 49889. The present-day cave precedes the open-water fight."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5100948–51, 5100992, 5101549, 5101844. Return text ID by sequence (R)."
+        }
+      ],
+      "enabled": true
+    },
+    {
+      "id": 3000098,
+      "title_string_id": 5101719,
+      "intro_text_string_id": 5101718,
+      "description_string_id": 5101720,
+      "end_text_string_id": 5101721,
+      "giver_npc_id": 9500000592,
+      "prerequisite_quest_ids": [
+        3000097
+      ],
+      "journal_description_string_id": 5101720,
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "npc_id": 9500000565,
+          "text_string_id": 5101724,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101718–21, 5101724 and 5101846: Captain Sunspark in Sanctuary. He speaks for Queen Valerian."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 0,
+          "items": [
+            {
+              "definition_id": 911336,
+              "count": 1,
+              "source": [
+                {
+                  "kind": "wiki",
+                  "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889. Kai sends the player to report the invasion and one ancient pair of pants is awarded on return."
+                },
+                {
+                  "kind": "reconstructed",
+                  "evidence": "(R) aT9y54hoy-o 146, completed chapter. One ancient pair, independent of the Western Shores chest. Reconstruct with Warrior of Light Leggings (442537) from the same set as the Southern Wilds boots. Job, exact item and any coins unknown."
+                }
+              ]
+            }
+          ],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889. Kai sends the player to report the invasion and one ancient pair of pants is awarded on return."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) aT9y54hoy-o 146, completed chapter. One ancient pair, independent of the Western Shores chest. Reconstruct with Warrior of Light Leggings (442537) from the same set as the Southern Wilds boots. Job, exact item and any coins unknown."
+            }
+          ]
+        }
+      ],
+      "source": [
+        {
+          "kind": "client",
+          "evidence": "Global.Text 5101718–21, 5101724 and 5101846: Captain Sunspark in Sanctuary. He speaks for Queen Valerian."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889. Kai sends the player to report the invasion and one ancient pair of pants is awarded on return."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) USbT8xq59VY 1000–1024: another Seaside handoff uses Thanks then a separate offer. Follow it here, reuse the Sanctuary recipient of No More Necro(nomicus)."
+        }
+      ],
+      "enabled": true
     }
   ]
 }

@@ -139,6 +139,22 @@ fn contains_u32(packet: &[u8], value: u32) -> bool {
 }
 
 #[test]
+fn luau_stock_requires_a_live_host_or_display_even_with_a_loaded_catalogue() {
+    let mut shop = shop_from(&stores(), 100_000, 500);
+    let before = shop.inventory().state().clone();
+    let ticket = shop.inventory().presentation(910231).unwrap();
+    assert_eq!((ticket.name_id, ticket.description_id, ticket.icon_id), (5102398, 5102399, 4869));
+    for id in 910231..=910239 {
+        assert!(shop.inventory().has_definition(id));
+        assert!(!shop.handle(&coin_buy(id, 1)).unwrap().changed);
+        assert!(shop.sc_catalogue().listing(id as u32).is_none());
+        assert_eq!(shop.handle(&order(id as u32, id)).unwrap().result_code, station_cash::ORDER_FAILURE);
+    }
+    assert_eq!(shop.inventory().state(), &before);
+    assert_eq!(shop.sc_wallet().balance, 500);
+}
+
+#[test]
 fn an_event_row_is_hidden_out_of_season_and_offered_in_season() {
     let mut shop = shop_from(&stores(), 100_000, 100_000);
     // No calendar has spoken yet: a bare shop sells everything, as before.

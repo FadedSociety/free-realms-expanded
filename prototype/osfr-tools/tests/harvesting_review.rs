@@ -75,6 +75,57 @@ fn contains(haystack: &[u8], needle: &[u8]) -> bool {
     haystack.windows(needle.len()).any(|w| w == needle)
 }
 
+#[test]
+fn shipped_farms_draw_the_pictured_baskets_and_count_the_named_crop() {
+    let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let bytes = fs::read(directory.join(harvesting::CONTENT_FILE)).unwrap();
+    let file: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+    let mut engine = Type8Engine::load(
+        &directory,
+        harvesting::CONTENT_FILE,
+        111,
+        harvesting::FIRST_INSTANCE_ID,
+        None,
+    )
+    .unwrap();
+    // Left to right: l8soLOZ8TwU 52s, ukTXIyG6EKI 276s, and the Harvesting wiki screenshot.
+    for (game, pictured, primary, secondary) in [
+        (109, [415, 401, 410, 407], 407, 415),
+        (115, [412, 402, 403, 413], 402, 412),
+        (117, [408, 410, 406, 401], 408, 406),
+    ] {
+        let offer = engine
+            .begin_game(Some(game), harvesting::CHEF_PROFILE_ID)
+            .unwrap();
+        let info = &offer.replies[0];
+        assert_eq!(&info[27..31], &2_i32.to_le_bytes(), "farm {game} difficulty");
+        let id = i32::from_le_bytes(info[3..7].try_into().unwrap());
+        engine.handle(&header(5, id, -1)).unwrap();
+        for command in ["OnConnectMsg", "OnStartGameMsg"] {
+            engine.handle(&client_payload(id, command)).unwrap();
+        }
+        let level = engine.handle(&client_payload(id, "OnStartLevelMsg")).unwrap();
+        // mBin3, mBin1, mBin2, mBin4 in the original movie.
+        for (index, value) in [2, 0, 1, 3].into_iter().zip(pictured) {
+            assert!(has_text(&level, &format!("OnQuotaInitMsg\t{index}\t{value}")));
+        }
+        let row = file["games"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|g| g["game_id"] == game)
+            .unwrap();
+        for (index, crop) in [primary, secondary].into_iter().enumerate() {
+            let objective = &row["objectives"][index];
+            let bin = objective["counts"]["bin"].as_u64().unwrap() as usize;
+            let goal = &engine.spec().goals[bin];
+            assert_eq!(goal.value, crop);
+            assert_eq!(objective["target"], goal.quota / goal.per_reward);
+        }
+        engine.cancel();
+    }
+}
+
 /// Every supported regional spec must load, bind its own content ids, request
 /// the original farming movie/preload list and reach the Playing phase.
 #[test]

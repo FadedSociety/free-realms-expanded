@@ -1082,8 +1082,8 @@
       ],
       "source": [
         {
-          "kind": "reconstructed",
-          "evidence": "(R) P-quest-games lifts the T895 hold: Bixie Bud Blitz (MiniGameData 243) is served by world_challenges.json (Honey's menu) and pinned as a finish_minigame producer, so the guide's 'Complete the Bixie Bud Blitz minigame' step resolves. The partial Talk-to-Honey step was removed so lab/tools/quest_wire.py --apply fills every step (Talk to Honey 22763, finish_minigame 243 'Complete the Bixie Bud Blitz minigame' 115438, Return to Honey 71372); the record stays off until the lead wires it. Felipe (9000000086) and Honey (9000000107) are drawn."
+          "kind": "video",
+          "evidence": "Wh_6VeMIGCA 00:28–34, 01:00, 01:24: envelope over Honey’s Honey Keg. Honey and the barrel have separate labels. Start at the barrel; give the flowers to Honey."
         },
         {
           "kind": "client",

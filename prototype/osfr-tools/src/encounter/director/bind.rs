@@ -487,7 +487,15 @@ impl EncounterEngine {
             if run.lives[i] == Life::Alive && run.lives[j] == Life::Alive
                 && appeared.is_none_or(|ids| ids.contains(&owner) || ids.contains(&source))
             {
-                out.replies.push(wire::attach(owner, PROTECTION_TAG, fx, source));
+                // An actor-bound ward has one tag, regardless of the pack size.
+                if run.protection(owner).is_some_and(|p| p.effect_on_recipient && p.damage_percent == 0) {
+                    if run.def.links.iter().any(|&(other, k, _)| {
+                        other == i && k < j && run.lives[k] == Life::Alive
+                    }) { continue; }
+                    out.replies.push(wire::attach(owner, PROTECTION_TAG, fx, owner));
+                } else {
+                    out.replies.push(wire::attach(owner, PROTECTION_TAG, fx, source));
+                }
             }
         }
     }
@@ -586,8 +594,13 @@ impl EncounterEngine {
         }
         let recover = u64::from(run.def.rules.recover_s) * 1000;
         let ended = self.tell(&run, out);
+        let counters = std::mem::take(&mut run.bind.counter_kills);
         self.save_run(&run, out);
         self.run.run = Some(run);
+        for slot in counters {
+            let def = &self.fight_run().unwrap().def;
+            self.record_kill(def.resolved[&def.roster[slot].kind].definition_id, def.guid(Some(slot)), false, true, out);
+        }
         match ended {
             Some(true) => self.win_run(now_ms, out),
             Some(false) => self.lose_run(now_ms, out),
@@ -635,6 +648,39 @@ impl EncounterEngine {
             let ally = &def.roster[i];
             let row = &def.actors[&ally.key];
             let Some(hit) = &row.assist else { continue };
+            if let Some(attack) = &hit.countered_lob {
+                let target = named.expect("validated counter target");
+                if run.lives[target] != Life::Alive { continue; }
+                let (guid, enemy) = (def.guid(Some(i)), def.guid(Some(target)));
+                if !run.bind.assist_due.contains_key(&i) {
+                    let lob = &self.brain_data().attacks[attack];
+                    self.launch_between(guid, enemy, lob, out);
+                    self.run.run.as_mut().unwrap().bind.assist_due.insert(i, now_ms + hit.interval_ms);
+                    continue;
+                }
+                let hp = run.ally_max(i);
+                if let Some((_, state)) = self.enemy(enemy) {
+                    let (x, z) = row.heading.sin_cos();
+                    out.replies.push(movement(enemy, state.position, [-x, 0., -z]));
+                }
+                out.replies.push(animation(enemy, hit.animation, false));
+                out.replies.push(wire::enemy_hit(&wire::EnemyHit {
+                    attacker: enemy, target: guid, damage: hp, target_max: hp, target_current: 0,
+                    effect: self.wire_state.data.hit_effects.impact(0, false, hp, hp),
+                    special: false, knockout: true,
+                }));
+                // A boss knocking out its own thrower advances the hunt, but
+                // does not grant player damage, a power-up roll or another drop.
+                if self.arena.acting.is_some() {
+                    self.run.run.as_mut().unwrap().bind.counter_kills.push(i);
+                } else {
+                    self.record_kill(def.resolved[&ally.kind].definition_id, guid, false, false, out);
+                }
+                self.run_fact(&Signal::Died {
+                    guid, kind: ally.definition_id, tags: ally.tags.clone(),
+                }, now_ms, out);
+                continue;
+            }
             let from = run.bind.spots.get(&i).map_or(ally.spot, |s| s.0);
             let guid = def.guid(Some(i));
             let target = if let Some(j) = named {
@@ -891,7 +937,13 @@ impl EncounterEngine {
         for i in died {
             for &(owner, source, _) in &def.links {
                 if i == owner || i == source && run.lives[owner] == Life::Alive {
-                    out.replies.push(wire::detach(def.guid(Some(owner)), PROTECTION_TAG));
+                    let guid = def.guid(Some(owner));
+                    if i == source && run.protection(guid).is_some_and(|p| p.effect_on_recipient && p.damage_percent == 0)
+                        && def.links.iter().any(|&(other, k, _)| {
+                            other == owner && k != source && run.lives[k] == Life::Alive
+                        })
+                    { continue; }
+                    out.replies.push(wire::detach(guid, PROTECTION_TAG));
                 }
             }
             let slot = &def.roster[i];
@@ -1305,6 +1357,10 @@ impl EncounterEngine {
         if let Some(dir) = arena_ai::facing(at, to) {
             out.replies.push(movement(guid, at, dir));
         }
+        self.launch_between(guid, target, attack, out);
+    }
+
+    fn launch_between(&self, guid: u64, target: u64, attack: &brain::Attack, out: &mut EncounterOutcome) {
         if let Some((ability, launch)) = attack.wire.as_deref().and_then(|template| {
             self.wire_state.data.projectile(template, guid, std::iter::once(target),
                 attack.animation, attack.projectile_effect, attack.effect)
@@ -1411,6 +1467,12 @@ impl EncounterEngine {
                     }
                 }
                 DirectorAct::Signal(name) => self.run.signals.push(name),
+                // Script-only milestones are not among the HUD goals projected by tell.
+                DirectorAct::Fact(FightFact::Goal { fight, goal, done, of })
+                    if !def.objectives.iter().any(|row| row.id == goal) =>
+                {
+                    out.facts.push(FightFact::Goal { fight, goal, done, of });
+                }
                 DirectorAct::Fact(FightFact::Freed { kind, guid }) => {
                     out.facts.push(FightFact::Freed { kind, guid });
                 }
@@ -1465,6 +1527,17 @@ impl EncounterEngine {
                 let at = run.bind.spots.get(&i).map(|s| s.0)
                     .or_else(|| run.bind.rolling.get(&i).map(|s| s.0))
                     .or_else(|| follower.map(|f| f.at)).unwrap_or(ally.position);
+                // A countered throw is staged beside the actual opponent,
+                // not at the opponent's original spawn after a long chase.
+                let at = if let Some(hit) = def.actors.get(&def.roster[i].key).and_then(|row| row.assist.as_ref())
+                    && hit.countered_lob.is_some()
+                    && let Some(&(_, Some(j))) = def.assists.iter().find(|&&(slot, _)| slot == i)
+                    && let Some((_, target)) = self.enemy(def.guid(Some(j)))
+                {
+                    let (x, z) = def.actors[&def.roster[i].key].heading.sin_cos();
+                    let [a, b, c] = target.position;
+                    ground.snapped([a - x * hit.reach, b, c - z * hit.reach])
+                } else { at };
                 let interaction = def.interact(i);
                 // A prominent ally keeps its bar through a change of allegiance.
                 // Ordinary interaction targets show health on focus only.
@@ -1611,16 +1684,17 @@ impl EncounterEngine {
                     self.send_extra(run, guid, out);
                 }
             } else if run.bind.shown.contains(&guid) {
-                // (R) A freed captive runs a few steps for the way in and is gone FLEE_MS later
-                // (the guide: "tell them it is safe to leave"); any other ally goes at once.
+                // A freed captive either flees or stands for a farewell. Its credit is
+                // already final; other departing allies disappear immediately.
                 let (since, first) = match run.bind.clocks.entry(format!("fled:{i}")) {
                     std::collections::btree_map::Entry::Vacant(slot) => (*slot.insert(now_ms), true),
                     std::collections::btree_map::Entry::Occupied(slot) => (*slot.get(), false),
                 };
                 let gone = run.lives[i] == Life::Gone;
+                let pose = pose_of(&def, i);
                 if gone && first {
                     // Helped up: it stands and its pose effect goes before it runs.
-                    if let Some(pose) = pose_of(&def, i) {
+                    if let Some(pose) = pose {
                         if pose.effect > 0 {
                             out.replies.push(wire::detach(guid, POSE_TAG));
                         }
@@ -1639,7 +1713,8 @@ impl EncounterEngine {
                     let at = [from[0] + way[0] * step, from[1], from[2] + way[2] * step];
                     out.replies.push(movement(guid, at, way));
                 }
-                if !gone || now_ms >= since + FLEE_MS {
+                let hold = pose.and_then(|p| p.farewell_ms).map_or(FLEE_MS, u64::from);
+                if !gone || now_ms.saturating_sub(since) >= hold {
                     run.bind.shown.remove(&guid);
                     let slot = &def.roster[i];
                     if run.lives[i] == Life::Dead {
@@ -1823,6 +1898,12 @@ impl EncounterEngine {
             return;
         }
         let interaction = run.slot_of(guid).and_then(|i| def.roster[i].interact.as_ref());
+        if interaction.is_some_and(|a| a.single_use)
+            && run.slot_of(guid).is_some_and(|i| def.roster[i].guarded_by.is_some())
+            && !at.is_some_and(|p| distance(position, p) <= wire::OBJECT_REACH as f32)
+        {
+            return;
+        }
         if interaction.is_some_and(|a| a.cure_poison) {
             if was_live && self.armed && self.state.player_health > 0
                 && self.run_phase() == Some(EncounterPhase::Fighting)
@@ -2069,14 +2150,38 @@ impl EncounterEngine {
 
     /// Only the active journal can request these scene-local encounters.
     /// The director's one-shot rules deduplicate party arrivals and reloads.
-    pub(crate) fn enter_quest_fight(&mut self, id: u32, now_ms: u64, out: &mut EncounterOutcome) {
-        let signal = match (self.fight_run().map(|r| r.fight), id) {
-            (Some(14050), 3958551) => "grexan_trainer",
-            (Some(14003), 3958563) => "oakheart_elements",
-            (Some(13076), 3958644) => "rescue_bogse",
+    pub fn enter_quest_fight(
+        &mut self,
+        journal: &crate::quest_engine::QuestEngine,
+        now_ms: u64,
+        out: &mut EncounterOutcome,
+    ) {
+        let (id, required, signal) = match self.fight_run().map(|r| r.fight) {
+            Some(13016) => {
+                use crate::quest_engine::QuestStatus;
+                let active = |id| journal.progress(id).filter(|p| p.status == QuestStatus::Active);
+                let rainbow = active(3_000_372);
+                if rainbow.is_some_and(|p| p.counts.get(1..4).is_some_and(|goals| goals.contains(&0)))
+                    || active(3_000_084).is_some_and(|p| p.counts.get(..3).is_some_and(|goals| goals.contains(&0)))
+                {
+                    self.fight_signal("den_kidnappers", now_ms, out);
+                }
+                if rainbow.is_some_and(|p| p.counts.get(4) == Some(&0)) {
+                    self.fight_signal("den_prism", now_ms, out);
+                }
+                return;
+            }
+            Some(14050) => (3958551, 1, "grexan_trainer"),
+            Some(14003) => (3958563, 4, "oakheart_elements"),
+            Some(13076) => (3958644, 1, "rescue_bogse"),
             _ => return,
         };
-        self.fight_signal(signal, now_ms, out);
+        if journal.progress(id).is_some_and(|p| {
+            p.status == crate::quest_engine::QuestStatus::Active
+                && p.counts.iter().take(required).any(|&n| n == 0)
+        }) {
+            self.fight_signal(signal, now_ms, out);
+        }
     }
 
     /// A rule of an enemy raised a signal: the fight's script hears it.

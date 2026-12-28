@@ -33,6 +33,8 @@ mod combat_scale;
 pub mod director;
 pub mod facts;
 mod field;
+pub(crate) mod nekark;
+use field::field_camps;
 mod load;
 mod field_marker;
 mod skirmish;
@@ -71,7 +73,7 @@ use self::wire::{
     attack_processed, boss_display, combat_flag, encounter_header, encounter_state,
     enemy_health, enemy_hp, game_over, header, menu, minigame, movement, objective,
     objective_complete, player_hp, relevance, instance_relevance, remove, replace_string, respawn_hide, rules,
-    left_unfinished, spawn_actor,
+    left_unfinished,
 };
 use crate::abilities::effect_packets::encode_play_composite_effect as composite_effect;
 
@@ -311,6 +313,9 @@ struct Content {
     /// outlive `take_shared_fields` moving the live rows into the shared field.
     #[serde(skip)]
     field_sites: Vec<(i32, u64, [f32; 3], Option<u64>)>,
+    /// The same authored home may be a skirmish for one viewer and a story fight for another.
+    #[serde(skip)]
+    story_camps: Vec<field_camps::StoryCamp>,
     #[serde(skip)]
     opening_starters: BTreeMap<u64, u32>,
     /// Owner 2026-11-12: an `interactable` world object's guid -> (its position, the starter or
@@ -422,6 +427,9 @@ struct FieldContent {
 #[derive(Clone, Debug)]
 struct FieldEnemy {
     actor: Arc<Actor>,
+    camp_view: field_camps::CampView,
+    /// Short-lived Zombie Rage, local to this spawn and shared by its attackers.
+    rage_until: u64,
     respawn_ms: u64,
     aggro_range: f32,
     quest_ids: Vec<u32>,
@@ -649,16 +657,18 @@ pub struct EncounterEngine {
     field_combat: bool,
     // After an overworld knockout, field enemies ignore the player until then.
     field_grace_until: u64,
+    ninja_concealment_until: u64,
     /// When the current overworld knockout was first seen by `tick` (session-only).
     knocked_out_at: Option<u64>,
     /// Coins a paid revive costs (`field_enemies.json` `paid_revive`).
     paid_revive_cost: u32,
     battles: Arc<Vec<FieldBattle>>,
     skirmishes: Option<Arc<skirmish::Policy>>,
-    /// Start screen shown for (battle id, instance id); Go (41/108) starts it.
+    /// Start screen shown for (battle id, instance id, starter GUID). Two
+    /// distant starters may share a fight, but never each other's Go radius.
     /// Session-local: cleared by a successful `begin`, by a close/leave
     /// packet, and by Go once the player has left the marker; never saved.
-    pending_battle: Option<(u32, i32)>,
+    pending_battle: Option<(u32, i32, u64)>,
     // Ground heights (osfr-terrain grids); without them enemies keep the
     // heights they interpolate.
     terrain: Option<Arc<Terrain>>,
@@ -695,6 +705,8 @@ pub struct FieldParticipant {
     pub absorb: u32,
     pub dodge: u32,
     pub grace_until: u64,
+    /// Absolute session time in ms; Wild Ninja Varnish only prevents fresh detection.
+    pub ninja_concealment_until: u64,
     pub combat: bool,
     /// (R) Live shared aggro requires an observed NPC. Solo/unit callers use
     /// None; the gateway supplies its final combined NPC set after reconciliation.
@@ -728,6 +740,22 @@ impl Ground {
     /// step stands on the one ground rule. Without a terrain grid, retain the authored height.
     fn field_position(&self, p: [f32; 3]) -> Option<[f32; 3]> {
         self.grounded_position(p, None)
+    }
+
+    /// Shore creatures can stand on the local water sheet, not the seabed. Never
+    /// select a distant layer or let a target's height lift the actor through rock.
+    fn shore_position(&self, p: [f32; 3], from: [f32; 3]) -> Option<[f32; 3]> {
+        if let Some((terrain, zone)) = &self.0 && let Some(grid) = terrain.grid(*zone) {
+            let bed = grid.height_at(p[0], p[2])?;
+            if let Some(top) = terrain.obstacles().surface_below(*zone, p[0], p[2], from[1] + 0.5, 1.5)
+                && top > bed
+            {
+                // A rock or dock above the sheet is already the exact floor.
+                let dry = terrain.obstacles().dry_surface_below(*zone, p[0], p[2], from[1] + 0.5, 1.5);
+                return Some([p[0], if dry == Some(top) { top } else { top + 0.04 }, p[2]]);
+            }
+        }
+        self.grounded_position(p, Some(from))
     }
 
     /// A moving body can already be on a sloping bridge. The ground grid under
@@ -832,6 +860,7 @@ impl EncounterEngine {
             absorb: self.kit_state.gear.absorb,
             dodge: self.skills.kit.passive.dodge,
             grace_until: self.field_grace_until,
+            ninja_concealment_until: self.ninja_concealment_until,
             combat: combat && !self.active(),
             known_npcs: None,
         }
@@ -1098,7 +1127,7 @@ impl EncounterEngine {
     }
     pub(crate) fn pending_battle_matches(&self, inner: &[u8]) -> bool {
         self.pending_battle
-            .is_some_and(|(battle, instance)| matches_battle_request(inner, battle, instance))
+            .is_some_and(|(battle, instance, _)| matches_battle_request(inner, battle, instance))
     }
 
     fn next_battle_instance(&self) -> i32 {
@@ -1111,7 +1140,7 @@ impl EncounterEngine {
     }
 
     pub(crate) fn cancel_battle_card(&mut self) {
-        if let Some((_, instance)) = self.pending_battle.take() {
+        if let Some((_, instance, _)) = self.pending_battle.take() {
             self.retire_battle_instance(instance);
             self.fight_state.dismissed_battle = None;
         }
@@ -1127,7 +1156,10 @@ impl EncounterEngine {
         self.last_attack = None;
         self.last_tick = None;
         self.field_sim.attacks.clear();
+        self.field_sim.drains.clear();
+        self.field_sim.windups.clear();
         self.field_sim.moving.clear();
+        self.field_sim.retain_decoys(|_| false);
         self.arena = ArenaSim::default();
         // Zoning wipes the client's actors, so the pickups go with them. The
         // held power-up stays: it belongs to the player, not the zone.
@@ -1470,7 +1502,7 @@ impl EncounterEngine {
                 if let Some(card) = self.linked_battle_screen(guid, position, profile_id) {
                     return Ok(card);
                 }
-                Ok(self.interact(guid, position, now_ms))
+                Ok(self.interact(guid, position, profile_id, now_ms))
             }
             (26, 10) => {
                 if inner.len() != 16 {
@@ -1537,7 +1569,7 @@ impl EncounterEngine {
         }
     }
 
-    fn interact(&mut self, guid: u64, position: [f32; 3], now_ms: u64) -> EncounterOutcome {
+    fn interact(&mut self, guid: u64, position: [f32; 3], profile: i32, now_ms: u64) -> EncounterOutcome {
         if let Some(guide) = self.dungeon().and_then(|d| d.guide.as_ref())
             && let Some(active) = &self.state.active
             && guid == guide.guid
@@ -1557,8 +1589,9 @@ impl EncounterEngine {
             };
         }
         if let Some((a, s)) = self.enemy(guid).filter(|(_, s)| s.health > 0) {
-            // T889: beyond 3 m (R) from the target's edge, answer a line, not silence.
-            let menu = if distance(position, s.position) <= 3.0 + self.target_radius(guid) {
+            // 26/10 still checks the equipped weapon, recast and actual target.
+            let reach = self.basic_reach(profile).unwrap_or(3.0) + self.target_radius(guid);
+            let menu = if distance(position, s.position) <= reach && self.field_sight(position, s.position) {
                 EncounterOutcome {
                     replies: vec![menu(guid, &a.name, &[(ATTACK, 22498)], true)],
                     ..Default::default()
@@ -1666,6 +1699,14 @@ impl EncounterEngine {
         // The run's own clock goes first, on every call: a run keeps time while the player is
         // down, the fight is not armed yet, or less than a tick has passed.
         let mut energy = EncounterOutcome::default();
+        // Solo field motion pauses on knockout, but an already drawn decoy still expires.
+        self.field_sim.retain_decoys(|d| {
+            if now_ms < d.expires_ms {
+                return true;
+            }
+            energy.replies.push(remove(d.guid));
+            false
+        });
         self.run_tick(position, now_ms, &mut energy);
         if self
             .state

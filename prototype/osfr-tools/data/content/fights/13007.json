@@ -218,6 +218,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 13007 needs one native load of bw_bristlewood_glade with this roster. Server replay does not verify client rendering."},
     {"kind": "client", "evidence": "Start panel: Images.txt 681 (icon_ui_combatstart_panelgraphic_vinegrotto.dds); CombatPanels activity 36, not the Games thumbnail or marker."},
     {"kind": "video", "evidence": "TrPEXI-fkiU 0–20 s: five lives, Amaranthus above the 0/4 bonus, red mushroom-headed Vilebloom, unlabelled pink plants and vine beasts, heart beside the grove, 1/4 by 18 s and Coin Drop at 20 s. Hcgd19OT6Pk 44–66 s: the same approach, 1/4 before the last bears fall, coin prompt at 58 s."},
     {"kind": "video", "evidence": "TrPEXI-fkiU 42–66 s: packs ahead of the player, named tree with raised weapon and dust. 68–82 s: second Vilebloom, 2/4 by 78 s, more beasts beyond. 86–116 s: two more Arboreants and scattered packs. 128–138 s: third Vilebloom with pink plants and wolves, 3/4 and Coin Drop. 154–168 s: wolves on the descent; recording stops before the last grove and boss."},

@@ -65,6 +65,12 @@ impl Gameplay {
     }
 
     pub(super) fn refresh_training_goal(&self, message: &QuestMessage, out: &mut Outcome) -> io::Result<()> {
+        if matches!(message, QuestMessage::ObjectiveActivated { quest_id: 3_000_067, objective_id: 3, .. }
+            | QuestMessage::QuestAbandoned { quest_id: 3_000_067 })
+            && let Some(profile) = self.active_profile()
+        {
+            out.replies.extend(self.ability_activation_for(profile)?);
+        }
         if let QuestMessage::ObjectiveActivated { quest_id, .. } | QuestMessage::QuestAbandoned { quest_id } = message
             // The last cast can put the run on its results screen before the
             // quest event arrives. Resend the regular bar in that phase too.
@@ -94,11 +100,14 @@ impl Gameplay {
     /// a held kind cannot be lost by a job switch, level-up, derby return or
     /// reload and cannot linger after it is used.
     pub(crate) fn ability_activation_for(&self, profile: i32) -> io::Result<Vec<Vec<u8>>> {
-        let abilities = self
-            .abilities
-            .as_ref()
-            .ok_or_else(|| invalid("ability content is not loaded"))?;
-        let power_up = self.encounter.as_ref().and_then(|e| e.held_power_up_slot());
+        if self.world_challenge.firework_profile() == Some(profile) {
+            return Ok(crate::world_challenge::firework_bar(profile));
+        }
+        let power_up = self.snowball_slot(profile)
+            .or_else(|| self.encounter.as_ref().and_then(|e| e.held_power_up_slot()));
+        let Some(abilities) = &self.abilities else {
+            return Ok(OpeningAbilities::noncombat_bar(profile, power_up.as_ref(), false, false));
+        };
         let weapon = abilities.weapon_label(profile, &self.inventory);
         let facts = abilities.weapon_facts(profile, &self.inventory);
         let mut bar = abilities.activation_equipped(
@@ -107,7 +116,11 @@ impl Gameplay {
             power_up.as_ref(),
             weapon,
             facts.as_ref(),
-            self.training_skill(profile).map(|(skill, _)| skill),
+            if self.bixie_spray_available() {
+                Some(crate::opening_abilities::FourthSlot::Sprayer)
+            } else {
+                self.training_skill(profile).map(|(skill, _)| crate::opening_abilities::FourthSlot::Lesson(skill))
+            },
         )?;
         // L1249 (A61): the equipped weapon's own ability ids (its row's list) as the slots they
         // stand for, after the bar: the weapon tab draws at once from the client's cache and

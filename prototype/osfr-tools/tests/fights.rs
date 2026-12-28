@@ -416,6 +416,34 @@ fn guardian_fight(percent: u32) -> Value {
 }
 
 #[test]
+fn compulsory_health_stops_cannot_wait_on_conditions_or_gate_a_whole_wave() {
+    let mut f = battle();
+    f["script"] = json!([{"id":"call","once":true,
+        "when":{"health_below":{"tag":"actor:chief","pct":65,"stop":true}},
+        "do":[{"say":{"text_id":15,"how":"notice_red"}}]}]);
+    parse(&f);
+    f["script"][0]["once"] = json!(false);
+    assert!(refusal(&f).contains("one-shot"));
+    f["script"][0]["once"] = json!(true);
+    f["script"][0]["when"]["health_below"]["tag"] = json!("wave:w1");
+    assert!(refusal(&f).contains("one enemy"));
+}
+
+#[test]
+fn countered_lob_requires_a_dormant_ally_and_one_named_target() {
+    let mut f = battle();
+    f["actors"]["thrower"] = json!({"definition":"grunt","side":"ally","dormant":true,
+        "at":[2,0,30],"assist":{"target":"chief","interval_ms":3000,"animation":1002,
+        "reach":2.5,"countered_lob":"rock"}});
+    parse(&f);
+    f["actors"]["thrower"]["dormant"] = json!(false);
+    assert!(refusal(&f).contains("countered_lob"));
+    f["actors"]["thrower"]["dormant"] = json!(true);
+    f["actors"]["thrower"]["assist"]["target"] = json!("leaders");
+    assert!(refusal(&f).contains("countered_lob"));
+}
+
+#[test]
 fn a_guardian_ward_needs_a_distinct_enemy_and_less_than_full_damage() {
     for file in [
         guardian_fight(100),

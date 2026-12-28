@@ -32,7 +32,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Farnum Farmstead: \"Anne, at Farnum Farmstead, believes that a pack of wolves has been stealing sheep.\" (421718439). The sheep pen is next to the Sheep Watch gate [video, see Overview]. Not seen in video."
+        "Anne stands at the green tent between Hard and Medium Garden Defense (L5EN18ragag 306-312 s). The earlier Investigate the Wolves offer shows her by the sheep near Mae instead (-zp-94_-ImE 1148-1154 s)."
       ],
       "quests_given": [],
       "quest_ids_given": [
@@ -212,6 +212,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 50; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "L5EN18ragag 306-312 s: Anne's plate, red shirt and tent between the two tables; -zp-94_-ImE 1148-1154 s shows a different layout."
           }
         ],
         "quests_given": [
@@ -393,7 +397,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Two placements: \"Aunt Daisy at Farnum Farmstead\" (1094445753, 2676810818, 3130839664) and \"She should be in Cobblestone Village\" (2345385226); a \"game table near Aunt Daisy\" (3072163261, 3412900257). See Conflicts 3. Not seen in video."
+        "Aunt Daisy stands by the upper farm building beyond Riley and Maple's table (L5EN18ragag 116-118 s). The farm references (1094445753, 2676810818, 3130839664) differ from the Cobblestone Village line (2345385226)."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -577,6 +581,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Cobblestone Village.md#Part C. Other quest givers and residents, row 60; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "L5EN18ragag 116-118 s: Aunt Daisy, Riley and Maple Sugarleaf together at the upper farm."
           }
         ],
         "quests_given": [
@@ -750,7 +758,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Wiki: Farnum's Farm next to the Sheep Watch battle. The client puts a barrel beside her: \"Find all six of Bo's missing sheep. Click on the barrel near Bo to start.\" (1257957983; also 126475530, 565892110, 2724220587, 4249349989). Not seen in video."
+        "Bo stands by the barrel on the approach to the Sheep Watch pen (L5EN18ragag 184-188 s). Client 41700: \"Find all six of Bo's missing sheep. Click on the barrel near Bo to start.\""
       ],
       "quests_given": [
         {
@@ -812,6 +820,14 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1966; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3223 (ModelId=7, ModelFileName=humanchild_f_skirtandtunic.adr, NameId=19102)."
+        },
+        {
+          "kind": "video",
+          "evidence": "ROckHFaqd28 0:28, 0:42–0:44; L5EN18ragag 3:08: green tunic and pink skirt by the Sheep Watch barrel."
+        },
+        {
+          "kind": "client",
+          "evidence": "humanchild_f_skirtandtunic.adr green tint on the default auburn-haired, floral-skirt material. Hue inferred from the visible tunic, not a captured tint packet."
         }
       ],
       "field_sources": {
@@ -993,8 +1009,12 @@
         ],
         "location_evidence": [
           {
+            "kind": "video",
+            "evidence": "L5EN18ragag 184-188 s: pan from Sheep Watch to Bo at the barrel."
+          },
+          {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 51; source cell: [client] [wiki Bo]"
+            "evidence": "Global.Text 41700 and 430980 put the barrel near Bo."
           },
           {
             "kind": "wiki",
@@ -1156,12 +1176,23 @@
             "kind": "reconstructed",
             "evidence": "(R) T315: use this verified speaker's locale line as the fixed default Talk greeting; the original server greeting/phase binding is not recovered and no text is invented."
           }
+        ],
+        "tint_alias": [
+          {
+            "kind": "video",
+            "evidence": "ROckHFaqd28 0:28, 0:42–0:44; L5EN18ragag 3:08: green tunic and pink skirt by the Sheep Watch barrel."
+          },
+          {
+            "kind": "client",
+            "evidence": "humanchild_f_skirtandtunic.adr green tint on the default auburn-haired, floral-skirt material. Hue inferred from the visible tunic, not a captured tint packet."
+          }
         ]
       },
       "heading": 1.951085,
       "model_id": 7,
       "model_file_name": "humanchild_f_skirtandtunic.adr",
-      "greeting_string_id": 41654
+      "greeting_string_id": 41654,
+      "tint_alias": "green"
     },
     {
       "npc_id": 9000000050,
@@ -1196,7 +1227,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Near the Furnace and Anvil\" (2244429390). Not in any video frame."
+        "\"Near the Furnace and Anvil\" (2244429390). Cleetus stands beside the anvil, opposite Vela across the smelting furnace."
       ],
       "quests_given": [
         {
@@ -1487,6 +1518,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part A. The Farnum family, farmhands and opening-arc NPCs, row 39; source cell: [client] [wiki Quest:Your First Weapon, Quest:Fighting off the Pack]"
+          },
+          {
+            "kind": "video",
+            "evidence": "L5EN18ragag 264-270 s: Cleetus Farnum and Vela flank the furnace; the anvil is on Cleetus's side."
           },
           {
             "kind": "wiki",
@@ -2164,7 +2199,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"On the other side of the barn. Just go past the Cooking Table to the Forge and Anvil area.\" (3747418871); the Easy Garden Defense table is \"near Hartley Harrison on the western side of the farmstead\" (2164323471); a crate stands \"beside Hartley Harrison\" or \"next to Hartley\" (2152938629, 2295230220). Not seen in video."
+        "Past the Cooking Table towards the forge (3747418871), Hartley stands in front of the green tent by a crate (2152938629, 2295230220) and the Easy Garden Defense table (2164323471)."
       ],
       "quests_given": [
         {
@@ -2378,6 +2413,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 52; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "L5EN18ragag 274-276 s: Hartley Harrison in red, crate and green tent by the table."
           }
         ],
         "quests_given": [
@@ -2557,7 +2596,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Henry is at Farnum Farmstead.\" (760482012); \"Return to Henry at Farnum Farmstead\" (4249297692). Not seen in video."
+        "Henry stands beside the split rail and lamp on the road out of the farm (760482012, 4249297692)."
       ],
       "quests_given": [
         {
@@ -2849,6 +2888,10 @@
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part A. The Farnum family, farmhands and opening-arc NPCs, row 40; source cell: [client] [wiki Sacred Grove]"
           },
           {
+            "kind": "video",
+            "evidence": "L5EN18ragag 290 s: Henry by the roadside lamp, speaking the Gloam warning (Global.Text 5101903)."
+          },
+          {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part A. The Farnum family, farmhands and opening-arc NPCs, row 40; source cell: [client] [wiki Sacred Grove]"
           }
@@ -3096,7 +3139,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"In Farnum Farmstead\" (222952832, 2591550472, 3306571276, 3396905925). Tables are on the western side near Hartley (2164323471). Not seen in video."
+        "Houston stands by the log at the Garden Defense table, between the forge and the path (L5EN18ragag 250-260 s)."
       ],
       "quests_given": [],
       "quest_ids_given": [
@@ -3280,6 +3323,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part C. Challengers and mini-game NPCs, row 59; source cell: [client]"
+          },
+          {
+            "kind": "video",
+            "evidence": "L5EN18ragag 250-260 s: Houston by the log and Garden Defense, with Cleetus and the furnace behind him."
           }
         ],
         "quests_given": [
@@ -3452,7 +3499,7 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Cook and merchant; nameplate title \"Merchant\" (video). Runs the first cooking lesson (\"Strong Arm Stew\")."
+        "Cook and merchant at the Cooking Table. The farm tour shows \"Chef Gear & Recipies\" (Global.Text 5102502); the opening footage shows \"Merchant\". Teaches Strong Arm Stew."
       ],
       "roles": [
         "quest_giver",
@@ -3747,6 +3794,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part A. The Farnum family, farmhands and opening-arc NPCs, row 38; source cell: [client] [video]"
+          },
+          {
+            "kind": "video",
+            "evidence": "L5EN18ragag 230-234 s: Mae's coin icon and chef subtitle beside the Cooking Table; compare 3caQP-As968 596-624 s."
           },
           {
             "kind": "video",
@@ -4402,7 +4453,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Find Maple Sugarleaf at Farnum Farmstead and play her a game of cards.\" (447854176); \"You should be able to find Maple near Farnum's Farm.\" (4198627856). Herme, Ari and Poe Tatters point the player to her (315845629, 2193026908, 3014029164). She also appears as a palace duel opponent in the Royal Palace line (\"I've come out of retirement ... to help Geoffrey defend the palace!\" 3148763562; 3468307255), a separate story use. Not seen in video (a \"Maple Sugarleaf\" quest marker 194 to 2950 m away in _QEYeqqMW4Q/00066, /00160, /00240; lxPv3zJkcTk/00012 shows her tracker text)."
+        "\"Find Maple Sugarleaf at Farnum Farmstead and play her a game of cards.\" (447854176). She hovers by the card table next to Riley in the upper yard. The Royal Palace duel (3148763562, 3468307255) is a separate story use."
       ],
       "quests_given": [
         {
@@ -4744,6 +4795,10 @@
           },
           {
             "kind": "video",
+            "evidence": "L5EN18ragag 96 and 116-118 s: Maple Sugarleaf hovering at the candlelit table beside Riley."
+          },
+          {
+            "kind": "video",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part D. Job NPCs who stand at the farm, row 68; source cell: [client] [video, weak] [wiki Card Duelist, Trading Card Game]"
           },
           {
@@ -5034,7 +5089,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "The client gives no place. Wiki only: Farnum's Farm. One weak source for the place."
+        "Papa Salt stands at the green tent beside the Garden Defense table and Rocky in the farm tour."
       ],
       "quests_given": [],
       "quest_ids_given": [
@@ -5270,6 +5325,10 @@
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part A. The Farnum family, farmhands and opening-arc NPCs, row 44; source cell: [client name and text] [wiki Papa Salt]"
           },
           {
+            "kind": "video",
+            "evidence": "L5EN18ragag 276-280 s: Papa Salt under the tent, Rocky beside him. Earlier -zp-94_-ImE 1154 s shows Papa Salt near Mae instead."
+          },
+          {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part A. The Farnum family, farmhands and opening-arc NPCs, row 44; source cell: [client name and text] [wiki Papa Salt]"
           }
@@ -5472,7 +5531,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Farnum Farmstead, no exact stand: \"can be found at Farnum's Farmstead to the south of Sanctuary\" (1390303341). Video: green marker and \"Active Quest!\" label at 14 to 30 m in the farm yard (3caQP-As968/00404, /00514, /00516, /00542, w8TRT6qbfmI/00014). The bearded NPC in the offer frames (/00410 to /00428, /00520, /00526) is probably Pappy but his nameplate reads differently in every frame (Conflicts 9)."
+        "Pappy Farnum stands in the upper farm yard on the path between Maple's table and Tamara's fenced well, in front of the windmill."
       ],
       "quests_given": [
         {
@@ -5839,6 +5898,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part A. The Farnum family, farmhands and opening-arc NPCs, row 37; source cell: [client] [video] [wiki Trading Card Game]"
+          },
+          {
+            "kind": "video",
+            "evidence": "L5EN18ragag 94-96 and 122 s: Pappy Farnum's position relative to the well and card table; -zp-94_-ImE 1104-1110 s shows the reverse view."
           },
           {
             "kind": "video",
@@ -6484,22 +6547,20 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "The shepherd; \"Return to the sheperd named Bo.\" (2592765438). Wiki: \"a human NPC ... next to the Sheep Watch battle\" (rev 2022-01-15, female)."
+        "Bo's sheep dog. Uncle Irving asks the player to find Peep's missing food bowl."
       ],
       "roles": [
-        "quest_giver"
+        "ambient"
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Wiki: Farnum's Farm next to the Sheep Watch battle. The client puts a barrel beside her: \"Find all six of Bo's missing sheep. Click on the barrel near Bo to start.\" (1257957983; also 126475530, 565892110, 2724220587, 4249349989). Not seen in video."
+        "Farnum Farmstead. A dog is visible beside Bo and the barrel on the Sheep Watch approach, but no nameplate identifies it as Peep."
       ],
       "quests_given": [],
       "quest_ids_given": [],
-      "quests_given_text": [
-        "Lost Sheep (find and shear her lost sheep: \"Help Bo find her lost sheep in the area around Farnum Farmstead.\" 56221090, 4107567624; \"Locate and shear Bo's lost sheep before time runs out.\" 2815082361; \"Those fires scared off my sheep, and they are due for a good shearing!\" 1903646073; \"Return to Bo at Farnum Farmstead and speak with her.\" 2516131209). The sheep-finding minigame is named \"Lost Little Sheep\" (title entry 2197762879 / 854738900; \"Complete the 'Lost Little Sheep' minigame\" 1356955216). Peep's lost bowl is a quest for the Adventurer (Peep's Missing Bowl, hand-in Uncle Irving)."
-      ],
+      "quests_given_text": [],
       "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted_reason": "Peep's Missing Bowl returns to Uncle Irving, not Peep (Global.Text 37710-37712).",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -6697,29 +6758,13 @@
         "title_or_role": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 51; source cell: [client] [wiki Bo]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 51; source cell: [client] [wiki Bo]"
+            "evidence": "Global.Text 37701 calls Peep Bo's dog; 37712 calls him a sheep dog."
           }
         ],
         "roles": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 51; source cell: [client] [wiki Bo]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 51; source cell: [client] [wiki Bo]"
-          },
-          {
             "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "evidence": "(R) Peep is the dog in Uncle Irving's quest, not the shepherd Bo or the giver of Lost Little Sheep."
           }
         ],
         "enemy_kind": [
@@ -6730,50 +6775,38 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 51; source cell: [client] [wiki Bo]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 51; source cell: [client] [wiki Bo]"
+            "kind": "video",
+            "evidence": "-zp-94_-ImE 1092 s: Uncle Irving's quest names Bo's dog Peep; 1160-1162 s shows an unnamed dog by the barrel. L5EN18ragag 188 s identifies Bo by that barrel."
           }
         ],
         "quests_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 51; source cell: [client] [wiki Bo]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 51; source cell: [client] [wiki Bo]"
+            "evidence": "FR_Mob:Bo lists Lost Little Sheep; FR_Mob:Uncle_Irving lists Peep's Missing Bowl."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+            "evidence": "(R) Neither quest is given by the dog."
           }
         ],
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 51; source cell: [client] [wiki Bo]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 51; source cell: [client] [wiki Bo]"
+            "evidence": "Global.Text 37701 and 41700 distinguish Peep from the shepherd Bo."
           }
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 37710-37712: return to Uncle Irving."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "video",
+            "evidence": "XzhxhHmpXfs 44 s: Uncle Irving receives the bowl quest turn-in."
           }
         ],
         "vendor_stock": [
@@ -6901,7 +6934,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Head down to Farnum's Farmstead and find Riley, the Free Realms Trading Card Game prodigy.\" (2507709060); \"He can be found at Farnum's Farmstead.\" (3554887472). Not seen in video."
+        "\"Head down to Farnum's Farmstead and find Riley, the Free Realms Trading Card Game prodigy.\" (2507709060). Riley stands next to Maple Sugarleaf at the card table."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -7135,6 +7168,10 @@
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part D. Job NPCs who stand at the farm, row 69; source cell: [client] [wiki, name only]"
           },
           {
+            "kind": "video",
+            "evidence": "L5EN18ragag 116-118 s: Riley standing by Maple Sugarleaf, with Aunt Daisy farther back."
+          },
+          {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part D. Job NPCs who stand at the farm, row 69; source cell: [client] [wiki, name only]"
           }
@@ -7323,7 +7360,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Near the Cooking Table at Farnum's Farm\" (wiki Rocky; wiki Merchants \"Rocky found near the Farnum Farm's Cooking Table\"). The client has the name but no place."
+        "In the farm tour Rocky stands beside Papa Salt's tent and the log near Garden Defense, not directly at the Cooking Table as the merchant guide suggests."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -7553,6 +7590,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part E. Merchants, row 76; source cell: [client name] [wiki Rocky, Merchants]"
+          },
+          {
+            "kind": "video",
+            "evidence": "L5EN18ragag 278-280 s: Rocky with a Brawler Gear subtitle and coin icon beside Papa Salt's tent."
           },
           {
             "kind": "wiki",
@@ -8154,7 +8195,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Wiki: sold the Recurve Bow (level 4) and Laminated Bow (level 8) \"at Farnum's Farm for coins, until retired on December 14, 2009\". Listed among non-job merchants on the wiki Merchants page. Client has the name only. One weak source."
+        "Wiki: sold the Recurve Bow (level 4) and Laminated Bow (level 8) \"at Farnum's Farm for coins, until retired on December 14, 2009\". Listed among non-job merchants on the wiki Merchants page. Client has the name only. Shiny appears opposite Houston by the Easy Garden Defense campfire in earlier footage. The later farm tour shows Rocky by the log there; simultaneous placement is not established."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -8392,6 +8433,10 @@
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part E. Merchants, row 79; source cell: [client name] [wiki Recurve Bow, Laminated Bow, Merchants]"
           },
           {
+            "kind": "video",
+            "evidence": "QlGNe714BzA 22 s and 24 s: Shiny Straightshot <Merchant> by the fire; 26-34 s: Houston and Garden Defense. L5EN18ragag 258 s and 278 s: Rocky <Brawler Gear> by the log beside Papa Salt's tent."
+          },
+          {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part E. Merchants, row 79; source cell: [client name] [wiki Recurve Bow, Laminated Bow, Merchants]"
           }
@@ -8585,7 +8630,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Farm yard near Mae: green marker 11 m with Mae at 14 m (3caQP-As968/00542, /00544)."
+        "Tamara stands beside the well and chicken inside the windmill fence on the upper farm. The Mae waypoint in 3caQP-As968/00544 is not a position for Tamara."
       ],
       "quests_given": [
         {
@@ -8846,6 +8891,10 @@
           },
           {
             "kind": "video",
+            "evidence": "L5EN18ragag 90-94 and 122 s; -zp-94_-ImE 1110 s: Tamara and the well on the upper farm."
+          },
+          {
+            "kind": "video",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part A. The Farnum family, farmhands and opening-arc NPCs, row 41; source cell: [client] [video]"
           }
         ],
@@ -9035,7 +9084,7 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Hands in Peep's Missing Bowl; \"a very thankful sheep dog\" (video line)."
+        "Uncle Irving offers and receives Peep's Missing Bowl. The thankful sheep dog is Bo's dog Peep."
       ],
       "roles": [
         "quest_giver"
@@ -9298,6 +9347,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part A. The Farnum family, farmhands and opening-arc NPCs, row 42; source cell: [client] [video `3JXpHghLOTs/00000`, `/00014`, `3caQP-As968/00562`]"
+          },
+          {
+            "kind": "video",
+            "evidence": "XzhxhHmpXfs 2 and 44 s: Uncle Irving's offer and turn-in; -zp-94_-ImE 1092 s shows his line naming Peep. L5EN18ragag 158 s places Irving at Checkers & Chess."
           },
           {
             "kind": "video",
@@ -10724,7 +10777,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Speak with Wompugg near Farnum Farmstead\" (3787313862). Not seen in video."
+        "South of the farm in the hills (FR_Mob:Wompugg), with two Greenwood archers nearby. Global.Text 38573: \"Speak with Wompugg near Farnum Farmstead\"."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -10738,30 +10791,32 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -2155.788667,
-        -32.0,
-        383.146346
+        -2000.76,
+        -34.67512,
+        123.3521
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.7823936137821248,
+        0.8056663510674021,
         0.0,
-        0.6227842588834012
+        0.5923695896631911
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 23,
-          "poi_name": "Farnum's Farm",
-          "match_score": 0
-        }
-      ],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 23. This is not a recovered NPC transform. (R) PL-A npc-placement-a, 2026-11-12: moved from [-2158.7, -32.0, 377.9]: it stood 1.3 m from prop; the new spot is on walkable ground clear of props and other bodies.",
+      "position_reason": "(R) Of the two Legacy Wompugg rows, 3238 is the male Greenwood archer near Farnum's Farm. The namesake 1625 uses a female model far from the farm. FabledRealms.lua:1981 supplies the position and heading, not a retail capture.",
       "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1981; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3238 (ModelId=214, ModelFileName=chugawug_m_greenwood_archer_01.adr, NameId=37719)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "FR_Mob:Wompugg identifies a male Chugawug Archer south of Farnum's Farm, in the hills."
+        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 53; source cell: [client]"
@@ -10904,6 +10959,14 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Farnum Farmstead.md#Part B. Shepherds, wool and farm defence, row 53; source cell: [client]"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Mob:Wompugg: male Chugawug Archer, south of the farm in the hills."
+          },
+          {
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy FabledRealms.lua:1981-1983 places Wompugg near two unnamed Greenwood archers (3239, 3240)."
           }
         ],
         "quests_given": [
@@ -10962,26 +11025,14 @@
         ],
         "position": [
           {
-            "kind": "wiki",
-            "evidence": "fr.fanbyte.com/wiki/FR_Mob:Wompugg: Chugawug, male, Farnum's Farm, 'South of the farm, in the hills'; portrait on file (not compared). Quest page: 'Follow the green quest arrow to speak to Wompugg'."
-          },
-          {
-            "kind": "client",
-            "evidence": "npc_name 37719 'Wompugg'; 38573 'Speak with Wompugg near Farnum Farmstead'; 37994 'Wompugg is a Greenwood chugawug'; Models.txt 65 chugawug_m_greenwood_soldier.adr."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) No video sighting. Greenwood soldier body by race, gender and the client's 'Greenwood chugawug' line; record 9500000282's model 13 is the female body, against the wiki. Position is that record's unanchored spot: in the hills, 25 m above Uncle Irving, but 150 m east of him and only about 50 m south of the sheep pens, so 'south of the farm' is a loose fit. Probe: all directions open, no water, flat. Has a record (npc 9500000282, placement unanchored) with no drawn body. quest_wire's spawned_people() ignores a spawn whose name is already a record, so applying this row also needs content_key 9500000282 (npc_spawns_extra.json)."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) The record stands where its body row (spawn 100000090020) stands: talk reach is measured from it."
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1981; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3238 (ModelId=214, ModelFileName=chugawug_m_greenwood_archer_01.adr, NameId=37719)."
           }
         ],
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) FR_Mob:Wompugg and Global.Text 37994, 38573 distinguish the Greenwood archer near Farnum from the distant namesake at FabledRealms.lua:392."
           }
         ],
         "position_w": [
@@ -10992,54 +11043,56 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 23 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
-          },
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy FabledRealms.lua:1981, heading 1.873599 converted to a Y-axis quaternion."
+          }
+        ],
+        "heading": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy FabledRealms.lua:1981, spawn 3238 heading 1.873599."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy FabledRealms.lua:1981 places Npcs.json Id=3238."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "legacy-data",
+            "evidence": "FreeRealms-Legacy FabledRealms.lua:1981, spawn 3238."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Medium: the farm location, job and gender distinguish two same-name Legacy rows, but the transform is not a retail capture."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) No POI offsets: the Legacy record supplies the transform."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "evidence": "(R) No captured actor id for this regional row."
           }
         ],
         "model_id": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1625 (same name)"
+            "evidence": "FreeRealms-Legacy Npcs.json Id=3238, NameId=37719, ModelId=214."
           }
         ],
         "model_file_name": [
           {
-            "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1625 (same name)"
+            "kind": "client",
+            "evidence": "Models.txt 214: chugawug_m_greenwood_archer_01.adr (Chugawug Male Archer)."
           }
         ],
         "greeting_reason": [
@@ -11049,8 +11102,9 @@
           }
         ]
       },
-      "model_id": 13,
-      "model_file_name": "chugawug_f_01.adr",
+      "heading": 1.873599,
+      "model_id": 214,
+      "model_file_name": "chugawug_m_greenwood_archer_01.adr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     }
   ]

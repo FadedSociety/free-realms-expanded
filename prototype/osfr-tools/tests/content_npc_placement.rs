@@ -46,6 +46,7 @@ fn regional_npcs_have_unique_sourced_placements_and_captures_match_exactly() {
     // T470: a `reference_data` row is drawn by the extras row that shares its position.
     let extras = read_json(&data_root.parent().unwrap().join("npc_spawns_extra.json"));
     let extras = extras["records"].as_array().unwrap();
+    let world = osfr_tools::world::NpcVisibility::load(data_root.parent().unwrap()).unwrap();
 
     let mut positions = HashSet::new();
     let mut counts = BTreeMap::<String, usize>::new();
@@ -259,8 +260,8 @@ fn regional_npcs_have_unique_sourced_placements_and_captures_match_exactly() {
                 _ => ("reference_spawn", "reference", "Sanctuary-main-20261019@10f129e"),
             };
             if placement == "reference_data" || placement == "client_object" {
-                // Interaction range reads this row; the drawn body is the extras row.
-                // They must stand at the same place or a click lands on empty ground.
+                // Compare interaction range with the actual drawn body, whether
+                // the model is on this row or bound through an extra.
                 assert_eq!(source, spawn_source, "{owner}: unexpected source");
                 assert!(
                     candidates.is_empty(),
@@ -285,12 +286,27 @@ fn regional_npcs_have_unique_sourced_placements_and_captures_match_exactly() {
                     .iter()
                     .filter(|row| row["content_key"] == npc["npc_id"])
                     .collect();
-                assert_eq!(bodies.len(), 1, "{owner}: needs exactly one extras body");
+                let key = npc["npc_id"].as_u64().unwrap();
+                let guid = match bodies.as_slice() {
+                    [] if placement == "client_object" => key,
+                    [body] => body["spawn_guid"].as_u64().unwrap(),
+                    _ => panic!("{owner}: ambiguous or missing body"),
+                };
+                let mut drawn = world.drawn_spawns().filter(|(_, s)| s.actor_id == guid);
+                let (zone, spawn) = drawn.next().unwrap_or_else(|| panic!("{owner}: missing {guid}"));
+                if let Some(hole) = npc["fishing_zone_id"].as_u64() {
+                    let spots = read_json(&data_root.parent().unwrap().join("fishing_spots.json"));
+                    assert_eq!(u64::from(zone), hole, "{owner}: body in wrong scene");
+                    assert!(spots["spots"].as_array().unwrap().iter().any(|s| {
+                        s["scene"]["zone_id"] == hole && s["scene"]["client_scene_cached"] == true
+                    }), "{owner}: no accessible fishing scene");
+                }
+                assert!(drawn.next().is_none(), "{owner}: duplicate {guid}");
+                assert_eq!(world.content_key(guid), Some(key), "{owner}: wrong click target");
                 for axis in 0..3 {
-                    let body = number(&bodies[0]["position"][axis], &owner);
                     assert!(
-                        (body - xyz[axis]).abs() <= 1e-3,
-                        "{owner}: extras body differs from the interaction row on axis {axis}"
+                        (f64::from(spawn.position[axis]) - xyz[axis]).abs() <= 1e-3,
+                        "{owner}: drawn body differs from the interaction row on axis {axis}"
                     );
                 }
             }

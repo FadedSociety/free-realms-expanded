@@ -664,6 +664,10 @@
       ],
       "source": [
         {
+          "kind": "video",
+          "evidence": "lM7Pzhp9h6k 5:36-5:38: Jonah's Itty Bitty Bait reward card shows 409691; after Thanks and Quest Completed he shows 426799 with only Exit."
+        },
+        {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster B - Jonah Relicreel's bait (Sacred Grove Shallows), row 5; name 'Itty Bitty Bait'; title id cell 2512349121 / 255813548"
         },
@@ -703,6 +707,7 @@
       "description_string_id": 409690,
       "intro_text_string_id": 409688,
       "end_text_string_id": 409691,
+      "post_reward_text_string_id": 426799,
       "enabled": true
     },
     {
@@ -1526,31 +1531,64 @@
             {
               "kind": "client",
               "evidence": "Global.Text 409375 'Reel in some large Fanged Grouper', the goal line after this quest's title in the client's string table."
-            }
-          ],
-          "item_id": 68092,
-          "quantity": 1
-        },
-        {
-          "kind": "collect_node",
-          "id": 2,
-          "text_string_id": 409380,
-          "source": [
-            {
-              "kind": "wiki",
-              "evidence": "Find the spices (lab/references/quest-table-20261102/quests.merged.json client:3070019)."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "client 409381 'Gunther thinks he may have dropped the bags of spices somewhere outside the Bayou in Briarwood.'"
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) one bag of spices by the giver; the checked sack model 80 (objects.json 'bag')"
+              "evidence": "(R) Client 409374–76 and localized #pl(LARGE_FANGED_GROUPER) call for multiple fish. Two is the minimum plural, not a recorded quota. Large is 68092, not medium or extra large."
+            }
+          ],
+          "item_id": 68092,
+          "quantity": 2
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 409379,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "409379, 409389–91: show Gunther the large fish; he remembers the spices and asks you to look outside."
+            }
+          ],
+          "npc_id": 9000000339,
+          "lines": [
+            {
+              "text_id": 409389
+            },
+            {
+              "text_id": 409391
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "collect_node",
+          "id": 3,
+          "text_string_id": 409380,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "409380–84: Gunther lost the bags on his way to the Bayou, outside in Briarwood."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Spanish 949336923 says un par de bolsas. Two bags; sack 80 and exact uphill positions unconfirmed."
             }
           ],
           "node_type": "quest-bag-of-spices-2-q3070019",
-          "quantity": 1
+          "quantity": 2
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 409383,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "409383, 409372: return to Gunther in the Bayou with the spice bags before he starts cooking."
+            }
+          ],
+          "npc_id": 9000000339
         }
       ],
       "rewards": [
@@ -1581,10 +1619,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -1593,15 +1627,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
         }
       ],
       "description_string_id": 409371,
@@ -1757,7 +1783,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) Use a personal bucket at the Bayou fishing platform. The completed handoff represents the extracted ink; no separate ink item or footage confirmed."
+              "evidence": "(R) 409336, 409345, 409352: pour ink into the Bayou. Personal bucket on the bank by bw_fishing_stream terrain object 1254874389. Model 521, effect and exact point inferred."
             }
           ],
           "node_type": "quest-pour-ink-q3070021",
@@ -2149,29 +2175,42 @@
       "prerequisite_quest_ids": [],
       "objectives": [
         {
-          "kind": "collect_node",
+          "kind": "talk_to_npc",
           "id": 1,
+          "text_string_id": 409230,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "409225–32, 409239–41: Karl sends you to Dooba. Dooba explains his bait and why to catch by hand."
+            }
+          ],
+          "npc_id": 9000000308,
+          "lines": [
+            {
+              "text_id": 409239
+            },
+            {
+              "text_id": 409241
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "finish_minigame",
+          "id": 2,
           "text_string_id": 409235,
           "source": [
             {
-              "kind": "wiki",
-              "evidence": "Complete the \"Live Bait\" minigame (lab/references/quest-table-20261102/quests.merged.json client:3070026)."
-            },
-            {
-              "kind": "wiki",
-              "evidence": "client 409234 'Click on the bucket when you are ready to start collecting nettletrout.', 409241 'The waters here are too shallow to fish in, so you have to use your hands'; MiniGameData has no Live Bait row"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) a nettletrout to pick up by hand stands for the game; fishing.json's small-fish model 1670 is their body"
+              "kind": "client",
+              "evidence": "MiniGameData 674, Global.Text 409234–35, 410090–91, 412577–78 and 412623: activate the bucket and win the timed Nettletrout game."
             }
           ],
-          "node_type": "quest-nettletrout-q3070026",
-          "quantity": 1
+          "minigame_id": 674,
+          "count": 1
         },
         {
           "kind": "talk_to_npc",
-          "id": 2,
+          "id": 3,
           "text_string_id": 409237,
           "source": [
             {
@@ -2210,10 +2249,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
@@ -2222,15 +2257,7 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
         }
       ],
       "description_string_id": 409227,
@@ -2242,12 +2269,48 @@
     {
       "id": 3070027,
       "title_string_id": 412250,
-      "giver_npc_id": 9000000308,
-      "prerequisite_quest_ids": [
-        3070026
+      "giver_npc_id": 9600000318,
+      "prerequisite_quest_ids": [],
+      "objectives": [
+        {
+          "kind": "collect_item",
+          "id": 1,
+          "text_string_id": 412254,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "412249 requests one large fish. 412254 and 412256 name Spineless Stickleback. The large catch is 68040."
+            }
+          ],
+          "item_id": 68040,
+          "quantity": 1
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 412258,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "412258 Take the Spineless Stickleback to Helena. Her response is 412252."
+            }
+          ],
+          "npc_id": 9600000318
+        }
       ],
-      "objectives": [],
-      "rewards": [],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins as for the adjacent Fisherman errands. Retail reward, skill gate and repeat policy not recovered."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -2263,39 +2326,92 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 22; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 412249–52, 412254–59: bring Helena a large Spineless Stickleback to draw out the creature that swallowed Ernest. Not Dooba’s bucket game 674."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Wintery Basin Helena, not the Stillwater chef. The preceding map errand has no proven gate."
         }
       ],
       "description_string_id": 412251,
       "intro_text_string_id": 412249,
       "end_text_string_id": 412252,
-      "enabled": false
+      "enabled": true,
+      "job": 137
     },
     {
       "id": 3070028,
       "title_string_id": 409246,
       "giver_npc_id": 9000000308,
       "prerequisite_quest_ids": [
-        3070027
+        3070026
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "collect_item",
+          "id": 1,
+          "text_string_id": 409251,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "409251–52: a large Purplenosed Shark at Darklit Lagoon. 68076 is the large size."
+            }
+          ],
+          "item_id": 68076,
+          "quantity": 1
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 2,
+          "text_string_id": 409253,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "409253 names Estelle LaFrell; 409263 is her complaint about the bait, answered in 409248."
+            }
+          ],
+          "npc_id": 9500000126,
+          "lines": [
+            {
+              "text_id": 409263
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 409255,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "409255–56: return to Dooba in Briarwood to report the smell."
+            }
+          ],
+          "npc_id": 9000000308
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins as for the adjacent Fisherman errands. Retail reward, skill gate and repeat policy not recovered."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -2311,29 +2427,26 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 23; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "client",
+          "evidence": "409245–48, 409251–56 and 409263: use Dooba’s new bait at Darklit Lagoon, hear Estelle’s complaint and return."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Follows the new batch made in 3070026. No dependency on Ernest in Snowhill."
         }
       ],
       "description_string_id": 409247,
       "intro_text_string_id": 409245,
       "end_text_string_id": 409248,
-      "enabled": false
+      "enabled": true,
+      "job": 137
     },
     {
       "id": 3070029,
@@ -2342,8 +2455,113 @@
       "prerequisite_quest_ids": [
         3070028
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "talk_to_npc",
+          "id": 1,
+          "text_string_id": 409273,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "409273–74 and 409283: Estelle at Darklit Lagoon asks for help with the trout."
+            }
+          ],
+          "npc_id": 9500000126,
+          "lines": [
+            {
+              "text_id": 409283
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "any_of",
+          "id": 2,
+          "text_string_id": 409275,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "409275–76 and 409283: reel in some Thorny Trout. No size specified."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Two is the minimum plural; either configured size counts. Exact quota unknown."
+            }
+          ],
+          "count": 2,
+          "alternatives": [
+            {
+              "kind": "collect_item",
+              "item_id": 68089
+            },
+            {
+              "kind": "collect_item",
+              "item_id": 68090
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 3,
+          "text_string_id": 409277,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "409277, 409290: report to Estelle before taking the crate to the Bayou."
+            }
+          ],
+          "npc_id": 9500000126,
+          "lines": [
+            {
+              "text_id": 409290
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 4,
+          "text_string_id": 409279,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "409279–80, 409292 and 409298 name Reed and the boat directions. No extra Reed at the Bayou."
+            }
+          ],
+          "npc_id": 9000000181,
+          "lines": [
+            {
+              "text_id": 409298
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 5,
+          "text_string_id": 409281,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "409281–82: Gunther takes the trout inside Brambleback’s Bayou. His closing response is 409270."
+            }
+          ],
+          "npc_id": 9000000339
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Five coins as for the adjacent Fisherman errands. Retail reward, skill gate and repeat policy not recovered."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
@@ -2359,29 +2577,26 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 24; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "client",
+          "evidence": "409267–70, 409273–83 and 409290–98: Dooba’s apology gift, Estelle’s trout, Reed’s directions and final delivery to Gunther."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Follows Estelle’s complaint. The gift and crate advance through conversation; no retail inventory IDs recovered."
         }
       ],
       "description_string_id": 409269,
       "intro_text_string_id": 409267,
       "end_text_string_id": 409270,
-      "enabled": false
+      "enabled": true,
+      "job": 137
     },
     {
       "id": 3070030,
@@ -2749,9 +2964,14 @@
             {
               "kind": "client",
               "evidence": "Global.Text 409425 'Return to Gunther', the goal line after this quest's title in the client's string table."
+            },
+            {
+              "kind": "client",
+              "evidence": "409425–29, 409438–44: Gunther sends the remaining food to the other end of the Bayou; Dixie refuses. Global.Text 409438 is the response for this step, not a greeting."
             }
           ],
-          "npc_id": 9000000339
+          "npc_id": 9000000339,
+          "dialogue_string_id": 409438
         },
         {
           "kind": "talk_to_npc",
@@ -2761,9 +2981,14 @@
             {
               "kind": "client",
               "evidence": "Global.Text 409426 'Talk to Dixie', the goal line after this quest's title in the client's string table."
+            },
+            {
+              "kind": "client",
+              "evidence": "409425–29, 409438–44: Gunther sends the remaining food to the other end of the Bayou; Dixie refuses. Global.Text 409444 is the response for this step, not a greeting."
             }
           ],
-          "npc_id": 9500003079
+          "npc_id": 9500003079,
+          "dialogue_string_id": 409444
         },
         {
           "kind": "talk_to_npc",
@@ -2849,15 +3074,23 @@
               "evidence": "Investigate the McScuttle farm (lab/references/quest-table-20261102/quests.merged.json client:3070034)."
             },
             {
+              "kind": "client",
+              "evidence": "Global.Text 410003 sends the player to the farm at Rainbow Lake. sg_fishing_medpond terrain object 1254856520 is the red barn."
+            },
+            {
+              "kind": "video",
+              "evidence": "Emmie Summersong sg_afcrO5xk 03:44, Katie at the left barn door."
+            },
+            {
               "kind": "reconstructed",
-              "evidence": "(R) The client sends the player to the farm at Rainbow Lake (410001, 410003); Kim McScuttle stands at the farm, and the wiki puts Katie at its farm house."
+              "evidence": "(R) Discovery centered on Katie; radius inferred."
             }
           ],
-          "zone_id": 0,
+          "zone_id": 563,
           "position": [
-            -719.8,
-            -6.9,
-            786.6
+            618.9,
+            -59.0802,
+            363.6
           ],
           "radius": 12.0
         },
@@ -2962,17 +3195,26 @@
       ],
       "objectives": [
         {
-          "kind": "finish_minigame",
+          "kind": "visit_position",
           "id": 1,
           "text_string_id": 410035,
           "source": [
             {
               "kind": "client",
               "evidence": "Global.Text 410035 'Head to Sacred Grove Shallows', the goal line after this quest's title in the client's string table."
+            },
+            {
+              "kind": "client",
+              "evidence": "fishing_spots.json: Sacred Grove Shallows arrival in sg_fishing_stream. This is travel, not landing a fish."
             }
           ],
-          "minigame_id": 599,
-          "count": 1
+          "zone_id": 562,
+          "position": [
+            447.0,
+            -64.68,
+            325.0
+          ],
+          "radius": 12.0
         },
         {
           "kind": "visit_position",
@@ -2980,19 +3222,23 @@
           "text_string_id": 410040,
           "source": [
             {
-              "kind": "wiki",
-              "evidence": "Find the tournament pond (lab/references/quest-table-20261102/quests.merged.json client:3070035)."
+              "kind": "client",
+              "evidence": "Global.Text 410038, 410040–410041: reach the tournament pond in Sacred Grove Shallows."
+            },
+            {
+              "kind": "video",
+              "evidence": "Emmie Summersong O4fy3aWf0pw 2:56–3:12: the approach past Dwight at the end of the bridge leads to the upper pond."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) The client sends the player to the tournament pond in Sacred Grove Shallows (410038, 410041); the pond's fishers Dwight Limburger, Anna Mudskipper and Ernest McScuttle stand at this spot."
+              "evidence": "(R) Bank near sg_fishing_stream boat 1254871723 and fishing bucket; pond and radius inferred, not a captured trigger."
             }
           ],
-          "zone_id": 0,
+          "zone_id": 562,
           "position": [
-            -1322.0,
-            -64.82,
-            905.0
+            569.0,
+            -39.74,
+            274.0
           ],
           "radius": 12.0
         },
@@ -3391,9 +3637,14 @@
             {
               "kind": "client",
               "evidence": "Global.Text 412149 'Talk to Hilbert', the goal line after this quest's title in the client's string table."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 412167: Hilbert asks his new partner to take over catching Blubracuda. 412177 is the later reminder."
             }
           ],
-          "npc_id": 9500005644
+          "npc_id": 9500005644,
+          "dialogue_string_id": 412167
         },
         {
           "kind": "any_of",
@@ -3864,8 +4115,10 @@
     {
       "id": 3070043,
       "title_string_id": 412262,
-      "giver_npc_id": 9000000103,
-      "prerequisite_quest_ids": [],
+      "giver_npc_id": 9600000318,
+      "prerequisite_quest_ids": [
+        3070027
+      ],
       "objectives": [
         {
           "kind": "collect_item",
@@ -3891,10 +4144,10 @@
           "source": [
             {
               "kind": "client",
-              "evidence": "Global.Text 412271 'Talk to Ernest', the goal line after this quest's title in the client's string table."
+              "evidence": "Global.Text 412270-72 and 412264: speak to Ernest after catching the Ferocious Fangler. Same Wintery Basin crew, not the early contest giver."
             }
           ],
-          "npc_id": 9000000319
+          "npc_id": 9500005645
         }
       ],
       "rewards": [
@@ -3946,6 +4199,26 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong 4Ee3hpEStUM 05:12-18: named angler Helena on the raised side porch. 4pEM5UFXWO4 01:28-32: the Stillwater Chef is a different pixie."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Mob:Helena distinguishes both roles; image 172190 matches straw hat, red sleeves, suspenders and yellow sandals."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 116519, 410066-69, 410089 and 412261-64; Models.txt 1588 human_f_fisherman_02.agr."
+        },
+        {
+          "kind": "client",
+          "evidence": "412252 and 412261–64: the giant creature lured by the live bait holds Ernest."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Rescue follows Helena’s bait turn-in, not Dooba’s."
         }
       ],
       "description_string_id": 412263,
@@ -3957,9 +4230,9 @@
     {
       "id": 3070044,
       "title_string_id": 409520,
-      "giver_npc_id": 9000000348,
+      "giver_npc_id": 9000000339,
       "prerequisite_quest_ids": [
-        3070043
+        3070023
       ],
       "objectives": [],
       "rewards": [],
@@ -3986,15 +4259,19 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 39; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "client",
+          "evidence": "409455, 409519–22 and 409597–600 name Gunther, the Golden Scaled Nettler and Brambleback’s Bayou."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After Undercover reveals the fish. Both are disabled; no Snowhill dependency."
         }
       ],
       "description_string_id": 409521,
@@ -4005,9 +4282,9 @@
     {
       "id": 3070045,
       "title_string_id": 412195,
-      "giver_npc_id": 9000000103,
+      "giver_npc_id": 9500005644,
       "prerequisite_quest_ids": [
-        3070044
+        3070039
       ],
       "objectives": [],
       "rewards": [],
@@ -4034,15 +4311,23 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 40; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 412194, 412196, 412199 and 412220: Hilbert directs the player to Helena, not the other way around. Quest remains disabled."
+        },
+        {
+          "kind": "client",
+          "evidence": "412146 and 412194–231: Hilbert’s sunken map leads to Helena and Smitty. No Golden Scaled Nettler."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Follows Partner Up; disabled until the treasure catch and torn map are identified."
         }
       ],
       "description_string_id": 412196,
@@ -4053,9 +4338,9 @@
     {
       "id": 3070046,
       "title_string_id": 412290,
-      "giver_npc_id": 9000000319,
+      "giver_npc_id": 9500005645,
       "prerequisite_quest_ids": [
-        3070045
+        3070043
       ],
       "objectives": [],
       "rewards": [],
@@ -4082,15 +4367,19 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 41; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
           "kind": "reconstructed",
           "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+        },
+        {
+          "kind": "client",
+          "evidence": "412264, 412289–92, 412298 and 412302–06: return to Ernest in Wintery Basin after searching south of Rainbow Lake near Matron Murgla."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) After Ernest is rescued, not the Lakeshore version. Exact chest and tree unconfirmed; disabled."
         }
       ],
       "description_string_id": 412291,
@@ -4149,50 +4438,130 @@
     {
       "id": 3070048,
       "title_string_id": 410274,
-      "giver_npc_id": 9000000131,
+      "giver_npc_id": 9500000779,
       "prerequisite_quest_ids": [
-        3070047
+        3070041
       ],
-      "objectives": [],
-      "rewards": [],
+      "objectives": [
+        {
+          "kind": "interact_actor",
+          "id": 1,
+          "actor_guid": 100000090046,
+          "text_string_id": 410280,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410280: Feed Pengu the penguin. 410281: Snowhill training institute."
+            }
+          ]
+        },
+        {
+          "kind": "interact_actor",
+          "id": 2,
+          "actor_guid": 100000090047,
+          "text_string_id": 410282,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410282: Feed Penge the penguin. 410281: Snowhill training institute."
+            }
+          ]
+        },
+        {
+          "kind": "interact_actor",
+          "id": 3,
+          "actor_guid": 100000090048,
+          "text_string_id": 410284,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410284: Feed Pengi the penguin. 410281: Snowhill training institute."
+            }
+          ]
+        },
+        {
+          "kind": "interact_actor",
+          "id": 4,
+          "actor_guid": 100000090049,
+          "text_string_id": 410291,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410291: Feed Pengy the penguin. 410281: Snowhill training institute."
+            }
+          ]
+        },
+        {
+          "kind": "interact_actor",
+          "id": 5,
+          "actor_guid": 100000090050,
+          "text_string_id": 410293,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410293: Feed Penga the penguin. 410281: Snowhill training institute."
+            }
+          ]
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 6,
+          "npc_id": 9500000779,
+          "text_string_id": 410295,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410250–60: Lenore orders Blue Thornfin for Valinda. 410273–75: Valinda asks for help after delivery. 410280–98 name five penguins, return to Valinda and visit Lucca. 410300/302/304: reminders and referral."
+            }
+          ],
+          "lines": [
+            {
+              "text_id": 410302
+            }
+          ],
+          "complete_after_dialogue": true
+        },
+        {
+          "kind": "talk_to_npc",
+          "id": 7,
+          "npc_id": 9000000133,
+          "text_string_id": 410297,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 410297–98, 410304 and 410276: Chef Lucca De'Flor wants to see the large Blue Thornfin."
+            }
+          ]
+        }
+      ],
+      "rewards": [
+        {
+          "coins": 5,
+          "items": [],
+          "job_xp": {},
+          "source": [
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No verified payout; use the same five coins as Fish Food."
+            }
+          ]
+        }
+      ],
       "source": [
         {
           "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Fisherman.md: Quest line > Cluster H - Lenore's family at Frostbitten Banks (Snowhill), row 44; name 'Fisherman: Feed the Penguins'; title id cell 1693119961 / 729858016"
+          "evidence": "Global.Text 410250–60: Lenore orders Blue Thornfin for Valinda. 410273–75: Valinda asks for help after delivery. 410280–98 name five penguins, return to Valinda and visit Lucca. 410300/302/304: reminders and referral."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) quest id 3070048 is a stable batch key; the guide does not provide a numeric server quest id"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row 43; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) Local key 3070048. Fish Food precedes this request, not My Hut is Your Hut. One interaction per named shelf bird in any order inferred from 410300. The catches were already handed to Valinda."
         }
       ],
       "description_string_id": 410275,
       "intro_text_string_id": 410273,
       "end_text_string_id": 410276,
-      "enabled": false
+      "enabled": true,
+      "job": 137
     },
     {
       "id": 3070049,

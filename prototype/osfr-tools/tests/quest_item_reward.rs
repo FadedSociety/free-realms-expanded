@@ -1,8 +1,7 @@
 //! T412: a quest item reward is granted exactly once, survives the save, and never pays
 //! part of a reward.
 //!
-//! No enabled shipped quest authors an item reward (T318), so this suite builds one
-//! synthetic enabled quest in a scratch content copy and drives it through the
+//! This suite builds a synthetic enabled quest in a scratch content copy and drives it through the
 //! production in-world router (`Gameplay::handle_in_world` -> `gameplay/npc.rs` ->
 //! `QuestEngine::finish_turnin` -> `rewards::apply_grant`) with the packets the gateway
 //! accepts. The catalogue is loaded by the production split loader
@@ -21,9 +20,8 @@
 //! 49/2 `00a86400` (constructor), 49/14 `00a864c0` (constructor); 49/1 `QuestInfoPacket`
 //! `00c7bb60` -> `ReadFields` `00c7b7a0`; 49/13 `QuestEndPacket::ReadFields`
 //! `00c7b990`; both call the reward-bundle reader `008e7930`. 165/5 vendor sell
-//! `00c76dd0` (writer `00c75a70`). No field is added: the item display row is the known
-//! T318 gap (`definition_from_content` builds `reward.items` but no
-//! `RewardDisplay.rows`), so both screens keep the 69-byte empty-row base.
+//! `00c76dd0` (writer `00c75a70`). Both cards show the promised stack before
+//! an item instance exists. Only the accepted 49/14 can transfer it.
 
 #[path = "support/npc_quest_chain.rs"]
 mod npc_quest_chain;
@@ -462,7 +460,7 @@ fn the_turn_in_grants_two_of_the_item_once_and_the_save_keeps_them() {
 }
 
 #[test]
-fn the_offer_and_end_screens_keep_the_base_bundle_and_grant_nothing() {
+fn the_offer_and_end_screens_show_the_stack_and_grant_nothing() {
     let fixture = Fixture::new();
     let mut game = fixture.game(A, None);
     let mut now = 2_000;
@@ -476,17 +474,21 @@ fn the_offer_and_end_screens_keep_the_base_bundle_and_grant_nothing() {
     );
     assert_eq!(game.inventory_state(), &inventory, "no item moved");
 
+    let catalogue = Inventory::load(fixture.path(), None).unwrap();
     let bundle =
         QuestEngine::from_split_content(fixture.path(), A, CharacterEligibility::default(), None)
             .expect("the catalogue loads")
-            .quest_reward_bundle(QUEST)
+            .quest_reward_bundle(QUEST, Some((&catalogue, 0)))
             .expect("the reward encodes");
-    // T318 gap: the item builds `reward.items` but no display row, so the body is the
-    // 69-byte base (row count 0 at bundle 61..65) with the coin and summed-XP words.
-    assert_eq!(bundle.len(), 69);
+    assert_eq!(bundle.len(), 69 + 42);
     assert_eq!(u32::from_le_bytes(bundle[1..5].try_into().unwrap()), COINS);
     assert_eq!(u32::from_le_bytes(bundle[5..9].try_into().unwrap()), XP);
-    assert_eq!(i32::from_le_bytes(bundle[61..65].try_into().unwrap()), 0);
+    let word = |offset| i32::from_le_bytes(bundle[offset..offset + 4].try_into().unwrap());
+    let item = catalogue.presentation(ITEM).unwrap();
+    assert_eq!((word(61), word(65)), (1, 1));
+    assert_eq!((word(70), word(74), word(78)), (item.icon_id, item.icon_tint, item.name_id));
+    assert_eq!((word(82), word(86)), (COUNT as i32, ITEM));
+    assert_eq!(word(103), 0, "no inventory instance before turn-in");
     let decoded = decode_quest_offer_49_1(&offer).expect("the 49/1 decodes");
     assert_eq!(
         decoded.reward_bundle_body, bundle,
@@ -494,7 +496,7 @@ fn the_offer_and_end_screens_keep_the_base_bundle_and_grant_nothing() {
     );
     // 49/13: actor, quest, end text and animation precede the bundle at 26.
     assert_eq!(
-        end.get(26..26 + 69),
+        end.get(26..26 + bundle.len()),
         Some(bundle.as_slice()),
         "the end screen"
     );

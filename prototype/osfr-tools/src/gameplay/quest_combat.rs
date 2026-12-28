@@ -93,6 +93,11 @@ impl Gameplay {
                     }
                 }
                 FightFact::Cleared { fight } => {
+                    // U64bIZ85IKI 230s: the traitor checks off at the actual clear,
+                    // before the wheel. The dungeon settlement remains on Won.
+                    if fight == 13003 {
+                        self.npc_quest_event(QuestEvent::CompleteDungeon { encounter_id: fight }, out)?;
+                    }
                     // A fresh clear per participant, not the first-ever trophy or the
                     // exit wheel. A returning player's completed HUD emits no clear.
                     let coins = self.achievement_bindings.member_coins_for_fight(fight);
@@ -110,12 +115,9 @@ impl Gameplay {
                     self.apply_achievement_events(events, out);
                 }
                 FightFact::Won { fight } => {
-                    self.npc_quest_event(
-                        QuestEvent::CompleteDungeon {
-                            encounter_id: fight,
-                        },
-                        out,
-                    )?;
+                    if fight != 13003 {
+                        self.npc_quest_event(QuestEvent::CompleteDungeon { encounter_id: fight }, out)?;
+                    }
                     // T229: the win transition (once per run, with the win grants) is the clear.
                     self.pay_earned_station_cash(EarnSource::DungeonClear { id: fight }, out)?;
                 }
@@ -431,7 +433,7 @@ mod tests {
         deliver(MembershipState::new(false, None), mugwort.clone(), 0);
         deliver(member, mugwort, 264);
         deliver(member, FightFact::Won { fight: 14023 }, 0);
-        for (fight, coins) in [(14082, 37), (14083, 22)] {
+        for (fight, coins) in [(14082, 37), (14083, 22), (13136, 473)] {
             deliver(MembershipState::new(false, None), FightFact::Cleared { fight }, 0);
             deliver(member, FightFact::Cleared { fight }, coins);
             deliver(member, FightFact::Won { fight }, 0);

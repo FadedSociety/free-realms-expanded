@@ -1077,6 +1077,8 @@ fn split_quest_locale_ids_resolve_to_exported_rows() {
                 "title_string_id",
                 "intro_text_string_id",
                 "description_string_id",
+                "journal_description_string_id",
+                "post_reward_text_string_id",
             ] {
                 if let Some(id) = quest[field].as_u64() {
                     let id = u32::try_from(id).unwrap();

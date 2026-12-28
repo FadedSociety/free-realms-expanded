@@ -377,7 +377,7 @@
       "region_pages": [
         "Seaside"
       ],
-      "presence": "listed",
+      "presence": "mentioned_only",
       "title_or_role": [
         "Pixie pirate (Nettleseed, Briarwood)"
       ],
@@ -386,6 +386,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
+        "Cross-zone listing of Briarwood minigame actor 9500000083, not a second body at the Snibug gate. kzQwygvZGos 0:08 points toward the waterfall; qS-zPwjYxZo 3:06-3:10 shows the gate.",
         "Water's edge southeast of the bridge to Tanglewood Fort (wiki)"
       ],
       "quests_given": [],
@@ -759,22 +760,8 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
-        ],
-        "model_id": [
-          {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/briarwood.json npc_id=9500000083 (same name)"
-          }
-        ],
-        "model_file_name": [
-          {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/briarwood.json npc_id=9500000083 (same name)"
-          }
         ]
-      },
-      "model_id": 2116,
-      "model_file_name": "fairy_f_pirate_01.agr"
+      }
     },
     {
       "npc_id": 9500000548,
@@ -8748,13 +8735,76 @@
       "location_evidence": [
         "Sanctuary; \"Report back to Captain Sunspark, so the queen may learn of what has happened in Seaside\" (181704207)"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3000064,
+          "title": "The Way of the Wilds",
+          "title_string_id": 5100108,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "lab/references/fanbyte-wiki-20261102/raw/fr_quest_the_way_of_the_wilds_ccf8b1.html:175–196: Captain Sunspark in Sanctuary sends the player to Sergeant Larkspur."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000088,
+          "title": "Tides of Change",
+          "title_string_id": 5100913,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 114–126, 354–594: only the next speaker tracks at a time. The 73-coin receipt precedes Know your Enemy."
+            },
+            {
+              "kind": "client",
+              "evidence": "G5100912–15, 5100952–54, 5101019–27, 5101031–35. Troubled Waters is the chapter title."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3000064,
+        3000088
+      ],
       "quests_given_text": [
         "Troubled Waters (title 2309051198) opens the chapter [inferred from the Heroes Journal wiki text and the client title]; Seaside Report (title 1179595277) closes it. The NPCs - Sanctuary page lists a wiki-only \"Troubling Waters\"; the client title is \"Troubled Waters\""
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3000087,
+          "title": "No More Necro(nomicus)",
+          "title_string_id": 4420198,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "4420197–4420205: Shaggy sends the player to Captain Sunspark in Sanctuary. G442681: the Southern Wilds history records one ancient pair of boots on return."
+            },
+            {
+              "kind": "video",
+              "evidence": "4SI-Bc7n0TY 18, USbT8xq59VY 914: history and Archer of Light Boots tooltip. Not a filmed hand-in."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000098,
+          "title": "Seaside Report",
+          "title_string_id": 5101719,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101718–21, 5101724 and 5101846: Captain Sunspark in Sanctuary. He speaks for Queen Valerian."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889. Kai sends the player to report the invasion and one ancient pair of pants is awarded on return."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -9003,7 +9053,7 @@
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+            "evidence": "(R) 3000064 is the regional key for The Way of the Wilds, Global.Text 5100108."
           }
         ],
         "quests_given_text": [
@@ -10036,13 +10086,113 @@
       "location_evidence": [
         "\"Underneath the boardwalk\" (wiki; client 2938376763: \"a Cray unaffected by this sickness who lives under the boardwalk\")"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
-      "quests_given_text": [
-        "Meet Crabcake (title 1008545897); Cleansing Pearls (wiki title; client title is \"Cleansing the Pearls\", 1395822378); Stemming the Tide (title 2477341132); History of the Dojo (title 2224934098 ug / 2519333430 uc, wiki lists it as his). Client: needs a gift to trust the player (\"Give Crabcake the Treat\", 3784280860), then \"Crabcake believes the Gloam must have corrupted the King of Low Tide ... Defeat him to free the Cray!\" (3399516797) and \"Speak to the Great Koodini\" (2952273857)"
+      "greeting_reason": "Crabcake addresses the player through the gift, pearl investigation and King reports. No separate idle greeting verified.",
+      "quests_given": [
+        {
+          "quest_id": 3000091,
+          "title": "Cleansing the Pearls",
+          "title_string_id": 5100925,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100924–27, 5100968, 5101410–19, 5101458/60, 5101490/91: two trips, investigation then purification; Gloam Pearl Character Flag Grant names quest 2579, not an authenticated flag ID."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889: Crabcake asks for the pearls on the beach to be cleansed. After the return, confront their King."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000092,
+          "title": "Stemming the Tide",
+          "title_string_id": 5100929,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100928–31, 5100972 and 5101568: defeat the corrupted King of Low Tide and report to Crabcake."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889: Crabcake asks for the pearls on the beach to be cleansed. After the return, confront their King."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000093,
+          "title": "History of the Dojo",
+          "title_string_id": 5100933,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100932–35, 5100976, 5101566, 5101533 and 5101535: Crabcake sends you to the Great Koodini. Relive the past, then speak with Kai."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889; Crabcake rev 50113, Kai rev 50406, Great Koodini rev 49083. Koodini shows the past. Return to Kai’s hut; fight the ghosts, then expose them with the borrowed stone before entering the present cave."
+            }
+          ]
+        }
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quest_ids_given": [
+        3000091,
+        3000092,
+        3000093
+      ],
+      "quests_given_text": [
+        "Cleansing Pearls (wiki title; client title is \"Cleansing the Pearls\", 1395822378); Stemming the Tide (title 2477341132); History of the Dojo (title 2224934098 ug / 2519333430 uc, wiki lists it as his). Client: needs a gift to trust the player (\"Give Crabcake the Treat\", 3784280860), then \"Crabcake believes the Gloam must have corrupted the King of Low Tide ... Defeat him to free the Cray!\" (3399516797) and \"Speak to the Great Koodini\" (2952273857)"
+      ],
+      "quests_accepted": [
+        {
+          "quest_id": 3000090,
+          "title": "Meet Crabcake",
+          "title_string_id": 5100921,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 1004–1024 Meet Crabcake; 1034–1062 Find a Friendly Cray completes below the boardwalk, Diggy active; 1092–1102 one answer; 1108–1266 two concurrent ingredient goals. Sunleaf completes before Rainleaf."
+            },
+            {
+              "kind": "client",
+              "evidence": "G5100920–23, 5100964, 5101054–62, 5101108–10, 5101332; G424072 is Diggy’s first reply choice. Visit, ask, gather, return to Diggy, give Crabcake the treat."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000091,
+          "title": "Cleansing the Pearls",
+          "title_string_id": 5100925,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100924–27, 5100968, 5101410–19, 5101458/60, 5101490/91: two trips, investigation then purification; Gloam Pearl Character Flag Grant names quest 2579, not an authenticated flag ID."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889: Crabcake asks for the pearls on the beach to be cleansed. After the return, confront their King."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000092,
+          "title": "Stemming the Tide",
+          "title_string_id": 5100929,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100928–31, 5100972 and 5101568: defeat the corrupted King of Low Tide and report to Crabcake."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889: Crabcake asks for the pearls on the beach to be cleansed. After the return, confront their King."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -10283,7 +10433,7 @@
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+            "evidence": "(R) Local Seaside chain 3000091–92, Global.Text 5100924–31."
           }
         ],
         "quests_given_text": [
@@ -10297,16 +10447,14 @@
           }
         ],
         "quests_accepted": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
+          {"kind": "client", "evidence": "G5101058 Give Crabcake the Treat, G5100923 Crabcake’s thanks. Seaspray starts this errand."},
+          {"kind": "client", "evidence": "G5101410, G5101414 and G5101568: return to Crabcake after each stage."}
         ],
         "quests_accepted_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
+          {"kind": "client", "evidence": "Global.Text 5101058, 5101410, 5101414 and 5101568 explicitly name Crabcake as the recipient of the treat and the return visits."}
+        ],
+        "greeting_reason": [
+          {"kind": "reconstructed", "evidence": "(R) Global.Text 5100923, 5101416, 5100927 and 5100931 answer the gift, pearl investigation, purification and King report respectively. None establishes an idle greeting."}
         ],
         "vendor_stock": [
           {
@@ -23837,13 +23985,177 @@
       "location_evidence": [
         "His hut \"on the shores of Seaside\" beside the old dojo (820708987, 686974377); video shows him in the History of the Dojo instance"
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "greeting_reason": "Kai’s replies in this chapter concern what the player just witnessed; no general greeting verified.",
+      "quests_given": [
+        {
+          "quest_id": 3000094,
+          "title": "Ghosts of the Past",
+          "title_string_id": 5100937,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100936–39, 5100980, 5101537 and 5101577: Kai asks whether ten ghosts have been defeated. Deadly Blow is the clue, not an extra ability to learn."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889; Crabcake rev 50113, Kai rev 50406, Great Koodini rev 49083. Koodini shows the past. Return to Kai’s hut; fight the ghosts, then expose them with the borrowed stone before entering the present cave."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000095,
+          "title": "Not the Ghosts You're Looking For",
+          "title_string_id": 5100941,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100940–43, 5100984, 5101580, 5101539–45, 5101582 and 5101848: Koodini lends the Seaside Power Stone, then reacts to the broken stone and unmasked Gloamlings."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889; Crabcake rev 50113, Kai rev 50406, Great Koodini rev 49083. Koodini shows the past. Return to Kai’s hut; fight the ghosts, then expose them with the borrowed stone before entering the present cave."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000096,
+          "title": "Unwanted Guests",
+          "title_string_id": 5100945,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "oqBVt0Z_bqs 0–6: Kai closes the ghost investigation, offers Unwanted Guests, Go at the boarded cave. QJEHVYJWq1Y 38–56 and oqBVt0Z_bqs 52–60: Return to Kai starts when all three pearls break, before using Exit."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889; Crabcake rev 50113, Kai rev 50406, Great Koodini rev 49083. Koodini shows the past. Return to Kai’s hut; fight the ghosts, then expose them with the borrowed stone before entering the present cave."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000097,
+          "title": "Defeat the Kraken",
+          "title_string_id": 5100949,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "XmXY75RsaBw 86–98: Defeat the Kraken, Defeat Nekark and his Tentacles checks and Return to Kai appears during collapse, before the treasure claim. ulQgc4FLiYI 0–84 and XmXY75RsaBw 0–40 show 3, 4, 3 limbs, then the body."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Nekark rev 50128, Kai rev 50406 and Heroes Journal: The Seaside Gloam Invasion rev 49889. The present-day cave precedes the open-water fight."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000098,
+          "title": "Seaside Report",
+          "title_string_id": 5101719,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5101718–21, 5101724 and 5101846: Captain Sunspark in Sanctuary. He speaks for Queen Valerian."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889. Kai sends the player to report the invasion and one ancient pair of pants is awarded on return."
+            }
+          ]
+        }
+      ],
+      "quest_ids_given": [
+        3000094,
+        3000095,
+        3000096,
+        3000097,
+        3000098
+      ],
       "quests_given_text": [
         "Ghosts of the Past (title 2759117580); Not the Ghosts You're Looking For (title 3282489757); Unwanted Guests (title 1977161524); Defeat the Kraken (title 2022662996). Ninja story hooks: \"Talk to Kai in Seaside. Rokuro was headed to see him\" (574533272) and \"Head to Seaside to get Master Kai's blessing to wield Arumune\" (1515102830); a seasonal card challenge for a Duelist Machine Cap, 16 December to 13 January (712680355). See Ninja"
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3000093,
+          "title": "History of the Dojo",
+          "title_string_id": 5100933,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100932–35, 5100976, 5101566, 5101533 and 5101535: Crabcake sends you to the Great Koodini. Relive the past, then speak with Kai."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889; Crabcake rev 50113, Kai rev 50406, Great Koodini rev 49083. Koodini shows the past. Return to Kai’s hut; fight the ghosts, then expose them with the borrowed stone before entering the present cave."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000094,
+          "title": "Ghosts of the Past",
+          "title_string_id": 5100937,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100936–39, 5100980, 5101537 and 5101577: Kai asks whether ten ghosts have been defeated. Deadly Blow is the clue, not an extra ability to learn."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889; Crabcake rev 50113, Kai rev 50406, Great Koodini rev 49083. Koodini shows the past. Return to Kai’s hut; fight the ghosts, then expose them with the borrowed stone before entering the present cave."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000095,
+          "title": "Not the Ghosts You're Looking For",
+          "title_string_id": 5100941,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 5100940–43, 5100984, 5101580, 5101539–45, 5101582 and 5101848: Koodini lends the Seaside Power Stone, then reacts to the broken stone and unmasked Gloamlings."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889; Crabcake rev 50113, Kai rev 50406, Great Koodini rev 49083. Koodini shows the past. Return to Kai’s hut; fight the ghosts, then expose them with the borrowed stone before entering the present cave."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000096,
+          "title": "Unwanted Guests",
+          "title_string_id": 5100945,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "oqBVt0Z_bqs 0–6: Kai closes the ghost investigation, offers Unwanted Guests, Go at the boarded cave. QJEHVYJWq1Y 38–56 and oqBVt0Z_bqs 52–60: Return to Kai starts when all three pearls break, before using Exit."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889; Crabcake rev 50113, Kai rev 50406, Great Koodini rev 49083. Koodini shows the past. Return to Kai’s hut; fight the ghosts, then expose them with the borrowed stone before entering the present cave."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000097,
+          "title": "Defeat the Kraken",
+          "title_string_id": 5100949,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "XmXY75RsaBw 86–98: Defeat the Kraken, Defeat Nekark and his Tentacles checks and Return to Kai appears during collapse, before the treasure claim. ulQgc4FLiYI 0–84 and XmXY75RsaBw 0–40 show 3, 4, 3 limbs, then the body."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "Nekark rev 50128, Kai rev 50406 and Heroes Journal: The Seaside Gloam Invasion rev 49889. The present-day cave precedes the open-water fight."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -24127,6 +24439,16 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Seaside.md#Part A. Information Center, Seaspray Inn and the Heroes Journal chain, row 35; source cell: [client] [video `1ps4QFcmi0Q/00042`] [wiki Kai]"
+          }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Global.Text 5100935, 5100939 and 5100943 answer the Dojo memory, Deadly Blow and the unmasked ghosts. None establishes an idle greeting."
+          },
+          {
+            "kind": "video",
+            "evidence": "oqBVt0Z_bqs 00:02: chat shows Kai's 5100943 closing Not the Ghosts You're Looking For and 5100944 opening Unwanted Guests."
           }
         ],
         "quests_given": [
@@ -27314,21 +27636,17 @@
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:636; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=1878 (ModelId=762, ModelFileName=fairy_m_gilly.adr, NameId=21294)."
           }
         ],
-        "greeting_string_id": [
+        "greeting_reason": [
           {
-            "kind": "client",
-            "evidence": "Global.Text.5101019, JenkinsLookup2 hash 250427778, en_us_data.dat line 6572. Speaker proof: first-person Seaside welcome and Cray investigation offer; the region-guide row quotes this line as Mayor Gilly's. Guide: notes/Build Guides/Content/NPCs/NPCs - Seaside.md line 31."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) T317 fixed default Talk greeting: the first 26/3 body is this row's greeting_string_id. The original server greeting/phase binding is not recovered; no client choice, no text invented, and no fallback to another row."
+            "kind": "video",
+            "evidence": "USbT8xq59VY 05:58: Mayor Gilly gives the Orchid letter and aggressive Cray reply (Global.Text 5101019) for Talk to Mayor Gilly (5100954) in Tides of Change, not an idle welcome."
           }
         ]
       },
       "heading": -2.61817,
       "model_id": 762,
       "model_file_name": "fairy_m_gilly.adr",
-      "greeting_string_id": 5101019
+      "greeting_reason": "USbT8xq59VY 358: Global.Text 5101019 is Gilly’s answer to the first Tides of Change objective, not a generic welcome."
     },
     {
       "npc_id": 9500000599,
@@ -39016,6 +39334,38 @@
       ],
       "quests_given": [
         {
+          "quest_id": 3000089,
+          "title": "Know your Enemy",
+          "title_string_id": 5100917,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 594–616, 798–876, 998–1004: Seaspray, Defeat Cray 0/10, open water and rock fights, Return to Seaspray, then 122 coins. Boiled Cray I at 824s is independent."
+            },
+            {
+              "kind": "client",
+              "evidence": "G5100916–19, 5100958, 5101052 and 5101830: Know your Enemy, defeat Cray, return to Seaspray, Northern Shores."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000090,
+          "title": "Meet Crabcake",
+          "title_string_id": 5100921,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 1004–1024 Meet Crabcake; 1034–1062 Find a Friendly Cray completes below the boardwalk, Diggy active; 1092–1102 one answer; 1108–1266 two concurrent ingredient goals. Sunleaf completes before Rainleaf."
+            },
+            {
+              "kind": "client",
+              "evidence": "G5100920–23, 5100964, 5101054–62, 5101108–10, 5101332; G424072 is Diggy’s first reply choice. Visit, ask, gather, return to Diggy, give Crabcake the treat."
+            }
+          ]
+        },
+        {
           "quest_id": 3957935,
           "title": "Craving Something Tasty",
           "title_string_id": 101053,
@@ -39033,13 +39383,61 @@
         }
       ],
       "quest_ids_given": [
+        3000089,
+        3000090,
         3957935
       ],
       "quests_given_text": [
-        "Know Your Enemy (title 1126268857; client: \"Seaspray suspects Orchid Eventide is secretly pushing them into a frenzy. Learn more about the Cray by defeating them in combat\", 3294890624, and the Cray-under-the-boardwalk hint 987130004); Craving Something Tasty (title 811105456, wiki \"Chef: Craving Something Tasty\"); appears in The Oldest Building, Hasty Food Delivery (Diggy's new dish, 3153561848) and Tides of Change"
+        "Know your Enemy (title 1126268857; client: \"Seaspray suspects Orchid Eventide is secretly pushing them into a frenzy. Learn more about the Cray by defeating them in combat\", 3294890624); Craving Something Tasty (title 811105456, wiki \"Chef: Craving Something Tasty\"); appears in The Oldest Building, Hasty Food Delivery (Diggy's new dish, 3153561848) and Tides of Change"
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3000089,
+          "title": "Know your Enemy",
+          "title_string_id": 5100917,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 594–616, 798–876, 998–1004: Seaspray, Defeat Cray 0/10, open water and rock fights, Return to Seaspray, then 122 coins. Boiled Cray I at 824s is independent."
+            },
+            {
+              "kind": "client",
+              "evidence": "G5100916–19, 5100958, 5101052 and 5101830: Know your Enemy, defeat Cray, return to Seaspray, Northern Shores."
+            }
+          ]
+        },
+        {
+          "quest_id": 3000088,
+          "title": "Tides of Change",
+          "title_string_id": 5100913,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "USbT8xq59VY 114–126, 354–594: only the next speaker tracks at a time. The 73-coin receipt precedes Know your Enemy."
+            },
+            {
+              "kind": "client",
+              "evidence": "G5100912–15, 5100952–54, 5101019–27, 5101031–35. Troubled Waters is the chapter title."
+            }
+          ]
+        },
+        {
+          "quest_id": 3957935,
+          "title": "Craving Something Tasty",
+          "title_string_id": 101053,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 101053 Craving Something Tasty; final objective 101059 Return to Seaspray."
+            },
+            {
+              "kind": "wiki",
+              "evidence": "fr_quest_craving_something_tasty_ed8610: after speaking to Diggy and cooking the dish, return to Seaspray."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -39340,10 +39738,7 @@
           }
         ],
         "quest_ids_given": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
-          }
+          {"kind": "video", "evidence": "USbT8xq59VY 594–616: Know your Enemy follows Tides, distinct from the Chef errand."}
         ],
         "quests_given_text": [
           {
@@ -39360,10 +39755,8 @@
           }
         ],
         "quests_accepted": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
+          {"kind": "video", "evidence": "USbT8xq59VY 576–594, 998–1004: Tides of Change and Know your Enemy, separate conversations and payments."},
+          {"kind": "client", "evidence": "Global.Text 101053 Craving Something Tasty; final objective 101059 Return to Seaspray."}
         ],
         "quests_accepted_reason": [
           {
@@ -44076,6 +44469,7 @@
     },
     {
       "npc_id": 9000000213,
+      "live_event": "seaside_summer_splash",
       "id_kind": "reconstructed_from_job_reference",
       "reference_ids": [
         9000000213
@@ -44532,6 +44926,20 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) stand-in body: the most common model of drawn pixie female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3ATeaspoon_Tarisa"
+          }
+        ],
+        "live_event": [
+          {
+            "kind": "wiki",
+            "evidence": "FR Mob:Teaspoon Tarisa lists the visiting chef at the cooking table only during Seaside Summer Splash. Both Cook-off Contest and Cook-off Catastrophe are Summer Splash quests."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.400442 identifies Tarisa's portable cook-off table; 400900 names the Seaside Summer Splash cook-off."
+          },
+          {
+            "kind": "video",
+            "evidence": "w-9vtebjou4 at 74s shows Cook-off Contest in July 2009. In rz1MVIZcmMQ at 64-80s the fireworks cart remains by Seaspray Inn but the cook-off station is absent."
           }
         ],
         "greeting_reason": [
@@ -45126,6 +45534,18 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:771; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2014 (ModelId=7, ModelFileName=humanchild_f_skirtandtunic.adr, NameId=93556)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Mob:Tikia character portrait https://zam.zamimg.com/images/2/a/2a61a07b82efd2b81b002573f500c610.th96.png"
+        },
+        {
+          "kind": "video",
+          "evidence": "Emmie Summersong 4y_COuhiNxg 8:04–8:06: Tikia has a short dark bob, pale green tunic and blue-grey skirt, distinct from the child by the cake at 7:36."
+        },
+        {
+          "kind": "client",
+          "evidence": "humanchild_f_skirtandtunic.adr variant indian with green tint matches the portrait and named rear view. Default caucasianred instead has auburn hair and a pink floral skirt."
         }
       ],
       "field_sources": {
@@ -45460,11 +45880,41 @@
             "kind": "legacy-data",
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:771; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2014 (ModelId=7, ModelFileName=humanchild_f_skirtandtunic.adr, NameId=93556)."
           }
+        ],
+        "texture_alias": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Tikia character portrait https://zam.zamimg.com/images/2/a/2a61a07b82efd2b81b002573f500c610.th96.png"
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4y_COuhiNxg 8:04–8:06: Tikia has a short dark bob, pale green tunic and blue-grey skirt, distinct from the child by the cake at 7:36."
+          },
+          {
+            "kind": "client",
+            "evidence": "humanchild_f_skirtandtunic.adr variant indian with green tint matches the portrait and named rear view. Default caucasianred instead has auburn hair and a pink floral skirt. Costume corroboration only: Sanctuary-main-20261019@10f129e src/Resources/Npcs.json 2014: Tikia, 7, Indian. Not a placement source."
+          }
+        ],
+        "tint_alias": [
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Mob:Tikia character portrait https://zam.zamimg.com/images/2/a/2a61a07b82efd2b81b002573f500c610.th96.png"
+          },
+          {
+            "kind": "video",
+            "evidence": "Emmie Summersong 4y_COuhiNxg 8:04–8:06: Tikia has a short dark bob, pale green tunic and blue-grey skirt, distinct from the child by the cake at 7:36."
+          },
+          {
+            "kind": "client",
+            "evidence": "humanchild_f_skirtandtunic.adr variant indian with green tint matches the portrait and named rear view. Default caucasianred instead has auburn hair and a pink floral skirt."
+          }
         ]
       },
       "heading": -0.010309,
       "model_id": 7,
-      "model_file_name": "humanchild_f_skirtandtunic.adr"
+      "model_file_name": "humanchild_f_skirtandtunic.adr",
+      "texture_alias": "indian",
+      "tint_alias": "green"
     },
     {
       "npc_id": 9500000636,
@@ -46438,7 +46888,7 @@
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": "Kart and derby parts and karts (kart-garage piece, vendors.json P1079). (R) The wiki Mechanic page says parts come from the Merchants; the mechanic at the Sandstorm Speedway sells them.",
+      "vendor_stock": "(R) Sandstorm garage convenience: karts and parts. The Mechanic guide assigns purchases to merchants. Footage shows the garage, not this stock or its prices.",
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
@@ -47805,9 +48255,9 @@
         0.0,
         0.2321585956385215
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "high",
       "placement_candidates": [
         {
           "poi_id": 9,
@@ -47821,7 +48271,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 9 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) The Seaside guide lists Ty as a guest in History of the Dojo (1ps4QFcmi0Q 0:38-0:42), not a second outdoor trainer. The retained Lakeshore POI 9 offset is a name match, not an instance transform. Lakeshore 9000000223 is the trainer at the hut (lhR_LLvTIug 5:30-5:34; Global.Text 119069).",
       "source": [
         {
           "kind": "client",
@@ -48193,8 +48643,16 @@
         ],
         "position_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "kind": "video",
+            "evidence": "1ps4QFcmi0Q 0:38-0:42: Ty, Kai and Jintaka are inside History of the Dojo during Learn about the Past."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 119069 and 442229 direct players to Ty in Lakeshore. The Ninja quests use Lakeshore npc_id=9000000223."
+          },
+          {
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 5:30-5:34: Ty <Ninja Trainer> at the Lakeshore hut beside the spit and fire."
           }
         ],
         "position_w": [
@@ -48215,20 +48673,24 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "video",
+            "evidence": "1ps4QFcmi0Q 0:38-0:42: Ty, Kai and Jintaka are inside History of the Dojo during Learn about the Past."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "video",
+            "evidence": "1ps4QFcmi0Q 0:38-0:42: Ty, Kai and Jintaka are inside History of the Dojo during Learn about the Past."
           }
         ],
         "placement_confidence": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "kind": "video",
+            "evidence": "1ps4QFcmi0Q 0:38-0:42: Ty, Kai and Jintaka are inside History of the Dojo during Learn about the Past."
+          },
+          {
+            "kind": "video",
+            "evidence": "lhR_LLvTIug 5:30-5:34: Ty <Ninja Trainer> at the Lakeshore hut beside the spit and fire."
           }
         ],
         "placement_candidates": [
@@ -50408,19 +50870,63 @@
         "Themed-party merchant"
       ],
       "roles": [
+        "quest_giver",
         "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
         "-MqKL9895kc 00:58–01:00: merchant icon, name and Luau outfit on the sand by the water at Seaside."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
+      "quests_given": [
+        {
+          "quest_id": 3958671,
+          "title": "A Luau",
+          "title_string_id": 422865,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Regional copies of one errand for the three hosts (wiki 10677); server quest keys and exact eligible variants unknown."
+            }
+          ],
+          "relation": "gives"
+        }
+      ],
+      "quest_ids_given": [
+        3958671
+      ],
       "quests_given_text": [],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No hand-in verified at the beach.",
-      "vendor_stock": null,
-      "vendor_stock_reason": "Merchant marker only; the footage does not open the Seaside shop.",
+      "quests_accepted": [
+        {
+          "quest_id": 3958671,
+          "title": "A Luau",
+          "title_string_id": 422865,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Regional copies of one errand for the three hosts (wiki 10677); server quest keys and exact eligible variants unknown."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": null,
+      "vendor_stock": "Luau Party Tickets",
+      "vendor_stock_reason": null,
       "services": [],
       "services_reason": "No Seaside service window shown.",
       "position": [
@@ -50558,8 +51064,12 @@
         ],
         "roles": [
           {
-            "kind": "video",
-            "evidence": "Merchant icon at the Seaside stop, -MqKL9895kc 00:58–01:00."
+            "kind": "wiki",
+            "evidence": "Wiki 10677: Tiger hosts public Luaus in Sanctuary, Blackspore and Seaside from August 27, 2013."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) yBwnL7jnweI 26–34s, Sanctuary: 18,000 after 2,000 member discount. (R) Same quote for all three public party sites, not private invitations."
           }
         ],
         "enemy_kind": [
@@ -50576,14 +51086,22 @@
         ],
         "quests_given": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
           }
         ],
         "quest_ids_given": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
           }
         ],
         "quests_given_text": [
@@ -50594,26 +51112,42 @@
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_quest_A_Luau_4458c5d8: one errand per party. Luau, Hula or Vintage Swimsuit. Wiki 10694: equip a themed item, then speak to Tiger."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 420171, 422849–52, 422864–66, 422874–77. Luau Party Favor 450 (4548)."
           }
         ],
         "vendor_stock": [
           {
+            "kind": "wiki",
+            "evidence": "Wiki 10677: Tiger hosts public Luaus in Sanctuary, Blackspore and Seaside from August 27, 2013."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+            "evidence": "(R) yBwnL7jnweI 26–34s, Sanctuary: 18,000 after 2,000 member discount. (R) Same quote for all three public party sites, not private invitations."
           }
         ],
         "vendor_stock_reason": [
           {
+            "kind": "wiki",
+            "evidence": "Wiki 10677: Tiger hosts public Luaus in Sanctuary, Blackspore and Seaside from August 27, 2013."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Independent regional record. No captured GUID, offer list or quest linkage at this stop."
+            "evidence": "(R) yBwnL7jnweI 26–34s, Sanctuary: 18,000 after 2,000 member discount. (R) Same quote for all three public party sites, not private invitations."
           }
         ],
         "services": [

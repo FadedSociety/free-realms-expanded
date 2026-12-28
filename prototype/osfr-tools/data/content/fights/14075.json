@@ -317,6 +317,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14075 needs one native load of bw_briar_patch with this roster. Server replay does not verify client rendering."},
     {"kind": "video", "evidence": "aqvZX0lVUhY 48 and 80 s: 37 coins by each fallen wolf. 404 s: Kanja Ninja Shoulderguard with tenth Shepard. 458–460 s: 255 coins as Azure falls, not a wheel spin."},
     {"kind": "wiki", "evidence": "Briar Patch.md Rewards: 255 coins members only, 176 on the wheel. Give a bonus piece from Bobtailed/Bodkin, Barnburner/Stick and Move, Hydrostatic/Pressure Wave, Kanja/Sensei, High Initiative/Threat Range or Adherent/Disciple. Item-table tier IV, gender-independent slots."},
     {"kind": "reference", "evidence": "Dungeons_Battles Doc pp.12–14: level, start, 27 approach and four cauldron plants, three wolf minibosses, 26 bears, eleven more plants, eight of ten Shepard positions, cauldron and Azure. BJX Resources/Battles.json 20 and Zones/bw_briar_patch.json: scene 1219, card and exit."},

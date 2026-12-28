@@ -625,6 +625,31 @@ fn atlas_tables_have_a_reachable_interaction_at_arrival() {
 }
 
 #[test]
+fn snowhill_furnace_and_anvil_open_different_books_from_the_same_stoop() {
+    let content = std::env::temp_dir().join(format!("osfr-snowhill-forge-{}", std::process::id()));
+    content_copy::copy_release(&content);
+    let mut state = Gameplay::load(&content, None).unwrap().state();
+    state.profiles.as_mut().unwrap().unlocked.extend([14, 16]);
+    let mut game = Gameplay::load(&content, Some(state)).unwrap();
+    let mut here = Gateway::reference_state(&paths().1).unwrap();
+    here.zone_id = 0;
+    here.position = [350.0, 48.1, 318.0];
+    let packets = game.update_npc_visibility(&here).unwrap();
+    for (name, filter) in [(37370, 9), (36164, 12)] {
+        let mut stations = packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]))
+            .map(|p| startup_world::parse_add_npc(p).unwrap()).filter(|s| s.name_string_id == name);
+        let station = stations.next().expect("both stations have their own prompt");
+        assert!(stations.next().is_none(), "duplicate station {name}");
+        if name == 37370 {
+            assert_eq!(station.terrain_object_id, 1259129802, "reuse the smithy's fire");
+        }
+        let click = [&[26, 0, 8, 0][..], &station.actor_id.to_le_bytes(), &[0]].concat();
+        let out = game.handle_in_world(&click, &here, 1000 * u64::from(filter)).unwrap();
+        assert!(out.replies.iter().any(|p| inner(p) == window(filter)), "wrong book for {name}");
+    }
+    fs::remove_dir_all(content).unwrap();
+}
+#[test]
 fn interacting_with_each_world_station_opens_its_recipe_window() {
     for case in CASES {
         let (mut gateway, _content, _reference) = gateway_at(&case, case.station);

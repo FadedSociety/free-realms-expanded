@@ -8,6 +8,7 @@
   ],
   "locked_percent": 8,
   "timed_harvest": true,
+  "difficulty": 2,
   "game_id": 111,
   "profile_id": 45,
   "name_id": 100834,
@@ -297,9 +298,9 @@
       "icon_id": 908,
       "selectable": [
         402,
-        413,
+        403,
         412,
-        403
+        413
       ],
       "tiles": [
         {
@@ -308,9 +309,9 @@
           "icon_id": 2
         },
         {
-          "value": 413,
+          "value": 403,
           "category": 400,
-          "icon_id": 13
+          "icon_id": 3
         },
         {
           "value": 412,
@@ -318,9 +319,9 @@
           "icon_id": 12
         },
         {
-          "value": 403,
+          "value": 413,
           "category": 400,
-          "icon_id": 3
+          "icon_id": 13
         }
       ],
       "goals": [
@@ -333,10 +334,10 @@
         },
         {
           "index": 1,
-          "value": 413,
+          "value": 403,
           "quota": 0,
           "per_reward": 5,
-          "icon_id": 713
+          "icon_id": 712
         },
         {
           "index": 2,
@@ -347,10 +348,10 @@
         },
         {
           "index": 3,
-          "value": 403,
+          "value": 413,
           "quota": 0,
           "per_reward": 5,
-          "icon_id": 712
+          "icon_id": 713
         }
       ],
       "outputs": [
@@ -360,8 +361,8 @@
           "cluster_quantity": 1
         },
         {
-          "value": 413,
-          "definition_id": 2887,
+          "value": 403,
+          "definition_id": 2877,
           "cluster_quantity": 1
         },
         {
@@ -370,8 +371,8 @@
           "cluster_quantity": 1
         },
         {
-          "value": 403,
-          "definition_id": 2877,
+          "value": 413,
+          "definition_id": 2887,
           "cluster_quantity": 1
         }
       ],
@@ -433,16 +434,16 @@
       "description_id": 94153,
       "icon_id": 908,
       "selectable": [
-        408,
-        406,
         410,
+        406,
+        408,
         401
       ],
       "tiles": [
         {
-          "value": 408,
+          "value": 410,
           "category": 400,
-          "icon_id": 8
+          "icon_id": 10
         },
         {
           "value": 406,
@@ -450,9 +451,9 @@
           "icon_id": 6
         },
         {
-          "value": 410,
+          "value": 408,
           "category": 400,
-          "icon_id": 10
+          "icon_id": 8
         },
         {
           "value": 401,
@@ -463,10 +464,10 @@
       "goals": [
         {
           "index": 0,
-          "value": 408,
-          "quota": 15,
+          "value": 410,
+          "quota": 0,
           "per_reward": 5,
-          "icon_id": 709
+          "icon_id": 710
         },
         {
           "index": 1,
@@ -477,10 +478,10 @@
         },
         {
           "index": 2,
-          "value": 410,
-          "quota": 0,
+          "value": 408,
+          "quota": 15,
           "per_reward": 5,
-          "icon_id": 710
+          "icon_id": 709
         },
         {
           "index": 3,
@@ -492,8 +493,8 @@
       ],
       "outputs": [
         {
-          "value": 408,
-          "definition_id": 2882,
+          "value": 410,
+          "definition_id": 2884,
           "cluster_quantity": 1
         },
         {
@@ -502,8 +503,8 @@
           "cluster_quantity": 1
         },
         {
-          "value": 410,
-          "definition_id": 2884,
+          "value": 408,
+          "definition_id": 2882,
           "cluster_quantity": 1
         },
         {
@@ -532,7 +533,7 @@
           "name_id": 92962,
           "category": 1,
           "counts": {
-            "bin": 0
+            "bin": 2
           },
           "target": 3
         },

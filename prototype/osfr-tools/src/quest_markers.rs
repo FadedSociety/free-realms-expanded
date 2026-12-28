@@ -108,9 +108,13 @@ fn invalid(error: impl ToString) -> io::Error {
     io::Error::new(io::ErrorKind::InvalidData, error.to_string())
 }
 
+// yrpmMEqgcL4 102/134/168: idle shield replaces the question mark.
+// (R) Reuse the role notification carried by Autumn Mistflower.
+pub(crate) const GUILD_ROLE: i32 = 201;
+
 /// 35/10 `PlayerUpdatePacketAddNotifications` for `(actor guid, image id, name string id)` rows.
-/// The guids are runtime actor guids, not content keys. Each row is a plain notification (kind,
-/// state and sub-text 0, overhead icon shown, trailing byte 0) in the `008db310` order (R);
+/// The guids are runtime actor guids, not content keys. Ordinary quest icons have zero
+/// kind/state; separate seasonal and job-role indicators use the full `008db310` row.
 /// `None` for more than [`MAX_ENTRIES`] rows.
 pub fn encode_add_notifications(entries: &[(u64, i32, i32)]) -> Option<Vec<u8>> {
     let rows: Vec<_> = entries
@@ -118,15 +122,13 @@ pub fn encode_add_notifications(entries: &[(u64, i32, i32)]) -> Option<Vec<u8>> 
         .map(|&(guid, image_id, name_id)| {
             // Sanctuary Npcs.json Violet 33442: kind 2, state 164, image 237 and
             // effect 5568. NotificationImages maps 237 to the Halloween candy bag.
-            let candy = image_id == crate::quest_engine::treats::ICON;
+            let (kind, state, enabled) = match image_id {
+                crate::quest_engine::treats::ICON => (2, 164, true),
+                GUILD_ROLE => (2, 118, true),
+                _ => (0, 0, false),
+            };
             let marker = Notification {
-                kind: if candy { 2 } else { 0 },
-                image_id,
-                state: if candy { 164 } else { 0 },
-                name_id,
-                subtext_id: 0,
-                hide_overhead: false,
-                enabled: candy,
+                kind, image_id, state, name_id, subtext_id: 0, hide_overhead: false, enabled,
             };
             (guid, marker)
         })

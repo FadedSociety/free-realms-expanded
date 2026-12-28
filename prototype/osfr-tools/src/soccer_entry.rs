@@ -1329,6 +1329,13 @@ mod tests {
         assert_eq!(bodies[&(1, 0)], (401_626, 1432), "Dimitri Fastcannon");
         assert_eq!(bodies[&(1, 3)], (401_627, 1433), "their goalie");
         assert_eq!(bodies[&(0, 1)], (401_726, 1415), "our side stays");
+        // Sidekicks Steal and Mud Hopping: model 1418 is an alternate goalie, not Waldo.
+        for id in [325, 331] {
+            let moved = content.for_game(content.game(id).unwrap()).unwrap();
+            let bodies = moved.bot_bodies();
+            assert_eq!(bodies[&(1, 0)], (401_703, 1438), "Waldo Sidewinder in {id}");
+            assert_eq!(bodies[&(1, 3)], (401_706, 1581), "Mudhoppers Goalie in {id}");
+        }
         for team in content.teams.values() {
             let slots: Vec<_> = team.bots.iter().map(|bot| (bot.team, bot.slot)).collect();
             assert_eq!(slots, [(1, 0), (1, 1), (1, 2), (1, 3)]);

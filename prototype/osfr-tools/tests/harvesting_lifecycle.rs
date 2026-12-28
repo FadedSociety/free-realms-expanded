@@ -182,6 +182,7 @@ fn begin_play(lifecycle: &mut HarvestingLifecycle) -> (i32, Vec<String>) {
     let offer = lifecycle.begin(CHEF_PROFILE_ID).unwrap();
     assert_eq!(offer.state, Some(RunState::Offered));
     assert_eq!(offer.replies[0][..3], [39, 0, 16]);
+    assert_eq!(&offer.replies[0][27..31], &2_i32.to_le_bytes());
     let id = FIRST_INSTANCE_ID;
     let start = lifecycle.handle(&header(5, id), None).unwrap();
     assert_eq!(start.state, Some(RunState::Starting));
@@ -405,6 +406,34 @@ fn count_item(state: &InventoryState, definition_id: i32) -> u32 {
 }
 
 #[test]
+fn the_offered_farm_goals_activate_before_the_movie_opens() {
+    let fixture = Fixture::new();
+    fs::copy(
+        PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("data/content")
+            .join(CONTENT_FILE),
+        fixture.path.join(CONTENT_FILE),
+    )
+    .unwrap();
+    let mut lifecycle = fixture.lifecycle();
+    let offer = lifecycle.begin(CHEF_PROFILE_ID).unwrap();
+    // No wheel table in this fixture: three empty bundles precede the goal list.
+    let info = &offer.replies[0];
+    let first_goal = 15 + 6 * 4 + 1 + 207 + 4;
+    let stickfruit = 92947_u32.to_le_bytes();
+    assert_eq!(&info[first_goal + 4..first_goal + 8], &stickfruit);
+
+    let start = lifecycle.handle(&header(5, FIRST_INSTANCE_ID), None).unwrap();
+    let rows = &start.replies;
+    assert_eq!(&rows[0][..3], &[47, 0, 1]);
+    assert_eq!(&rows[0][11..15], &stickfruit);
+    assert_eq!(&rows[1][..3], &[45, 0, 1]);
+    assert_eq!(&rows[1][7..11], &3_u32.to_le_bytes());
+    assert_eq!(&rows[rows.len() - 2][..3], &[39, 0, 17]);
+    assert_eq!(&rows.last().unwrap()[..4], &[26, 0, 12, 0]);
+}
+
+#[test]
 fn seeded_full_round_grants_produce_chef_xp_and_quest_events_once() {
     let fixture = Fixture::new();
     let mut lifecycle = fixture.lifecycle();
@@ -416,7 +445,7 @@ fn seeded_full_round_grants_produce_chef_xp_and_quest_events_once() {
         actions, 22,
         "the region-111 seed-2 replay stays deterministic"
     );
-    assert!(actions * INPUT_INTERVAL_MS <= 120_000);
+    assert!(actions * INPUT_INTERVAL_MS <= harvesting::RECONSTRUCTED_DURATION_SECONDS * 1000);
 
     let win = lifecycle
         .handle(&movie(id, "OnNextLevelMsg"), Some(&before))
@@ -522,7 +551,15 @@ fn loss_has_no_payout_and_close_allows_try_again() {
     let inventory = before.inventory.state().clone();
     let profiles = before.profiles.clone();
 
-    let lost = lifecycle.tick(120_000).unwrap();
+    let remaining = lifecycle
+        .activity_state()
+        .active
+        .as_ref()
+        .unwrap()
+        .remaining_ms;
+    lifecycle.tick(remaining - 1).unwrap();
+    assert_eq!(lifecycle.run_state(), Some(RunState::Playing));
+    let lost = lifecycle.tick(1).unwrap();
     assert_eq!(lost.state, Some(RunState::Lost));
     assert!(lost.reward_state.is_none());
     assert!(lost.reward_packets.is_empty());
@@ -588,7 +625,7 @@ fn leave_and_disconnect_preserve_materials_and_create_no_grant() {
 #[test]
 fn reconstructed_quota_and_time_match_visible_candidate() {
     let spec = harvesting::board_spec(GAME_ID).unwrap();
-    assert_eq!(spec.duration_seconds, 120);
+    assert_eq!(spec.duration_seconds, harvesting::RECONSTRUCTED_DURATION_SECONDS);
     assert_eq!(spec.seed, RECONSTRUCTED_SEED);
     assert_eq!(
         RECONSTRUCTED_QUOTA_TILES / RECONSTRUCTED_PER_REWARD_TILES,

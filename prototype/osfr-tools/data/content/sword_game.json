@@ -1,6 +1,6 @@
 {
   "schema_version": 1,
-  "source": "Ids from MiniGameData.txt row 79, goals from the client's text. Reconstructed: the rounds (retail's table is lost; round 1 can give 4, round 2 can give 10, round 5 can give 7), sword_id, win_coins, min_round_ms. lives is SwordData's default. dummies are the named Practice Dummy spawns of npc_spawns_extra.json.",
+  "source": "Ids from MiniGameData.txt row 79, goals from the client's text. Reconstructed: the rounds (retail's table is lost; round 1 can give 4, round 2 can give 10, round 5 can give 7), sword_id, win_coins, min_round_ms. lives is SwordData's default. dummies are the Practice Dummy spawns except Lugabow’s camp starter (Global.Text 115060, activity 74).",
   "game_id": 79,
   "name_id": 35612,
   "description_id": 35598,
@@ -25,7 +25,6 @@
   "dummies": [
     {"npc": 100000002795, "position": [-651.5811, -68.93953, 2297.43]},
     {"npc": 100000003288, "position": [-508.783, 10.24788, -41.0977]},
-    {"npc": 100000003466, "position": [-1944.436, -39.37894, -636.5586]},
     {"npc": 100000003537, "position": [-1754.33, -34.65134, 58.25537]},
     {"npc": 100000003571, "position": [342.4284, 26.54423, 433.1978]},
     {"npc": 100000003573, "position": [335.7816, 26.14335, 428.4588]},

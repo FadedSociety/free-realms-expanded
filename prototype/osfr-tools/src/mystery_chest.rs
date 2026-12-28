@@ -46,7 +46,7 @@
 //! | 1 | 4 | coin award amount |
 //! | 5 | 4 | XP/stars award amount |
 //! | 9 | 4 | not resolved (written zero) |
-//! | 13 | 4 | reward kind (`16` = item notification / Mystery Chest) |
+//! | 13 | 4 | reward kind (`16` = Mystery Chest panel; `3` = ordinary item toast) |
 //! | 17 | 4 | not resolved (zero) |
 //! | 21 | 4 | not resolved (zero) |
 //! | 25 | 4 | multiplier, float `1.0` |
@@ -58,7 +58,7 @@
 //! | 57 | 4 | panel name/string id |
 //! | 61 | 4 | entry count |
 //! | 65 | .. | entries |
-//! | after entries | 4 | appended final word (zero) |
+//! | after entries | 4 | description id (zero for the Mystery Chest panel) |
 //!
 //! An empty-entry body is 69 bytes, matching `FUN_008e7930` and the reward-toast note. Each item
 //! entry is: `i32 type(1), u8 hidden, i32 iconId, i32 iconTintId, i32 nameId, i32 quantity,
@@ -173,6 +173,43 @@ pub fn item_reward(
     icon_id: i32,
     name_id: i32,
 ) -> io::Result<Vec<u8>> {
+    item_bundle(
+        source_guid, player_guid, item_id, definition_id, quantity, tint, icon_tint, icon_id,
+        name_id, REWARD_KIND_MYSTERY_CHEST, 0,
+    )
+}
+
+/// Ordinary 50/1 item notification, not the modal chest panel (client 00b899f0).
+/// (R) Kind 3 and the trailing description follow Sanctuary's RewardBundleBase
+/// defaults and RewardManager.SendRewardToast.
+pub(crate) fn item_toast(
+    source_guid: u64,
+    player_guid: u64,
+    item_id: i32,
+    definition_id: i32,
+    quantity: u32,
+    tint: i32,
+    item: crate::inventory::ItemPresentation,
+) -> io::Result<Vec<u8>> {
+    item_bundle(
+        source_guid, player_guid, item_id, definition_id, quantity, tint, item.icon_tint,
+        item.icon_id, item.name_id, 3, item.description_id,
+    )
+}
+
+fn item_bundle(
+    source_guid: u64,
+    player_guid: u64,
+    item_id: i32,
+    definition_id: i32,
+    quantity: u32,
+    tint: i32,
+    icon_tint: i32,
+    icon_id: i32,
+    name_id: i32,
+    kind: i32,
+    description_id: i32,
+) -> io::Result<Vec<u8>> {
     if item_id <= 0 {
         return Err(invalid("reward item instance id must be positive"));
     }
@@ -191,7 +228,7 @@ pub fn item_reward(
     bytes.extend_from_slice(&0i32.to_le_bytes()); // coin award
     bytes.extend_from_slice(&0i32.to_le_bytes()); // XP award
     bytes.extend_from_slice(&0i32.to_le_bytes()); // unresolved, zero
-    bytes.extend_from_slice(&REWARD_KIND_MYSTERY_CHEST.to_le_bytes());
+    bytes.extend_from_slice(&kind.to_le_bytes());
     bytes.extend_from_slice(&0i32.to_le_bytes()); // unresolved, zero
     bytes.extend_from_slice(&0i32.to_le_bytes()); // unresolved, zero
     bytes.extend_from_slice(&1.0f32.to_le_bytes()); // multiplier
@@ -203,6 +240,18 @@ pub fn item_reward(
     bytes.extend_from_slice(&name_id.to_le_bytes());
     bytes.extend_from_slice(&1i32.to_le_bytes()); // one entry
 
+    write_item_entry(&mut bytes, item_id, definition_id, quantity, tint, icon_tint, icon_id, name_id);
+
+    bytes.extend_from_slice(&description_id.to_le_bytes());
+    Ok(bytes)
+}
+
+/// One type-1 entry in a successful ClientRewardBundle. An offer has no inventory
+/// instance yet; zero is the unowned preview, not a fresh item grant.
+pub(crate) fn write_item_entry(
+    bytes: &mut Vec<u8>, item_id: i32, definition_id: i32, quantity: u32,
+    tint: i32, icon_tint: i32, icon_id: i32, name_id: i32,
+) {
     bytes.extend_from_slice(&ENTRY_TYPE_ITEM.to_le_bytes());
     bytes.push(0); // not hidden
     bytes.extend_from_slice(&icon_id.to_le_bytes());
@@ -215,9 +264,6 @@ pub fn item_reward(
     bytes.extend_from_slice(&0i32.to_le_bytes()); // item text color
     bytes.push(0); // not members only
     bytes.extend_from_slice(&item_id.to_le_bytes());
-
-    bytes.extend_from_slice(&0i32.to_le_bytes()); // appended final word
-    Ok(bytes)
 }
 
 fn read_u16(bytes: &[u8], offset: usize) -> io::Result<u16> {

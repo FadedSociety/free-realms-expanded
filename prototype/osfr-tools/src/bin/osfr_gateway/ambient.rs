@@ -11,28 +11,6 @@
 use super::*;
 use osfr_tools::npc_ambient::AmbientUpdate;
 
-/// A visit belongs to one viewer, not to the shared world clock. Keep the
-/// cooldown on leaving range so stepping across the boundary cannot spam chat.
-#[derive(Default)]
-pub(super) struct Greetings {
-    inside: BTreeSet<u64>,
-    next: BTreeMap<u64, u64>,
-}
-
-impl Greetings {
-    fn enter(&mut self, guid: u64, near: bool, now: u64, cooldown: u64) -> bool {
-        if !near {
-            self.inside.remove(&guid);
-            return false;
-        }
-        if !self.inside.insert(guid) || self.next.get(&guid).is_some_and(|&time| now < time) {
-            return false;
-        }
-        self.next.insert(guid, now.saturating_add(cooldown));
-        true
-    }
-}
-
 /// Queue this viewer's due ambient packets for `(from_ms, to_ms]`.
 pub(super) fn queue_due(
     session: &mut Session,
@@ -48,18 +26,21 @@ pub(super) fn queue_due(
         return;
     };
     let viewer = session.id;
-    session.greetings.inside.retain(|guid| session.known_npcs.contains(guid));
+    session.greetings.retain_known(&session.known_npcs);
     let due = ambient.due_for_known(
         &session.known_npcs,
-        |guid| game.npc_model(guid),
+        |guid| game.npc_ambient_model(guid),
         from_ms,
         to_ms,
         |guid, position, radius, cooldown| {
+            let position = game.npc_table()
+                .and_then(|view| view.procession_position(guid))
+                .unwrap_or(position);
             let near = hearer(players, membership, zone, instance, viewer, position, radius)
                 == Some(session.character_guid);
             match cooldown {
                 Some(ms) => session.greetings.enter(guid, near, to_ms, ms),
-                None => near,
+                None => near.then_some(to_ms),
             }
         },
     );

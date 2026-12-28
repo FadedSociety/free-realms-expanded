@@ -406,6 +406,197 @@
           "evidence": "(R) Two always-on hostile Highroad bodies (a Hooligan and a Hooligan Archer) replace their blue passive Legacy copies; level band 7-8 and 90 s respawn as mid_highroad_hooligans. Count, respawn and rates are local policy, not a recovered 2014 spawn table."
         }
       ]
+    },
+    {
+      "id": "eastern_bixie_soldiers",
+      "zone_id": 0,
+      "region": "Eastern Bixie Fields",
+      "respawn_seconds": 45,
+      "aggro_range": 7.0,
+      "level_band": [1, 2],
+      "leash_radius": 9.0,
+      "behaviour": {"preset": "bixie_soldier", "move_speed": 4.5, "run_speed": 10, "attack_ms": 2300, "leash": 9},
+      "members": [
+        131000103001, 131000103002, 131000103003,
+        131000103004, 131000103005, 131000103006,
+        131000103007, 131000103008, 131000103009
+      ],
+      "source": [
+        {"kind": "video", "evidence": "0Xb2hC8365Y 140–196 and 386–420: both visits use the flower rows, cross-fence and hive. Nine Soldier defeats; the same yellow guards are spray targets on the return visit."},
+        {"kind": "client", "evidence": "Global.Text 440711, 441759, 441777, 442487. FabledRealms objects 1254769397/9429 and 1254769661/9690 bound the crop strip."},
+        {"kind": "reconstructed", "evidence": "(R) Nine concurrent homes, not a recovered census. Red minimap clusters registered against lab/reports/placement/player-positions.jsonl 399–402,406; ground and patrol clearance from lab/terrain/zone_0.hgt and zone_0.obs. Levels, leash, aggro and respawn inferred; tier-one combat uses the captured Soldier scale."}
+      ]
+    },
+    {
+      "id": "eastern_bixie_hive_mages",
+      "zone_id": 0,
+      "region": "Eastern Bixie Fields",
+      "respawn_seconds": 45,
+      "aggro_range": 8.0,
+      "level_band": [1, 2],
+      "leash_radius": 9.0,
+      "behaviour": {"move_speed": 4.5, "run_speed": 10, "leash": 9, "reach": 8, "attack_ms": 1500, "stance": {"move": "chase", "attack": "bixie_mage_cast"}},
+      "members": [131000103010, 131000103011, 131000103012],
+      "source": [
+        {"kind": "video", "evidence": "0Xb2hC8365Y 142–146, 186, 390–398: staff wielders already present on the first visit; three spray credits in front of the hive."},
+        {"kind": "reconstructed", "evidence": "(R) Triangle between hive 1254769393 and the south cross-fence, not inside the hive. Terrain-based homes, level and timers inferred. Use the Bixie Hive model 211 cast, not the Soldier swing."}
+      ]
+    },
+    {
+      "id": "eastern_bixie_vat_mages",
+      "zone_id": 0,
+      "region": "Eastern Bixie Fields",
+      "respawn_seconds": 45,
+      "aggro_range": 8.0,
+      "level_band": [1, 2],
+      "leash_radius": 9.0,
+      "behaviour": {"move_speed": 4.5, "run_speed": 10, "leash": 9, "reach": 8, "attack_ms": 1500, "stance": {"move": "chase", "attack": "bixie_mage_cast"}},
+      "members": [131000103013, 131000103014],
+      "source": [
+        {"kind": "video", "evidence": "0Xb2hC8365Y 416–428: the fourth and fifth Battlemages are through the far gate near the funnels. Global.Text 440712, 441779."},
+        {"kind": "reconstructed", "evidence": "(R) Two open positions near the north trellises and vat 1254769691 on zone_0.hgt. Same cast, level and patrol policy as the south trio."}
+      ]
+    },
+    {
+      "id": "western_bixie_pikemen",
+      "zone_id": 0,
+      "region": "Western Bixie Fields",
+      "respawn_seconds": 60,
+      "aggro_range": 7.0,
+      "level_band": [3, 3],
+      "leash_radius": 9.0,
+      "behaviour": {"move_speed": 4.5, "run_speed": 10, "leash": 9, "reach": 3.5, "attack_ms": 2300},
+      "members": [131000103015, 131000103016, 131000103017, 131000103018],
+      "source": [
+        {"kind": "video", "evidence": "0Xb2hC8365Y 518–530: south hive yard followed by polearms flanking the western hive approach. Four Pikemen credited, lieutenant still outstanding. Global.Text 440713, 441785, 442488."},
+        {"kind": "reconstructed", "evidence": "(R) Two guards per approach, not a recovered count. Western pair stand forward of the steps and clear of preview actors 100000004511/4512/4514 and entrance 13003. Home, reach, levels and timers inferred; no second set of reinforcements."}
+      ]
+    },
+    {
+      "id": "western_bixie_lieutenant",
+      "zone_id": 0,
+      "region": "Western Bixie Fields",
+      "respawn_seconds": 90,
+      "aggro_range": 7.0,
+      "level_band": [3, 3],
+      "leash_radius": 8.0,
+      "behaviour": {"move_speed": 4.5, "run_speed": 10, "leash": 8, "reach": 3.5, "attack_ms": 2300},
+      "members": [131000103019],
+      "source": [
+        {"kind": "video", "evidence": "0Xb2hC8365Y 550 and U64bIZ85IKI 12–24: one lieutenant falls in the north pen, between a funnel and the large honey vat, not at the dungeon entrance."},
+        {"kind": "reconstructed", "evidence": "(R) Offset southwest of vat 1254769784 on zone_0.hgt, with a short patrol clear of the funnel mesh. Level, elite rank and respawn inferred. The July 9, 2013 update's 15 seconds applies to summoned allies, not Buzzuz."}
+      ]
+    },
+    {
+      "id": "greenwood_bandit_patrolmen",
+      "zone_id": 0,
+      "region": "Bandit Patrol Region",
+      "respawn_seconds": 30,
+      "aggro_range": 7.0,
+      "level_band": [4, 4],
+      "leash_radius": 9.0,
+      "behaviour": {"move_speed": 4.5, "run_speed": 10, "leash": 9, "reach": 2.5, "attack_ms": 2300},
+      "members": [
+        100000004332, 100000004333, 100000004334, 100000004335, 100000004336, 100000004338,
+        131000103020, 131000103021, 131000103022, 131000103023, 131000103024
+      ],
+      "source": [
+        {"kind": "video", "evidence": "U64bIZ85IKI 402–406, 416–420: hostile patrols before Thugawhomp. 490–522: three pairs around the Bandit Patrol Region beacon. 536–540: fighting again near the first pair, eight defeats checked. Global.Text 440716, 441808–09, 442489."},
+        {"kind": "legacy-data", "evidence": "FreeRealms-Legacy and Sanctuary-BubbaJoeX-20261031 src/Scripts/Zone/FabledRealms.lua: reuse npc_spawns_extra.json GUIDs, positions and headings of 4332–4336 and 4338. The intervening 4337 is a squirrel. The higher hideout approach and other camps are separate."},
+        {"kind": "reconstructed", "evidence": "(R) Register minimap contacts against lab/reports/placement/player-positions.jsonl U64bIZ85IKI 490, 500, 510 and 520. Six legacy homes and five inferred along the scout road; neither the exact positions of the latter nor a concurrent census are captured. Short patrols on zone_0.hgt, clear of zone_0.obs at home. Level, melee tuning and 30 s respawn inferred; the returning pair is not another spawn set."}
+      ]
+    },
+    {
+      "id": "hidden_thugawug_guardian",
+      "zone_id": 0,
+      "region": "Hidden Thugawug Camp",
+      "respawn_seconds": 30,
+      "aggro_range": 7.0,
+      "level_band": [
+        5,
+        5
+      ],
+      "leash_radius": 9.0,
+      "behaviour": {
+        "move_speed": 4.5,
+        "run_speed": 10,
+        "leash": 9,
+        "reach": 2.5,
+        "attack_ms": 2300
+      },
+      "members": [
+        100000003524
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "r3jxLZdlBWI 370–380s: field combat between the fires and rear tent."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use the neighboring Wilds melee policy, without a battle card or mandatory pack clear."
+        }
+      ]
+    },
+    {
+      "id": "hidden_thugawug_saboteur",
+      "zone_id": 0,
+      "region": "Hidden Thugawug Camp",
+      "respawn_seconds": 90,
+      "aggro_range": 7.0,
+      "level_band": [
+        5,
+        5
+      ],
+      "leash_radius": 8.0,
+      "behaviour": {
+        "move_speed": 4.5,
+        "run_speed": 10,
+        "leash": 8,
+        "reach": 3.5,
+        "attack_ms": 2300
+      },
+      "members": [
+        9500000321
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "r3jxLZdlBWI 370–380s: field combat between the fires and rear tent."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use the neighboring Wilds melee policy, without a battle card or mandatory pack clear."
+        }
+      ]
+    },
+    {
+      "id": "wilds_gloam_lord",
+      "zone_id": 0,
+      "region": "Southern Wilds",
+      "respawn_seconds": 90,
+      "aggro_range": 12.0,
+      "level_band": [
+        13,
+        13
+      ],
+      "leash_radius": 24.0,
+      "behaviour": {
+        "preset": "field_necronomicus"
+      },
+      "members": [
+        9500000508
+      ],
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "VESH7sGwKkQ 208–232, uSIHgVhmk1E 0–84: mobile enemy on the cave floor, no challenge countdown or arena HUD."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Personal field encounter from Unmasking the Villain. Leash, aggro and reset are estimates. Unleashed is a separate encounter."
+        }
+      ]
     }
   ],
   "enemies": [
@@ -1674,9 +1865,7 @@
                 "say": {
                   "text_ids": [
                     38287,
-                    38288,
-                    38289,
-                    38290
+                    38288
                   ],
                   "how": "bubble"
                 }
@@ -1702,9 +1891,7 @@
                 "say": {
                   "text_ids": [
                     38287,
-                    38288,
-                    38289,
-                    38290
+                    38288
                   ],
                   "how": "bubble"
                 }
@@ -1779,9 +1966,7 @@
                 "say": {
                   "text_ids": [
                     38287,
-                    38288,
-                    38289,
-                    38290
+                    38288
                   ],
                   "how": "bubble"
                 }
@@ -1807,9 +1992,7 @@
                 "say": {
                   "text_ids": [
                     38287,
-                    38288,
-                    38289,
-                    38290
+                    38288
                   ],
                   "how": "bubble"
                 }
@@ -2178,9 +2361,7 @@
                 "say": {
                   "text_ids": [
                     38287,
-                    38288,
-                    38289,
-                    38290
+                    38288
                   ],
                   "how": "bubble"
                 }
@@ -2206,9 +2387,7 @@
                 "say": {
                   "text_ids": [
                     38287,
-                    38288,
-                    38289,
-                    38290
+                    38288
                   ],
                   "how": "bubble"
                 }
@@ -2275,9 +2454,7 @@
                 "say": {
                   "text_ids": [
                     38287,
-                    38288,
-                    38289,
-                    38290
+                    38288
                   ],
                   "how": "bubble"
                 }
@@ -2303,9 +2480,7 @@
                 "say": {
                   "text_ids": [
                     38287,
-                    38288,
-                    38289,
-                    38290
+                    38288
                   ],
                   "how": "bubble"
                 }
@@ -2399,47 +2574,6 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) T415 audited centre 40.4 m from the nearest same-kind Legacy NPC row 23623 (FabledRealms.lua:4152), off the W102 starter centres (field_camp_separation rules; checker output in notes/Autopilot/T415.md). Elite band actor at level 20 in band 19-20; part of the six-actor/three-group T332 shape with a 180 s group respawn. Local progression above the level 13-14 high camps, reusing the shipped 930060 Hooligan base definition; count and rates are local policy. HP/damage are the base definition's level-one values (180/15); W105 scaling by level produces the live stats. Not a recovered 2014 field level."
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) Outside Sunstone Valley this actor starts an instance through field_battles.json; no overworld health or retaliation."
-        }
-      ],
-      "attacks_in_overworld": false
-    },
-    {
-      "guid": 5064655448674664452,
-      "definition_id": 1638,
-      "model_id": 199,
-      "name_id": 75454,
-      "name": "Thugawug Fumbler",
-      "texture_alias": "",
-      "position": [
-        60.05896,
-        24.74841,
-        -461.3186
-      ],
-      "max_health": 100,
-      "damage": 8,
-      "boss": false,
-      "respawn_seconds": 60,
-      "aggro_range": 8.0,
-      "quest_ids": [
-        3010005
-      ],
-      "level": 5,
-      "source": [
-        {
-          "kind": "legacy-data",
-          "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:405 spawns Npcs 1638 (chugawug_m_bandit_01.adr, no NameId) at [60.05896, 24.74841, -461.3186] heading -2.957728"
-        },
-        {
-          "kind": "client",
-          "evidence": "locale 75454 'Thugawug Fumbler'; quest q3010005 objective 0.0 (lab/references/quest-lines/wiring/enemy-rows-needed.json)"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) level 5, health 100, damage 8, respawn 60 s and aggro 8.0 m are local balance on the shipped field ladder; the position is the reference spawn, not a recovered 2014 overworld placement. Present only while quest 3010005 is active, per the owner's field notes (overworld enemies belong to active quests). The GUID is a fresh actor id, not the retail actor GUID that npc_spawns_extra.json draws for the same NPC, so removing this quest actor never removes the NPC. No power-up table and a 0/0 field_kill_rewards.json override: a kill only reports to the quest"
         },
         {
           "kind": "reconstructed",
@@ -2549,8 +2683,6 @@
       "respawn_seconds": 60,
       "aggro_range": 8.0,
       "quest_ids": [
-        3010008,
-        3010011,
         3090007
       ],
       "level": 5,
@@ -2561,11 +2693,7 @@
         },
         {
           "kind": "client",
-          "evidence": "locale 95047 'Robgoblin Pondblasters' (the target's own name; model 4 is shared with the generic locale 2232 'Robgoblin'); quest q3010011 objective 0.0; q3090007 objective 0.1 (lab/references/quest-lines/wiring/enemy-rows-needed.json). q3010008 objective 0.0 is a dynamite drop count, not a kill: it stays needs-server"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) level 5, health 100, damage 8, respawn 60 s and aggro 8.0 m are local balance on the shipped field ladder; the position is the reference spawn, not a recovered 2014 overworld placement. Present only while quest 3010011/3090007 (3010008 gates the row for its drop count) is active, per the owner's field notes (overworld enemies belong to active quests). The GUID is a fresh actor id, not the retail actor GUID that npc_spawns_extra.json draws for the same NPC, so removing this quest actor never removes the NPC. No power-up table and a 0/0 field_kill_rewards.json override: a kill only reports to the quest"
+          "evidence": "Global.Text 95047. Medic 3090007 still uses this field placement. Archer training is at the Greenwood battle, not this skirmish."
         },
         {
           "kind": "reconstructed",
@@ -3570,6 +3698,399 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Use the regional Amaran identity, not a second friendly zone-centre copy. Inferred biker leader model and local combat balance; behind the Loyals on the Gateway mesa (zone_0.hgt). He retaliates when struck; the quest gate does not delay his spawn until the Loyals fall."
+        }
+      ]
+    },
+    {
+      "guid": 131000103001, "definition_id": 944711, "model_id": 220, "name_id": 440711,
+      "name": "Bixie Soldier", "texture_alias": "", "nameplate": "normal",
+      "position": [-1479, -33.2, 268], "heading": 0.1,
+      "spawn_area": {"id": "EAST-S1", "centre": [-1479, -33.2, 268], "radius": 2, "count": 1},
+      "max_health": 260, "damage": 25, "level": 1, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Eastern entrance inside the high-Z rail, just short of the flowers at 0Xb2hC8365Y 388."}]
+    },
+    {
+      "guid": 131000103002, "definition_id": 944711, "model_id": 220, "name_id": 440711,
+      "name": "Bixie Soldier", "texture_alias": "", "nameplate": "normal",
+      "position": [-1487, -33.225, 259], "heading": 0.85,
+      "spawn_area": {"id": "EAST-S2", "centre": [-1487, -33.225, 259], "radius": 2, "count": 1},
+      "max_health": 260, "damage": 25, "level": 1, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Soldier in the crop strip between the entrance and south gate."}]
+    },
+    {
+      "guid": 131000103003, "definition_id": 944711, "model_id": 220, "name_id": 440711,
+      "name": "Bixie Soldier", "texture_alias": "", "nameplate": "normal",
+      "position": [-1474, -33.4, 250], "heading": -0.65,
+      "spawn_area": {"id": "EAST-S3", "centre": [-1474, -33.4, 250], "radius": 2, "count": 1},
+      "max_health": 260, "damage": 25, "level": 1, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Interior flower rows, west of the field beacon and clear of actor 100000001190."}]
+    },
+    {
+      "guid": 131000103004, "definition_id": 944711, "model_id": 220, "name_id": 440711,
+      "name": "Bixie Soldier", "texture_alias": "", "nameplate": "normal",
+      "position": [-1497, -33.2, 248], "heading": 1.05,
+      "spawn_area": {"id": "EAST-S4", "centre": [-1497, -33.2, 248], "radius": 1.25, "count": 1},
+      "max_health": 260, "damage": 25, "level": 1, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Low-Z corner of the cross-fence pair in 0Xb2hC8365Y 194 and 406."}]
+    },
+    {
+      "guid": 131000103005, "definition_id": 944711, "model_id": 220, "name_id": 440711,
+      "name": "Bixie Soldier", "texture_alias": "", "nameplate": "normal",
+      "position": [-1497, -33.1, 258], "heading": 2.05,
+      "spawn_area": {"id": "EAST-S5", "centre": [-1497, -33.1, 258], "radius": 1.25, "count": 1},
+      "max_health": 260, "damage": 25, "level": 1, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) High-Z corner of the same cross-fence pair."}]
+    },
+    {
+      "guid": 131000103006, "definition_id": 944711, "model_id": 220, "name_id": 440711,
+      "name": "Bixie Soldier", "texture_alias": "", "nameplate": "normal",
+      "position": [-1500, -33.1, 252], "heading": 1.45,
+      "spawn_area": {"id": "EAST-S6", "centre": [-1500, -33.1, 252], "radius": 1, "count": 1},
+      "max_health": 260, "damage": 25, "level": 1, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Less certain middle pip at the hive gate, offset behind the two flankers on the crop side."}]
+    },
+    {
+      "guid": 131000103007, "definition_id": 944711, "model_id": 220, "name_id": 440711,
+      "name": "Bixie Soldier", "texture_alias": "", "nameplate": "normal",
+      "position": [-1464, -33.75, 263], "heading": -2.15,
+      "spawn_area": {"id": "EAST-S7", "centre": [-1464, -33.75, 263], "radius": 1.5, "count": 1},
+      "max_health": 260, "damage": 25, "level": 1, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) North flower rows before the turn toward the vat yard, 0Xb2hC8365Y 418."}]
+    },
+    {
+      "guid": 131000103008, "definition_id": 944711, "model_id": 220, "name_id": 440711,
+      "name": "Bixie Soldier", "texture_alias": "", "nameplate": "normal",
+      "position": [-1460, -34.6, 238], "heading": -0.75,
+      "spawn_area": {"id": "EAST-S8", "centre": [-1460, -34.6, 238], "radius": 2, "count": 1},
+      "max_health": 260, "damage": 25, "level": 1, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Low-Z edge inside the corral, not the unresolved dots outside it."}]
+    },
+    {
+      "guid": 131000103009, "definition_id": 944711, "model_id": 220, "name_id": 440711,
+      "name": "Bixie Soldier", "texture_alias": "", "nameplate": "normal",
+      "position": [-1450, -34.45, 253], "heading": -1.57,
+      "spawn_area": {"id": "EAST-S9", "centre": [-1450, -34.45, 253], "radius": 1.25, "count": 1},
+      "max_health": 260, "damage": 25, "level": 1, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Forward yellow shield in the far yard, ahead of both Battlemages at 420–424."}]
+    },
+    {
+      "guid": 131000103010, "definition_id": 944712, "model_id": 211, "name_id": 440712,
+      "name": "Bixie Battlemage", "texture_alias": "", "nameplate": "normal",
+      "position": [-1510, -32.6, 252], "heading": 1.45,
+      "spawn_area": {"id": "EAST-M1", "centre": [-1510, -32.6, 252], "radius": 1.5, "count": 1},
+      "max_health": 260, "damage": 25, "level": 2, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Forward caster facing the cross-fence from the hive pen."}]
+    },
+    {
+      "guid": 131000103011, "definition_id": 944712, "model_id": 211, "name_id": 440712,
+      "name": "Bixie Battlemage", "texture_alias": "", "nameplate": "normal",
+      "position": [-1517, -31.9, 248], "heading": 1.05,
+      "spawn_area": {"id": "EAST-M2", "centre": [-1517, -31.9, 248], "radius": 1.5, "count": 1},
+      "max_health": 260, "damage": 25, "level": 2, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Low-Z rear caster beside the hive approach."}]
+    },
+    {
+      "guid": 131000103012, "definition_id": 944712, "model_id": 211, "name_id": 440712,
+      "name": "Bixie Battlemage", "texture_alias": "", "nameplate": "normal",
+      "position": [-1516, -32.1, 258], "heading": 2.08,
+      "spawn_area": {"id": "EAST-M3", "centre": [-1516, -32.1, 258], "radius": 1.5, "count": 1},
+      "max_health": 260, "damage": 25, "level": 2, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) High-Z rear caster offset from the hive toward the gate."}]
+    },
+    {
+      "guid": 131000103013, "definition_id": 944712, "model_id": 211, "name_id": 440712,
+      "name": "Bixie Battlemage", "texture_alias": "", "nameplate": "normal",
+      "position": [-1437, -34.875, 245], "heading": -0.98,
+      "spawn_area": {"id": "EAST-M4", "centre": [-1437, -34.875, 245], "radius": 1.5, "count": 1},
+      "max_health": 260, "damage": 25, "level": 2, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Far-yard caster by the low-Z trellises, fourth spray credit."}]
+    },
+    {
+      "guid": 131000103014, "definition_id": 944712, "model_id": 211, "name_id": 440712,
+      "name": "Bixie Battlemage", "texture_alias": "", "nameplate": "normal",
+      "position": [-1437, -34.7, 262], "heading": -2.18,
+      "spawn_area": {"id": "EAST-M5", "centre": [-1437, -34.7, 262], "radius": 1.5, "count": 1},
+      "max_health": 260, "damage": 25, "level": 2, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Far-yard caster on the vat side, clear of the small funnels."}]
+    },
+    {
+      "guid": 131000103015, "definition_id": 944713, "model_id": 218, "name_id": 440713,
+      "name": "Bixie Pikeman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1485, -36.425, 81], "heading": 1.1,
+      "spawn_area": {"id": "WEST-P1", "centre": [-1485, -36.425, 81], "radius": 1.5, "count": 1},
+      "max_health": 760, "damage": 25, "level": 3, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Low-Z flanker in front of the south pen hive 1254769356."}]
+    },
+    {
+      "guid": 131000103016, "definition_id": 944713, "model_id": 218, "name_id": 440713,
+      "name": "Bixie Pikeman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1485, -36.3, 95], "heading": 2,
+      "spawn_area": {"id": "WEST-P2", "centre": [-1485, -36.3, 95], "radius": 1.5, "count": 1},
+      "max_health": 760, "damage": 25, "level": 3, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) High-Z flanker in the same south pen."}]
+    },
+    {
+      "guid": 131000103017, "definition_id": 944713, "model_id": 218, "name_id": 440713,
+      "name": "Bixie Pikeman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1450, -37.4, 61], "heading": 0.35,
+      "spawn_area": {"id": "WEST-P3", "centre": [-1450, -37.4, 61], "radius": 1, "count": 1},
+      "max_health": 760, "damage": 25, "level": 3, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) South flank of the western approach, ahead of preview 100000004511."}]
+    },
+    {
+      "guid": 131000103018, "definition_id": 944713, "model_id": 218, "name_id": 440713,
+      "name": "Bixie Pikeman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1440, -37, 60], "heading": -0.4,
+      "spawn_area": {"id": "WEST-P4", "centre": [-1440, -37, 60], "radius": 1, "count": 1},
+      "max_health": 760, "damage": 25, "level": 3, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) North flank of the western approach, ahead of preview 100000004512."}]
+    },
+    {
+      "guid": 131000103019, "definition_id": 944714, "model_id": 218, "name_id": 440714,
+      "name": "Buzzuz", "texture_alias": "lieutenant", "nameplate": "prominent",
+      "position": [-1405, -36.7, 100], "heading": -1.95,
+      "spawn_area": {"id": "WEST-B1", "centre": [-1405, -36.7, 100], "radius": 0.75, "count": 1},
+      "max_health": 2790, "damage": 38, "level": 3, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Buzzuz (440714), Rebel Lieutenant (440715), one prominent field actor using the lieutenant alias of model 218. No separate title actor, quest gate or dungeon boss bar."}]
+    },
+    {
+      "guid": 100000004332, "definition_id": 944715, "model_id": 199, "name_id": 440716,
+      "name": "Bandit Patrolman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1764.889, -33.6908, -672.3202], "heading": -0.418528,
+      "spawn_area": {"id": "GREENWOOD-P1", "centre": [-1764.889, -33.6908, -672.3202], "radius": 2, "count": 1},
+      "max_health": 455, "damage": 38, "level": 4, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Legacy FabledRealms.lua:2998, east of the beacon by the road; paired contacts at 516–522."}]
+    },
+    {
+      "guid": 100000004333, "definition_id": 944715, "model_id": 199, "name_id": 440716,
+      "name": "Bandit Patrolman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1773.929, -34.3667, -681.338], "heading": -1.089312,
+      "spawn_area": {"id": "GREENWOOD-P2", "centre": [-1773.929, -34.3667, -681.338], "radius": 2, "count": 1},
+      "max_health": 455, "damage": 38, "level": 4, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Legacy FabledRealms.lua:2999, second member of the road pair."}]
+    },
+    {
+      "guid": 100000004334, "definition_id": 944715, "model_id": 199, "name_id": 440716,
+      "name": "Bandit Patrolman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1748.213, -32.22885, -693.1719], "heading": 1.933846,
+      "spawn_area": {"id": "GREENWOOD-P3", "centre": [-1748.213, -32.22885, -693.1719], "radius": 2, "count": 1},
+      "max_health": 455, "damage": 38, "level": 4, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Legacy FabledRealms.lua:3000, beacon pair seen at 498–504 and again at 536–540."}]
+    },
+    {
+      "guid": 100000004335, "definition_id": 944715, "model_id": 199, "name_id": 440716,
+      "name": "Bandit Patrolman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1789.669, -32.64351, -730.8824], "heading": 1.315999,
+      "spawn_area": {"id": "GREENWOOD-P4", "centre": [-1789.669, -32.64351, -730.8824], "radius": 2, "count": 1},
+      "max_health": 455, "damage": 38, "level": 4, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Legacy FabledRealms.lua:3001, west of the road near the 510–512 engagement."}]
+    },
+    {
+      "guid": 100000004336, "definition_id": 944715, "model_id": 199, "name_id": 440716,
+      "name": "Bandit Patrolman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1805.439, -33.54672, -719.0581], "heading": 0.390915,
+      "spawn_area": {"id": "GREENWOOD-P5", "centre": [-1805.439, -33.54672, -719.0581], "radius": 2, "count": 1},
+      "max_health": 455, "damage": 38, "level": 4, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Legacy FabledRealms.lua:3002, second western guard on the slope back to the road."}]
+    },
+    {
+      "guid": 100000004338, "definition_id": 944715, "model_id": 199, "name_id": 440716,
+      "name": "Bandit Patrolman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1758.568, -32.05103, -703.7941], "heading": -2.147167,
+      "spawn_area": {"id": "GREENWOOD-P6", "centre": [-1758.568, -32.05103, -703.7941], "radius": 2, "count": 1},
+      "max_health": 455, "damage": 38, "level": 4, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Legacy FabledRealms.lua:3004, near side of the first pair at the beacon."}]
+    },
+    {
+      "guid": 131000103020, "definition_id": 944715, "model_id": 199, "name_id": 440716,
+      "name": "Bandit Patrolman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1815, -31.8, -737], "heading": 0.9,
+      "spawn_area": {"id": "GREENWOOD-P7", "centre": [-1815, -31.8, -737], "radius": 2, "count": 1},
+      "max_health": 455, "damage": 38, "level": 4, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Road bend between the trio and the western pair. Separate red contact south of the player at 510, also visible at 490 and 520."}]
+    },
+    {
+      "guid": 131000103021, "definition_id": 944715, "model_id": 199, "name_id": 440716,
+      "name": "Bandit Patrolman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1830, -34.8, -746], "heading": -1.6,
+      "spawn_area": {"id": "GREENWOOD-P8", "centre": [-1830, -34.8, -746], "radius": 1, "count": 1},
+      "max_health": 455, "damage": 38, "level": 4, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Far side of the three bandits visible together at 416–420, above the bend."}]
+    },
+    {
+      "guid": 131000103022, "definition_id": 944715, "model_id": 199, "name_id": 440716,
+      "name": "Bandit Patrolman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1834, -35.8, -742], "heading": -2.4,
+      "spawn_area": {"id": "GREENWOOD-P9", "centre": [-1834, -35.8, -742], "radius": 1, "count": 1},
+      "max_health": 455, "damage": 38, "level": 4, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Road side of the 416–420 trio, below the steep bank."}]
+    },
+    {
+      "guid": 131000103023, "definition_id": 944715, "model_id": 199, "name_id": 440716,
+      "name": "Bandit Patrolman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1836, -36.55, -747], "heading": 1.35,
+      "spawn_area": {"id": "GREENWOOD-P10", "centre": [-1836, -36.55, -747], "radius": 1, "count": 1},
+      "max_health": 455, "damage": 38, "level": 4, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Near side of the 416–420 trio on the approach from Herbert."}]
+    },
+    {
+      "guid": 131000103024, "definition_id": 944715, "model_id": 199, "name_id": 440716,
+      "name": "Bandit Patrolman", "texture_alias": "", "nameplate": "normal",
+      "position": [-1891, -38.25, -704], "heading": 2.7,
+      "spawn_area": {"id": "GREENWOOD-P11", "centre": [-1891, -38.25, -704], "radius": 1, "count": 1},
+      "max_health": 455, "damage": 38, "level": 4, "boss": false,
+      "quest_ids": [], "attacks_in_overworld": true,
+      "source": [{"kind": "reconstructed", "evidence": "(R) Lone guard by the tree before Herbert at 402–406, offset from the trunk and clear of the scout."}]
+    },
+    {
+      "guid": 100000003524,
+      "definition_id": 944718,
+      "model_id": 199,
+      "name_id": 440718,
+      "name": "Thugawug Guardian",
+      "texture_alias": "",
+      "nameplate": "normal",
+      "position": [
+        -2135.831,
+        -39.31614,
+        -83.05025
+      ],
+      "heading": -0.680431,
+      "spawn_area": {
+        "id": "HIDDEN-3524",
+        "centre": [
+          -2135.831,
+          -39.31614,
+          -83.05025
+        ],
+        "radius": 0.75,
+        "count": 1
+      },
+      "max_health": 455,
+      "damage": 38,
+      "level": 5,
+      "boss": false,
+      "quest_ids": [],
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "Legacy FabledRealms.lua 3524, transform reused by GUID."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) r3jxLZdlBWI 370–372s: likely Guardian beside the front fire, replacing the passive Patrolman on this spot."
+        }
+      ]
+    },
+    {
+      "guid": 9500000321,
+      "definition_id": 930043,
+      "model_id": 200,
+      "name_id": 440719,
+      "name": "Stompenmugg",
+      "texture_alias": "",
+      "nameplate": "prominent",
+      "position": [
+        -2164.069,
+        -39.33209,
+        -89.84216
+      ],
+      "heading": 0.341838,
+      "spawn_area": {
+        "id": "HIDDEN-3528",
+        "centre": [
+          -2164.069,
+          -39.33209,
+          -89.84216
+        ],
+        "radius": 0.75,
+        "count": 1
+      },
+      "max_health": 2790,
+      "damage": 38,
+      "level": 5,
+      "boss": false,
+      "quest_ids": [],
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "Legacy FabledRealms.lua 3528, transform reused by GUID."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) r3jxLZdlBWI 376–380s: Stompenmugg on the grass at the rear, one body in place of the directory NPC."
+        }
+      ]
+    },
+    {
+      "guid": 9500000508,
+      "definition_id": 930014,
+      "model_id": 4220,
+      "name_id": 440729,
+      "name": "Necronomicus",
+      "texture_alias": "",
+      "nameplate": "prominent",
+      "position": [
+        -840.8241,
+        -49.89272,
+        -696.3012
+      ],
+      "heading": 1.952378,
+      "spawn_area": {
+        "id": "GLOAM-3283",
+        "centre": [
+          -840.8241,
+          -49.89272,
+          -696.3012
+        ],
+        "radius": 0.0,
+        "count": 1
+      },
+      "max_health": 1020,
+      "damage": 62,
+      "level": 13,
+      "boss": false,
+      "quest_ids": [3000086],
+      "attacks_in_overworld": true,
+      "source": [
+        {
+          "kind": "reference",
+          "evidence": "Reuse the catalog body at the Legacy 3283 transform. Global.Text 440729–30: Necronomicus, Gloam Lord of Necromancy."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Definition 930014 field-scaled stats. The badge shows 3 and three marks; it does not establish the underlying combat level or HP."
         }
       ]
     }

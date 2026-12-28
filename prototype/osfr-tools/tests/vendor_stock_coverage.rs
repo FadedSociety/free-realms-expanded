@@ -9,11 +9,11 @@
 //! grantable `vendors.json` records (T275 made Bordon Cloo a vendor; T372 spawns
 //! the ten stocked rows that had no runtime actor; P-vendor-stock reconstructed
 //! the stock of 23 more by analogy, (R) per `vendors.json`
-//! `provenance.p_vendor_stock`, and gave the undrawn ones a body) and 6 records
+//! `provenance.p_vendor_stock`, and gave the undrawn ones a body) and 5 records
 //! with nothing a coin shop sells: the Pet Adoption Center building, an
 //! aggregate record for anonymous shopkeepers, Edwin (his paintings are T871
 //! Station Cash fixtures), Gulsh (no Vaultberry row), Saffron (pets are earned,
-//! owner's call) and the Sanctuary Luau host (not a private ticket shop).
+//! owner's call). The Sanctuary Luau host sells immediate activation, not entry.
 //! Every one is enumerated and either stocked or listed as an explicit,
 //! evidence-backed exception, so a new vendor or a newly empty window fails here
 //! instead of passing silently.
@@ -100,9 +100,9 @@ const REPRODUCED_FULLY_GRANTABLE_VENDORS: usize = 165;
 /// cannot keep the total while hiding a reachable-stock regression. L924 gave six
 /// more unstocked vendor-role NPCs a body, so the world draws them (54: 30 stocked, 24 unstocked).
 /// P-vendor-stock stocked 23 hub vendors and drew the seven of them that had no body
-/// (Edwin, Gulsh and Saffron are drawn without stock). The filmed Sanctuary Tiger
-/// also stands without stock. The Adoption Center building and aggregate stay undrawn.
-const SELECTED_HUB_SPAWNED_UNSTOCKED_VENDOR_COUNT: usize = 4;
+/// (Edwin, Gulsh and Saffron are drawn without stock). The Adoption Center
+/// building and aggregate stay undrawn.
+const SELECTED_HUB_SPAWNED_UNSTOCKED_VENDOR_COUNT: usize = 3;
 /// Stocked `vendors.json` records whose NPC placement has neither a `legacy_data`
 /// row nor an `npc_spawns_extra` actor, so the production visibility loader never
 /// spawns them. T372 spawned the last ten; this stays zero so a regression that
@@ -155,7 +155,6 @@ const SELECTED_HUB_STOCK_EXCEPTIONS: &[StockException] = &[
     unresolved_named(9_500_000_473),
     unresolved(9_500_000_492),
     unresolved(9_500_000_529),
-    unresolved(9_500_000_540),
 ];
 
 fn content_dir() -> PathBuf {
@@ -167,7 +166,7 @@ fn inventory_content_dir() -> PathBuf {
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("../../../lab/reports/round70-native-20261016T061000Z/content")
+                .join("data/release")
         })
 }
 
@@ -254,7 +253,7 @@ fn selected_hub_vendors(content: &Path) -> Vec<VendorNpc> {
             let vendor_role = record["roles"]
                 .as_array()
                 .is_some_and(|roles| roles.iter().any(|role| role.as_str() == Some("vendor")));
-            if !vendor_role {
+            if !vendor_role || record["presence"] == "retired" {
                 continue;
             }
             vendors.push(VendorNpc {
@@ -371,7 +370,8 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
         .expect("the production NPC loader accepts the selected hubs");
 
     let vendors = selected_hub_vendors(&content);
-    assert_eq!(vendors.len(), selected_records.len() + SELECTED_HUB_STOCK_EXCEPTIONS.len());
+    // Blackspore also hosts Cragara, whose timed shop does not sell for coins.
+    assert_eq!(vendors.len(), selected_records.len() + SELECTED_HUB_STOCK_EXCEPTIONS.len() + 1);
     let vendor_ids: BTreeSet<u64> = vendors.iter().map(|vendor| vendor.npc_id).collect();
     for npc_id in selected_records.keys() {
         assert!(
@@ -446,6 +446,12 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
             continue;
         }
 
+        if npc_id == 9_500_000_014 {
+            assert!(!vendor_document["travelling_stock"].as_array().unwrap().is_empty());
+            assert_no_shop_option(&mut interaction, npc_id);
+            stocked_ids.insert(npc_id);
+            continue;
+        }
         let recorded = exception(npc_id);
         assert_exception(vendor, recorded);
         let record = unresolved.get(&npc_id).unwrap_or_else(|| {
@@ -483,7 +489,7 @@ fn the_selected_hub_vendors_have_nonempty_grantable_stock() {
         empty, expected_exceptions,
         "the selected-hub empty vendors changed; every exception needs a source and reason"
     );
-    assert_eq!(stocked_ids.len(), selected_records.len());
+    assert_eq!(stocked_ids.len(), selected_records.len() + 1);
 
     assert_selected_hub_vendor_spawns(&content, &vendors, &stocked_ids);
 }
@@ -678,10 +684,7 @@ fn at_least_twenty_more_vendor_rows_are_fully_grantable() {
         );
     }
 
-    // T230 emptied exactly two records (Cragara 9500000569 and Delvin 9500000572: every row they
-    // listed was ride stock, now in the Station Cash Marketplace); P-vendor-stock restocked both
-    // with non-ride goods. Any empty record is now a silent stock loss and must be a deliberate
-    // content change.
+    // Cragara is not a coin record. No coin seller may have an empty window.
     let emptied: BTreeMap<u64, &str> = vendors["vendors"]
         .as_array()
         .expect("vendor records are an array")

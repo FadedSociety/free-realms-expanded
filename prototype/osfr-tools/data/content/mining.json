@@ -1620,14 +1620,14 @@
       "goals": [
         {
           "icon_id": 909,
-          "index": 0,
+          "index": 1,
           "per_reward": 1,
           "quota": 5,
           "value": 610
         },
         {
           "icon_id": 909,
-          "index": 1,
+          "index": 0,
           "per_reward": 1,
           "quota": 0,
           "value": 708
@@ -1859,7 +1859,7 @@
         4,
         4
       ],
-      "source": "MiniGameData 100 Rich Gold Mining (TYPE 8, difficulty 5, name 16230): the node-started rich vein of the Gold board (wiki fr_minigame_rich_gold_mining: Primary/Secondary/Bonus/Elite goals; tiles Gold, Fire Agate, Worthless Rocks). Outputs: Gold Ore 2743 on the ore tile and Fire Agate 2744 on bonus tile 708, the client's own art index (game_mining TileGenerator aBonusNames[8] = 'Gem_Fireagate'; 700-704 are the plain rows' gems the same way). Goal lines are the client's own: Collect 5 gold ore!, Score 25,000 points!, Match a chain of 12 tiles!, Collect 5 Fire Agates!, Score 42,000 points!. (R) Board, cluster sizes and the gem goal's quota 0 follow the Gold Mining 99 row; the 'Score 30,000/35,000/25,000' lines reuse the client's generic score strings where the rich row's own id is missing from the locale dump.",
+      "source": "MiniGameData 100 Rich Gold Mining (TYPE 8, difficulty 5, name 16230): the node-started rich vein of the Gold board (wiki fr_minigame_rich_gold_mining: Primary/Secondary/Bonus/Elite goals; tiles Gold, Fire Agate, Worthless Rocks). Outputs: Gold Ore 2743 on the ore tile and Fire Agate 2744 on bonus tile 708, the client's own art index (game_mining TileGenerator aBonusNames[8] = 'Gem_Fireagate'; 700-704 are the plain rows' gems the same way). qIxIvqD8XHk 0:08 and 0:42: Fire Agate left, Gold right, unlike Copper. Goal lines are the client's own: Collect 5 gold ore!, Score 25,000 points!, Match a chain of 12 tiles!, Collect 5 Fire Agates!, Score 42,000 points!. (R) Board, cluster sizes and the gem goal's quota 0 follow the Gold Mining 99 row; the 'Score 30,000/35,000/25,000' lines reuse the client's generic score strings where the rich row's own id is missing from the locale dump.",
       "tiles": [
         {
           "category": 400,

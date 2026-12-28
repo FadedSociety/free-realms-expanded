@@ -2734,9 +2734,18 @@
             {
               "kind": "wiki",
               "evidence": "Speak to Karin Spellweaver in Sanctuary (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_wizard_missing_student_sven_14e6de)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 115736: the worried teacher directs the search to the Briarwood racetrack."
             }
           ],
-          "npc_id": 9000000126
+          "npc_id": 9000000126,
+          "lines": [
+            {
+              "text_id": 115736
+            }
+          ]
         },
         {
           "kind": "visit_position",
@@ -2774,19 +2783,21 @@
               "evidence": "Ask people around Tangletrack Speedway if they have seen Sven (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_wizard_missing_student_sven_14e6de)."
             },
             {
-              "kind": "wiki",
-              "evidence": "client 115714: 'Ask people in the area if they've seen Sven.'"
+              "kind": "client",
+              "evidence": "Global.Text 115713–16, 115736 and 115738–39: the Tangletrack Spectator links the noisy boy at Speedway POI 34 to the Briar Patch."
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) no record names who answers; Shamus Sootbender 9500000210 (drawn) stands at the speedway, 3 m from client POI 34 Tangletrack Speedway"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) Shamus Sootbender is the one drawn NPC at the speedway POI, so 'ask people' is a talk with him; completable"
+              "evidence": "(R) Use the existing spectator body for the search only; race, gender, exact spot and timing are unknown."
             }
           ],
-          "npc_id": 9500000210
+          "npc_id": 100000090045,
+          "lines": [
+            {
+              "text_id": 115739
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",

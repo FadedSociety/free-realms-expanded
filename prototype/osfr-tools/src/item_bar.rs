@@ -74,6 +74,9 @@ const MAX_STRIKE_DAMAGE: u32 = 100_000;
 const MAX_STUN_MS: u64 = 60_000;
 const MAX_BLAST_RADIUS: f32 = 30.0;
 const MAX_KNOCKBACK: f32 = 20.0;
+const WILD_BIXIE_BOMB: i32 = 911_314;
+const WILD_THUGAWUG_DECOY: i32 = 911_315;
+const WILD_NINJA_VARNISH: i32 = 911_316;
 const SUB_ASSIGN_BY_RECORD: &[u8] = &[42, 0, 9, 0];
 
 /// L092: a row's scare: every enemy within `radius` of the player runs from it for `flee_ms`.
@@ -101,7 +104,7 @@ pub struct Effect {
     pub scare: Option<Scare>,
 }
 
-/// The ten row effects. A heal (to health), a restore (C3, health and energy) and a strike (L088, at enemies) are applied by the caller; the aura, transform, scale, boost,
+/// The caller applies heals, restores, strikes and field decoys. The aura, transform, scale, boost,
 /// burst and stat (B1) become a [`consumable_effects::Spec`] the caller applies through the shared effect stack;
 /// a placed cake is put in the world by the host (T557).
 #[derive(Clone, Copy, Debug, PartialEq, Deserialize)]
@@ -157,6 +160,18 @@ pub enum EffectKind {
         knockback: f32,
         #[serde(default)]
         radius: f32,
+        /// Wild Bixie Bomb: both the caster-centred hit and the fear affect only Wilds bixies.
+        #[serde(default)]
+        bixie_flee_ms: u64,
+    },
+    /// A self-cast that draws nearby Southern Wilds patrolmen to a field actor, not a strike.
+    ThugawugDecoy {},
+    /// A self-only field buff. The status text differs from the inventory confirmation.
+    NinjaVarnish {
+        poof_effect_id: i32,
+        duration_ms: u64,
+        icon_id: i32,
+        status_description_id: i32,
     },
     /// The cake row of `placed_cakes.json` this item places; it must be the item's own definition
     /// (the host refunds a refused place by definition).
@@ -218,6 +233,12 @@ impl Effect {
     fn valid(&self) -> bool {
         let duration = |ms: u64| (1..=consumable_effects::MAX_DURATION_MS).contains(&ms);
         self.definition > 0
+            && (self.definition == WILD_THUGAWUG_DECOY) == matches!(self.effect, EffectKind::ThugawugDecoy {})
+            && (self.definition == WILD_NINJA_VARNISH) == matches!(self.effect, EffectKind::NinjaVarnish { .. })
+            && (self.definition != WILD_BIXIE_BOMB
+                || self.single_use && self.scare.is_none() && matches!(self.effect,
+                    EffectKind::Strike { damage: 1.., radius, bixie_flee_ms: 1.., .. } if radius > 0.0
+                ))
             && self.scare.is_none_or(|scare| {
                 scare.radius > 0.0
                     && scare.radius <= MAX_BLAST_RADIUS
@@ -239,6 +260,11 @@ impl Effect {
                         } else {
                             instant_percent < percent
                         })
+                }
+                EffectKind::ThugawugDecoy {} => self.single_use && self.scare.is_none(),
+                EffectKind::NinjaVarnish { .. } => {
+                    self.single_use && self.scare.is_none()
+                        && self.spec().is_some_and(|spec| consumable_effects::admits(&spec).is_ok())
                 }
                 EffectKind::PlacedCake { row } => row == self.definition,
                 EffectKind::Restore {
@@ -308,8 +334,11 @@ impl Effect {
                     root_ms,
                     knockback,
                     radius,
+                    bixie_flee_ms,
                 } => {
                     (damage > 0 || stun_ms > 0 || sleep_ms > 0 || root_ms > 0 || knockback > 0.0)
+                        && (bixie_flee_ms == 0 || self.definition == WILD_BIXIE_BOMB)
+                        && bixie_flee_ms <= MAX_STUN_MS
                         && (0.0..=MAX_KNOCKBACK).contains(&knockback)
                         && damage <= MAX_STRIKE_DAMAGE
                         && [stun_ms, sleep_ms, root_ms]
@@ -341,7 +370,7 @@ impl Effect {
     }
 
     /// L088: a battle item's throw.
-    fn strike(&self) -> Option<Strike> {
+    pub(crate) fn strike(&self) -> Option<Strike> {
         match self.effect {
             EffectKind::Strike {
                 damage,
@@ -350,6 +379,7 @@ impl Effect {
                 root_ms,
                 knockback,
                 radius,
+                bixie_flee_ms,
             } => Some(Strike {
                 damage,
                 stun_ms,
@@ -357,6 +387,7 @@ impl Effect {
                 root_ms,
                 knockback,
                 radius,
+                bixie_flee_ms,
             }),
             _ => None,
         }
@@ -407,6 +438,7 @@ impl Effect {
             EffectKind::Heal { .. }
             | EffectKind::Restore { .. }
             | EffectKind::PlacedCake { .. }
+            | EffectKind::ThugawugDecoy {}
             | EffectKind::Strike { .. } => {
                 return None;
             }
@@ -433,6 +465,16 @@ impl Effect {
                     model_id,
                     poof_effect_id,
                 },
+                duration_ms,
+                icon_id,
+            ),
+            EffectKind::NinjaVarnish {
+                poof_effect_id,
+                duration_ms,
+                icon_id,
+                status_description_id,
+            } => (
+                consumable_effects::Kind::NinjaVarnish { poof_effect_id, status_description_id },
                 duration_ms,
                 icon_id,
             ),
@@ -671,7 +713,7 @@ pub struct Player {
     pub can_heal: bool,
     /// A temporary appearance is live, so a transform row is refused (R).
     pub transformed: bool,
-    /// L088: an enemy stands where a battle item would land, so a strike row may be used.
+    /// A valid enemy is in reach of the battle item (or would attack the staged decoy).
     pub can_strike: bool,
 }
 
@@ -684,6 +726,7 @@ pub struct Strike {
     pub root_ms: u64,
     pub knockback: f32,
     pub radius: f32,
+    pub bixie_flee_ms: u64,
 }
 
 /// What a handled request produced. `heal_percent` is for the caller to apply to the player's
@@ -1221,10 +1264,16 @@ impl ItemBar {
         {
             return Err(Refusal::NotUsable);
         }
-        if matches!(effect.effect, EffectKind::Strike { .. }) && !player.can_strike {
+        if matches!(effect.effect, EffectKind::Strike { .. } | EffectKind::ThugawugDecoy {})
+            && !player.can_strike
+        {
             return Err(Refusal::NotUsable);
         }
-        if matches!(effect.effect, EffectKind::PlacedCake { .. }) && !player.can_place_box {
+        if matches!(
+            effect.effect,
+            EffectKind::PlacedCake { .. } | EffectKind::ThugawugDecoy {} | EffectKind::NinjaVarnish { .. }
+        ) && !player.can_place_box
+        {
             return Err(Refusal::NotUsable);
         }
         if let Some(spec) = effect.spec() {

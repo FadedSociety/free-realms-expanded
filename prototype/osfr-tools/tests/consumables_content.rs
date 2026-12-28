@@ -118,7 +118,7 @@ fn the_shipped_rows_load_through_the_real_loader_with_their_client_checked_value
 
     let cakes = osfr_tools::placed_cakes::Catalogue::load(&directory).unwrap();
     let (mut heals, mut auras) = (0, 0);
-    let (mut strikes, mut scales, mut bursts, mut stats, mut restores) = (0, 0, 0, 0, 0);
+    let (mut scales, mut bursts, mut stats, mut restores) = (0, 0, 0, 0);
     let mut restored_bursts = Vec::new();
     for row in rows {
         match row.effect {
@@ -136,7 +136,9 @@ fn the_shipped_rows_load_through_the_real_loader_with_their_client_checked_value
                 let spec = row.spec().expect("a boost reaches the effect stack");
                 assert!(osfr_tools::consumable_effects::admits(&spec).is_ok());
             }
-            EffectKind::Strike { .. } => strikes += 1,
+            EffectKind::Strike { .. } => {} // Checked below, including status-only strikes.
+            EffectKind::ThugawugDecoy {} => assert_eq!(row.definition, 911315),
+            EffectKind::NinjaVarnish { .. } => assert_eq!(row.definition, 911316),
             EffectKind::Burst { .. } if matches!(row.definition, 55831 | 76628 | 76629) => {
                 restored_bursts.push((row.definition, row.single_use));
             }
@@ -198,11 +200,19 @@ fn the_shipped_rows_load_through_the_real_loader_with_their_client_checked_value
     assert_eq!(basket.spawn_effect_ids, original.spawn_effect_ids);
     assert_eq!(basket.outcomes, original.outcomes);
     assert_eq!(u64::from(treats.cooldown_ms), original.item_cooldown_ms);
-    // L088: the Frag and Flabbergast orbs and spheres; L089: Sleep, Unmoving and Confusion (wiki, client text).
-    assert_eq!(
-        strikes, 21,
-        "L091: and the Blast Orb and Spheres; C3: Cocoon Orb, Frost Grenade, Flute of Slumber"
-    );
+    let bomb = effects.get(911314).expect("Wild Bixie Bomb");
+    assert!(bomb.single_use && bomb.scare.is_none());
+    assert!(matches!(bomb.effect, EffectKind::Strike { damage, radius, bixie_flee_ms, .. }
+        if damage > 0 && radius > 0.0 && bixie_flee_ms > 0));
+    let decoy = effects.get(911315).expect("Wild Thugawug Decoy");
+    assert_eq!(decoy.effect, EffectKind::ThugawugDecoy {});
+    assert_eq!((decoy.name_id, decoy.description_id), (442078, 442112));
+    assert!(decoy.single_use && decoy.scare.is_none() && decoy.spec().is_none());
+    let varnish = effects.get(911316).expect("Wild Ninja Varnish");
+    assert_eq!((varnish.name_id, varnish.description_id), (442079, 442113));
+    assert!(varnish.single_use && varnish.scare.is_none());
+    assert!(matches!(varnish.spec().unwrap().kind,
+        osfr_tools::consumable_effects::Kind::NinjaVarnish { status_description_id: 442484, .. }));
     let blast = effects.get(3072).expect("Blast Orb");
     assert!(matches!(blast.effect, EffectKind::Strike { knockback, .. } if knockback == 5.5));
     let sleep = effects.get(11011).expect("Sleep Orb");

@@ -172,7 +172,6 @@ NODE_YEAR_ROUND = {
     "quest-cray-eggs-q3090030": "the year-round Medic escort Risky Research (3090030) in Cray Caves, not Easter eggs",
     "quest-eggs-q3957859": "bird eggs for the year-round Greenwood Camp quest A Fancy Meal for Glugmort (3957859), not Easter eggs",
     "quest-small-spider-egg": "small spider eggs for Breaking a Few Eggs (3958529) in the Haunted Mines, not Easter eggs",
-    "quest-cart-2-2": "picked up for the year-round Kart Driver: Guest of Honor (3080013)",
     "quest-blossom": "picked up for the year-round Grave Blossoms (3955608)",
     "quest-treats": "picked up for the year-round Pookie's Treats (3951364)",
     "quest-present-3": "picked up for the year-round Getting the Girl (3953175)",

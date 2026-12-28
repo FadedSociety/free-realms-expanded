@@ -190,6 +190,9 @@ pub(in crate::encounter) struct Bind {
     /// One-shot props whose visible response has finished, not just whose click was accepted.
     pub(super) spent: BTreeSet<usize>,
     pub(super) assist_due: BTreeMap<usize, u64>,
+    /// A shared arena ticks independently of any player's quest journal.
+    /// The next member step delivers these through ordinary group credit once.
+    pub(super) counter_kills: Vec<usize>,
     /// Last pressure tick per ward slot, separate from named script clocks.
     pub pressure: BTreeMap<usize, u64>,
     /// Named clocks (escort pressure per goal or group, the last drive).
@@ -520,11 +523,29 @@ impl Run {
         self.def.actors.get(&slot.key)?.protection.as_ref()
     }
 
+    /// The first hit below a mandatory threshold may not skip a second
+    /// phase or kill the actor before the next director tick.
+    pub(in crate::encounter) fn health_stop(&self, guid: u64) -> Option<u32> {
+        if self.def.stops.is_empty() { return None; }
+        let i = self.slot_of(guid)?;
+        self.def.stops.iter().filter_map(|&(slot, r, pct)| {
+            (i == slot && (self.rules[r].fired == 0 || self.queue.iter().any(|&(_, rule, _)| rule == r)))
+                .then_some(pct)
+        }).max()
+    }
     /// A visible pack leader waits through gaps between waves, including after a rejoin.
     pub(in crate::encounter) fn held_back(&self, guid: u64) -> bool {
         self.slot_of(guid)
             .and_then(|i| self.def.roster[i].guarded_by.as_deref())
             .is_some_and(|tag| self.guarded(tag))
+    }
+
+    pub(in crate::encounter) fn counter_pending(&self, guid: u64) -> bool {
+        self.def.assists.iter().any(|&(ally, target)| {
+            target.is_some_and(|i| self.def.guid(Some(i)) == guid) && self.lives[ally] == Life::Alive
+                && self.def.actors[&self.def.roster[ally].key].assist.as_ref()
+                    .is_some_and(|hit| hit.countered_lob.is_some())
+        })
     }
 
     /// Living actors per tag, as an enemy's rules read them (`brain::View::tags_alive`).
@@ -838,7 +859,7 @@ impl Run {
                 // Counted only once every actor with the tag has had its chance to appear.
                 self.tagged(tag).all(|i| self.lives[i] != Life::Waiting) && self.alive(tag) <= *left
             }
-            Trigger::HealthBelow { tag, pct } => self
+            Trigger::HealthBelow { tag, pct, .. } => self
                 .tagged(tag)
                 .any(|i| self.lives[i] == Life::Alive && u32::from(self.health[i]) < *pct),
             Trigger::RoomEntered { id } => self.events.contains(&Event::Room(id.clone())),
@@ -1003,6 +1024,9 @@ impl Run {
                     }
                 }
                 Action::OpenExit => self.open_exit(out),
+                Action::QuestGoal(goal) => out.push(DirectorAct::Fact(FightFact::Goal {
+                    fight: self.fight, goal, done: 1, of: 1,
+                })),
                 Action::Rescue => {
                     let Some(tag) = on else { continue };
                     for (i, slot) in self.def.roster.iter().enumerate() {

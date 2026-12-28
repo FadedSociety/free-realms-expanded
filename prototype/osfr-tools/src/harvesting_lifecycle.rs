@@ -127,7 +127,7 @@ impl HarvestingLifecycle {
         game_id: i32,
         player_guid: u64,
     ) -> io::Result<Self> {
-        if player_guid == 0 || super::region(game_id).is_none() {
+        if player_guid == 0 || engine.game_id() != game_id || super::region(game_id).is_none() {
             return Err(invalid("invalid Harvesting player or region"));
         }
         if engine.profile_id() != CHEF_PROFILE_ID {
@@ -180,9 +180,9 @@ impl HarvestingLifecycle {
         self.engine = engine;
         self.runs = runs;
 
+        // The type-8 offer carries the loaded farm's difficulty and Goals panel.
         let mut out = from_run(offered);
-        out.accepted = true;
-        out.changed |= activity.changed;
+        out.replies = activity.replies;
         Ok(out)
     }
 
@@ -264,6 +264,10 @@ impl HarvestingLifecycle {
             self.runs = runs;
         }
         let mut out = from_run(lifecycle);
+        if out.changed && out.state == Some(RunState::Starting) {
+            // Keep the matching goal rows and activations ahead of 39/17 and the movie.
+            out.replies = activity.replies;
+        }
         out.accepted |= activity.changed;
         out.changed |= activity.changed;
         Ok(out)
@@ -398,7 +402,7 @@ impl HarvestingLifecycle {
 }
 
 fn run_spec(engine: &Type8Engine, game_id: i32) -> io::Result<RunSpec> {
-    let content = super::content(game_id).map_err(|_| invalid("invalid Harvesting region"))?;
+    let content = super::region(game_id).ok_or_else(|| invalid("invalid Harvesting region"))?;
     let mut spec = RunSpec::empty(
         game_id,
         HARVESTING_TYPE_ID,
@@ -409,6 +413,7 @@ fn run_spec(engine: &Type8Engine, game_id: i32) -> io::Result<RunSpec> {
     spec.name_id = content.name_id;
     spec.icon_id = content.icon_id;
     spec.description_id = content.description_id;
+    spec.difficulty = i32::from(content.difficulty);
     spec.profile_type = crate::minigame::offer_job_type(engine.profile_id());
     spec.preload_file = engine.preload_file().to_owned();
     Ok(spec)

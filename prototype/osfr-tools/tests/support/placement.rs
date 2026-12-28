@@ -170,9 +170,8 @@ pub fn has_source_kind(value: &Value, kind: &str) -> bool {
         .is_some_and(|tags| tags.iter().any(|tag| tag["kind"] == kind))
 }
 
-/// Assert one `legacy_data` row placed from a cited `spawnNpc` line still stands where that
-/// line says, names and models the cited reference `Npcs.json` row, and is drawn by the
-/// production loader as that actor (`NpcVisibility::load` -> 35/2 AddNpc, reader `0x00921a10`).
+/// Check a cited `spawnNpc` position, model and identity against the original reference,
+/// then check public visibility (`NpcVisibility::load` -> 35/2 AddNpc, reader `0x00921a10`).
 ///
 /// `locale` is `npc_greetings::locale_id_to_text`; `models` is the client `Models.txt` map.
 pub fn assert_placed_row_matches_cited_spawn(
@@ -183,15 +182,15 @@ pub fn assert_placed_row_matches_cited_spawn(
 ) {
     let id = row["npc_id"].as_u64().unwrap();
     let owner = format!("{id} ({})", row["name"]);
-    assert_eq!(row["placement"], "legacy_data", "{owner}: placement");
-    assert_eq!(
-        row["placement_source"], "legacy_data_spawn",
-        "{owner}: placement source"
-    );
-    assert_eq!(
-        row["placement_confidence"], "medium",
-        "{owner}: placement confidence"
-    );
+    let instance = row["placement"] == "instance";
+    if instance {
+        assert_eq!(row["placement_source"], "instance_interior", "{owner}");
+        assert!(has_source_kind(&row["field_sources"]["placement"], "video"), "{owner}");
+    } else {
+        assert_eq!(row["placement"], "legacy_data", "{owner}: placement");
+        assert_eq!(row["placement_source"], "legacy_data_spawn", "{owner}");
+        assert_eq!(row["placement_confidence"], "medium", "{owner}");
+    }
     assert!(
         row["placement_candidates"].as_array().unwrap().is_empty(),
         "{owner}: placement candidates"
@@ -216,12 +215,19 @@ pub fn assert_placed_row_matches_cited_spawn(
     }
     let position = xyz(&row["position"]);
     let heading = row["heading"].as_f64().unwrap();
-    assert!(
-        (heading - spawn.heading).abs() <= 1e-9,
-        "{owner}: heading differs from {}:{}",
-        spawn.source,
-        spawn.line
-    );
+    // A filmed facing can supersede the reference yaw without moving the actor.
+    let facing = &row["field_sources"]["heading"];
+    if has_source_kind(facing, "video") {
+        assert!(has_source_kind(facing, "reconstructed"), "{owner}: inferred yaw needs a basis");
+        assert_eq!(facing, &row["field_sources"]["rotation"], "{owner}: facing sources disagree");
+    } else {
+        assert!(
+            (heading - spawn.heading).abs() <= 1e-9,
+            "{owner}: heading differs from {}:{}",
+            spawn.source,
+            spawn.line
+        );
+    }
 
     // The cited reference row and the client's own model and locale tables.
     let reference = reference_npcs_row(&spawn.source, spawn.ref_id);
@@ -277,6 +283,18 @@ pub fn assert_placed_row_matches_cited_spawn(
         has_source_kind(&row["source"], "legacy-data"),
         "{owner}: source lacks a Legacy tag"
     );
+
+    if instance {
+        // A story anchor must not leak a permanent actor onto the public map.
+        assert!(visibility.actor_position(id).is_none(), "{owner}: public position");
+        assert!(
+            npc_visibility::seen_from(visibility, position)
+                .iter()
+                .all(|actor| actor.actor_id != id && actor.name_string_id != name_id as i32),
+            "{owner}: instance actor visible outdoors"
+        );
+        return;
+    }
 
     // The production loader draws the row, and the 35/2 body the client receives carries the
     // row's own identity, model and place.

@@ -447,6 +447,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14050 needs one native load of bw_hidden_valley with this roster. Server replay does not verify client rendering."},
     {"kind": "client", "evidence": "Start panel: Images.txt 893 (icon_ui_combatstart_panelgraphic_hiddenvalley.dds); CombatPanels activity 26, not the Games thumbnail or marker."},
     {
       "kind": "wiki",

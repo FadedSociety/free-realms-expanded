@@ -89,9 +89,10 @@ impl EncounterEngine {
         let heal = (slots.iter()).find(|a| a.heal > 0 && a.damage_multiplier == 0.0);
         let strike = slots.iter().find(|a| a.damage_multiplier > 0.0);
         let mut me = e.dungeon().map_or(home.position, |d| d.zone.position);
-        // Keep the existing close-combat benchmark for waves and rounds.
-        // A fixed roster spread around a map also measures travel between packs.
-        let walk = e.pacing().is_none() && e.fight_run().is_some_and(|run| run.definition().waves.is_empty());
+        // Measure travel between placed packs but not between summoned waves.
+        let walk = e.fight_run().is_some_and(|run| {
+            e.pacing().map_or_else(|| run.definition().waves.is_empty(), |p| p.local_aggro)
+        });
         let mut heading = e.dungeon().map_or(0.0, |d| d.zone.rotation[0].atan2(d.zone.rotation[2]));
         let mut selected = None;
         let (mut t, mut lowest, mut hearts) = (0_u64, e.player_health().0, 0_u32);
@@ -167,12 +168,12 @@ impl EncounterEngine {
             if arrived && !down && loot.is_none() && target.is_none() && exit.is_some()
                 && let Some(run) = e.fight_run().filter(|r| r.def.place.exit_requires_use)
             {
-                e.interact(run.def.guid(None), me, t);
+                e.interact(run.def.guid(None), me, profile, t);
             }
             if let (None, Some((guid, at))) = (target, captive)
                 && distance(me, at) <= 3.0
             {
-                e.interact(guid, me, t);
+                e.interact(guid, me, profile, t);
             }
             hearts += pickups.len().saturating_sub(e.health_pickups().len()) as u32;
             let (hp, max) = e.player_health();

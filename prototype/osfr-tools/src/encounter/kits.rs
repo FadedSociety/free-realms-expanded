@@ -290,8 +290,8 @@ fn flat(a: [f32; 3], b: [f32; 3]) -> f32 {
 
 fn by_distance(from: [f32; 3]) -> impl Fn(&&Body, &&Body) -> std::cmp::Ordering {
     move |a, b| {
-        (flat(from, a.position), a.guid)
-            .partial_cmp(&(flat(from, b.position), b.guid))
+        (distance(from, a.position), a.guid)
+            .partial_cmp(&(distance(from, b.position), b.guid))
             .unwrap_or(std::cmp::Ordering::Equal)
     }
 }
@@ -308,7 +308,7 @@ fn lead_with(hit: &mut Vec<&Body>, first: Option<u64>) {
 /// 286 cannot be used, 288 no target in reach. (287, not ready, is the engine's: it owns the
 /// clock.)
 pub fn resolve(kit: &Kit, slot: u8, caster: &Caster, targets: &Targets) -> Result<Strike, i32> {
-    resolve_with_radius(kit, slot, caster, targets, |_| 0.0).map(|(strike, _)| strike)
+    resolve_with_radius(kit, slot, caster, targets, |_| 0.0, |_, _| true).map(|(strike, _)| strike)
 }
 
 // Keep the resolved bodies for launch packets: a multi-hit attack has one target per
@@ -319,6 +319,7 @@ fn resolve_with_radius<'a>(
     caster: &Caster,
     targets: &Targets<'a>,
     target_radius: impl Fn(u64) -> f32,
+    visible: impl Fn([f32; 3], [f32; 3]) -> bool,
 ) -> Result<(Strike, Vec<&'a Body>), i32> {
     let ability = kit.slot(slot).ok_or(286)?;
     if caster.energy < ability.cost {
@@ -329,7 +330,10 @@ fn resolve_with_radius<'a>(
     let mut alive: Vec<&Body> = targets.enemies.iter().filter(|b| b.health > 0).collect();
     alive.sort_by(by_distance(caster.position));
     // Only caster reach uses the footprint. Aim, ordering, jumps and splash keep the real positions.
-    let within = |b: &Body, reach: f32| flat(caster.position, b.position) <= reach + target_radius(b.guid);
+    let within = |b: &Body, reach: f32| {
+        distance(caster.position, b.position) <= reach + target_radius(b.guid)
+            && visible(caster.position, b.position)
+    };
     // The aimed-at enemy: the selected one if it is in reach (a selected enemy out of reach
     // fails instead of silently hitting another), else the nearest in reach.
     let aimed = |reach: f32| -> Result<&Body, i32> {
@@ -395,7 +399,8 @@ fn resolve_with_radius<'a>(
                 let next = alive
                     .iter()
                     .copied()
-                    .filter(|b| !hit.iter().any(|h| h.guid == b.guid) && flat(last, b.position) <= jump_range)
+                    .filter(|b| !hit.iter().any(|h| h.guid == b.guid)
+                        && distance(last, b.position) <= jump_range && visible(last, b.position))
                     .min_by(by_distance(last));
                 match next {
                     Some(b) => {
@@ -413,7 +418,7 @@ fn resolve_with_radius<'a>(
             let mut hit: Vec<&Body> = alive
                 .iter()
                 .copied()
-                .filter(|b| flat(first.position, b.position) <= radius)
+                .filter(|b| distance(first.position, b.position) <= radius && visible(first.position, b.position))
                 .collect();
             hit.sort_by(by_distance(first.position));
             lead_with(&mut hit, primary);
@@ -629,6 +634,7 @@ impl EncounterEngine {
                     self.enemy(s.guid).is_some()
                         && s.health > 0
                         && distance(position, s.position) <= range + self.target_radius(s.guid)
+                        && self.field_sight(position, s.position)
                 })
                 // An unshielded enemy in reach first, then the nearest.
                 .min_by(|a, b| {

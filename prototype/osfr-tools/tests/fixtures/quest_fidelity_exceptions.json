@@ -3,6 +3,16 @@
   "source": "Live quests that knowingly differ from the wiki quest table on one check of tests/quest_fidelity.rs (repeatable, event, rewards, giver), each with its reason. scripts/quest_fidelity.py leaves a listed quest's check alone; the test fails on a row that no longer differs, so this list only shrinks by fixing. Hand-kept; review 2026-11-11 (QF).",
   "exceptions": [
     {
+      "quest_id": 3951809,
+      "check": "repeatable",
+      "reason": "Fanbyte Snow Days event guide fb_Category_Snow_Days.html:48–49 explicitly lists this post-chain errand as repeatable once per day; the individual quest card omits the schedule."
+    },
+    {
+      "quest_id": 3952343,
+      "check": "repeatable",
+      "reason": "Fanbyte Snow Days event guide fb_Category_Snow_Days.html:48–49 explicitly lists this post-chain errand as repeatable once per day; the individual quest card omits the schedule."
+    },
+    {
       "quest_id": 3958513,
       "check": "rewards",
       "reason": "(R) The Day 3 present also pays four documented Crafty Robgoblins cookie prizes at turn-in so Day 4 never requires a purchase or a specific wheel roll. The Penguin cookie comes from Everett."
@@ -31,6 +41,21 @@
       "quest_id": 3040013,
       "check": "rewards",
       "reason": "Every 'Hoodie' row is a boys' row (199 the lowest), so girls get its counterpart Rolled-Sleeve Hoodie 190, the same freestyle chest piece; (R), as quest_rewards.py CLOSE pays Chapter 1: The Missing Sisters."
+    },
+    {
+      "quest_id": 3080016,
+      "check": "giver",
+      "reason": "(R) Fanbyte Redline Returns (71d6ab0f:11) and Global.Text 394650, 394811 put Linx Redline's rematch at Frost Ridge (9600000500). The wiki facts list only his Wildwood (9500000164) and Thunder Falls (9500000916) aliases."
+    },
+    {
+      "quest_id": 3080017,
+      "check": "giver",
+      "reason": "(R) Fanbyte Self Promotion (082eb096:11) names Linx Redline at Frost Ridge (9600000500). After the rematch he points to nearby Amber Violet (Global.Text 394653–394654, 394817), not from Wildwood (9500000164) or Thunder Falls (9500000916)."
+    },
+    {
+      "quest_id": 3080038,
+      "check": "giver",
+      "reason": "(R) Fanbyte The Keys to Victory (97ca559a:11) names Linx Redline at Tangletrack (9600000501). He sends the driver to Mirana Vega at this track (Global.Text 395300, 395441), not from Wildwood (9500000164) or Thunder Falls (9500000916)."
     },
     {
       "quest_id": 3130004,

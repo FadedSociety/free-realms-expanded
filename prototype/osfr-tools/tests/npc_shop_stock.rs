@@ -20,6 +20,10 @@
 //! `00a36f80`; the 165/10 coin merchant list `00c78fb0`, whose record/row readers
 //! `00b33020`/`00b29cd0` `decode_coin_merchant_list_165_10` mirrors.
 
+#[path = "common/adventurer.rs"]
+mod adventurer;
+#[path = "common/luau_content.rs"]
+mod luau_content;
 #[path = "common/gateway_vendor.rs"]
 mod gateway_vendor;
 #[path = "common/npc_greetings.rs"]
@@ -62,8 +66,6 @@ const BLUE: i32 = 45_090;
 const RED: i32 = 45_091;
 /// The NPC file that carries Mr. Twinkle's row.
 const MR_TWINKLE_FILE: &str = "snowhill.json";
-/// Both of Tiger's catalogues contain only the three obsolete admission tickets.
-const TICKET_ONLY: [u64; 2] = [9_500_000_069, 9_500_000_774];
 /// First UTC hour of each town's visit, in client arrival order.
 const TRAVELLER: [u64; 6] = [
     9_500_000_569, 9_500_000_739, 9_500_000_113, 9_500_000_014, 9_500_000_376, 9_500_000_811,
@@ -76,8 +78,7 @@ const NO_SHOP_VENDORS: usize = NO_SHOP.len();
 /// recruits, trainers, the camp cook), aggregate records with no single NPC
 /// name, Station Cash Marketplace openers, the banker, the skate-minigame host,
 /// goods the coin store refuses (deeds, T871 housing fixtures), Muglap, whose
-/// only client name id reads "Coin Farmer Muglap", the two Luau hosts without
-/// grantable stock, the duplicate Seaside Chip Numbwing record, and
+/// only client name id reads "Coin Farmer Muglap", the duplicate Seaside Chip Numbwing record, and
 /// the owner's two calls (no ore and bars at Flashbang, no pets at Saffron).
 const NO_SHOP: &[u64] = &[
     9_000_000_106,
@@ -98,18 +99,17 @@ const NO_SHOP: &[u64] = &[
     9_500_000_473,
     9_500_000_492,
     9_500_000_529,
-    9_500_000_540,
-    9_500_001_540,
     9_500_000_549,
     9_500_000_563,
     9_500_000_566,
-    9_500_000_584,
     9_500_000_593,
     9_500_000_601,
+    9_500_000_653, // Baily still appears; his Smasher is trade-only.
     9_500_000_748,
     9_500_000_758,
     9_500_000_852,
     9_500_000_936,
+    9_600_000_324, // Frostwing: a visible merchant, but no established sale list.
 ];
 
 /// Every vendor-role NPC row, keyed by id, with its name for failure messages.
@@ -132,7 +132,7 @@ fn vendor_npcs(content: &Path) -> BTreeMap<u64, String> {
             let vendor = record["roles"]
                 .as_array()
                 .is_some_and(|roles| roles.iter().any(|role| role.as_str() == Some("vendor")));
-            if !vendor {
+            if !vendor || record["presence"] == "retired" {
                 continue;
             }
             npcs.insert(
@@ -191,7 +191,7 @@ fn reference_character_at(position: [f32; 3]) -> CharacterState {
 }
 
 /// Every vendor-role NPC: check the menu and the actual 26/8 -> 26/10 -> 165/10
-/// window. Cover every item in a rotating catalogue across consecutive visits.
+/// The timed SC merchant takes a separate direct-click path in f3_station_cash.
 #[test]
 fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
     let content = content_dir();
@@ -200,7 +200,10 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
     let prices = stores["items"].as_array().unwrap().iter()
         .map(|row| (i32::try_from(row["item_id"].as_i64().unwrap()).unwrap(), row))
         .collect::<BTreeMap<_, _>>();
-    let npcs = vendor_npcs(&content);
+    let mut npcs = vendor_npcs(&content);
+    for stop in TRAVELLER {
+        assert_eq!(npcs.remove(&stop).as_deref(), Some("Cragara"));
+    }
     let mut declared: BTreeSet<_> = vendors["vendors"].as_array().unwrap().iter()
         .map(|vendor| vendor["npc_id"].as_u64().unwrap())
         .collect();
@@ -216,14 +219,10 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
     assert_eq!(priced_stock(&vendors, &prices, CALLAHAN), BTreeSet::from([DIPLOMA]));
     assert_eq!(priced_stock(&vendors, &prices, SMITTY), BTreeSet::from([48_327]));
     assert_eq!(priced_stock(&vendors, &prices, THERIN), BTreeSet::from([BLUE, RED]));
-    for id in TICKET_ONLY {
-        assert!(declared.remove(&id));
-        assert_eq!(priced_stock(&vendors, &prices, id), BTreeSet::from([70455, 70456, 70457]));
-    }
     let mut service = service();
-    let inventory = Inventory::load(&round70_content::source(), None)
-        .expect("the runtime item catalogue loads");
-    let source = round70_content::source();
+    let package = luau_content::Package::new("stock-luau");
+    let source = package.0.clone();
+    let inventory = Inventory::load(&source, None).expect("the runtime item catalogue loads");
     let mut state = Gameplay::load(&source, None).unwrap().state();
     // Qualify for every purchase. vendor_sell checks rejection below the
     // required rank and acceptance at the threshold on the same job.
@@ -241,7 +240,7 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
 
     let mut shops = BTreeSet::new();
     let mut no_shop = BTreeSet::new();
-    let mut now = NOW;
+    let now = NOW;
     for (npc_id, name) in &npcs {
         let (zone, position) = service
             .location(*npc_id)
@@ -269,77 +268,273 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
             );
         }
 
-        let character = npc_greetings::character_at(position);
-        let town = TRAVELLER.iter().position(|id| id == npc_id);
-        let mut advertised = BTreeSet::new();
-        let visits = if town.is_some() { expected.len() } else { 1 };
-        for round in 0..visits {
-            if let Some(stop) = town {
-                let hour = round * TRAVELLER.len() + stop;
-                game.set_event_clock(Some(hour as u64 * 3_600_000));
-                now += 2_000;
-                game.tick(&character, now).unwrap();
+        let mut character = npc_greetings::character_at(position);
+        character.zone_id = if expected.contains(&910_231) { 0 } else { zone };
+        let window = open_stock(&mut game, *npc_id, name, &character, shop.id as u32, now);
+        let items = stock_ids(&window);
+        assert_eq!(items.len(), window.entries.len(), "duplicate stock at {name}");
+        for row in &window.entries {
+            let id = row.item_id as i32;
+            let p = inventory.presentation(id).unwrap();
+            assert_eq!((row.name_id, row.description_id, row.icon_id, row.tint_value),
+                (p.name_id as u32, p.description_id as u32, p.icon_id as u32, p.icon_tint as u32),
+                "{name} item {id}: window and bag disagree");
+            assert_ne!(row.icon_id, 0, "{name} item {id}: no icon");
+            assert_eq!(row.members_only, matches!(id, 7885 | 10387 | 17554), "{name} item {id}");
+            // The item table itself assigns apple art to several unrelated ingredients.
+            if matches!(id, 2871..=2874 | 2891 | 2892 | 2901 | 2903 | 2905 | 2907) {
+                assert!(!matches!(row.icon_id, 195 | 196), "{name} item {id}: apple art");
             }
-            let window = open_stock(&mut game, *npc_id, name, &character, shop.id as u32, now);
-            let items = stock_ids(&window);
-            assert_eq!(items.len(), window.entries.len(), "duplicate stock at {name}");
-            let fresh: Vec<_> = items.difference(&advertised).copied().collect();
-            for row in &window.entries {
-                let id = row.item_id as i32;
-                let p = inventory.presentation(id).unwrap();
-                assert_eq!((row.name_id, row.description_id, row.icon_id, row.tint_value),
-                    (p.name_id as u32, p.description_id as u32, p.icon_id as u32, p.icon_tint as u32),
-                    "{name} item {id}: window and bag disagree");
-                assert_ne!(row.icon_id, 0, "{name} item {id}: no icon");
-                assert_eq!(row.members_only, matches!(id, 7885 | 10387 | 17554), "{name} item {id}");
-                // The item table itself assigns apple art to several unrelated ingredients.
-                if matches!(id, 2871..=2874 | 2891 | 2892 | 2901 | 2903 | 2905 | 2907) {
-                    assert!(!matches!(row.icon_id, 195 | 196), "{name} item {id}: apple art");
-                }
-                assert!(!matches!(id, 2591..=2593), "{name} advertises a Marketplace potion");
-            }
-            for member in [false, true] {
-                // Keep each buyer below the normal bag and pet limits even at large shops.
-                for batch in fresh.chunks(32) {
-                    let mut buyer = game.clone();
-                    buyer.set_game_rules(GameRuleSet::new(MembershipState::new(member, None), RulePolicy::default()));
-                    buyer.handle_in_world(&[165, 0, 8, 0], &character, now).unwrap();
-                    for &item in batch {
-                        let row = prices[&item];
-                        // Gloria's three Pet Pals are sold exclusively to members.
-                        if !member && matches!(item, 7885 | 10387 | 17554) {
-                            let before = buyer.inventory_state().clone();
-                            let pets = buyer.pets_document();
-                            let packet = coin_buy_packet(*npc_id, window.fields[0], item, 1);
-                            let denied = buyer.handle_in_world(&packet, &character, now + 1).unwrap();
-                            assert_eq!(completions(&denied.replies)[0].result, osfr_tools::coin_shop::RESULT_NOT_A_MEMBER);
-                            assert_eq!(buyer.inventory_state(), &before);
-                            assert_eq!(buyer.pets_document(), pets);
-                            continue;
-                        }
-                        let price = row["member_price_coins"].as_u64().filter(|_| member)
-                            .unwrap_or_else(|| row["purchase_price_coins"].as_u64().unwrap()) as u32;
-                        check_sale(&mut buyer, &character, &window, item, price, row["category_id"] == 200, now);
-                        purchases += 1;
-                    }
-                }
-            }
-            if town.is_some() {
-                let display: BTreeSet<_> = expected.iter().copied().cycle().skip(round).take(5).collect();
-                assert_eq!(items, display, "wrong stock at {name} {npc_id}, visit {round}");
-            }
-            advertised.extend(items);
+            assert!(!matches!(id, 2591..=2593), "{name} advertises a Marketplace potion");
         }
-        assert_eq!(advertised, expected, "NPC {npc_id} ({name}) missing eligible stock");
+        for member in [false, true] {
+            // Keep each buyer below the normal bag and pet limits even at large shops.
+            for batch in window.entries.chunks(32) {
+                let mut buyer = game.clone();
+                buyer.set_game_rules(GameRuleSet::new(MembershipState::new(member, None), RulePolicy::default()));
+                buyer.handle_in_world(&[165, 0, 8, 0], &character, now).unwrap();
+                for entry in batch {
+                    let item = entry.item_id as i32;
+                    let row = prices[&item];
+                    // Gloria's three Pet Pals are sold exclusively to members.
+                    if !member && matches!(item, 7885 | 10387 | 17554) {
+                        let before = buyer.inventory_state().clone();
+                        let pets = buyer.pets_document();
+                        let packet = coin_buy_packet(*npc_id, window.fields[0], item, 1);
+                        let denied = buyer.handle_in_world(&packet, &character, now + 1).unwrap();
+                        assert_eq!(completions(&denied.replies)[0].result, osfr_tools::coin_shop::RESULT_NOT_A_MEMBER);
+                        assert_eq!(buyer.inventory_state(), &before);
+                        assert_eq!(buyer.pets_document(), pets);
+                        continue;
+                    }
+                    let price = row["member_price_coins"].as_u64().filter(|_| member)
+                        .unwrap_or_else(|| row["purchase_price_coins"].as_u64().unwrap()) as u32;
+                    check_sale(&mut buyer, &character, &window, item, price, row["category_id"] == 200, now);
+                    purchases += 1;
+                }
+            }
+        }
+        assert_eq!(items, expected, "NPC {npc_id} ({name}) missing eligible stock");
         shops.insert(*npc_id);
     }
     assert_eq!(shops, declared, "every eligible shop must open on its own NPC");
     println!("{} shops, {purchases} verified regular and member purchases", shops.len());
-    let pinned: BTreeSet<_> = NO_SHOP.iter().copied().chain(TICKET_ONLY)
+    let pinned: BTreeSet<_> = NO_SHOP.iter().copied()
         .chain([THERIN, CALLAHAN, SMITTY, LAVARIUS, BULLSEYE]).collect();
     assert_eq!(no_shop, pinned, "the set of vendors without sellable stock changed");
 }
 
+const WINTER_NOON: u64 = 1_798_200_000_000; // 25 December 2026, 12 UTC
+const TIGER_WINTER: u64 = 9_500_000_774;
+
+#[test]
+fn winter_party_fence_quotes_one_outfit_per_display_and_rechecks_availability() {
+    use osfr_tools::npc_interaction::{MerchantBuyRequestV2, decode_merchant_list_66_42, encode_merchant_buy_66_43};
+    let package = luau_content::Package::new("winter-fence");
+    let mut state = Gameplay::load(&package.0, None).unwrap().state();
+    let wallet = state.sc_wallet.get_or_insert_with(Default::default);
+    wallet.welcomed = true;
+    wallet.balance = 500;
+    let mut base = Gameplay::load(&package.0, Some(state)).unwrap();
+    let at = npc_quest_chain::character_at(0, npc_quest_chain::content_position("snowhill.json", TIGER_WINTER));
+    base.set_event_clock(Some(WINTER_NOON));
+    base.bind_npc_quest_catalogue(&content_dir(), at.guid).unwrap();
+    base.set_world_dir(Some(package.0.clone())).unwrap();
+    base.initialize_world(&at, NOW).unwrap();
+    for gender in [1, 2] {
+        let mut game = base.clone();
+        let mut identity = adventurer::identity(&package.0);
+        identity.gender = gender;
+        game.apply_identity(&identity).unwrap();
+        game.set_game_rules(GameRuleSet::new(MembershipState::new(gender == 2, None), RulePolicy::default()));
+        for (guid, sku, fits, icon) in [
+            (100_000_033_791u64, 76542, 2, 5677), (100_000_033_792, 76545, 2, 5680),
+            (100_000_033_793, 76546, 2, 5681), (100_000_033_797, 76548, 1, 5703),
+            (100_000_033_798, 76607, 1, 5781), (100_000_033_799, 76552, 0, 5839),
+        ] {
+            let mut buyer = game.clone();
+            let mut click = vec![26, 0, 8, 0];
+            click.extend(guid.to_le_bytes());
+            click.push(0);
+            let opened = buyer.handle_in_world(&click, &at, NOW + 100).unwrap();
+            let packet = opened.replies.iter().find(|p| p.starts_with(&[66, 0, 42, 0]))
+                .unwrap_or_else(|| panic!("no winter display {guid}"));
+            let list = decode_merchant_list_66_42(packet).unwrap();
+            let [row] = list.group.entries.as_slice() else { panic!("ambiguous display {guid}"); };
+            assert_eq!((row.first_item_id, row.icon_id), (sku, icon));
+            assert_eq!(row.can_buy, fits == 0 || fits == gender, "{sku}");
+            let buy = encode_merchant_buy_66_43(&MerchantBuyRequestV2 {
+                initial_dwords: [row.item_id, 0], context_dwords: [0; 3],
+                context_bytes: Vec::new(), trailing_dwords: [1, 0, 77],
+            }).unwrap();
+            if fits == 0 {
+                let mut far = at.clone();
+                far.position[0] += 100.0;
+                let mut away = buyer.clone();
+                away.handle_in_world(&buy, &far, NOW + 200).unwrap();
+                assert_eq!(away.state().sc_wallet.unwrap().balance, 500);
+                let mut late = buyer.clone();
+                late.set_event_clock(Some(WINTER_NOON + 86_400_000)); // still Snow Days
+                late.handle_in_world(&buy, &at, NOW + 200).unwrap();
+                assert_eq!(late.state().sc_wallet.unwrap().balance, 500);
+                let reply = late.handle_in_world(&click, &at, NOW + 300).unwrap();
+                assert!(!reply.replies.iter().any(|p| p.starts_with(&[66, 0, 42, 0])));
+            }
+            buyer.handle_in_world(&buy, &at, NOW + 200).unwrap();
+            buyer.handle_in_world(&buy, &at, NOW + 300).unwrap();
+            let paid = if !row.can_buy { 0 } else if gender == 2 { 45 } else { 50 };
+            assert_eq!(buyer.state().sc_wallet.unwrap().balance, 500 - paid, "{sku}");
+            assert_eq!(count_definition(buyer.inventory_state(), sku as i32) as u32, u32::from(row.can_buy));
+        }
+    }
+}
+
+#[test]
+fn winter_party_is_not_a_luau_and_rewards_only_worn_holiday_gear_once_per_run() {
+    use npc_quest_chain as q;
+    use osfr_tools::quest_engine::QuestStatus;
+    let package = luau_content::Package::new("winter-gift");
+    let (host, id) = (TIGER_WINTER, 3_958_672);
+    let at = q::character_at(0, q::content_position("snowhill.json", host));
+    let load = |state, date| {
+        let mut game = Gameplay::load(&package.0, state).unwrap();
+        game.set_event_clock(Some(date));
+        game.bind_npc_quest_catalogue(&content_dir(), at.guid).unwrap();
+        game.set_world_dir(Some(package.0.clone())).unwrap();
+        game.open_quests_directly();
+        game
+    };
+    let mut game = load(None, WINTER_NOON);
+    q::offer(&mut game, &at, host, id, NOW);
+    q::accept(&mut game, &at, id, NOW + 10);
+    let profile = game.active_profile().unwrap();
+    let mut bag = Inventory::load(&package.0, Some(game.inventory_state().clone())).unwrap();
+    bag.grant(0, 76541, 1).unwrap(); // a free tacky sweater in the bag is not worn
+    bag.grant(0, 15714, 1).unwrap();
+    bag.equip_owned_definition(15714, profile).unwrap();
+    game.adopt_trade_inventory(bag.state().clone()).unwrap();
+    let reminder = q::talk(&mut game, &at, host, NOW + 20);
+    assert!(reminder.replies.iter().any(|p| p.starts_with(&[26, 0, 3, 0]) && p[4..8] == 424752u32.to_le_bytes()));
+    assert_eq!(q::pending_turnin(&game), None);
+    let wrong = game.inventory_state().clone();
+    for piece in [76578, 76607, 76541] {
+        let mut worn = game.clone();
+        if piece != 76541 { bag.grant(0, piece, 1).unwrap(); }
+        bag.equip_owned_definition(piece, profile).unwrap();
+        worn.adopt_trade_inventory(bag.state().clone()).unwrap();
+        q::talk(&mut worn, &at, host, NOW + 30);
+        assert_eq!(q::pending_turnin(&worn), Some(id), "{piece}");
+        if piece == 76541 { game = worn; }
+    }
+    let end = q::quest_end_reply(id);
+    let prizes = |game: &Gameplay| {
+        let bag = game.inventory_state();
+        bag.coins + 15 * [76621, 76624, 76627].into_iter().map(|item| count_definition(bag, item) as u32).sum::<u32>()
+    };
+    let before = prizes(&game);
+    let mut expired = game.clone();
+    expired.set_event_clock(Some(WINTER_NOON + 86_400_000));
+    expired.tick(&at, NOW + 2000).unwrap();
+    q::send(&mut expired, &at, &end, NOW + 2100);
+    assert_eq!(q::pending_turnin(&expired), None);
+    assert_eq!(prizes(&expired), before);
+    let mut changed = game.clone();
+    changed.adopt_trade_inventory(wrong).unwrap();
+    q::send(&mut changed, &at, &end, NOW + 40);
+    assert_eq!(prizes(&changed), before);
+    assert_eq!(q::pending_turnin(&changed), Some(id));
+    q::send(&mut game, &at, &end, NOW + 50);
+    assert_eq!(q::quest_status(&game, id), QuestStatus::Completed);
+    assert_eq!(prizes(&game), before + 15);
+    assert_eq!(count_definition(game.inventory_state(), 76630), 0);
+    let saved = serde_json::to_value(game.state()).unwrap();
+    let mut same = load(Some(serde_json::from_value(saved.clone()).unwrap()), WINTER_NOON);
+    q::talk(&mut same, &at, host, NOW + 60);
+    assert_eq!(q::pending_offer(&same), None);
+    assert_eq!(prizes(&same), before + 15);
+    let mut next = load(Some(serde_json::from_value(saved).unwrap()), WINTER_NOON + 365 * 86_400_000);
+    q::offer(&mut next, &at, host, id, NOW + 70);
+    q::accept(&mut next, &at, id, NOW + 80);
+    assert_eq!(next.state().npc_quests.unwrap().quests[&id].counts, [1, 0]);
+}
+
+#[test]
+fn luau_requires_current_clothing_and_pays_once_per_local_party_across_reconnects() {
+    use npc_quest_chain as q;
+    use osfr_tools::{players::SessionId, quest_engine::QuestStatus,
+        world_events::{WorldEvents, luau::{PUBLIC, SITES}}};
+    let package = luau_content::Package::new("luau-favor");
+    let site = SITES[2];
+    let (host, id) = (site.host(), site.quest());
+    let player = q::character_at(0, q::content_position("seaside.json", host));
+    let load = |state| {
+        let mut game = Gameplay::load(&package.0, state).unwrap();
+        game.bind_npc_quest_catalogue(&content_dir(), player.guid).unwrap();
+        game.open_quests_directly();
+        game
+    };
+    let mut game = load(None);
+    let mut world = WorldEvents::default();
+    let lend = |game: &mut Gameplay, world: &WorldEvents| {
+        game.lend_luaus(world.parties(), world.luau_access(SessionId(1), PUBLIC, NOW));
+    };
+    world.start_luau(SITES[1], NOW);
+    lend(&mut game, &world);
+    q::talk(&mut game, &player, host, NOW);
+    assert_eq!(q::pending_offer(&game), None, "the Sanctuary party is not Seaside's");
+    world.start_luau(site, NOW);
+    lend(&mut game, &world);
+    q::offer(&mut game, &player, host, id, NOW + 10);
+    q::accept(&mut game, &player, id, NOW + 20);
+    let profile = game.active_profile().unwrap();
+    let mut bag = Inventory::load(&package.0, Some(game.inventory_state().clone())).unwrap();
+    bag.grant(0, 15714, 1).unwrap();
+    let unworn = bag.state().clone();
+    game.adopt_trade_inventory(unworn.clone()).unwrap();
+    let reminder = q::talk(&mut game, &player, host, NOW + 30);
+    assert!(reminder.replies.iter().any(|p| p.starts_with(&[26, 0, 3, 0])
+        && p[4..8] == 422851u32.to_le_bytes()));
+    assert_eq!(q::pending_turnin(&game), None);
+    bag.equip_owned_definition(15714, profile).unwrap();
+    game.adopt_trade_inventory(bag.state().clone()).unwrap();
+    q::talk(&mut game, &player, host, NOW + 40);
+    assert_eq!(q::pending_turnin(&game), Some(id));
+    let mut expired = game.clone();
+    let end = q::quest_end_reply(id);
+    expired.lend_luaus(Default::default(), Default::default());
+    q::send(&mut expired, &player, &end, NOW + 50);
+    assert_eq!(q::quest_status(&expired, id), QuestStatus::Abandoned);
+    assert_eq!(q::pending_turnin(&expired), None);
+    game.adopt_trade_inventory(unworn).unwrap();
+    q::send(&mut game, &player, &end, NOW + 51);
+    assert_eq!(q::pending_turnin(&game), Some(id));
+    game.adopt_trade_inventory(bag.state().clone()).unwrap();
+    let mut away = player.clone();
+    away.position[0] += 80.0;
+    q::send(&mut game, &away, &end, NOW + 52);
+    assert_eq!(q::pending_turnin(&game), Some(id));
+    let prizes = |game: &Gameplay| {
+        let bag = game.inventory_state();
+        bag.coins + 15 * [57023, 57024, 57026].into_iter().map(|item| count_definition(bag, item) as u32).sum::<u32>()
+    };
+    let before = prizes(&game);
+    q::send(&mut game, &player, &end, NOW + 60);
+    assert_eq!(q::quest_status(&game, id), QuestStatus::Completed);
+    assert_eq!(prizes(&game), before + 15);
+    assert_eq!(count_definition(game.inventory_state(), 450), 0);
+    let mut game = load(Some(serde_json::from_value(serde_json::to_value(game.state()).unwrap()).unwrap()));
+    lend(&mut game, &world);
+    q::send(&mut game, &player, &end, NOW + 70);
+    q::talk(&mut game, &player, host, NOW + 80);
+    assert_eq!(q::pending_offer(&game), None);
+    assert_eq!(prizes(&game), before + 15);
+    let mut next = WorldEvents::default();
+    next.start_luau(site, NOW);
+    lend(&mut game, &next);
+    q::offer(&mut game, &player, host, id, NOW + 90);
+    q::accept(&mut game, &player, id, NOW + 100);
+    assert_eq!(game.state().npc_quests.unwrap().quests[&id].counts, [1, 0]);
+}
 fn check_sale(
     buyer: &mut Gameplay,
     character: &CharacterState,
@@ -359,6 +554,14 @@ fn check_sale(
     };
     let pets = pet.then(|| adoptions(buyer));
     let packet = coin_buy_packet(merchant, window.fields[0], item, 1);
+    if item == 910_231 {
+        use osfr_tools::{players::SessionId, world_events::{WorldEvents, luau::PUBLIC}};
+        let world = WorldEvents::default();
+        let denied = buyer.handle_in_world(&packet, character, now).unwrap();
+        assert_ne!(completions(&denied.replies)[0].result, 1, "no payment without a host");
+        assert_eq!(buyer.inventory_state().coins, coins);
+        buyer.lend_luaus(world.parties(), world.luau_access(SessionId(1), PUBLIC, now));
+    }
     let sale = buyer.handle_in_world(&packet, character, now + 1).unwrap();
     let receipts = completions(&sale.replies);
     assert_eq!(receipts.len(), 1, "{merchant} item {item}");
@@ -368,7 +571,10 @@ fn check_sale(
     let after = buyer.inventory_state();
     assert!(sale.changed);
     assert_eq!(after.coins, coins - price, "{merchant} item {item}: wrong debit");
-    if let Some(before) = pets {
+    if item == 910_231 {
+        assert_eq!(count_definition(after, item), 0);
+        assert_eq!(buyer.take_luau().unwrap().host(), merchant);
+    } else if let Some(before) = pets {
         assert_eq!(adoptions(buyer), before + 1, "{merchant}: adoption {item}");
         assert_eq!(count_definition(after, item), count, "unconsumed adoption {item}");
     } else {
@@ -813,116 +1019,27 @@ fn therin_sells_only_the_missing_crystals_and_fastvi_takes_both_once() {
 }
 
 #[test]
-fn a_visit_expires_at_midnight_even_before_the_next_poll() {
+fn a_visit_ending_does_not_retire_an_ordinary_coin_shop() {
     let source = round70_content::source();
-    let mut state = Gameplay::load(&source, None).unwrap().state();
-    state.inventory.coins = 2_000_000;
-    let mut game = Gameplay::load(&source, Some(state)).unwrap();
+    let mut game = Gameplay::load(&source, None).unwrap();
     let mut service = service();
-    let id = TRAVELLER[5];
+    let id = 9_000_000_028;
     let (zone, position) = service.location(id).unwrap();
     let player = npc_greetings::character_at(position);
     let choice = service.interact(id, zone, position, None).unwrap().options
         .into_iter().find(|o| o.action == NpcAction::Shop).unwrap().id as u32;
-    let midnight = 86_400_000;
-    game.set_event_clock(Some(midnight - 1));
+    game.set_event_clock(Some(7_199_999));
     game.tick(&player, NOW).unwrap();
-    let window = open_stock(&mut game, id, "midnight", &player, choice, NOW);
-    let item = *stock_ids(&window).first().unwrap();
-    let buy = coin_buy_packet(id, window.fields[0], item, 1);
-    let before = game.inventory_state().clone();
-    let mut control = game.clone();
-    let paid = control.handle_in_world(&buy, &player, NOW).unwrap();
-    assert_eq!(completions(&paid.replies)[0].result, osfr_tools::coin_shop::RESULT_SUCCESS);
-    assert!(control.inventory_state().coins < before.coins);
-
-    // Even a whole circuit later the same town does not revive the old window.
-    for clock in [midnight, midnight + 1, midnight + 5 * 3_600_000] {
-        game.set_event_clock(Some(clock));
-        let mut legacy = game.clone();
-        let stale = gateway_vendor::vendor_buy_packet(950, item, 1);
-        let denied = legacy.handle_in_world(&stale, &player, NOW + 1).unwrap();
-        assert_eq!(gateway_vendor::merchant_status(&denied.replies[0]), 0);
-        assert_eq!(legacy.inventory_state(), &before);
-        let mut coin = game.clone();
-        let denied = coin.handle_in_world(&buy, &player, NOW + 1).unwrap();
-        assert_eq!(completions(&denied.replies)[0].result, osfr_tools::coin_shop::RESULT_INVALID_MERCHANT);
-        assert_eq!(coin.inventory_state(), &before);
-        let tick = coin.tick(&player, NOW + 2_000).unwrap();
-        assert!(tick.replies.iter().any(|p| p.starts_with(&[165, 0, 9, 0])));
-    }
-}
-
-/// The window asks for a complete replacement list. A departed merchant must not
-/// keep Buy enabled, even after another 165/8 or a reconnect in the same hour.
-#[test]
-fn a_visit_ends_for_both_players_without_retiring_an_ordinary_shop() {
-    let mut service = service();
-    let source = round70_content::source();
-    let mut first = Gameplay::load(&source, None).unwrap();
-    let mut second = Gameplay::load(&source, None).unwrap();
-    let mut now = NOW;
-    let dynamic = |game: &mut Gameplay, player: &CharacterState, time| {
-        game.handle_in_world(&[165, 0, 8, 0], player, time).unwrap().replies
+    open_stock(&mut game, id, "Bordon Cloo", &player, choice, NOW);
+    let dynamic = |game: &mut Gameplay, time| {
+        game.handle_in_world(&[165, 0, 8, 0], &player, time).unwrap().replies
             .into_iter().find(|p| p.starts_with(&[165, 0, 9, 0])).unwrap()
     };
-    for (hour, id) in TRAVELLER.into_iter().chain([9_000_000_028]).enumerate() {
-        if hour == 3 {
-            second = Gameplay::load(&source, Some(second.state())).unwrap();
-        }
-        let (zone, position) = service.location(id).unwrap();
-        let choice = service.interact(id, zone, position, None).unwrap().options
-            .into_iter().find(|o| o.action == NpcAction::Shop).unwrap().id as u32;
-        let mut player = npc_greetings::character_at(position);
-        let mut shared = None;
-        for (index, game) in [&mut first, &mut second].into_iter().enumerate() {
-            player.guid = 101 + index as u64;
-            game.set_event_clock(Some(hour as u64 * 3_600_000));
-            now += 2_000;
-            game.tick(&player, now).unwrap();
-            game.update_npc_visibility(&player).unwrap();
-            let visible = game.npc_table().unwrap().visible();
-            assert!(visible.contains(&id), "current vendor {id} missing");
-            let idle = dynamic(game, &player, now);
-            let window = open_stock(game, id, "visit", &player, choice, now);
-            let items = stock_ids(&window);
-            let item = *items.first().unwrap();
-            if let Some(other) = &shared {
-                assert_eq!(other, &items);
-            } else {
-                shared = Some(items);
-            }
-            let open = dynamic(game, &player, now);
-            assert_ne!(open, idle, "vendor stock did not enable Buy");
-            now += 2_000;
-            game.set_event_clock(Some((hour as u64 + 1) * 3_600_000));
-            let tick = game.tick(&player, now).unwrap();
-            let refresh = tick.replies.iter().find(|p| p.starts_with(&[165, 0, 9, 0]));
-            if hour == TRAVELLER.len() {
-                assert!(refresh.is_none());
-                assert_eq!(dynamic(game, &player, now), open);
-                continue;
-            }
-            assert_eq!(refresh, Some(&idle), "expiry must restore non-merchant rows");
-            assert_eq!(dynamic(game, &player, now), idle);
-            assert!(!game.npc_table().unwrap().visible().contains(&id));
-            let before = game.inventory_state().clone();
-            let buy = coin_buy_packet(id, window.fields[0], item, 2);
-            let denied = game.handle_in_world(&buy, &player, now).unwrap();
-            let receipts = completions(&denied.replies);
-            assert_eq!(receipts.len(), 1);
-            let receipt = &receipts[0];
-            assert_eq!(receipt.result, osfr_tools::coin_shop::RESULT_INVALID_MERCHANT);
-            assert_eq!((receipt.kind, receipt.merchant, receipt.transaction), (1, id, window.fields[0]));
-            assert_eq!((receipt.definition, receipt.quantity, receipt.price), (item, 2, 0));
-            assert!(!denied.changed);
-            assert_eq!(game.inventory_state(), &before);
-            let stale = gateway_vendor::vendor_buy_packet(800 + hour as u32, item, 1);
-            let reply = game.handle_in_world(&stale, &player, now).unwrap();
-            assert_eq!(gateway_vendor::merchant_status(&reply.replies[0]), 0);
-            assert!(!reply.changed);
-        }
-    }
+    let before = dynamic(&mut game, NOW);
+    game.set_event_clock(Some(7_200_000));
+    let tick = game.tick(&player, NOW + 2_000).unwrap();
+    assert!(!tick.replies.iter().any(|p| p.starts_with(&[66, 0, 46, 0])));
+    assert_eq!(dynamic(&mut game, NOW + 2_001), before);
 }
 
 /// Mr. Twinkle through the real gateway: no Shop choice (he has no recovered

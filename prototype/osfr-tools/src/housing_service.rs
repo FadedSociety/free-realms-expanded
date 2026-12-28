@@ -703,6 +703,8 @@ impl FurnitureStock for Inventory {
                 operation: StockOperation::Consume,
                 instance_id,
             })?;
+        // A counterless save can place its highest item before receiving its first grant.
+        self.reserve_through(id);
         Ok(())
     }
 
@@ -2101,6 +2103,7 @@ impl HousingService {
         let held = lots.iter().flat_map(|lot| &lot.fixtures);
         let held = held
             .map(|fixture| fixture.item_instance_id)
+            .filter(|&id| !creative::is_reserved_id(id))
             .max()
             .unwrap_or(0);
         let first = stock.first_free_instance_id()?.max(held.saturating_add(1));

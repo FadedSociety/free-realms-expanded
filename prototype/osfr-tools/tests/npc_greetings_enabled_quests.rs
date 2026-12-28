@@ -102,8 +102,7 @@ struct Binding {
 }
 
 /// Every row this slice binds. The greeting is always the clicked row's own
-/// `greeting_string_id`; no row borrows a neighbour's line. T369 added Crash
-/// Davis and Dalton Narrowbrow when it enabled the derby chapter's two quests.
+/// `greeting_string_id`; no row borrows a neighbour's line.
 const BINDINGS: &[Binding] = &[
     Binding {
         npc_id: 9000000042,
@@ -184,19 +183,6 @@ const BINDINGS: &[Binding] = &[
         quest: Some(("demo_derby_driver.json", 3060005)),
     },
     Binding {
-        npc_id: 9000000295,
-        name: "Dalton Narrowbrow",
-        file: "wilds.json",
-        greeting: 395495,
-        hash: 3058718898,
-        dat_line: 80791,
-        guide: DERBY_GUIDE,
-        guide_line: 70,
-        guide_row: "| 1 | **Demo Derby: Rules of the Road** |",
-        proof: Proof::GuideQuote,
-        quest: Some(("demo_derby_driver.json", 3060004)),
-    },
-    Binding {
         npc_id: 9000000330,
         name: "Geoffrey",
         file: "sanctuary.json",
@@ -208,19 +194,6 @@ const BINDINGS: &[Binding] = &[
         guide_row: "| E1 | **Chapter 1: The Missing Sisters** |",
         proof: Proof::GuideQuote,
         quest: Some(("adventurer.json", 3000029)),
-    },
-    Binding {
-        npc_id: 9000000428,
-        name: "Petra",
-        file: "blackspore_swamp.json",
-        greeting: 130793,
-        hash: 3927787240,
-        dat_line: 103883,
-        guide: BRAWLER_GUIDE,
-        guide_line: 123,
-        guide_row: "| M1 | Brawler: Prey on the Cray |",
-        proof: Proof::GuideQuote,
-        quest: None,
     },
     Binding {
         npc_id: 9000000446,
@@ -531,10 +504,6 @@ const BLANK_WITH_REASON: &[(u64, &str)] = &[
     (
         9500000756,
         "Milo (T675 talk target of Warrior: Asking Old Folks, 3150019): the client names him only in third person (71487 'Talk to Milo', 71488 'Speak with Milo, who can be found up on a hilltop', and Sir Whittington's offer 71479 and description 71481 that send the player to him); quest-lines/quests.json q3150019 records no first-person line of his, so none is recovered.",
-    ),
-    (
-        9500000768,
-        "Silversnow (T675 talk target of Warrior: Asking Old Folks, 3150019): the client names him only in third person (71485 'Talk to Silversnow', 71486 'Talk to the old pixie Silversnow', and Sir Whittington's offer 71479 and description 71481 that send the player to him); quest-lines/quests.json q3150019 records no first-person line of his, so none is recovered.",
     ),
     (
         9500000872,
@@ -1411,15 +1380,15 @@ fn clicking_a_bound_quest_npc_returns_its_greeting_body() {
 
 #[test]
 fn an_unbound_row_still_sends_the_existing_empty_body() {
-    // A blank enabled-quest target (Hrugagu) and a non-quest ambient control must
-    // both send the stock "Hello!" (rc-0136: body 0 was an empty box) and never inherit a
-    // neighbour's line.
+    // Blank quest targets and the ambient control send the stock "Hello!".
+    // In particular, Dalton must not fine a passing player (395495).
     let mut interaction = service();
     let visibility = NpcVisibility::load(&content_dir()).expect("NPC visibility loads");
     let mut game = Gameplay::load(&gameplay_dir(), None).expect("gameplay content loads");
     for (file, npc_id) in [
         ("greenwood_forest.json", 9500000309),
         ("sanctuary.json", 9500000443),
+        ("wilds.json", 9000000295),
     ] {
         let record = npc_record(file, npc_id);
         assert_spawned(&visibility, npc_id, file, &record);
@@ -1624,7 +1593,7 @@ fn the_greetings_add_no_quest_or_menu_change() {
 
 /// The runtime GUID of a renderable `npc_spawns_extra` row for `content_key`,
 /// applying the production loader's own skip rules (`capture_match` rows, the
-/// missing knocker base model, non-finite positions and a zero content key).
+/// missing base model, non-finite positions and a zero content key).
 fn extra_spawn_guid(npc_id: u64) -> Option<u64> {
     let document = read_json(&content_dir().join("npc_spawns_extra.json"));
     document["records"].as_array()?.iter().find_map(|record| {
@@ -1632,7 +1601,7 @@ fn extra_spawn_guid(npc_id: u64) -> Option<u64> {
             || !record["capture_match"].is_null()
             || record["model_file_name"]
                 .as_str()
-                .is_some_and(|name| name.eq_ignore_ascii_case("knocker_m_boss.adr"))
+                .is_some_and(osfr_tools::world::missing_npc_base)
         {
             return None;
         }

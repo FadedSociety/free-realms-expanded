@@ -1,4 +1,4 @@
-//! Rainchaser's games: the pickup and its matching return are separate goals.
+//! Beach and fishing buckets: pickup and matching return are separate goals.
 //! The player can carry only one object, even with both sets on the beach.
 use super::{Challenge, Deserialize, End, Pin, Session, Step, WIN_GOAL_ID, wire};
 use crate::{minigame, quest_engine::{QuestEngine, QuestStatus}};
@@ -8,12 +8,17 @@ pub(crate) fn bucket_quest(id: u32) -> Option<u32> {
         572 => Some(3_951_427),
         571 => Some(3_954_201),
         573 => Some(3_954_042),
+        super::LIVE_BAIT => Some(3_070_026),
         _ => None,
     }
 }
 
 pub(crate) fn bucket_unlocked(id: u32, quests: Option<&QuestEngine>) -> bool {
     bucket_quest(id).zip(quests).is_some_and(|(quest, engine)| {
+        // Unlike the beach games, Dooba lends the bucket only on this step.
+        if id == super::LIVE_BAIT {
+            return engine.quest_wants_minigame(quest, id);
+        }
         engine.progress(quest).is_some_and(|p| {
             matches!(p.status, QuestStatus::Active | QuestStatus::Completed)
         })

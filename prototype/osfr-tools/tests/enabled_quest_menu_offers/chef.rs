@@ -9,15 +9,38 @@ const BORDON: u64 = 9_000_000_028;
 const ELDEN: u64 = 9_500_000_425;
 const STILLWATER: u32 = 3_050_015;
 const ROAST: u32 = 3_050_022;
+const COOK_OFF: u32 = 3_955_364;
 const BROTH: i32 = 2899;
 
 pub(super) fn order(q: &RawQuest) -> bool {
     matches!(q.id, STILLWATER | 3050019 | ROAST | 3050025 | 3050027 | 3050030 | 3050032 | 3050033
-        | 3951809 | 3951987 | 3953323 | 3955364 | 3957935)
+        | 3951809 | 3951987 | 3953323 | COOK_OFF | 3957935)
 }
 
 pub(super) fn gumbo_choices() -> [[u32; 5]; 3] {
     [quest_dialogue_choice(389675), osfr_tools::npc_interaction::dialogue_choice_row(302, 389680), goodbye_dialogue_choice()]
+}
+
+#[test]
+fn either_queensfields_referral_unlocks_honey_after_the_correct_hand_in() {
+    let fixture = gathering::fixture().with_bulk_quests();
+    let book = shipped();
+    let (farm, honey) = book.giver(CHARACTER, 9_000_000_107).unwrap();
+    for (id, reply) in [(3_050_009, 100545), (3_050_018, 116503)] {
+        let q = &book.records[&id];
+        let (state, _) = book.eligible(&fixture.game(None).state(), &[id]);
+        let (at, giver) = book.giver(CHARACTER, q.giver_npc_id).unwrap();
+        let mut client = Client::new(fixture.game(Some(state)), farm.clone());
+        assert!(matches!(client.step(honey).unwrap(), Step::Nothing));
+        client.approach(at);
+        assert_eq!(q.end_text_string_id, reply);
+        play_route(&mut client, q, giver, &std::cell::OnceCell::new(), 1);
+        client.approach(farm.clone());
+        let Step::Offer((_, card)) = client.step(honey).unwrap() else {
+            panic!("Honey did not offer Crazy Craving after {id}");
+        };
+        assert_eq!(card.quest_id, 3_050_010);
+    }
 }
 
 #[test]
@@ -152,6 +175,7 @@ pub(super) fn prepare<'a>(
 
 #[test]
 fn chef_orders_require_the_dishes_and_pay_once() {
+    assert!(shipped().engine.is_enabled(COOK_OFF));
     let fixture = gathering::fixture();
     fixture.copy_content("recipes.json");
     check_records(fixture, "Chef", order);
@@ -211,6 +235,53 @@ impl Client {
         assert!(open.replies.iter().any(|p| p == &[47, 0, 14, 0]), "clear the table pin");
     }
 
+    // Branch before ScoreSet so the same first movie tests both a straight win and a retry.
+    fn check_first_roast(&self, text: impl Fn(&str) -> Vec<u8>, win: Vec<u8>) {
+        use npc_quest_chain::{has_family, objective_activated, objective_complete};
+
+        let mut first = Self::new(self.game.clone(), self.at.clone());
+        first.now = self.now;
+        let prizes = |game: &Gameplay| {
+            [57111, 60255, 22921].map(|item| count_definition(game.inventory_state(), item))
+        };
+        let before = prizes(&first.game);
+        let journal = self.game.state().npc_quests;
+        assert_eq!(counts(&first.game, COOK_OFF), [1, 0, 0, 0]);
+        for (score, cue) in [(17_999, false), (18_000, true), (18_000, false)] {
+            let out = first.send(text(&format!("FRServer_ScoreSet\t{score}"))).unwrap();
+            assert_eq!(objective_complete(&out, COOK_OFF, 2), cue, "score {score}");
+            let cues = out.replies.iter().filter(|p| has_family(p, 49, 10, Some(COOK_OFF))).count();
+            assert_eq!(cues, usize::from(cue), "only the score goal, once");
+            assert!(!objective_activated(&out, COOK_OFF, 4));
+            assert_eq!(first.game.state().npc_quests, journal);
+            assert_eq!(first.game.inventory_state(), self.game.inventory_state());
+        }
+        let mut quit = Self::new(first.game.clone(), first.at.clone());
+        quit.now = first.now;
+        let closed = quit.send(text("FRServer_GameQuit\tundefined")).unwrap();
+        assert!(objective_activated(&closed, COOK_OFF, 2));
+        assert_eq!(counts(&quit.game, COOK_OFF), [1, 0, 0, 0]);
+        assert_eq!(quit.game.inventory_state(), self.game.inventory_state());
+        let settled = first.send(win).unwrap();
+        assert!(!objective_complete(&settled, COOK_OFF, 2), "do not repeat the score cue");
+        assert!(objective_complete(&settled, COOK_OFF, 3));
+        assert!(objective_activated(&settled, COOK_OFF, 4));
+        assert_eq!(counts(&first.game, COOK_OFF), [1, 1, 1, 0]);
+        assert_eq!(npc_quest_chain::pending_turnin(&first.game), None);
+        first.send(vec![26, 0, 42, 0]).unwrap();
+
+        let (at, tarisa) = shipped().giver(CHARACTER, 9_000_000_213).unwrap();
+        first.approach(at);
+        let (_, reply) = first.talk(tarisa, QUEST_CHOICE).unwrap();
+        let end = npc_quest_chain::end_screen_from(reply, COOK_OFF, tarisa, 400116);
+        assert_eq!(npc_quest_chain::end_screen_reward(&end), (0, 0));
+        assert_eq!(prizes(&first.game), before, "wait for Tarisa's reward claim");
+        assert!(first.send(quest_end_reply(COOK_OFF)).unwrap().changed);
+        assert_eq!(quest_status(&first.game, COOK_OFF), QuestStatus::Completed);
+        let [hat, sticker, shop_hat] = before;
+        assert_eq!(prizes(&first.game), [hat + 1, sticker + 1, shop_hat]);
+    }
+
     pub(super) fn cook_order(&mut self, q: &RawQuest, index: usize, id: u32) {
         // The following serving step drives both counters on the same order.
         if grade(&q.objectives[index]) {
@@ -218,7 +289,7 @@ impl Client {
             return;
         }
         let threshold = match id {
-            40 if q.id == 3955364 => Some(18_000),
+            40 if q.id == COOK_OFF => Some(18_000),
             48 => Some(20_000),
             _ => None,
         };
@@ -284,17 +355,24 @@ impl Client {
             if id == 45 {
                 assert_eq!(counts(&self.game, q.id)[index - 1], u32::from(serving > 2));
             }
+            let victory = |score| text(&format!("FRServer_GameWon\t{score}\t0"));
             let score = if let Some(minimum) = threshold {
+                if q.id == COOK_OFF && serving == 1 {
+                    self.check_first_roast(&text, victory(minimum));
+                }
                 self.send(text("FRServer_ScoreSet\t99999")).unwrap();
                 assert_eq!(counts(&self.game, q.id)[index - 1], u32::from(serving > 2));
                 if serving == 2 { minimum } else { minimum - 1 }
             } else {
                 16_653
             };
-            let quantity = |n: u32| if q.id == 3955364 { n.min(1) } else { n };
+            let quantity = |n: u32| if q.id == COOK_OFF { n.min(1) } else { n };
             assert_eq!(counts(&self.game, q.id)[index], quantity(serving - 1));
-            let win = text(&format!("FRServer_GameWon\t{score}\t0"));
-            self.send(win.clone()).unwrap();
+            let win = victory(score);
+            let settled = self.send(win.clone()).unwrap();
+            if q.id == COOK_OFF && serving == 1 {
+                assert!(npc_quest_chain::objective_activated(&settled, COOK_OFF, 2), "unearned score restored");
+            }
             self.send(win).unwrap();
             self.send(vec![26, 0, 42, 0]).unwrap();
             let progress = counts(&self.game, q.id);

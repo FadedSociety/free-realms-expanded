@@ -160,6 +160,7 @@ const RANDOM_MAX_VALUE: u32 = 999;
 const CHAIN_SCORE: u32 = 400;
 const CHAIN_TILE_SCORE: u32 = 200;
 const COLLECTABLE_SCORE: u32 = 500;
+const BONUS_SCORE: u32 = 2_000;
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Type8Kind {
@@ -170,6 +171,7 @@ pub struct Type8Kind {
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
 pub struct Type8Goal {
+    /// Movie cart slot. The array order stays stable for saved counts and objectives.
     pub index: i32,
     pub value: u16,
     /// Quota in tiles, as sent by `OnQuotaInitMsg`.
@@ -349,8 +351,15 @@ enum Counts {
     Chain,
     /// Levels cleared.
     Levels,
-    /// ponytail: locked tiles are not in the engine, so this row stays at nothing until they are.
+    /// Locked tiles opened by accepted chains across the run.
     Locked,
+}
+
+impl Counts {
+    // The HUD counts unlocks as well as bundles (W77M5zohdGk 0:06, iud_NyVa_2o 51:31).
+    fn shows_progress(self) -> bool {
+        matches!(self, Self::Bin(_) | Self::Locked)
+    }
 }
 
 /// One row of the Goals panel, under the client's own text.
@@ -420,6 +429,13 @@ impl Content {
             powerups: &self.powerup_definitions,
             locked_percent: self.locked_percent,
         }
+    }
+
+    // Copper Mining (8-xEkC9mPl0): goal complete at 12 ore (2:20), still
+    // playing at 41 (6:58). Locale 19325: gather until the blue bar empties.
+    // The legacy node and practice boards are not numbered ore rows.
+    fn runs_until_expiry(&self) -> bool {
+        self.timed_harvest || is_ore_row(self.game_id)
     }
 
     fn chain_seconds(&self, run: &Type8Run, tiles: u32) -> u32 {
@@ -939,7 +955,7 @@ impl Type8Engine {
             }
             // (R) Retail's primary goal is the first level (f3ZJ9i5YnaI 2:28). Timing out
             // later keeps that win, but does not count the unfinished level as cleared.
-            let timed = self.content.timed_harvest;
+            let timed = self.content.runs_until_expiry();
             let cleared = self.content.level > 1 || (timed && quotas_met(run, &self.content.spec));
             run.phase = if cleared {
                 Type8Phase::LevelComplete
@@ -1101,7 +1117,12 @@ impl Type8Engine {
                                 self.content.level, self.content.spec.duration_seconds
                             ),
                         )?;
-                        for (index, goal) in self.content.spec.goals.iter().enumerate() {
+                        // GameClient.OnQuotaInitMsg also centers the row using
+                        // the parity of the last slot. Always initialize in slot order.
+                        let goals = &self.content.spec.goals;
+                        for index in 0..goals.len() as i32 {
+                            let goal = goals.iter().find(|g| g.index == index)
+                                .ok_or_else(|| invalid("missing quota slot"))?;
                             message(
                                 &mut out,
                                 id,
@@ -1390,7 +1411,7 @@ impl Type8Engine {
             bonus: row.category == 4,
             stars: i32::try_from(paid(index).stars).unwrap_or(0),
             coins: i32::try_from(paid(index).coins).unwrap_or(0),
-            total: if matches!(row.counts, Counts::Bin(_)) { row.target } else { 0 },
+            total: if row.counts.shows_progress() { row.target } else { 0 },
             failure_condition: false,
             members_only: false,
         };
@@ -1423,7 +1444,7 @@ impl Type8Engine {
         self.content.objectives.iter().map(fact).collect()
     }
 
-    /// The panel's updates for what one message moved: a bin's new count, and a goal just met.
+    /// Update the panel and offer together, stopping each counter once its goal is met.
     fn report_goals(&self, before: &[u32], out: &mut Type8Outcome) {
         let after = self.panel_facts();
         if before.is_empty() || after.len() != before.len() {
@@ -1431,13 +1452,13 @@ impl Type8Engine {
         }
         for (index, row) in self.content.objectives.iter().enumerate() {
             let (was, now, id) = (before[index], after[index], index as u32 + 1);
-            if now == was {
+            if now == was || was >= row.target {
                 continue;
             }
-            if matches!(row.counts, Counts::Bin(_)) {
+            if row.counts.shows_progress() {
                 out.replies.extend(osfr_tools::minigame::goal_progress_packets(id, now.min(row.target)));
             }
-            if was < row.target && now >= row.target {
+            if now >= row.target {
                 out.replies.extend(osfr_tools::minigame::goal_done_packets(id));
             }
         }
@@ -1692,9 +1713,13 @@ fn validate_spec(spec: &Type8BoardSpec) -> io::Result<()> {
     // baskets are 400-block selectables (`HandleSelectableTile`). The recovered
     // client names them with `LookupString(sGAME + "Value" + value)`, so the
     // emitting content owns choosing a value that resolves.
+    let mut slots = [false; MAX_GOALS];
     if spec.goals.len() > MAX_GOALS
         || spec.goals.iter().any(|g| {
-            !(spec.selectable.contains(&g.value) || spec.collectable.contains(&g.value))
+            let slot = g.index as usize;
+            slot >= spec.goals.len()
+                || std::mem::replace(&mut slots[slot], true)
+                || !(spec.selectable.contains(&g.value) || spec.collectable.contains(&g.value))
                 || g.per_reward == 0
                 || g.quota % g.per_reward != 0
         })
@@ -2097,10 +2122,17 @@ fn collect_fall(
     run.collected[goal_index] = run.collected[goal_index]
         .checked_add(1)
         .ok_or_else(|| invalid("mining collected overflow"))?;
-    let goal = spec.goals[goal_index].clone();
+    let goal = &spec.goals[goal_index];
+    // GameLevel.HandleBonusTile uses GameData.nBONUS_SCORE and SCORE_BONUS
+    // for gems, not the ordinary ore feedback (SCORE_COLLECTABLE).
+    let (score, kind) = if is_ore_row(game_id) && (700..800).contains(&value) {
+        (BONUS_SCORE, 1)
+    } else {
+        (COLLECTABLE_SCORE, 3)
+    };
     run.score = run
         .score
-        .checked_add(COLLECTABLE_SCORE)
+        .checked_add(score)
         .filter(|s| *s <= 1_000_000_000)
         .ok_or_else(|| invalid("mining score overflow"))?;
     message(
@@ -2108,15 +2140,15 @@ fn collect_fall(
         run.instance_id,
         game_id,
         &format!(
-            "OnQuotaUpdateMsg\t{goal_index}\t{}\t{}\t{}",
-            run.collected[goal_index], goal.quota, goal.per_reward
+            "OnQuotaUpdateMsg\t{}\t{}\t{}\t{}",
+            goal.index, run.collected[goal_index], goal.quota, goal.per_reward
         ),
     )?;
     message(
         out,
         run.instance_id,
         game_id,
-        &format!("OnLevelEventMsg\t21\t{COLLECTABLE_SCORE}\t3"),
+        &format!("OnLevelEventMsg\t21\t{score}\t{kind}"),
     )?;
     gravity(run, spec, out, game_id, content.spawns())?;
     settle_after_collect(run, content, out, game_id)
@@ -2152,8 +2184,8 @@ fn collect_chain_goals(
             run.instance_id,
             game_id,
             &format!(
-                "OnQuotaUpdateMsg\t{goal_index}\t{}\t{}\t{}",
-                run.collected[goal_index], goal.quota, goal.per_reward
+                "OnQuotaUpdateMsg\t{}\t{}\t{}\t{}",
+                goal.index, run.collected[goal_index], goal.quota, goal.per_reward
             ),
         )?;
     }
@@ -2174,7 +2206,7 @@ fn settle_after_collect(
     game_id: i32,
 ) -> io::Result<()> {
     let spec = &content.spec;
-    if !content.timed_harvest && quotas_met(run, spec) {
+    if !content.runs_until_expiry() && quotas_met(run, spec) {
         run.phase = Type8Phase::LevelComplete;
         message(out, run.instance_id, game_id, &format!("OnStopLevel\t{}\ttrue", content.level))?;
     } else if !has_move(run, spec) {
@@ -3045,7 +3077,7 @@ mod shape_tests {
         assert!(broken(|shape| shape[12 * GRID + 5] = 4), "a dropzone under nothing");
     }
 
-    /// A bin's count and a goal met reach the panel once; a row with no bin only completes.
+    /// Bins and locks count up to their targets; a chain only reports completion.
     #[test]
     fn the_goals_panel_follows_the_run() {
         let directory = std::env::temp_dir().join(format!("type8-goals-{}", std::process::id()));
@@ -3061,32 +3093,40 @@ mod shape_tests {
             Objective { name_id: 3, category: 5, counts: Counts::Locked, target: 4 },
         ];
         engine.begin(engine.profile_id()).unwrap();
-        assert_eq!(engine.panel_goals().iter().map(|goal| goal.total).collect::<Vec<_>>(), [2, 0, 0]);
+        assert_eq!(engine.panel_goals().iter().map(|goal| goal.total).collect::<Vec<_>>(), [2, 0, 4]);
 
         let per_reward = engine.content.spec.goals[0].per_reward;
         let before = engine.panel_facts();
         let run = engine.state.active.as_mut().unwrap();
         run.collected[0] = per_reward;
         run.best_chain = 4;
+        engine.unlocked = 1;
         let mut out = Type8Outcome::default();
         engine.report_goals(&before, &mut out);
-        assert_eq!(out.replies, osfr_tools::minigame::goal_progress_packets(1, 1), "one bundle of two");
+        let mut progress = osfr_tools::minigame::goal_progress_packets(1, 1).to_vec();
+        progress.extend(osfr_tools::minigame::goal_progress_packets(3, 1));
+        assert_eq!(out.replies, progress, "one bundle and one unlock");
 
         let before = engine.panel_facts();
         let run = engine.state.active.as_mut().unwrap();
         run.collected[0] = per_reward * 3;
         run.best_chain = 6;
+        engine.unlocked = 5;
         let mut out = Type8Outcome::default();
         engine.report_goals(&before, &mut out);
         let mut met = osfr_tools::minigame::goal_progress_packets(1, 2).to_vec();
         met.extend(osfr_tools::minigame::goal_done_packets(1));
         met.extend(osfr_tools::minigame::goal_done_packets(2));
-        assert_eq!(out.replies, met, "capped at the target, and both goals met");
+        met.extend(osfr_tools::minigame::goal_progress_packets(3, 4));
+        met.extend(osfr_tools::minigame::goal_done_packets(3));
+        assert_eq!(out.replies, met, "capped counters before completion");
 
         let before = engine.panel_facts();
+        engine.unlocked += 1;
+        engine.state.active.as_mut().unwrap().collected[0] += per_reward;
         let mut out = Type8Outcome::default();
         engine.report_goals(&before, &mut out);
-        assert!(out.replies.is_empty(), "nothing moved");
+        assert!(out.replies.is_empty(), "completed goals stay complete");
 
         engine.state.active = None;
         assert!(engine.handle(&[39, 0, 7, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]).is_ok(), "no run, no panic");

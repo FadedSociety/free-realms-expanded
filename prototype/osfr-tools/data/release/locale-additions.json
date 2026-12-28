@@ -4,16 +4,6 @@
  "notice": "Text our server shows that the stock client locale lacks (opening objective labels; the town mailbox's Read mail, text id 6100101). The launcher adds these rows to the player's own locale; row hash = Jenkins lookup2 of \"Global.Text.<id>\"; rc-0136 quest offer lines the stock locale lacks, from the wiki (R), text ids 6200001 and up).",
  "rows": [
   {
-   "hash": 90898473,
-   "tag": "ucdt",
-   "text": "Do you think you could help me get my Sweetwater Saspiralla shipment back?<BR>The delivery man got scared and lost several barrels somewhere in Thistlerow."
-  },
-  {
-   "hash": 225453572,
-   "tag": "ucdt",
-   "text": "Wear the Student Chef Hat in your Chef equipment screen."
-  },
-  {
    "hash": 244584014,
    "tag": "ucdt",
    "text": "Put out the third farm fire"
@@ -84,11 +74,6 @@
    "text": "Approach this Gloam artifact and interact with it. Follow the objectives in order."
   },
   {
-   "hash": 1536688732,
-   "tag": "ucdt",
-   "text": "Choose Medic in the Jobs menu."
-  },
-  {
    "hash": 1565261483,
    "tag": "ucdt",
    "text": "Equip the Student Chef Shirt"
@@ -102,16 +87,6 @@
    "hash": 1682003622,
    "tag": "ucdt",
    "text": "Now that I have all these kittens I do not know what to feed them Please speak to Cook Yumtumlot, she will know what to feed them. Cook Yumtumlot will be in her tent in the Thoroughfare in Wugachug. Then look for the food she recommends and bring it back to me."
-  },
-  {
-   "hash": 1703329861,
-   "tag": "ucdt",
-   "text": "I made it all up! You just stole Chase Wheeler's high end parts for me! Hahaha!<BR>The only way you can make this right and win back his parts is to beat me in a race! if you do, I'll give you his parts back so you can go try and make amends!"
-  },
-  {
-   "hash": 1840311854,
-   "tag": "ucdt",
-   "text": "Wow, you made it to round three! Are you ready?<BR>Remember this order now... Good luck!<BR><BR>Tag Roberto, Ruberto, Ruberto, Ted, Roberto, Ribberto, Ted, Ruberto, Ted, and finally, Ribberto!"
   },
   {
    "hash": 1846063641,
@@ -164,11 +139,6 @@
    "text": "Harvest Rainleaf"
   },
   {
-   "hash": 2446516120,
-   "tag": "ucdt",
-   "text": "Ok, you and I are going to race. If you beat Sparks, you can't be too bad. As they say, any publicity is good publicity right?<BR>A quick word of advice - try to stay positive after you loose. It will help your image.<BR><BR>Ready to mix it up?"
-  },
-  {
    "hash": 2599990358,
    "tag": "ucdt",
    "text": "I came here looking for some royal honey, the sweetest and tastiest of the bixie honey, but it seems that there's been some sort of an uprising.<BR>I heard a bixie soldier named Fauzz was keeping the honey safe, but it sounds as if he's part of this rebellion!<BR><BR>Would you be willing to go into the Bixie Hive and hunt some down for me?"
@@ -204,16 +174,6 @@
    "text": "Destroy the third Gloam artifact"
   },
   {
-   "hash": 3172538054,
-   "tag": "ucdt",
-   "text": "Switch to Medic"
-  },
-  {
-   "hash": 3265916211,
-   "tag": "ucdt",
-   "text": "Your next step is to tackle Tavil, who is leading the Shadown Talon Clan's operations in the Deep Mines. However, you need to be more experienced before I could send you on such a perilous task."
-  },
-  {
    "hash": 3390432513,
    "tag": "ucdt",
    "text": "The Thunder Falls Crash for Coin is a highly sought after derby in which only the best drivers can participate.<BR>The name says it all. The more cars you crash, the more coin you'll earn! You can see why it's so popular, right?<BR><BR>Show 'em what you're made of, [*player*]!"
@@ -239,34 +199,9 @@
    "text": "Switch to Blacksmith"
   },
   {
-   "hash": 3530601474,
-   "tag": "ucdt",
-   "text": "Equip the Student Chef Hat"
-  },
-  {
-   "hash": 3644105185,
-   "tag": "ucdt",
-   "text": "I suppose now that my ride's back in action you want to see if you can outrace me and increase your ranking. I'm game, but don't think it will be as easy as that for you.<BR>Linx may have been using my parts when you raced him, but he doesn't have my instincts behind the wheel."
-  },
-  {
-   "hash": 3740175939,
-   "tag": "ucdt",
-   "text": "With all the farmhands we have around here, keeping them fed is hard work!<BR>I still haven't even collected veggies for dinner tonight. Could you help me out?"
-  },
-  {
-   "hash": 3795155595,
-   "tag": "ucdt",
-   "text": "Switch to Archer"
-  },
-  {
    "hash": 4037433872,
    "tag": "ucdt",
    "text": "Choose Brawler in the Jobs menu."
-  },
-  {
-   "hash": 4128311434,
-   "tag": "ucdt",
-   "text": "Choose Archer in the Jobs menu."
   },
   {
    "hash": 4251071823,

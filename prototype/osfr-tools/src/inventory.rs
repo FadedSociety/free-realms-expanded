@@ -785,6 +785,14 @@ impl Inventory {
         &self.state
     }
 
+    /// A placed item leaves the bag but keeps its original instance ID.
+    pub(crate) fn reserve_through(&mut self, id: i32) {
+        let next = self.state.next_instance_id.unwrap_or_else(|| {
+            i64::from(self.state.items.iter().map(|row| row.id).max().unwrap_or(0)) + 1
+        });
+        self.state.next_instance_id = Some(next.max(i64::from(id) + 1));
+    }
+
     /// Whether the loaded catalogue defines this item id. Read-only helper for
     /// content bindings that must not reference unknown reward definitions.
     pub fn has_definition(&self, definition_id: i32) -> bool {
@@ -2277,6 +2285,8 @@ fn weapon_image(set: i32) -> Option<i32> {
         (6258, 30207), (6387, 30982), (6388, 30988), (6390, 30997), (6391, 31003),
         (6392, 31009), (6394, 31021), (8427, 44864), (8428, 44870), (8429, 44876),
         (8430, 44882), (8431, 44888), (8432, 44894),
+        (8463, 45094), (8464, 45100), (8465, 45106), (8467, 45118), (8468, 45124),
+        (8469, 45130),
     ];
     IMAGES.binary_search_by_key(&set, |&(id, _)| id).ok().map(|i| IMAGES[i].1)
 }

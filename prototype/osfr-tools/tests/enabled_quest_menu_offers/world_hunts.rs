@@ -8,8 +8,15 @@ const ROUGHRIDER: u32 = 1_307_640;
 const AMBUSHER: u32 = 1_307_643;
 const LOYAL: u32 = 1_307_647;
 const AMARAN: u32 = 1_307_648;
+const STOMPENMUGG: u32 = 930043;
+const APPRENTICE: u32 = 944721;
+const DECEIVER: u32 = 944723;
+const JINTAKA: u32 = 944724;
 
 pub(super) const ROUTES: &[(u32, &[u32])] = &[
+    (3000075, &[STOMPENMUGG]),
+    (3000077, &[APPRENTICE]),
+    (3000080, &[DECEIVER, JINTAKA]),
     (3957433, &[KABOOMER]),
     (3958640, &[ROUGHRIDER]),
     (3958643, &[AMBUSHER]),
@@ -17,10 +24,14 @@ pub(super) const ROUTES: &[(u32, &[u32])] = &[
 ];
 
 #[test]
-fn sunstone_world_hunts_count_only_ordered_kills_and_pay_once_across_relogin() {
+fn world_hunts_count_only_ordered_kills_and_pay_once_across_relogin() {
     let fixture = battle_fixture().with_bulk_quests();
+    std::fs::copy(
+        content_dir().with_file_name("release").join("item-table-supplement.json"),
+        fixture.path().join("item-table-supplement.json"),
+    ).unwrap();
     for name in ["opening-abilities.json", "job_abilities.json", "weapon_kits.json",
-        "status_effects.json", "combat_wire.json", "field_kill_rewards.json"] {
+        "status_effects.json", "combat_wire.json", "field_kill_rewards.json", "loot_tables.json"] {
         fixture.copy_content(name);
     }
     let book = shipped();
@@ -40,6 +51,9 @@ fn sunstone_world_hunts_count_only_ordered_kills_and_pay_once_across_relogin() {
             let (at, giver) = book.giver(CHARACTER, quest.giver_npc_id).unwrap();
             let mut client = Client::new(base.clone(), at);
             play_route(&mut client, quest, giver, &nodes, 1);
+            if id == 3000077 {
+                assert_eq!(gateway_vendor::count_definition(client.game.inventory_state(), 911316), 3);
+            }
             let wallet = client.game.inventory_state().coins;
             client.game = fixture.reload_serialized(&client.game);
             client.now += 100;
@@ -56,10 +70,17 @@ fn sunstone_world_hunts_count_only_ordered_kills_and_pay_once_across_relogin() {
 // A camp takes over existing Legacy bodies; the other targets are individual
 // quest-gated rows. Wait for the shipped respawn, never manufacture a new pack.
 fn sites(kind: u32) -> (Vec<u64>, u64) {
-    if kind == KABOOMER {
+    let camp_definition = match kind {
+        KABOOMER => Some("robgoblin_kaboomer"),
+        APPRENTICE => Some("wilds_ninja_apprentice"),
+        DECEIVER => Some("wilds_ninja_deceiver"),
+        JINTAKA => Some("wilds_jintaka"),
+        _ => None,
+    };
+    if let Some(definition) = camp_definition {
         let camps = read_json(&content_dir().join("field_camps.json"));
         let camp = camps["camps"].as_array().unwrap().iter()
-            .find(|c| c["definition"] == "robgoblin_kaboomer").unwrap();
+            .find(|c| c["definition"] == definition).unwrap();
         let members = camp["members"].as_array().unwrap().iter().map(|m| m.as_u64().unwrap()).collect();
         return (members, camp["respawn_seconds"].as_u64().unwrap() * 1000);
     }
@@ -69,7 +90,9 @@ fn sites(kind: u32) -> (Vec<u64>, u64) {
     let mut respawn = 0;
     for row in FIELD["enemies"].as_array().unwrap().iter().filter(|row| row["definition_id"] == kind) {
         guids.push(row["guid"].as_u64().unwrap());
-        respawn = respawn.max(row["respawn_seconds"].as_u64().unwrap() * 1000);
+        if let Some(seconds) = row["respawn_seconds"].as_u64() {
+            respawn = respawn.max(seconds * 1000);
+        }
     }
     assert!(!guids.is_empty(), "no field sites for {kind}");
     (guids, respawn)
@@ -81,6 +104,9 @@ impl Client {
         let goal = &quest.objectives[i];
         let needed = match kind {
             KABOOMER => 10,
+            STOMPENMUGG | JINTAKA => 1,
+            DECEIVER => 4,
+            APPRENTICE => 11,
             ROUGHRIDER => 6,
             AMBUSHER => 20,
             LOYAL => 2,
@@ -120,6 +146,7 @@ impl Client {
                 }
             }
             if expected[i] < needed {
+                assert!(respawn > 0, "quest {id}: missing camp respawn");
                 self.now += respawn;
                 self.game.tick(&self.at, self.now).unwrap();
                 assert_eq!(counts(&self.game, id), expected, "respawning is not a defeat");

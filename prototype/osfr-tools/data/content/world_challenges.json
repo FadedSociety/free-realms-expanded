@@ -5,8 +5,7 @@
     "Adapted from the Sanctuary community server fork (BubbaJoeX) Resources/Challenges.json and ChallengeManager.cs, AGPL-3.0; see NOTICE.",
     "301 Biting Back runs without the Mail Morph transform (P-quest-games): the Tricksters are caught by clicking them. 302 visits two of its three recipients (Toilin has no NPC row).",
     "Only a win pays and credits quests. A job-less row (profile 0) pays the active job. xp is the fallback; the job's activity_xp (data/release/job_xp_curve.json) pays instead where one challenge is one unit of the job's activity (not for the combat jobs, whose rate is per kill).",
-    "P-autograph: 592 Can I Have Your Autograph has no MiniGameData id of its own; the client has the game's text but no table row, so the id is a reconstruction (R) in the kart range.",
-    "(R) 733-735: the client names the Twelve Days snowball challenges but supplies no matching games in MiniGameData. These server-only ids use existing in-world challenge screens, timed piles and target clicks."
+    "P-autograph: 592 Can I Have Your Autograph has no MiniGameData id of its own; the client has the game's text but no table row, so the id is a reconstruction (R) in the kart range."
   ],
   "tuning": {
     "start_range": 30.0,
@@ -132,31 +131,41 @@
     {
       "id": 74,
       "title": "Archer: Test of Agility",
-      "giver": 9000000387,
+      "giver": 9000093466,
       "name_id": 22102,
       "description_id": 22103,
       "icon_id": 9550,
       "difficulty": 1,
       "profile": 35,
       "time_limit_seconds": 90,
-      "coins": 70,
-      "xp": 41,
+      "coins": 20,
+      "xp": 0,
+      "pays_own_xp": true,
       "win_goal_id": 388162,
+      "ordered_contacts": true,
+      "collect_sites": [
+        [36, -4],
+        [48, -24],
+        [24, -34],
+        [10, -22],
+        [12.936, 5.0586],
+        [-16.814, 7.3086]
+      ],
       "stages": [
-        {
-          "kind": "use",
-          "count": 6,
-          "name_id": 22102,
-          "radius": 30,
-          "model_id": 226
-        }
+        { "kind": "collect", "count": 1, "name_id": 387176, "label_id": 22127, "radius": 54, "model_id": 226 },
+        { "kind": "collect", "count": 1, "name_id": 22107, "label_id": 22128, "radius": 54, "model_id": 226 },
+        { "kind": "collect", "count": 1, "name_id": 22109, "label_id": 22129, "radius": 54, "model_id": 226 },
+        { "kind": "collect", "count": 1, "name_id": 22113, "label_id": 22130, "radius": 54, "model_id": 226 },
+        { "kind": "collect", "count": 1, "name_id": 22115, "label_id": 22131, "radius": 54, "model_id": 226 },
+        { "kind": "collect", "count": 1, "name_id": 22117, "label_id": 22132, "radius": 54, "model_id": 226 }
       ],
       "bonuses": [],
       "source": [
         "MiniGameData.txt row 74 (client): name, description, icon and difficulty ids; type 1 (SAMPLE).",
-        "Sanctuary BubbaJoeX fork Challenges.json row 74 (AGPL-3.0): kind, count, timer, radius, model and rewards are its reconstruction, kept here as (R).",
-        "(R) giver: Lugabow (Greenwood, content key 9000000387). Count 6 is the wiki quest page 'Archer: Test of Agility' (touch all six target dummies), which outranks the fork row's ten; the 90 s timer is the fork's.",
-        "L937 hand row"
+        "D2kwVKfYErU 372-378: six ordinal touch goals, fifth then sixth active, one countdown and round targets. 378-384: 20 coins (11076 to 11096), no separate trial XP evidenced. 392-398: return to Lugabow after the win.",
+        "Global.Text 115060, 140810 and the Practice Dummy prompt at 394 support the reconstructed starter (Legacy 3466, model 387). Timed actors use sg_chugawug_targets_01.adr (226); numbered labels, facing and single active spawn are reconstructed.",
+        "(R) Zone 0 terrain and collision: offsets from the starter. First four reconstructed around camp starting behind Lugabow; fifth by the barrel and sixth uphill beyond the tents approximate minimap fits at 372-376, not exact coordinates.",
+        "(R) 90 s from Sanctuary BubbaJoeX Challenges.json row 74 (AGPL-3.0); the beginning is missing from the footage. Walking into or interacting at contact range tags the current target."
       ]
     },
     {
@@ -231,6 +240,136 @@
         "Grab those pigs: checked model for 'Grab those pigs'",
         "giver: fork names lazi (R)",
         "time limit 120 s, coins, xp: wiki or fork, (R)"
+      ]
+    },
+    {
+      "id": 127,
+      "title": "Shooshbooming",
+      "giver": 9600000127,
+      "name_id": 36770,
+      "description_id": 36771,
+      "icon_id": 9550,
+      "difficulty": 3,
+      "profile": 0,
+      "time_limit_seconds": 90,
+      "win_goal_id": 388162,
+      "stages": [
+        {
+          "kind": "race",
+          "count": 1,
+          "name_id": 36776,
+          "gate": [
+            [
+              314.0,
+              114.6,
+              114.0
+            ],
+            [
+              314.0,
+              114.2,
+              122.0
+            ]
+          ]
+        },
+        {
+          "kind": "race",
+          "count": 1,
+          "name_id": 36778,
+          "gate": [
+            [
+              267.6,
+              98.8,
+              118.0
+            ],
+            [
+              268.4,
+              98.86,
+              126.0
+            ]
+          ]
+        },
+        {
+          "kind": "race",
+          "count": 1,
+          "name_id": 36778,
+          "gate": [
+            [
+              190.4,
+              57.4884,
+              184.28
+            ],
+            [
+              197.6,
+              56.6724,
+              187.72
+            ]
+          ]
+        },
+        {
+          "kind": "race",
+          "count": 1,
+          "name_id": 36778,
+          "gate": [
+            [
+              219.68,
+              39.39,
+              230.2
+            ],
+            [
+              226.32,
+              39.8888,
+              225.8
+            ]
+          ]
+        },
+        {
+          "kind": "race",
+          "count": 1,
+          "name_id": 36778,
+          "gate": [
+            [
+              236.24,
+              23.5344,
+              301.4
+            ],
+            [
+              243.76,
+              21.8988,
+              298.6
+            ]
+          ]
+        },
+        {
+          "kind": "race",
+          "count": 1,
+          "name_id": 36788,
+          "gate": [
+            [
+              248.04,
+              23.17088,
+              345.44
+            ],
+            [
+              255.96,
+              23.228,
+              346.56
+            ]
+          ]
+        }
+      ],
+      "bonuses": [
+        {
+          "name_id": 73025,
+          "within_seconds": 30
+        }
+      ],
+      "coins": 5,
+      "xp": 0,
+      "pays_own_xp": true,
+      "source": [
+        "MiniGameData 127, type 1; Global.Text 36770–71, 36776, 36778, 36788, 73025, 93510.",
+        "qMVNGix9zZM 12–42s: separate Go, 90 s, green start, four red checkpoints and red finish, 7/7 primary and 1/1 fast, foot flames after start.",
+        "(R) Flag positions from minimap and terrain, width 8m, 30s bonus cutoff. Fanbyte fr_minigame_Shooshbooming_c33d608d: later 5 coins, no wheel, no demonstrated XP. Do not stack older ticket payouts."
       ]
     },
     {
@@ -1039,22 +1178,22 @@
     {
       "id": 243,
       "title": "Bixie Bud Blitz",
-      "giver": 9000000107,
+      "giver": 9600000243,
       "name_id": 141106,
       "description_id": 100384,
       "icon_id": 312,
       "difficulty": 1,
-      "profile": 0,
-      "time_limit_seconds": 120,
+      "profile": 4,
+      "time_limit_seconds": 45,
       "win_goal_id": 388162,
       "click_pickups": true,
       "stages": [
         {
           "kind": "collect",
           "count": 10,
-          "radius": 40.0,
+          "radius": 52.0,
           "name_id": 100462,
-          "model_id": 248
+          "model_id": 256
         },
         {
           "kind": "return",
@@ -1065,18 +1204,105 @@
           ]
         }
       ],
-      "bonuses": [],
-      "coins": 23,
-      "xp": 43,
+      "bonuses": [
+        {
+          "name_id": 100471,
+          "coins": 4,
+          "collect": {
+            "count": 5,
+            "radius": 52.0,
+            "model_id": 256
+          }
+        }
+      ],
+      "coins": 10,
+      "xp": 200,
       "source": [
-        "C9 2026-11-12: coins 23 from the fanbyte 'Bixie Bud Blitz' primary goal (fanbyte harvest lab/references/fanbyte-wiki-20261102); a value the page leaves blank stays (R)",
         "names, icon, difficulty: client MiniGameData",
         "goals: wiki fr_minigame_bixie_bud_blitz",
-        "kind, counts, timer: community fork Challenges.json (R)",
-        "Collect the Bixie Buds: fork model",
-        "giver: fork names honey (R)",
-        "time limit 120 s, coins, xp: wiki or fork, (R)",
-        "Global.Text 100463, 100466: click targets, then click Honey to finish."
+        "Global.Text 100463, 100466: click targets, then click Honey to finish.",
+        "Wh_6VeMIGCA 00:28–48 and 01:00–24: play from the envelope on Honey’s Honey Keg. Click ten Bixie Buds then return to Honey, optional five more (100471/100472). White 40.2 countdown turns red under 30. Postman receives 200 stars and 10 coins plus 4 coins, wallet 522→536.",
+        "(R) 45 s estimated from Go in accelerated footage; recording does not isolate the extra 4 coins from a possible speed bonus. This is the filmed payout, not the 23 later listed by Fanbyte.",
+        "(R) 19 ground-checked sites relative to keg 33132, from FabledRealms.lua Bixie Bud spawns. Exclude 33134 within 4 m of 33133. Draw 15 without replacement. Npcs.json confirms flower03 model 256, not 248."
+      ],
+      "pays_own_xp": true,
+      "collect_sites": [
+        [
+          -14.8855,
+          4.98971
+        ],
+        [
+          2.595,
+          7.35986
+        ],
+        [
+          30.3827,
+          3.66293
+        ],
+        [
+          26.7731,
+          7.58038
+        ],
+        [
+          -14.1301,
+          16.72026
+        ],
+        [
+          -10.7019,
+          12.82351
+        ],
+        [
+          -11.1144,
+          21.505
+        ],
+        [
+          1.6691,
+          23.67776
+        ],
+        [
+          -14.2263,
+          48.70254
+        ],
+        [
+          -6.7696,
+          41.13409
+        ],
+        [
+          -11.0108,
+          45.63003
+        ],
+        [
+          15.5536,
+          9.30563
+        ],
+        [
+          5.2006,
+          29.12762
+        ],
+        [
+          3.8414,
+          38.70962
+        ],
+        [
+          7.6443,
+          34.7817
+        ],
+        [
+          16.8233,
+          24.76101
+        ],
+        [
+          23.286,
+          11.1658
+        ],
+        [
+          21.6425,
+          19.90586
+        ],
+        [
+          26.1347,
+          23.38756
+        ]
       ]
     },
     {
@@ -1807,6 +2033,47 @@
       ]
     },
     {
+      "id": 334,
+      "title": "Missing Soccer Balls",
+      "giver": 9600000534,
+      "name_id": 415017,
+      "description_id": 415109,
+      "icon_id": 9550,
+      "difficulty": 1,
+      "profile": 52,
+      "time_limit_seconds": 120,
+      "coins": 60,
+      "xp": 39,
+      "win_goal_id": 388162,
+      "collect_sites": [
+        [6.4941, -3.7933],
+        [11.4941, -4.7933],
+        [11.4941, -11.7933],
+        [5.4941, -13.7933],
+        [0.4941, -14.7933],
+        [-6.5059, -14.7933],
+        [-12.5059, -12.7933],
+        [-12.5059, -6.7933],
+        [-7.5059, -5.7933],
+        [-1.5059, -6.7933]
+      ],
+      "stages": [
+        {
+          "kind": "collect",
+          "count": 8,
+          "name_id": 415123,
+          "radius": 45,
+          "model_id": 487
+        }
+      ],
+      "bonuses": [],
+      "source": [
+        "Client MiniGameData 334 and G415019, G415109, G415123. Retail wydxZI_KBBo 26-32, 88-90: Soccer Barrel by Coach Eddie.",
+        "(R) Sanctuary BubbaJoeX Challenges.json 334: eight balls, model, radius, timer, profile and rewards. G22914 belongs to Determining a Winner, not this course.",
+        "(R) Field sites relative to Soccer Barrel 4281: between the FabledRealms soccer goal, practice tires and benches, checked against zone 0 ground and collision. The generic scatter also reached the hillside behind the benches."
+      ]
+    },
+    {
       "id": 383,
       "title": "Power Source",
       "giver": 9500003217,
@@ -2251,7 +2518,7 @@
     {
       "id": 587,
       "title": "Guest of Honor",
-      "giver": 9500000949,
+      "giver": 9600000587,
       "name_id": 3761,
       "description_id": 398273,
       "icon_id": 9550,
@@ -2263,22 +2530,25 @@
         {
           "kind": "collect",
           "count": 6,
-          "radius": 40.0,
+          "radius": 90.0,
           "name_id": 399469,
-          "model_id": 847,
+          "model_id": 1291,
           "label_id": 7616
         },
         {
           "kind": "return",
           "count": 1,
-          "name_id": 399471
+          "name_id": 399471,
+          "recipients": [
+            9500000949
+          ]
         },
         {
           "kind": "use",
           "count": 1,
-          "radius": 8.0,
+          "radius": 9.0,
           "name_id": 399503,
-          "model_id": 847,
+          "model_id": 946,
           "label_id": 115748,
           "effect_id": 5349
         }
@@ -2286,21 +2556,21 @@
       "bonuses": [
         {
           "name_id": 399498,
-          "within_seconds": 50
+          "within_seconds": 50,
+          "exclusive": true
+        },
+        {
+          "name_id": 399500,
+          "no_theft": true
         }
       ],
       "coins": 2,
-      "xp": 35,
+      "xp": 0,
+      "pays_own_xp": true,
       "source": [
-        "C9 2026-11-12: coins 2 from the fanbyte 'Guest of Honor' primary goal (fanbyte harvest lab/references/fanbyte-wiki-20261102); a value the page leaves blank stays (R)",
-        "names, icon, difficulty: client MiniGameData",
-        "goals: wiki fr_minigame_guest_of_honor",
-        "goals read by hand from the wiki page (R)",
-        "kind, counts, timer: community fork Challenges.json (R)",
-        "Recover the stolen Fireworks: hand-picked model",
-        "Light Fireworks: hand-picked model",
-        "giver: wiki names squee",
-        "time limit 120 s, coins, xp: wiki or fork, (R)"
+        "6LcwfMc16UY (2009-08-04) 0:00–0:06: the cart starts a two-minute game; 0:08–1:38 six rockets, racing thieves, fish and stars; 1:42–1:58 return to Squee and light the separate crate. 2:02: 4/4, 0/2, zero stars.",
+        "MiniGameData 587; Global.Text 399469–74, 399498–501, 399503, 399506–16. (R) No-theft as the second bonus; film shows the count but not its second page.",
+        "Fanbyte fr_minigame_guest_of_honor: cart, two coins, no wheel. (R) Client models 1291 and 946, camp sites and carrier paths reconstructed against the film and terrain."
       ]
     },
     {
@@ -2529,6 +2799,80 @@
         "MiniGameData.txt row 726 (client): name, description, icon and difficulty ids; type 1 (SAMPLE).",
         "No reference row: counts, timer, radius and rewards are (R), read from the client description text and the wiki quest page 'Blacksmith: Hammer Quality'. One click on the practice dummy (model 387) stands for the few swings. Giver: Derp Axemaker (Dartmoor, legacy-data row).",
         "L937 hand row"
+      ]
+    },
+    {
+      "id": 674,
+      "title": "Live Bait!",
+      "giver": 9600000322,
+      "name_id": 410090,
+      "description_id": 410091,
+      "icon_id": 9550,
+      "difficulty": 0,
+      "profile": 137,
+      "time_limit_seconds": 150,
+      "win_goal_id": 412623,
+      "stages": [
+        {
+          "kind": "carry",
+          "count": 5,
+          "radius": 30.0,
+          "name_id": 412577,
+          "model_id": 858,
+          "label_id": 409188,
+          "bucket": {
+            "key": 9600000322,
+            "return_goal": 412578,
+            "return_first": false
+          }
+        }
+      ],
+      "collect_sites": [
+        [
+          -14.2783,
+          1.8157
+        ],
+        [
+          -10.2783,
+          -1.1843
+        ],
+        [
+          -5.2783,
+          -3.1843
+        ],
+        [
+          -7.2783,
+          3.8157
+        ],
+        [
+          -8.2783,
+          13.8157
+        ],
+        [
+          6.7217,
+          -2.1843
+        ],
+        [
+          11.9717,
+          0.8157
+        ],
+        [
+          17.7217,
+          -2.7843
+        ],
+        [
+          22.7217,
+          -5.4843
+        ]
+      ],
+      "bonuses": [],
+      "coins": 45,
+      "xp": 35,
+      "pays_own_xp": true,
+      "source": [
+        "MiniGameData.txt row 674 (type 1, difficulty 0); 410091 requires one fish per bucket return. 409234, 412577–78, 412623 and 431485: catch by hand before timeout.",
+        "(R) Count, timer, radius, Fisherman payout and fish 858 follow the local reconstructed Challenges.json 674. No retail footage confirms the tuning, effect or HUD order.",
+        "(R) Authored shore offsets follow the shallow rim at Nettleseed, not a scatter onto the hills. Bucket 1254798077, not Dooba or the red-banded barrel."
       ]
     },
     {
@@ -3250,123 +3594,6 @@
         "(R) not modelled: the Wolf and Chihuahua Mail Morph forms (client 130747 'Use your Mail-Morph ability to turn into a wolf and then click on the PCA Tricksters'); a plain click within click_range counts, and the fireball mailbox attacks are left out",
         "count 8, radius 40, time limit 120 s, coins 50, xp 35: (R) by difficulty 2, as lab/tools/world_challenge_rows.py sizes a row with no fork entry",
         "Global.Text 130747: click the Tricksters; Mail-Morph is not modeled."
-      ]
-    },
-    {
-      "id": 733,
-      "title": "Snowball Fighting",
-      "giver": 9500000732,
-      "name_id": 419545,
-      "description_id": 420504,
-      "icon_id": 9550,
-      "difficulty": 2,
-      "profile": 0,
-      "time_limit_seconds": 180,
-      "win_goal_id": 388162,
-      "stages": [
-        {
-          "kind": "collect",
-          "count": 6,
-          "radius": 32.0,
-          "name_id": 423134,
-          "model_id": 1757,
-          "label_id": 421142
-        },
-        {
-          "kind": "use",
-          "count": 6,
-          "radius": 32.0,
-          "name_id": 420503,
-          "model_id": 140,
-          "label_id": 422968,
-          "effect_id": 5236
-        }
-      ],
-      "bonuses": [],
-      "coins": 0,
-      "xp": 0,
-      "pays_own_xp": true,
-      "source": [
-        "(R) id 733 has no MiniGameData row: in-world Snow Days challenge using the existing timer and click actions. The client names Calvin Coldcastle and a team match (441081, 419545, 420504); solo reconstruction: score six hits on Red Team snowman targets.",
-        "Client Models.txt 1757 snowball pile, 140 target; ActorCompositeEffectDefinitions 5236 white snowball landing. (R) 180 seconds, 32 m search, icon from Snowmen on the Loose!; one pickup per throw, no separate reward."
-      ]
-    },
-    {
-      "id": 734,
-      "title": "Day 6: Defend the Gifting Tree",
-      "giver": 9500000733,
-      "name_id": 441098,
-      "description_id": 441164,
-      "icon_id": 9550,
-      "difficulty": 2,
-      "profile": 0,
-      "time_limit_seconds": 180,
-      "win_goal_id": 388162,
-      "stages": [
-        {
-          "kind": "collect",
-          "count": 15,
-          "radius": 32.0,
-          "name_id": 423134,
-          "model_id": 1757,
-          "label_id": 421142
-        },
-        {
-          "kind": "use",
-          "count": 15,
-          "radius": 32.0,
-          "name_id": 441165,
-          "model_id": 1907,
-          "label_id": 420986,
-          "effect_id": 5236
-        }
-      ],
-      "bonuses": [],
-      "coins": 0,
-      "xp": 0,
-      "pays_own_xp": true,
-      "source": [
-        "(R) id 734 has no MiniGameData row: in-world Snow Days challenge using the existing timer and click actions. 15 Snowman Invaders at the Gifting Tree (441164-441165; Fanbyte Day 6). Candi Ivy stands at the tree.",
-        "Client Models.txt 1757 snowball pile, 1907 target; ActorCompositeEffectDefinitions 5236 white snowball landing. (R) 180 seconds, 32 m search, icon from Snowmen on the Loose!; one pickup per throw, no separate reward."
-      ]
-    },
-    {
-      "id": 735,
-      "title": "Day 12: Abominable Invasion",
-      "giver": 9500000733,
-      "name_id": 441122,
-      "description_id": 441200,
-      "icon_id": 9550,
-      "difficulty": 2,
-      "profile": 0,
-      "time_limit_seconds": 180,
-      "win_goal_id": 388162,
-      "stages": [
-        {
-          "kind": "collect",
-          "count": 10,
-          "radius": 32.0,
-          "name_id": 423134,
-          "model_id": 1757,
-          "label_id": 421142
-        },
-        {
-          "kind": "volley",
-          "count": 10,
-          "radius": 32.0,
-          "name_id": 441201,
-          "model_id": 1944,
-          "label_id": 421084,
-          "effect_id": 5236
-        }
-      ],
-      "bonuses": [],
-      "coins": 0,
-      "xp": 0,
-      "pays_own_xp": true,
-      "source": [
-        "(R) id 735 has no MiniGameData row: in-world Snow Days challenge using the existing timer and click actions. Throw ten anti-snowman snowballs at one Abominable Snowman (441200-441201; Fanbyte Day 12). Candi Ivy stands at the tree.",
-        "Client Models.txt 1757 snowball pile, 1944 target; ActorCompositeEffectDefinitions 5236 white snowball landing. (R) 180 seconds, 32 m search, icon from Snowmen on the Loose!; one pickup per throw, no separate reward."
       ]
     }
   ]

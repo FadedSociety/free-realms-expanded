@@ -190,7 +190,7 @@ impl Board {
             .filter(|p| p.owner == player)
             .ok_or("not your piece")?;
         let jumping = self.must_jump(player);
-        if !jumping && path.len() != 1 {
+        if path.is_empty() || (!jumping && path.len() != 1) {
             return Err("illegal move");
         }
         let (mut next, mut events, mut moving) = (self.clone(), Vec::new(), piece);
@@ -546,7 +546,6 @@ impl CheckersTable {
         } else if lifecycle || packet == [26, 0, 42, 0] {
             let mut out = TableOutcome::from_run(staged.runs.handle_client(packet)?);
             if lifecycle && packet[2] == 5 && out.accepted {
-                staged.board = Some(Board::default());
                 staged.won = None;
                 staged.started_ms = now_ms;
                 let playing = staged.runs.started(instance);
@@ -612,10 +611,10 @@ impl CheckersTable {
             return Ok(TableOutcome::from_run(run));
         } else {
             match (parse(&text), self.board.as_mut()) {
-                // INIT rebuilds the client's board at the opening (`ProxyReset`), so a Ready
-                // restarts the server's too and the two never differ.
-                (Some(Request::Ready), Some(board)) if self.won.is_none() => {
-                    *board = Board::default();
+                // INIT calls ProxyReset. Only the first Ready may open the
+                // board; another one must not erase a forced jump or a capture.
+                (Some(Request::Ready), None) if self.won.is_none() => {
+                    self.board = Some(Board::default());
                     say(&mut out, &message(INIT, &[HUMAN, COMPUTER]))?;
                     say(&mut out, &message(TURN_START, &[HUMAN]))?;
                 }
@@ -780,6 +779,7 @@ mod tests {
             owner: HUMAN,
             king: false,
         });
+        assert!(b.play(HUMAN, 30, &[]).is_err(), "a different piece cannot pass");
         assert_eq!(b.clone().play(HUMAN, 30, &[26]), Err("a jump is required"));
         assert_eq!(
             b.clone().play(HUMAN, 21, &[14]),
@@ -940,6 +940,22 @@ mod tests {
             "OnCheckersEventMsg\t1\t0",
             "back to the player"
         );
+    }
+
+    #[test]
+    fn repeated_ready_cannot_escape_a_forced_jump() {
+        let (mut table, instance) = opened(9);
+        let mut board = Board { squares: [None; SQUARES] };
+        board.squares[21] = Some(Piece { owner: HUMAN, king: false });
+        board.squares[17] = Some(Piece { owner: COMPUTER, king: false });
+        table.board = Some(board);
+        let mut send = |text| {
+            let packet = payload_packet(instance, GAME_ID, text).unwrap();
+            texts(&table.route(&packet, 2_000).unwrap().unwrap())
+        };
+        assert!(send("OnReadyMsg").is_empty(), "no second INIT");
+        assert_eq!(send("OnMoveMsg\t21\t16")[0], "OnCheckersEventMsg\t20\t0");
+        assert_eq!(send("OnMoveMsg\t21\t14").last().unwrap(), "OnGameWonMsg");
     }
 
     #[test]

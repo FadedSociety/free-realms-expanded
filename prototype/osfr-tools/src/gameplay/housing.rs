@@ -31,14 +31,57 @@ pub(super) struct HousingSession {
     teleporters: Teleporters,
 }
 
+/// Some legacy saves allocated loot over standing fixtures. Rekey only the fixture's
+/// backing item, never the equipped bag row or the visible fixture/actor GUID. A possible
+/// duplicate of the furniture itself must still fail the normal conservation check.
+fn separate_reused_ids(
+    state: &mut HousingServiceState,
+    inventory: &mut crate::inventory::Inventory,
+    config: &FixtureConfig,
+) -> io::Result<()> {
+    use crate::housing_service::creative::SELECTOR_BASE;
+    let Some(mut next) = inventory.state().next_instance_id else { return Ok(()) };
+    let mut moved = BTreeSet::new();
+    for piece in state.lots.iter_mut().flat_map(|lot| &mut lot.fixtures) {
+        let id = piece.item_instance_id;
+        if id >= SELECTOR_BASE { continue; }
+        let Some(held) = inventory.state().items.iter().find(|item| item.id == id as i32) else {
+            continue;
+        };
+        if !config.rows.iter().any(|row| row.fixture_definition_id == piece.fixture_definition_id)
+            || config.rows.iter().any(|row| row.item_definition_id == held.definition_id)
+            || !inventory.has_definition(held.definition_id)
+        {
+            continue;
+        }
+        if next >= i64::from(SELECTOR_BASE) || !moved.insert(id) {
+            return Err(invalid("saved housing: cannot disambiguate placed instance"));
+        }
+        piece.item_instance_id = next as u32;
+        next += 1;
+    }
+    if !moved.is_empty() {
+        inventory.reserve_through((next - 1) as i32);
+    }
+    Ok(())
+}
+
 impl HousingSession {
     /// Restore the saved lots against this character's inventory (the furniture conservation
     /// check lives in the service). `Ok(None)` when the content has no housing table.
     pub(super) fn load(
         directory: &Path,
-        saved: Option<&HousingServiceState>,
-        inventory: &crate::inventory::InventoryState,
+        saved: Option<&mut HousingServiceState>,
+        inventory: &mut crate::inventory::Inventory,
     ) -> io::Result<Option<Self>> {
+        if let Some(last) = saved.as_ref().into_iter().flat_map(|s| &s.lots)
+            .flat_map(|lot| &lot.fixtures)
+            .map(|piece| piece.item_instance_id)
+            .filter(|&id| id < crate::housing_service::creative::SELECTOR_BASE)
+            .max()
+        {
+            inventory.reserve_through(last as i32);
+        }
         let path = directory.join("houses.json");
         if !path.is_file() {
             return Ok(None);
@@ -56,7 +99,8 @@ impl HousingSession {
             .map_err(|e| invalid(format!("{e:?}")))?;
         let service = match saved {
             Some(state) => {
-                HousingService::from_state_with_content(config, content, state, inventory)
+                separate_reused_ids(state, inventory, &config)?;
+                HousingService::from_state_with_content(config, content, state, inventory.state())
                     .map_err(|e| invalid(format!("saved housing: {e:?}")))?
             }
             None => HousingService::with_content(config, content)

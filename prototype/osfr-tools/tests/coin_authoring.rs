@@ -23,10 +23,9 @@ use std::{
 
 const LIVE_GUID_BASE: u64 = 131_000_000_000;
 const LIVE_GUID_END: u64 = 132_000_000_000;
-/// A content coin bound to Blackspore Elite (collection 288) entry 2039; it cannot be
-/// reached on foot (Lxzxrus 65ec688), which is what `move` is for.
+/// Blackspore Elite entry 2039, on the later playtested slope by the fence.
 const COIN_2115: u64 = 100_000_002_115;
-const COIN_2115_AT: [f32; 3] = [-2519.431, -1.902856, 1201.663];
+const COIN_2115_AT: [f32; 3] = [-2484.23, -18.26, 1166.49];
 /// An empty patch of the open world for new coins.
 const HERE: [f32; 3] = [321.0, 5.0, -654.0];
 static NEXT: AtomicU64 = AtomicU64::new(0);

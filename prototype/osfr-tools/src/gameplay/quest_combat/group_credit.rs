@@ -243,11 +243,19 @@ mod tests {
     }
 
     #[test]
-    fn another_member_cannot_advance_a_personal_dungeon_interaction() {
+    fn another_member_cannot_advance_a_personal_interaction() {
         let base = game();
         for key in [
+            "quest-caravan-cargo-q3000066",
+            "quest-scouting-note-q3000073",
+            "quest-obstacle-course-q3000078",
+            "quest-mysterious-artifact-q3000085",
             "quest-cray-eggs-q3090030",
             "quest-animal-cage-q3010021",
+            "quest-cat-2",
+            "quest-pour-ink-q3070021",
+            "quest-ice-hole-q3070038",
+            "quest-bear-2",
             "quest-ruthenium-q3010032",
             "quest-injured-bixie-q3090002",
             "quest-wounded-chugawug-q3090032",

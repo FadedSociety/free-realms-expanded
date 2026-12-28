@@ -857,7 +857,7 @@
   },
   "reconstruction_notice": "Opening restoration: recovered story names/models and original Smelting77, Forging139 and Cooking movies/protocols. Game46 cooking selection, minigame tuning/phase rows, fixed outputs, local bindings/combat/discoveries and most rewards are reconstructed. Original gathering minigames, cinematics and full world/dungeon content remain unrestored. Alternate supplied well/fire visuals remain explicit substitutions. Original Gloam Artifact3934 dependencies are recovered exactly; only local terrain Y alignment is reconstructed.",
   "schema_version": 1,
-  "scope": "Recovered NPX4.0 opening story, three optional farm stickers and beginner job/appearance epilogue. Local bindings are reconstructed.",
+  "scope": "Recovered NPX4.0 opening story through Visiting the Job Center, with three optional farm stickers. Local bindings are reconstructed.",
   "stages": [
     {
       "description": "This is the Hero’s Journal, a gift from the Heartseed to aid you with defeating the Gloam. It will record your deeds and provide hints as what you can do next in your adventures.",
@@ -1555,6 +1555,7 @@
           }
         }
       ],
+      "optional": true,
       "ordered": true,
       "original_quest_id": null,
       "provenance": "Recovered title/story actions; reconstructed reserved quest ID, prerequisites, counts, reward economy and actor bindings. No missing original Quests.json claims. Original Cooking movie replaces click completion. Four-count leaf/fruit gathering and once-only local acceptance supplies4 Bat Meat/4 Spice enable the wiki recipe; original acceptance supply/drop rules are not recovered. Student Chef Hat remains the separate existing quest reward.",
@@ -1599,6 +1600,7 @@
           }
         }
       ],
+      "optional": true,
       "ordered": true,
       "original_quest_id": null,
       "provenance": "Recovered title/story actions; reconstructed reserved quest ID, prerequisites, counts, reward economy and actor bindings. No missing original Quests.json claims.",
@@ -1667,6 +1669,7 @@
           }
         }
       ],
+      "optional": true,
       "ordered": true,
       "original_quest_id": null,
       "provenance": "Recovered title/story actions; reconstructed reserved quest ID, prerequisites, counts, reward economy and actor bindings. No missing original Quests.json claims. Original Smelting77 and Forging139 replace click completion. Repeat material grant is local:5 Copper Ore/3 Singing Coal/5 each Turquoise, Wooden Plank and Thorny Fasteners.",
@@ -1733,34 +1736,11 @@
             "actor_guid": 5715144128442925083,
             "kind": "talk"
           }
-        }
-      ],
-      "ordered": true,
-      "original_quest_id": null,
-      "provenance": "Recovered title/story actions; reconstructed reserved quest ID, prerequisites, counts, reward economy and actor bindings. No missing original Quests.json claims.",
-      "reward": {
-        "coins": 10,
-        "items": [],
-        "stage_id": 910016
-      },
-      "title": "Visiting the Job Center",
-      "title_id": 5100581,
-      "turnin_guid": 5715144128442925083,
-      "unlock_profiles": [
-        11,
-        35
-      ]
-    },
-    {
-      "description": "Being an adventurer is dangerous work. Let me show you a trick that could help if you are attacked when you are not in a combat job like Brawler or Medic.",
-      "description_id": 5100617,
-      "giver_guid": 5715144128442925083,
-      "id": 910017,
-      "objectives": [
+        },
         {
           "description": "Switch to the Adventurer job",
           "description_id": 5100611,
-          "id": 91001701,
+          "id": 91001605,
           "name_id": 5100611,
           "recovery": "Original action text where locale_id is nonzero; local ordered binding/count unless explicitly five copper bars. Craft/gather interactions substitute for unimplemented original minigames.",
           "required": 1,
@@ -1770,64 +1750,41 @@
           }
         },
         {
-          "description": "Try the Medic job in the native Jobs menu.",
-          "description_id": 0,
-          "id": 91001702,
-          "name_id": 0,
-          "recovery": "Original action text where locale_id is nonzero; local ordered binding/count unless explicitly five copper bars. Craft/gather interactions substitute for unimplemented original minigames.",
+          "description": "Use the Hide ability",
+          "description_id": 5100613,
+          "id": 91001606,
+          "name_id": 5100613,
+          "recovery": "Hide is observed in yrpmMEqgcL4 at 03:32. Ability ID 442283 is a provisional local binding from the stock Hide locale ID, not a recovered wire ID.",
           "required": 1,
           "trigger": {
-            "kind": "class_selected",
-            "profile_id": 11
+            "ability_id": 442283,
+            "kind": "ability_used"
           }
         },
         {
-          "description": "Try the Archer job in the native Jobs menu.",
-          "description_id": 0,
-          "id": 91001703,
-          "name_id": 0,
+          "description": "Talk to Captain Sunspark",
+          "description_id": 5100615,
+          "id": 91001607,
+          "name_id": 5100615,
           "recovery": "Original action text where locale_id is nonzero; local ordered binding/count unless explicitly five copper bars. Craft/gather interactions substitute for unimplemented original minigames.",
           "required": 1,
           "trigger": {
-            "kind": "class_selected",
-            "profile_id": 35
-          }
-        },
-        {
-          "description": "Switch to Chef and show your earned hat.",
-          "description_id": 0,
-          "id": 91001704,
-          "name_id": 0,
-          "recovery": "Original action text where locale_id is nonzero; local ordered binding/count unless explicitly five copper bars. Craft/gather interactions substitute for unimplemented original minigames.",
-          "required": 1,
-          "trigger": {
-            "kind": "class_selected",
-            "profile_id": 45
-          }
-        },
-        {
-          "description": "Equip the Student Chef Hat earned earlier.",
-          "description_id": 0,
-          "id": 91001705,
-          "name_id": 0,
-          "recovery": "Original action text where locale_id is nonzero; local ordered binding/count unless explicitly five copper bars. Craft/gather interactions substitute for unimplemented original minigames.",
-          "required": 1,
-          "trigger": {
-            "definition_id": 14794,
-            "kind": "cosmetic_equipped"
+            "actor_guid": 5715144128442925083,
+            "kind": "talk"
           }
         }
       ],
       "ordered": true,
       "original_quest_id": null,
-      "provenance": "Recovered title/story actions; reconstructed reserved quest ID, prerequisites, counts, reward economy and actor bindings. No missing original Quests.json claims.",
+      "provenance": "yrpmMEqgcL4 00:12-04:06 and the Visiting the Job Center wiki: Queen offer, seven ordered goals, separate Sunspark turn-in, no reward. Local quest and actor bindings; allocation of identical talk labels inferred.",
       "reward": {
-        "coins": 10,
+        "coins": 0,
         "items": [],
-        "stage_id": 910017
+        "stage_id": 910016
       },
-      "title": "Talk to Captain Sunspark",
-      "title_id": 5100609,
+      "separate_turnin": true,
+      "title": "Visiting the Job Center",
+      "title_id": 5100581,
       "turnin_guid": 5715144128442925083,
       "unlock_profiles": []
     }

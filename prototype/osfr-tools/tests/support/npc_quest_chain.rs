@@ -96,6 +96,8 @@ fn reward_item_table() -> &'static str {
                 }
             }
         }
+        // Sacred Keys can complete when Smitty hands over the Key to the City.
+        wanted.insert(27_925);
         // Fenwink issues one of five tradable flavors on acceptance, before the reward.
         wanted.extend(77_324..=77_328);
         // Quest-only purchases: diploma, crystals, bow string, handle and orb.
@@ -277,6 +279,7 @@ impl Fixture {
             "stores.json",
             "vendors.json",
             "field_kill_rewards.json",
+            "loot_tables.json",
         ] {
             fs::copy(content_dir().join(name), self.path.join(name)).unwrap();
         }
@@ -1550,6 +1553,7 @@ pub fn tick_shared_field(
         absorb: 0,
         dodge: 0,
         grace_until: 0,
+        ninja_concealment_until: 0,
         combat: true,
         known_npcs: Some(known.clone()),
     };

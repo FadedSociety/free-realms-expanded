@@ -185,12 +185,12 @@ const W126_GREETINGS: [(&str, u64, u32); 19] = [
     ("merry_vale.json", 9500000430, 41268),
 ];
 
-/// Every other drawable `legacy_data` row in the two edited files. None has an
-/// exact speaker proof: the client locale holds only the name for the vendors,
-/// and the Trading Card Game Riley is named only in third-person objectives
-/// (the first-person "Riley" line is the lazy cat pet, a different actor).
-/// The note lists this set and why each row stays blank.
-const UNBOUND: [(&str, u64); 10] = [
+/// Legacy spawns without a recovered greeting. The Highroad Bixies have
+/// combat descriptions, not spoken lines. The first-person Riley line is
+/// the lazy cat pet, not the Trading Card Game player.
+const UNBOUND: [(&str, u64); 13] = [
+    ("highroad_junction.json", 9500000326), // Bixie Guardian
+    ("highroad_junction.json", 9500000327), // Bixie Magus
     ("highroad_junction.json", 9500000328), // Bowawow, vendor
     ("highroad_junction.json", 9500000331), // Cillian, vendor
     ("highroad_junction.json", 9500000333), // Gaston, vendor
@@ -200,6 +200,7 @@ const UNBOUND: [(&str, u64); 10] = [
     ("farnum_farmstead.json", 9500000269),  // Estus, vendor
     ("farnum_farmstead.json", 9500000276),  // Riley, Trading Card Game prodigy
     ("farnum_farmstead.json", 9500000277),  // Rocky, vendor
+    ("farnum_farmstead.json", 9500000282),  // Wompugg, no verified greeting for the farm archer
     ("farnum_farmstead.json", 9500000281),  // Vela, vendor
 ];
 
@@ -510,8 +511,7 @@ fn every_edited_row_has_resolved_client_provenance() {
         "a new greeting reuses an existing binding"
     );
 
-    // Every drawable row in the two files is a pre-existing greeted row, a row
-    // bound here, or an unbound row listed in notes/Autopilot/T315.md.
+    // Account for each legacy row, including the silent Bixies in the grove.
     let drawable = drawable_rows();
     let mut declared: BTreeSet<(String, u64)> = targets;
     declared.extend(
@@ -529,7 +529,7 @@ fn every_edited_row_has_resolved_client_provenance() {
     }
     assert_eq!(
         drawable, declared,
-        "list every drawable row that is not bound in notes/Autopilot/T315.md"
+        "each legacy row needs a greeting or a documented reason to stay silent"
     );
     for (file, npc_id) in UNBOUND {
         let record = npc_record(file, npc_id);
@@ -542,6 +542,40 @@ fn every_edited_row_has_resolved_client_provenance() {
             record["field_sources"].get("greeting_string_id").is_none(),
             "NPC {npc_id}: an unbound row must carry no greeting source"
         );
+    }
+}
+
+#[test]
+fn highroad_bixies_draw_by_the_queen_not_the_warpstone() {
+    let visibility = NpcVisibility::load(&content_dir()).expect("load Highroad spawns");
+    let drawn = |id| {
+        visibility
+            .drawn_spawns()
+            .find(|(_, spawn)| spawn.actor_id == id)
+            .map(|(_, spawn)| spawn)
+    };
+    let queen = drawn(100000002913).expect("the grove's Legacy queen");
+    assert_eq!(queen.model_id, 4472);
+    assert!(drawn(9500000329).is_none(), "no second queen in town");
+    assert!(drawn(9500000330).is_none(), "no tutorial mannequin in town");
+    // NsI9gVOLMFE 168–174 s: guards and casters flank the queen. The
+    // identity pairs come from Legacy Npcs.json rows 2914 and 2916.
+    for (id, name, model, source) in [
+        (9500000326, 442610, 4474, "Id=2914"),
+        (9500000327, 442609, 4473, "Id=2916"),
+    ] {
+        let spawn = drawn(id).expect("Bixie must be drawn");
+        assert_eq!((spawn.name_string_id, spawn.model_id), (name, model));
+        let dx = spawn.position[0] - queen.position[0];
+        let dz = spawn.position[2] - queen.position[2];
+        assert!((1.0..30.0).contains(&dx.hypot(dz)), "Bixie {id} outside its group");
+        let row = npc_record("highroad_junction.json", id);
+        let sources = row["field_sources"]["position"].as_array().unwrap();
+        for (kind, citation) in [("legacy-data", source), ("video", "NsI9gVOLMFE")] {
+            assert!(sources.iter().any(|tag| {
+                tag["kind"] == kind && tag["evidence"].as_str().is_some_and(|s| s.contains(citation))
+            }), "Bixie {id} lacks {citation} placement evidence");
+        }
     }
 }
 

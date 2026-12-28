@@ -17,6 +17,7 @@ struct Waters {
     // A catch can be native to more than one hole. Preserve the guide order.
     holes: BTreeMap<i32, u32>,
     games: BTreeMap<u32, (u32, i32)>,
+    guides: BTreeMap<u32, u64>,
     items: BTreeMap<u32, [i32; 4]>,
 }
 
@@ -27,9 +28,11 @@ static WATERS: LazyLock<Waters> = LazyLock::new(|| {
     let data = read_json(&root.join("fishing.json"));
     let mut games = BTreeMap::new();
     let mut holes = BTreeMap::new();
+    let mut entrances = BTreeMap::new();
     let mut items = BTreeMap::new();
     for spot in guides["spots"].as_array().unwrap() {
         let game = spot["game_id"].as_u64().unwrap() as u32;
+        entrances.insert(game, spot["npc"].as_u64().unwrap());
         let row = rows
             .iter()
             .find(|r| r.entry_type == 2 && r.content_id == game)
@@ -63,6 +66,7 @@ static WATERS: LazyLock<Waters> = LazyLock::new(|| {
         }
     }
     Waters {
+        guides: entrances,
         holes,
         games,
         items,
@@ -90,6 +94,10 @@ pub(super) fn hole(step: &Value) -> Option<u32> {
         .copied()
 }
 
+pub(super) fn starts_in_hole(q: &RawQuest) -> bool {
+    shipped().npcs.location(q.giver_npc_id).is_some_and(|(zone, _)| matches!(zone, 560..=565))
+}
+
 pub(super) fn route(q: &RawQuest) -> bool {
     q.objectives.iter().any(|s| hole(s).is_some())
 }
@@ -104,10 +112,9 @@ pub(super) fn train(state: &mut GameplayState, fixture: &Fixture) {
         .insert(FISHERMAN_PROFILE, curves[&FISHERMAN_PROFILE].xp_for(20));
 }
 
-#[test]
-fn fishing_trips_pay_their_quests_only_for_the_requested_catches() {
+fn angling_fixture() -> Fixture {
     let fixture = gathering::fixture();
-    for file in ["fishing_spots.json", "quest_nodes.json"] {
+    for file in ["fishing_spots.json", "quest_nodes.json", "world_challenges.json"] {
         fixture.copy_content(file);
     }
     std::fs::copy(
@@ -117,7 +124,26 @@ fn fishing_trips_pay_their_quests_only_for_the_requested_catches() {
         fixture.path().join("profiles.json"),
     )
     .unwrap();
-    check_records(fixture, "angling", route);
+    fixture
+}
+
+#[test]
+fn fishing_trips_pay_their_quests_only_for_the_requested_catches() {
+    check_records(angling_fixture(), "angling", route);
+}
+
+#[test]
+fn bayou_and_lagoon_contacts_survive_private_trips_and_public_deliveries() {
+    check_records(angling_fixture(), "Briarwood fishing", |q| matches!(q.id,
+        3_070_019..=3_070_022 | 3_070_025 | 3_070_026 | 3_070_028 | 3_070_029 | 3_070_033 | 3_953_698 | 3_953_973 | 3_954_595
+    ));
+}
+#[test]
+fn snowhill_crew_and_cart_survive_scene_changes_and_paid_replays() {
+    check_records(angling_fixture(), "Snowhill fishing", |q| matches!(q.id,
+        3_070_027 | 3_070_038 | 3_070_039 | 3_070_041 | 3_070_043 | 3_953_730 | 3_954_631 | 3_958_667
+        | 3_958_668
+    ));
 }
 
 impl Client {
@@ -150,29 +176,45 @@ impl Client {
         WATERS.items[&body.at_20][body.at_3c as usize - 1]
     }
 
-    pub(super) fn fish_for(&mut self, q: &RawQuest, i: usize, game: u32) {
-        let step = &q.objectives[i];
-        if q.id == 3070021 {
-            assert_eq!((game, step["item_id"].as_i64()), (596, Some(68074)));
-        } else if q.id == 3070038 {
-            assert_eq!((game, step["item_id"].as_i64()), (600, Some(68003)));
-            assert_eq!(step["quantity"], 6);
+    pub(super) fn approach(&mut self, at: CharacterState) {
+        if self.visit.is_some() && self.at.zone_id != at.zone_id {
+            self.leave_hole();
         }
-        let total = step["count"]
-            .as_u64()
-            .or_else(|| step["quantity"].as_u64())
-            .unwrap() as u32;
-        let mut progress = counts(&self.game, q.id)[i];
-        if progress == total {
-            return;
+        if self.visit.is_none()
+            && let Some((&game, _)) = WATERS.games.iter().find(|(_, (_, zone))| *zone as u32 == at.zone_id)
+        {
+            self.enter_hole(game);
         }
+        self.at = at;
+        if self.visit.is_some() {
+            self.game.update_npc_visibility(&self.at).unwrap();
+        }
+    }
+
+    pub(super) fn leave_hole(&mut self) {
+        let Some((instance, world)) = self.visit.take() else { return };
+        let away = self
+            .send(lifecycle(6, instance))
+            .unwrap()
+            .scene_zoning
+            .unwrap();
+        assert_eq!(away.position[..3], world.position);
+        assert!(self.game.scene_return().is_none());
+        self.at = world;
+        self.now += 1000;
+        self.game.initialize_world(&self.at, self.now).unwrap();
+    }
+
+    fn enter_hole(&mut self, game: u32) {
+        self.leave_hole();
+        self.at = shipped().giver(CHARACTER, WATERS.guides[&game]).unwrap().0;
         let world = self.at.clone();
         let (row, zone) = WATERS.games[&game];
         let play = [&[167, 0, 1, 2][..], &row.to_le_bytes(), &[0; 4]].concat();
         let trip = self.send(play).unwrap();
         let scene = trip
             .scene_zoning
-            .unwrap_or_else(|| panic!("quest {}: hole {game} refused: {:?}", q.id, trip.replies));
+            .unwrap_or_else(|| panic!("hole {game} refused: {:?}", trip.replies));
         assert_eq!(scene.id, zone);
         self.at = character_at_for(
             CHARACTER,
@@ -191,6 +233,30 @@ impl Client {
         self.send(lifecycle(5, instance)).unwrap();
         let ready = self.send(register(ROD)).unwrap();
         assert!(ready.replies.iter().any(|p| p.starts_with(&[138, 0, 3, 0])));
+        self.visit = Some((instance, world));
+    }
+
+    pub(super) fn fish_for(&mut self, q: &RawQuest, i: usize, game: u32) {
+        let step = &q.objectives[i];
+        if q.id == 3070021 {
+            assert_eq!((game, step["item_id"].as_i64()), (596, Some(68074)));
+        } else if q.id == 3070027 {
+            assert_eq!((game, step["item_id"].as_i64()), (600, Some(68040)));
+        } else if q.id == 3070028 {
+            assert_eq!((game, step["item_id"].as_i64()), (596, Some(68076)));
+        } else if matches!(q.id, 3070038 | 3958668) {
+            assert_eq!((game, step["item_id"].as_i64()), (600, Some(68003)));
+            assert_eq!(step["quantity"], 6);
+        }
+        let total = step["count"]
+            .as_u64()
+            .or_else(|| step["quantity"].as_u64())
+            .unwrap() as u32;
+        let mut progress = counts(&self.game, q.id)[i];
+        if progress == total {
+            return;
+        }
+        self.enter_hole(game);
         assert_eq!(
             counts(&self.game, q.id)[i],
             progress,
@@ -235,21 +301,13 @@ impl Client {
                 q.id
             );
         }
-        if q.id == 3070038 {
+        if matches!(q.id, 3070038 | 3958668) {
             assert!(soggy > 0, "exercise the soggy catch refusal as well as the dry sticks");
-            assert_eq!(counts(&self.game, q.id), [1, 6, 0, 0, 0]);
+            let expected: &[u32] = if q.id == 3070038 { &[1, 6, 0, 0, 0] } else { &[6, 0, 0] };
+            assert_eq!(counts(&self.game, q.id), expected);
         }
         assert!(!self.send(reel(ROD)).unwrap().changed);
-        let away = self
-            .send(lifecycle(6, instance))
-            .unwrap()
-            .scene_zoning
-            .unwrap();
-        assert_eq!(away.position[..3], world.position);
-        assert!(self.game.scene_return().is_none());
-        self.at = world;
-        self.now += 1000;
-        self.game.initialize_world(&self.at, self.now).unwrap();
+        self.leave_hole();
         println!(
             "quest {} step {}: hole {game}, {attempts} casts, {total} credited",
             q.id,

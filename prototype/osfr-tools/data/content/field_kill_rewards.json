@@ -72,6 +72,94 @@
   ],
   "definition_overrides": [
     {
+      "definition_id": 944729,
+      "coins": 9,
+      "job_xp": 15,
+      "loot": {
+        "table": "low-tide-field",
+        "percent": 100
+      },
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "USbT8xq59VY 840–842: 9 coins and Journeyman Wizard Gloves; uqxnwGlcDSY 180–182: 24 coins and Urgent Care Medic Boots during 2x Coins."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Two unisex pairings at equal weights. Second base inferred as 12 before Power Hour. Exact drop odds unknown."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) XP follows the local field level band."
+        }
+      ]
+    },
+    {
+      "definition_id": 944730,
+      "coins": 1,
+      "job_xp": 15,
+      "loot": {
+        "table": "shore-cray",
+        "percent": 100
+      },
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "USbT8xq59VY 798, 820, 874–876: individual 2, 1 and 3 coin lines during shore combat."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) One base coin, equal weights on the observed small amounts; no certain source for the nearby Swooper, housing and potion drops."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) XP follows the local field level band."
+        }
+      ]
+    },
+    {
+      "definition_id": 944731,
+      "coins": 1,
+      "job_xp": 10,
+      "loot": {
+        "table": "shore-cray",
+        "percent": 100
+      },
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "USbT8xq59VY 798, 820, 874–876: individual 2, 1 and 3 coin lines during shore combat."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) One base coin, equal weights on the observed small amounts; no certain source for the nearby Swooper, housing and potion drops."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) XP follows the local field level band."
+        }
+      ]
+    },
+    {
+      "definition_id": 3936,
+      "coins": 4,
+      "job_xp": 10,
+      "loot": {
+        "table": "robgoblin-shiny",
+        "percent": 100
+      },
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "Bcja1dF01z4 4:42–4:44: Robgoblin Kaboomer defeat followed by one Robgoblin Shiny. Also 9:00, 16:46."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) One per credited field kill; exact odds unknown. Keep the level 3 Scrap Yard camp’s usual 4 coins and 10 job XP."
+        }
+      ]
+    },
+    {
       "definition_id": 3156,
       "coins": 2,
       "job_xp": 5,
@@ -87,13 +175,96 @@
       ]
     },
     {
-      "definition_id": 1638,
-      "coins": 0,
-      "job_xp": 0,
+      "definition_id": 930014,
+      "coins": 7,
+      "job_xp": 25,
+      "loot": {
+        "table": "necronomicus-field",
+        "percent": 100
+      },
       "source": [
         {
+          "kind": "video",
+          "evidence": "VESH7sGwKkQ 230–232s, uSIHgVhmk1E 82s and ORdQRt3BlBU 472s: immediate overworld Necronomicus receipts of 8, 12 and 7 coins respectively, not a report to Shaggy."
+        },
+        {
           "kind": "reconstructed",
-          "evidence": "(R) Thugawug Fumbler (definition 1638) is a quest-gated kill target (F722, review of T699): its defeat reports to the quest and pays no field coins or job XP, so the quest actor cannot be farmed on its respawn. Local policy, not recovered 2014 reward data."
+          "evidence": "(R) Pay the common 7 coins and roll one observed field pairing per credited player; the helm adds 1 and the bandana adds 5. Keep 25 job XP from the local level 9–13 band for internal level 13, subject to the active job's per-kill rate. Neither XP nor drop odds were recovered."
+        }
+      ]
+    },
+    {
+      "definition_id": 930043,
+      "coins": 18,
+      "job_xp": 15,
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "r3jxLZdlBWI 06:20–06:22: 18 coins at the outdoor defeat, before the Glugmort report."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Assign the field receipt to Stompenmugg and keep band XP. A beanie in the same frame does not establish a guaranteed drop."
+        }
+      ]
+    },
+    {
+      "definition_id": 944714,
+      "coins": 10,
+      "job_xp": 10,
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "U64bIZ85IKI 0:20–0:24: a fresh 10 coins as Lieutenant Buzzuz falls and Return to Sergeant Larkspur appears. The 2-coin line was already present."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Match the visible Power Hour receipt directly, keep band XP. Separate from the report; no inference about unboosted rates."
+        }
+      ]
+    },
+    {
+      "definition_id": 944715,
+      "coins": 2,
+      "job_xp": 10,
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "U64bIZ85IKI 8:28–8:32 and 8:38–8:40: 2-coin receipts with Bandit Patrolman progress at 3/8, 4/8 and 5/8."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Use the observed field amount per credited kill under the current deterministic payout rule, not a recovered drop chance or an instance reward. Keep band XP."
+        }
+      ]
+    },
+    {
+      "definition_id": 944726,
+      "coins": 6,
+      "job_xp": 10,
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "5CrGZCfhAXE 32–34 and 56–58, FyAKJ7rbWvc 304–318: separate 6-coin lines among the Fairy Cultists. The Initiates at the threshold pay 2 (FyAKJ7rbWvc 132–134 and 184–186)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Match the visible Power Hour receipts with the local fixed field payout, not an inferred base amount, global boost or battle prize. Keep band XP."
+        }
+      ]
+    },
+    {
+      "definition_id": 944727,
+      "coins": 8,
+      "job_xp": 15,
+      "source": [
+        {
+          "kind": "video",
+          "evidence": "FyAKJ7rbWvc 258, 290, 304: 8-coin receipts on Monsterous Necrowart defeats with the double-coin HUD."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Local fixed receipt, ordinary band XP. No override for the mixed Mini pack."
         }
       ]
     },

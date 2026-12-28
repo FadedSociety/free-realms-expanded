@@ -19,6 +19,7 @@
 //!   | harvesting win (`Gameplay::apply_type8` -> `npc_minigame_win`) | 111 and each region | `harvesting.json` `games[].game_id` |
 //!   | mail sorting win (`Gameplay::apply_type8` -> `npc_minigame_win`) | each town | `mail_sorting.json` `games[].game_id` (L934) |
 //!   | checkers win (`Gameplay::handle_checkers` -> `npc_minigame_win`) | 21 | `checkers::GAME_ID` (L934) |
+//!   | Snowball Fighting (either team at 80 hits) | 733 | `snowfight::GAME` (finish only) |
 //!   | paid fishing catch (`Gameplay::handle_fishing`) | spot game id | `fishing_spots.json` `spots[].game_id` |
 //!   | kart claim (`Gameplay::handle_kart_entry`/tick) | entered row id (28, 628-634) | `KartGateway::minigame_ids` (`kart_gates.json` + the playable `kart_rows.json` rows) |
 //!   | finished derby (`Gameplay::pay_derby_completion`) | entered row id | `DerbyGateway::rows` (`derby_entry.json` default + `derby_rows.json`) |
@@ -352,6 +353,7 @@ impl Targets {
         // L934: the checkers table is always on (`portal_games::games`); a won game's 39/18
         // carries the measured time and a zero score, like chess.
         targets.producer(checkers::GAME_ID as u32, [MinigameFact::Elapsed]);
+        targets.producer(osfr_tools::snowfight::GAME, []);
 
         // `Gameplay::load` merges the optional catalogue under the same root.
         // A shipped tree keeps them in `data/release`, beside the `data/content` this root names.
@@ -524,6 +526,13 @@ impl Targets {
             self.dungeons.insert(id);
             for objective in fight["objectives"].as_array().into_iter().flatten() {
                 if let Some(goal) = objective["id"].as_str() {
+                    self.fight_goals.insert((id, goal.to_owned()));
+                }
+            }
+            for action in fight["script"].as_array().into_iter().flatten()
+                .flat_map(|row| row["do"].as_array().into_iter().flatten())
+            {
+                if let Some(goal) = action["quest_goal"]["id"].as_str() {
                     self.fight_goals.insert((id, goal.to_owned()));
                 }
             }

@@ -8,6 +8,10 @@
 //! `fisherman_entry_chain.rs`); opcode-31 reader `0x008e4ae0` (`src/zone_transition.rs`);
 //! family-39 lifecycle `0x009bdc60` and the 138 shapes in `support/fishing_packets.rs`.
 
+#[path = "common/gateway_vendor.rs"]
+mod gateway_vendor;
+#[path = "common/melee_pose.rs"]
+pub mod melee_pose;
 #[path = "support/fishing_packets.rs"]
 mod fishing_packets;
 #[path = "../src/bin/osfr_gateway/fishing_fixtures.rs"]
@@ -38,8 +42,9 @@ const SELVI: u64 = 9_000_000_194;
 const REED: u64 = 9_000_000_181;
 /// Lila Darklure: Darklit Lagoon (hole 560; uncached in [`Content::uncached`]), drawable.
 const LILA: u64 = 9_000_000_377;
-/// Big J: Wintery Basin (spot 600, hole 564, scene cached). The native check arrived here.
-const BIG_J: u64 = 9_000_000_024;
+/// Wintery Basin (spot 600): the captain’s drawn actor and its distinct quest key.
+const CAPTAIN: u64 = 100_000_003_697;
+const SIGMUNDR: u64 = 9_500_005_569;
 const WINTER: u32 = 564;
 // L933: each hole's arrival point next to its schools; Rainbow Lake is the pond scene 563.
 const WINTER_SPAWN: [f32; 3] = [345.0, 0.48, 259.0];
@@ -318,6 +323,179 @@ fn go_fish_at_a_cached_hole_zones_in_starts_after_the_load_and_comes_back_once()
 }
 
 #[test]
+fn shallows_market_only_opens_between_casts_in_reeds_scene() {
+    const GUPPIE: u64 = 9_000_000_101;
+    const VICK: u64 = 9_000_000_229;
+    const JONAH: u64 = 9_000_000_117;
+    let content = Content::new();
+    // The opening snapshot predates lures. Exercise the same definitions and prices as players.
+    fs::copy(manifest().join("data/release/item-table.json"), content.0.join("item-table.json")).unwrap();
+    let mut state = content.game().state();
+    state.inventory.coins = 1_000;
+    let mut game = Gameplay::load(&content.0, Some(state)).unwrap();
+    game.take_shared_fields().expect("shared continent");
+    let here = in_scene(562, guide_position(GUPPIE));
+    let click = npc(8, GUPPIE, None);
+    let menu = |game: &mut Gameplay, at: &CharacterState, now| {
+        let response = game.handle_in_world(&click, at, now).unwrap();
+        fish_option(&response.replies, 30_139)
+    };
+    let outside = in_scene(0, here.position);
+    assert_eq!(menu(&mut game, &outside, 900), None);
+    let trip = go_fish(&mut game, REED, &at(REED), 1_000);
+    let scene = trip.scene_zoning.unwrap();
+    assert_eq!((scene.scene.as_str(), scene.id), ("sg_fishing_stream", 562));
+    let arrival = in_scene(562, scene.position[..3].try_into().unwrap());
+    let loaded = game.initialize_world(&arrival, 2_000).unwrap();
+    let instance = offer_instance(&loaded.replies);
+    assert_eq!(menu(&mut game, &here, 2_100), None, "before Go");
+    game.handle_in_world(&lifecycle(5, instance), &arrival, 3_000).unwrap();
+    assert_eq!(menu(&mut game, &here, 3_050), None, "before registration");
+    game.handle_in_world(&register(ACTOR), &arrival, 3_100).unwrap();
+    assert_eq!(menu(&mut game, &arrival, 3_150), None, "out of reach");
+    let mut seen = std::collections::BTreeMap::new();
+    for (key, model) in [(JONAH, 1585), (VICK, 647), (GUPPIE, 443)] {
+        let at = in_scene(562, guide_position(key));
+        let packets = game.update_npc_visibility(&at).unwrap();
+        for add in packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0])) {
+            let actor = osfr_tools::startup_world::parse_add_npc(add).unwrap();
+            assert!(seen.insert(actor.actor_id, actor.model_id).is_none());
+        }
+        assert_eq!(seen.get(&key), Some(&model));
+        let clicked = game.handle_in_world(&npc(8, key, None), &at, 3_200).unwrap();
+        assert!(starts(&clicked.replies, &[26, 0, 9, 0]), "{key}");
+    }
+    let option = menu(&mut game, &here, 3_300).unwrap();
+    let open = npc(10, GUPPIE, Some(option));
+    let shop = game.handle_in_world(&open, &here, 3_400).unwrap();
+    let window = shop.replies.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
+    let stock = osfr_tools::npc_interaction::decode_coin_merchant_list_165_10(window).unwrap();
+    assert!(stock.entries.iter().any(|entry| entry.item_id == 68_155), "Frostflies");
+    let buy = gateway_vendor::coin_buy_packet(GUPPIE, stock.fields[0], 68_155, 1);
+    let balance = |game: &Gameplay| {
+        let bag = game.inventory_state();
+        (bag.coins, gateway_vendor::count_definition(bag, 68_155))
+    };
+    let (coins, lures) = balance(&game);
+    game.handle_in_world(&buy, &arrival, 3_410).unwrap();
+    assert_eq!(balance(&game), (coins, lures), "out-of-range purchase");
+    game.handle_in_world(&buy, &here, 3_420).unwrap();
+    let paid = balance(&game);
+    assert_eq!(paid, (coins - 50, lures + 1));
+    game.tick(&here, 3_500).unwrap();
+    let cast = game.handle_in_world(&cast_at(ACTOR, here.position, 5.0), &here, 3_600).unwrap();
+    assert!(starts(&cast.replies, &[138, 0, 8, 0]));
+    assert_eq!(menu(&mut game, &here, 3_650), None, "line out");
+    game.handle_in_world(&buy, &here, 3_660).unwrap();
+    assert_eq!(balance(&game), paid, "casting closes the vendor");
+    let end = game.handle_in_world(&lifecycle(6, instance), &here, 3_700).unwrap();
+    assert!(end.scene_zoning.is_some());
+    assert_eq!(menu(&mut game, &outside, 3_800), None, "no world copy");
+    game.handle_in_world(&buy, &outside, 3_850).unwrap();
+    assert_eq!(balance(&game), paid, "purchase survives, shop session does not");
+    let stale = game.handle_in_world(&open, &outside, 3_900).unwrap();
+    assert!(!starts(&stale.replies, &[165, 0, 10, 0]));
+}
+
+#[test]
+fn derek_walks_and_answers_only_at_his_current_position_in_each_shallows_visit() {
+    const DEREK: u64 = 9_500_000_783;
+    const ROUTE: &[(u64, [f32; 3])] = include!("../data/content/shallows_walk.in");
+    const LOAD: u64 = 2_000;
+
+    let added = |packets: &[Vec<u8>]| {
+        packets.iter()
+            .filter_map(|p| osfr_tools::startup_world::parse_add_npc(p).ok())
+            .find(|npc| npc.actor_id == DEREK)
+            .expect("Derek enters view")
+    };
+    let movement = |packets: &[Vec<u8>]| {
+        packets.iter().filter_map(|p| melee_pose::pose(p)).find(|p| p.0 == DEREK)
+    };
+    let base = |packets: &[Vec<u8>]| {
+        packets.iter()
+            .find(|p| {
+                p.starts_with(&[35, 0, 8, 0]) && p[4..12] == DEREK.to_le_bytes() && p[20] & 1 != 0
+            })
+            .map(|p| i32::from_le_bytes(p[12..16].try_into().unwrap()))
+    };
+    let click = npc(8, DEREK, None);
+    let menu = |game: &mut Gameplay, player: &CharacterState, now| {
+        let out = game.handle_in_world(&click, player, now).unwrap();
+        fish_option(&out.replies, 3_300) // Talk
+    };
+    let start = in_scene(562, ROUTE[0].1);
+    let visit = |game: &mut Gameplay, load: u64| {
+        let trip = go_fish(game, REED, &at(REED), load - 1_000);
+        let scene = trip.scene_zoning.unwrap();
+        assert_eq!(scene.id, 562);
+        let arrival = in_scene(562, scene.position[..3].try_into().unwrap());
+        let loaded = game.initialize_world(&arrival, load).unwrap();
+        game.update_npc_visibility(&arrival).unwrap();
+        let instance = offer_instance(&loaded.replies);
+        game.handle_in_world(&lifecycle(5, instance), &arrival, load).unwrap();
+        game.handle_in_world(&register(ACTOR), &arrival, load).unwrap();
+        let spawn = added(&game.update_npc_visibility(&start).unwrap());
+        assert_eq!(&spawn.position[..3], &start.position);
+        assert_eq!(spawn.animation_id, 1, "standing before departure");
+        (instance, arrival)
+    };
+
+    let content = Content::new();
+    for shared in [false, true] {
+        let mut game = content.game();
+        if shared {
+            game.take_shared_fields().expect("shared continent");
+        }
+        let (instance, arrival) = visit(&mut game, LOAD);
+        // A stationary viewer sees a walk, not a jump from one waypoint to the next.
+        let leg = ROUTE.windows(2).find(|leg| leg[1].0 >= 2_000).unwrap();
+        let ((from_ms, from), (to_ms, to)) = (leg[0], leg[1]);
+        let step = game.tick(&start, LOAD + (from_ms + to_ms) / 2).unwrap();
+        assert_eq!(base(&step.replies), Some(2), "walking, shared={shared}");
+        let (_, position, facing) = movement(&step.replies).expect("Derek moves");
+        for i in 0..3 {
+            assert!((position[i] - (from[i] + to[i]) / 2.0).abs() < 0.01);
+        }
+        melee_pose::assert_facing(position, facing, to);
+
+        // Leaving sight suppresses 125, but does not pause the walk or reset the next AddNpc.
+        let gone = game.update_npc_visibility(&arrival).unwrap();
+        assert!(gone.iter().any(|p| p.starts_with(&[35, 0, 3, 0]) && p[6..14] == DEREK.to_le_bytes()));
+        let hidden = game.tick(&arrival, LOAD + to_ms).unwrap();
+        assert!(movement(&hidden.replies).is_none());
+        let dock = in_scene(562, to);
+        let back = added(&game.update_npc_visibility(&dock).unwrap());
+        assert_eq!(&back.position[..3], &to);
+        let talk = npc(10, DEREK, Some(menu(&mut game, &dock, LOAD + to_ms).unwrap()));
+
+        // No intervening tick: even the previously offered choice must recheck reach.
+        let &(elapsed, there) = ROUTE.iter().min_by_key(|(ms, _)| ms.abs_diff(30_000)).unwrap();
+        let now = LOAD + elapsed;
+        let stale = game.handle_in_world(&talk, &dock, now - 1_000).unwrap();
+        assert!(!starts(&stale.replies, &[26, 0, 3, 0]) && !starts(&stale.replies, &[49, 0, 1, 0]));
+        let moved = game.tick(&dock, now).unwrap();
+        assert_eq!(movement(&moved.replies).expect("still in view").1, there);
+        assert_eq!(menu(&mut game, &start, now), None, "no Talk at the old dock");
+        let nearby = in_scene(562, there);
+        game.update_npc_visibility(&nearby).unwrap();
+        let choice = menu(&mut game, &nearby, now).expect("Talk beside Derek");
+        let answer = game.handle_in_world(&npc(10, DEREK, Some(choice)), &nearby, now).unwrap();
+        assert!(starts(&answer.replies, &[26, 0, 3, 0]));
+
+        let quit = game.handle_in_world(&lifecycle(6, instance), &nearby, now + 100).unwrap();
+        assert_eq!(quit.scene_zoning.unwrap().id, 0);
+        assert_eq!(base(&quit.replies), Some(1), "standing on exit");
+        let outside = in_scene(0, there);
+        game.update_npc_visibility(&outside).unwrap();
+        assert!(movement(&game.tick(&outside, now + 200).unwrap().replies).is_none());
+        assert_eq!(menu(&mut game, &outside, now + 300), None, "no continent copy");
+        assert_eq!(menu(&mut game, &start, now + 400), None, "zone 562 without a visit");
+        visit(&mut game, now + 2_000);
+    }
+}
+
+#[test]
 fn the_hole_round_has_no_leash_casts_from_the_player_and_ends_with_its_scene() {
     let content = Content::new();
     let mut game = content.game();
@@ -345,14 +523,14 @@ fn the_hole_round_has_no_leash_casts_from_the_player_and_ends_with_its_scene() {
     assert!(game.tick(&at(SELVI), 4_400).unwrap().scene_zoning.is_none());
 }
 
-/// The native check's hole: Go fish! at Big J zones into Wintery Basin, Go starts the round,
+/// Go fish! at the captain zones into Wintery Basin, Go starts the round,
 /// registration answers with that area's fish in both the model list packet (138/3) and the
 /// Fish Finder update (138/4), and a cast from the spawn is accepted.
 #[test]
 fn wintery_basin_arrival_lists_its_fish_and_accepts_a_cast() {
     let content = Content::new();
     let mut game = content.game();
-    let out = go_fish(&mut game, BIG_J, &at(BIG_J), 1_000);
+    let out = go_fish(&mut game, CAPTAIN, &at(SIGMUNDR), 1_000);
     let scene = out.scene_zoning.expect("a cached hole zones the player in");
     assert_eq!(
         (scene.scene.as_str(), scene.id),

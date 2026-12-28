@@ -180,6 +180,28 @@ impl EncounterEngine {
         self.state.active.as_ref().map(|a| a.phase.clone())
     }
 
+    /// Status clocks and reactive abilities always belong to the victim.
+    pub(super) fn react_to_incoming(&mut self, hit: &IncomingHit, position: [f32; 3], now_ms: u64,
+        out: &mut EncounterOutcome) -> io::Result<()> {
+        if self.god || self.state.player_health == 0 || now_ms < self.fight_state.guarded_until {
+            return Ok(());
+        }
+        for rider in &hit.riders {
+            let push = (rider.knockback > 0.).then_some(Knockback {
+                attacker: hit.attacker, position, metres: rider.knockback,
+            });
+            if self.apply_status_with_push(hit.victim, &rider.status, rider.ms, now_ms, out, push)
+                && rider.tick_ms > 0 && hit.damage > 0
+            {
+                self.skills.kit.book.start_poison(rider, hit.damage, now_ms);
+            }
+        }
+        if hit.damage > 0 {
+            self.react_to_hit(hit.attacker, hit.damage, position, now_ms, out)?;
+        }
+        Ok(())
+    }
+
     /// Drain only this member's hits. Others are consumed during their own shared arena loan.
     pub(crate) fn react_to_arena_hits(&mut self, now_ms: u64, out: &mut EncounterOutcome) -> io::Result<()> {
         let victim = self.arena.acting.unwrap_or_else(|| self.solo_guid());
@@ -187,22 +209,8 @@ impl EncounterEngine {
             return Ok(());
         };
         let mut hits = std::mem::take(&mut self.arena.incoming);
-        if !self.god && self.state.player_health > 0 && now_ms >= self.fight_state.guarded_until {
-            for hit in hits.iter().filter(|h| h.victim == victim) {
-                for rider in &hit.riders {
-                    let push = (rider.knockback > 0.).then_some(Knockback {
-                        attacker: hit.attacker, position, metres: rider.knockback,
-                    });
-                    if self.apply_status_with_push(victim, &rider.status, rider.ms, now_ms, out, push)
-                        && rider.tick_ms > 0 && hit.damage > 0
-                    {
-                        self.skills.kit.book.start_poison(rider, hit.damage, now_ms);
-                    }
-                }
-                if hit.damage > 0 {
-                    self.react_to_hit(hit.attacker, hit.damage, position, now_ms, out)?;
-                }
-            }
+        for hit in hits.iter().filter(|h| h.victim == victim) {
+            self.react_to_incoming(hit, position, now_ms, out)?;
         }
         hits.retain(|h| h.victim != victim);
         self.arena.incoming = hits;

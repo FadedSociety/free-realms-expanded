@@ -20,11 +20,8 @@
   "place": {
     "zone": 1240,
     "arena": "sh_random_encounter_01",
-    "arrive": [
-      127.55,
-      0.31,
-      142.14
-    ],
+    "arrive": [125, -0.672, 206],
+    "heading": [0.56, 0, -0.828],
     "exit_door": [
       131.53,
       1.63,
@@ -50,176 +47,227 @@
       "name": "Crafty Robgoblin",
       "name_id": 420583,
       "model_id": 1935,
-      "rank": "normal"
+      "nameplate": "hidden",
+      "rank": "normal",
+      "max_health": 250,
+      "damage": 11,
+      "tags": ["snow_army"],
+      "behaviour": {"chase_limit": 11, "attack_ms": 2300}
+    },
+    "robgoblin_builder": {
+      "definition_id": 1402804,
+      "name": "Robgoblin Builder",
+      "name_id": 420570,
+      "model_id": 1928,
+      "nameplate": "hidden",
+      "rank": "normal",
+      "max_health": 250,
+      "damage": 11,
+      "tags": ["snow_army"],
+      "behaviour": {"chase_limit": 9, "attack_ms": 2300}
     },
     "evil_snowman": {
       "definition_id": 1402802,
       "name": "Evil Snowman",
       "name_id": 422981,
       "model_id": 140,
-      "rank": "normal"
+      "nameplate": "normal",
+      "rank": "tough",
+      "damage": 17,
+      "tags": ["snow_army"],
+      "death_effect_id": 15799,
+      "behaviour": {"chase_limit": 9, "attack_ms": 2300}
+    },
+    "supply_crate": {
+      "definition_id": 1402803,
+      "name": "Supply Crate",
+      "name_id": 77374,
+      "model_id": 84,
+      "scale": 1,
+      "nameplate": "normal",
+      "rank": "object",
+      "side": "enemy",
+      "max_health": 200,
+      "target_radius": 0.5,
+      "death_effect_id": 16317,
+      "behaviour": {"mode": "stationary", "stance": {"move": "hold", "attack": null}}
     }
   },
-  "actors": {},
+  "actors": {
+    "a_entry_1": {"definition": "crafty_robgoblin", "at": [141, -0.471, 176], "heading": -0.43},
+    "a_entry_2": {"definition": "crafty_robgoblin", "at": [142.7, -0.293, 173.8], "heading": -0.55},
+    "a_entry_3": {"definition": "crafty_robgoblin", "at": [145.2, -0.314, 173.2], "heading": -0.8},
+    "a_entry_4": {"definition": "crafty_robgoblin", "at": [148, -0.347, 173.8], "heading": -0.72},
+    "a_entry_5": {"definition": "crafty_robgoblin", "at": [149.5, -0.315, 176.1], "heading": -0.64},
+    "a_entry_6": {"definition": "crafty_robgoblin", "at": [148, -0.74, 178.4], "heading": -0.78},
+    "a_entry_7": {"definition": "crafty_robgoblin", "at": [145, -0.841, 178.8], "heading": -0.6},
+    "a_entry_8": {"definition": "crafty_robgoblin", "at": [142.4, -0.981, 178.5], "heading": -0.52},
+
+    "b_pine_1": {"definition": "robgoblin_builder", "at": "pine_parts", "heading": 1.35},
+    "b_pine_2": {"definition": "robgoblin_builder", "at": [165.1, 0.759, 178.6], "heading": 0.51},
+    "b_pine_3": {"definition": "robgoblin_builder", "at": [168.7, 1.446, 179.1], "heading": -0.53},
+    "b_pine_4": {"definition": "robgoblin_builder", "at": [170.5, 0.877, 182.3], "heading": -1.66},
+    "b_pine_5": {"definition": "robgoblin_builder", "at": [166, 0.424, 185.4], "heading": 2.86},
+    "b_pine_snow": {"definition": "evil_snowman", "at": "pine", "heading": -1.83},
+
+    "c_ridge_1": {"definition": "crafty_robgoblin", "at": [172, 1.328, 154], "heading": -0.89},
+    "c_ridge_2": {"definition": "crafty_robgoblin", "at": [174, 1.157, 156.3], "heading": -0.81},
+    "c_ridge_3": {"definition": "crafty_robgoblin", "at": [175.8, 0.943, 158.4], "heading": -0.77},
+    "c_ridge_4": {"definition": "crafty_robgoblin", "at": [177.6, 0.694, 160.3], "heading": -0.94},
+    "c_ridge_5": {"definition": "crafty_robgoblin", "at": [175.6, 1.609, 151.4], "heading": -0.82},
+    "c_ridge_6": {"definition": "crafty_robgoblin", "at": [177.6, 1.633, 153.8], "heading": -0.85},
+    "c_ridge_7": {"definition": "crafty_robgoblin", "at": [179.5, 1.425, 156], "heading": -0.78},
+    "c_ridge_8": {"definition": "crafty_robgoblin", "at": [181, 1.129, 158.3], "heading": -0.9},
+
+    "d_rock_1": {"definition": "robgoblin_builder", "at": "rock_parts", "heading": 0.75},
+    "d_rock_2": {"definition": "robgoblin_builder", "at": [151.9, 0.9, 155.7], "heading": 1.74},
+    "d_rock_3": {"definition": "robgoblin_builder", "at": [155.1, 1.712, 158.6], "heading": 2.9},
+    "d_rock_4": {"definition": "robgoblin_builder", "at": [158.6, 1.553, 157.8], "heading": -2.39},
+    "d_rock_5": {"definition": "robgoblin_builder", "at": [159.7, 1.414, 153.4], "heading": -1.16},
+    "d_rock_snow": {"definition": "evil_snowman", "at": "rock", "heading": 0.41},
+
+    "e_high_1": {"definition": "robgoblin_builder", "at": "high_parts", "heading": 2.09},
+    "e_high_2": {"definition": "robgoblin_builder", "at": [184.5, 0.63, 170.2], "heading": 1.1},
+    "e_high_3": {"definition": "robgoblin_builder", "at": [188.6, 1.09, 168.2], "heading": -0.16},
+    "e_high_4": {"definition": "robgoblin_builder", "at": [191.4, 1.423, 171.8], "heading": -1.51},
+    "e_high_5": {"definition": "robgoblin_builder", "at": [190, 1.52, 175.2], "heading": -2.58},
+    "e_high_snow": {"definition": "evil_snowman", "at": "high", "heading": -1.9},
+
+    "f_pass_1": {"definition": "robgoblin_builder", "at": "pass_parts", "heading": 1.33},
+    "f_pass_2": {"definition": "robgoblin_builder", "at": [151.5, 1.237, 126.5], "heading": 0.4},
+    "f_pass_3": {"definition": "robgoblin_builder", "at": [154.8, 0.899, 126.9], "heading": -0.53},
+    "f_pass_4": {"definition": "robgoblin_builder", "at": [156.5, 1.416, 130.5], "heading": -1.71},
+    "f_pass_5": {"definition": "robgoblin_builder", "at": [154, 1.799, 133.5], "heading": -2.86},
+    "f_pass_snow": {"definition": "evil_snowman", "at": "pass", "heading": -0.5},
+
+    "g_cliff_1": {"definition": "robgoblin_builder", "at": "cliff_parts", "heading": 1.28},
+    "g_cliff_2": {"definition": "robgoblin_builder", "at": [123, 2.274, 116.8], "heading": 0.3},
+    "g_cliff_3": {"definition": "robgoblin_builder", "at": [126.2, 2.178, 117.6], "heading": -0.74},
+    "g_cliff_4": {"definition": "robgoblin_builder", "at": [127.4, 2.952, 121], "heading": -1.86},
+    "g_cliff_5": {"definition": "robgoblin_builder", "at": [124, 3.565, 124], "heading": 3.14},
+    "g_cliff_6": {"definition": "robgoblin_builder", "at": [120.8, 2.822, 122.7], "heading": 2.27},
+    "g_cliff_snow": {"definition": "evil_snowman", "at": "cliff", "heading": 0.85},
+
+    "h_low_1": {"definition": "robgoblin_builder", "at": "low_parts", "heading": 1.16},
+    "h_low_2": {"definition": "robgoblin_builder", "at": [118.7, 1.223, 142.6], "heading": 0.37},
+    "h_low_3": {"definition": "robgoblin_builder", "at": [122.1, 1.359, 143.1], "heading": -0.63},
+    "h_low_4": {"definition": "robgoblin_builder", "at": [123.6, 1.067, 147.5], "heading": -1.97},
+    "h_low_5": {"definition": "robgoblin_builder", "at": [119, 0.572, 149.4], "heading": 2.86},
+    "h_low_snow": {"definition": "evil_snowman", "at": "low", "heading": 2.51},
+
+    "i_bank_1": {"definition": "crafty_robgoblin", "at": [106.5, 1.427, 163.2], "heading": 2.08},
+    "i_bank_2": {"definition": "crafty_robgoblin", "at": [109, 1.302, 163.5], "heading": 2.16},
+    "i_bank_3": {"definition": "crafty_robgoblin", "at": [111.5, 1.105, 164], "heading": 2.03},
+    "i_bank_4": {"definition": "crafty_robgoblin", "at": [114.1, 0.754, 164.6], "heading": 2.12},
+    "i_bank_5": {"definition": "crafty_robgoblin", "at": [107.5, 0.886, 166.5], "heading": 2.15},
+    "i_bank_6": {"definition": "crafty_robgoblin", "at": [110, 0.645, 166.8], "heading": 2.05},
+    "i_bank_7": {"definition": "crafty_robgoblin", "at": [112.5, 0.372, 167.3], "heading": 2.18},
+    "i_bank_8": {"definition": "crafty_robgoblin", "at": [115, 0.165, 167.8], "heading": 2.11},
+
+    "supply_pine_1": {"definition": "supply_crate", "at": [166.1, 0.72, 168.1], "heading": 0.62},
+    "supply_pine_2": {"definition": "supply_crate", "at": [167.5, 1.133, 170.2], "heading": -0.27},
+    "supply_pine_3": {"definition": "supply_crate", "at": [168.7, 1.383, 168.4], "heading": 0.21},
+    "supply_rock_1": {"definition": "supply_crate", "at": [145.2, 0.812, 153.6], "heading": 0.14},
+    "supply_rock_2": {"definition": "supply_crate", "at": [145.4, 0.579, 156], "heading": -0.32},
+    "supply_rock_3": {"definition": "supply_crate", "at": [147.1, 0.419, 154.7], "heading": 0.68},
+    "supply_high_1": {"definition": "supply_crate", "at": [182.5, 1.387, 156.4], "heading": 0.3},
+    "supply_high_2": {"definition": "supply_crate", "at": [184.4, 1.46, 157.8], "heading": -0.49},
+    "supply_high_3": {"definition": "supply_crate", "at": [182.4, 1.231, 159.2], "heading": -0.13},
+    "supply_pass_1": {"definition": "supply_crate", "at": [145, 2.454, 122.1], "heading": -0.22},
+    "supply_pass_2": {"definition": "supply_crate", "at": [143.3, 2.163, 123.3], "heading": 0.39},
+    "supply_pass_3": {"definition": "supply_crate", "at": [145.8, 2.192, 124.3], "heading": 0.75},
+    "supply_cliff_1": {"definition": "supply_crate", "at": [129, 1.267, 114.3], "heading": 0.42},
+    "supply_cliff_2": {"definition": "supply_crate", "at": [131.4, 1.282, 114.1], "heading": -0.17},
+    "supply_cliff_3": {"definition": "supply_crate", "at": [130.2, 1.542, 116.2], "heading": 0.02},
+    "supply_low_1": {"definition": "supply_crate", "at": [109.1, 1.543, 141.8], "heading": 0.23},
+    "supply_low_2": {"definition": "supply_crate", "at": [111.6, 1.701, 141.3], "heading": -0.09},
+    "supply_low_3": {"definition": "supply_crate", "at": [110.9, 1.202, 143.5], "heading": -0.39}
+  },
   "points": {
-    "builders": [
-      [
-        129.46,
-        1.05,
-        112.22
-      ],
-      [
-        113.9,
-        1.88,
-        137.14
-      ],
-      [
-        124.17,
-        2.4,
-        117.88
-      ]
-    ],
-    "guards": [
-      [
-        116.21,
-        0.07,
-        174.44
-      ],
-      [
-        142.39,
-        -0.3,
-        173.95
-      ]
-    ],
-    "snowmen": [
-      [
-        120.46,
-        -0.73,
-        179.87
-      ],
-      [
-        98.52,
-        1.46,
-        152.97
-      ]
-    ],
-    "last": [
-      [
-        145.4,
-        -1.22,
-        180.07
-      ],
-      [
-        162.51,
-        0.01,
-        169.12
-      ],
-      [
-        165.98,
-        0.67,
-        168.33
-      ]
-    ]
+    "pine_parts": [[162.6, 0.083, 181]],
+    "pine": [[167, 0.86, 182]],
+    "rock_parts": [[153, 1.057, 151.8]],
+    "rock": [[156, 1.464, 155]],
+    "high_parts": [[184.5, 0.603, 174]],
+    "high": [[188, 1.131, 172]],
+    "pass_parts": [[149, 1.714, 129]],
+    "pass": [[153, 1.899, 130]],
+    "cliff_parts": [[120.6, 2.493, 119]],
+    "cliff": [[124, 2.723, 120]],
+    "low_parts": [[116.8, 0.855, 144.6]],
+    "low": [[120, 1.133, 146]]
   },
-  "waves": [
-    {
-      "id": "w1",
-      "when": {
-        "fight_started": {
-          "after_ms": 1500
-        }
-      },
-      "spawn": [
-        {
-          "definition": "crafty_robgoblin",
-          "count": 5,
-          "at": "builders"
-        }
-      ]
-    },
-    {
-      "id": "w2",
-      "when": {
-        "wave_left": {
-          "wave": "w1",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "crafty_robgoblin",
-          "count": 5,
-          "at": "guards"
-        }
-      ]
-    },
-    {
-      "id": "w3",
-      "when": {
-        "wave_left": {
-          "wave": "w2",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "evil_snowman",
-          "tags": ["first_roar"],
-          "at": "snowmen"
-        },
-        {
-          "definition": "evil_snowman",
-          "count": 4,
-          "at": "snowmen"
-        }
-      ]
-    },
-    {
-      "id": "w4",
-      "when": {
-        "wave_left": {
-          "wave": "w3",
-          "left": 0
-        }
-      },
-      "spawn": [
-        {
-          "definition": "evil_snowman",
-          "tags": ["last_roar"],
-          "at": "last"
-        },
-        {
-          "definition": "evil_snowman",
-          "count": 4,
-          "at": "last"
-        }
-      ]
-    }
-  ],
+  "waves": [],
   "objectives": [
     {
       "id": "waves",
       "kind": "defeat",
       "text_id": 422975,
-      "target": {
-        "all_waves": true
-      },
+      "target": {"tag": "snow_army"},
       "primary": true
     }
   ],
   "script": [
-    {
-      "id": "roar_1",
-      "when": {"wave_left": {"wave": "w3", "left": 5}},
-      "once": true,
-      "do": [{"say": {"text_id": 423002, "how": "red"}, "on": "first_roar"}]
-    },
-    {
-      "id": "roar_2",
-      "when": {"wave_left": {"wave": "w4", "left": 5}},
-      "once": true,
-      "do": [{"say": {"text_id": 423002, "how": "red"}, "on": "last_roar"}]
-    }
+    {"id": "in_pieces", "when": {"fight_started": {"after_ms": 250}}, "once": true, "do": [
+      {"on": "kind:evil_snowman", "animation": {"id": 1152}}
+    ]},
+    {"id": "pine_parts", "when": {"player_within": {"point": "pine_parts", "m": 17}}, "once": true, "do": [
+      {"on": "actor:b_pine_1", "say": {"text_id": 422995}},
+      {"on": "actor:b_pine_2", "say": {"text_id": 422990}},
+      {"on": "actor:b_pine_snow", "effect": {"id": 5236}, "wait_ms": 500}
+    ]},
+    {"id": "roar_1", "when": {"player_within": {"point": "pine", "m": 11}}, "once": true, "do": [
+      {"on": "actor:b_pine_5", "say": {"text_id": 422994}},
+      {"on": "actor:b_pine_snow", "animation": {"id": 1403}},
+      {"on": "actor:b_pine_snow", "say": {"text_id": 423002, "how": "red"}, "wait_ms": 500}
+    ]},
+    {"id": "rock_parts", "when": {"player_within": {"point": "rock_parts", "m": 17}}, "once": true, "do": [
+      {"on": "actor:d_rock_1", "say": {"text_id": 422989}},
+      {"on": "actor:d_rock_snow", "effect": {"id": 5236}, "wait_ms": 500}
+    ]},
+    {"id": "roar_2", "when": {"player_within": {"point": "rock", "m": 11}}, "once": true, "do": [
+      {"on": "actor:d_rock_3", "say": {"text_id": 422993}},
+      {"on": "actor:d_rock_snow", "animation": {"id": 1403}},
+      {"on": "actor:d_rock_snow", "say": {"text_id": 423002, "how": "red"}, "wait_ms": 500}
+    ]},
+    {"id": "high_parts", "when": {"player_within": {"point": "high_parts", "m": 17}}, "once": true, "do": [
+      {"on": "actor:e_high_1", "say": {"text_id": 422990}},
+      {"on": "actor:e_high_snow", "effect": {"id": 5236}, "wait_ms": 500}
+    ]},
+    {"id": "roar_3", "when": {"player_within": {"point": "high", "m": 11}}, "once": true, "do": [
+      {"on": "actor:e_high_5", "say": {"text_id": 116200}},
+      {"on": "actor:e_high_snow", "animation": {"id": 1403}},
+      {"on": "actor:e_high_snow", "say": {"text_id": 423002, "how": "red"}, "wait_ms": 500}
+    ]},
+    {"id": "pass_parts", "when": {"player_within": {"point": "pass_parts", "m": 17}}, "once": true, "do": [
+      {"on": "actor:f_pass_1", "say": {"text_id": 422989}},
+      {"on": "actor:f_pass_snow", "effect": {"id": 5236}, "wait_ms": 500}
+    ]},
+    {"id": "roar_4", "when": {"player_within": {"point": "pass", "m": 11}}, "once": true, "do": [
+      {"on": "actor:f_pass_2", "say": {"text_id": 116200}},
+      {"on": "actor:f_pass_4", "say": {"text_id": 422993}},
+      {"on": "actor:f_pass_snow", "animation": {"id": 1403}},
+      {"on": "actor:f_pass_snow", "say": {"text_id": 423002, "how": "red"}, "wait_ms": 500}
+    ]},
+    {"id": "cliff_parts", "when": {"player_within": {"point": "cliff_parts", "m": 17}}, "once": true, "do": [
+      {"on": "actor:g_cliff_1", "say": {"text_id": 422990}},
+      {"on": "actor:g_cliff_snow", "effect": {"id": 5236}, "wait_ms": 500}
+    ]},
+    {"id": "roar_5", "when": {"player_within": {"point": "cliff", "m": 11}}, "once": true, "do": [
+      {"on": "actor:g_cliff_3", "say": {"text_id": 422994}},
+      {"on": "actor:g_cliff_4", "say": {"text_id": 116200}},
+      {"on": "actor:g_cliff_snow", "animation": {"id": 1403}},
+      {"on": "actor:g_cliff_snow", "say": {"text_id": 423002, "how": "red"}, "wait_ms": 500}
+    ]},
+    {"id": "low_parts", "when": {"player_within": {"point": "low_parts", "m": 17}}, "once": true, "do": [
+      {"on": "actor:h_low_1", "say": {"text_id": 422995}},
+      {"on": "actor:h_low_snow", "effect": {"id": 5236}, "wait_ms": 500}
+    ]},
+    {"id": "roar_6", "when": {"player_within": {"point": "low", "m": 11}}, "once": true, "do": [
+      {"on": "actor:h_low_5", "say": {"text_id": 422994}},
+      {"on": "actor:h_low_snow", "animation": {"id": 1403}},
+      {"on": "actor:h_low_snow", "say": {"text_id": 423002, "how": "red"}, "wait_ms": 500}
+    ]}
   ],
   "rewards": {
     "coins": 25,
@@ -252,23 +300,47 @@
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 4540 (icon_ui_combatstart_panelgraphic_bandofrobgoblins.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
-      "evidence": "Global.Text 422969, 422970 and 422975: Crafty Robgoblins, defeat the Robgoblins and Evil Snowmen; names 420583 and 422981. Day 3 objective 441139."
+      "evidence": "Global.Text 422969, 422970 and 422975: Crafty Robgoblins, defeat the Robgoblins and Evil Snowmen. Day 3 objective 441139. Names 420583, 420570, 422981 and 77374; builder snowball 422985–422986; speech 422989–422990, 422993–422995, 116200 and roar 423002."
     },
     {
       "kind": "capture",
       "evidence": "Starter 13063 in entrances.json: Snowhill battle starter from p12.pcap, t=546051.7, model 1935."
     },
     {
+      "kind": "reference",
+      "evidence": "Fanbyte pages/cr/Crafty_Robgoblins_FR_Battle_8402c2c0.html:5,13-16: difficulty 1, one primary Robgoblins and Evil Snowmen goal 0/61. Robgoblin Robbery Ring and Bye-Bye Supplies! are separate quests."
+    },
+    {
       "kind": "video",
-      "evidence": "rFtZwsqnERo 0:12-1:00: 20 kills, builders in groups of 5-7, repeated Evil Snowman roars in the second half, then the exit door."
+      "evidence": "SlGnBqLQDh0 0:00–0:10: populated minimap, flower triangle and eight antler guards. 0:14–0:26: red hats, parts and keep adding snow, turn on the snowman, then red roar and melee. 0:28–0:36: three Supply Crates by pine, wood burst, more antlers. 0:38–1:06: two more building sites, scattered snowman parts rising, They found us!, snow bursts."
+    },
+    {
+      "kind": "video",
+      "evidence": "SlGnBqLQDh0 1:14–1:18: three Supply Crate labels at flowered rock, damage and wood debris; tracker stays 34/61. 1:20–1:40: pass and cliff, Add more snow!, Activate the snowman!, alarm and two snowmen. 1:48–2:02: supplies by tree and low rock. 2:04–2:16: red hats, activation, antlers and last snowman; goal complete, door at 2:22."
+    },
+    {
+      "kind": "video",
+      "evidence": "rFtZwsqnERo 0:12–0:24: opposite route, antlers in two files, low rock trio, six hats at cliff. 0:26–0:38: more trios and roars; Destroy Supplies completes while fighting continues. 0:42–0:58: snowmen, battle completion, exit. HRu2Bh6EXDI 2:24: supply credit after primary goal."
+    },
+    {
+      "kind": "client",
+      "evidence": "Models.txt 1935 robgoblin_m_reindeerantlers, 1928 robgoblin_m_xmas, 140 snowman, 84 sh_crate_01. AnimationTypes.xml 1152 com_death_static_01 and 1403 com_get_up match snowman clips in rust-asset-catalog.tsv. ActorCompositeEffectDefinitions.xml 5236 snowball land, 15799 snow explosion, 16317 dust and wood (particle 22130)."
     },
     {
       "kind": "capture",
-      "evidence": "client-baseline-20261217T111035Z: fight 14028 loaded sh_random_encounter_01, four groups of five, exit reached on foot and Gingerbread Cookie awarded. Original entry under tree cover; (R) arrival from walkable snow recorded at [127.55, 0.31, 142.14]."
+      "evidence": "client-baseline-20261217T111035Z: fight 14028 loaded sh_random_encounter_01, exit reached on foot and Gingerbread Cookie awarded."
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Snow Days battle 14028. Two packs of five builders then two of five snowmen; one speaker per snowman pack uses the nearby client roar 423002. Model 140 as in Ambushed. Snowhill arena, icon, scoring and base rewards follow Cable Guy. The four documented Crafty Robgoblins cookie prizes share one wheel across jobs."
+      "evidence": "(R) Matched SlGnBqLQDh0 minimap to sh_random_encounter_01_Tile_000_000 DDS tiles and world-objects-20261015.json 001115.gcnk. Arrival faces the flower patch (1254791097). Sites and trios follow pine 1254791092, rocks 1254791088–89 and 1254791090, pass by tree 1254791093, cliff above 1254790985 and low rock 1254791081. XZ and headings estimated; Y interpolated from sh_random_encounter_01_0_0.gcnk terrain triangles."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Three eights of guards plus six workshops (31 hats, six snowmen) fit 61. Fixed groups can be approached in either order. Per-site speakers, cue radii, static and get-up animations, effects and combat tuning inferred from SlGnBqLQDh0: 292 hits down goblins, snowmen withstand several, incoming 11 and 17, 2300 ms local swing cadence. Builder definition 1402804 is local."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Six trios of single red-trim boxes, 1402803 local, reuse Supply Crate text 77374 and model 84 at unit scale. Stationary object like 14013 Jam Box with visible label and wood burst; 200 HP below the filmed 292 strike. No captured crate binding or HP. Scoring and base rewards follow Cable Guy; four documented cookie prizes share one wheel across jobs."
     }
   ]
 }

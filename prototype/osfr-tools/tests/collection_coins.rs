@@ -111,7 +111,7 @@ fn canary_pairs_hold() {
         (100_000_004_445, Some(4445), 311, 2189, Pairing::Landmark), // Abandoned Mine
         (100_000_004_447, Some(4447), 312, 2202, Pairing::Landmark), // Vulture Alley
         (9_700_004_493, None, 288, 2038, Pairing::Playtest),
-        (100_000_036_196, Some(36196), 311, 2195, Pairing::IdOrder),
+        (100_000_036_196, Some(36196), 311, 2195, Pairing::Landmark),
         (100_000_036_199, Some(36199), 312, 2198, Pairing::Landmark), // Drake Boneyard
     ] {
         let coin = coins.by_guid(guid).expect("coin");
@@ -190,11 +190,7 @@ fn gaps_are_every_unbound_exploration_entry() {
         .collect();
     assert_eq!(gaps, unbound);
     assert!(unbound.is_empty(), "missing exploration entries: {unbound:?}");
-    let [note] = file.gaps.notes.as_slice() else {
-        panic!("one note: {:?}", file.gaps.notes)
-    };
-    assert_eq!((note.entry_id, note.spawn_guid), (2039, 100_000_002_115));
-    assert!(note.note.contains("cannot be reached on foot"), "{note:?}");
+    assert!(file.gaps.notes.is_empty());
 }
 
 #[test]

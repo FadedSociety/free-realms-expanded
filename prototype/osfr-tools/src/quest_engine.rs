@@ -5,7 +5,7 @@
 //! order, and grant keys are reconstructed server policy (R).
 
 use crate::{
-    content::{ArtifactCount, ContentDb, ContentGoal},
+    content::{ArtifactCount, ContentDb, ContentGoal, FieldLocation},
     encounter::KillFact,
     opening::{OpeningEngine, OpeningTrigger},
     rewards::{
@@ -32,11 +32,21 @@ pub use offer_block::OfferBlock;
 mod repeat;
 #[path = "trick_or_treat.rs"]
 pub mod treats;
+
+pub(crate) const WINTER_PARTY: u32 = 3_958_672;
+pub(crate) const LUGUNWUMP: u32 = 3_958_198;
+
+pub(crate) fn party_errand(id: u32) -> bool {
+    id == WINTER_PARTY || crate::world_events::luau::Site::for_quest(id).is_some()
+}
+
 pub use repeat::{QuestRepeat, Repeats};
 
 pub(crate) const TRUFFLE_SHUFFLE: u32 = 3_958_181;
 const SMITHY_MERCHANDISE: u32 = 3_020_003;
 const BAG_HAND_INS: [u32; 4] = [TRUFFLE_SHUFFLE, 3_010_032, 3_150_021, 3_160_034];
+pub(crate) const MEET_CRABCAKE: u32 = 3_000_090;
+pub(crate) const COOK_OFF: u32 = 3_955_364;
 
 pub(crate) fn inventory_turnin(quest_id: u32) -> bool {
     BAG_HAND_INS.contains(&quest_id)
@@ -57,6 +67,9 @@ const MAX_SPLIT_TOTAL_BYTES: u64 = 32 * 1024 * 1024;
 /// player reply 416262; no client code references it), already the closing of quests the wiki
 /// gives none: what a talk step with no line of its own says instead of another quest's text.
 pub const STOCK_THANKS: u32 = 416_261;
+
+pub(crate) const TEAM_WEREWOLF: u32 = 3_955_756;
+pub(crate) const TEAM_VAMPIRE: u32 = 3_955_757;
 
 #[derive(Deserialize)]
 struct SplitNpcFile {
@@ -105,13 +118,6 @@ enum RuntimeGoal {
     EquipItem {
         id: u32,
         definition_id: i32,
-        source: Vec<crate::content::SourceTag>,
-    },
-    VisitPosition {
-        id: u32,
-        zone_id: u32,
-        position: [f32; 3],
-        radius: f32,
         source: Vec<crate::content::SourceTag>,
     },
     ClientReported {
@@ -218,22 +224,6 @@ fn runtime_objective(
             ObjectiveKind::ClientReported { client_id, trigger },
             source,
         ),
-        RuntimeGoal::VisitPosition {
-            id,
-            zone_id,
-            position,
-            radius,
-            source,
-        } => (
-            id,
-            1,
-            ObjectiveKind::VisitPosition {
-                zone_id,
-                position,
-                radius,
-            },
-            source,
-        ),
         RuntimeGoal::ReachPoi {
             id,
             poi_id,
@@ -271,8 +261,12 @@ fn runtime_objective(
 struct QuestLocaleFields {
     intro_text_string_id: Option<u32>,
     description_string_id: Option<u32>,
+    /// The helper's summary (49/3) can differ from the offer card's description (49/1).
+    journal_description_string_id: Option<u32>,
     /// Giver's turn-in line (locale block slot T+2; scripts/quest_text_backfill.py).
     end_text_string_id: Option<u32>,
+    /// Separate Exit-only dialogue shown after accepting the reward.
+    post_reward_text_string_id: Option<u32>,
 }
 
 fn take_optional_locale_id(record: &mut Value, field: &str) -> io::Result<Option<u32>> {
@@ -432,6 +426,8 @@ pub enum ObjectiveKind {
         position: [f32; 3],
         radius: f32,
     },
+    WearLuauOutfit,
+    WearWinterOutfit,
     TrickOrTreat,
     EmoteAt {
         phrase_id: u32,
@@ -572,7 +568,7 @@ fn any_of_family(kind: &ObjectiveKind) -> Option<crate::content::AnyOfFamily> {
 impl From<&crate::content::AnyOfTarget> for ObjectiveKind {
     fn from(target: &crate::content::AnyOfTarget) -> Self {
         match target {
-            crate::content::AnyOfTarget::TalkToNpc { npc_id } => {
+            crate::content::AnyOfTarget::TalkToNpc { npc_id, .. } => {
                 Self::TalkToNpc { npc_id: *npc_id }
             }
             crate::content::AnyOfTarget::CollectItem { item_id } => {
@@ -652,13 +648,32 @@ impl QuestDefinition {
         let mut first = 0;
         while first < goals.len() {
             let mut end = first + 1;
-            // Contract trackers list independent hunts, including multi-species
-            // targets and different fights. The report still waits for all hunts.
-            if matches!(self.id, 3_010_010 | 3_010_031 | 3_030_022 | 3_030_036 | 3_030_042 | 3_110_008 | 3_110_014 | 3_110_019
+            if self.id == LUGUNWUMP && first == 0 && goals.len() == 5 {
+                // West reveals Liana immediately. The other two bridges stay open,
+                // and all three searches plus her answer precede the report.
+                end = if counts[2] == goals[2].required { 4 } else { 3 };
+            } else if self.id == 3_070_048 && matches!(goals[first].kind, ObjectiveKind::InteractNpc { .. }) {
+                // Valinda asks that each bird be fed, not that they be fed in roster order.
+                while matches!(goals.get(end).map(|g| &g.kind), Some(ObjectiveKind::InteractNpc { .. })) {
+                    end += 1;
+                }
+            } else if matches!(self.id, 3_000_067 | 3_000_071 | 3_000_360) && first == 0 && goals.len() == 3 {
+                // Both goals appear together: Wx-zNMz1UTE 32–114s (surveys),
+                // 0Xb2hC8365Y 376s (spray), U64bIZ85IKI 392s (scouts).
+                end = 2;
+            } else if matches!(self.id, 3_110_004 | 3_000_042) && first == 0 && goals.len() == 5 {
+                // Ty’s four lessons and Snibug’s four gift pickups each share a stage.
+                end = 4;
+            } else if self.id == 3_000_372 && first == 0 && goals.len() == 6 {
+                // Mayor credit precedes 1/15 in bigwy8MmCKc. Killing Liana
+                // unlocks the prism without closing the other unfinished hunts.
+                end = if counts[3] == goals[3].required { 5 } else { 4 };
+            } else if matches!(self.id, 3_000_068 | 3_000_080 | 3_000_084 | 3_010_010 | 3_010_031 | 3_030_022 | 3_030_036 | 3_030_042 | 3_110_008 | 3_110_014 | 3_110_019
                 | 3_150_006 | 3_150_011
                 | 3_150_023 | 3_160_018 | 3_160_025)
                 && matches!(goals[first].kind, ObjectiveKind::Kill { .. } | ObjectiveKind::KillActorKind { .. })
             {
+                // Independent hunts can span species or fights. The report waits for all.
                 while matches!(goals.get(end).map(|g| &g.kind), Some(ObjectiveKind::Kill { .. } | ObjectiveKind::KillActorKind { .. })) {
                     end += 1;
                 }
@@ -699,10 +714,14 @@ impl QuestDefinition {
                 while matches!(goals.get(end).map(|g| &g.kind), Some(ObjectiveKind::CollectNode { .. })) {
                     end += 1;
                 }
-            } else if (inventory_turnin(self.id) || (first == 0 && self.id == SMITHY_MERCHANDISE))
+            } else if (inventory_turnin(self.id)
+                || self.id == MEET_CRABCAKE
+                || (first == 0 && self.id == SMITHY_MERCHANDISE)
+                || self.requirements.job.as_ref().is_some_and(|(job, _)| job == "fisherman"))
                 && matches!(goals[first].kind, ObjectiveKind::CollectItem { .. })
             {
-                // Hand-ins and Bruno's supplies can arrive in any order. Talk remains last.
+                // 0LCKMQz3zMs 4:58: later catches checked before the first fish.
+                // Like hand-ins and Bruno's supplies, group the items, not the report.
                 while matches!(goals.get(end).map(|g| &g.kind), Some(ObjectiveKind::CollectItem { .. })) {
                     end += 1;
                 }
@@ -784,6 +803,27 @@ pub struct QuestProgress {
     pub counts: Vec<u32>,
 }
 
+impl QuestProgress {
+    pub(crate) fn field_active(&self, id: u32) -> bool {
+        match id {
+            // The passage stays open for a return visit after Shaggy.
+            3_000_086 => matches!(self.status, QuestStatus::Active | QuestStatus::Completed),
+            // USbT8xq59VY 1304–16: the rock pack is on the Rainleaf leg,
+            // not part of discovering the friendly Cray or delivering his treat.
+            MEET_CRABCAKE => self.status == QuestStatus::Active
+                && matches!(self.counts.as_slice(), [1, 1, 0..=2, ..]),
+            // Kai's first investigation ends at ten. Koodini's stone reveals
+            // a separate pack only after the approach and before the return.
+            3_000_094 => self.status == QuestStatus::Active
+                && matches!(self.counts.as_slice(), [0..=9, ..]),
+            3_000_095 => self.status == QuestStatus::Active
+                && matches!(self.counts.as_slice(), [1, 1, 0..=2, ..]),
+            3_000_097 => self.status == QuestStatus::Active && self.counts.first() == Some(&0),
+            _ => self.status == QuestStatus::Active,
+        }
+    }
+}
+
 /// Character-owned quest state. Persist with the reward state in one save commit.
 #[derive(Clone, Debug, PartialEq, Eq, Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -808,6 +848,9 @@ pub struct QuestState {
     /// older saves.
     #[serde(default, skip_serializing_if = "Repeats::is_empty")]
     pub repeats: Repeats,
+    /// The regional run that offered the errand; retained on completion across reconnects.
+    #[serde(default, skip_serializing_if = "BTreeMap::is_empty")]
+    pub party_runs: BTreeMap<u32, u64>,
     /// (Quest, actor) rescues survive leaving or rejoining the instance.
     #[serde(default, alias = "released_travelers", deserialize_with = "read_rescues", skip_serializing_if = "Vec::is_empty")]
     pub rescues: Vec<(u32, u64)>,
@@ -1086,6 +1129,9 @@ impl MinigameResult {
 
 #[derive(Clone, Debug, PartialEq)]
 pub enum QuestEvent {
+    /// One qualifying item is currently worn on the visible job.
+    WearingLuauOutfit,
+    WearingWinterOutfit,
     TalkToNpc {
         npc_id: u64,
     },
@@ -1317,11 +1363,12 @@ pub struct QuestEngine {
     split_locale_fields: Arc<BTreeMap<u32, QuestLocaleFields>>,
     /// (quest id, objective id) -> what the NPC says when that talk step is done.
     step_dialogue: Arc<BTreeMap<(u32, u32), u32>>,
-    /// T543: (quest id, objective id) -> the talk step's conversation and whether it
-    /// completes when the lines end. One entry per step, so the two facts cannot drift.
-    conversations: Arc<BTreeMap<(u32, u32), StepConversation>>,
+    /// Conversations are keyed by quest, objective and speaker, including alternatives.
+    conversations: Arc<Conversations>,
     /// (quest id, objective id) -> goal line locale id (content `text_string_id`).
     objective_text: Arc<BTreeMap<(u32, u32), u32>>,
+    /// Journal destinations are independent of kill credit and saved counters.
+    field_locations: Arc<BTreeMap<(u32, u32), FieldLocation>>,
     job_profile_ids: Arc<BTreeMap<String, i32>>,
     state: QuestState,
     options: EngineOptions,
@@ -1330,6 +1377,7 @@ pub struct QuestEngine {
     /// current `pending_offer` only: a successful accept, a decline or a later
     /// ordinary offer clears it, so it can never bypass a later offer's gates.
     dev_offer: Option<u32>,
+    job_center_complete: bool,
     disabled: BTreeSet<u32>,
     /// T418: `live_event` quests and whether an admin has them open
     /// (`gameplay/live_events.rs`). A closed one is neither offered nor
@@ -1349,6 +1397,8 @@ pub struct QuestEngine {
     quest_npcs: Arc<BTreeSet<u64>>,
     /// Repeats, calendar event keys and completion counts (`quest_repeat.rs`).
     rules: Box<repeat::Rules>,
+    parties: crate::world_events::luau::Parties,
+    winter_party: u64,
 }
 
 /// 49/13 fields before the reward bundle: the turn-in actor as an 8-byte value, then three
@@ -1358,7 +1408,7 @@ pub struct QuestEngine {
 /// so `actor_id` must be the runtime actor GUID. A Talk event names the content NPC key;
 /// when that key is bound to a different extra-spawn actor, `gameplay/npc.rs` patches the
 /// held end screen with the clicked runtime GUID when 26/6 releases it.
-fn put_end_screen_ids(bytes: &mut Vec<u8>, quest_id: i32, actor_id: u64, end_text: u32) {
+pub(crate) fn put_end_screen_ids(bytes: &mut Vec<u8>, quest_id: i32, actor_id: u64, end_text: u32) {
     bytes.extend(actor_id.to_le_bytes());
     put_i32(bytes, quest_id);
     bytes.extend(end_text.to_le_bytes());
@@ -1427,7 +1477,7 @@ impl QuestEngine {
                     match goal.get("kind").and_then(Value::as_str) {
                         Some(
                             "gather_resource" | "craft_recipe" | "finish_minigame" | "equip_item"
-                            | "visit_position" | "reach_poi" | "client_reported",
+                            | "reach_poi" | "client_reported",
                         ) => {
                             let (objective, location) = runtime_objective(goal.clone())?;
                             if let Some((id, zone, position, radius)) = location {
@@ -1453,7 +1503,15 @@ impl QuestEngine {
                         &mut record,
                         "description_string_id",
                     )?,
+                    journal_description_string_id: take_optional_locale_id(
+                        &mut record,
+                        "journal_description_string_id",
+                    )?,
                     end_text_string_id: take_optional_locale_id(&mut record, "end_text_string_id")?,
+                    post_reward_text_string_id: take_optional_locale_id(
+                        &mut record,
+                        "post_reward_text_string_id",
+                    )?,
                 };
                 let quest: crate::content::Quest =
                     serde_json::from_value(record).map_err(|error| {
@@ -1475,7 +1533,9 @@ impl QuestEngine {
                 }
                 if locale_fields.intro_text_string_id.is_some()
                     || locale_fields.description_string_id.is_some()
+                    || locale_fields.journal_description_string_id.is_some()
                     || locale_fields.end_text_string_id.is_some()
+                    || locale_fields.post_reward_text_string_id.is_some()
                 {
                     split_locale_fields.insert(quest.id, locale_fields);
                 }
@@ -1630,7 +1690,7 @@ impl QuestEngine {
                 })
             })
             .collect();
-        let conversations = conversation_steps(&quests);
+        let (conversations, field_locations) = objective_bindings(&quests)?;
         let mut engine =
             Self::new_with_disabled(character_id, definitions, eligibility, state, disabled)?;
         engine.poi_locations = Arc::new(poi_locations);
@@ -1688,6 +1748,7 @@ impl QuestEngine {
         engine.split_locale_fields = Arc::new(split_locale_fields);
         engine.step_dialogue = Arc::new(step_dialogue);
         engine.conversations = Arc::new(conversations);
+        engine.field_locations = Arc::new(field_locations);
         engine.objective_text = Arc::new(objective_text);
         Ok(engine)
     }
@@ -1708,9 +1769,10 @@ impl QuestEngine {
             .iter()
             .map(|quest| definition_from_content(quest, character_id, &job_profile_ids))
             .collect::<io::Result<Vec<_>>>()?;
-        let conversations = conversation_steps(&content.quests);
+        let (conversations, field_locations) = objective_bindings(&content.quests)?;
         let mut engine = Self::new(character_id, definitions, eligibility, state)?;
         engine.conversations = Arc::new(conversations);
+        engine.field_locations = Arc::new(field_locations);
         engine.set_rules(&content.quests)?;
         Ok(engine)
     }
@@ -1845,6 +1907,7 @@ impl QuestEngine {
             selected_quest_id: None,
             auto_switch_selected: false,
             repeats: Repeats::default(),
+            party_runs: BTreeMap::new(),
             rescues: Vec::new(),
             provisioned: BTreeSet::new(),
             treats: None,
@@ -1879,8 +1942,10 @@ impl QuestEngine {
             step_dialogue: Arc::default(),
             conversations: Arc::default(),
             objective_text: Arc::default(),
+            field_locations: Arc::default(),
             job_profile_ids: Arc::default(),
             dev_offer: None,
+            job_center_complete: false,
             disabled,
             live_events: BTreeMap::new(),
             exclusions: BTreeMap::new(),
@@ -1894,6 +1959,8 @@ impl QuestEngine {
                 opening_order: None,
             },
             rules: Box::default(),
+            parties: Default::default(),
+            winter_party: 0,
         };
         engine.index_location_quests();
         Ok(engine)
@@ -1925,16 +1992,24 @@ impl QuestEngine {
         &self.state
     }
 
-    pub(crate) fn rescue(&mut self, quest: u32, guid: u64) -> bool {
-        if self.state.rescues.contains(&(quest, guid)) {
-            return false;
-        }
-        self.state.rescues.push((quest, guid));
-        true
-    }
-
     pub fn eligibility(&self) -> &CharacterEligibility {
         &self.eligibility
+    }
+
+    // Opening stages use a different ledger. Never fabricate a regional quest receipt.
+    pub(crate) fn set_job_center_complete(&mut self, completed: bool) {
+        if self.job_center_complete != completed {
+            self.job_center_complete = completed;
+            self.bump();
+        }
+    }
+
+    pub(crate) fn needs_bixie_spray(&self) -> bool {
+        let Some(p) = self.progress(3_000_067) else { return false };
+        p.status == QuestStatus::Active && self.definitions.get(&3_000_067).is_some_and(|q| {
+            q.stage(&p.counts).any(|i| matches!(q.objectives[i].kind,
+                ObjectiveKind::UseAbility { ability_id: 441989, .. }))
+        })
     }
 
     pub fn set_eligibility(&mut self, eligibility: CharacterEligibility) {
@@ -1960,7 +2035,7 @@ impl QuestEngine {
         self.quest_npcs.contains(&npc_id)
     }
 
-    fn bump(&mut self) {
+    pub(crate) fn bump(&mut self) {
         self.revision = self.revision.wrapping_add(1);
     }
 
@@ -1974,6 +2049,14 @@ impl QuestEngine {
     /// mutate the shared definition: its name is also the journal title.
     fn run_reward<'a>(&self, quest: &'a QuestDefinition) -> std::borrow::Cow<'a, RewardGrant> {
         let mut reward = std::borrow::Cow::Borrowed(&quest.reward);
+        if quest.id == 3_000_087 {
+            // The completed Wilds page (442681) describes one pair. (R) No
+            // class-selection prompt survives; keep a single stable draw like
+            // the mystery prize below. Switching jobs or relogging cannot reroll.
+            let grant = reward.to_mut();
+            grant.display.name_id = 8609;
+            grant.items.push(ItemGrant { definition_id: 911_317 + (self.character_id % 6) as i32, count: 1 });
+        }
         if quest.id == 3_958_631 {
             // (R) The three reported Sunstone samples, not confirmed Harley odds.
             // Retries and reconnects keep the same draw until the grant commits.
@@ -2021,13 +2104,17 @@ impl QuestEngine {
     /// packet offset 26. They share `encode_quest_reward_bundle`, so the displayed coins,
     /// summed job-XP stars and counted display rows cannot drift. The bundle is
     /// display-only: sending it grants nothing.
-    pub fn quest_reward_bundle(&self, quest_id: u32) -> io::Result<Vec<u8>> {
+    pub fn quest_reward_bundle(
+        &self, quest_id: u32, viewer: Option<(&crate::inventory::Inventory, i32)>,
+    ) -> io::Result<Vec<u8>> {
         let quest = self.definitions.get(&quest_id).ok_or_else(|| invalid("unknown quest reward"))?;
-        encode_quest_reward_bundle(&self.run_reward(quest))
+        encode_quest_reward_bundle(&self.run_reward(quest), &quest.reward.items, viewer)
     }
 
     /// Build the populated quest end screen from the saved definition (R field defaults).
-    pub fn quest_end_packet(&self, quest_id: u32, actor_id: u64) -> io::Result<Vec<u8>> {
+    pub fn quest_end_packet(
+        &self, quest_id: u32, actor_id: u64, viewer: Option<(&crate::inventory::Inventory, i32)>,
+    ) -> io::Result<Vec<u8>> {
         let quest = self.definitions.get(&quest_id).ok_or_else(|| invalid("unknown quest end definition"))?;
         let reward = self.run_reward(quest);
         if let Some(packet) = self.empty_end(quest_id, actor_id, &reward) {
@@ -2043,7 +2130,7 @@ impl QuestEngine {
             actor_id,
             self.end_text_string_id(quest_id).unwrap_or(0),
         );
-        bytes.extend(encode_quest_reward_bundle(&reward)?);
+        bytes.extend(encode_quest_reward_bundle(&reward, &quest.reward.items, viewer)?);
         bytes.extend(0.0f32.to_le_bytes());
         Ok(bytes)
     }
@@ -2062,6 +2149,15 @@ impl QuestEngine {
 
     pub fn progress(&self, quest_id: u32) -> Option<&QuestProgress> {
         self.state.quests.get(&quest_id)
+    }
+
+    /// Includes the interval after the last objective and before claiming the reward.
+    pub(crate) fn objectives_met(&self, quest_id: u32) -> bool {
+        self.progress(quest_id).is_some_and(|p| {
+            p.status == QuestStatus::Completed
+                || (p.status == QuestStatus::Active && self.definitions.get(&quest_id)
+                    .is_some_and(|d| is_complete(d, &p.counts)))
+        })
     }
 
     /// The recipes the active quests ask the player to craft.
@@ -2094,6 +2190,10 @@ impl QuestEngine {
             .filter(|&i| progress.counts[i] < definition.objectives[i].required)
             .map(|i| &definition.objectives[i])
             .collect()
+    }
+
+    pub(crate) fn field_location(&self, quest: u32, objective: u32) -> Option<FieldLocation> {
+        self.field_locations.get(&(quest, objective)).copied()
     }
 
     /// Zone and position of a reach-POI objective's target.
@@ -2183,14 +2283,17 @@ impl QuestEngine {
         &self,
         npc_id: u64,
     ) -> Option<crate::quest_dialogue::TalkDialogue> {
+        // A refusal must not mask another playable conversation at this actor.
+        let mut blocked = None;
         for quest_id in self.state.quests.keys().copied() {
             for objective in self.current_objectives(quest_id) {
-                if !objective.kind.talks_to(npc_id) {
-                    continue;
-                }
-                let Some(step) = self.conversations.get(&(quest_id, objective.id)) else {
+                let Some(step) = self.conversations.get(&(quest_id, objective.id, npc_id)) else {
                     continue;
                 };
+                if let Some(text_id) = step.refusal(&self.state) {
+                    blocked.get_or_insert((quest_id, objective.id, text_id));
+                    continue;
+                }
                 return Some(crate::quest_dialogue::TalkDialogue {
                     quest_id,
                     objective_id: objective.id,
@@ -2199,13 +2302,30 @@ impl QuestEngine {
                 });
             }
         }
-        None
+        blocked.map(|(quest_id, objective_id, text_id)| crate::quest_dialogue::TalkDialogue {
+            quest_id,
+            objective_id,
+            // Let the lender offer or take back the missing books first. A refusal
+            // can be closed, but must never submit DialogueFinished.
+            complete_after_dialogue: false,
+            lines: vec![crate::quest_dialogue::DialogueLine {
+                text_id,
+                response_text_id: Some(4826),
+                choices: vec![],
+            }],
+        })
     }
 
     pub fn end_text_string_id(&self, quest_id: u32) -> Option<u32> {
         self.split_locale_fields
             .get(&quest_id)
             .and_then(|fields| fields.end_text_string_id)
+    }
+
+    pub(crate) fn pending_reward_page(&self) -> Option<(u64, u32)> {
+        let quest = self.state.pending_turnin?;
+        let text = self.split_locale_fields.get(&quest)?.post_reward_text_string_id?;
+        Some((self.pending_turnin_actor()?, text))
     }
 
     pub fn description_string_id(&self, quest_id: u32) -> Option<u32> {
@@ -2216,8 +2336,8 @@ impl QuestEngine {
 
     /// (R) What `npc_id` says on a Talk that offers nothing when it has no greeting: the open
     /// goal line of an active quest it gives or takes back (its description when the goal has
-    /// none), else the closing line of the last quest handed in to it.
-    pub fn talk_line(&self, npc_id: u64) -> Option<u32> {
+    /// none), then a filmed follow-up, else the closing line of the last quest handed in to it.
+    pub fn talk_line(&self, npc_id: u64, follow_up: Option<u32>) -> Option<u32> {
         let mut closing = None;
         for (&id, progress) in &self.state.quests {
             let Some(quest) = self.definitions.get(&id) else {
@@ -2239,7 +2359,7 @@ impl QuestEngine {
                 _ => {}
             }
         }
-        closing
+        follow_up.or(closing)
     }
 
     pub fn quest_ids_for_giver(&self, npc_id: u64) -> impl Iterator<Item = u32> + '_ {
@@ -2278,8 +2398,15 @@ impl QuestEngine {
                 .map_err(|_| invalid("quest id exceeds i32"))?,
         );
         put_i32(&mut bytes, definition.reward.display.name_id);
-        put_i32(&mut bytes, 0);
-        put_i32(&mut bytes, 0);
+        let summary = self.split_locale_fields.get(&quest_id)
+            .and_then(|fields| fields.journal_description_string_id)
+            .unwrap_or(0)
+            .try_into()
+            .map_err(|_| invalid("journal description exceeds i32"))?;
+        // 00baf490 localizes record +8 and +12 separately. 00cf7cd0 exposes them
+        // as QuestDescription (journal, column 2) and HelperText (tracker, column 10).
+        put_i32(&mut bytes, summary);
+        put_i32(&mut bytes, summary);
         bytes.push(0);
         bytes.extend(0i64.to_le_bytes());
         put_i32(&mut bytes, 0);
@@ -2464,6 +2591,9 @@ impl QuestEngine {
                 counts: vec![0; definition.objectives.len()],
             },
         );
+        if let Some(run) = self.party_run(quest_id) {
+            self.state.party_runs.insert(quest_id, run);
+        }
         self.state.pending_offer = Some(quest_id);
         self.dev_offer = None;
         self.bump();
@@ -2527,14 +2657,60 @@ impl QuestEngine {
         self.apply_event(QuestEvent::TalkToNpc { npc_id }, Some(quest))
     }
 
-    /// Whether an active quest's open step is to finish this minigame.
-    pub fn wants_minigame(&self, minigame_id: u32) -> bool {
-        let active = self.state.quests.iter().filter(|(_, p)| matches!(p.status, QuestStatus::Active));
-        active.into_iter().any(|(id, _)| {
-            self.current_objectives(*id).iter().any(|objective| {
-                objective.kind.minigames().any(|game| game == minigame_id)
+    pub(crate) fn wants_interaction(&self, guid: u64) -> bool {
+        self.state.quests.iter().any(|(&id, progress)| {
+            progress.status == QuestStatus::Active && self.field_objectives_enabled(id)
+                && self.definitions.get(&id).is_some_and(|quest| {
+                    quest.stage(&progress.counts).any(|i| {
+                        let goal = &quest.objectives[i];
+                        progress.counts[i] < goal.required
+                            && matches!(goal.kind, ObjectiveKind::InteractNpc { npc_id } if npc_id == guid)
+                    })
+                })
+        })
+    }
+
+    // w-9vtebjou4 72–74: the score toast can precede the finished dish.
+    // Project that one journal step without mutating counts or advancing the stage.
+    pub(crate) fn roast_notice(&self, score: Option<u32>) -> Option<QuestMessage> {
+        let quest_id = COOK_OFF;
+        let p = self.progress(quest_id)?;
+        if p.status != QuestStatus::Active || !self.field_objectives_enabled(quest_id) {
+            return None;
+        }
+        let quest = &self.definitions[&quest_id];
+        let index = quest.stage(&p.counts).find(|&i| quest.objectives[i].id == 2)?;
+        let goal = &quest.objectives[index];
+        let ObjectiveKind::MovieScore { minigame_id: 180, minimum } = goal.kind else { return None };
+        if p.counts[index] != 0 { return None; }
+        match score {
+            Some(total) if total >= minimum => Some(QuestMessage::ObjectiveComplete {
+                quest_id, objective_id: goal.id,
+                progress: overall_progress(quest, &p.counts) + 1. / quest.objectives.len() as f32,
+            }),
+            Some(_) => None,
+            None => Some(QuestMessage::ObjectiveActivated {
+                quest_id, objective_id: goal.id, required: goal.required,
+            }),
+        }
+    }
+
+    fn needs_game(&self, id: u32, progress: &QuestProgress, game: u32) -> bool {
+        progress.status == QuestStatus::Active && self.definitions.get(&id).is_some_and(|quest| {
+            quest.stage(&progress.counts).any(|i| {
+                let goal = &quest.objectives[i];
+                progress.counts[i] < goal.required && goal.kind.minigames().any(|g| g == game)
             })
         })
+    }
+
+    pub(crate) fn quest_wants_minigame(&self, id: u32, game: u32) -> bool {
+        self.progress(id).is_some_and(|p| self.needs_game(id, p, game))
+    }
+
+    /// Whether an active quest's open step is to finish this minigame.
+    pub fn wants_minigame(&self, minigame_id: u32) -> bool {
+        self.state.quests.iter().any(|(&id, p)| self.needs_game(id, p, minigame_id))
     }
 
     pub fn is_enabled(&self, quest_id: u32) -> bool {
@@ -2591,7 +2767,47 @@ impl QuestEngine {
         true
     }
 
+    pub(crate) fn set_parties(&mut self, parties: crate::world_events::luau::Parties) {
+        if parties != self.parties {
+            self.parties = parties;
+            self.bump();
+        }
+    }
+
+    pub(crate) fn set_winter_party(&mut self, run: u64) {
+        if self.winter_party != run {
+            self.winter_party = run;
+            self.bump();
+        }
+    }
+
+    /// Zero is a closed party. Other errands have no party clock.
+    fn party_run(&self, id: u32) -> Option<u64> {
+        if id == WINTER_PARTY {
+            return Some(self.winter_party);
+        }
+        crate::world_events::luau::Site::for_quest(id).map(|site| self.parties.run(site))
+    }
+
+    pub(crate) fn current_party(&self, id: u32) -> bool {
+        self.party_run(id).is_some_and(|run| run != 0 && self.state.party_runs.get(&id) == Some(&run))
+    }
+
+    pub(crate) fn stale_party(&self) -> Option<u32> {
+        self.state.party_runs.keys().copied().find(|&id| {
+            self.party_run(id).is_some() && !self.current_party(id)
+                && self.progress(id).is_some_and(|p| matches!(p.status, QuestStatus::Offered | QuestStatus::Active))
+        })
+    }
+
     fn event_closed(&self, quest_id: u32) -> bool {
+        if let Some(run) = self.party_run(quest_id) {
+            return run == 0 || self.progress(quest_id).is_some_and(|p| match p.status {
+                QuestStatus::Completed => self.current_party(quest_id),
+                QuestStatus::Offered | QuestStatus::Active => !self.current_party(quest_id),
+                _ => false,
+            });
+        }
         self.live_events.get(&quest_id) == Some(&false)
     }
 
@@ -2708,6 +2924,33 @@ impl QuestEngine {
         }
     }
 
+    /// A tag is a touch, not a line of dialogue from the toad. Once all tags
+    /// are in, another touch cannot take away the pending report to Darrel.
+    pub(crate) fn toad_tag(&mut self, npc_id: u64) -> io::Result<Option<(QuestOutcome, i32)>> {
+        let feedback = match npc_id {
+            9_500_001_423 => 16096, // Ted
+            9_500_001_352 => 16098, // Roberto
+            9_500_001_361 => 16100, // Ruberto
+            9_500_001_347 => 16102, // Ribberto
+            _ => return Ok(None),
+        };
+        for id in 3_950_436..=3_950_438 {
+            let Some(progress) = self.state.quests.get(&id) else { continue };
+            if progress.status != QuestStatus::Active { continue; }
+            let round = &self.definitions[&id];
+            let Some(index) = round.stage(&progress.counts).next() else { break };
+            let step = &round.objectives[index].kind;
+            if step.talks_to(round.giver_npc_id) { break; }
+            if !step.talks_to(npc_id) {
+                // 427791–93, 427798: end this attempt; Darrel offers the same
+                // round from its first tag. No progress or payout on the miss.
+                return Ok(Some((self.abandon(id), 427791)));
+            }
+            return Ok(Some((self.apply_event(QuestEvent::TalkToNpc { npc_id }, Some(id))?, feedback)));
+        }
+        Ok(None)
+    }
+
     /// Progress only from authoritative server events. NPC range/ownership and event authenticity
     /// remain the caller's responsibility (R).
     pub fn on_event(&mut self, event: QuestEvent) -> io::Result<QuestOutcome> {
@@ -2738,17 +2981,24 @@ impl QuestEngine {
     fn apply_event(&mut self, event: QuestEvent, only: Option<u32>) -> io::Result<QuestOutcome> {
         validate_event(&event)?;
         let mut outcome = QuestOutcome::default();
+        if let QuestEvent::DialogueFinished { quest_id, objective_id, npc_id } = &event
+            && !self.conversations.get(&(*quest_id, *objective_id, *npc_id))
+                .is_some_and(|step| step.complete_after_dialogue && step.refusal(&self.state).is_none())
+        {
+            return Ok(outcome);
+        }
         let ids: Vec<u32> = self
             .state
             .quests
             .iter()
             .filter(|(id, progress)| {
                 progress.status == QuestStatus::Active && only.is_none_or(|quest| quest == **id)
+                    && (self.party_run(**id).is_none() || self.current_party(**id))
             })
             .filter(|(id, _)| match &event {
                 QuestEvent::DialogueFinished { quest_id, .. } => *id == quest_id,
                 // The bow string and orb require current possession, not a past acquisition.
-                QuestEvent::CollectItem { .. } if matches!(**id, 3_010_032 | 3_160_034) => false,
+                QuestEvent::CollectItem { .. } if matches!(**id, MEET_CRABCAKE | 3_010_032 | 3_160_034) => false,
                 // Grunt Work: both ingredients must come from Sunstone Copper
                 // Veins (client 439860), not the same ore mined in Snowhill.
                 QuestEvent::GatherResource { game_id, .. } if **id == 3_020_033 => {
@@ -2801,31 +3051,12 @@ impl QuestEngine {
                     (ObjectiveKind::TrickOrTreat, QuestEvent::TreatClaim { actor }) => {
                         u32::from(self.state.treats.as_mut().is_some_and(|run| run.claim(*actor)))
                     }
-                    // T543: this step finishes with its conversation, not the Talk.
-                    (ObjectiveKind::TalkToNpc { .. }, QuestEvent::TalkToNpc { .. })
-                        if self
-                            .conversations
-                            .get(&(quest_id, objective.id))
-                            .is_some_and(|step| step.complete_after_dialogue) =>
-                    {
-                        0
-                    }
-                    (
-                        ObjectiveKind::TalkToNpc { npc_id },
-                        QuestEvent::DialogueFinished {
-                            quest_id: finished_quest,
-                            objective_id: finished_objective,
-                            npc_id: finished_npc,
-                        },
-                    ) if *finished_quest == quest_id
-                        && *finished_objective == objective.id
-                        && finished_npc == npc_id
-                        && self
-                            .conversations
-                            .get(&(quest_id, objective.id))
-                            .is_some_and(|step| step.complete_after_dialogue) =>
-                    {
-                        1
+                    // Only the clicked speaker's own final answer can finish an interview.
+                    (_, QuestEvent::TalkToNpc { npc_id }) if self.conversations
+                        .get(&(quest_id, objective.id, *npc_id))
+                        .is_some_and(|step| step.complete_after_dialogue) => 0,
+                    (_, QuestEvent::DialogueFinished { objective_id, .. }) => {
+                        u32::from(*objective_id == objective.id)
                     }
                     (
                         ObjectiveKind::EnterArea { area_id },
@@ -2943,6 +3174,40 @@ impl QuestEngine {
             self.bump();
         }
         Ok(outcome)
+    }
+
+    /// A named radial row may finish a plain final report, not intermediate
+    /// conversations, required answers, deliveries or another contract here.
+    pub(crate) fn can_select_turnin(&self, id: u32, npc: u64) -> bool {
+        if let Some(pending) = self.state.pending_turnin {
+            return pending == id && self.pending_turnin_actor() == Some(npc);
+        }
+        let (Some(def), Some(p)) = (self.definitions.get(&id), self.progress(id)) else {
+            return false;
+        };
+        if def.turnin_npc_id != npc || p.status != QuestStatus::Active
+            || (self.party_run(id).is_some() && !self.current_party(id))
+        {
+            return false;
+        }
+        let Some((last, preceding)) = def.objectives.split_last() else { return false };
+        preceding.iter().zip(&p.counts).all(|(goal, &n)| n == goal.required)
+            && (p.counts.last() == Some(&last.required)
+                || (matches!(last.kind, ObjectiveKind::TalkToNpc { npc_id } if npc_id == npc)
+                    && last.required == 1 && !self.conversations.contains_key(&(id, last.id, npc))))
+    }
+
+    pub(crate) fn select_turnin(&mut self, id: u32, npc: u64) -> io::Result<QuestOutcome> {
+        if !self.can_select_turnin(id, npc) {
+            return Ok(denied(QuestDenial::Incomplete));
+        }
+        if self.state.pending_turnin.is_some() {
+            return Ok(self.reopen_turnin(id, npc));
+        }
+        if self.objectives_met(id) {
+            return Ok(self.begin_turnin(id, npc));
+        }
+        self.apply_event(QuestEvent::TalkToNpc { npc_id: npc }, Some(id))
     }
 
     /// Start the 49/13 end-screen step. The 49/14 reply must call `finish_turnin`.
@@ -3191,41 +3456,74 @@ impl QuestEngine {
     }
 }
 
-/// T543: one talk step's conversation.
+/// Each alternative can be a different speaker with different lines.
+type Conversations = BTreeMap<(u32, u32, u64), StepConversation>;
+
 #[derive(Clone, Debug)]
 struct StepConversation {
     lines: Vec<crate::quest_dialogue::DialogueLine>,
-    /// The Talk starts the conversation but the last line completes the step.
     complete_after_dialogue: bool,
+    requires_completion: Option<crate::content::TalkRequirement>,
 }
 
-/// T543: every talk step that has a conversation, keyed by (quest, objective).
-fn conversation_steps(quests: &[crate::content::Quest]) -> BTreeMap<(u32, u32), StepConversation> {
+impl StepConversation {
+    fn refusal(&self, state: &QuestState) -> Option<u32> {
+        let gate = self.requires_completion?;
+        let done = state.quests.get(&gate.quest_id).is_some_and(|p| p.status == QuestStatus::Completed);
+        (!done).then_some(gate.refusal_text_id)
+    }
+}
+
+fn objective_bindings(
+    quests: &[crate::content::Quest],
+) -> io::Result<(Conversations, BTreeMap<(u32, u32), FieldLocation>)> {
     let mut conversations = BTreeMap::new();
+    let mut field_locations = BTreeMap::new();
     for quest in quests {
         for goal in &quest.objectives {
-            let ContentGoal::TalkToNpc {
-                id,
-                lines,
-                complete_after_dialogue,
-                ..
-            } = goal
-            else {
-                continue;
-            };
-            if lines.is_empty() && !*complete_after_dialogue {
-                continue;
+            match goal {
+                ContentGoal::VisitPosition { id, position, marker_name_id: Some(name_id), .. } => {
+                    field_locations.insert((quest.id, *id), FieldLocation { name_id: *name_id, position: *position });
+                }
+                ContentGoal::Defeat { id, field_location: Some(location), .. }
+                | ContentGoal::UseAbility { id, field_location: Some(location), .. } => {
+                    field_locations.insert((quest.id, *id), *location);
+                }
+                ContentGoal::TalkToNpc {
+                    id, npc_id, lines, complete_after_dialogue, requires_completion, ..
+                } => {
+                    if let Some(gate) = requires_completion
+                        && (!complete_after_dialogue || gate.refusal_text_id == 0
+                            || gate.quest_id == quest.id || !quests.iter().any(|q| q.id == gate.quest_id))
+                    {
+                        return Err(invalid("invalid conditional Talk requirement"));
+                    }
+                    if !lines.is_empty() {
+                        conversations.insert((quest.id, *id, *npc_id), StepConversation {
+                            lines: lines.clone(),
+                            complete_after_dialogue: *complete_after_dialogue,
+                            requires_completion: *requires_completion,
+                        });
+                    }
+                }
+                ContentGoal::AnyOf { id, alternatives, .. } => {
+                    for target in alternatives {
+                        if let crate::content::AnyOfTarget::TalkToNpc { npc_id, lines } = target
+                            && !lines.is_empty()
+                        {
+                            conversations.insert((quest.id, *id, *npc_id), StepConversation {
+                                lines: lines.clone(),
+                                complete_after_dialogue: true,
+                                requires_completion: None,
+                            });
+                        }
+                    }
+                }
+                _ => {}
             }
-            conversations.insert(
-                (quest.id, *id),
-                StepConversation {
-                    lines: lines.clone(),
-                    complete_after_dialogue: *complete_after_dialogue,
-                },
-            );
         }
     }
-    conversations
+    Ok((conversations, field_locations))
 }
 
 fn definition_from_content(
@@ -3251,6 +3549,7 @@ fn definition_from_content(
         })
         .transpose()?;
     for goal in &quest.objectives {
+        goal.validate_field_location().map_err(invalid)?;
         match goal {
             // T543: both content paths share these bounds; `content::validate_goal` checks
             // the same rules for the unsplit `ContentDb` loader.
@@ -3386,6 +3685,9 @@ fn definition_from_content(
                         "use_item objective requires a positive item, count 1..=MAX_COUNT and provenance",
                     ));
                 }
+            }
+            ContentGoal::VisitPosition { source, .. } if source.is_empty() => {
+                return Err(invalid("visit requires provenance"));
             }
             // T790: both content paths share the authored shape rule
             // (`content::validate_any_of`); an empty source would otherwise slip through
@@ -3600,6 +3902,18 @@ fn definition_from_content(
                     definition_id: *definition_id,
                 },
             },
+            ContentGoal::WearLuauOutfit { id, .. } => QuestObjective {
+                id: *id,
+                required: 1,
+                description: "Equip a luau outfit".to_owned(),
+                kind: ObjectiveKind::WearLuauOutfit,
+            },
+            ContentGoal::WearWinterOutfit { id, .. } => QuestObjective {
+                id: *id,
+                required: 1,
+                description: "Put on a winter holiday outfit".to_owned(),
+                kind: ObjectiveKind::WearWinterOutfit,
+            },
             ContentGoal::TrickOrTreat { id, .. } => QuestObjective {
                 id: *id,
                 required: treats::COUNT,
@@ -3618,11 +3932,7 @@ fn definition_from_content(
                 },
             },
             ContentGoal::VisitPosition {
-                id,
-                zone_id,
-                position,
-                radius,
-                ..
+                id, zone_id, position, radius, ..
             } => QuestObjective {
                 id: *id,
                 required: 1,
@@ -3862,10 +4172,40 @@ fn repair_counters(
     state.quests.retain(|id, progress| {
         let available = definitions.get(id).filter(|_| !disabled.contains(id));
         let reason = if let Some(definition) = available {
+            // Preserve earned Archer reports, including an unpaid Thanks screen.
+            // A partially tagged course is not a win. Ten kills alone are also
+            // a valid halfway point for a *new* twenty-Pondblaster run.
+            if definition.objectives.len() == 2 {
+                match (*id, progress.counts.as_slice()) {
+                    (3_010_004, [a, b, c, d, e, f, report]) => {
+                        let won = [a, b, c, d, e, f].into_iter().all(|n| *n == 1);
+                        progress.counts = vec![u32::from(won), *report];
+                    }
+                    (3_010_006, [report]) => {
+                        progress.counts = vec![*report, *report];
+                        if state.pending_turnin == Some(*id) {
+                            state.pending_turnin_actor = Some(definition.turnin_npc_id);
+                        }
+                    }
+                    (3_010_007, [10, 1]) | (3_010_011, [1, 1]) => {
+                        progress.counts[0] = definition.objectives[0].required;
+                    }
+                    _ => {}
+                }
+            }
             // Samantha's referral used to include an extra Mongo win. Keep the
             // interview, and project the real arena win onto both entry and victory.
             if progress.counts.len() == 2 {
                 match (*id, definition.objectives.len()) {
+                    (3_000_033, 7) => {
+                        // A completed scout already unlocked Geoffrey's report. Preserve that
+                        // milestone (including unpaid cards) without claiming a new reward.
+                        let reported = progress.status == QuestStatus::Completed
+                            || state.pending_turnin == Some(*id) || progress.counts[1] == 1;
+                        let scouted = reported || progress.counts[0] == 1;
+                        progress.counts = vec![u32::from(scouted); 7];
+                        progress.counts[6] = u32::from(reported);
+                    }
                     (3_010_009 | 3_030_021, 3) => {
                         // Keep earned rank. Only a prior report includes the trainer's introduction.
                         let done = progress.status == QuestStatus::Completed
@@ -3873,7 +4213,19 @@ fn repair_counters(
                         progress.counts.insert(1, u32::from(done));
                     }
                     (3_030_004, 1) => progress.counts.truncate(1),
+                    (3_080_003, 1) => {
+                        // The first counter is the visit to Verve. The extra return to
+                        // Johnny was never required; move an unpaid card with its owner.
+                        progress.counts.truncate(1);
+                        if state.pending_turnin == Some(*id) {
+                            state.pending_turnin_actor = Some(definition.turnin_npc_id);
+                        }
+                    }
                     (3_030_005, 3) => progress.counts.insert(0, progress.counts[0]),
+                    (3_060_016, 3) => {
+                        // An earned derby finish includes Kanan's newly restored challenge.
+                        progress.counts.insert(0, progress.counts[0]);
+                    }
                     (3_160_024, 3) => {
                         // Insert the missing Natali visit without shifting earned rank back to zero.
                         let reported = progress.status == QuestStatus::Completed
@@ -3883,23 +4235,71 @@ fn repair_counters(
                     _ => {}
                 }
             }
+            if *id == 3_060_013 && progress.counts.len() == 1 && definition.objectives.len() == 3 {
+                // The first visit used to earn Tucker's reward. Don't revoke an unpaid card.
+                let earned = progress.status == QuestStatus::Completed || progress.counts[0] == 1;
+                progress.counts = if earned { vec![1, 6, 1] } else { vec![0; 3] };
+            }
+            // Older saves could hold the card at Crash, Wildwood or Madam Zelda
+            // instead of the actual recipient. Keep the reward and move only its actor.
+            if state.pending_turnin == Some(*id)
+                && matches!(*id, 3_060_015 | 3_080_015..=3_080_017 | 3_080_036..=3_080_038 | 3_080_046..=3_080_047 | TEAM_WEREWOLF)
+            {
+                state.pending_turnin_actor = Some(definition.turnin_npc_id);
+            }
             if *id == 3_090_003 && progress.counts.len() == 1 && definition.objectives.len() == 3 {
                 // Legacy House Call ended at Greyli. Preserve his open reward and paid history.
                 let done = progress.status == QuestStatus::Completed || state.pending_turnin == Some(*id);
                 let visited = u32::from(done || progress.counts[0] == 1);
                 progress.counts = vec![visited, visited, u32::from(done)];
             }
-            if *id == 3_030_007 && progress.counts.len() == 1 && definition.objectives.len() == 2 {
+            if matches!(*id, 3_030_007 | 3_060_004) && progress.counts.len() == 1 && definition.objectives.len() == 2 {
                 let reported = progress.status == QuestStatus::Completed || state.pending_turnin == Some(*id);
                 progress.counts.push(u32::from(reported));
+                // Rules of the Road used to end at Dalton. Move the unpaid card to
+                // Crash without making the player earn it again or paying on load.
+                if *id == 3_060_004 && state.pending_turnin == Some(*id) {
+                    state.pending_turnin_actor = Some(definition.turnin_npc_id);
+                }
+            }
+            if *id == 3_955_821 && progress.counts.len() == 4 && definition.objectives.len() == 2 {
+                // Finding Mino used to count the hint as a second visit to each speaker.
+                // Keep each first visit, including a hand-in awaiting confirmation.
+                progress.counts.remove(3);
+                progress.counts.remove(1);
+            }
+            if *id == 3_000_035 && progress.counts.len() == 4 && definition.objectives.len() == 3 {
+                // The removed Darkthorne visit was a misread category. Nomi and
+                // Whittington keep their own credit, as do paid and pending reports.
+                let reported = progress.status == QuestStatus::Completed || state.pending_turnin == Some(*id);
+                if reported {
+                    progress.counts = vec![1; 3];
+                } else {
+                    progress.counts.remove(0);
+                }
+            }
+            if *id == 3_110_004 && progress.counts.len() == 4 && definition.objectives.len() == 5 {
+                // Old order: Brendan, Kosha, Chloe, Ty. Preserve learned lessons,
+                // but an early Chloe visit cannot stand in for either missing teacher.
+                if progress.status == QuestStatus::Completed || state.pending_turnin == Some(*id) {
+                    progress.counts = vec![1; 5];
+                    if state.pending_turnin == Some(*id) {
+                        state.pending_turnin_actor = Some(definition.turnin_npc_id);
+                    }
+                } else {
+                    progress.counts = vec![progress.counts[1], 0, progress.counts[0], 0, 0];
+                }
             }
             if *id == 3_110_023 && progress.counts.len() == 1 && definition.objectives.len() == 3 {
                 // The old POI was not a kill or a pickup. Preserve paid and open rewards only.
                 let earned = progress.status == QuestStatus::Completed || state.pending_turnin == Some(*id);
                 progress.counts = vec![u32::from(earned); 3];
             }
-            if matches!(*id, 3_110_007 | 3_110_013) && progress.counts.len() == 1 && definition.objectives.len() == 2 {
-                // Only a previously earned hand-in predates the meeting with Ree.
+            if matches!(*id, 3_110_007 | 3_110_013 | 3_140_017) && progress.counts.len() == 1 && definition.objectives.len() == 2 {
+                // Old conversations do not prove a meeting with Ree or a soccer challenge win.
+                if *id == 3_140_017 && state.pending_turnin == Some(*id) {
+                    state.pending_turnin_actor = Some(definition.turnin_npc_id);
+                }
                 let earned = progress.status == QuestStatus::Completed || state.pending_turnin == Some(*id);
                 progress.counts = vec![u32::from(earned); 2];
             }
@@ -3968,6 +4368,22 @@ fn repair_counters(
                 let earned = progress.status == QuestStatus::Completed || state.pending_turnin == Some(*id);
                 progress.counts.extend(definition.objectives[1..].iter().map(|goal| if earned { goal.required } else { 0 }));
             }
+            // Hungry Chugs formerly counted one fish and one public bag. Keep
+            // both earned milestones; the next stop is Gunther in either case.
+            if *id == 3_070_019 && definition.objectives.len() == 4
+                && let [fish @ 0..=1, bag @ 0..=1] = progress.counts[..]
+            {
+                let earned = progress.status == QuestStatus::Completed || state.pending_turnin == Some(*id);
+                progress.counts = vec![fish * definition.objectives[0].required, bag,
+                    bag * definition.objectives[2].required, u32::from(earned)];
+            }
+            // Only existing journals which credited the hand pickup may skip
+            // the new introduction and course. A new run requires a win.
+            if *id == 3_070_026 && definition.objectives.len() == 3
+                && let [bait, returned] = progress.counts[..]
+            {
+                progress.counts = vec![bait, bait, returned];
+            }
             // The four-step Basin route credited any fish and a visit to
             // Snowhill. Keep Sigmundr and earned handoffs, not unverified fish.
             if *id == 3_070_038 && progress.counts.len() == 4 && definition.objectives.len() == 5 {
@@ -3989,9 +4405,11 @@ fn repair_counters(
                 progress.counts[0] = definition.objectives[0].required;
             }
             // A pre-counter save already at the final NPC must still be able to claim.
+            // Only an open reward distinguishes Trina's old course win from one real hit.
             if state.pending_turnin == Some(*id) {
+                let snowball_course = matches!(*id, 3_958_516 | 3_958_522) && definition.objectives.len() == 1;
                 for (goal, n) in definition.objectives.iter().zip(&mut progress.counts) {
-                    if matches!(goal.kind, ObjectiveKind::Artifact(_)) && *n == 1 {
+                    if *n == 1 && (snowball_course || matches!(goal.kind, ObjectiveKind::Artifact(_))) {
                         *n = goal.required;
                     }
                 }
@@ -4134,7 +4552,7 @@ fn valid_objective_kind(kind: &ObjectiveKind) -> bool {
         ObjectiveKind::FinishMinigame { minigame_id } => *minigame_id != 0,
         ObjectiveKind::Artifact(_) => true,
         ObjectiveKind::PerfectFruitSmash => true,
-        ObjectiveKind::TrickOrTreat => true,
+        ObjectiveKind::WearLuauOutfit | ObjectiveKind::WearWinterOutfit | ObjectiveKind::TrickOrTreat => true,
         ObjectiveKind::MovieScore { minigame_id, minimum } => crate::content::reports_movie_score(*minigame_id)
             && (1..=crate::content::MAX_MINIGAME_SCORE).contains(minimum),
         ObjectiveKind::MinigameResult {
@@ -4260,6 +4678,7 @@ fn validate_event(event: &QuestEvent) -> io::Result<()> {
             target_actor_kind_id,
         } => *ability_id > 0 && target_actor_kind_id.is_none_or(|target| target != 0),
         QuestEvent::JobLevel { profile_id, level } => *profile_id > 0 && (1..=20).contains(level),
+        QuestEvent::WearingLuauOutfit | QuestEvent::WearingWinterOutfit => true,
         QuestEvent::EquipItem { definition_id } => *definition_id > 0,
         QuestEvent::CompleteDungeon { encounter_id } => *encounter_id != 0,
         QuestEvent::ClientReported { client_id } => (1..=i32::MAX as u32).contains(client_id),
@@ -4422,6 +4841,8 @@ fn event_matches(kind: &ObjectiveKind, event: &QuestEvent) -> u32 {
         {
             1
         }
+        (ObjectiveKind::WearLuauOutfit, QuestEvent::WearingLuauOutfit) => 1,
+        (ObjectiveKind::WearWinterOutfit, QuestEvent::WearingWinterOutfit) => 1,
         (
             ObjectiveKind::EquipItem { definition_id: a },
             QuestEvent::EquipItem { definition_id: b },
@@ -4541,18 +4962,40 @@ impl QuestEngine {
         self.is_enabled(quest_id) && !self.event_closed(quest_id)
     }
 
-    /// Both actor visibility and click admission follow the union of open collect steps,
-    /// not just the tracked quest. `current_objectives` handles ordering and full counters.
-    pub(crate) fn open_pickup_types(&self) -> impl Iterator<Item = &str> {
-        self.state
-            .quests
-            .iter()
-            .filter(|(id, p)| p.status == QuestStatus::Active && self.field_objectives_enabled(**id))
-            .flat_map(|(id, _)| self.current_objectives(*id))
-            .filter_map(|objective| match &objective.kind {
-                ObjectiveKind::CollectNode { node_type } => Some(node_type.as_str()),
-                _ => None,
+    fn pickup_types_for<'a>(&'a self, id: u32, progress: &'a QuestProgress) -> impl Iterator<Item = &'a str> {
+        let active = progress.status == QuestStatus::Active && self.field_objectives_enabled(id);
+        active.then(|| &self.definitions[&id]).into_iter().flat_map(move |quest| {
+            quest.stage(&progress.counts).filter_map(move |index| {
+                let goal = &quest.objectives[index];
+                match &goal.kind {
+                    ObjectiveKind::CollectNode { node_type } if progress.counts[index] < goal.required => {
+                        Some(node_type.as_str())
+                    }
+                    _ => None,
+                }
             })
+        })
+    }
+
+    /// Click admission and actor visibility use the union of open collect steps.
+    pub(crate) fn open_pickup_types(&self) -> impl Iterator<Item = &str> {
+        self.state.quests.iter().flat_map(|(&id, p)| self.pickup_types_for(id, p))
+    }
+
+    /// A single blast can advance both Basin quests. Keep its claim for each
+    /// credited journal entry so returning or abandoning one cannot reset the other.
+    pub(crate) fn claim_pickup(&mut self, node_type: &str, guid: u64) -> bool {
+        if self.state.rescues.iter().any(|&(_, actor)| actor == guid) {
+            return false;
+        }
+        let mut claimed = false;
+        for (&id, progress) in &self.state.quests {
+            if self.pickup_types_for(id, progress).any(|kind| kind == node_type) {
+                self.state.rescues.push((id, guid));
+                claimed = true;
+            }
+        }
+        claimed
     }
 
     /// T503: whether picking up `node_type` would credit an open objective now.
@@ -4578,6 +5021,13 @@ impl QuestEngine {
         let mut changed = self.sync_hand_in(3_090_033, bag, out);
         // Noggle checks for an existing Sunstone, but doesn't take it (Committed to the Plan).
         changed |= self.sync_hand_in(3_958_663, bag, out);
+        // Diggy asks first and keeps both ingredients when he makes the treat.
+        // Once prepared, losing or gaining supplies cannot undo that conversation.
+        if self.progress(MEET_CRABCAKE).is_some_and(|p| {
+            p.counts.get(1) == Some(&1) && p.counts.get(4) == Some(&0)
+        }) {
+            changed |= self.sync_hand_in(MEET_CRABCAKE, bag, out);
+        }
         for quest_id in BAG_HAND_INS {
             changed |= self.sync_hand_in(quest_id, bag, out);
         }
@@ -4594,20 +5044,23 @@ impl QuestEngine {
         let mut missing = false;
         for (i, goal) in definition.objectives.iter().enumerate() {
             let ObjectiveKind::CollectItem { item_id } = goal.kind else { continue };
-            let current = u32::from(bag.items.iter().any(|row| {
-                row.definition_id == item_id && row.rental.is_none() && row.spendable() > 0
-            }));
-            missing |= current == 0;
+            let mut current = 0u32;
+            for row in bag.items.iter().filter(|row| row.definition_id == item_id && row.rental.is_none()) {
+                current = current.saturating_add(row.spendable()).min(goal.required);
+                if current == goal.required { break; }
+            }
+            missing |= current < goal.required;
             if progress.counts[i] == current { continue; }
+            let was_done = progress.counts[i] == goal.required;
             progress.counts[i] = current;
             changed = true;
             let objective_id = goal.id;
             let percent = overall_progress(definition, &progress.counts);
-            if current == 0 {
-                out.extend(QuestMessage::ObjectiveActivated { quest_id, objective_id, required: 1 }.encode_exact());
+            if was_done {
+                out.extend(QuestMessage::ObjectiveActivated { quest_id, objective_id, required: goal.required }.encode_exact());
             }
             out.extend(QuestMessage::ObjectiveUpdate { quest_id, objective_id, current, progress: percent }.encode_exact());
-            if current != 0 {
+            if current == goal.required {
                 out.extend(QuestMessage::ObjectiveComplete { quest_id, objective_id, progress: percent }.encode_exact());
             }
         }
@@ -4753,7 +5206,9 @@ fn denied(reason: QuestDenial) -> QuestOutcome {
     }
 }
 
-fn encode_quest_reward_bundle(reward: &RewardGrant) -> io::Result<Vec<u8>> {
+fn encode_quest_reward_bundle(
+    reward: &RewardGrant, guaranteed: &[ItemGrant], viewer: Option<(&crate::inventory::Inventory, i32)>,
+) -> io::Result<Vec<u8>> {
     let stars = reward.job_xp.values().try_fold(0u32, |total, amount| {
         total
             .checked_add(*amount)
@@ -4790,10 +5245,34 @@ fn encode_quest_reward_bundle(reward: &RewardGrant) -> io::Result<Vec<u8>> {
     bytes.extend(reward.display.player_guid.to_le_bytes());
     put_i32(&mut bytes, reward.display.icon_id);
     put_i32(&mut bytes, reward.display.name_id);
+    let count_at = bytes.len();
     put_i32(&mut bytes, row_count);
     for row in &reward.display.rows {
         bytes.extend(row.type_id.to_le_bytes());
         bytes.extend(&row.body);
+    }
+    // Show only guaranteed items, never roll-specific prizes such as Harley's mystery
+    // reward. Use the same catalogue and wearer check as apply_grant. A standalone
+    // journal has no inventory; explicit display rows already describe their bundle.
+    if !guaranteed.is_empty() && reward.display.rows.is_empty()
+        && let Some((inventory, gender)) = viewer
+    {
+        let mut shown = 0_i32;
+        for item in guaranteed {
+            let id = item.definition_id;
+            if !inventory.has_definition(id) || !inventory.reward_fits_gender(id, gender) {
+                continue;
+            }
+            if shown >= 1024 || item.count > i32::MAX as u32 {
+                return Err(invalid("quest item preview exceeds wire limits"));
+            }
+            let info = inventory.presentation(id)?;
+            crate::mystery_chest::write_item_entry(
+                &mut bytes, 0, id, item.count, 0, info.icon_tint, info.icon_id, info.name_id,
+            );
+            shown += 1;
+        }
+        bytes[count_at..count_at + 4].copy_from_slice(&shown.to_le_bytes());
     }
     put_i32(&mut bytes, 0);
     Ok(bytes)

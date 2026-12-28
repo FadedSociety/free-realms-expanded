@@ -127,6 +127,9 @@ pub struct PetContent {
     /// T454: every pet item (`ClientItemDefinitions` type 2) whose model resolves to a `models` row.
     #[serde(default)]
     items: Vec<PetItem>,
+    /// Marketing item id to public displays, not player pets or tutorial companions.
+    #[serde(default)]
+    pub(crate) adoption_displays: BTreeMap<i32, Vec<u64>>,
     /// T455: how a summoned pet follows its owner; all (R) defaults.
     #[serde(default)]
     follow: Option<crate::pet_follow::FollowConfig>,
@@ -1017,6 +1020,8 @@ pub struct PetRoster {
     next_pet_id: u32,
     pets: Vec<Pet>,
     vendor_grants: BTreeMap<u64, u32>,
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    next_display_trial: Option<std::num::NonZeroU64>,
     /// Earned-pet counters and the rows already paid (`pets::earn`); left out while empty.
     /// Boxed: the roster sits inside `Gameplay`, which is moved by value on test threads that
     /// are near their stack limit, so it must not grow by more than a pointer.
@@ -1035,6 +1040,7 @@ impl Default for PetRoster {
             next_pet_id: 1,
             pets: Vec::new(),
             vendor_grants: BTreeMap::new(),
+            next_display_trial: None,
             earn: Box::default(),
         }
     }
@@ -1051,6 +1057,7 @@ pub struct PetPresence {
     /// actor to the client's model-customization string.
     pub model_id: i32,
     pub texture_alias: String,
+    pub tint_alias: String,
     pub name: String,
     /// Package-configured actor speed copied from the pet content.
     pub speed: f32,
@@ -1514,6 +1521,10 @@ struct Trial {
     presence: PetPresence,
     pose: crate::pet_follow::PetPose,
     ends_ms: u64,
+    hidden: bool,
+    /// Last minute announced for an adoption trial; dispensers have no countdown.
+    minutes: Option<u64>,
+    certificate: i32,
 }
 
 #[derive(Clone)]
@@ -1589,7 +1600,8 @@ impl PetService {
 
     /// The persisted roster without the session-only active actor.
     pub fn roster_snapshot(&self) -> Option<PetRoster> {
-        (!self.roster.pets.is_empty() || !self.roster.earn.is_empty()).then(|| self.roster.clone())
+        (!self.roster.pets.is_empty() || !self.roster.earn.is_empty() || self.roster.next_display_trial.is_some())
+            .then(|| self.roster.clone())
     }
 
     /// S17: the roster as `game_store::Snapshot::pets` stores it. `None` while the roster is
@@ -1675,12 +1687,51 @@ impl PetService {
         owner_guid ^ PET_GUID_TAG ^ (u64::from(pet_id) << 32)
     }
 
+    /// A failed order or a full roster leaves the trial intact. Only actual
+    /// adoption of the matching certificate retires its temporary actor.
+    pub(crate) fn finish_adopted_trial(&mut self, previous_count: usize) -> Option<Vec<u8>> {
+        let trial = self.trial.as_ref()?;
+        trial.minutes?;
+        if !self.roster.pets[previous_count..].iter()
+            .any(|pet| pet.adoption_item_definition_id == Some(trial.certificate))
+        {
+            return None;
+        }
+        let trial = self.trial.take()?;
+        (!trial.hidden).then(|| pet_removal_packet(trial.presence.actor_guid))
+    }
+
+    pub(crate) fn trial_wait(&self, unix_seconds: u64) -> u64 {
+        self.roster.next_display_trial.map_or(0, |until| until.get().saturating_sub(unix_seconds))
+    }
+
+    /// CRhgVPzBnCg 23:56 and A_LhgXB7bS4 25:06: display stays in place and a
+    /// distinct pet follows for ten minutes. Only the lockout survives reconnect.
+    pub(crate) fn try_display(
+        &mut self,
+        owner: u64,
+        position: [f32; 3],
+        item_id: i32,
+        display: &startup_world::NpcSpawn,
+        now_ms: u64,
+        unix_seconds: u64,
+    ) -> Result<Vec<u8>, &'static str> {
+        if self.trial_wait(unix_seconds) > 0 {
+            return Err("You cannot try another pet yet.");
+        }
+        let packet = self.start_trial(owner, position, item_id, now_ms.saturating_add(600_000), Some(display))?;
+        // (R) A_LhgXB7bS4 87:16: 57 whole minutes left 62m10s after the start.
+        self.roster.next_display_trial = std::num::NonZeroU64::new(unix_seconds.saturating_add(7200));
+        Ok(packet)
+    }
+
     pub(crate) fn start_trial(
         &mut self,
         owner_guid: u64,
         position: [f32; 3],
         item_id: i32,
         ends_ms: u64,
+        display: Option<&startup_world::NpcSpawn>,
     ) -> Result<Vec<u8>, &'static str> {
         if self.trial.is_some() || self.active.is_some() || self.remembered.is_some() {
             return Err("You already have a pet with you.");
@@ -1696,8 +1747,11 @@ impl PetService {
             actor_guid: Self::pet_guid(owner_guid, 0),
             species_id: 0,
             model: model.adr.clone(),
-            model_id: item.model_id,
-            texture_alias: item.texture_alias.clone().unwrap_or_default(),
+            model_id: display.map_or(item.model_id, |actor| actor.model_id),
+            texture_alias: display.map_or_else(
+                || item.texture_alias.clone().unwrap_or_default(), |actor| actor.texture_alias.clone(),
+            ),
+            tint_alias: display.map_or_else(String::new, |actor| actor.tint_alias.clone()),
             name: item.name.clone(),
             speed: self.content.movement_speed.speed,
             position: pose.position,
@@ -1705,7 +1759,9 @@ impl PetService {
             attachments: Vec::new(),
         };
         let packet = presence.spawn_packet().ok_or(unavailable)?;
-        self.trial = Some(Box::new(Trial { presence, pose, ends_ms }));
+        self.trial = Some(Box::new(Trial {
+            presence, pose, ends_ms, hidden: false, certificate: item_id, minutes: display.map(|_| 10),
+        }));
         Ok(packet)
     }
 
@@ -1713,16 +1769,59 @@ impl PetService {
         self.trial.is_some()
     }
 
-    pub(crate) fn end_trial(&mut self, now_ms: u64, force: bool) -> Option<Vec<u8>> {
-        if !force && now_ms < self.trial.as_ref()?.ends_ms {
-            return None;
+    /// A display timer keeps running while the activity hides its follower
+    /// (CRhgVPzBnCg 33:18). Dispenser trials still end on leaving their scene.
+    pub(crate) fn tick_trial(
+        &mut self,
+        now_ms: u64,
+        hide: bool,
+        return_at: Option<[f32; 3]>,
+    ) -> PetWire {
+        let mut wire = PetWire::default();
+        let Some(trial) = self.trial.as_mut() else { return wire };
+        let expired = now_ms >= trial.ends_ms;
+        if (hide || expired) && !trial.hidden {
+            let packet = pet_removal_packet(trial.presence.actor_guid);
+            wire.shared.push(packet.clone());
+            wire.private.push(packet);
+            trial.hidden = true;
         }
-        Some(pet_removal_packet(self.trial.take()?.presence.actor_guid))
+        if expired || (hide && trial.minutes.is_none()) {
+            if trial.minutes.is_some() {
+                wire.notice = Some("Pet Trial has ended.");
+            }
+            self.trial = None;
+            return wire;
+        }
+        if let Some(last) = &mut trial.minutes {
+            let remaining = trial.ends_ms - now_ms;
+            let minutes = remaining.div_ceil(60_000);
+            if minutes < *last {
+                *last = minutes;
+                let line = if minutes == 1 {
+                    format!("Pet Trial will end in {} seconds.", remaining.div_ceil(1000))
+                } else {
+                    format!("Pet Trial will end in {minutes} minutes.")
+                };
+                wire.private.push(crate::chat::system(&line));
+            }
+        }
+        if !hide && trial.hidden && let Some(owner) = return_at {
+            let follow = self.content.follow.as_ref().expect("trial needs follow configuration");
+            trial.pose = crate::pet_follow::spawn(follow, owner);
+            trial.presence.position = trial.pose.position;
+            if let Some(packet) = trial.presence.spawn_packet() {
+                wire.shared.push(packet.clone());
+                wire.private.push(packet);
+                trial.hidden = false;
+            }
+        }
+        wire
     }
 
     pub fn view(&self, owner_guid: u64) -> Option<PetPresence> {
         if let Some(trial) = &self.trial {
-            return (trial.presence.owner_guid == owner_guid).then(|| trial.presence.clone());
+            return (!trial.hidden && trial.presence.owner_guid == owner_guid).then(|| trial.presence.clone());
         }
         let active = self.active?;
         if active.owner_guid != owner_guid {
@@ -1737,6 +1836,7 @@ impl PetService {
             model: pet.model.clone(),
             model_id: self.content.model_id(&pet.model),
             texture_alias: self.texture_alias(pet),
+            tint_alias: String::new(),
             name: self.display_name(pet),
             speed: self.content.movement_speed.speed,
             position: active.position,
@@ -2048,6 +2148,7 @@ impl PetService {
             model,
             model_id,
             texture_alias,
+            tint_alias: String::new(),
             name,
             speed: self.content.movement_speed.speed,
             // F762: the AddNpc places the pet where its pose is (beside the owner), not on them.
@@ -2067,6 +2168,18 @@ impl PetService {
         // T487: a dismiss is explicit or forced (a recalled pet, a disconnect), so it also drops
         // the pet a zone change would bring back.
         self.remembered = None;
+        if let Some(trial) = self.trial.take() {
+            return Ok(PetTransition {
+                owner_message: pet_active_packet(0, 0),
+                broadcasts: if trial.hidden { Vec::new() } else {
+                    vec![PetPresenceEvent::Despawn {
+                        owner_guid: trial.presence.owner_guid,
+                        actor_guid: trial.presence.actor_guid,
+                    }]
+                },
+                changed: false,
+            });
+        }
         if self.active.is_none() {
             return Ok(PetTransition {
                 owner_message: pet_active_packet(0, 0),
@@ -2584,7 +2697,7 @@ impl PetService {
             }
             (active.actor_guid, &mut active.pose, &mut active.position)
         } else if let Some(trial) = self.trial.as_mut() {
-            if trial.presence.owner_guid != owner_guid {
+            if trial.hidden || trial.presence.owner_guid != owner_guid {
                 return wire;
             }
             (trial.presence.actor_guid, &mut trial.pose, &mut trial.presence.position)
@@ -3769,6 +3882,7 @@ impl PetPresence {
             actor_id: self.actor_guid,
             model_id: self.model_id,
             texture_alias: self.texture_alias.clone(),
+            tint_alias: self.tint_alias.clone(),
             npc_name: self.name.clone(),
             speed: self.speed,
             position: [self.position[0], self.position[1], self.position[2], 1.0],

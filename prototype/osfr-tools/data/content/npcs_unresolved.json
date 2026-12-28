@@ -862,8 +862,8 @@
       "candidate_names": [],
       "kind": "npc",
       "resolution": {
-        "npc_id": 9500000153,
-        "basis": "Kade Carmichael (briarwood, legacy_data): (R) two rows share the name (9500000153 Briarwood legacy_data, 9500000912 Wilds poi_anchor); the drawn legacy_data row is used so the giver is clickable"
+        "npc_id": 9500000912,
+        "basis": "Wildwood Speedway: Global.Text 397975, 398005 and FkCPRbskFVU 0:08 identify the local Kade, not the Tangletrack contact."
       },
       "zone": "South Sacred Grove",
       "zone_reason": null,
@@ -1112,35 +1112,6 @@
         {
           "kind": "wiki",
           "evidence": "notes/Build Guides/Content/Jobs/Wizard.md: Quest line > Band 4: level 15 to 20 (Osgood, Sven, Briarwood), row 29; title 'Contract: Life and Death Magic (repeatable)'; source tags [client][wiki]"
-        },
-        {
-          "kind": "reconstructed",
-          "evidence": "(R) ref_id is a deterministic batch content key; no matching keyed NPC spawn record exists in this first batch"
-        }
-      ]
-    },
-    {
-      "ref_id": 9000000162,
-      "name": "Offside Oscar",
-      "name_reason": null,
-      "candidate_names": [],
-      "kind": "npc",
-      "zone": "Snowhill",
-      "zone_reason": null,
-      "place": "Snowhill Soccer Field area (a blue marker about 50 to 60 m from the gate in the same frames as Fred Futbol)",
-      "name_string_id": null,
-      "name_string_id_reason": "(R) no actor-to-locale name mapping is present in this content batch",
-      "contexts": [
-        "soccer_star:trainer:Offside Oscar:Snowhill Soccer Field area (a blue marker about 50 to 60 m from the gate in the same frames as Fred Futbol)"
-      ],
-      "source": [
-        {
-          "kind": "client",
-          "evidence": "notes/Build Guides/Content/Jobs/Soccer Star.md: Trainers table, soccer_star:trainer:Offside Oscar:Snowhill Soccer Field area (a blue marker about 50 to 60 m from the gate in the same frames as Fred Futbol); source tags [client] [video WjpJl2U5OK0/00034, WjpJl2U5OK0/00044 (marker only)] (weak)"
-        },
-        {
-          "kind": "video",
-          "evidence": "notes/Build Guides/Content/Jobs/Soccer Star.md: Trainers table, soccer_star:trainer:Offside Oscar:Snowhill Soccer Field area (a blue marker about 50 to 60 m from the gate in the same frames as Fred Futbol); source tags [client] [video WjpJl2U5OK0/00034, WjpJl2U5OK0/00044 (marker only)] (weak)"
         },
         {
           "kind": "reconstructed",
@@ -2836,7 +2807,7 @@
       "kind": "npc",
       "resolution": {
         "npc_id": 9500000153,
-        "basis": "Kade Carmichael (briarwood, legacy_data): (R) guide marks the Frost Ridge, Thunder Falls and Tangletrack legs of the SG Tour as inferred; same row choice as 9000000123"
+        "basis": "The Tangletrack report goes to Briarwood Kade (Global.Text 398220). Earlier championship reports use the Frost Ridge (9600000503, 398081) and Thunder Falls (9600000504, 398093) appearances."
       },
       "zone": null,
       "zone_reason": "The guide names a place but does not resolve it to one of the canonical zones.",

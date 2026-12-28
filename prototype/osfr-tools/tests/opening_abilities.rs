@@ -472,13 +472,17 @@ fn basic_definition_and_toolbar_equal_independent_community_serializers() {
 }
 
 #[test]
-fn noncombat_class_clears_all_eight_slots_and_invalid_profile_fails() {
+fn adventurer_gets_hide_other_social_jobs_clear_the_bar_and_invalid_profile_fails() {
     let f = Fixture::new();
     let abilities = f.load();
-    assert_eq!(
-        abilities.activation(1, 1).unwrap(),
-        vectors("synthetic_empty")
-    );
+    let bar = abilities.activation(1, 1).unwrap();
+    assert_eq!(&bar[0][10..14], &442283i32.to_le_bytes());
+    assert_eq!(&bar[0][18..22], &8345i32.to_le_bytes());
+    assert_eq!(&bar[1][16..20], &442283i32.to_le_bytes());
+    assert_eq!(&bar[1][53..], &[0; 28]);
+    let mut empty = vectors("synthetic_empty");
+    empty[0][4..8].copy_from_slice(&45i32.to_le_bytes());
+    assert_eq!(abilities.activation(45, 1).unwrap(), empty);
     assert!(abilities.activation(0, 1).is_err());
     assert!(abilities.activation(-1, 1).is_err());
 }

@@ -21,6 +21,7 @@ pub enum HostedTable {
     /// A Pirate's Plunder match the queue formed: its players' sessions each run it on its clock.
     Pirates(Box<HostedPirates>),
     Soccer(Box<HostedSoccer>),
+    Snowfight(Box<crate::snowfight::Match>),
 }
 
 /// Addressed packets as the relay carries them.
@@ -37,6 +38,7 @@ impl HostedTable {
             Self::Derby(derby) => derby.id(),
             Self::Pirates(pirates) => pirates.id(),
             Self::Soccer(soccer) => soccer.id(),
+            Self::Snowfight(game) => game.id,
         }
     }
 
@@ -47,6 +49,7 @@ impl HostedTable {
             Self::Derby(derby) => derby.seated(guid),
             Self::Pirates(pirates) => pirates.seated(guid),
             Self::Soccer(soccer) => soccer.seated(guid),
+            Self::Snowfight(game) => game.seated(guid),
         }
     }
 
@@ -58,6 +61,10 @@ impl HostedTable {
             Self::Derby(derby) => derby.forfeit(guid).map(messages),
             // The ship leaves the others' sea at once; the time only stamps a player already gone.
             Self::Pirates(pirates) => Ok(messages(pirates.forfeit(guid, 0))),
+            Self::Snowfight(game) => {
+                game.release(guid);
+                Ok(Vec::new())
+            }
             Self::Soccer(soccer) => {
                 soccer.forfeit(guid)?;
                 Ok(Vec::new())
@@ -71,7 +78,7 @@ impl HostedTable {
             Self::Chess(table) => table.waiting_on(),
             Self::Checkers(game) => game.waiting_on(),
             // A derby waits on nobody's turn; its start has its own watch.
-            Self::Derby(_) | Self::Pirates(_) | Self::Soccer(_) => None,
+            Self::Derby(_) | Self::Pirates(_) | Self::Soccer(_) | Self::Snowfight(_) => None,
         }
     }
 
@@ -80,6 +87,7 @@ impl HostedTable {
         match self {
             Self::Derby(derby) => derby.watch(now_ms).map(messages),
             Self::Soccer(soccer) => soccer.watch(now_ms).map(messages),
+            Self::Snowfight(game) => Ok(messages(game.watch(now_ms))),
             _ => Ok(Vec::new()),
         }
     }
@@ -104,6 +112,7 @@ impl HostedTable {
             Self::Derby(derby) => derby.release(guid),
             Self::Pirates(pirates) => pirates.release(guid),
             Self::Soccer(soccer) => soccer.release(guid),
+            Self::Snowfight(game) => game.release(guid),
         }
     }
 
@@ -114,6 +123,7 @@ impl HostedTable {
             Self::Derby(derby) => derby.is_settled(guid),
             Self::Pirates(pirates) => pirates.is_settled(guid),
             Self::Soccer(soccer) => !soccer.seated(guid),
+            Self::Snowfight(game) => !game.seated(guid),
         }
     }
 
@@ -124,6 +134,7 @@ impl HostedTable {
             Self::Derby(derby) => derby.all_settled(),
             Self::Pirates(pirates) => pirates.all_settled(),
             Self::Soccer(soccer) => soccer.all_settled(),
+            Self::Snowfight(game) => game.all_settled(),
         }
     }
 }

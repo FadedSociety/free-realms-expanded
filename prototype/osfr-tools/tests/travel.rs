@@ -188,17 +188,20 @@ fn moving_merchant_updates_the_pin_and_announces_the_same_town_once() {
     let mut game = game();
     let sites = points();
     let here = at(START);
-    // Seed the previous stop so the first Seaside arrival is a real change.
-    game.set_event_clock(Some(5 * 3_600_000));
+    // Start in the gap. The first circuit visits every town; later circuits vary.
+    game.set_event_clock(Some(7_200_000));
     game.tick(&here, 2_000).unwrap();
     for (index, stone) in [13, 3, 4, 16, 14, 152].into_iter().enumerate() {
-        let now = 6_000 + index as u64 * 4_000;
-        game.set_event_clock(Some((index as u64 + 6) * 3_600_000));
+        // Leave a full event poll interval between departure and the next arrival.
+        let now = 6_000 + index as u64 * 5_000;
+        game.set_event_clock(Some(index as u64 * 10_800_000));
         let arrival = game.tick(&here, now).unwrap();
         let town = sites.iter().find(|p| p["id"] == stone).unwrap();
         let name = town["name"].as_str().unwrap();
         let notice = format!("The Mysterious Merchant has appeared in {name}!");
         assert_eq!(text(&arrival).matches(&notice).count(), 1);
+        assert!(arrival.replies.iter().any(|p| p.starts_with(&[77, 0, 2, 0])
+            && p.windows(notice.len()).any(|s| s == notice.as_bytes())));
         let rows = atlas(&arrival);
         let pin = rows.iter().find(|r| r.id == 155).unwrap();
         // Snowhill is the captured arrival by the stall, not its town stone.
@@ -211,6 +214,11 @@ fn moving_merchant_updates_the_pin_and_announces_the_same_town_once() {
         assert_eq!(pin.atlas_name, site["atlas"].as_str().unwrap());
         let quiet = game.tick(&here, now + 2_000).unwrap();
         assert!(!text(&quiet).contains(&notice));
+        game.set_event_clock(Some(index as u64 * 10_800_000 + 7_200_000));
+        let away = game.tick(&here, now + 3_100).unwrap();
+        assert!(!atlas(&away).iter().any(|r| r.id == 155));
+        let denied = game.handle_in_world(&op90(155), &here, now + 3_200).unwrap();
+        assert!(denied.relocation.is_none());
     }
 }
 

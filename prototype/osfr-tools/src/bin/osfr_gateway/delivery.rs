@@ -248,9 +248,20 @@ pub(super) fn broadcast_deliveries(text: &str, world: &SharedWorld) -> Vec<Deliv
         .collect()
 }
 
+// The authoritative enemy tick can show a green self-heal number. Do not
+// forward personal 35/35 health statements from staged actions or job ticks.
+pub(super) fn field_motion_packet(packet: &[u8]) -> bool {
+    field_packet(packet) || (packet.len() == 34 && packet.starts_with(&[35, 0, 35, 0])
+        && packet[20] == 1 && packet[4..12] == packet[12..20])
+}
+
 /// The inner packets that travel the shared-field fan-out, filtered by `field_packets_for`.
 pub(super) fn field_packet(packet: &[u8]) -> bool {
     packet.starts_with(&[125, 0])
+        // Only the field attacker’s decoy bark is public. Normal dialogue,
+        // including the scouts' reports, belongs to its own listener.
+        || (packet.starts_with(&[15, 0, 4, 0]) && packet.len() == 43
+            && packet[12..16] == 5_100_908_i32.to_le_bytes())
         || packet.get(..4).is_some_and(|h| {
             matches!(
                 h,
@@ -461,8 +472,17 @@ impl SharedWorld {
 
 #[cfg(test)]
 mod field_visual_tests {
-    use super::{field_packet, field_packet_visible};
+    use super::{field_motion_packet, field_packet, field_packet_visible};
     use osfr_tools::encounter::wire;
+
+    #[test]
+    fn only_viewers_of_the_bandit_hear_its_decoy_bark() {
+        let bark = osfr_tools::chat::string_say(75, 5_100_908);
+        assert!(field_packet(&bark));
+        assert!(field_packet_visible(&bark, |id| id == 75));
+        assert!(!field_packet_visible(&bark, |_| false));
+        assert!(!field_packet(&osfr_tools::chat::string_say(75, 4_420_145)));
+    }
 
     #[test]
     fn observers_must_know_each_cast_and_launch_actor() {
@@ -485,5 +505,10 @@ mod field_visual_tests {
         burst[20..28].copy_from_slice(&1_u64.to_le_bytes());
         assert!(field_packet(&burst) && field_packet_visible(&burst, |id| id <= 2));
         assert!(!field_packet_visible(&burst, |id| id == 2));
+        let heal = wire::hitpoints(2, 2, true, 760, 510, 55, false);
+        assert!(field_motion_packet(&heal) && !field_packet(&heal));
+        assert!(!field_packet_visible(&heal, |id| id == 1));
+        assert!(!field_motion_packet(&wire::hitpoints(2, 2, false, 760, 510, 0, false)));
+        assert!(!field_motion_packet(&wire::hitpoints(2, 1, true, 760, 510, 55, false)));
     }
 }

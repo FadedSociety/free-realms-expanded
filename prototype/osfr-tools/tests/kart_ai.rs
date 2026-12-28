@@ -84,7 +84,7 @@ fn progress(frame: &[u8]) -> Progress {
         remaining: f32_at(p, 16),
         clock: f32_at(p, 29),
         laps: u32_at(p, 20) as i32,
-        local: p[24] == 1,
+        local: u64_at(p, 0) == PLAYER,
         leaders: [u64_at(p, 41), u64_at(p, 49), u64_at(p, 57), u64_at(p, 65)],
     }
 }
@@ -332,7 +332,7 @@ fn finals(race: &Race) -> Vec<Progress> {
         .iter()
         .rposition(|f| sub(f) == Some(14) && progress(f).local)
         .expect("a final local 33/14");
-    // The seven AI rows of the finish go out just before the local row.
+    // The seven AI rows at the local crossing precede the local row.
     let rows: Vec<Progress> = race.after_green[end - 7..=end]
         .iter()
         .inspect(|f| assert_eq!(sub(f), Some(14)))
@@ -347,6 +347,8 @@ fn seven_racers_join_the_grid_after_the_kart_and_the_client_waits_for_them() {
     let mut kart = shipped();
     kart.choose_row(&[], Some(28));
     kart.begin(&character()).unwrap();
+    kart.refresh_look().unwrap();
+    assert_eq!(kart.entry_content().unwrap().npc_count, 7);
     let mut register = vec![33, 0, 9, 0];
     register.extend(PLAYER.to_le_bytes());
     register.extend([0; 8]);
@@ -495,7 +497,7 @@ fn poses_name_their_slot_and_the_board_orders_the_whole_field() {
 #[test]
 fn a_fast_driver_wins_and_a_slow_one_comes_last_and_the_board_says_so() {
     for (speed, place) in [(40.0, 0), (20.0, 7)] {
-        let race = drive(28, speed);
+        let mut race = drive(28, speed);
         let rows = finals(&race);
         let local = rows.last().unwrap();
         assert!(local.local);
@@ -506,13 +508,27 @@ fn a_fast_driver_wins_and_a_slow_one_comes_last_and_the_board_says_so() {
         let mut places: Vec<i32> = rows.iter().map(|r| r.place).collect();
         places.sort_unstable();
         assert_eq!(places, (0..8).collect::<Vec<_>>(), "{speed} m/s: every place once");
-        for ai in &rows[..7] {
-            assert_eq!((ai.laps, ai.remaining, ai.local), (3, 0.0, false));
-            // `@0x1d` is the racer's lap clock, not the race clock: a last lap, not 150+ s.
-            assert!((20.0..120.0).contains(&ai.clock), "lap clock {}", ai.clock);
-        }
-        // The leaders list names the first four places in order.
+        let at = race.kart.state().race.as_ref().unwrap().last_claim_ms;
+        let close_at = at + osfr_tools::kart_service::RESULTS_HOLD_MS;
+        let waiting = race.kart.tick(close_at - 1).unwrap();
+        assert!(!waiting.iter().any(|f| sub(f) == Some(1)));
+        let closed = race.kart.tick(close_at).unwrap();
+        assert_eq!(closed.last().unwrap().as_slice(), &[33, 0, 1, 0, 11, 0, 0, 0]);
+        let updates: Vec<_> = closed.iter().filter(|f| sub(f) == Some(14)).map(|f| progress(f)).collect();
         let mut by_place: Vec<&Progress> = rows.iter().collect();
+        for ai in &rows[..7] {
+            let update = updates.iter().find(|u| u.guid == ai.guid);
+            let result = if ai.place > place {
+                assert!(ai.laps < local.laps && ai.remaining > 0.0);
+                update.expect("an unfinished racer gets a time before Close")
+            } else {
+                assert!(update.is_none(), "an earlier finisher keeps its time");
+                ai
+            };
+            assert_eq!((result.laps, result.remaining, result.local), (3, 0.0, false));
+            assert!((20.0..120.0).contains(&result.clock), "lap clock {}", result.clock);
+        }
+        // The leaders list names the first four places at the crossing, not projected places.
         by_place.sort_by_key(|r| r.place);
         let top: Vec<u64> = by_place.iter().take(4).map(|r| r.guid).collect();
         assert_eq!(local.leaders.to_vec(), top);
@@ -781,8 +797,11 @@ fn a_delayed_lap_crossing_survives_the_results_hold_and_a_new_heat_resets_it() {
     let (later, _) = field.tick(101_000, PLAYER, true);
     assert_eq!(&leader_pose(&arrived)[40..64], &leader_pose(&later)[40..64]);
     assert_eq!(&leader_pose(&later)[52..64], &[0; 12]);
-    assert_eq!(f32_at(leader_board(&field.finish(101_000, PLAYER).0), 4 + 37), elapsed);
+    let (rows, place, rival) = field.finish(101_000, PLAYER);
+    assert_eq!(f32_at(leader_board(&rows), 4 + 37), elapsed);
+    assert_eq!(field.finish(101_500, PLAYER), (Vec::new(), place, rival));
     field.start(102_000);
+    assert_eq!(field.placement(), None);
     let (clean, _) = field.tick(202_000, PLAYER, true);
     let free = f32_at(leader_board(&clean), 4 + 37);
     assert!(elapsed > free && free > 0.0, "blocked {elapsed}, free {free}");

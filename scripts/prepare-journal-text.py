@@ -64,10 +64,10 @@ def presentation(goal):
     kind = trigger["kind"]
     if goal["name_id"] == 0:
         if kind == "class_selected":
-            job = {1: "Adventurer", 11: "Medic", 14: "Miner", 16: "Blacksmith", 35: "Archer", 43: "Brawler", 45: "Chef"}[trigger["profile_id"]]
+            job = {14: "Miner", 16: "Blacksmith", 43: "Brawler", 45: "Chef"}[trigger["profile_id"]]
             return (f"Switch to {job}", f"Choose {job} in the Jobs menu.")
         if kind == "cosmetic_equipped":
-            item = {13597: "Student Chef Shirt", 14794: "Student Chef Hat"}[trigger["definition_id"]]
+            item = {13597: "Student Chef Shirt"}[trigger["definition_id"]]
             return (f"Equip the {item}", f"Wear the {item} in your Chef equipment screen.")
         raise ValueError(f"Unreviewed zero-ID goal: {goal['id']}")
     if kind == "gather" and trigger["resource_id"] in (1001, 1002):
@@ -104,6 +104,8 @@ def main():
     if provenance["revision"] != TOOL_REVISION:
         raise ValueError("Locale community source revision changed")
     opening = json.loads((source / "opening.json").read_text(encoding="utf-8"))
+    if opening["stages"][-1]["id"] != 910016 or not opening["stages"][-1].get("separate_turnin"):
+        raise ValueError("Regenerate the opening campaign with the single Job Center quest first")
     stock_locale = {r["id"]: r["text"] for r in json.loads((lab / "reports/locale-id-to-text.json").read_text())}
     proposed, texts = [], []
     for stage in opening["stages"]:

@@ -11,6 +11,8 @@
 mod client_assets;
 #[path = "support/models.rs"]
 mod models;
+#[path = "support/npc_quest_chain.rs"]
+mod npc_quest_chain;
 
 use osfr_tools::{
     gameplay::Gameplay,
@@ -60,6 +62,30 @@ fn terrain() -> Option<Arc<Terrain>> {
         Some(Arc::new(terrain))
     });
     terrain.clone()
+}
+
+#[test]
+fn walking_files_stay_on_the_floor_between_turns_and_across_the_lap() {
+    let Some(terrain) = terrain() else { return };
+    let roads: [&[(u64, [f32; 3])]; 2] = [
+        include!("../data/content/greenwood_walk.in"),
+        include!("../data/content/seaside_walk.in"),
+    ];
+    for road in roads {
+        assert_eq!(road[0], (0, road.last().unwrap().1));
+        for segment in road.windows(2) {
+            let (start, a) = segment[0];
+            let (end, b) = segment[1];
+            let speed = (b[0] - a[0]).hypot(b[2] - a[2]) * 1000.0 / (end - start) as f32;
+            assert!((1.3..=2.5).contains(&speed), "{segment:?}: {speed}");
+            for ms in (start..end).step_by(100) {
+                let t = (ms - start) as f32 / (end - start) as f32;
+                let p = [0, 1, 2].map(|i| a[i] + (b[i] - a[i]) * t);
+                let y = terrain.floor_at(0, p).expect("road under the walker");
+                assert!((p[1] - y).abs() < TOLERANCE_M, "{p:?} over {y}");
+            }
+        }
+    }
 }
 
 /// The shipped world as a session loads it (`Gameplay::load` on `data/content`).
@@ -230,8 +256,17 @@ fn the_npcs_beside_the_warpstones_come_down_to_the_ground() {
             .unwrap_or_else(|| panic!("{guid} is drawn"));
         at(spawn)
     };
-    // Doctor Gordon and Pux Frillwillow by the Sanctuary stone, Trina Turtledove by Snowhill's.
-    let guids = [9_500_000_574, 9_500_000_517, 9_000_000_492];
+    // Pux waits in the upper Inner Circle beside Quills, not at the warpstone.
+    let pux = authored(&game, 9_500_000_517);
+    let quills = authored(&game, 9_500_000_520);
+    let distance = (quills[0] - pux[0]).hypot(quills[2] - pux[2]);
+    assert!((1.0..=10.0).contains(&distance) && (quills[1] - pux[1]).abs() < 2.0);
+    assert!((terrain.floor_at(0, pux).unwrap() - pux[1]).abs() < TOLERANCE_M);
+    let guids = [9_500_000_574];
+    // Trina stands at the Gifting Tree fence, not on the Snowhill warpstone.
+    let trina = authored(&game, 9_000_000_492);
+    assert!((trina[0] - 230.8).hypot(trina[2] - 412.1) < 1.0);
+    assert!((terrain.floor_at(0, trina).unwrap() - trina[1]).abs() < TOLERANCE_M);
     let before: Vec<[f32; 3]> = guids.iter().map(|&guid| authored(&game, guid)).collect();
     game.set_terrain(Some(terrain.clone()));
     let stones: Vec<[f32; 3]> = game
@@ -473,10 +508,17 @@ fn model_slots(
     names: &HashSet<String>,
     file: &str,
 ) -> HashSet<String> {
-    if !names.contains(&file.to_ascii_lowercase()) {
-        return HashSet::new();
-    }
-    let bytes = assets.read(file);
+    // Streaming-only actors (including Robbie and Geoffrey) have their ADR in
+    // the archived client download cache, not in the installed packs.
+    let bytes = if names.contains(&file.to_ascii_lowercase()) {
+        assets.read(file)
+    } else {
+        let archived = lab().join("references/cdn-mirror-20261027").join(file);
+        if !archived.is_file() {
+            return HashSet::new();
+        }
+        fs::read(&archived).unwrap_or_else(|error| panic!("{}: {error}", archived.display()))
+    };
     if file.ends_with(".agr") {
         let text = String::from_utf8_lossy(&bytes);
         return text
@@ -510,8 +552,11 @@ fn model_slots(
     slots
 }
 
-/// Every pose `npc_poses.json` names is a looping idle (AmbientLoops, Stand, Sit, Lie or
-/// `loc_stand`) that the model of every row it reaches really binds to a clip. A model the
+const COLD_WATER_SENTRIES: [u64; 3] = [100_000_002_802, 100_000_090_029, 100_000_002_648];
+const SLEEP_ON_GROUND: i32 = 2130;
+
+/// Poses are looping idles (AmbientLoops, Stand, Sit, Lie or `loc_stand`) except the
+/// toppled Snow Days snowman's static death pose. Each model must bind the clip. A model the
 /// ambient table also idles (`npc_ambient.json` `idle_animation_ids`) poses only within those,
 /// and every id the ambient table sends is a clip its row's models bind.
 #[test]
@@ -549,14 +594,18 @@ fn every_pose_is_a_looping_idle_its_own_model_has() {
         .flatten()
         .collect();
     let looping = ["AmbientLoops", "Stand", "Sit", "Lie"];
-    let check = |model: i64, id: i64, owner: &str| {
+    let check = |model: i64, id: i64, owner: &str, guid: Option<u64>| {
         let (name, kind) = by_id
             .get(&(id as i32))
             .unwrap_or_else(|| panic!("{owner}: {id} is no AnimationTypes slot"));
-        assert!(
-            id == i64::from(STAND) || looping.contains(&kind.as_str()),
-            "{owner}: {id} {name} is a {kind} slot, not a looping idle"
-        );
+        if guid == Some(100_000_033_599) {
+            assert_eq!((model, id, name.as_str()), (140, 1152, "com_death_static_01"));
+        } else {
+            assert!(
+                id == i64::from(STAND) || looping.contains(&kind.as_str()),
+                "{owner}: {id} {name} is a {kind} slot, not a looping idle"
+            );
+        }
         let files = models
             .get(&model)
             .unwrap_or_else(|| panic!("{owner}: model {model} is not in Models.txt"));
@@ -581,7 +630,7 @@ fn every_pose_is_a_looping_idle_its_own_model_has() {
         for model in row["model_ids"].as_array().unwrap() {
             let model = model.as_i64().unwrap();
             for id in row["animation_ids"].as_array().unwrap() {
-                check(model, id.as_i64().unwrap(), owner);
+                check(model, id.as_i64().unwrap(), owner, None);
             }
             posed_models.insert(model, owner);
         }
@@ -604,6 +653,11 @@ fn every_pose_is_a_looping_idle_its_own_model_has() {
             row["model_id"].as_i64().unwrap_or(0),
         );
     }
+    for guid in COLD_WATER_SENTRIES {
+        for pose in [SLEEP_ON_GROUND, STAND] {
+            check(model_of[&guid], pose.into(), "Cold Water Surprise", Some(guid));
+        }
+    }
     let mut spawn_rows = 0;
     for row in poses["spawns"].as_array().unwrap() {
         let guid = row["guid"].as_u64().unwrap();
@@ -613,7 +667,7 @@ fn every_pose_is_a_looping_idle_its_own_model_has() {
         let model = *model_of
             .get(&guid)
             .unwrap_or_else(|| panic!("pose spawn {guid} is no NPC row"));
-        check(model, id, &format!("spawn {guid}"));
+        check(model, id, &format!("spawn {guid}"), Some(guid));
         spawn_rows += 1;
     }
     assert!(
@@ -656,10 +710,197 @@ fn every_pose_is_a_looping_idle_its_own_model_has() {
     );
 }
 
-/// The way in: the session's own view (`NpcVisibility::shared_view`, the gateway fan-out)
-/// sends the Snowhill mine's dwarf miners swinging their picks: each unnamed miner's 35/2
-/// carries one of its model's pick-swing loops, the miners do not all swing the same way, and
-/// the vendor among them (Bruno Battlerock <Crafting Supplies>) still stands.
+/// (R) Wake at individual objective credit, not acceptance or the report to Murdunk.
+#[test]
+fn cold_water_sentries_follow_each_viewers_credit_abandon_and_return() {
+    use npc_quest_chain::{
+        ADVENTURER, CHARACTER, Fixture, accept, character_at, character_at_for, counts,
+        objective_complete, offer, quest_abandon, quest_end_reply, quest_status,
+        release_end_screen, send, talk, zone_player_with_quests,
+    };
+    use osfr_tools::{character_store::CharacterState, quest_engine::QuestStatus, world::PassiveDraws};
+
+    const QUEST: u32 = 3_955_781;
+    const MURDUNK: u64 = 100_000_002_746;
+    const OTHER_SLEEPER: u64 = 100_000_002_847;
+
+    fn pose(packets: &[Vec<u8>], guid: u64) -> i32 {
+        packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]))
+            .map(|p| parse_add_npc(p).unwrap())
+            .find(|spawn| spawn.actor_id == guid).unwrap().animation_id
+    }
+
+    fn draw(game: &mut Gameplay, here: &CharacterState, guid: u64) -> i32 {
+        pose(&game.update_npc_visibility(here).unwrap(), guid)
+    }
+
+    fn idle(packets: &[Vec<u8>], guid: u64, id: i32) {
+        let updates: Vec<_> = packets.iter().filter(|p| p.starts_with(&[35, 0, 26, 0])).collect();
+        assert_eq!(updates, [&osfr_tools::npc_ambient::idle_animation(guid, id)]);
+        assert!(packets.contains(&osfr_tools::encounter::animation(guid, id, true)));
+    }
+
+    let fixture = Fixture::new().with_bulk_quests();
+    let mut game = zone_player_with_quests(
+        &fixture, CHARACTER, ADVENTURER, &[ADVENTURER],
+        &[(3_955_947, &[1; 5]), (3_955_819, &[1; 2])],
+    );
+    let spot = |guid| character_at(0, game.npc_table().unwrap().actor_position(guid).unwrap());
+    let giver = spot(MURDUNK);
+    let sleeper = spot(OTHER_SLEEPER);
+    let spots = COLD_WATER_SENTRIES.map(spot);
+    let gorgil = COLD_WATER_SENTRIES[0];
+    let here = &spots[0];
+    game.take_shared_fields().expect("shared writer");
+    let (known, first) = game.shared_npc_view(here, &[], &BTreeSet::new()).unwrap();
+    assert_eq!(pose(&first, gorgil), SLEEP_ON_GROUND);
+    let mut sent = PassiveDraws::default();
+    sent.commit(game.npc_table(), 0, &known, &known.iter().copied().collect::<Vec<_>>());
+
+    offer(&mut game, &giver, MURDUNK, QUEST, 100);
+    accept(&mut game, &giver, QUEST, 200);
+    assert!(sent.reconcile(game.npc_table().unwrap(), 0, &known).1.is_empty());
+    let before = game.npc_visibility_revision();
+    let credit = talk(&mut game, here, gorgil, 300);
+    assert!(objective_complete(&credit, QUEST, 1));
+    assert_ne!(game.npc_visibility_revision(), before);
+    let (kept, wake) = sent.reconcile(game.npc_table().unwrap(), 0, &known);
+    assert_eq!(*kept, known);
+    idle(&wake, gorgil, STAND);
+    sent.commit(game.npc_table(), 0, &known, &[]);
+    assert!(sent.reconcile(game.npc_table().unwrap(), 0, &known).1.is_empty());
+
+    let other = fixture.game_as(CHARACTER + 1, None);
+    let beside = character_at_for(CHARACTER + 1, 0, here.position);
+    let (_, peer) = other.shared_npc_view(&beside, &[], &BTreeSet::new()).unwrap();
+    assert_eq!(pose(&peer, gorgil), SLEEP_ON_GROUND);
+    let mut resumed = fixture.reload_serialized(&game);
+    assert_eq!(draw(&mut resumed, here, gorgil), STAND);
+    assert_eq!(draw(&mut resumed, &spots[1], COLD_WATER_SENTRIES[1]), SLEEP_ON_GROUND);
+    assert_eq!(draw(&mut resumed, here, gorgil), STAND);
+
+    let dropped = send(&mut resumed, here, &quest_abandon(QUEST), 400);
+    idle(&dropped.replies, gorgil, SLEEP_ON_GROUND);
+    send(&mut game, here, &quest_abandon(QUEST), 400);
+    assert_eq!(counts(&game, QUEST), [1, 0, 0, 0], "abandon retains the credit");
+    idle(&sent.reconcile(game.npc_table().unwrap(), 0, &known).1, gorgil, SLEEP_ON_GROUND);
+
+    let mut game = fixture.reload_serialized(&game);
+    assert_eq!(draw(&mut game, here, gorgil), SLEEP_ON_GROUND);
+    assert_eq!(draw(&mut game, &giver, MURDUNK), STAND, "same soldier model");
+    offer(&mut game, &giver, MURDUNK, QUEST, 500);
+    accept(&mut game, &giver, QUEST, 600);
+    for (i, guid) in COLD_WATER_SENTRIES.into_iter().enumerate() {
+        assert_eq!(draw(&mut game, &spots[i], guid), SLEEP_ON_GROUND);
+        let credit = talk(&mut game, &spots[i], guid, 700 + 100 * i as u64);
+        assert!(objective_complete(&credit, QUEST, i as u32 + 1));
+        idle(&credit.replies, guid, STAND);
+    }
+    talk(&mut game, &giver, MURDUNK, 1000);
+    release_end_screen(&mut game, &giver, QUEST, MURDUNK, 72030, 1100);
+    send(&mut game, &giver, &quest_end_reply(QUEST), 1200);
+    assert_eq!(quest_status(&game, QUEST), QuestStatus::Completed);
+    let mut done = fixture.reload_serialized(&game);
+    for (guid, spot) in COLD_WATER_SENTRIES.into_iter().zip(&spots) {
+        assert_eq!(draw(&mut done, spot, guid), STAND);
+    }
+    assert_eq!(draw(&mut done, &sleeper, OTHER_SLEEPER), SLEEP_ON_GROUND);
+}
+
+/// Check the session draw, including the sleeping dwarf by the blocked rails
+/// and Bruno Battlerock standing at his stall among the working miners.
+#[test]
+fn little_j_hides_only_for_the_searcher_and_returns_on_abandon() {
+    use npc_quest_chain::{
+        ADVENTURER, CHARACTER, Fixture, accept, character_at, counts, interact,
+        offer, quest_abandon, removed, send, talk, zone_player_with_quests,
+    };
+    use osfr_tools::world::PassiveDraws;
+    const QUEST: u32 = 3_958_504;
+    const LITTLE: u64 = 9_500_000_699;
+    const BIG: u64 = 9_000_000_024;
+    let draw = |packets: &[Vec<u8>]| {
+        let mut bodies = packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]))
+            .map(|p| parse_add_npc(p).unwrap()).filter(|s| s.actor_id == LITTLE);
+        let pos = bodies.next().unwrap().position;
+        assert!(bodies.next().is_none());
+        [pos[0], pos[1], pos[2]]
+    };
+    let fixture = Fixture::new().with_bulk_quests();
+    let mut game = zone_player_with_quests(
+        &fixture, CHARACTER, ADVENTURER, &[ADVENTURER], &[(3_958_497, &[1; 3])],
+    );
+    let shop = character_at(0, game.npc_table().unwrap().actor_position(BIG).unwrap());
+    let ice = character_at(0, [117.473656, 22.357075, 431.42136]);
+    let hill = character_at(0, [148.39447, 23.508564, 405.7886]);
+    let peer = game.clone();
+    game.take_shared_fields().unwrap();
+    let (known, first) = game.shared_npc_view(&hill, &[], &BTreeSet::new()).unwrap();
+    assert_eq!(draw(&first), ice.position);
+    let mut sent = PassiveDraws::default();
+    sent.commit(game.npc_table(), 0, &known, &known.iter().copied().collect::<Vec<_>>());
+    offer(&mut game, &shop, BIG, QUEST, 100);
+    accept(&mut game, &shop, QUEST, 200);
+    let (kept, removed_old) = sent.reconcile(game.npc_table().unwrap(), 0, &known);
+    assert!(!kept.contains(&LITTLE));
+    assert_eq!(removed_old, [osfr_tools::encounter::SharedFieldState::removal(LITTLE)]);
+    let (wanted, added) = game.shared_npc_view(&hill, &[], &kept).unwrap();
+    assert_eq!(draw(&added), hill.position);
+    sent.commit(game.npc_table(), 0, &wanted, &[LITTLE]);
+    assert!(sent.reconcile(game.npc_table().unwrap(), 0, &wanted).1.is_empty());
+    assert_eq!(draw(&peer.shared_npc_view(&hill, &[], &BTreeSet::new()).unwrap().1), ice.position);
+    let mut select = vec![47, 0, 12];
+    select.extend(QUEST.to_le_bytes());
+    let selected = send(&mut game, &shop, &select, 250);
+    let pin = selected.replies.iter().find(|p| p.starts_with(&[47, 0, 14, 1])).unwrap();
+    assert_eq!(&pin[16..24], &LITTLE.to_le_bytes());
+    assert_eq!(&pin[28..40], &hill.position.map(f32::to_le_bytes).concat());
+    let mut resumed = fixture.reload_serialized(&game);
+    assert_eq!(draw(&resumed.update_npc_visibility(&hill).unwrap()), hill.position);
+    let stale = interact(&mut resumed, &ice, LITTLE, 300);
+    assert!(!stale.replies.iter().any(|p| p.starts_with(&[26, 0, 9, 0])));
+    assert_eq!(counts(&resumed, QUEST), [0; 4]);
+    talk(&mut resumed, &hill, LITTLE, 400);
+    assert_eq!(counts(&resumed, QUEST), [1, 0, 0, 0]);
+    let dropped = send(&mut resumed, &hill, &quest_abandon(QUEST), 500);
+    assert!(removed(&dropped, LITTLE));
+    assert_eq!(draw(&dropped.replies), ice.position);
+}
+#[test]
+fn snowhill_news_gate_and_bath_keep_their_own_surfaces_and_prompts() {
+    let mut game = shipped();
+    game.set_terrain(terrain());
+    let table = game.npc_table().unwrap();
+    let view = |spot, ids: &[u64]| {
+        let (_, packets) = table.shared_view(0, spot, &[], &BTreeSet::new()).unwrap();
+        let seen: Vec<_> = packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]))
+            .map(|p| parse_add_npc(p).unwrap()).filter(|s| ids.contains(&s.actor_id)).collect();
+        assert_eq!(seen.len(), ids.len());
+        seen
+    };
+    let road = view([-156.0, -5.4, 250.0], &[100_000_033_961, 100_000_033_962]);
+    for s in &road {
+        let red = s.model_id == 1085;
+        assert!((s.position[1] + 5.4).abs() < 0.15 && s.position[2] > 255.0);
+        assert_eq!(s.rotation[0] > 0.0, red, "players face each other");
+    }
+    let bath = view([277.0, 23.0, 247.0], &[100_000_033_700, 100_000_033_701, 100_000_033_702]);
+    let adult = bath.iter().find(|s| s.model_id == 16).unwrap();
+    assert!(bath.iter().any(|s| s.model_id == 47 && s.position[0] < adult.position[0]));
+    assert!(bath.iter().any(|s| s.model_id == 47 && s.position[0] > adult.position[0]));
+    assert!(bath.iter().all(|s| (23.1..23.3).contains(&s.position[1]) && s.animation_id == STAND));
+    for s in road.iter().chain(&bath) {
+        assert_eq!((s.hide_nameplate, s.is_interactable, s.interact_range), (1, 0, 0));
+        assert_eq!(table.content_key(s.actor_id), None);
+    }
+    let news = view([51.0, 32.0, 370.0], &[100_000_033_605, 9_500_000_778]);
+    let nikki = news.iter().find(|s| s.name_string_id == 429539).unwrap();
+    assert_eq!((nikki.model_id, nikki.sub_text_name_string_id), (826, 429556));
+    assert_eq!((nikki.hide_nameplate, nikki.is_interactable), (0, 1));
+    assert!(nikki.position[2] < 364.0);
+    assert!(news.iter().any(|s| s.model_id == 468 && s.position[2] > 374.0));
+}
+
 #[test]
 fn the_snowhill_miners_swing_their_picks_in_the_session_view() {
     let mut game = shipped();
@@ -667,6 +908,7 @@ fn the_snowhill_miners_swing_their_picks_in_the_session_view() {
     let table = game.npc_table().unwrap();
     let mut swings = BTreeMap::new();
     let mut stands = BTreeSet::new();
+    let mut sleeper = None;
     for spot in [
         [450.0, 47.1, 320.0],
         [440.0, 50.0, 280.0],
@@ -680,6 +922,8 @@ fn the_snowhill_miners_swing_their_picks_in_the_session_view() {
             }
             if spawn.actor_id == 9_000_000_034 {
                 stands.insert(spawn.animation_id);
+            } else if spawn.actor_id == 100_000_003_620 {
+                sleeper = Some((spawn.animation_id, spawn.composite_effect_id));
             } else if spawn.animation_id != STAND {
                 swings.insert(spawn.actor_id, spawn.animation_id);
             }
@@ -689,6 +933,7 @@ fn the_snowhill_miners_swing_their_picks_in_the_session_view() {
         swings.len() >= 6,
         "the mine's unnamed miners are in view: {swings:?}"
     );
+    assert_eq!(sleeper, Some((2140, 3)), "sitting asleep with red Zs");
     let kinds: BTreeSet<i32> = swings.values().copied().collect();
     assert!(
         kinds.is_subset(&BTreeSet::from([2100, 2110, 2120])) && kinds.len() > 1,
@@ -751,7 +996,7 @@ fn drawn_bodies(hidden: bool) -> Vec<Body> {
         let path = entry.unwrap().path();
         let file = path.file_stem().unwrap().to_string_lossy().into_owned();
         for row in read(&path)["records"].as_array().unwrap() {
-            if !row["house_zone_id"].is_null() {
+            if !row["house_zone_id"].is_null() || !row["fishing_zone_id"].is_null() {
                 continue;
             }
             let id = row["npc_id"].as_u64().unwrap();
@@ -904,10 +1149,8 @@ fn guessed_bodies_do_not_stand_on_an_object_above_the_ground() {
     );
 }
 
-/// A child's only idle is the sit loop, so a child with no seat sits on the ground (Lucinda at
-/// the Bone Bog Cemetery gate, whose stand-in body was a child's). Every sitting body in the world has a 2014 seat placement
-/// (a bench, chair, stool, stump, sofa, cot, bedroll or log) within 2 m, or evidence for its
-/// height (`keep_height`: something the bake lacks holds it up), or it stands.
+/// A child model's default sit loop must have a seat. Deliberate ground sitting
+/// needs evidence from the performance itself, not a nearby seat-like prop.
 #[test]
 fn a_sitting_body_has_a_seat() {
     let seats_file = lab().join("references/fr-spatial-20261029/prop_placements_2014.tsv");
@@ -915,9 +1158,9 @@ fn a_sitting_body_has_a_seat() {
         eprintln!("the 2014 prop placements are absent: the seat check skips");
         return;
     };
-    const SEAT: [&str; 11] = [
+    const SEAT: [&str; 12] = [
         "bench", "chair", "stool", "stump", "sofa", "loveseat", "cot_", "bedroll", "logs_01",
-        "throne", "lounge",
+        "throne", "lounge", "sg_garage_tire_01",
     ];
     let seats: Vec<[f32; 3]> = seats_tsv
         .lines()
@@ -965,6 +1208,22 @@ fn a_sitting_body_has_a_seat() {
     for (zone, spawn) in table.drawn_spawns() {
         let p = at(spawn);
         let area = region(&game, zone, p);
+        if spawn.actor_id == 100_000_001_822 {
+            // Gt3dzGvz5SU 0:32: pink shirt sits on dirt; teal sits on a stool.
+            let (_, teal) = table.drawn_spawns().find(|(_, s)| s.actor_id == 100_000_001_823).unwrap();
+            assert_eq!((spawn.animation_id, teal.animation_id), (2100, 2100));
+            assert!(teal.position[1] - p[1] > 0.4);
+            assert!((p[0] - teal.position[0]).hypot(p[2] - teal.position[2]) < 2.0);
+            continue;
+        }
+        if spawn.actor_id == 100_000_004_092 {
+            // t7P1Ifo6RSg 4:24–5:06: the center spectator sits on grass facing the jester.
+            assert_eq!((spawn.model_id, spawn.animation_id), (688, 2100));
+            let (_, jester) = table.drawn_spawns().find(|(_, s)| s.actor_id == 100_000_001_250).unwrap();
+            assert!((p[0] - jester.position[0]).hypot(p[2] - jester.position[2]) < 6.0);
+            assert!((p[1] - jester.position[1]).abs() < TOLERANCE_M);
+            continue;
+        }
         if !sits(spawn.model_id, spawn.animation_id) || table.life().keeps_height(spawn.actor_id)
         {
             continue;

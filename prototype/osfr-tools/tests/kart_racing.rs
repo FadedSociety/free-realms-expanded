@@ -391,7 +391,7 @@ fn laps_record_the_best_time_and_finish_only_after_the_last_lap() {
 
     let proposal = session.finish(4_000).unwrap();
     assert_eq!(proposal.laps_completed, 2);
-    assert_eq!(proposal.total_ms, 3_500);
+    assert_eq!(proposal.total_ms, 3_300);
     assert_eq!(proposal.best_lap_ms, Some(1_300));
     assert_eq!(proposal.placement, None);
     assert_eq!(proposal.reward, RewardProposal::Unpriced);

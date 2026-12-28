@@ -62,6 +62,76 @@ fn the_five_chests_load_with_their_prizes() {
     let _ = fs::remove_dir_all(&dir);
 }
 
+fn units(bag: &Inventory, id: i32) -> u32 {
+    bag.state().items.iter()
+        .filter(|item| item.definition_id == id && item.rental.is_none())
+        .map(|item| item.spendable().saturating_sub(item.consumed_count))
+        .sum()
+}
+
+#[test]
+fn luau_party_favor_pays_one_coin_or_pinwheel_prize_without_a_key() {
+    party_prizes(450, [57023, 57026, 57024]);
+}
+
+#[test]
+fn winter_party_gift_pays_one_coin_or_holiday_treat_prize_without_a_key() {
+    party_prizes(76630, [76621, 76624, 76627]);
+}
+
+fn party_prizes(gift: i32, prizes: [i32; 3]) {
+    let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let mut bag = Inventory::load(&release, None).unwrap();
+    let table = MysteryChests::load(&release, &bag).unwrap().unwrap();
+    assert_eq!(units(&bag, 78137), 0);
+    for draw in 0..4 {
+        let instance = bag.grant(0, gift, 1).unwrap().granted[0].0;
+        let before = prizes.map(|id| units(&bag, id));
+        let coins = bag.state().coins;
+        let (replies, _) = table.open_gifts(&mut bag, 77, false, 0, &|_, _| draw);
+        assert_eq!(units(&bag, gift), 0);
+        let mut panels = replies.iter().filter(|p| p.starts_with(&[50, 0, 1]));
+        let panel = panels.next().expect("favor prize");
+        assert!(panels.next().is_none());
+        assert_eq!(panel[40..48], (instance as u64).to_le_bytes());
+        assert_eq!(panel[48..56], 77u64.to_le_bytes());
+        let award = if draw == 0 { 15u32 } else { 0 };
+        assert_eq!(bag.state().coins, coins + award);
+        assert_eq!(panel[4..8], award.to_le_bytes());
+        let balance = replies.iter().find(|p| p.starts_with(&[38, 0, 19, 0]));
+        if draw == 0 {
+            assert_eq!(balance.unwrap()[4..8], (coins + 15).to_le_bytes());
+            assert_eq!(panel[64..68], 0i32.to_le_bytes());
+        } else {
+            assert!(balance.is_none());
+            assert_eq!(panel[85..89], 1i32.to_le_bytes());
+            assert_eq!(panel[89..93], prizes[draw as usize - 1].to_le_bytes());
+        }
+        for (index, id) in prizes.into_iter().enumerate() {
+            assert_eq!(units(&bag, id), before[index] + u32::from(draw == index as u64 + 1));
+        }
+    }
+}
+
+#[test]
+fn the_gifting_tree_draws_one_daily_prize_but_the_named_present_always_pays_reindeer() {
+    let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let mut bag = Inventory::load(&release, None).unwrap();
+    let table = MysteryChests::load(&release, &bag).unwrap().unwrap();
+    let daily = [76620, 76621, 76622, 76624, 76625, 76626, 76627, 76536, 76537, 76538];
+    for draw in 0u64..73 {
+        let prize = daily[if draw < 70 { draw / 10 } else { draw - 63 } as usize];
+        let before = units(&bag, prize);
+        let sweater = units(&bag, 76539);
+        bag.grant(0, 1912, 1).unwrap();
+        bag.grant(0, 76633, 1).unwrap();
+        table.open_gifts(&mut bag, 77, true, 1 + (draw % 2) as i32, &|_, _| draw);
+        assert_eq!(units(&bag, prize), before + 1);
+        assert_eq!(units(&bag, 76539), sweater + 1);
+        assert_eq!(units(&bag, 1912) + units(&bag, 76633), 0);
+    }
+}
+
 #[test]
 fn battle_item_mystery_pack_gives_three_of_one_kind_per_draw() {
     let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
@@ -70,12 +140,6 @@ fn battle_item_mystery_pack_gives_three_of_one_kind_per_draw() {
     let pack = bag.presentation(10482).unwrap();
     assert_eq!((pack.item_type, pack.name_id, pack.description_id), (6, 6666, 6667));
     let prizes = [3015, 3025, 3084, 3011, 3013];
-    let units = |bag: &Inventory, id| {
-        bag.state().items.iter()
-            .filter(|item| item.definition_id == id && item.rental.is_none())
-            .map(|item| item.spendable().saturating_sub(item.consumed_count))
-            .sum::<u32>()
-    };
     for (draw, prize) in prizes.into_iter().enumerate() {
         let before = prizes.map(|id| units(&bag, id));
         bag.grant(0, 10482, 1).unwrap();

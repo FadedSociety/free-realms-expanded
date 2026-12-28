@@ -57,13 +57,13 @@
     "named_video_stock_claims_without_item_id": 1,
     "named_content_stock_claims": 5,
     "item_names_considered": 1139,
-    "items_resolved": 1037,
+    "items_resolved": 1040,
     "items_ambiguous": 20,
-    "items_unmatched": 82,
+    "items_unmatched": 79,
     "unique_name_id_matches_missing_from_startup": 0,
-    "no_exact_name_id_match": 81,
+    "no_exact_name_id_match": 78,
     "member_only_flags_recovered": 0,
-    "items_with_stores_price": 1035,
+    "items_with_stores_price": 1038,
     "mapped_items_without_stores_price": 2,
     "vendors_with_runtime_item_ids": 94
   },
@@ -72,12 +72,11 @@
       "vendor_name": "Tiger the Party Animal",
       "candidate_npc_ids": [
         9500000069,
-        9500000540,
-        9500000774
+        9500000540
       ],
       "item_name": "Luau Party Ticket",
       "status": "unmatched_item_id",
-      "reason": "The Sanctuary purchase is visible, but the original item definition is unresolved. Global.Text.5102398 and 5102399 are the name and immediate zone-party effect, not item IDs. The blue balloon ticket matches ImageSet 4869, not the private invitation or VIP art.",
+      "reason": "The Sanctuary purchase is visible, but the original item definition is unresolved. Global.Text.5102398 and 5102399 are the name and immediate zone-party effect, not item IDs. The blue balloon ticket matches ImageSet 4869, not the private invitation or VIP art. (R) Local definition 910231 serves both archived candidates and the later Seaside host 9500001540. Snowhill hosts a different party.",
       "source_tags": [
         "wiki",
         "video",
@@ -1825,6 +1824,7 @@
         75412,
         75431,
         76250,
+        76251,
         76252,
         76253,
         76254,
@@ -1837,27 +1837,7 @@
         "has_item_list": true,
         "license": "CC BY-SA"
       },
-      "unresolved_items": [
-        {
-          "item_name": "Chunin Ninja Boots",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Crouching Tiger",
-            "url": "https://freerealms.fandom.com/wiki/Crouching_Tiger",
-            "revision_timestamp": "2013-09-16T22:27:42Z",
-            "section": "Sells",
-            "listed_as": "Chunin Ninja Boots",
-            "license": "CC BY-SA"
-          }
-        }
-      ],
+      "unresolved_items": [],
       "vendor_stock_evidence": [
         {
           "kind": "client",
@@ -1868,7 +1848,7 @@
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Gear merchants (wiki-era shops, 2013), row 206; source cell: [client name][wiki]"
         }
       ],
-      "reason": "Partial evidence stock recovered against W84; remaining names or price gaps are explicit. No captured native merchant list.",
+      "reason": "(R) Chunin Ninja Boots maps to the sole Chunin Ninja Tabi Boots, 76251. The Sells list is mapped; no captured native merchant list or prices.",
       "w118_research": {
         "npc_name": "Crouching Tiger",
         "wiki_exact_page": "Crouching Tiger",
@@ -2106,6 +2086,7 @@
         75027,
         75189,
         75199,
+        75217,
         75243,
         75774,
         75775,
@@ -2121,27 +2102,7 @@
         "has_item_list": true,
         "license": "CC BY-SA"
       },
-      "unresolved_items": [
-        {
-          "item_name": "Archer's Power Shard Regeneration V",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Locksley",
-            "url": "https://freerealms.fandom.com/wiki/Locksley",
-            "revision_timestamp": "2025-08-04T18:56:00Z",
-            "section": "Sells",
-            "listed_as": "Archer's Power Shard Regeneration V",
-            "license": "CC BY-SA"
-          }
-        }
-      ],
+      "unresolved_items": [],
       "vendor_stock_evidence": [
         {
           "kind": "client",
@@ -2152,7 +2113,7 @@
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Briarwood.md#Gear merchants (wiki-era shops, 2013), row 203; source cell: [client name][wiki]"
         }
       ],
-      "reason": "Partial evidence stock recovered against W84; remaining names or price gaps are explicit. No captured native merchant list.",
+      "reason": "(R) Archer's Power Shard Regeneration V maps to Archer's Power Shard of Regeneration V, 75217. The Sells list is mapped; no captured native merchant list or prices.",
       "w118_research": {
         "npc_name": "Locksley",
         "wiki_exact_page": "Locksley",
@@ -7366,11 +7327,19 @@
     {
       "npc_id": 9500000653,
       "source": "shrouded_glade.json",
-      "vendor_stock": "The retired Smasher weapon.",
+      "vendor_stock": "Historical Smasher sales only. No confirmed final-era inventory.",
       "resolved_item_ids": [],
-      "wiki_stock_page": null,
+      "wiki_stock_page": "fr_mob_Baily_Leafcutter_1fed0798.html",
       "unresolved_items": [],
       "vendor_stock_evidence": [
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte Baily Leafcutter and The Courtyard (2009-09-23): level 15 Smasher, Green, Black, Orange and Blue, 1236 coins each. No item IDs. Smasher (4169-27965-075041e8c79f.wiki, 2013 revision): level 12, retired 2009-12-14, trade only. Neither source names Elite Pink or Elite Black."
+        },
+        {
+          "kind": "video",
+          "evidence": "O2CxtPU7yb0 1:30 and 2:18 show the merchant. AANbmfy98CE 4:04–4:54 shows McMann's Brawler shop, not Baily's."
+        },
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 88; source cell: [client name] [video, weak] [wiki Smasher]"
@@ -7384,10 +7353,10 @@
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Shrouded Glade.md#Part C. Warpstone greeters, Pet Park and townsfolk, row 88; source cell: [client name] [video, weak] [wiki Smasher]"
         }
       ],
-      "reason": "No item-level final-era stock evidence was found in inspected client text and local wiki corpus. Category/service labels, retired items, composite NPCs and random merchant pools do not establish stock; no themed stock invented.",
+      "reason": "The weapon was retired. A later merchant marker does not establish a replacement stock list or a specific Coin Shop redirect.",
       "w118_research": {
         "npc_name": "Baily Leafcutter",
-        "wiki_exact_page": null,
+        "wiki_exact_page": "fr_mob_Baily_Leafcutter_1fed0798.html",
         "wiki_mention_pages": [
           "Merchants",
           "Smasher"
@@ -9331,6 +9300,7 @@
         75392,
         75410,
         76232,
+        76233,
         76234,
         76235,
         76236,
@@ -9343,27 +9313,7 @@
         "has_item_list": true,
         "license": "CC BY-SA"
       },
-      "unresolved_items": [
-        {
-          "item_name": "Shinobi Ninja Boots",
-          "status": "unmatched",
-          "candidate_item_ids": [],
-          "reason": "No exact default display-name match in the full 58,835-definition catalogue; spelling/family substitutions not accepted.",
-          "source_tags": [
-            "wiki",
-            "client"
-          ],
-          "stock_source": {
-            "kind": "wiki",
-            "page": "Coiled Viper",
-            "url": "https://freerealms.fandom.com/wiki/Coiled_Viper",
-            "revision_timestamp": "2025-03-15T03:03:24Z",
-            "section": "Sells",
-            "listed_as": "Shinobi Ninja Boots",
-            "license": "CC BY-SA"
-          }
-        }
-      ],
+      "unresolved_items": [],
       "vendor_stock_evidence": [
         {
           "kind": "client",
@@ -9374,7 +9324,7 @@
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part D. The Robgoblin Camp and the Robgoblin Treasure Trove (Northern Wilds), row 98; source cell: [client name][wiki]"
         }
       ],
-      "reason": "Partial evidence stock recovered against W84; remaining names or price gaps are explicit. No captured native merchant list.",
+      "reason": "(R) Shinobi Ninja Boots maps to the sole Shinobi Ninja Tabi Boots, 76233. The Sells list is mapped; no captured native merchant list or prices.",
       "w118_research": {
         "npc_name": "Coiled Viper",
         "wiki_exact_page": "Coiled Viper",

@@ -320,10 +320,18 @@ mod tests {
         let mut actions = Vec::new();
         derby.rival_contacts(&cars.map(|(k, _, _)| k), &ends,
             &incoming, now, &mut actions).unwrap();
-        actions.iter().filter_map(|a| match decode_inner(&a.packet).unwrap() {
-            DerbyMessage::VehicleHit(h) => Some((h.reporter, h.other)),
+        let mut reports = actions.iter().filter_map(|a| match decode_inner(&a.packet).unwrap() {
+            DerbyMessage::VehicleHit(h) => Some(h),
             _ => None,
-        }).collect()
+        });
+        let mut contacts = Vec::new();
+        while let Some(h) = reports.next() {
+            assert_eq!(reports.next(), Some(VehicleHitReport {
+                reporter: h.other, other: h.reporter, impact_bits: h.impact_bits,
+            }));
+            contacts.push((h.reporter, h.other));
+        }
+        contacts
     }
 
     #[test]
@@ -379,6 +387,29 @@ mod tests {
         assert!(step(&mut derby, [(a, -1.5, -5.0), (b, 1.5, 5.0)], 1_000, 1_100).is_empty());
         assert_eq!(step(&mut derby, [(a, -5.0, -1.5), (b, 5.0, 1.5)], 4_400, 4_500).len(), 1);
         assert!(derby.driver(b).unwrap().health < hp && derby.driver(a).unwrap().health < derby.rules.start_health);
+    }
+
+    #[test]
+    fn a_recovering_co_leader_gives_up_the_crown_on_release() {
+        // Wildwood 31893 -> 32848/32898: two cars at 3, the wreck returns at
+        // 2, and only then is the other 3-point driver announced as leader.
+        let (mut derby, [a, b, c]) = bout();
+        derby.npc_driving = None;
+        derby.rules.respawn_delay_ms = 5_000;
+        derby.drivers.get_mut(&c).unwrap().state.score = 3;
+        let victim = &mut derby.drivers.get_mut(&b).unwrap().state;
+        victim.score = 3;
+        victim.health = 1;
+        let hit = derby.apply_hit(a, b, (5.0, false), [[-1.0, 0.0, 0.0], [1.0, 0.0, 0.0]], 1_000).unwrap();
+        let crown = encode_inner(&DerbyMessage::Announcer {
+            kind: 1, sub_kind: 0, first: c, second: ParticipantKey(0),
+        }).unwrap();
+        assert!(!hit.iter().any(|a| a.packet == crown));
+        assert_eq!(derby.driver(a).unwrap().score, 2);
+        assert!(!derby.tick(5_000).unwrap().iter().any(|a| a.packet == crown));
+        let release = derby.tick(6_000).unwrap();
+        assert_eq!(derby.driver(b).unwrap().score, 2);
+        assert_eq!(release.last().unwrap().packet, crown);
     }
 
     #[test]

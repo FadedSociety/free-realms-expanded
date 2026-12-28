@@ -160,6 +160,37 @@ fn fizzlesticks_offers_the_first_wizard_chapter_to_an_eligible_wizard() {
 }
 
 #[test]
+fn only_the_searching_wizard_sees_the_spectator_and_receives_the_briar_patch_clue() {
+    const QUEST: u32 = 3_160_026;
+    const KARIN: u64 = 9_000_000_126;
+    const WITNESS: u64 = 100_000_090_045;
+    const SHAMUS: u64 = 9_500_000_210;
+    let fixture = Fixture::new().with_bulk_quests();
+    let mut state = wizard_game(&fixture).state();
+    seed_quest(&mut state, QUEST, QuestStatus::Active, &[0; 4]);
+    let mut game = fixture.game_as(CHARACTER, Some(state));
+    let track = content_position("briarwood.json", WITNESS);
+    let here = character_at(OPEN_WORLD, track);
+    assert!(!visible_npcs(&mut game, &here).iter().any(|s| s.actor_id == WITNESS));
+    let teacher = character_at(OPEN_WORLD, content_position("sanctuary.json", KARIN));
+    game.update_npc_visibility(&teacher).unwrap();
+    assert_eq!(dialogue_body(&talk(&mut game, &teacher, KARIN, 1000)), 115_736);
+    assert_eq!(counts(&game, QUEST), [1, 0, 0, 0]);
+    visit(&mut game, track, 2000);
+    assert_eq!(counts(&game, QUEST), [1, 1, 0, 0]);
+    game = fixture.reload_serialized_as(CHARACTER, &game);
+    assert!(visible_npcs(&mut game, &here).iter().any(|s| s.actor_id == WITNESS));
+    talk(&mut game, &here, SHAMUS, 3000);
+    assert_eq!(counts(&game, QUEST), [1, 1, 0, 0]);
+    assert_eq!(dialogue_body(&talk(&mut game, &here, WITNESS, 4000)), 115_739);
+    assert_eq!(counts(&game, QUEST), [1, 1, 0, 0]);
+    send(&mut game, &here, &dialogue_choice(1), 4500);
+    assert_eq!(counts(&game, QUEST), [1, 1, 1, 0]);
+    game = fixture.reload_serialized_as(CHARACTER, &game);
+    assert!(!visible_npcs(&mut game, &here).iter().any(|s| s.actor_id == WITNESS));
+    assert_eq!(counts(&game, QUEST), [1, 1, 1, 0]);
+}
+#[test]
 fn the_spell_book_and_glasses_steps_advance_and_turn_in_once() {
     let fixture = wizard_fixture();
     let character = avatar_at(FIZZLESTICKS);

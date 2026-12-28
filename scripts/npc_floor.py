@@ -233,12 +233,16 @@ def main():
         changed[file][regions.name(position[0], position[2])] += 1
         position[1] = y
 
+    # This pass has only continent terrain. An extra inherits its speaker's scene.
+    private = {row["npc_id"] for path in (content / "npcs").glob("*.json")
+               for row in read(path)[0]["records"]
+               if row.get("house_zone_id") is not None or row.get("fishing_zone_id") is not None}
     # Extras bodies first: a regional row drawn through one follows it.
     extras_path = content / "npc_spawns_extra.json"
     extras, crlf = read(extras_path)
     moved_bodies = {}
     for row in extras["records"]:
-        if row.get("capture_match") is not None or row.get("terrain_object_id") or row.get("content_key") == 0:
+        if row.get("content_key") in private or row.get("capture_match") is not None or row.get("terrain_object_id") or row.get("content_key") == 0:
             continue
         before = list(row["position"])
         y = settle(row["spawn_guid"], row.get("model_id") or 0, row["position"])
@@ -255,7 +259,7 @@ def main():
         name = f"npcs/{path.name}"
         for row in document["records"]:
             position = row.get("position")
-            if not position or row.get("house_zone_id") is not None or row.get("capture_match"):
+            if not position or row["npc_id"] in private or row.get("capture_match"):
                 continue
             body = moved_bodies.get(row["npc_id"])
             if body and all(abs(a - b) <= 1e-3 for a, b in zip(body[0], position)):

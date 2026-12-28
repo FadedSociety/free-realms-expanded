@@ -62,7 +62,19 @@ fn player(
     game.initialize_world(&character, 0).unwrap();
     let mut saved = game.state();
     let profiles = saved.profiles.as_mut().unwrap();
-    profiles.unlocked.extend([NO_BASIC, BRAWLER]);
+    profiles.unlocked.extend([NO_BASIC, BRAWLER, profile]);
+    if profile == 35 {
+        use osfr_tools::inventory::{EquippedItem, InventoryItem};
+        // The Archer's bow in the Merry Vale native replay.
+        let id = 760_000_001;
+        saved.inventory.items.push(InventoryItem {
+            id, definition_id: 75020, count: 1, tint: 0, consumed_count: 0, stored_count: 0,
+            last_cast_time: 0, rental: None, ability_count: 0, activate_enabled: false,
+        });
+        saved.inventory.equipment.retain(|row| !(row.profile_id == profile && row.slot == 7));
+        saved.inventory.equipment.push(EquippedItem { profile_id: profile, slot: 7, item_id: id, category: 7 });
+        profiles.experience.insert(profile, 10_969);
+    }
     profiles.active = profile;
     (character, saved)
 }
@@ -149,6 +161,23 @@ fn a_job_without_a_basic_attack_is_told_why_on_the_shared_field() {
     assert!(health(&table, THUG) < before, "the brawler still fights in Sunstone");
 }
 
+#[test]
+fn a_bow_click_auto_selects_attack_where_a_brawler_cannot_reach() {
+    let Some(mut table) = table("bow-click", near_thug(8.0), [35, BRAWLER]) else { return };
+    let before = health(&table, THUG);
+    let melee = table.send(1, &npc(8, THUG, None), 2_000);
+    assert!(!menu(&melee) && says(&melee, MOVE_CLOSER));
+    let ranged = table.send(0, &npc(8, THUG, None), 2_100);
+    let offer = ranged.iter().find(|p| p.starts_with(&[26, 0, 9, 0])).expect("bow in reach");
+    assert_eq!(offer[12], 1, "the client automatically chooses Attack");
+    assert_eq!(health(&table, THUG), before, "selection is not an extra swing");
+    let choice = i32::from_le_bytes(offer[17..21].try_into().unwrap());
+    table.send(0, &npc(10, THUG, Some(choice)), 2_200);
+    let after = health(&table, THUG);
+    assert!(after < before, "the selected enemy is hit");
+    table.send(0, &npc(10, THUG, Some(choice)), 2_201);
+    assert_eq!(health(&table, THUG), after, "same basic cooldown as key 1");
+}
 #[test]
 fn a_click_beyond_reach_says_to_move_closer() {
     let Some(mut table) = table("t889-reach", near_thug(8.0), [BRAWLER, BRAWLER]) else {
@@ -386,6 +415,102 @@ fn busy_gateway_sweep() {
     measure::<2>();
     measure::<6>();
     measure::<16>();
+}
+
+#[test]
+fn snowfight_calvin_full_lobby_requires_leader_and_four_personal_acceptances() {
+    let at = [120.388, 22.07, 378.245];
+    let Some(mut table) = table("snowfight-group", at, [BRAWLER; 4]) else { return };
+    super::b1_event_effects::group_online_players(&mut table);
+    for key in &table.keys {
+        table.server.sessions.get_mut(key).unwrap().gateway.gameplay_mut().unwrap()
+            .set_event_clock(Some(1_798_113_600_000));
+    }
+    let mut join = [0u8; 73];
+    join[..4].copy_from_slice(&[141,0,3,0]);
+    join[16..20].copy_from_slice(&51u32.to_le_bytes());
+    join[20..28].copy_from_slice(&1u64.to_le_bytes());
+    join[28..32].copy_from_slice(&table.server.world.social.group_of(1).unwrap().to_le_bytes());
+    join[36..40].copy_from_slice(&369u32.to_le_bytes());
+    table.send(3, &join, 1500);
+    assert_eq!(table.server.world.snow_line.stats(), (0, 0));
+    table.send(0, &join, 1600);
+    assert_eq!(table.server.world.snow_line.stats(), (4, 0));
+    room_routing::tick(&mut table.server, 1700);
+    for i in 0..4 {
+        assert!(table.server.world.tables.is_empty());
+        let packets = table.drain(i, 1800 + i as u64);
+        let invite = packets.iter().find(|p| p.starts_with(&[141,0,9,0])).expect("personal invite");
+        let mut answer = vec![141,0,10,0];
+        answer.extend_from_slice(&invite[4..12]);
+        answer.push(1);
+        answer.extend((i as u64 + 1).to_le_bytes());
+        table.send(i, &answer, 1900 + i as u64);
+        room_routing::tick(&mut table.server, 1900 + i as u64);
+    }
+    assert_eq!(table.server.world.tables.len(), 1);
+    for i in 0..4 {
+        tick_client(&mut table, i, 2000);
+        assert_eq!(table.server.sessions[&table.keys[i]].gateway.state().zone_id, osfr_tools::snowfight::ZONE);
+    }
+    let location = |guid| table.server.membership.player_location(guid).unwrap().instance_id;
+    assert!((2..=4).all(|guid| location(guid) == location(1)));
+}
+
+#[test]
+fn snowfight_calvin_to_two_seat_queue_private_field_and_disconnect() {
+    use osfr_tools::snowfight::{CALVIN, ZONE};
+    let at = [120.388, 22.07, 378.245];
+    let Some(mut table) = table("snowfight", at, [NO_BASIC, BRAWLER, NO_BASIC]) else { return };
+    let mut join = [0u8; 73];
+    join[..4].copy_from_slice(&[141,0,3,0]);
+    join[16..20].copy_from_slice(&51u32.to_le_bytes());
+    join[36..40].copy_from_slice(&369u32.to_le_bytes());
+    let mut requests = Vec::new();
+    for index in 0..2 {
+        let guid = index as u64 + 1;
+        let session = table.server.sessions.get_mut(&table.keys[index]).unwrap();
+        session.gateway.gameplay_mut().unwrap().set_event_clock(Some(1_798_113_600_000));
+        table.server.world.active_sessions.insert(guid, session.id);
+        table.server.world.joined.insert(session.id);
+        let menu = table.exchange_complete(index, &npc(8, CALVIN, None), 1500);
+        let option = fish_option(&menu, 419545).expect("Calvin offers the match without Day 2");
+        let list = table.exchange_complete(index, &npc(10, CALVIN, Some(option)), 1700);
+        let row = list.iter().position(|p| p.starts_with(&[141,0,2,0])).unwrap();
+        assert!(list[row+1..].iter().any(|p| p == &osfr_tools::matchmaking::snow_select()));
+        join[20..28].copy_from_slice(&guid.to_le_bytes());
+        let added = table.exchange_complete(index, &join, 2000);
+        let ack = added.iter().find(|p| p.starts_with(&[141,0,4,0])).expect("queued");
+        requests.push(ack[4..12].to_vec());
+    }
+    room_routing::tick(&mut table.server, 17_000);
+    assert!(table.server.world.tables.is_empty(), "no implicit consent");
+    for (i, request) in requests.into_iter().enumerate() {
+        let asked = table.drain(i,17_000);
+        assert!(asked.iter().any(|p| p.starts_with(&[141,0,9,0]) && p[4..12] == request));
+        let mut answer = vec![141,0,10,0];
+        answer.extend(request);
+        answer.push(1);
+        answer.extend(999u64.to_le_bytes()); // never authority for the answering character
+        table.send(i, &answer, 17_100);
+    }
+    room_routing::tick(&mut table.server, 17_200);
+    assert_eq!(table.server.world.tables.len(), 1);
+    for i in 0..2 {
+        tick_client(&mut table,i,17_300);
+        assert_eq!(table.server.sessions[&table.keys[i]].gateway.state().zone_id, ZONE);
+        assert_eq!(table.server.sessions[&table.keys[i]].gateway.snapshot().character.position, at);
+        table.exchange_complete(i,&[13,0],17_410);
+        let packets = table.exchange_complete(i,&[10,0],17_411);
+        assert!(packets.iter().any(|p| p.starts_with(&[39,0,17])));
+    }
+    let instance = |guid| table.server.membership.player_location(guid).unwrap().instance_id;
+    assert_eq!(instance(1),instance(2));
+    assert_ne!(instance(1),instance(3));
+    table.server.world.leave_rooms(2);
+    tick_client(&mut table,0,18_000);
+    assert!(table.server.world.tables.is_empty());
+    assert_eq!(table.server.sessions[&table.keys[0]].gateway.state().position, at);
 }
 
 /// One `Session::tick` of client `index`, as `Server::step` runs it.
@@ -697,6 +822,8 @@ fn sail_one_pirates_match<const N: usize>(tag: &str) {
     let row = &list.rows[slot];
     // IZ4GPcc7vXk at 104 s: Room for 4 more; Min Players 1, Max Players 5.
     assert_eq!(row.wire_dwords[3..=4], [1, 5]);
+    // z4ndzULrtQg at 32 s: the queue describes Quick Play and Invite Friends, not the arena goal.
+    assert_eq!(row.wire_dwords[15], 420_998);
     let stats = |table: &mut Table, now| {
         use osfr_tools::matchmaking::{QueueStatsRequest, QueueStatsResponse};
         let request = QueueStatsRequest { session_key: 29 }.encode();

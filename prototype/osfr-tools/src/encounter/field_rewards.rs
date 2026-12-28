@@ -83,7 +83,8 @@ pub(super) struct LootChance {
 pub(super) struct FieldReward {
     coins: u32,
     job_xp: u32,
-    loot: Option<LootChance>,
+    /// A claim uses the table earned at the kill, even across a reload or reconnect.
+    loot: Option<(LootChance, Arc<crate::loot_tables::LootTables>)>,
 }
 
 impl FieldReward {
@@ -101,7 +102,7 @@ pub(super) struct FieldKillRewards {
     /// Sorted by `definition_id`; unique.
     overrides: Vec<DefinitionReward>,
     /// L084: the tables `loot` rows roll (`loot_tables.json` beside this file).
-    loot_tables: crate::loot_tables::LootTables,
+    loot_tables: Arc<crate::loot_tables::LootTables>,
     /// Sorted by `definition_id`; one enemy kind may carry several.
     quest_drops: Vec<QuestDrop>,
 }
@@ -183,7 +184,7 @@ impl FieldKillRewards {
         }
         // Bound the read itself too, not just the metadata.
         let mut rewards = Self::parse(&Self::read_bounded(fs::File::open(path)?)?)?;
-        rewards.loot_tables = crate::loot_tables::LootTables::load(directory.as_ref())?;
+        rewards.loot_tables = Arc::new(crate::loot_tables::LootTables::load(directory.as_ref())?);
         let chances = rewards.bands.iter().filter_map(|band| band.loot.as_ref());
         for chance in chances.chain(rewards.overrides.iter().filter_map(|row| row.loot.as_ref())) {
             if !(1..=100).contains(&chance.percent) || !rewards.loot_tables.contains(&chance.table)
@@ -291,7 +292,7 @@ impl FieldKillRewards {
         let reward = |coins, job_xp, loot: &Option<LootChance>| FieldReward {
             coins,
             job_xp,
-            loot: loot.clone(),
+            loot: loot.clone().map(|chance| (chance, Arc::clone(&self.loot_tables))),
         };
         if let Ok(index) = self
             .overrides
@@ -441,7 +442,7 @@ impl EncounterEngine {
         let loot = reward
             .loot
             .as_ref()
-            .map(|chance| self.roll_loot(chance))
+            .map(|(chance, tables)| self.roll_loot(chance, tables))
             .unwrap_or_default();
         let coins = reward.coins.saturating_add(loot.coins);
         let job_xp = reward.job_xp.saturating_add(loot.job_xp);
@@ -457,13 +458,16 @@ impl EncounterEngine {
     }
 
     /// `percent` of calls roll the table; the engine's power-up random source, made on first use.
-    fn roll_loot(&mut self, chance: &LootChance) -> crate::loot_tables::Loot {
-        let tables = Arc::clone(&self.field_rewards);
+    fn roll_loot(
+        &mut self,
+        chance: &LootChance,
+        tables: &crate::loot_tables::LootTables,
+    ) -> crate::loot_tables::Loot {
         let mut below = |n: u32| self.roll_below(n);
         if below(100) >= chance.percent {
             return Default::default();
         }
-        tables.loot_tables.roll(&chance.table, &mut below)
+        tables.roll(&chance.table, &mut below)
     }
 
     /// A number below `n` from the engine's power-up random source, made on first use.
@@ -646,19 +650,14 @@ mod tests {
         let rewards = FieldKillRewards::load(&shipped).unwrap();
         // Every shipped actor must reach a row. A level-14+ actor or an unknown
         // definition would pay nothing, and this fails until the table decides.
-        let field: serde_json::Value =
-            serde_json::from_slice(&fs::read(shipped.join("field_enemies.json")).unwrap()).unwrap();
-        let actors = field["enemies"]
-            .as_array()
-            .unwrap()
-            .iter()
-            .map(|actor| {
-                (
-                    actor["definition_id"].as_i64().unwrap() as i32,
-                    actor["level"].as_u64().unwrap_or(1) as u32,
-                )
-            })
-            .collect::<Vec<_>>();
+        // Use the production roster: field_camps.json expands Legacy bodies that
+        // have no separate entry in field_enemies.json.
+        let mut engine = EncounterEngine::load(&shipped, None).unwrap();
+        engine.load_field_enemies(&shipped.join("field_enemies.json")).unwrap();
+        engine.load_field_camps(&shipped).unwrap();
+        let actors: BTreeSet<_> = engine.field_sim.enemies.iter()
+            .map(|f| (f.actor.definition_id, f.actor.level))
+            .collect();
         for (definition_id, level) in &actors {
             assert!(
                 rewards.reward_for(*definition_id, *level).is_some(),
@@ -671,6 +670,13 @@ mod tests {
         for (definition_id, level, expected) in [
             (940102, 1, (2, 5)),
             (930050, 3, (4, 10)),
+            (944713, 3, (4, 10)), // a nearby +6 is not a proven per-Pikeman rate
+            (944714, 3, (10, 10)),
+            (944715, 4, (2, 10)),
+            (944725, 2, (2, 5)),
+            (944726, 4, (6, 10)),
+            (944727, 5, (8, 15)),
+            (944728, 2, (2, 5)),
             (3156, 1, (2, 5)),
             (3156, 5, (2, 5)),
             (930060, 7, (7, 15)),
@@ -687,6 +693,53 @@ mod tests {
                 "{definition_id} level {level}"
             );
         }
+    }
+
+    #[test]
+    fn necronomicus_field_receipts_stay_paired_and_shared_claims_pay_once() {
+        let mut engine = EncounterEngine::load(crate::content::bundled_content(), None).unwrap();
+        let reward = engine.field_rewards.reward_for(930014, 13).unwrap();
+        let receipt = |out: &EncounterOutcome| {
+            let [paid] = out.rewards.as_slice() else {
+                panic!("expected exactly one field payout");
+            };
+            assert_eq!((paid.job_xp, paid.kill_xp), (25, 25));
+            assert!(paid.items.is_empty());
+            let &[(item, 1)] = paid.bonus_items.as_slice() else { panic!("one wearable") };
+            (paid.coins, item)
+        };
+        let mut seen = BTreeSet::new();
+        for seed in 0..32 {
+            engine.power_up_rng = Some(Rng::seeded(seed));
+            let mut solo = EncounterOutcome::default();
+            engine.credit_field_kill(
+                None, Some(reward.clone()), 930014, 9500000508, [0.; 3], 100,
+                BTreeMap::new(), None, &mut solo,
+            );
+            seen.insert(receipt(&solo));
+        }
+        assert_eq!(seen, BTreeSet::from([(7, 76379), (8, 76315), (12, 75850)]));
+
+        engine.shared_sender = Some(1);
+        engine.power_up_rng = Some(Rng::seeded(1));
+        let mut killer = EncounterOutcome::default();
+        engine.credit_field_kill(
+            None, Some(reward), 930014, 9500000508, [0.; 3], 200,
+            BTreeMap::from([(1, 190), (2, 190)]), Some(2), &mut killer,
+        );
+        engine.claim_kill_credits(1, 210, &mut killer);
+        assert!(seen.contains(&receipt(&killer)));
+
+        // The contributor was both engaged and a hitter. Even if the claimant's current
+        // content no longer has the table, the earned roll still uses the old one.
+        engine.shared_sender = Some(2);
+        engine.field_rewards = Arc::default();
+        engine.power_up_rng = Some(Rng::seeded(1));
+        let mut helper = EncounterOutcome::default();
+        engine.claim_kill_credits(2, 210, &mut helper);
+        engine.claim_kill_credits(2, 220, &mut helper);
+        assert_eq!(receipt(&killer), receipt(&helper));
+        assert_eq!(helper.defeated, [930014]);
     }
 
     #[test]

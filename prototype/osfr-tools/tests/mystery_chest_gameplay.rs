@@ -113,6 +113,26 @@ fn a_quest_gift_needs_no_key_and_does_not_spend_a_chest() {
     assert!(bag.state().items.iter().any(|row| row.id == reward && row.id != chest));
 }
 
+#[test]
+fn luau_party_favor_survives_a_full_bag_or_coin_overflow() {
+    let dir = release();
+    let mut bag = Inventory::load(&dir, None).unwrap();
+    let table = MysteryChests::load(&dir, &bag).unwrap().unwrap();
+    // A firework would grow the bag: opening one unit leaves the other in its stack.
+    bag.grant(0, 450, 2).unwrap();
+    for _ in bag.state().bag_stacks()..BAG_STACKS {
+        bag.grant(0, 60920, 1).unwrap();
+    }
+    bag.grant_coins(i32::MAX as u32 - 14 - bag.state().coins).unwrap();
+    let before = bag.state().clone();
+    for draw in [1, 0] {
+        let (replies, lines) = table.open_gifts(&mut bag, 77, false, 0, &|_, _| draw);
+        assert!(replies.is_empty(), "no consumption, balance update or prize panel");
+        assert!(!lines.is_empty());
+        assert_eq!(bag.state(), &before, "both favors, coins and allocator survive");
+    }
+}
+
 fn content() -> PathBuf {
     PathBuf::from(std::env::var_os("OSFR_CHEST_CONTENT").expect("private chest test package"))
 }

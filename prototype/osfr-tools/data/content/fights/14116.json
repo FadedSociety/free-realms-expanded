@@ -205,7 +205,8 @@
         135
       ],
       "tags": [
-        "bears"
+        "bears",
+        "tyra_guards"
       ]
     },
     "bear_4": {
@@ -238,7 +239,8 @@
         128
       ],
       "tags": [
-        "bears"
+        "bears",
+        "tyra_guards"
       ]
     },
     "bear_7": {
@@ -296,6 +298,20 @@
         1.0,
         120
       ]
+    ],
+    "edmond": [
+      [
+        134,
+        0.3,
+        146
+      ]
+    ],
+    "tyra": [
+      [
+        142,
+        0.7,
+        136
+      ]
     ]
   },
   "objectives": [
@@ -306,24 +322,86 @@
       "target": {
         "actor": "bigfoot"
       },
-      "primary": true
+      "primary": true,
+      "delay_ms": 30000
     }
   ],
   "script": [
     {
       "id": "greeting",
       "when": {
-        "fight_started": {
-          "after_ms": 1500
+        "player_within": {
+          "point": "edmond",
+          "m": 5
         }
       },
       "once": true,
       "do": [
         {
           "say": {
-            "text_id": 428938
+            "text_id": 428938,
+            "how": "white"
           },
           "on": "actor:edmond"
+        },
+        {
+          "say": {
+            "text_id": 428939,
+            "how": "white"
+          },
+          "on": "actor:edmond",
+          "wait_ms": 2000
+        },
+        {
+          "say": {
+            "text_id": 429144,
+            "how": "white"
+          },
+          "on": "actor:edmond",
+          "wait_ms": 2000
+        },
+        {
+          "say": {
+            "text_id": 428940,
+            "how": "white"
+          },
+          "on": "actor:edmond",
+          "wait_ms": 2000
+        },
+        {
+          "say": {
+            "text_id": 428941,
+            "how": "white"
+          },
+          "on": "actor:edmond",
+          "wait_ms": 2000
+        }
+      ]
+    },
+    {
+      "id": "help",
+      "when": {
+        "player_within": {
+          "point": "tyra",
+          "m": 10
+        }
+      },
+      "if": [
+        {
+          "tag_alive": {
+            "tag": "tyra_guards",
+            "min": 1
+          }
+        }
+      ],
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 428975,
+            "how": "white"
+          },
+          "on": "actor:tyra"
         }
       ]
     },
@@ -331,17 +409,26 @@
       "id": "saved",
       "when": {
         "tag_dead": {
-          "tag": "bears",
-          "left": 6
+          "tag": "tyra_guards",
+          "left": 0
         }
       },
       "once": true,
       "do": [
         {
           "say": {
-            "text_id": 429142
+            "text_id": 429142,
+            "how": "white"
           },
           "on": "actor:tyra"
+        },
+        {
+          "say": {
+            "text_id": 429143,
+            "how": "white"
+          },
+          "on": "actor:tyra",
+          "wait_ms": 2000
         }
       ]
     },
@@ -356,10 +443,11 @@
       "once": true,
       "do": [
         {
+          "on": "actor:bigfoot",
           "say": {
-            "text_id": 429003
-          },
-          "on": "actor:bigfoot"
+            "text_id": 429002,
+            "how": "red"
+          }
         }
       ]
     },
@@ -380,15 +468,102 @@
         },
         {
           "say": {
-            "text_id": 429240
+            "text_id": 429240,
+            "how": "white"
           },
           "on": "actor:robbie"
         },
         {
           "say": {
-            "text_id": 429246
+            "text_id": 429246,
+            "how": "white"
           },
-          "on": "actor:edmond"
+          "on": "actor:edmond",
+          "wait_ms": 2000
+        },
+        {
+          "say": {
+            "text_id": 429241,
+            "how": "white"
+          },
+          "on": "actor:robbie",
+          "wait_ms": 3500
+        },
+        {
+          "say": {
+            "text_id": 46993,
+            "how": "white"
+          },
+          "on": "actor:edmond",
+          "wait_ms": 2500
+        },
+        {
+          "say": {
+            "text_id": 429242,
+            "how": "white"
+          },
+          "on": "actor:robbie",
+          "wait_ms": 2000
+        },
+        {
+          "say": {
+            "text_id": 429243,
+            "how": "white"
+          },
+          "on": "actor:robbie",
+          "wait_ms": 2000
+        }
+      ]
+    },
+    {
+      "id": "treasure",
+      "when": {
+        "tag_dead": {
+          "tag": "actor:bigfoot",
+          "left": 0
+        }
+      },
+      "once": true,
+      "do": [
+        {
+          "say": {
+            "text_id": 429248,
+            "how": "white"
+          },
+          "on": "actor:edmond",
+          "wait_ms": 16000
+        },
+        {
+          "say": {
+            "text_id": 429244,
+            "how": "white"
+          },
+          "on": "actor:robbie",
+          "wait_ms": 3000
+        },
+        {
+          "say": {
+            "text_id": 429245,
+            "how": "white"
+          },
+          "on": "actor:robbie",
+          "wait_ms": 3000
+        },
+        {
+          "say": {
+            "text_id": 429249,
+            "how": "white"
+          },
+          "on": "actor:edmond",
+          "wait_ms": 2000
+        },
+        {
+          "say": {
+            "text_id": 429250,
+            "how": "white"
+          },
+          "on": "actor:edmond",
+          "wait_ms": 2000
         }
       ]
     }
@@ -566,7 +741,7 @@
     {"kind": "reconstructed", "evidence": "(R) Start panel: Images.txt 31481 (icon_ui_combatstart_panelgraphic_bigfoot.dds), shared by encounter family; original binding unconfirmed."},
     {
       "kind": "client",
-      "evidence": "Global.Text 6756/6757, 428981, 428938, 429142, 429003, 429240, 429246, 429024; 428929-32/34/35. Models.txt 3001, 91, 3017, 3019, 3020, 3022; enemies.json w58 camp rows. Regional starter 9500000287."
+      "evidence": "Global.Text 6756/6757, 428981, 428938, 429142, 429002, 429240, 429246, 429024; 428929-32/34/35. Models.txt 3001, 91, 3017, 3019, 3020, 3022; enemies.json w58 camp rows. Regional starter 9500000287."
     },
     {
       "kind": "reference",
@@ -574,7 +749,15 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Eight optional bears; two defeated cue Tyra. Robbie appears on the boss KO. The allies speak, not extra victory conditions. Scene, positions (zone 9600 terrain), timing, ranks, health, dialogue cues, icon, and knockout budget reconstructed; no unverified fixed stars. Only the wheel awards coins. Model 91 is the client bear_normal, not a recovered brown texture."
+      "evidence": "(R) Of the eight currently placed optional bears, the two on Tyra’s flank stand in for her guards. The complete approach packs and exact guard positions are unresolved. Robbie appears on the boss KO. The allies speak, not extra victory conditions. Scene, positions (zone 9600 terrain), timing, ranks, health, dialogue cues, icon, and knockout budget reconstructed; no unverified fixed stars. Only the wheel awards coins. Model 91 is the client bear_normal, not a recovered brown texture."
+    },
+    {
+      "kind": "reference",
+      "evidence": "L27vxozHOls 3:12–3:48 and s4q4D_xmPoU 3:12–3:48: eleven white lines from Robbie and Edmond, including Edmond’s “But why?” (46993), before the results. (R) Relative intervals and the 30 s exit hold are estimated from sampled frames."
+    },
+    {
+      "kind": "reference",
+      "evidence": "L27vxozHOls 0:36–0:52, 1:16–1:28, 2:58 and s4q4D_xmPoU 0:18–0:36: Edmond’s five approach lines, Tyra calls for help and thanks the player after her own two bears. Bigfoot uses the first recording’s roar; other runs include 429004/429005. (R) Proximity thresholds and cadence."
     }
   ]
 }

@@ -156,13 +156,19 @@ pub(crate) fn notice(string_id: i32, style: i32) -> Vec<u8> {
 /// With the third flag set, the same 15/4 also queues "speaker: line" on the HUD.
 /// IDA 0x00b14350: colour 3 is 0x00FF00; 0x00a94900 sends `SystemMessage`.
 pub(crate) fn actor_say(speaker: u64, string_id: i32, hud_colour: Option<i32>) -> Vec<u8> {
+    localized_say(speaker, string_id, hud_colour, 0)
+}
+
+pub(crate) fn localized_say(speaker: u64, string_id: i32, hud_colour: Option<i32>, target: u64) -> Vec<u8> {
     let mut packet = Vec::with_capacity(43);
     packet.extend([15, 0, 4, 0]);
     packet.extend(speaker.to_le_bytes());
     packet.extend(string_id.to_le_bytes());
     packet.extend([0, 1, u8::from(hud_colour.is_some())]);
     packet.extend(hud_colour.unwrap_or_default().to_le_bytes());
-    packet.extend([0; 8 + 8 + 4]);
+    // Sanctuary ChatPacketFromStringId.Serialize writes TargetGuid before OwnerGuid.
+    packet.extend(target.to_le_bytes());
+    packet.extend([0; 8 + 4]);
     packet
 }
 

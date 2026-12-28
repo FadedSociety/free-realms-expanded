@@ -1,7 +1,6 @@
-//! T194/F217: Archer entry chapter, Path of the Archer (3010003) and Oath of Honor
-//! (3010006). The chapter is content-only; these tests drive the production NPC
-//! packet router (`Gameplay::handle_in_world` -> `gameplay/npc.rs` ->
-//! `QuestEngine`) instead of calling engine internals.
+//! Archer entry: Path of the Archer through Pondblaster Target Practice (3010003–7).
+//! NPCs, pickups and rewards use the production packet router; trial and battle
+//! credit enter through QuestEngine's win event and Gameplay's shared kill events.
 //!
 //! Request/reply layouts used here:
 //! - 26/8 NPC interact: constructor `008b6bc0`; body is u64 target + u8 [0].
@@ -145,7 +144,7 @@ fn path_chapter_completes_in_order_and_pays_once() {
 
 #[test]
 fn oath_chapter_requires_path_and_talks_to_hilforn() {
-    let fixture = Fixture::new();
+    let fixture = journey_fixture();
     let mut game = chapter_game(&fixture);
     let mut now = 3_000;
     let lugabow = content_position("greenwood_forest.json", LUGABOW);
@@ -167,26 +166,34 @@ fn oath_chapter_requires_path_and_talks_to_hilforn() {
 
     complete_path_via_recruits(&mut game, &mut now);
     assert_eq!(quest_status(&game, PATH), QuestStatus::Completed);
-    let coins_after_path = coins(&game);
-    let xp_after_path = archer_xp(&game);
-
-    now += 10;
-    offer(&mut game, &character, LUGABOW, OATH, now);
-    now += 10;
-    accept(&mut game, &character, OATH, now);
-    complete_oath_via_hilforn(&mut game, &mut now);
-
-    assert_eq!(coins(&game), coins_after_path + OATH_COINS);
-    assert_eq!(archer_xp(&game), xp_after_path + OATH_XP);
-    assert_eq!(quest_status(&game, OATH), QuestStatus::Completed);
-    // Completed Path is not offered again.
-    assert_no_offer(
-        &mut game,
-        &character,
-        LUGABOW,
-        &mut now,
-        "completed Path after Oath",
+    start_oath(&fixture, &mut game, &mut now);
+    let hilforn = CAMP.at(CHARACTER, HILFORN);
+    let before = (coins(&game), archer_xp(&game));
+    assert_no_offer(&mut game, &hilforn, HILFORN, &mut now, "before the stump");
+    assert_eq!(counts(&game, OATH), [0, 0]);
+    assert_packet_changes_nothing(
+        &mut game, &hilforn, &quest_reply(PRACTICE, true), now, "Oath still open",
     );
+
+    // D2kwVKfYErU 900–958: carve once, then report directly to Hilforn.
+    collect(&mut game, CHARACTER, OATH, 1, STUMP, 1, 2, &mut now);
+    assert_eq!(pending_turnin(&game), None);
+    assert_packet_changes_nothing(
+        &mut game, &hilforn, &quest_end_reply(OATH), now, "no report yet",
+    );
+    let oath = chapter_quest(OATH, LUGABOW, HILFORN);
+    report(&mut game, &oath, &[75_737, 75_735], &mut now);
+    assert_eq!(coins(&game), before.0);
+    assert_eq!(archer_xp(&game), before.1 + OATH_XP);
+    assert_eq!(counts(&game, OATH), [1, 1]);
+    assert_no_offer(&mut game, &character, LUGABOW, &mut now, "after Oath");
+
+    let practice = chapter_quest(PRACTICE, HILFORN, HILFORN);
+    CAMP.accept(&mut game, CHARACTER, &practice, &mut now);
+    hunt(&mut game, &practice, 14_010, 1_294, 20, &mut now);
+    assert_no_offer(&mut game, &character, LUGABOW, &mut now, "wrong hunt recipient");
+    report(&mut game, &practice, &[75_736, 75_195], &mut now);
+    assert_eq!(counts(&game, PRACTICE), [20, 1]);
 }
 
 #[test]
@@ -276,7 +283,7 @@ fn wrong_npc_and_replay_do_not_advance_or_pay() {
 
 #[test]
 fn relog_keeps_completed_history_and_no_duplicate_reward() {
-    let fixture = Fixture::new();
+    let fixture = journey_fixture();
     let mut game = chapter_game(&fixture);
     let mut now = 5_000;
     let lugabow = content_position("greenwood_forest.json", LUGABOW);
@@ -300,33 +307,37 @@ fn relog_keeps_completed_history_and_no_duplicate_reward() {
     assert_eq!(counts(&game, PATH), vec![1, 0, 0, 0]);
 
     complete_path_via_recruits(&mut game, &mut now);
-    now += 10;
-    offer(&mut game, &character, LUGABOW, OATH, now);
-    now += 10;
-    accept(&mut game, &character, OATH, now);
-    complete_oath_via_hilforn(&mut game, &mut now);
+    start_oath(&fixture, &mut game, &mut now);
+    collect(&mut game, CHARACTER, OATH, 1, STUMP, 1, 2, &mut now);
+    game = fixture.reload_serialized(&game);
+    assert_eq!(counts(&game, OATH), [1, 0]);
+    assert_no_offer(&mut game, &character, LUGABOW, &mut now, "Lugabow cannot take Oath");
+    let oath = chapter_quest(OATH, LUGABOW, HILFORN);
+    report(&mut game, &oath, &[75_737, 75_735], &mut now);
 
     let final_bytes = saved(&game);
     let final_coins = coins(&game);
     let final_xp = archer_xp(&game);
     assert_eq!(final_coins, starting_coins + PATH_COINS + OATH_COINS);
-    assert_eq!(final_xp, starting_xp + PATH_XP + OATH_XP);
+    let agility = chapter_quest(AGILITY, LUGABOW, LUGABOW);
+    let aim = chapter_quest(AIM, LUGABOW, LUGABOW);
+    assert_eq!(final_xp, starting_xp + PATH_XP + agility.profile_xp + aim.profile_xp + OATH_XP);
 
-    // Reload the finished chapter: both quests stay in completed history.
-    game = fixture.game(Some(game.state()));
+    // All four hand-ins, including the cross-speaker report, survive a reconnect.
+    game = fixture.reload_serialized(&game);
     assert_eq!(
         saved(&game),
         final_bytes,
         "reload changed completed history"
     );
-    for quest_id in [PATH, OATH] {
+    for quest_id in [PATH, AGILITY, AIM, OATH] {
         assert_eq!(quest_status(&game, quest_id), QuestStatus::Completed);
     }
     assert_eq!(pending_turnin(&game), None);
     assert_eq!(coins(&game), final_coins);
     assert_eq!(archer_xp(&game), final_xp);
 
-    // Neither quest is offered again.
+    // Lugabow's chapter is finished.
     assert_no_offer(
         &mut game,
         &character,
@@ -335,11 +346,13 @@ fn relog_keeps_completed_history_and_no_duplicate_reward() {
         "completed Path and Oath after relog",
     );
     // Replaying the old packets pays nothing and changes no save byte.
-    for (index, quest_id) in [PATH, OATH].into_iter().enumerate() {
+    let hilforn = CAMP.at(CHARACTER, HILFORN);
+    for (index, quest_id) in [PATH, AGILITY, AIM, OATH].into_iter().enumerate() {
         let offset = u64::try_from(index).unwrap();
+        let recipient = if quest_id == OATH { &hilforn } else { &character };
         assert_packet_changes_nothing(
             &mut game,
-            &character,
+            recipient,
             &quest_end_reply(quest_id),
             now + 10 + offset,
             "replayed turn-in after relog",
@@ -354,6 +367,76 @@ fn relog_keeps_completed_history_and_no_duplicate_reward() {
     }
     assert_eq!(coins(&game), final_coins);
     assert_eq!(archer_xp(&game), final_xp);
+}
+
+#[test]
+fn legacy_agility_and_pondblaster_saves_preserve_only_earned_reports() {
+    let fixture = journey_fixture();
+    let archer = zone_player(&fixture, CHARACTER, ARCHER);
+    for (id, old, held, expected) in [
+        (AGILITY, &[1, 1, 1, 1, 1, 0, 0][..], None, [0, 0]),
+        (AGILITY, &[1, 1, 1, 1, 1, 1, 0][..], None, [1, 0]),
+        (AGILITY, &[1; 7][..], Some(LUGABOW), [1, 1]),
+        (PRACTICE, &[10, 0][..], None, [10, 0]),
+        (PRACTICE, &[10, 1][..], Some(HILFORN), [20, 1]),
+        (3_010_011, &[1, 0][..], None, [1, 0]),
+        (3_010_011, &[1, 1][..], Some(HILFORN), [5, 1]),
+    ] {
+        let mut state = archer.state();
+        seed_quest(&mut state, id, QuestStatus::Active, old);
+        let journal = state.npc_quests.as_mut().unwrap();
+        journal.pending_turnin = held.map(|_| id);
+        journal.pending_turnin_actor = held;
+        let mut game = fixture.game(Some(state));
+        assert_eq!(counts(&game, id), expected, "old quest {id}: {old:?}");
+        assert_eq!(quest_status(&game, id), QuestStatus::Active);
+        assert_eq!(pending_turnin(&game), held.map(|_| id));
+        assert_eq!(game.state().npc_quests.unwrap().pending_turnin_actor, held);
+        assert_eq!(game.state().inventory, archer.state().inventory);
+        assert_eq!(archer_xp(&game), archer_xp(&archer));
+        let npc = if id == AGILITY { LUGABOW } else { HILFORN };
+        let at = CAMP.at(CHARACTER, npc);
+        let quest = chapter_quest(id, npc, npc);
+        if held.is_some() {
+            finish_quest(&mut game, &at, id, ARCHER, quest.coins, quest.profile_xp, 1_000);
+        } else {
+            assert_packet_changes_nothing(&mut game, &at, &quest_end_reply(id), 1_000, "not held");
+            if id == AGILITY && expected == [1, 0] {
+                report(&mut game, &quest, &[75_733], &mut 1_010);
+            }
+        }
+    }
+}
+
+#[test]
+fn legacy_oath_replays_at_hilforn_and_pays_once() {
+    let fixture = journey_fixture();
+    let archer = zone_player(&fixture, CHARACTER, ARCHER);
+    let mut state = archer.state();
+    seed_quest(&mut state, OATH, QuestStatus::Active, &[1]);
+    let journal = state.npc_quests.as_mut().unwrap();
+    journal.pending_turnin = Some(OATH);
+    journal.pending_turnin_actor = Some(LUGABOW);
+
+    let mut game = fixture.game(Some(state));
+    assert_eq!(counts(&game, OATH), [1, 1]);
+    assert_eq!(pending_turnin(&game), Some(OATH));
+    assert_eq!(game.state().npc_quests.unwrap().pending_turnin_actor, Some(HILFORN));
+    assert_eq!(game.state().inventory, archer.state().inventory);
+    assert_eq!(archer_xp(&game), archer_xp(&archer));
+    let wrong = game.update_npc_visibility(&CAMP.at(CHARACTER, LUGABOW)).unwrap();
+    assert!(!wrong.iter().any(|p| has_family(p, 49, 13, Some(OATH))));
+    let at = CAMP.at(CHARACTER, HILFORN);
+    let packets = game.update_npc_visibility(&at).unwrap();
+    let end = packets.iter().find(|p| has_family(p, 49, 13, Some(OATH))).unwrap();
+    assert_eq!(u64::from_le_bytes(end[6..14].try_into().unwrap()), HILFORN);
+    assert_eq!(u32::from_le_bytes(end[18..22].try_into().unwrap()), OATH_END_TEXT);
+    assert_eq!(end_screen_reward(end), (OATH_COINS, OATH_XP));
+    finish_quest(&mut game, &at, OATH, ARCHER, OATH_COINS, OATH_XP, 1_000);
+    let paid = saved(&game);
+    game = fixture.reload_serialized(&game);
+    assert_eq!(saved(&game), paid);
+    assert_packet_changes_nothing(&mut game, &at, &quest_end_reply(OATH), 1_010, "paid old Oath");
 }
 
 /// The client's fourth Path step was added after the first chapter shipped. A

@@ -546,8 +546,18 @@
       "quests_given_text": [
         "Race target of Kart Driver: Self Promotion and Kart Driver: Icy Perfection."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3080017,
+          "title": "Kart Driver: Self Promotion",
+          "title_string_id": 394655,
+          "source": [{ "kind": "client", "evidence": "Global.Text 394838: Return to Amber Violet." }]
+        }
+      ],
+      "quests_accepted_reason": "Amber acknowledges the promotion in 394657 before agreeing to race.",
+      "quest_replies": [
+        { "quest_id": 3080017, "objective_ids": [2, 3], "text_id": 394827, "response_text_id": 4826 }
+      ],
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -748,16 +758,14 @@
           }
         ],
         "quests_accepted": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
+          { "kind": "client", "evidence": "Global.Text 394838: Return to Amber Violet." }
         ],
         "quests_accepted_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
+          { "kind": "client", "evidence": "Global.Text 394657 closes Self Promotion." }
+        ],
+        "quest_replies": [
+          { "kind": "client", "evidence": "Global.Text 394827 repeats Amber's demand for publicity; 4826 is Exit." },
+          { "kind": "reconstructed", "evidence": "(R) Only while the barrel or promotion game is outstanding." }
         ],
         "vendor_stock": [
           {
@@ -2441,24 +2449,24 @@
       ],
       "presence": "listed",
       "title_or_role": [
-        "Robgoblin woman. The Chef page lists her among the older wiki Chef vendors (Lakeshore)."
+        "Robgoblin chef tools merchant."
       ],
       "roles": [
-        "ambient"
+        "vendor"
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Robgoblin Camp (wiki). No client sentence."
+        "Robgoblin Camp, beside the Checkers & Chess table."
       ],
       "quests_given": [],
       "quest_ids_given": [],
       "quests_given_text": [],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
-      "vendor_stock": null,
-      "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
+      "vendor_stock": "Level 9 chef tools: Egg Beater (Green).",
+      "vendor_stock_reason": null,
       "services": [
-        "Chef tools and clothing (older wiki vendor list)."
+        "Chef tools."
       ],
       "services_reason": null,
       "position": [
@@ -2495,6 +2503,18 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2721; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4055 (ModelId=190, ModelFileName=robgoblin_f_basic.adr, NameId=382893)."
+        },
+        {
+          "kind": "video",
+          "evidence": "GJkV9bWP-vw 120–126 s: Bizzie has a coin icon and <Merchant> subtitle beside the Checkers & Chess table in the Robgoblin Camp."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_mob:Bizzie (2009-09-01) lists Chef Tools, Egg Beater (Orange) and Egg Beater (Green); Chef, Vendors (2022-04-23) assigns level 9 tools to Bizzie."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text.19427 Egg Beater: item 6426 is rank 9 with IconData.TintId 243 (Resources/Tints.xml dyetint-cloverleaf)."
         }
       ],
       "field_sources": {
@@ -2642,30 +2662,18 @@
         ],
         "title_or_role": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part D. The Robgoblin Camp and the Robgoblin Treasure Trove (Northern Wilds), row 95; source cell: [client name][wiki]"
+            "kind": "video",
+            "evidence": "GJkV9bWP-vw 120–126 s: Bizzie has a coin icon and <Merchant> subtitle beside the Checkers & Chess table in the Robgoblin Camp."
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part D. The Robgoblin Camp and the Robgoblin Treasure Trove (Northern Wilds), row 95; source cell: [client name][wiki]"
+            "evidence": "Fanbyte fr_mob:Bizzie (2009-09-01) lists Chef Tools, Egg Beater (Orange) and Egg Beater (Green); Chef, Vendors (2022-04-23) assigns level 9 tools to Bizzie."
           }
         ],
         "roles": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part D. The Robgoblin Camp and the Robgoblin Treasure Trove (Northern Wilds), row 95; source cell: [client name][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part D. The Robgoblin Camp and the Robgoblin Treasure Trove (Northern Wilds), row 95; source cell: [client name][wiki]"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "kind": "video",
+            "evidence": "GJkV9bWP-vw 120–126 s: Bizzie has a coin icon and <Merchant> subtitle beside the Checkers & Chess table in the Robgoblin Camp."
           }
         ],
         "enemy_kind": [
@@ -2676,12 +2684,8 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part D. The Robgoblin Camp and the Robgoblin Treasure Trove (Northern Wilds), row 95; source cell: [client name][wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part D. The Robgoblin Camp and the Robgoblin Treasure Trove (Northern Wilds), row 95; source cell: [client name][wiki]"
+            "kind": "video",
+            "evidence": "GJkV9bWP-vw 120–126 s: Bizzie has a coin icon and <Merchant> subtitle beside the Checkers & Chess table in the Robgoblin Camp."
           }
         ],
         "quests_given": [
@@ -2724,28 +2728,24 @@
         ],
         "vendor_stock": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) The page provides no vendor stock for this NPC."
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob:Bizzie (2009-09-01) lists Chef Tools, Egg Beater (Orange) and Egg Beater (Green); Chef, Vendors (2022-04-23) assigns level 9 tools to Bizzie."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text.19427 Egg Beater: item 6426 is rank 9 with IconData.TintId 243 (Resources/Tints.xml dyetint-cloverleaf)."
           }
         ],
         "vendor_stock_reason": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part D. The Robgoblin Camp and the Robgoblin Treasure Trove (Northern Wilds), row 95; source cell: [client name][wiki]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part D. The Robgoblin Camp and the Robgoblin Treasure Trove (Northern Wilds), row 95; source cell: [client name][wiki]"
+            "evidence": "Fanbyte fr_mob:Bizzie (2009-09-01) lists Chef Tools, Egg Beater (Orange) and Egg Beater (Green); Chef, Vendors (2022-04-23) assigns level 9 tools to Bizzie."
           }
         ],
         "services": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part D. The Robgoblin Camp and the Robgoblin Treasure Trove (Northern Wilds), row 95; source cell: [client name][wiki]"
-          },
-          {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part D. The Robgoblin Camp and the Robgoblin Treasure Trove (Northern Wilds), row 95; source cell: [client name][wiki]"
+            "evidence": "Fanbyte fr_mob:Bizzie (2009-09-01) lists Chef Tools, Egg Beater (Orange) and Egg Beater (Green); Chef, Vendors (2022-04-23) assigns level 9 tools to Bizzie."
           }
         ],
         "services_reason": [
@@ -3383,8 +3383,14 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "quest_replies": [
+          { "kind": "reconstructed", "evidence": "(R) Global.Text 394608 gives directions to Squee before meeting him. Exit 4826 follows Verve's Kart Driver reminder in CRhgVPzBnCg 58:56." }
         ]
       },
+      "quest_replies": [
+        { "quest_id": 3080013, "objective_ids": [1], "text_id": 394608, "response_text_id": 4826 }
+      ],
       "heading": 2.089922,
       "model_id": 4,
       "model_file_name": "robgoblin_m_basic.adr",
@@ -5474,23 +5480,23 @@
       ],
       "services_reason": null,
       "position": [
-        -414.4,
-        17.3,
-        -255.8
+        -412.9,
+        18.686,
+        -256.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.6271587360211663,
+        0.69465847,
         0.0,
-        0.7788914685836102
+        0.71933971
       ],
       "placement": "video_index",
       "placement_source": "video_archive_index",
       "placement_confidence": "high",
       "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) single video, 2 sightings. Video archive placement index (2026-10-29): Bodkin solved at x=-414.4 z=-255.8, error 4.0 m, 2 sightings in 1 video (dot+rings), confidence high; height sampled from the zone-0 terrain grid. Replaces the reconstructed offset position [-989.641532, -6.470751, 435.878027].",
+      "position_reason": "(R) Offset the video-index estimate 1.51 m onto the porch in front of the door, facing out along the deck normal. Separate from Sleeping Panther and the cellar entrance.",
       "source": [
         {
           "kind": "client",
@@ -5503,6 +5509,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "client",
+          "evidence": "FabledRealms_-8_-8.gcnk terrain object sh_tavern_01.adr at (-415.675,17.523,-262.226) yaw -1.605703; sh_tavern_01.cdt porch triangle at (-412.9,-256) yields 18.686, not the ground below."
+        },
+        {
+          "kind": "video",
+          "evidence": "Ih74NMrp7F0 19:58–20:04: Bodkin <Merchant> and Interact prompt at the porch door; table and window on screen right. uKPCxoeevtY 0:38–44 shows the same porch."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Offset the video-index estimate 1.51 m onto the porch in front of the door, facing out along the deck normal. Separate from Sleeping Panther and the cellar entrance."
         }
       ],
       "field_sources": {
@@ -5782,12 +5800,36 @@
           {
             "kind": "video",
             "evidence": "Video archive placement index (2026-10-29): Bodkin solved at x=-414.4 z=-255.8, error 4.0 m, 2 sightings in 1 video (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
+          },
+          {
+            "kind": "client",
+            "evidence": "FabledRealms_-8_-8.gcnk terrain object sh_tavern_01.adr at (-415.675,17.523,-262.226) yaw -1.605703; sh_tavern_01.cdt porch triangle at (-412.9,-256) yields 18.686, not the ground below."
+          },
+          {
+            "kind": "video",
+            "evidence": "Ih74NMrp7F0 19:58–20:04: Bodkin <Merchant> and Interact prompt at the porch door; table and window on screen right. uKPCxoeevtY 0:38–44 shows the same porch."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Offset the video-index estimate 1.51 m onto the porch in front of the door, facing out along the deck normal. Separate from Sleeping Panther and the cellar entrance."
           }
         ],
         "position_reason": [
           {
             "kind": "video",
             "evidence": "Video archive placement index (2026-10-29): Bodkin solved at x=-414.4 z=-255.8, error 4.0 m, 2 sightings in 1 video (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
+          },
+          {
+            "kind": "client",
+            "evidence": "FabledRealms_-8_-8.gcnk terrain object sh_tavern_01.adr at (-415.675,17.523,-262.226) yaw -1.605703; sh_tavern_01.cdt porch triangle at (-412.9,-256) yields 18.686, not the ground below."
+          },
+          {
+            "kind": "video",
+            "evidence": "Ih74NMrp7F0 19:58–20:04: Bodkin <Merchant> and Interact prompt at the porch door; table and window on screen right. uKPCxoeevtY 0:38–44 shows the same porch."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Offset the video-index estimate 1.51 m onto the porch in front of the door, facing out along the deck normal. Separate from Sleeping Panther and the cellar entrance."
           }
         ],
         "position_w": [
@@ -5798,12 +5840,20 @@
         ],
         "rotation": [
           {
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29): Bodkin solved at x=-414.4 z=-255.8, error 4.0 m, 2 sightings in 1 video (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
+          },
+          {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 31,32,60,69 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "FabledRealms_-8_-8.gcnk terrain object sh_tavern_01.adr at (-415.675,17.523,-262.226) yaw -1.605703; sh_tavern_01.cdt porch triangle at (-412.9,-256) yields 18.686, not the ground below."
+          },
+          {
+            "kind": "video",
+            "evidence": "Ih74NMrp7F0 19:58–20:04: Bodkin <Merchant> and Interact prompt at the porch door; table and window on screen right. uKPCxoeevtY 0:38–44 shows the same porch."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Offset the video-index estimate 1.51 m onto the porch in front of the door, facing out along the deck normal. Separate from Sleeping Panther and the cellar entrance."
           }
         ],
         "placement": [
@@ -5835,8 +5885,27 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "Video archive placement index (2026-10-29): Bodkin solved at x=-414.4 z=-255.8, error 4.0 m, 2 sightings in 1 video (dot+rings), confidence high; height sampled from the zone-0 terrain grid."
+          },
+          {
+            "kind": "client",
+            "evidence": "FabledRealms_-8_-8.gcnk terrain object sh_tavern_01.adr at (-415.675,17.523,-262.226) yaw -1.605703; sh_tavern_01.cdt porch triangle at (-412.9,-256) yields 18.686, not the ground below."
+          },
+          {
+            "kind": "video",
+            "evidence": "Ih74NMrp7F0 19:58–20:04: Bodkin <Merchant> and Interact prompt at the porch door; table and window on screen right. uKPCxoeevtY 0:38–44 shows the same porch."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Offset the video-index estimate 1.51 m onto the porch in front of the door, facing out along the deck normal. Separate from Sleeping Panther and the cellar entrance."
+          }
         ]
-      }
+      },
+      "heading": 1.53589
     },
     {
       "npc_id": 9500000879,
@@ -7829,19 +7898,16 @@
         ],
         "model_id": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/snowhill.json npc_id=9500000731 (same name)"
-          }
-        ],
-        "model_file_name": [
+            "kind": "video",
+            "evidence": "iaHGZC2tOtc@52 and fktAs_GRrjM@168: the armored Demolition Derby Trainer stands between the left kart display and Frost Ridge gate, across from Mustang Alli."
+          },
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/snowhill.json npc_id=9500000731 (same name)"
+            "kind": "reconstructed",
+            "evidence": "(R) No second body: this POI entry borrowed model 829 from the same trainer in snowhill.json, 9500000731 (name 100244), whose recovered spawn carries the tutorial."
           }
         ]
       },
-      "model_id": 829,
-      "model_file_name": "human_m_burt_crewe.agr"
+      "model_id": null
     },
     {
       "npc_id": 9500000885,
@@ -7903,9 +7969,9 @@
         0.0,
         0.7788914685836102
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "high",
       "placement_candidates": [
         {
           "poi_id": 31,
@@ -7929,7 +7995,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 31,32,60,69. This is not a recovered NPC transform.",
+      "position_reason": "(R) Cal is a boss inside Tavern Cellar. The old zone-centre estimate is retained only as a record, not an open-world spawn.",
       "source": [
         {
           "kind": "client",
@@ -7942,6 +8008,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_mob:Cal lists the boss in Tavern Cellar; the battle page starts at the dungeon entrance."
+        },
+        {
+          "kind": "video",
+          "evidence": "fktAs_GRrjM 870 s: Cal speaks in the cellar during the battle."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text.7066: The hooligan leader, Cal, moved into the cellar! Now his thugs are causing a ruckus all day long! Defeat Cal!"
         }
       ],
       "field_sources": {
@@ -8230,7 +8308,7 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) The original anchor is not a position inside the dungeon."
           }
         ],
         "position_w": [
@@ -8251,20 +8329,24 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "video",
+            "evidence": "fktAs_GRrjM 870 s: Cal speaks in the cellar during the battle."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob:Cal lists the boss in Tavern Cellar; the battle page starts at the dungeon entrance."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Global.Text.7066: The hooligan leader, Cal, moved into the cellar! Now his thugs are causing a ruckus all day long! Defeat Cal!"
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The battle footage and wiki agree on the instance, not an exact transform."
           }
         ],
         "placement_candidates": [
@@ -8424,34 +8506,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -385,
-        16.2,
-        -210
+        -572.2,
+        11.44,
+        -202.0
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.6271587360211663,
+        -0.99659268,
         0.0,
-        0.7788914685836102
+        0.08248053
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 17,
-          "poi_name": "Highroad Junction",
-          "match_score": 17
-        },
-        {
-          "poi_id": 55,
-          "poi_name": "Tavern Cellar",
-          "match_score": 13
-        }
-      ],
+      "placement": "client_object",
+      "placement_source": "client_terrain_object",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Global.Text 387439 and fr_mob_Caleb_Sleepyswing_f2ff7862: on the road southeast of the Roadhouse, southwest of Highroad Junction. Approximate roadside position, local ground from zone_0.hgt; exact rest stop unconfirmed.",
+      "position_reason": "(R) Intersection of the two filmed marker ranges near the bench opening, not a direct body sighting. Height from zone 0 terrain, yaw toward the stop estimated.",
       "source": [
         {
           "kind": "client",
@@ -8468,6 +8539,22 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) Global.Text 387439 and fr_mob_Caleb_Sleepyswing_f2ff7862: on the road southeast of the Roadhouse, southwest of Highroad Junction. Approximate roadside position, local ground from zone_0.hgt; exact rest stop unconfirmed."
+        },
+        {
+          "kind": "client",
+          "evidence": "2014 terrain object sh_bench_02.adr at (-576.40,-208.89), (-569.54,-207.41); corral openings at the southern roadside rest. Global.Text 387439: south of the Roadhouse."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Intersection of the two filmed marker ranges near the bench opening, not a direct body sighting. Height from zone 0 terrain, yaw toward the stop estimated."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte Caleb Sleepyswing f2ff7862: southeast of the Roadhouse; map 142600."
+        },
+        {
+          "kind": "video",
+          "evidence": "iUmawNIEuDQ 1:34–36 and BRv7WUNyBmE 3:16: 1538 m and 1301 m to Caleb. Archived player XZ (-2034.83,273.58) and (427.46,630.92); the roadside solution measures 1538.0 m and 1301.2 m horizontally."
         }
       ],
       "field_sources": {
@@ -8770,17 +8857,29 @@
         "position": [
           {
             "kind": "client",
-            "evidence": "Global.Text 387439: Caleb is just south of the Roadhouse. Height from zone_0.hgt, not an actor transform."
+            "evidence": "2014 terrain object sh_bench_02.adr at (-576.40,-208.89), (-569.54,-207.41); corral openings at the southern roadside rest. Global.Text 387439: south of the Roadhouse."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) Global.Text 387439 and fr_mob_Caleb_Sleepyswing_f2ff7862: on the road southeast of the Roadhouse, southwest of Highroad Junction. Approximate roadside position, local ground from zone_0.hgt; exact rest stop unconfirmed."
+            "evidence": "(R) Intersection of the two filmed marker ranges near the bench opening, not a direct body sighting. Height from zone 0 terrain, yaw toward the stop estimated."
+          },
+          {
+            "kind": "video",
+            "evidence": "iUmawNIEuDQ 1:34–36 and BRv7WUNyBmE 3:16: 1538 m and 1301 m to Caleb. Archived player XZ (-2034.83,273.58) and (427.46,630.92); the roadside solution measures 1538.0 m and 1301.2 m horizontally."
           }
         ],
         "position_reason": [
           {
+            "kind": "client",
+            "evidence": "2014 terrain object sh_bench_02.adr at (-576.40,-208.89), (-569.54,-207.41); corral openings at the southern roadside rest. Global.Text 387439: south of the Roadhouse."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Intersection of the two filmed marker ranges near the bench opening, not a direct body sighting. Height from zone 0 terrain, yaw toward the stop estimated."
+          },
+          {
+            "kind": "video",
+            "evidence": "iUmawNIEuDQ 1:34–36 and BRv7WUNyBmE 3:16: 1538 m and 1301 m to Caleb. Archived player XZ (-2034.83,273.58) and (427.46,630.92); the roadside solution measures 1538.0 m and 1301.2 m horizontally."
           }
         ],
         "position_w": [
@@ -8792,35 +8891,71 @@
         "rotation": [
           {
             "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest rows 31,32,60,69 provide the native coordinates used for a reconstructed zone center/centroid; their POI headings are not NPC transforms."
+            "evidence": "2014 terrain object sh_bench_02.adr at (-576.40,-208.89), (-569.54,-207.41); corral openings at the southern roadside rest. Global.Text 387439: south of the Roadhouse."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Intersection of the two filmed marker ranges near the bench opening, not a direct body sighting. Height from zone 0 terrain, yaw toward the stop estimated."
+          },
+          {
+            "kind": "video",
+            "evidence": "iUmawNIEuDQ 1:34–36 and BRv7WUNyBmE 3:16: 1538 m and 1301 m to Caleb. Archived player XZ (-2034.83,273.58) and (427.46,630.92); the roadside solution measures 1538.0 m and 1301.2 m horizontally."
           }
         ],
         "placement": [
           {
+            "kind": "client",
+            "evidence": "2014 terrain object sh_bench_02.adr at (-576.40,-208.89), (-569.54,-207.41); corral openings at the southern roadside rest. Global.Text 387439: south of the Roadhouse."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Intersection of the two filmed marker ranges near the bench opening, not a direct body sighting. Height from zone 0 terrain, yaw toward the stop estimated."
+          },
+          {
+            "kind": "video",
+            "evidence": "iUmawNIEuDQ 1:34–36 and BRv7WUNyBmE 3:16: 1538 m and 1301 m to Caleb. Archived player XZ (-2034.83,273.58) and (427.46,630.92); the roadside solution measures 1538.0 m and 1301.2 m horizontally."
           }
         ],
         "placement_source": [
           {
+            "kind": "client",
+            "evidence": "2014 terrain object sh_bench_02.adr at (-576.40,-208.89), (-569.54,-207.41); corral openings at the southern roadside rest. Global.Text 387439: south of the Roadhouse."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Intersection of the two filmed marker ranges near the bench opening, not a direct body sighting. Height from zone 0 terrain, yaw toward the stop estimated."
+          },
+          {
+            "kind": "video",
+            "evidence": "iUmawNIEuDQ 1:34–36 and BRv7WUNyBmE 3:16: 1538 m and 1301 m to Caleb. Archived player XZ (-2034.83,273.58) and (427.46,630.92); the roadside solution measures 1538.0 m and 1301.2 m horizontally."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "client",
+            "evidence": "2014 terrain object sh_bench_02.adr at (-576.40,-208.89), (-569.54,-207.41); corral openings at the southern roadside rest. Global.Text 387439: south of the Roadhouse."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Intersection of the two filmed marker ranges near the bench opening, not a direct body sighting. Height from zone 0 terrain, yaw toward the stop estimated."
+          },
+          {
+            "kind": "video",
+            "evidence": "iUmawNIEuDQ 1:34–36 and BRv7WUNyBmE 3:16: 1538 m and 1301 m to Caleb. Archived player XZ (-2034.83,273.58) and (427.46,630.92); the roadside solution measures 1538.0 m and 1301.2 m horizontally."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "client",
+            "evidence": "2014 terrain object sh_bench_02.adr at (-576.40,-208.89), (-569.54,-207.41); corral openings at the southern roadside rest. Global.Text 387439: south of the Roadhouse."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Intersection of the two filmed marker ranges near the bench opening, not a direct body sighting. Height from zone 0 terrain, yaw toward the stop estimated."
+          },
+          {
+            "kind": "video",
+            "evidence": "iUmawNIEuDQ 1:34–36 and BRv7WUNyBmE 3:16: 1538 m and 1301 m to Caleb. Archived player XZ (-2034.83,273.58) and (427.46,630.92); the roadside solution measures 1538.0 m and 1301.2 m horizontally."
           }
         ],
         "capture_match": [
@@ -8846,11 +8981,26 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "heading": [
+          {
+            "kind": "client",
+            "evidence": "2014 terrain object sh_bench_02.adr at (-576.40,-208.89), (-569.54,-207.41); corral openings at the southern roadside rest. Global.Text 387439: south of the Roadhouse."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Intersection of the two filmed marker ranges near the bench opening, not a direct body sighting. Height from zone 0 terrain, yaw toward the stop estimated."
+          },
+          {
+            "kind": "video",
+            "evidence": "iUmawNIEuDQ 1:34–36 and BRv7WUNyBmE 3:16: 1538 m and 1301 m to Caleb. Archived player XZ (-2034.83,273.58) and (427.46,630.92); the roadside solution measures 1538.0 m and 1301.2 m horizontally."
+          }
         ]
       },
       "model_id": 312,
       "model_file_name": "human_m_freestyle_03.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "heading": -2.976444
     },
     {
       "npc_id": 9500000886,
@@ -9261,19 +9411,16 @@
         ],
         "model_id": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/snowhill.json npc_id=9500000735 (same name)"
-          }
-        ],
-        "model_file_name": [
+            "kind": "video",
+            "evidence": "iaHGZC2tOtc@56 and fktAs_GRrjM@168: Chad Fastflutter hovers on the grass in front of the left kart display, farther from the Frost Ridge gate than Burt."
+          },
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/snowhill.json npc_id=9500000735 (same name)"
+            "kind": "reconstructed",
+            "evidence": "(R) No second body: this POI entry borrowed model 443 from the recovered Chad in snowhill.json, 9500000735 (name 104056)."
           }
         ]
       },
-      "model_id": 443,
-      "model_file_name": "fairy_m_freestyle_01.agr"
+      "model_id": null
     },
     {
       "npc_id": 9000000273,
@@ -9462,8 +9609,20 @@
       "quests_given_text": [
         "Kart Driver: Making Amends, Kart Driver: High Speed Chase, Kart Driver: Sweetwater Sasparilla Sponsorship; gives no quests until the earlier series quests are done (wiki)."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3080026,
+          "title": "Kart Driver: Settling the Score",
+          "title_string_id": 3528,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 395228 sends the player to Chase Wheeler after Linx refuses to return the parts (395216). Chase takes the confession in 394700."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": "Settling the Score ends with Chase Wheeler, not with the race opponent Linx.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -9781,14 +9940,14 @@
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "FR_Quest_Kart_Driver_Settling_the_Score_28df0483.html:15: the final goal is Talk to Chase Wheeler."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 395228 and 394700: Chase hears how the player was tricked into stealing his parts."
           }
         ],
         "vendor_stock": [
@@ -9903,25 +10062,21 @@
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1785; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3042 (ModelId=1317, ModelFileName=human_m_chase_wheeler.agr, NameId=395167)."
           }
         ],
-        "greeting_string_id": [
+        "greeting_reason": [
           {
             "kind": "client",
-            "evidence": "T298: en_us_data.dat Global.Text.394709, JenkinsLookup2 hash 1007521181, line 26689. The content quest record data/content/quests/kart_driver.json quest 3080029 (giver_npc_id 9000000273) binds intro_text_string_id 394709 as this offer speech for title Global.Text.394710. The Kart Driver job guide's Sweetwater Sasparilla Sponsorship row names Chase Wheeler the giver, and this first-person line is the quest offer ('Unlike Linx, I don't have any sour grapes after a loss'). The Wilds guide row 180 places Chase at the Thunder Falls Speedway. Guide: notes/Build Guides/Content/Jobs/Kart Driver.md line 92. See notes/Research/NPC Greetings Lakeshore and Wilds.md for the locale line, hash and anchors."
+            "evidence": "Global.Text 394708 acknowledges Chase's loss. 394709 refers to that loss and sends the player to Shooblemoot for sponsorship."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) T298: use this verified speaker's locale speech as the fixed default Talk greeting; the original server greeting/phase binding is not recovered and no text is invented."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) F271/T298: this speaker link is inferred through reconstructed quest text, not recovered from a client greeting binding. In data/content/quests/kart_driver.json, quest 3080029 binds giver_npc_id 9000000273 from the guide row and intro_text_string_id 394709 as the offer speech; that record marks the intro id reconstructed: \"(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous\"."
+            "kind": "wiki",
+            "evidence": "FR_Quest_Kart_Driver_Sweetwater_Sasparilla_Sponsorship_603ada6b.html:11-17 quotes 394709 as the offer after High Speed Chase. FR_Mob_Chase_Wheeler_0c8316f4.html:25 requires the prior quests."
           }
         ]
       },
       "heading": 1.076215,
       "model_id": 1317,
       "model_file_name": "human_m_chase_wheeler.agr",
-      "greeting_string_id": 394709
+      "greeting_reason": "No independent greeting recovered. Chase's sponsorship referral belongs to the offer of 3080029 after High Speed Chase."
     },
     {
       "npc_id": 9500000887,
@@ -9956,7 +10111,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "The Frost Ridge arena (313173397, 909051138)."
+        "The Frost Ridge arena (313173397, 909051138). Global.Text 394470 places the Tank inside; 394034 and 400904 name Claudio DeMarco as the opponent."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -9983,9 +10138,9 @@
         0.0,
         0.7788914685836102
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "high",
       "placement_candidates": [
         {
           "poi_id": 31,
@@ -10009,11 +10164,15 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 31,32,60,69. This is not a recovered NPC transform.",
+      "position_reason": "(R) The Tank races inside Frost Ridge (derby_rows.json game 615, name 394520). The old zone-center estimate is about 9.9 m below zone_0.hgt terrain; retained for provenance only, not a world or arena transform.",
       "source": [
         {
           "kind": "client",
           "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Frost Ridge Speedway (Northern Wilds), row 168; source cell: [client]"
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR_Quest_Demo_Derby_Taking_On_the_Tank_5eea4560 names Claudio among the three opposing drivers. The quest starts with J. P. Screecher, not Claudio."
         },
         {
           "kind": "reconstructed",
@@ -10222,7 +10381,7 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) The former estimate at y=-6.47 is below the terrain at y=3.40. No overworld transform was recovered."
           }
         ],
         "position_w": [
@@ -10243,20 +10402,20 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "client",
+            "evidence": "Global.Text 394470, 394034, 400904: defeat Claudio 'The Tank' DeMarco inside the Frost Ridge arena."
           }
         ],
         "placement_source": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Instance opponent only. The derby game 615 roster and named knockout goal use 394520, independent of the regional NPC transform."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) High confidence in the arena assignment, not in the old zone-center coordinates."
           }
         ],
         "placement_candidates": [
@@ -12368,10 +12527,22 @@
         3060007
       ],
       "quests_given_text": [
-        "Demo Derby: License to Drive (inferred), Demo Derby: Taking the Wheel (inferred), Demo Derby: Dealing Damage, Demo Derby: Spare Parts, Demo Derby: So Long, Betty!, Demo Derby: Thunder Falls Crash for Coin (inferred), Demo Derby: Tucker's Troubles (inferred), Demo Derby: Wildwood Derby 1000."
+        "Demo Derby: License to Drive, Demo Derby: Taking the Wheel (inferred), Demo Derby: Dealing Damage, Demo Derby: Spare Parts, Demo Derby: So Long, Betty!, Demo Derby: Thunder Falls Crash for Coin (inferred), Demo Derby: Tucker's Troubles (inferred), Demo Derby: Wildwood Derby 1000."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3060004,
+          "title": "Demo Derby: Rules of the Road",
+          "title_string_id": 403450,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte FR_Quest_Demo_Derby_Rules_of_the_Road_1179d051 ends with 'Speak to Crash Davis' after 'Speak to Dalton Narrowbrow' (Global.Text 394063 and 394062 respectively)."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": "Crash is the last Talk in Rules of the Road and gives the next quest, License to Drive.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -12581,6 +12752,10 @@
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Thunder Falls Speedway (Central Wilds), row 178; source cell: [client][wiki]"
           },
           {
+            "kind": "video",
+            "evidence": "4ocwGEsFWnc at 292 s identifies Crash Davis as the Thunder Falls derby trainer."
+          },
+          {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Thunder Falls Speedway (Central Wilds), row 178; source cell: [client][wiki]"
           },
@@ -12756,19 +12931,19 @@
           },
           {
             "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Thunder Falls Speedway (Central Wilds), row 178; source cell: [client][wiki]"
+            "evidence": "Fanbyte FR_Quest_Demo_Derby_License_to_Drive_4b6818c9 explicitly starts with Crash Davis."
           }
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Quest_Demo_Derby_Rules_of_the_Road_1179d051: Crash is the second and final goal."
           }
         ],
         "quests_accepted_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "evidence": "(R) The final Talk target accepts the quest. The following driving test is a separate offer."
           }
         ],
         "vendor_stock": [
@@ -13276,8 +13451,7 @@
         "Derby commissioner."
       ],
       "roles": [
-        "quest_giver",
-        "trainer"
+        "ambient"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -13286,22 +13460,10 @@
       "quests_given": [],
       "quest_ids_given": [],
       "quests_given_text": [
-        "Demo Derby: Rules of the Road."
+        "Demo Derby: Rules of the Road (commissioner check-in, not giver)."
       ],
-      "quests_accepted": [
-        {
-          "quest_id": 3060004,
-          "title": "Demo Derby: Rules of the Road",
-          "title_string_id": 403450,
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "the offer 393375 tells the player to 'speak with the commissioner', and the talk step's Dalton Narrowbrow is the derby commissioner, so the offer is not his; he takes the hand-in (scripts/quest_fidelity.py GIVER_MOVES)."
-            }
-          ]
-        }
-      ],
-      "quests_accepted_reason": "Hand-in of 3060004: the quest's last step is here and its giver is the wiki's; see the entry's source.",
+      "quests_accepted": [],
+      "quests_accepted_reason": "The commissioner is the first Talk. The player then speaks to Crash Davis for the hand-in.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -13338,6 +13500,14 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1787; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3044 (ModelId=780, ModelFileName=human_sanctuary_m.adr, NameId=394246)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_mob_Dalton_Narrowbrow_c8f44671: quest NPC beside his wagon west of the Thunder Falls gate, job n/a."
+        },
+        {
+          "kind": "video",
+          "evidence": "XPhu6m1ocIM at 324, 332, 338-340 s and aAwG5ZoXaeY at 0, 6, 14 s show a stationary dark-vested man by the west wagon. Landmark corroboration only; no readable nameplate or interaction."
         }
       ],
       "field_sources": {
@@ -13452,19 +13622,11 @@
         "roles": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Thunder Falls Speedway (Central Wilds), row 179; source cell: [client]"
+            "evidence": "Global.Text 394284 identifies Dalton Narrowbrow as the derby commissioner; 394062 is the check-in."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) trainer classification follows the unchanged jobs.json trainer_npc_ids reference; the page may not give a trainer title"
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob_Dalton_Narrowbrow_c8f44671 lists Rules of the Road as related, not started. fr_mob_Crash_Davis_4d8730af identifies the trainer."
           }
         ],
         "enemy_kind": [
@@ -13481,88 +13643,32 @@
         ],
         "quests_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Thunder Falls Speedway (Central Wilds), row 179; source cell: [client]"
-          },
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Demolition Derby Driver.md: Quest line > Series 1: Thunder Falls and Crash Davis (training, karts, Crash for Coin), row 1; name 'Demo Derby: Rules of the Road'; title id cell 942027732 ucdt; 2890454062 ugdt"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3060004 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Quest_Demo_Derby_Rules_of_the_Road_1179d051 starts at Tucker Thunderjolt, not Dalton."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/Jobs/Demolition Derby Driver.md: Quest line > Series 1: Thunder Falls and Crash Davis (training, karts, Crash for Coin), row 1; name 'Demo Derby: Rules of the Road'; title id cell 942027732 ucdt; 2890454062 ugdt"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) quest id 3060004 is a stable batch key; the guide does not provide a numeric server quest id"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
+            "evidence": "Global.Text 393375 directs the player to the commissioner, so the offer is not his."
           }
         ],
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Thunder Falls Speedway (Central Wilds), row 179; source cell: [client]"
+            "evidence": "Global.Text 394062: Speak to Dalton Narrowbrow."
           }
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          },
-          {
-            "kind": "client",
-            "evidence": "the offer 393375 tells the player to 'speak with the commissioner', and the talk step's Dalton Narrowbrow is the derby commissioner, so the offer is not his; he takes the hand-in (scripts/quest_fidelity.py GIVER_MOVES)."
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Quest_Demo_Derby_Rules_of_the_Road_1179d051 lists Crash Davis after Dalton."
           }
         ],
         "quests_accepted_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "evidence": "(R) The final Talk target, Crash Davis, accepts 3060004."
           }
         ],
         "vendor_stock": [
@@ -13665,21 +13771,21 @@
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1787; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3044 (ModelId=780, ModelFileName=human_sanctuary_m.adr, NameId=394246)."
           }
         ],
-        "greeting_string_id": [
+        "greeting_reason": [
           {
             "kind": "client",
-            "evidence": "T378/T369: en_us_data.dat Global.Text.395495, JenkinsLookup2 hash 3058718898, line 80791; the commissioner's ruling ('Well then, it looks like you're in violation of quite a few derby codes. That'll be a hefty fine. ...'). notes/Build Guides/Content/Jobs/Demolition Derby Driver.md line 70 (Series 1 row 1, Demo Derby: Rules of the Road) names Dalton Narrowbrow and quotes hash 3058718898 as his line. Corroboration: Global.Text.394284 (hash 2390464450) says Dalton is the derby commissioner who 'will need to ask you a few questions', and this line closes the questions at Global.Text.395491/395493 (title and registration, performance check, sponsor). data/content/quests/demo_derby_driver.json quest 3060004 is his enabled record."
+            "evidence": "Global.Text 394284 mentions the commissioner's questions. The fine at 395495 (hash 3058718898, en_us_data.dat line 80791) concludes the registration and sponsor questions 395491/395493."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) T369: use this recovered speaker line as the fixed default Talk greeting. The guide marks the speaker with a dagger (inferred); the commissioner reading rests on the corroboration above. The original server greeting/phase binding is not recovered; no text is invented and a later quest phase does not change the body."
+            "evidence": "(R) Demolition Derby Driver.md row 1 infers the speaker. Neither the original speaker/phase binding nor an ambient greeting is established."
           }
         ]
       },
       "heading": -2.849658,
       "model_id": 780,
       "model_file_name": "human_sanctuary_m.adr",
-      "greeting_string_id": 395495
+      "greeting_reason": "The fine concludes an exchange, not a greeting. No unconditional Dalton line is confirmed."
     },
     {
       "npc_id": 9500000891,
@@ -14622,19 +14728,12 @@
         ],
         "model_id": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/snowhill.json npc_id=9000000069 (same name)"
-          }
-        ],
-        "model_file_name": [
-          {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/snowhill.json npc_id=9000000069 (same name)"
+            "kind": "reconstructed",
+            "evidence": "(R) No second body: the quest giver is the Legacy spawn in snowhill.json, npc_id 9000000069. This POI row borrowed its model by name. UQNUNJ8mn6k 76–80 s and Fanbyte fr_mob:Derp Axemaker put him by the campfire, not at the upper quarry POI."
           }
         ]
       },
-      "model_id": 574,
-      "model_file_name": "fairy_m_blacksmith_01.agr"
+      "model_id": null
     },
     {
       "npc_id": 9500000893,
@@ -16251,25 +16350,17 @@
             "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2146; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3403 (ModelId=202, ModelFileName=human_m_hooligan_boss_01.agr, NameId=139355)."
           }
         ],
-        "greeting_string_id": [
+        "greeting_reason": [
           {
             "kind": "client",
-            "evidence": "T298: en_us_data.dat Global.Text.130251, JenkinsLookup2 hash 4010850362, line 106064. The content quest record data/content/quests/postman.json quest 3130033 (giver_npc_id 9000000317) binds intro_text_string_id 130251 as this offer speech for title Global.Text.130252. The Postman job guide's Outpost Ordeal row names Emahl the giver, and this first-person threat is the quest offer ('We plan on destroying all the mail'). The Wilds guide row 106 places Emahl in the PCA Camp. Guide: notes/Build Guides/Content/Jobs/Postman.md line 129. See notes/Research/NPC Greetings Lakeshore and Wilds.md for the locale line, hash and anchors."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) T298: use this verified speaker's locale speech as the fixed default Talk greeting; the original server greeting/phase binding is not recovered and no text is invented."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) F271/T298: this speaker link is inferred through reconstructed quest text, not recovered from a client greeting binding. In data/content/quests/postman.json, quest 3130033 binds giver_npc_id 9000000317 from the guide row and intro_text_string_id 130251 as the offer speech; that record marks the intro id reconstructed: \"(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous\"."
+            "evidence": "Global.Text 130251 addresses the postman starting Outpost Ordeal (3130033), not all visitors."
           }
         ]
       },
       "heading": 0.23937,
       "model_id": 202,
       "model_file_name": "human_m_hooligan_boss_01.agr",
-      "greeting_string_id": 130251
+      "greeting_reason": "130251 addresses the postman starting Outpost Ordeal (3130033), not all visitors."
     },
     {
       "npc_id": 9500000896,
@@ -19036,9 +19127,9 @@
         0.0,
         0.9975510002532796
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "high",
       "placement_candidates": [
         {
           "poi_id": 4,
@@ -19047,7 +19138,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 4 by longest normalized whole-name score 9; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 3.6 m south from [-811.390115, -19.8137, 1621.873665] to [-814.89, -18.577, 1620.87], world editor /api/probe: stand.y -18.577 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) General Grexan is a boss inside Grexan's Camp. The old Briarwood POI estimate is retained only as a record, not an open-world spawn.",
       "source": [
         {
           "kind": "client",
@@ -19060,6 +19151,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_mob:General Grexan lists the boss in Grexan's Camp; the battle page starts at the dungeon entrance."
+        },
+        {
+          "kind": "video",
+          "evidence": "1qqVwVCxjGM 26 s: General Grexan is the combat target inside the camp."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text.419071: You've been sent to Grexan's Camp to defeat the leader of the troll encampment, General Grexan."
         }
       ],
       "field_sources": {
@@ -19348,7 +19451,7 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) The original anchor is not a position inside the dungeon."
           }
         ],
         "position_w": [
@@ -19369,20 +19472,24 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "video",
+            "evidence": "1qqVwVCxjGM 26 s: General Grexan is the combat target inside the camp."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob:General Grexan lists the boss in Grexan's Camp; the battle page starts at the dungeon entrance."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Global.Text.419071: You've been sent to Grexan's Camp to defeat the leader of the troll encampment, General Grexan."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The battle footage and wiki agree on the instance, not an exact transform."
           }
         ],
         "placement_candidates": [
@@ -21104,6 +21211,14 @@
         {
           "kind": "legacy-data",
           "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2286; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=3543 (ModelId=7, ModelFileName=humanchild_f_skirtandtunic.adr, NameId=37011)."
+        },
+        {
+          "kind": "video",
+          "evidence": "hDGrs8WcdBU 0:16; QIA9RojTPTo 2:36–2:40: Greta in light green and pink across from the stall. Not Cecelia at the falls."
+        },
+        {
+          "kind": "client",
+          "evidence": "humanchild_f_skirtandtunic.adr green tint on the default auburn-haired, floral-skirt material. Hue inferred from the visible tunic, not a captured tint packet."
         }
       ],
       "field_sources": {
@@ -21376,12 +21491,23 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "tint_alias": [
+          {
+            "kind": "video",
+            "evidence": "hDGrs8WcdBU 0:16; QIA9RojTPTo 2:36–2:40: Greta in light green and pink across from the stall. Not Cecelia at the falls."
+          },
+          {
+            "kind": "client",
+            "evidence": "humanchild_f_skirtandtunic.adr green tint on the default auburn-haired, floral-skirt material. Hue inferred from the visible tunic, not a captured tint packet."
+          }
         ]
       },
       "heading": -1.404453,
       "model_id": 7,
       "model_file_name": "humanchild_f_skirtandtunic.adr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "tint_alias": "green"
     },
     {
       "npc_id": 9000000335,
@@ -22432,19 +22558,16 @@
         ],
         "model_id": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npc_spawns_extra.json spawn_guid=9500000492 (same name)"
-          }
-        ],
-        "model_file_name": [
+            "kind": "video",
+            "evidence": "hZtvsSyizko@74–78: troll in the side passage under the bridge before the vault gates. CU6Q5O3u34E@8–12 and GJkDDLuU-XM@96–98: Gulsh at the flooded vault entrance, offering seeds in the latter."
+          },
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npc_spawns_extra.json spawn_guid=9500000492 (same name)"
+            "kind": "reconstructed",
+            "evidence": "(R) Keep Sanctuary spawn 9500000492 at the vault. This generated Sanctuary POI offset borrowed that same Gulsh body (model 167, name 10087), not an independent spawn for the earlier toll quest."
           }
         ]
       },
-      "model_id": 167,
-      "model_file_name": "troll_peasant_02.adr"
+      "model_id": null
     },
     {
       "npc_id": 9500000907,
@@ -24681,11 +24804,24 @@
               "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
             }
           ]
+        },
+        {
+          "quest_id": 3060023,
+          "title": "Demo Derby: Taking on the Tank",
+          "title_string_id": 403466,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "Fanbyte FR_Quest_Demo_Derby_Taking_On_the_Tank_5eea4560: To Start, speak to J. P. Screecher in Frost Ridge Speedway."
+            }
+          ]
         }
       ],
       "quest_ids_given": [
         3060022,
-        3060018
+        3060018,
+        3060023
       ],
       "quests_given_text": [
         "Demo Derby: Wear and Tear, Demo Derby: Getting Scrappy, Demo Derby: Taking on the Tank, Demo Derby: Dizzy Driver (inferred)."
@@ -24903,6 +25039,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) quest id 3060022 is a stable batch key; the guide does not provide a numeric server quest id"
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR_Quest_Demo_Derby_Taking_On_the_Tank_5eea4560 names J. P. Screecher as giver."
           }
         ],
         "quest_ids_given": [
@@ -24941,6 +25081,10 @@
           {
             "kind": "reconstructed",
             "evidence": "(R) quest id 3060022 is a stable batch key; the guide does not provide a numeric server quest id"
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) 3060023 is the local id for Taking on the Tank, still disabled."
           }
         ],
         "quests_given_text": [
@@ -26294,115 +26438,24 @@
               "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
             }
           ]
-        },
-        {
-          "quest_id": 3080047,
-          "title": "Kart Driver: SG Tour 400: Thunder Falls",
-          "title_string_id": 3580,
-          "relation": "gives",
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Kart Driver.md: Quest line > SG Tour 400 (champion: Kade Carmichael), row 45; name 'Kart Driver: SG Tour 400: Thunder Falls'; title id cell 3074989322 ucdt; 2142238476 ugdt"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3080047 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-            },
-            {
-              "kind": "client",
-              "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the quest table matched the wiki offer line to client id 395347 (lab/reports/locale-id-to-text.json)."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
-            }
-          ]
-        },
-        {
-          "quest_id": 3080048,
-          "title": "Kart Driver: SG Tour 400: Tangletrack",
-          "title_string_id": 3599,
-          "relation": "gives",
-          "source": [
-            {
-              "kind": "client",
-              "evidence": "notes/Build Guides/Content/Jobs/Kart Driver.md: Quest line > SG Tour 400 (champion: Kade Carmichael), row 46; name 'Kart Driver: SG Tour 400: Tangletrack'; title id cell 3121341489 ucdt; 1143773866 ugdt"
-            },
-            {
-              "kind": "video",
-              "evidence": "notes/Build Guides/Content/Jobs/Kart Driver.md: Quest line > SG Tour 400 (champion: Kade Carmichael), row 46; name 'Kart Driver: SG Tour 400: Tangletrack'; title id cell 3121341489 ucdt; 1143773866 ugdt"
-            },
-            {
-              "kind": "wiki",
-              "evidence": "notes/Build Guides/Content/Jobs/Kart Driver.md: Quest line > SG Tour 400 (champion: Kade Carmichael), row 46; name 'Kart Driver: SG Tour 400: Tangletrack'; title id cell 3121341489 ucdt; 1143773866 ugdt"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) quest id 3080048 is a stable batch key; the guide does not provide a numeric server quest id"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) order is preserved by this records array; ContentDb v1 has no explicit order field"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 has no free-text objective field; no stable target IDs are inferred, so objectives is empty"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) ContentDb v1 cannot store a quest display name; exact page title is retained in the source evidence tags"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) no numeric predecessor was mapped; narrative/order-only prerequisites remain in the guide"
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
-            },
-            {
-              "kind": "client",
-              "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the quest table matched the wiki offer line to client id 395353 (lab/reports/locale-id-to-text.json)."
-            },
-            {
-              "kind": "reconstructed",
-              "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
-            }
-          ]
         }
       ],
-      "quest_ids_given": [
-        3080045,
-        3080046,
-        3080047,
-        3080048
+      "quest_ids_given": [3080045, 3080046],
+      "quests_given_text": ["Kart Driver: SG Tour 400: Wildwood", "Kart Driver: SG Tour 400: Frost Ridge"],
+      "quests_accepted": [
+        {
+          "quest_id": 3080044,
+          "title": "Kart Driver: Celebrity Giveaway",
+          "title_string_id": 395332,
+          "source": [{ "kind": "client", "evidence": "Global.Text 397975 sends the driver to Kade at Wildwood; 395334 introduces the championship." }]
+        },
+        {
+          "quest_id": 3080045,
+          "title": "Kart Driver: SG Tour 400: Wildwood",
+          "title_string_id": 3511,
+          "source": [{ "kind": "client", "evidence": "Global.Text 398005: Return to Kade outside Wildwood. In 395340 he acknowledges the first win." }]
+        }
       ],
-      "quests_given_text": [
-        "Kart Driver: SG Tour 400: Wildwood; and the Frost Ridge, Thunder Falls and Tangletrack legs."
-      ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -26629,52 +26682,18 @@
           }
         ],
         "location_evidence": [
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Wildwood Speedway (South Sacred Grove), row 149; source cell: [client][video]"
-          },
-          {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Wildwood Speedway (South Sacred Grove), row 149; source cell: [client][video]"
-          }
+          { "kind": "client", "evidence": "NPCs - Wilds.md row 149; Global.Text 397975 and 398005 identify the Wildwood contact." },
+          { "kind": "video", "evidence": "FkCPRbskFVU 0:08 shows Kade's Wildwood offer in chat, not an open dialogue or a measured actor position." }
         ],
         "quests_given": [
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Wildwood Speedway (South Sacred Grove), row 149; source cell: [client][video]"
-          },
-          {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Wildwood Speedway (South Sacred Grove), row 149; source cell: [client][video]"
-          }
+          { "kind": "client", "evidence": "Global.Text 395337 starts here at Wildwood; 395342 sends the winner north to Frost Ridge." },
+          { "kind": "wiki", "evidence": "Fanbyte SG Tour 400: Frost Ridge (6c904ac3), To Start: Kade Carmichael in Wildwood Speedway." }
         ],
-        "quest_ids_given": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
-          }
-        ],
-        "quests_given_text": [
-          {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Wildwood Speedway (South Sacred Grove), row 149; source cell: [client][video]"
-          },
-          {
-            "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Wildwood Speedway (South Sacred Grove), row 149; source cell: [client][video]"
-          }
-        ],
+        "quest_ids_given": [{ "kind": "reconstructed", "evidence": "(R) kart_driver.json: the two offers made at Wildwood." }],
+        "quests_given_text": [{ "kind": "client", "evidence": "Global.Text 3511 and 395343." }],
         "quests_accepted": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
-        ],
-        "quests_accepted_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
+          { "kind": "client", "evidence": "Global.Text 397975 and 398005 name Kade at Wildwood." },
+          { "kind": "video", "evidence": "FkCPRbskFVU 0:08 chat shows Celebrity Giveaway completed before the Wildwood offer." }
         ],
         "vendor_stock": [
           {
@@ -28061,6 +28080,111 @@
       "model_file_name": "floren.adr"
     },
     {
+      "npc_id": 9600000500,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Linx Redline",
+      "name_string_id": 394366,
+      "name_string_ids": [{ "table": "client_locale", "id": 394366 }],
+      "zone": "Wilds",
+      "zone_id": 16,
+      "presence": "listed",
+      "roles": ["quest_giver"],
+      "quests_given": [
+        {
+          "quest_id": 3080016,
+          "title": "Kart Driver: Redline Returns",
+          "title_string_id": 3521,
+          "relation": "gives",
+          "source": [{ "kind": "client", "evidence": "Global.Text 394650 challenges the player to a rematch; 394811 names Linx at Frost Ridge." }]
+        },
+        {
+          "quest_id": 3080017,
+          "title": "Kart Driver: Self Promotion",
+          "title_string_id": 394655,
+          "relation": "gives",
+          "source": [{ "kind": "client", "evidence": "Global.Text 394654 and 394817 send the driver to Amber." }]
+        }
+      ],
+      "quest_ids_given": [3080016, 3080017],
+      "quests_given_text": ["Kart Driver: Redline Returns", "Kart Driver: Self Promotion"],
+      "quests_accepted": [
+        {
+          "quest_id": 3080015,
+          "title": "Kart Driver: Stopping the Sabotage",
+          "title_string_id": 394647,
+          "source": [{ "kind": "client", "evidence": "Global.Text 394649: Linx reacts to the failed sabotage." }]
+        },
+        {
+          "quest_id": 3080016,
+          "title": "Kart Driver: Redline Returns",
+          "title_string_id": 3521,
+          "source": [{ "kind": "client", "evidence": "Global.Text 394653: Linx concedes the rematch." }]
+        }
+      ],
+      "quest_replies": [
+        { "quest_id": 3080016, "objective_ids": [1], "text_id": 394799, "response_text_id": 4826 },
+        { "quest_id": 3080017, "objective_ids": [1], "text_id": 394817, "response_text_id": 4826 }
+      ],
+      "quest_gate": { "after_objectives": 3080014, "before_acceptance": 3080018 },
+      "vendor_stock": null,
+      "services": ["Race opponent."],
+      "model_id": 1300,
+      "model_file_name": "fairy_m_linx_redline.agr",
+      "position": [-249.0, 1.075, -43.0],
+      "position_w": null,
+      "rotation": [0.0, 0.0, 0.0, 1.0],
+      "heading": 0.0,
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
+      "placement_confidence": "low",
+      "placement_candidates": [{ "poi_id": 33, "poi_name": "Frost Ridge Speedway", "match_score": 20 }],
+      "capture_match": null,
+      "position_reason": "(R) Face the gap between Sparks and Amber, 5.6 m and 4.5 m away. Zone 0 terrain 1.075 m, 2 degree slope, no obstacle within 3 m. No captured station or facing.",
+      "greeting_reason": "The Frost Ridge lines address specific quest stages, not an idle greeting.",
+      "source": [
+        { "kind": "client", "evidence": "Global.Text 394648, 394729, 394811 and 394817 place Linx near Sparks and Amber at Frost Ridge Speedway. MiniGameData 636: Redline Returns." },
+        { "kind": "legacy-data", "evidence": "FreeRealms-Legacy Npcs.json 3015 supplies the model and name, not this transform." },
+        { "kind": "reconstructed", "evidence": "(R) Separate local role during the Frost Ridge handoff. Its key, position, facing and visibility window are not captured." }
+      ],
+      "field_sources": {
+        "npc_id": [{ "kind": "reconstructed", "evidence": "(R) Local Frost Ridge contact, separate from the Wildwood and Thunder Falls actors." }],
+        "id_kind": [{ "kind": "reconstructed", "evidence": "(R) Server content key, not a capture." }],
+        "reference_ids": [{ "kind": "reconstructed", "evidence": "(R) No independent reference alias." }],
+        "name": [{ "kind": "client", "evidence": "Global.Text 394366: Linx Redline." }],
+        "name_string_id": [{ "kind": "client", "evidence": "Global.Text 394366." }],
+        "name_string_ids": [{ "kind": "client", "evidence": "Global.Text 394366." }],
+        "zone": [{ "kind": "client", "evidence": "NPCs - Wilds.md, Frost Ridge Speedway (Northern Wilds); Global.Text 394811." }],
+        "zone_id": [{ "kind": "reconstructed", "evidence": "(R) zones.json: Wilds 16, like Sparks and Amber." }],
+        "presence": [{ "kind": "reconstructed", "evidence": "(R) A stage-gated quest contact." }],
+        "roles": [{ "kind": "client", "evidence": "Global.Text 394650, 394654: rival's offers." }],
+        "quests_given": [{ "kind": "client", "evidence": "Global.Text 394650 and 394654." }],
+        "quest_ids_given": [{ "kind": "reconstructed", "evidence": "(R) kart_driver.json: Redline Returns and Self Promotion." }],
+        "quests_given_text": [{ "kind": "client", "evidence": "Global.Text 3521 and 394655." }],
+        "quests_accepted": [{ "kind": "client", "evidence": "Global.Text 394649 and 394653 are Linx's responses." }],
+        "quest_replies": [{ "kind": "reconstructed", "evidence": "(R) Use Global.Text 394799 before race 636 and 394817 before talking to Amber, with Exit 4826." }],
+        "quest_gate": [{ "kind": "reconstructed", "evidence": "(R) Sparks sees the new arrival in 394646. Keep Linx through declines and his 394817 reminder until Amber's race is accepted." }],
+        "vendor_stock": [{ "kind": "reconstructed", "evidence": "(R) No vendor role in the quest line." }],
+        "services": [{ "kind": "client", "evidence": "MiniGameData 636 and Global.Text 394811." }],
+        "model_id": [{ "kind": "legacy-data", "evidence": "FreeRealms-Legacy Npcs.json 3015, ModelId 1300." }],
+        "model_file_name": [{ "kind": "legacy-data", "evidence": "FreeRealms-Legacy Npcs.json 3015, fairy_m_linx_redline.agr." }],
+        "position": [
+          { "kind": "client", "evidence": "POI 33, Frost Ridge Speedway; Global.Text 394729 and 394817 say right over there." },
+          { "kind": "reconstructed", "evidence": "(R) Dry ground by Sparks and Amber, sampled in zone_0.hgt and zone_0.obs." }
+        ],
+        "position_w": [{ "kind": "reconstructed", "evidence": "(R) No captured transform." }],
+        "rotation": [{ "kind": "reconstructed", "evidence": "(R) Face the two racers." }],
+        "heading": [{ "kind": "reconstructed", "evidence": "(R) Face the two racers." }],
+        "placement": [{ "kind": "reconstructed", "evidence": "(R) Position near POI 33." }],
+        "placement_source": [{ "kind": "reconstructed", "evidence": "(R) Match the track named by 394811." }],
+        "placement_confidence": [{ "kind": "reconstructed", "evidence": "(R) Only the neighborhood is known." }],
+        "placement_candidates": [{ "kind": "client", "evidence": "POI 33: Frost Ridge Speedway." }],
+        "capture_match": [{ "kind": "reconstructed", "evidence": "(R) No captured actor for this track." }],
+        "position_reason": [{ "kind": "reconstructed", "evidence": "(R) Terrain and prop clearance, not a recorded transform." }],
+        "greeting_reason": [{ "kind": "reconstructed", "evidence": "(R) No independent greeting confirmed." }]
+      }
+    },
+    {
       "npc_id": 9500000916,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
@@ -28095,13 +28219,44 @@
       "location_evidence": [
         "Wildwood, Frost Ridge, Thunder Falls and Tangletrack speedways."
       ],
-      "quests_given": [],
-      "quest_ids_given": [],
-      "quests_given_text": [
-        "Kart Driver: Ready to Redline, Kart Driver: Challenging T.R., Kart Driver: Redline Returns, Kart Driver: A Helping Hand, Kart Driver: Settling the Score, Kart Driver: The Showdown."
+      "quests_given": [
+        {
+          "quest_id": 3080026,
+          "title": "Kart Driver: Settling the Score",
+          "title_string_id": 3528,
+          "relation": "gives",
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Kart_Driver_Settling_the_Score_28df0483.html:11-15: speak to Linx Redline at Thunder Falls Speedway. He admits the theft and challenges the player to a race."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 394697 is Linx's confession and 395225 identifies the race against him at Thunder Falls."
+            }
+          ]
+        }
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quest_ids_given": [
+        3080026
+      ],
+      "quests_given_text": [
+        "Kart Driver: Settling the Score at Thunder Falls Speedway."
+      ],
+      "quests_accepted": [
+        {
+          "quest_id": 3080025,
+          "title": "Kart Driver: A Helping Hand",
+          "title_string_id": 394692,
+          "source": [
+            {
+              "kind": "client",
+              "evidence": "Global.Text 395179 names Linx at Thunder Falls. The return in 395186 leads to his Slick Tires reward line 394694."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": "Ace O'Mally gives A Helping Hand. The last step returns the parts to Linx at Thunder Falls.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -28279,32 +28434,32 @@
         ],
         "quests_given": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Wildwood Speedway (South Sacred Grove), row 146; source cell: [client]"
+            "kind": "wiki",
+            "evidence": "FR_Quest_Kart_Driver_Settling_the_Score_28df0483.html:11 names Linx Redline at Thunder Falls Speedway as the giver."
           }
         ],
         "quest_ids_given": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) no stable numeric quest id is linked in the current job batch"
+            "evidence": "(R) kart_driver.json 3080026 is Settling the Score, the Thunder Falls race named in Global.Text 395225."
           }
         ],
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Wildwood Speedway (South Sacred Grove), row 146; source cell: [client]"
+            "evidence": "Global.Text 395225: Beat Linx Redline in the Settling the Score race at Thunder Falls Speedway."
           }
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "fr_quest_Kart_Driver_A_Helping_Hand_9bfeab9a.html:11-15: return to Linx Redline at Thunder Falls Speedway after Helping Hand."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "client",
+            "evidence": "Global.Text 394691 and 395179 send the player to Linx, who takes the parts in 394694."
           }
         ],
         "vendor_stock": [
@@ -28404,10 +28559,17 @@
             "kind": "legacy-data",
             "evidence": "data/content/npcs/briarwood.json npc_id=9500000164 (same name)"
           }
+        ],
+        "greeting_reason": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 395171 and 395174 request help recovering the parts; 394697 challenges the player; 395216 refuses to return them after the race."
+          }
         ]
       },
       "model_id": 1300,
-      "model_file_name": "fairy_m_linx_redline.agr"
+      "model_file_name": "fairy_m_linx_redline.agr",
+      "greeting_reason": "Linx's recovered Thunder Falls lines are specific to the stolen parts and the race, not free greetings."
     },
     {
       "npc_id": 9500000917,
@@ -31649,19 +31811,16 @@
         ],
         "model_id": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/snowhill.json npc_id=9500000759 (same name)"
-          }
-        ],
-        "model_file_name": [
+            "kind": "video",
+            "evidence": "iaHGZC2tOtc@52 and fktAs_GRrjM@172-176: the red-winged Kart Driver Trainer hovers by the benches on the right of the Frost Ridge gate and offers the racing tutorial."
+          },
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/snowhill.json npc_id=9500000759 (same name)"
+            "kind": "reconstructed",
+            "evidence": "(R) No second body: this POI entry borrowed model 820 from the same trainer in snowhill.json, 9500000759 (name 100843), whose recovered spawn carries the tutorial."
           }
         ]
       },
-      "model_id": 820,
-      "model_file_name": "fairy_f_mustang_alli.agr"
+      "model_id": null
     },
     {
       "npc_id": 9500000924,
@@ -34244,7 +34403,7 @@
         "\"Famous pixie rockstar\" (774116531, 2881585973)."
       ],
       "roles": [
-        "quest_giver"
+        "ambient"
       ],
       "enemy_kind": null,
       "location_evidence": [
@@ -34253,7 +34412,7 @@
       "quests_given": [],
       "quest_ids_given": [],
       "quests_given_text": [
-        "A missing-rockstar search: \"Pixie rockstar Pear Jam is missing! Search for clues to find out what happened!\" (2881585973); \"Search for clues on the road between Wugachug and The Roadhouse\" (2736597354); \"Have you found anything out about Pear Jam?\" (3352063294). The party host who asks is not named (774116531 \"supposed to be here to perform for our party\"). Quest title not found."
+        "Not a live offer. The unnamed party host asks about the missing musician (71242, 71277, 71859); Pear Jam is the target at The Roadhouse (71282, 71283). Global.Text 71243: NOT LIVE - So Not Radical."
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
@@ -34477,6 +34636,10 @@
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part A. The Roadhouse and the Tavern Cellar (Northern Wilds), row 37; source cell: [client][wiki]"
           },
           {
+            "kind": "client",
+            "evidence": "Global.Text 71242, 71243, 71277, 71282: the missing musician is the search target, not the giver; the title is marked NOT LIVE."
+          },
+          {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part A. The Roadhouse and the Tavern Cellar (Northern Wilds), row 37; source cell: [client][wiki]"
           },
@@ -34525,6 +34688,10 @@
           {
             "kind": "client",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part A. The Roadhouse and the Tavern Cellar (Northern Wilds), row 37; source cell: [client][wiki]"
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 71243 'NOT LIVE - So Not Radical'; 71277 (2881585973), road clue (2736597354), 71859 (3352063294) and 71242 (774116531)."
           },
           {
             "kind": "wiki",
@@ -35848,9 +36015,9 @@
         0.0,
         0.7788914685836102
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "high",
       "placement_candidates": [
         {
           "poi_id": 31,
@@ -35874,7 +36041,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 31,32,60,69. This is not a recovered NPC transform.",
+      "position_reason": "(R) Queen Verda is a boss inside Forest Troll Fort. The old zone-centre estimate is retained only as a record, not an open-world spawn.",
       "source": [
         {
           "kind": "client",
@@ -35887,6 +36054,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_mob:Queen Verda lists the boss in Forest Troll Fort; the battle page starts at the dungeon entrance."
+        },
+        {
+          "kind": "video",
+          "evidence": "-bXM3-p0eCk 374 s: Queen Verda challenges the player after the captains in Forest Troll Fort."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text.16380: Queen Verda is stealing from everyone - even her own trolls in the village! Ascend the fort and defeat her!"
         }
       ],
       "field_sources": {
@@ -36175,7 +36354,7 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) The original anchor is not a position inside the dungeon."
           }
         ],
         "position_w": [
@@ -36196,20 +36375,24 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "video",
+            "evidence": "-bXM3-p0eCk 374 s: Queen Verda challenges the player after the captains in Forest Troll Fort."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob:Queen Verda lists the boss in Forest Troll Fort; the battle page starts at the dungeon entrance."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Global.Text.16380: Queen Verda is stealing from everyone - even her own trolls in the village! Ascend the fort and defeat her!"
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The battle footage and wiki agree on the instance, not an exact transform."
           }
         ],
         "placement_candidates": [
@@ -37933,19 +38116,12 @@
         ],
         "model_id": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/snowhill.json npc_id=9500000766 (same name)"
-          }
-        ],
-        "model_file_name": [
-          {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/snowhill.json npc_id=9500000766 (same name)"
+            "kind": "reconstructed",
+            "evidence": "(R) No second body: the quest giver is the Legacy spawn in snowhill.json, npc_id 9500000766. This POI row borrowed its model by name. Global.Text.78886, 91084 and Fanbyte fr_mob:Sakka place him on the Pixie Nursery path. Wugachug is a direction reference, not a second spawn."
           }
         ]
       },
-      "model_id": 428,
-      "model_file_name": "fairy_m_sakka.agr"
+      "model_id": null
     },
     {
       "npc_id": 9500000938,
@@ -39845,19 +40021,12 @@
         ],
         "model_id": [
           {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/snowhill.json npc_id=9000000201 (same name)"
-          }
-        ],
-        "model_file_name": [
-          {
-            "kind": "legacy-data",
-            "evidence": "data/content/npcs/snowhill.json npc_id=9000000201 (same name)"
+            "kind": "reconstructed",
+            "evidence": "(R) No second body: the quest giver is the Legacy spawn in snowhill.json, npc_id 9000000201. This POI row borrowed its model by name. UQNUNJ8mn6k 58–64 s shows Shimmer by the anvil and tent; Fanbyte fr_mob:Shimmer Shinyaxe places him in the base camp, not the upper quarry."
           }
         ]
       },
-      "model_id": 33,
-      "model_file_name": "fairy_m_miner_01.adr"
+      "model_id": null
     },
     {
       "npc_id": 9500000943,
@@ -42038,8 +42207,15 @@
       "quests_given_text": [
         "Race target of Kart Driver: A Treacherous Track; supplies the potion in Kart Driver: Stopping the Sabotage (940241182)."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3080013,
+          "title": "Kart Driver: Guest of Honor",
+          "title_string_id": 394603,
+          "source": [{ "kind": "client", "evidence": "Global.Text 394631: Talk to Sparks Blitzwing." }]
+        }
+      ],
+      "quests_accepted_reason": "Guest of Honor ends at Sparks Blitzwing, who responds to the race request in 394605.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -42232,16 +42408,10 @@
           }
         ],
         "quests_accepted": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
+          { "kind": "wiki", "evidence": "Fanbyte FR Quest:Kart Driver: Guest of Honor ends with Talk to Sparks Blitzwing." }
         ],
         "quests_accepted_reason": [
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
-          }
+          { "kind": "reconstructed", "evidence": "(R) Global.Text 394616 directs the racer to Sparks; 394605 answers the challenge at the final talk (394631)." }
         ],
         "vendor_stock": [
           {
@@ -42348,8 +42518,14 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "quest_replies": [
+          { "kind": "reconstructed", "evidence": "(R) Global.Text 394729 points to the pixie before meeting him; Exit 4826." }
         ]
       },
+      "quest_replies": [
+        { "quest_id": 3080015, "objective_ids": [1], "text_id": 394729, "response_text_id": 4826 }
+      ],
       "heading": -2.574204,
       "model_id": 822,
       "model_file_name": "fairy_m_sparks_blitzwing.agr",
@@ -42701,11 +42877,23 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "quest_replies": [
+          { "kind": "reconstructed", "evidence": "(R) Global.Text 394614 points to the cart before play or retry; 394619 repeats the direction to Sparks after 394616. Exit 4826 follows Verve's Kart Driver reminder in CRhgVPzBnCg 58:56." }
+        ],
+        "texture_alias": [
+          { "kind": "legacy-data", "evidence": "FreeRealms-Legacy src/Resources/Npcs.json:16559-16564 gives Squee 4060 model 189 with TextureAlias bikini." },
+          { "kind": "video", "evidence": "6LcwfMc16UY 1:44: Squee's yellow head covering with red spots matches robgoblin_m_bruiser_bikini.dds." }
         ]
       },
+      "quest_replies": [
+        { "quest_id": 3080013, "objective_ids": [2, 3], "text_id": 394614, "response_text_id": 4826 },
+        { "quest_id": 3080013, "objective_ids": [5], "text_id": 394619, "response_text_id": 4826 }
+      ],
       "heading": 1.378827,
       "model_id": 189,
       "model_file_name": "robgoblin_m_bruiser.adr",
+      "texture_alias": "bikini",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -46790,11 +46978,11 @@
           "source": [
             {
               "kind": "client",
-              "evidence": "the offer 393375 tells the player to 'speak with the commissioner', and the talk step's Dalton Narrowbrow is the derby commissioner, so the offer is not his; he takes the hand-in (scripts/quest_fidelity.py GIVER_MOVES)."
+              "evidence": "Global.Text 393375 sends the player to the commissioner. Goals 394062 and 394063 name Dalton and Crash."
             },
             {
               "kind": "wiki",
-              "evidence": "the wiki starts it at Tucker Thunderjolt (https://fr.fanbyte.com/wiki/FR_Quest%3ADemo_Derby%3A_Rules_of_the_Road)."
+              "evidence": "Fanbyte FR_Quest_Demo_Derby_Rules_of_the_Road_1179d051 starts at Tucker Thunderjolt; its goals are Dalton, then Crash."
             }
           ]
         }
@@ -46814,17 +47002,32 @@
           "title_string_id": 403448,
           "source": [
             {
-              "kind": "client",
-              "evidence": "Global.Text 394016 'See what the hold up is with Tucker Thunderjolt outside of Thunder Falls.' (quest-lines/quests.json q3060013 objective) and title 403448 'Demo Derby: Tucker's Troubles'."
+              "kind": "wiki",
+              "evidence": "FR_Quest_Demo_Derby_Tucker_s_Troubles_25a3bb35.html: Taking the Wheel → Tucker’s Troubles → Break ’er In. Find six parts along the road south of Tucker, then return."
             },
             {
-              "kind": "reconstructed",
-              "evidence": "(R) T741: the quest's one goal is the Talk to Tucker, so the turn-in NPC is Tucker rather than the giver Crash Davis (as T724 does for Nurble); the QuestEngine loader reads this row for turnin_npc_id."
+              "kind": "client",
+              "evidence": "Global.Text 394016 journal, 394058–59 talk and search, 395485 return. 395201–205: Samuel misunderstanding and request to retrieve the parts."
+            }
+          ]
+        },
+        {
+          "quest_id": 3060015,
+          "title": "Demo Derby: Arena Revenge",
+          "title_string_id": 403458,
+          "source": [
+            {
+              "kind": "wiki",
+              "evidence": "FR_Quest_Demo_Derby_Arena_Revenge_59629e1b.html: tell Tucker and return to him after the derby. FR_Quest_Demo_Derby_Seeking_a_Sponsor_617cb5ef.html follows Arena Revenge."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 393383 and 394079: Crash sends the driver to Tucker, who receives the report about Samuel. 393423 reacts to Samuel working with Nash."
             }
           ]
         }
       ],
-      "quests_accepted_reason": "Demo Derby: Tucker's Troubles (3060013) is handed in here; the guide isolates no other hand-in for this NPC.",
+      "quests_accepted_reason": "Both the road errand and Arena Revenge send the driver back to Tucker, not Crash.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [],
@@ -47107,7 +47310,7 @@
           },
           {
             "kind": "client",
-            "evidence": "the offer 393375 tells the player to 'speak with the commissioner', and the talk step's Dalton Narrowbrow is the derby commissioner, so the offer is not his; he takes the hand-in (scripts/quest_fidelity.py GIVER_MOVES)."
+            "evidence": "Global.Text 393375 sends the player to the commissioner. The goals name Dalton (394062) and then Crash (394063), not the giver."
           }
         ],
         "quest_ids_given": [
@@ -47149,7 +47352,7 @@
           },
           {
             "kind": "client",
-            "evidence": "the offer 393375 tells the player to 'speak with the commissioner', and the talk step's Dalton Narrowbrow is the derby commissioner, so the offer is not his; he takes the hand-in (scripts/quest_fidelity.py GIVER_MOVES)."
+            "evidence": "Global.Text 393375 sends the player to the commissioner. The goals name Dalton (394062) and then Crash (394063), not the giver."
           }
         ],
         "quests_given_text": [
@@ -47164,14 +47367,38 @@
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "FR_Quest_Demo_Derby_Tucker_s_Troubles_25a3bb35.html: Taking the Wheel → Tucker’s Troubles → Break ’er In. Find six parts along the road south of Tucker, then return."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 394016 journal, 394058–59 talk and search, 395485 return. 395201–205: Samuel misunderstanding and request to retrieve the parts."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Quest_Demo_Derby_Arena_Revenge_59629e1b.html: tell Tucker and return to him after the derby. FR_Quest_Demo_Derby_Seeking_a_Sponsor_617cb5ef.html follows Arena Revenge."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 393383 and 394079: Crash sends the driver to Tucker, who receives the report about Samuel. 393423 reacts to Samuel working with Nash."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "wiki",
+            "evidence": "FR_Quest_Demo_Derby_Tucker_s_Troubles_25a3bb35.html: Taking the Wheel → Tucker’s Troubles → Break ’er In. Find six parts along the road south of Tucker, then return."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 394016 journal, 394058–59 talk and search, 395485 return. 395201–205: Samuel misunderstanding and request to retrieve the parts."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "FR_Quest_Demo_Derby_Arena_Revenge_59629e1b.html: tell Tucker and return to him after the derby. FR_Quest_Demo_Derby_Seeking_a_Sponsor_617cb5ef.html follows Arena Revenge."
+          },
+          {
+            "kind": "client",
+            "evidence": "Global.Text 393383 and 394079: Crash sends the driver to Tucker, who receives the report about Samuel. 393423 reacts to Samuel working with Nash."
           }
         ],
         "vendor_stock": [
@@ -47869,8 +48096,20 @@
       "quests_given_text": [
         "Kart Driver: Challenge Verve McNichols, Kart Driver: Target Acquired (race targets); gives Kart Driver: Even the Odds (778817333)."
       ],
-      "quests_accepted": [],
-      "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
+      "quests_accepted": [
+        {
+          "quest_id": 3080003,
+          "title": "Kart Driver: Challenge Verve McNichols",
+          "title_string_id": 394241,
+          "source": [
+            {
+              "kind": "video",
+              "evidence": "CRhgVPzBnCg 57:56-58:20: talking to Verve opens the Challenge Verve McNichols reward with 101161, followed by Target Acquired at the same actor. No return to Johnny."
+            }
+          ]
+        }
+      ],
+      "quests_accepted_reason": "Verve pays Challenge Verve McNichols at Wildwood Speedway.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
@@ -48064,14 +48303,14 @@
         ],
         "quests_accepted": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "video",
+            "evidence": "CRhgVPzBnCg 57:56-58:20: talking to Verve opens the Challenge Verve McNichols reward with 101161, followed by Target Acquired at the same actor. No return to Johnny."
           }
         ],
         "quests_accepted_reason": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) the regional NPC row does not isolate a distinct quest hand-in for this NPC"
+            "kind": "video",
+            "evidence": "CRhgVPzBnCg 57:56-58:20: talking to Verve opens the Challenge Verve McNichols reward with 101161, followed by Target Acquired at the same actor. No return to Johnny."
           }
         ],
         "vendor_stock": [
@@ -48179,12 +48418,28 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "quest_replies": [
+          {
+            "kind": "video",
+            "evidence": "CRhgVPzBnCg 58:54-58:56: Verve gives the Exit-only 394330 reminder after accepting Target Acquired and before racing. Not the journal goal or the offer."
+          }
         ]
       },
       "heading": 0.360826,
       "model_id": 839,
       "model_file_name": "human_m_verve_mcnichols.agr",
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "quest_replies": [
+        {
+          "quest_id": 3080004,
+          "text_id": 394330,
+          "response_text_id": 4826,
+          "objective_ids": [
+            1
+          ]
+        }
+      ]
     },
     {
       "npc_id": 9500000957,
@@ -50821,9 +51076,9 @@
         "Boss of the Robgoblin Treasure Trove; a wizard who stole her master's spell books (1626335920)."
       ],
       "roles": [
-        "trainer"
+        "enemy"
       ],
-      "enemy_kind": null,
+      "enemy_kind": "Wizard boss of the Robgoblin Treasure Trove.",
       "location_evidence": [
         "The Trove, \"near the robgoblin camp to the northwest\" (988329724). [video: nameplate, boss bar and speech, qCG_K2piQgE/00014, WuTrZmFvTmI/00216, many more]"
       ],
@@ -50852,9 +51107,9 @@
         0.0,
         0.7788914685836102
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
-      "placement_confidence": "low",
+      "placement": "instance",
+      "placement_source": "instance_interior",
+      "placement_confidence": "high",
       "placement_candidates": [
         {
           "poi_id": 31,
@@ -50878,7 +51133,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 31,32,60,69. This is not a recovered NPC transform.",
+      "position_reason": "(R) Wizard Hildegarde is a boss inside Robgoblin Treasure Trove. The old zone-centre estimate is retained only as a record, not an open-world spawn.",
       "source": [
         {
           "kind": "client",
@@ -50891,6 +51146,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_mob:Hildegarde lists the boss in Robgoblin Treasure Trove; the battle page starts at the dungeon entrance."
+        },
+        {
+          "kind": "video",
+          "evidence": "qCG_K2piQgE 14 s: Wizard Hildegarde speaks in the trove beside the goal to defeat her."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text.7067: Robgoblins are stashing stolen loot in this trove! Venture in and defeat their leader, Wizard Hildegarde."
         }
       ],
       "field_sources": {
@@ -51052,26 +51319,22 @@
         ],
         "roles": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part D. The Robgoblin Camp and the Robgoblin Treasure Trove (Northern Wilds), row 96; source cell: [client][video]"
-          },
-          {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Wilds.md#Part D. The Robgoblin Camp and the Robgoblin Treasure Trove (Northern Wilds), row 96; source cell: [client][video]"
+            "evidence": "qCG_K2piQgE 14 s: Wizard Hildegarde speaks in the trove beside the goal to defeat her."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob:Hildegarde lists the boss in Robgoblin Treasure Trove; the battle page starts at the dungeon entrance."
           }
         ],
         "enemy_kind": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) this row does not establish an enemy kind"
+            "kind": "client",
+            "evidence": "Global.Text.7067: Robgoblins are stashing stolen loot in this trove! Venture in and defeat their leader, Wizard Hildegarde."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob:Hildegarde lists the boss in Robgoblin Treasure Trove; the battle page starts at the dungeon entrance."
           }
         ],
         "location_evidence": [
@@ -51171,7 +51434,7 @@
         "position_reason": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) The original anchor is not a position inside the dungeon."
           }
         ],
         "position_w": [
@@ -51192,20 +51455,24 @@
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "video",
+            "evidence": "qCG_K2piQgE 14 s: Wizard Hildegarde speaks in the trove beside the goal to defeat her."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte fr_mob:Hildegarde lists the boss in Robgoblin Treasure Trove; the battle page starts at the dungeon entrance."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "kind": "client",
+            "evidence": "Global.Text.7067: Robgoblins are stashing stolen loot in this trove! Venture in and defeat their leader, Wizard Hildegarde."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) The battle footage and wiki agree on the instance, not an exact transform."
           }
         ],
         "placement_candidates": [
@@ -53233,6 +53500,188 @@
             "evidence": "lab/reports/locale-id-to-text.json (client locale); Models.txt 488: 134934"
           }
         ]
+      }
+    },
+    {
+      "npc_id": 9600000503,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Kade Carmichael",
+      "name_string_id": 101924,
+      "name_string_ids": [{ "table": "client_locale", "id": 101924 }],
+      "zone": "Wilds",
+      "zone_id": 16,
+      "presence": "listed",
+      "roles": ["quest_giver"],
+      "quests_given": [
+        {
+          "quest_id": 3080047,
+          "title": "Kart Driver: SG Tour 400: Thunder Falls",
+          "title_string_id": 3580,
+          "relation": "gives",
+          "source": [
+            { "kind": "client", "evidence": "notes/Build Guides/Content/Jobs/Kart Driver.md row 45; Global.Text 395347 announces the next race at Thunder Falls." },
+            { "kind": "wiki", "evidence": "Fanbyte SG Tour 400: Thunder Falls (9d67c69d), To Start: Kade Carmichael in Frost Ridge." }
+          ]
+        }
+      ],
+      "quest_ids_given": [3080047],
+      "quests_given_text": ["Kart Driver: SG Tour 400: Thunder Falls"],
+      "quests_accepted": [
+        {
+          "quest_id": 3080046,
+          "title": "Kart Driver: SG Tour 400: Frost Ridge",
+          "title_string_id": 395343,
+          "source": [{ "kind": "client", "evidence": "Global.Text 398081: Return to Kade outside Frost Ridge. In 395345 he refuses to give up his title." }]
+        }
+      ],
+      "quest_gate": { "after_objectives": 3080045, "before_acceptance": 3080047 },
+      "vendor_stock": null,
+      "services": ["Race opponent."],
+      "model_id": 833,
+      "model_file_name": "human_m_kade_carmichael.agr",
+      "position": [-244.0, 1.1, -53.0],
+      "position_w": null,
+      "rotation": [0.0, 0.4032483439094704, 0.0, 0.9150905819285157],
+      "heading": 0.8301276653994619,
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
+      "placement_confidence": "low",
+      "placement_candidates": [{ "poi_id": 33, "poi_name": "Frost Ridge Speedway", "match_score": 20 }],
+      "capture_match": null,
+      "position_reason": "(R) Outside Frost Ridge facing Mustang Alli. Zone 0 terrain 1.1 m, flat, no obstacle within 5 m at standing height; nearest listed actor 6.09 m away. No captured transform.",
+      "greeting_reason": "Kade's SG Tour lines address quest stages, not an independent greeting.",
+      "source": [
+        { "kind": "client", "evidence": "NPCs - Wilds.md row 149 and Kart Driver.md rows 44–45; Global.Text 398081 places Kade outside Frost Ridge." },
+        { "kind": "wiki", "evidence": "Fanbyte SG Tour 400: Frost Ridge (6c904ac3) Goals and Thunder Falls (9d67c69d) To Start put both interactions at Frost Ridge." },
+        { "kind": "legacy-data", "evidence": "FreeRealms-Legacy Npcs.json 2679 supplies Kade's body and name, not this placement." },
+        { "kind": "reconstructed", "evidence": "(R) Local contact key, visibility window and transform are reconstructed, not a filmed handoff." }
+      ],
+      "field_sources": {
+        "npc_id": [{ "kind": "reconstructed", "evidence": "(R) Separate Frost Ridge contact." }],
+        "id_kind": [{ "kind": "reconstructed", "evidence": "(R) Server content key, not a capture." }],
+        "reference_ids": [{ "kind": "reconstructed", "evidence": "(R) No independent reference alias." }],
+        "name": [{ "kind": "client", "evidence": "Global.Text 101924: Kade Carmichael." }],
+        "name_string_id": [{ "kind": "client", "evidence": "Global.Text 101924." }],
+        "name_string_ids": [{ "kind": "client", "evidence": "Global.Text 101924." }],
+        "zone": [{ "kind": "wiki", "evidence": "Fanbyte FR Place Frost Ridge Speedway (949004dd): Wilds North." }],
+        "zone_id": [{ "kind": "reconstructed", "evidence": "(R) Wilds 16, like Linx at Frost Ridge." }],
+        "presence": [{ "kind": "reconstructed", "evidence": "(R) Quest-stage contact." }],
+        "roles": [{ "kind": "client", "evidence": "Global.Text 395347: Kade challenges the driver to the next race." }],
+        "quests_given": [{ "kind": "wiki", "evidence": "Fanbyte SG Tour 400: Thunder Falls (9d67c69d), To Start." }],
+        "quest_ids_given": [{ "kind": "reconstructed", "evidence": "(R) kart_driver.json: SG Tour 400: Thunder Falls." }],
+        "quests_given_text": [{ "kind": "client", "evidence": "Global.Text 3580." }],
+        "quests_accepted": [{ "kind": "client", "evidence": "Global.Text 398081: return outside Frost Ridge." }],
+        "quest_gate": [{ "kind": "reconstructed", "evidence": "(R) After the Wildwood objectives, keep Kade available at Frost Ridge through the win, hand-in and any declined or abandoned Thunder Falls offer." }],
+        "vendor_stock": [{ "kind": "reconstructed", "evidence": "(R) No merchant role in this quest line." }],
+        "services": [{ "kind": "client", "evidence": "Global.Text 398074: race against Kade at Frost Ridge." }],
+        "model_id": [{ "kind": "legacy-data", "evidence": "FreeRealms-Legacy Npcs.json 2679, ModelId 833." }],
+        "model_file_name": [{ "kind": "legacy-data", "evidence": "FreeRealms-Legacy Npcs.json 2679, human_m_kade_carmichael.agr." }],
+        "position": [
+          { "kind": "client", "evidence": "Global.Text 398081 and POI 33, Frost Ridge Speedway (382855)." },
+          { "kind": "reconstructed", "evidence": "(R) Open ground sampled in zone_0.hgt and zone_0.obs." }
+        ],
+        "position_w": [{ "kind": "reconstructed", "evidence": "(R) No captured transform." }],
+        "rotation": [{ "kind": "reconstructed", "evidence": "(R) Yaw toward Mustang Alli." }],
+        "heading": [{ "kind": "reconstructed", "evidence": "(R) Face the race contact 9500000759." }],
+        "placement": [{ "kind": "reconstructed", "evidence": "(R) Position near POI 33." }],
+        "placement_source": [{ "kind": "reconstructed", "evidence": "(R) Match the speedway named in 398081." }],
+        "placement_confidence": [{ "kind": "reconstructed", "evidence": "(R) Only the speedway is known." }],
+        "placement_candidates": [{ "kind": "client", "evidence": "POI 33: Frost Ridge Speedway." }],
+        "capture_match": [{ "kind": "reconstructed", "evidence": "(R) No captured actor at this track." }],
+        "position_reason": [{ "kind": "reconstructed", "evidence": "(R) Terrain, obstacle and actor clearance, not retail coordinates." }],
+        "greeting_reason": [{ "kind": "reconstructed", "evidence": "(R) No separate greeting confirmed." }]
+      }
+    },
+    {
+      "npc_id": 9600000504,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Kade Carmichael",
+      "name_string_id": 101924,
+      "name_string_ids": [{ "table": "client_locale", "id": 101924 }],
+      "zone": "Wilds",
+      "zone_id": 16,
+      "presence": "listed",
+      "roles": ["quest_giver"],
+      "quests_given": [
+        {
+          "quest_id": 3080048,
+          "title": "Kart Driver: SG Tour 400: Tangletrack",
+          "title_string_id": 3599,
+          "relation": "gives",
+          "source": [
+            { "kind": "client", "evidence": "notes/Build Guides/Content/Jobs/Kart Driver.md row 46; Global.Text 395353 sends the driver to Tangletrack." },
+            { "kind": "wiki", "evidence": "Fanbyte SG Tour 400: Tangletrack (4e13696c), To Start: Kade Carmichael in Thunder Falls." }
+          ]
+        }
+      ],
+      "quest_ids_given": [3080048],
+      "quests_given_text": ["Kart Driver: SG Tour 400: Tangletrack"],
+      "quests_accepted": [
+        {
+          "quest_id": 3080047,
+          "title": "Kart Driver: SG Tour 400: Thunder Falls",
+          "title_string_id": 3580,
+          "source": [{ "kind": "client", "evidence": "Global.Text 398093: Return to Kade outside Thunder Falls." }]
+        }
+      ],
+      "quest_gate": { "after_objectives": 3080046, "before_acceptance": 3080048 },
+      "vendor_stock": null,
+      "services": ["Race opponent."],
+      "model_id": 833,
+      "model_file_name": "human_m_kade_carmichael.agr",
+      "position": [-919.0, -39.55, 1200.0],
+      "position_w": null,
+      "rotation": [0.0, 0.9478115855249413, 0.0, 0.31883098711495567],
+      "heading": 2.492600953736761,
+      "placement": "poi_anchor",
+      "placement_source": "reconstructed_poi_name_match",
+      "placement_confidence": "low",
+      "placement_candidates": [{ "poi_id": 32, "poi_name": "Thunder Falls Speedway", "match_score": 22 }],
+      "capture_match": null,
+      "position_reason": "(R) Outside Thunder Falls facing Chase Wheeler. Zone 0 terrain -39.55 m, 8.6 degree slope, no obstacle within 5 m at standing height; nearest listed actor 5.88 m away. No captured transform.",
+      "greeting_reason": "Kade's SG Tour lines address quest stages, not an independent greeting.",
+      "source": [
+        { "kind": "client", "evidence": "NPCs - Wilds.md row 149 and Kart Driver.md rows 45–46; Global.Text 398093 places Kade outside Thunder Falls." },
+        { "kind": "wiki", "evidence": "Fanbyte SG Tour 400: Thunder Falls (9d67c69d) Goals and Tangletrack (4e13696c) To Start put both interactions at Thunder Falls." },
+        { "kind": "legacy-data", "evidence": "FreeRealms-Legacy Npcs.json 2679 supplies Kade's body and name, not this placement." },
+        { "kind": "reconstructed", "evidence": "(R) Local contact key, visibility window and transform are reconstructed, not a filmed handoff." }
+      ],
+      "field_sources": {
+        "npc_id": [{ "kind": "reconstructed", "evidence": "(R) Separate Thunder Falls contact." }],
+        "id_kind": [{ "kind": "reconstructed", "evidence": "(R) Server content key, not a capture." }],
+        "reference_ids": [{ "kind": "reconstructed", "evidence": "(R) No independent reference alias." }],
+        "name": [{ "kind": "client", "evidence": "Global.Text 101924: Kade Carmichael." }],
+        "name_string_id": [{ "kind": "client", "evidence": "Global.Text 101924." }],
+        "name_string_ids": [{ "kind": "client", "evidence": "Global.Text 101924." }],
+        "zone": [{ "kind": "wiki", "evidence": "Fanbyte FR Place Thunder Falls Speedway (8806f960): Wilds Central." }],
+        "zone_id": [{ "kind": "reconstructed", "evidence": "(R) Wilds 16, like Chase Wheeler." }],
+        "presence": [{ "kind": "reconstructed", "evidence": "(R) Quest-stage contact." }],
+        "roles": [{ "kind": "client", "evidence": "Global.Text 395353: Kade challenges the driver for the Lightning Cup." }],
+        "quests_given": [{ "kind": "wiki", "evidence": "Fanbyte SG Tour 400: Tangletrack (4e13696c), To Start." }],
+        "quest_ids_given": [{ "kind": "reconstructed", "evidence": "(R) kart_driver.json: SG Tour 400: Tangletrack." }],
+        "quests_given_text": [{ "kind": "client", "evidence": "Global.Text 3599." }],
+        "quests_accepted": [{ "kind": "client", "evidence": "Global.Text 398093: return outside Thunder Falls." }],
+        "quest_gate": [{ "kind": "reconstructed", "evidence": "(R) After the Frost Ridge objectives, keep Kade available at Thunder Falls through the win, hand-in and any declined or abandoned Tangletrack offer." }],
+        "vendor_stock": [{ "kind": "reconstructed", "evidence": "(R) No merchant role in this quest line." }],
+        "services": [{ "kind": "client", "evidence": "Global.Text 398088: race against Kade at Thunder Falls." }],
+        "model_id": [{ "kind": "legacy-data", "evidence": "FreeRealms-Legacy Npcs.json 2679, ModelId 833." }],
+        "model_file_name": [{ "kind": "legacy-data", "evidence": "FreeRealms-Legacy Npcs.json 2679, human_m_kade_carmichael.agr." }],
+        "position": [
+          { "kind": "client", "evidence": "Global.Text 398093 and POI 32, Thunder Falls Speedway (3606)." },
+          { "kind": "reconstructed", "evidence": "(R) Open ground sampled in zone_0.hgt and zone_0.obs." }
+        ],
+        "position_w": [{ "kind": "reconstructed", "evidence": "(R) No captured transform." }],
+        "rotation": [{ "kind": "reconstructed", "evidence": "(R) Yaw toward Chase Wheeler." }],
+        "heading": [{ "kind": "reconstructed", "evidence": "(R) Face the race contact 9000000273." }],
+        "placement": [{ "kind": "reconstructed", "evidence": "(R) Position near POI 32." }],
+        "placement_source": [{ "kind": "reconstructed", "evidence": "(R) Match the speedway named in 398093." }],
+        "placement_confidence": [{ "kind": "reconstructed", "evidence": "(R) Only the speedway is known." }],
+        "placement_candidates": [{ "kind": "client", "evidence": "POI 32: Thunder Falls Speedway." }],
+        "capture_match": [{ "kind": "reconstructed", "evidence": "(R) No captured actor at this track." }],
+        "position_reason": [{ "kind": "reconstructed", "evidence": "(R) Terrain, obstacle and actor clearance, not retail coordinates." }],
+        "greeting_reason": [{ "kind": "reconstructed", "evidence": "(R) No separate greeting confirmed." }]
       }
     }
   ]

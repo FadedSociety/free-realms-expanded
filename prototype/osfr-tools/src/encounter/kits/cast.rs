@@ -68,6 +68,15 @@ impl EncounterEngine {
         }
     }
 
+    /// A click opens the automatic Attack choice at the same reach as bar 1,
+    /// slot 0. Noncombat jobs keep their close-range switch-job response.
+    pub(in crate::encounter) fn basic_reach(&self, profile: i32) -> Option<f32> {
+        let table = self.skills.kit.table.as_ref()?;
+        let none = WeaponFacts::default();
+        let weapon = self.kit_state.weapons.get(&profile).unwrap_or(&none);
+        Some(table.kit_for(u32::try_from(profile).ok()?, weapon)?.slot(0)?.range)
+    }
+
     /// The kit and damage tier `profile` casts with right now.
     pub fn kit_of(&self, profile: i32) -> Option<(Kit, u8)> {
         let table = self.skills.kit.table.as_ref()?;
@@ -278,11 +287,12 @@ impl EncounterEngine {
         let me = self.me();
         let enemies = self.enemy_bodies();
         let selected = if target == me {
-            // A click can select beyond the interaction menu's shorter range.
+            // Focus survives a click, but not movement out of weapon reach.
             // Never let an old focus steal a new swing after the player moves away.
             self.skills.kit.focus.filter(|&guid| enemies.iter().any(|b| {
                 b.guid == guid && b.health > 0
-                    && super::flat(position, b.position) <= ability.range + self.target_radius(guid)
+                    && distance(position, b.position) <= ability.range + self.target_radius(guid)
+                    && self.field_sight(position, b.position)
             }))
         } else {
             enemies.iter().any(|b| b.guid == target).then_some(target)
@@ -317,7 +327,8 @@ impl EncounterEngine {
         let open: Vec<Body> = enemies.iter().filter(|b| !self.shielded(b.guid)).cloned().collect();
         let cast = |enemies| {
             let targets = Targets { selected, enemies, allies: &allies };
-            resolve_with_radius(&kit, slot, &caster, &targets, |guid| self.target_radius(guid))
+            resolve_with_radius(&kit, slot, &caster, &targets,
+                |guid| self.target_radius(guid), |from, to| self.field_sight(from, to))
         };
         let strike = match cast(&open) {
             Err(288) if open.len() < enemies.len() => cast(&enemies),
@@ -623,7 +634,8 @@ impl EncounterEngine {
                     for bounce in 0..strike.targets {
                         let first_roll = (bounce == 0).then(|| self.kit_roll());
                         let mut reachable = targets.iter().enumerate()
-                            .filter(|(_, (guid, at))| distance(origin, *at) <= strike.radius && !self.shielded(*guid));
+                            .filter(|(_, (guid, at))| distance(origin, *at) <= strike.radius
+                                && !self.shielded(*guid) && self.field_sight(origin, *at));
                         let next = if let Some(roll) = first_roll {
                             let count = reachable.clone().count();
                             reachable.nth((roll * count as f32) as usize)

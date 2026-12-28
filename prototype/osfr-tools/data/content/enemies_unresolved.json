@@ -76,8 +76,8 @@
     "existing_model_id_gaps": 0,
     "known_ability_evidence_strings": 28,
     "w58b_definitions_added": 24,
-    "client_model_table_pairs_checked": 187,
-    "catalog_pairs_present": 185,
+    "client_model_table_pairs_checked": 214,
+    "catalog_pairs_present": 212,
     "catalog_pairs_missing": 2,
     "world_rows_resolved": 36,
     "world_rows_partial": 3,
@@ -9019,7 +9019,7 @@
           "source": [
             {
               "kind": "client",
-              "evidence": "lab/reports/locale-id-to-text.json id=441706 resolves to 'Stompenmugg'."
+              "evidence": "lab/reports/locale-id-to-text.json id=440719 resolves to 'Stompenmugg'; Global.Text 441826 identifies her as the Thugawug bandit saboteur."
             }
           ]
         },
@@ -9028,7 +9028,7 @@
           "source": [
             {
               "kind": "reconstructed",
-              "evidence": "Legacy exact NameId 441706 selects model 200; wiki identifies a Chugawug bandit boss. lab/working/OSFR.Client/OSFR Client/Resources/Models.txt:201 maps model id to ADR chugawug_f_bandit_01.adr."
+              "evidence": "(R) Legacy Npcs.json 3528 matches Stompenmugg by display name, not locale ID. lab/working/OSFR.Client/OSFR Client/Resources/Models.txt:201 maps model 200 to chugawug_f_bandit_01.adr."
             }
           ]
         },
@@ -9037,7 +9037,7 @@
           "source": [
             {
               "kind": "client",
-              "evidence": "Locale id 441706 resolves exactly to 'Stompenmugg'."
+              "evidence": "lab/references/quest-lines/index.sqlite strings distinguishes 440719 (npc_name) from 441706 (quest_title); quest-lines/enemies.json estompenmugg selects 440719."
             }
           ]
         },
@@ -16417,14 +16417,14 @@
       "id": "w58b_stompenmugg",
       "kind": "Stompenmugg",
       "model_id": 200,
-      "name_string_id": 441706,
+      "name_string_id": 440719,
       "selection_status": "R",
-      "match_method": "legacy_name_id",
+      "match_method": "client_locale_plus_model_table",
       "matched_tokens": [
         "chugawug",
         "bandit"
       ],
-      "evidence": "Legacy exact NameId 441706 selects model 200; wiki identifies a Chugawug bandit boss."
+      "evidence": "Legacy 3528 supplies model 200 by display name; its NameId 441706 is the quest title, not the NPC name 440719."
     },
     {
       "definition_id": 930044,
@@ -16508,6 +16508,223 @@
     }
   ],
   "model_asset_bindings": [
+    {
+      "definition_id": 944729,
+      "enemy_id": "king_of_low_tide",
+      "kind": "King of Low Tide",
+      "model_id": 4446,
+      "adr": "cray_king_lowtide.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 3428,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 4446,
+        "filename": "cray_king_lowtide.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 27659,
+        "extracted_path": "pack_07/003439.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "0a2695ced32db2883e71a7323044fa71917b5f6b36a88f15fb3e215368ad977a"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "Legacy 4197, G5101484, model 4446. uqxnwGlcDSY 148–186: normal enemy health strip, intermittent 46 hits, falls then fades. USbT8xq59VY 814–842: same giant Cray offshore. (R) Stats and timings; no arena or shared HP banner.",
+      "capture": null,
+      "runtime_scale": 1.0,
+      "texture_alias": ""
+    },
+    {
+      "definition_id": 944730,
+      "enemy_id": "shore_snapper",
+      "kind": "Cray Snapper",
+      "model_id": 470,
+      "adr": "cray_ocean.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 471,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 470,
+        "filename": "cray_ocean.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 24920,
+        "extracted_path": "pack_07/000700.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "c3a265d6837b47f8e57d0461186683f47090b92869c8e01febe4cb783f7a58bc"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "G5101049, model 470. USbT8xq59VY 790–876. (R) Distinct story identity so a Cray Marauders or Snatching Snappers arena kill cannot count. Base figures follow the placed Cray.",
+      "capture": null,
+      "runtime_scale": 1.0,
+      "texture_alias": ""
+    },
+    {
+      "definition_id": 944731,
+      "enemy_id": "shore_bubbler",
+      "kind": "Cray Bubbler",
+      "model_id": 471,
+      "adr": "cray_arctic_swamp.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 472,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 471,
+        "filename": "cray_arctic_swamp.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 28997,
+        "extracted_path": "pack_08/000278.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "cb1e7c095635904c5ceeb55818c4d7c3cf28bb5bb14e5aef648744f5ffdf7e77"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "G5101492, model 471. USbT8xq59VY 790–876. (R) Distinct story identity so a Cray Marauders or Snatching Snappers arena kill cannot count. Base figures follow the placed Cray.",
+      "capture": null,
+      "runtime_scale": 1.0,
+      "texture_alias": ""
+    },
+    {
+      "definition_id": 944732,
+      "enemy_id": "dojo_ghost",
+      "kind": "Ghost Ninja",
+      "model_id": 945,
+      "adr": "human_m_ninja_ghost.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 946,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 945,
+        "filename": "human_m_ninja_ghost.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 51466,
+        "extracted_path": "pack_13/000680.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "48a412c94475436e33d75722e4dae73251d53b41c9ab9f7fdd9e5e3710db8a3b"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "Global.Text 5101517. eyC471gB4pY 1088–1200; level 5 spectral dojo opponents, model 945. (R) Identity separate from visitor skirmishes. Base stats and timings reconstructed.",
+      "capture": null,
+      "runtime_scale": 1.0,
+      "texture_alias": ""
+    },
+    {
+      "definition_id": 944733,
+      "enemy_id": "dojo_striker",
+      "kind": "Ghost Ninja Striker",
+      "model_id": 945,
+      "adr": "human_m_ninja_ghost.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 946,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 945,
+        "filename": "human_m_ninja_ghost.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 51466,
+        "extracted_path": "pack_13/000680.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "48a412c94475436e33d75722e4dae73251d53b41c9ab9f7fdd9e5e3710db8a3b"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "Global.Text 5101519. eyC471gB4pY 1088–1200; level 5 spectral dojo opponents, model 945. (R) Identity separate from visitor skirmishes. Base stats and timings reconstructed.",
+      "capture": null,
+      "runtime_scale": 1.0,
+      "texture_alias": ""
+    },
+    {
+      "definition_id": 944734,
+      "enemy_id": "dojo_elite",
+      "kind": "Ghost Ninja Elite",
+      "model_id": 945,
+      "adr": "human_m_ninja_ghost.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 946,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 945,
+        "filename": "human_m_ninja_ghost.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 51466,
+        "extracted_path": "pack_13/000680.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "48a412c94475436e33d75722e4dae73251d53b41c9ab9f7fdd9e5e3710db8a3b"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "Global.Text 5101524. eyC471gB4pY 1088–1200; level 5 spectral dojo opponents, model 945. (R) Identity separate from visitor skirmishes. Base stats and timings reconstructed.",
+      "capture": null,
+      "runtime_scale": 1.0,
+      "texture_alias": ""
+    },
+    {
+      "definition_id": 944735,
+      "enemy_id": "dojo_unmasked",
+      "kind": "Gloamling",
+      "model_id": 4201,
+      "adr": "gloamling_m_default.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 3383,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 4201,
+        "filename": "gloamling_m_default.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 57672,
+        "extracted_path": "pack_14/000694.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "de6bc716251dad0072017d63792c513dd2ae9daef4cc7b7b314dc9d8162a42cd"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "Global.Text 5101588. G5101541; model 4201 in oqBVt0Z_bqs 12–16. (R) Exposed stone encounter only. Base stats and timings reconstructed.",
+      "capture": null,
+      "runtime_scale": 1.0,
+      "texture_alias": ""
+    },
     {
       "definition_id": 3156,
       "enemy_id": "hooligan_wolf",
@@ -18824,12 +19041,12 @@
       },
       "catalog_status": "present",
       "name_binding_status": "R",
-      "match_method": "legacy_name_id",
+      "match_method": "client_locale_plus_model_table",
       "matched_tokens": [
         "chugawug",
         "bandit"
       ],
-      "binding_evidence": "Legacy exact NameId 441706 selects model 200; wiki identifies a Chugawug bandit boss.",
+      "binding_evidence": "Global.Text 440719 names Stompenmugg; Models.txt line 201 maps model 200 to chugawug_f_bandit_01.adr. Legacy 3528 links them by display name only (NameId 441706 is the quest title).",
       "adr_closure": {
         "reader": "FR ADR Toolkit",
         "revision": "5acfdf8d6006fa6f43d1d3605f076a6be7393e72",
@@ -19273,6 +19490,693 @@
       "runtime_scale": null,
       "texture_alias": "",
       "capture": null
+    },
+    {
+      "definition_id": 944711,
+      "enemy_id": "wilds_bixie_soldier",
+      "kind": "Bixie Soldier",
+      "model_id": 220,
+      "adr": "bixie_m_warrior.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 221,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 220,
+        "filename": "bixie_m_warrior.adr",
+        "row_scale": "0.000000",
+        "description": "Bixie Male Warrior"
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 16354,
+        "extracted_path": "pack_04/002620.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "35eb40429ab8467484e7561a50af370da42b685bdbb1e43bfc69a7dc7ce80f86"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "client_locale_plus_model_table",
+      "matched_tokens": [],
+      "binding_evidence": "(R) Global.Text 440711. Same warrior model as 930053; separate Southern Wilds kill credit.",
+      "adr_closure": {"reader": "not_applicable", "reason": "Existing 930053 model binding; no new closure claim."},
+      "runtime_scale": null,
+      "texture_alias": "",
+      "capture": null
+    },
+    {
+      "definition_id": 944712,
+      "enemy_id": "wilds_bixie_battlemage",
+      "kind": "Bixie Battlemage",
+      "model_id": 211,
+      "adr": "bixie_f_mage.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 212,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 211,
+        "filename": "bixie_f_mage.adr",
+        "row_scale": "0.000000",
+        "description": "Bixie Female Mage"
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 16352,
+        "extracted_path": "pack_04/002618.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "de1aca8f9b7e4d5d4dac2e1da09dbc2825096cbf620c7f64472f22fd8ce69d02"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "client_locale_plus_model_table",
+      "matched_tokens": [],
+      "binding_evidence": "(R) Global.Text 440712. Same mage model as 930052; separate Southern Wilds spray target.",
+      "adr_closure": {"reader": "not_applicable", "reason": "Existing 930052 model binding; no new closure claim."},
+      "runtime_scale": null,
+      "texture_alias": "",
+      "capture": null
+    },
+    {
+      "definition_id": 944713,
+      "enemy_id": "wilds_bixie_pikeman",
+      "kind": "Bixie Pikeman",
+      "model_id": 218,
+      "adr": "bixie_m_elite_guard.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 219,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 218,
+        "filename": "bixie_m_elite_guard.adr",
+        "row_scale": "0.000000",
+        "description": "Bixie Male Elite Guard"
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 29736,
+        "extracted_path": "pack_08/001017.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "e8f4f1667ad97e88359e677795b2725a7727e124f37bbc20a10d6d0c43bfde1e"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "client_locale_plus_model_table",
+      "matched_tokens": [],
+      "binding_evidence": "(R) Global.Text 440713. Elite guard matches the polearm defenders in 0Xb2hC8365Y 526–528; default skin.",
+      "adr_closure": {"reader": "not_applicable", "reason": "Client model table and asset identity only; no native actor tuple."},
+      "runtime_scale": null,
+      "texture_alias": "",
+      "capture": null
+    },
+    {
+      "definition_id": 944714,
+      "enemy_id": "lieutenant_buzzuz",
+      "kind": "Buzzuz",
+      "model_id": 218,
+      "adr": "bixie_m_elite_guard.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 219,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 218,
+        "filename": "bixie_m_elite_guard.adr",
+        "row_scale": "0.000000",
+        "description": "Bixie Male Elite Guard"
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 29736,
+        "extracted_path": "pack_08/001017.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "e8f4f1667ad97e88359e677795b2725a7727e124f37bbc20a10d6d0c43bfde1e"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "client_locale_plus_model_table",
+      "matched_tokens": [],
+      "binding_evidence": "(R) Global.Text 440714–15. Model 218's lieutenant alias names bixie_eliteguard_lieutenant.dds (catalog line 29737); the actor assignment is inferred from U64bIZ85IKI 20–22.",
+      "adr_closure": {"reader": "not_applicable", "reason": "Model and texture alias read from client assets; no native actor tuple."},
+      "runtime_scale": null,
+      "texture_alias": "lieutenant",
+      "capture": null
+    },
+    {
+      "definition_id": 944715,
+      "enemy_id": "wilds_bandit_patrolman",
+      "kind": "Bandit Patrolman",
+      "model_id": 199,
+      "adr": "chugawug_m_bandit_01.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 200,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 199,
+        "filename": "chugawug_m_bandit_01.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 14499,
+        "extracted_path": "pack_04/000765.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "5584dc4063fa4ea91f5a3b9bb402b80380aa7c98dd181c6808aadf2596846f4c"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "(R) Legacy Npcs.json 4332–4336 and 4338 bind Global.Text 440716 to model 199. U64bIZ85IKI 418–420, 498–504 shows the male bandit in the open field, not a captured actor tuple.",
+      "adr_closure": {"reader": "not_applicable", "reason": "Existing 3460 model binding; no new closure claim."},
+      "runtime_scale": null,
+      "texture_alias": "",
+      "capture": null
+    },
+    {
+      "definition_id": 944718,
+      "enemy_id": "wilds_thugawug_guardian",
+      "kind": "Thugawug Guardian",
+      "model_id": 199,
+      "adr": "chugawug_m_bandit_01.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 200,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 199,
+        "filename": "chugawug_m_bandit_01.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 14499,
+        "extracted_path": "pack_04/000765.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "5584dc4063fa4ea91f5a3b9bb402b80380aa7c98dd181c6808aadf2596846f4c"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "(R) r3jxLZdlBWI 370–372s: Guardian by the fire, exposed waist and dark cap; Legacy 3524 supplies the likely male body, not the filmed name.",
+      "adr_closure": {
+        "reader": "not_applicable",
+        "reason": "Client model and extracted asset pair; no additional dependency closure claimed."
+      },
+      "runtime_scale": null,
+      "texture_alias": "",
+      "capture": null
+    },
+    {
+      "definition_id": 944721,
+      "enemy_id": "wilds_ninja_apprentice",
+      "kind": "Ninja Apprentice",
+      "model_id": 395,
+      "adr": "human_m_ninja_shadowtalon_03.agr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 396,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 395,
+        "filename": "human_m_ninja_shadowtalon_03.agr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 100739,
+        "extracted_path": "pack_21/000566.agr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "b1db35602c6b2f6056c6dc7d826873156ac33be5d000188a4783d1e12be8515d"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "(R) Legacy Npcs.json 3499–3507 names 440721 and model 395. r3jxLZdlBWI 580–598s: three groups of white-clad Apprentices.",
+      "adr_closure": {
+        "reader": "not_applicable",
+        "reason": "Client model and extracted asset pair; no additional dependency closure claimed."
+      },
+      "runtime_scale": null,
+      "texture_alias": "",
+      "capture": null
+    },
+    {
+      "definition_id": 944722,
+      "enemy_id": "wilds_ninja_ambusher",
+      "kind": "Ninja Ambusher",
+      "model_id": 393,
+      "adr": "human_m_ninja_shadowtalon_05.agr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 394,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 393,
+        "filename": "human_m_ninja_shadowtalon_05.agr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 76061,
+        "extracted_path": "pack_17/000568.agr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "fc94e2481d0f0fb045eae714f2ecd29f29d26087b1757a07679c1b4ac844acdc"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "(R) Legacy Npcs.json 3509–3514 names 440722 and model 393. NtjR5zpRDoQ 28–42s and 144–146s: Ambushers on the upper trail.",
+      "adr_closure": {
+        "reader": "not_applicable",
+        "reason": "Client model and extracted asset pair; no additional dependency closure claimed."
+      },
+      "runtime_scale": null,
+      "texture_alias": "",
+      "capture": null
+    },
+    {
+      "definition_id": 944723,
+      "enemy_id": "wilds_ninja_deceiver",
+      "kind": "Ninja Deceiver",
+      "model_id": 394,
+      "adr": "human_m_ninja_shadowtalon_02.agr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 395,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 394,
+        "filename": "human_m_ninja_shadowtalon_02.agr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 88497,
+        "extracted_path": "pack_19/000625.agr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "b89e3e398dd17dcdf8ed11a1634c72a9d7826a1ef30cb67a57ee8363f23e1915"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "(R) Legacy Npcs.json 4118–4125: 440723 and client model 394. Ninja Deceiver at the Ninja Citadel.",
+      "adr_closure": {
+        "reader": "not_applicable",
+        "reason": "Client model and extracted asset pair; no additional dependency closure claimed."
+      },
+      "runtime_scale": null,
+      "texture_alias": "",
+      "capture": null
+    },
+    {
+      "definition_id": 944724,
+      "enemy_id": "wilds_jintaka",
+      "kind": "Jintaka",
+      "model_id": 4094,
+      "adr": "human_m_ninja_shadowtalon_jintaka.agr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 3276,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 4094,
+        "filename": "human_m_ninja_shadowtalon_jintaka.agr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 65159,
+        "extracted_path": "pack_15/001984.agr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "cb634dc774bb31726a1ed7808530265bf69a13c49b89e6de5282c57edb27ee66"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "(R) Legacy Npcs.json 4128: 440724 and client model 4094. Jintaka at the Ninja Citadel.",
+      "adr_closure": {
+        "reader": "not_applicable",
+        "reason": "Client model and extracted asset pair; no additional dependency closure claimed."
+      },
+      "runtime_scale": null,
+      "texture_alias": "",
+      "capture": null
+    },
+    {
+      "definition_id": 944725,
+      "enemy_id": "wilds_cultist_initiate",
+      "kind": "Cultist Initiate",
+      "model_id": 500,
+      "adr": "sprite_cultist_m.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 501,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 500,
+        "filename": "sprite_cultist_m.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 6781,
+        "extracted_path": "pack_01/003351.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "7efb5cac497d965d86a68e0ba2fcda04e7f70d2ed4a295a2a9bea06a92f425ab"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "(R) Legacy Npcs.json 3241–3255, 3280, 3282: 440726 and client model 500. FyAKJ7rbWvc 312: both names together in the cave.",
+      "adr_closure": {
+        "reader": "FR ADR Toolkit",
+        "revision": "5acfdf8d6006fa6f43d1d3605f076a6be7393e72",
+        "modified": false,
+        "skeleton": "fairy_m.dsk",
+        "mesh": "sprite_cultist_m_lod0.dme",
+        "material": "sprite_cultist_m.dma",
+        "adr_model_scale": 2.3329999446868896,
+        "section_types": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          9,
+          10,
+          12,
+          15
+        ]
+      },
+      "runtime_scale": null,
+      "texture_alias": "",
+      "capture": null
+    },
+    {
+      "definition_id": 944726,
+      "enemy_id": "wilds_fairy_cultist",
+      "kind": "Fairy Cultist",
+      "model_id": 500,
+      "adr": "sprite_cultist_m.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 501,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 500,
+        "filename": "sprite_cultist_m.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 6781,
+        "extracted_path": "pack_01/003351.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "7efb5cac497d965d86a68e0ba2fcda04e7f70d2ed4a295a2a9bea06a92f425ab"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "(R) Legacy Npcs.json 3264–3266, 3272–3279, 3281: 441992 and client model 500. FyAKJ7rbWvc 312: both names together in the cave.",
+      "adr_closure": {
+        "reader": "FR ADR Toolkit",
+        "revision": "5acfdf8d6006fa6f43d1d3605f076a6be7393e72",
+        "modified": false,
+        "skeleton": "fairy_m.dsk",
+        "mesh": "sprite_cultist_m_lod0.dme",
+        "material": "sprite_cultist_m.dma",
+        "adr_model_scale": 2.3329999446868896,
+        "section_types": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          7,
+          9,
+          10,
+          12,
+          15
+        ]
+      },
+      "runtime_scale": null,
+      "texture_alias": "",
+      "capture": null
+    },
+    {
+      "definition_id": 944727,
+      "enemy_id": "monsterous_necrowart",
+      "kind": "Monsterous Necrowart",
+      "model_id": 3217,
+      "adr": "necrowartzombie_01.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 2403,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 3217,
+        "filename": "necrowartzombie_01.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 8553,
+        "extracted_path": "pack_02/001746.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "12459ebacc689aaf706b54bd0f794898813f9678236497b6887c4da70fd2ccb9"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "Legacy Npcs.json 3256–3263, 3267–3268: 440728 Monsterous Necrowart, model 3217. FyAKJ7rbWvc 218–228, 250–258, 286–304: spotted caps approach and hit in the basin and uphill. 5CrGZCfhAXE 116–120: red hands, -30 then -45!!.",
+      "capture": null,
+      "runtime_scale": null,
+      "texture_alias": ""
+    },
+    {
+      "definition_id": 944728,
+      "enemy_id": "mini_necrowart_zombie",
+      "kind": "Mini Necrowart Zombie",
+      "model_id": 3217,
+      "adr": "necrowartzombie_01.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 2403,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 3217,
+        "filename": "necrowartzombie_01.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 8553,
+        "extracted_path": "pack_02/001746.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "12459ebacc689aaf706b54bd0f794898813f9678236497b6887c4da70fd2ccb9"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "Legacy Npcs.json 3269–3271: 118945 Mini Necrowart Zombie, model 3217. 5CrGZCfhAXE 78 and FyAKJ7rbWvc 198–214, 306–314: three small red nameplates, mixed with but distinct from the Fairy Cultists.",
+      "capture": null,
+      "runtime_scale": 0.5,
+      "texture_alias": ""
+    },
+    {
+      "definition_id": 944740,
+      "enemy_id": "nekark_body",
+      "kind": "Nekark",
+      "model_id": 4429,
+      "adr": "nekark_m.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 3411,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 4429,
+        "filename": "nekark_m.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 67558,
+        "extracted_path": "pack_15/004383.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "ee657a60098b59ca8531d2e6960afdd20f9ed4a6ecaa0313ef8187c4a7e72e75"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "Legacy Npcs.json 3839 has model 4429. XmXY75RsaBw 46: Nekark target over the solid body at sea. (R) Global.Text 5101119 heads the ten limb names, distinct from the cave block.",
+      "capture": null,
+      "runtime_scale": 1.0,
+      "texture_alias": ""
+    },
+    {
+      "definition_id": 944741,
+      "enemy_id": "nekark_cutlass",
+      "kind": "Nekark Cutlass 7",
+      "model_id": 4430,
+      "adr": "nekark_tentacle_cutlass.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 3412,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 4430,
+        "filename": "nekark_tentacle_cutlass.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 76164,
+        "extracted_path": "pack_17/000671.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "d0945122f9254a6eeff7b6a779347863e5c41b893634a59112a07bfe29fdc5ce"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "Legacy Npcs.json 3843 has model 4430. ulQgc4FLiYI 10–14, 54: cutlass. (R) Global.Text 5101126 is the first of the two cutlass names.",
+      "capture": null,
+      "runtime_scale": 1.0,
+      "texture_alias": ""
+    },
+    {
+      "definition_id": 944742,
+      "enemy_id": "nekark_plain",
+      "kind": "Nekark Tentacle 6",
+      "model_id": 4431,
+      "adr": "nekark_tentacle_default.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 3413,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 4431,
+        "filename": "nekark_tentacle_default.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 51475,
+        "extracted_path": "pack_13/000689.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "56c9e6ac183bc23a2730ec1111d25d100b4aadcb3c5c0dbcf810ee82d0c6a45d"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "Legacy Npcs.json 3844 has model 4431. ulQgc4FLiYI 0–6, 16–22, 24–28: unarmed. (R) Global.Text 5101125 is the first of the three plain arm names.",
+      "capture": null,
+      "runtime_scale": 1.0,
+      "texture_alias": ""
+    },
+    {
+      "definition_id": 944743,
+      "enemy_id": "nekark_hook",
+      "kind": "Nekark Hook 4",
+      "model_id": 4432,
+      "adr": "nekark_tentacle_hook.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 3414,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 4432,
+        "filename": "nekark_tentacle_hook.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 76165,
+        "extracted_path": "pack_17/000672.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "6015f0ff364093bd296c0be3fc99ed92c50725f1170ce5615bc517fd66ce2bdd"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "Legacy Npcs.json 3856 has model 4432. XmXY75RsaBw 0–16: golden hook. (R) Global.Text 5101123 is the sole hook in the limb block.",
+      "capture": null,
+      "runtime_scale": 1.0,
+      "texture_alias": ""
+    },
+    {
+      "definition_id": 944744,
+      "enemy_id": "nekark_katana",
+      "kind": "Nekark Katana 3",
+      "model_id": 4433,
+      "adr": "nekark_tentacle_katana.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 3415,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 4433,
+        "filename": "nekark_tentacle_katana.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 49062,
+        "extracted_path": "pack_12/004396.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "7fde1640eb0635490c66956ca1332564e152ea39a7e761726b6ea4fd451bd383"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "Legacy Npcs.json 3852 has model 4433. XmXY75RsaBw 0–6, 24–30: long blade. (R) Global.Text 5101122 is the first of the two katana names.",
+      "capture": null,
+      "runtime_scale": 1.0,
+      "texture_alias": ""
+    },
+    {
+      "definition_id": 944745,
+      "enemy_id": "nekark_squid",
+      "kind": "Nekark Tentacle Squid 1",
+      "model_id": 4434,
+      "adr": "nekark_tentacle_squid.adr",
+      "models_txt": {
+        "path": "lab/working/OSFR.Client/OSFR Client/Resources/Models.txt",
+        "line": 3416,
+        "sha256": "0bad5a154c3ef855744349eb03eb3ab02e7d8dfc3d29fd0f601257fce95076be",
+        "model_id": 4434,
+        "filename": "nekark_tentacle_squid.adr",
+        "row_scale": "0.000000",
+        "description": ""
+      },
+      "catalog": {
+        "path": "lab/extracted/client-assets/catalog.tsv",
+        "line": 49063,
+        "extracted_path": "pack_12/004397.adr",
+        "sha256": "12bfd0f81236ffc02e6a9a661e1ffb14890a2bd4ac2306c14b20e9cbe445b1c9",
+        "asset_sha256": "6e7e0344f31a7d584e8cec8a4c4da4fcd78a00f6006e31149e3032bb35027cdd"
+      },
+      "catalog_status": "present",
+      "name_binding_status": "R",
+      "match_method": "reference_npc_row_plus_client_locale",
+      "matched_tokens": [],
+      "binding_evidence": "Legacy Npcs.json 3862 has model 4434. ulQgc4FLiYI 60–68, 72–82: armored tips. (R) Global.Text 5101120 is the first of the two squid names.",
+      "capture": null,
+      "runtime_scale": 1.0,
+      "texture_alias": ""
     },
     {
       "definition_id": 930054,

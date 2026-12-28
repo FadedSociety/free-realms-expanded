@@ -70,27 +70,23 @@ const T372_SPAWNS: &[u64] = &[
     9_500_000_845,
 ];
 
-/// P-vendor-stock (R): the non-`legacy_data` vendors that gained reconstructed
-/// stock. 23 of them received a new `npc_spawns_extra.json` body in that slice
-/// (a same-race/job client model, the NPC row's reconstructed position, probed
-/// against the terrain); the rest already had one.
+/// Additional non-legacy coin vendors. The six travelling stops
+/// have their own Station Cash windows and still require a visible vendor cursor.
 const VENDOR_STOCK_SPAWNS: &[u64] = &[
     9_000_000_016,
     9_000_000_024,
     9_000_000_027,
-    9_000_000_048,
     9_000_000_092,
     9_000_000_101,
     9_000_000_122,
-    9_500_000_014,
+    9_000_000_162,
+    9_600_000_502,
     9_500_000_069,
     9_500_000_074,
-    9_500_000_113,
     9_500_000_279,
     9_500_000_332,
     9_500_000_350,
     9_500_000_358,
-    9_500_000_376,
     9_500_000_380,
     9_500_000_391,
     9_500_000_425, // Sous-Chef Elden, Jarvie's ingredient counter.
@@ -100,24 +96,25 @@ const VENDOR_STOCK_SPAWNS: &[u64] = &[
     9_500_000_455,
     9_500_000_457,
     9_500_000_466,
-    9_500_000_555,
-    9_500_000_569,
+    9_500_000_540,
     9_500_000_609,
-    9_500_000_653,
     9_500_000_728,
     9_500_000_736,
-    9_500_000_739,
     9_500_000_749,
     9_500_000_750,
     9_500_000_751,
-    9_500_000_774,
-    9_500_000_811,
     9_500_000_878,
+    9_500_001_540,
 ];
 
 /// For gear shops, the job and rank needed for the whole counter (item-table
-/// Class and MinProfileRank). A new Adventurer/Brawler owns none of these jobs.
+/// Class and MinProfileRank). Test both a fresh customer and a qualified buyer.
 const REPRESENTATIVE: &[(u64, Option<(i32, u32)>)] = &[
+    (9_600_000_502, Some((52, 20))), // Bicycle Kick Sam, Briarwood Blaster
+    (9_000_000_162, Some((52, 20))), // Offside Oscar, Wild Winger
+    (9_500_000_067, Some((2, 12))),  // Striking Cheetah, Ninja
+    (9_500_000_074, Some((43, 20))), // Trent Gingertuft, Brawler
+    (9_500_000_720, None), // Twiggi Truespirit, Pet Supplies
     (9_500_000_596, Some((35, 5))),  // Marian, Archer
     (9_500_001_024, Some((35, 5))),  // Tuck, not a copy of Marian
     (9_500_000_608, None),           // Coin Farmer Muglap
@@ -391,13 +388,13 @@ fn shop_choice(content: &Path, npc_id: u64) -> i32 {
 }
 
 /// A locked 165/10 row must still display the same item and name.
-fn shop_items(packet: &[u8], expected_can_buy: bool) -> BTreeMap<i32, u32> {
+fn shop_items(packet: &[u8], eligible: impl Fn(i32) -> bool) -> BTreeMap<i32, u32> {
     let group = decode_coin_merchant_list_165_10(packet).expect("165/10 matches the client reader");
     let mut items = BTreeMap::new();
     for entry in group.entries {
         let id = i32::try_from(entry.item_id).expect("shop item id fits i32");
         assert_ne!(entry.name_id, 0, "shop entry {id} has no name");
-        assert_eq!(entry.can_buy, expected_can_buy, "shop entry {id} eligibility");
+        assert_eq!(entry.can_buy, eligible(id), "shop entry {id} eligibility");
         assert!(items.insert(id, entry.name_id).is_none(), "duplicate shop entry {id}");
     }
     items
@@ -411,23 +408,19 @@ fn every_stocked_vendor_draws_a_vendor_icon_and_a_cursor() {
     let content = content_dir();
     let visibility =
         NpcVisibility::load(&content).expect("the production NPC visibility loader loads");
-    let targets: BTreeMap<u64, _> = (visibility.teleport_targets(0).into_iter())
+    let zones: BTreeSet<_> = visibility.model_actors().map(|(zone, ..)| zone).collect();
+    let targets: BTreeMap<u64, _> = zones.into_iter().flat_map(|zone| visibility.teleport_targets(zone))
         .map(|target| (target.guid, target))
         .collect();
-    let stocked: Vec<u64> = (read_json(&content.join("vendors.json"))["vendors"].as_array())
-        .expect("vendor records")
-        .iter()
-        .filter(|vendor| vendor["item_ids"].as_array().is_some_and(|ids| !ids.is_empty()))
-        .map(|vendor| vendor["npc_id"].as_u64().expect("vendor NPC id"))
-        .collect();
+    let stocked = osfr_tools::npc_interaction::stocked_vendor_ids(&content).unwrap();
     assert!(!stocked.is_empty(), "the shipped content stocks vendors");
     let mut faults = Vec::new();
     for npc in &stocked {
         let Some(target) = targets.get(npc) else {
-            faults.push(format!("{npc}: not drawn in the open world"));
+            faults.push(format!("{npc}: not drawn in any scene"));
             continue;
         };
-        let packets = visibility.clone().update(0, target.position).unwrap();
+        let packets = visibility.clone().update(target.zone_id, target.position).unwrap();
         let (rows, _) = quest_marker_packets::markers(&packets);
         // AANbmfy98CE: the job line must agree on the world actor and its shop marker.
         let title = match *npc {
@@ -465,9 +458,9 @@ fn every_priced_vendor_is_drawable() {
     let visibility =
         NpcVisibility::load(&content).expect("the production NPC visibility loader loads");
     let mut seen = BTreeSet::new();
-    let targets: BTreeMap<u64, _> = visibility
-        .teleport_targets(0)
-        .into_iter()
+    let zones: BTreeSet<_> = visibility.model_actors().map(|(zone, ..)| zone).collect();
+    let targets: BTreeMap<u64, _> = zones.into_iter()
+        .flat_map(|zone| visibility.teleport_targets(zone))
         .map(|target| {
             assert!(seen.insert(target.guid), "duplicate actor {}", target.guid);
             (target.guid, target)
@@ -520,11 +513,27 @@ fn every_priced_vendor_is_drawable() {
             "vendor {} spawn position differs from the NPC row",
             vendor.npc_id
         );
+        if vendor.npc_id == 9_500_000_845 {
+            // 413418: east of Marzipan in Pony Vale. The eastern cliffs on the
+            // FabledRealms map are within 70 m; Rocklar is also east, but far beyond.
+            let [mx, _, mz] = npcs[&9_500_000_834].position;
+            let [x, _, z] = target.position;
+            assert!(z > mz && (x - mx).hypot(z - mz) < 70.0, "Razzle left Pony Vale");
+            // 413584/86 describe the requests, not a lock on either flavor.
+            assert!(vendor.item_ids.contains(&2895) && vendor.item_ids.contains(&2896));
+        }
         if vendor.npc_id == 9_600_000_003 {
             assert_eq!(npc.model_id, Some(425));
             assert_eq!(npc.model_file_name.as_deref(), Some("fairy_m_bullseye.agr"));
             assert_eq!(npc.name_string_id, Some(434619));
             assert!(!extras.contains_key(&vendor.npc_id), "Bullseye draws directly from his NPC row");
+        } else if npc.placement == "video_index" && !extras.contains_key(&vendor.npc_id) {
+            // Film-placed bodies can come directly from the NPC row (not a second extra spawn).
+            assert_eq!(visibility.content_key(vendor.npc_id), Some(vendor.npc_id));
+            assert_eq!(npc.model_id, Some(1799));
+            assert_eq!(npc.model_file_name.as_deref(), Some("human_m_tiger_the_party_animal_luau.agr"));
+            assert_eq!(npc.name_string_id, Some(420171));
+            assert_eq!(vendor.item_ids, BTreeSet::from([910231]));
         } else if npc.placement == "legacy_data" {
             assert!(
                 npc.model_id.is_some_and(|model| model > 0),
@@ -571,16 +580,18 @@ fn every_priced_vendor_is_drawable() {
                 panic!("vendor {} spawn has no normalized name id", vendor.npc_id)
             });
             assert_eq!(
-                locale.get(&name_id).map(String::as_str),
+                // The two soccer merchants have trailing spaces in Global.Text.
+                locale.get(&name_id).map(|name| name.trim_end()),
                 Some(npc.name.as_str()),
                 "vendor {} name id does not resolve to its row name",
                 vendor.npc_id
             );
             if vendor.npc_id == 9_000_000_217 {
-                assert_eq!(extra.legacy_npc_id, 1201);
+                assert_eq!(npc.placement, "reference_data");
+                assert_eq!(extra.legacy_npc_id, Value::Null);
                 assert_eq!(extra.model_id, 381);
-                assert!(extra.source.iter().any(|source| source["kind"] == "legacy-data"
-                    && source["evidence"].as_str().is_some_and(|text| text.contains("Id=1201"))));
+                assert!(extra.source.iter().any(|source| source["kind"] == "reference"
+                    && source["evidence"].as_str().is_some_and(|text| text.contains("Id=3602"))));
             } else {
                 assert_eq!(extra.legacy_npc_id, Value::Null);
             }
@@ -670,7 +681,8 @@ fn representative_vendors_open_the_real_shop_menu() {
                 "vendor {npc_id} 26/9 menu has no shop choice {choice}"
             );
             let window = send(&mut gateway, &select(npc_id, choice as u32));
-            shop_items(merchant_packet(&window), can_buy)
+            // A new Brawler can already buy Trent's two rank-one mallets, not the rank-20 outfit.
+            shop_items(merchant_packet(&window), |id| can_buy || matches!(id, 75030 | 75031))
         };
         let listed = open(base_state().clone(), gear.is_none());
         assert!(
@@ -684,6 +696,48 @@ fn representative_vendors_open_the_real_shop_menu() {
             jobs.experience.insert(job, profiles.curve(job).xp_for(rank));
             assert_eq!(open(buyer, true), listed, "vendor {npc_id} changed stock or names");
         }
+    }
+}
+
+#[test]
+fn retired_shops_are_absent_but_their_goods_and_successors_remain() {
+    use osfr_tools::npc_interaction::{NpcInteractionError, stocked_vendor_ids};
+    let content = content_dir();
+    let visibility = NpcVisibility::load(&content).unwrap();
+    let mut service = NpcInteraction::load(&content.join("npcs"), &content.join("stores.json")).unwrap();
+    let stocked = stocked_vendor_ids(&content).unwrap();
+    let npcs = npc_rows(&content);
+    let inventory = osfr_tools::inventory::Inventory::load(&gameplay_dir(), None).unwrap();
+    let archive = read_json(&content.join("vendors.json"));
+    // Baily's weapon retired, not the NPC or the definitions in existing bags.
+    let baily = 9_500_000_653;
+    assert_eq!(visibility.content_key(baily), Some(baily));
+    let (zone, position) = service.location(baily).unwrap();
+    let menu = service.interact(baily, zone, position, None).unwrap();
+    assert!(!menu.options.iter().any(|o| o.action == NpcAction::Shop));
+    for item in [7070, 7071, 7072, 7075, 7076] {
+        assert!(inventory.has_definition(item), "lost existing Smasher {item}");
+    }
+    for (id, zone) in [(9_500_000_051, 1), (9_500_000_072, 1), (9_500_000_555, 11), (9_500_000_584, 11)] {
+        assert!(!stocked.contains(&id));
+        assert!(visibility.content_key(id).is_none());
+        assert!(!visibility.drawn_spawns().any(|(_, actor)| actor.actor_id == id));
+        assert!(service.location(id).is_none());
+        assert!(matches!(service.interact(id, zone, npcs[&id].position, None), Err(NpcInteractionError::UnknownNpc)));
+        let row = archive["retired_vendors"].as_array().unwrap().iter()
+            .find(|r| r["npc_id"] == id).expect("preserve historical counter");
+        if let Some(items) = row["item_ids"].as_array() {
+            for item in items {
+                assert!(inventory.has_definition(item.as_i64().unwrap() as i32), "lost item {item}");
+            }
+        }
+    }
+    for id in [9_500_000_024, 9_500_000_032, 9_500_000_590] {
+        assert_eq!(visibility.content_key(id), Some(id));
+        assert!(stocked.contains(&id));
+        let (zone, position) = service.location(id).unwrap();
+        let menu = service.interact(id, zone, position, None).unwrap();
+        assert!(menu.options.iter().any(|o| o.action == NpcAction::Shop));
     }
 }
 
@@ -818,8 +872,8 @@ fn two_players_see_and_open_the_same_vendor() {
     let first_window = send(&mut first, &select(FLORINA, choice as u32));
     let second_window = send(&mut second, &select(FLORINA, choice as u32));
     assert_eq!(
-        shop_items(merchant_packet(&first_window), true),
-        shop_items(merchant_packet(&second_window), true),
+        shop_items(merchant_packet(&first_window), |_| true),
+        shop_items(merchant_packet(&second_window), |_| true),
         "two sessions see different shop stock"
     );
 }
@@ -853,7 +907,7 @@ fn a_reconnect_keeps_the_vendor_drawable_and_shop_openable() {
     let mut gateway = connect(character_at(npc.position), base_state().clone());
     send(&mut gateway, &interact(FLADNAG));
     let opened = send(&mut gateway, &select(FLADNAG, choice as u32));
-    let before = shop_items(merchant_packet(&opened), false);
+    let before = shop_items(merchant_packet(&opened), |_| false);
     assert_eq!(before.get(&75_157), Some(&132_041), "Fladnag's locked Bone Wand");
     let snapshot = gateway.snapshot();
     game_store::save(&path, &snapshot).expect("the character snapshot saves");
@@ -890,7 +944,7 @@ fn a_reconnect_keeps_the_vendor_drawable_and_shop_openable() {
     assert!(menu_option_ids(menu_packet(&menu)).contains(&choice));
     let window = send(&mut reconnected, &select(FLADNAG, choice as u32));
     assert_eq!(
-        shop_items(merchant_packet(&window), false),
+        shop_items(merchant_packet(&window), |_| false),
         before,
         "the relogged shop stock differs"
     );

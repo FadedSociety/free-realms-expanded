@@ -26,7 +26,7 @@ use osfr_tools::{
 use std::{collections::BTreeSet, fs};
 
 /// (npc id, content file, greeting id, region guide file, guide row line)
-const NEW_GREETINGS: [(u64, &str, u32, &str, u32); 16] = [
+const NEW_GREETINGS: [(u64, &str, u32, &str, u32); 15] = [
     (
         9000000104,
         "farnum_farmstead.json",
@@ -131,13 +131,6 @@ const NEW_GREETINGS: [(u64, &str, u32, &str, u32); 16] = [
         71435,
         "NPCs - Sanctuary.md",
         33,
-    ),
-    (
-        9000000126,
-        "sanctuary.json",
-        76438,
-        "NPCs - Sanctuary.md",
-        62,
     ),
 ];
 

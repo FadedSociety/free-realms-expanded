@@ -5,8 +5,8 @@
 //! `notes/Autopilot/T739.md` with the reason each was skipped); the tree stump's spawn is skipped
 //! too, because its cited model is not shipped by this client and its position is a mining
 //! cluster far from the Greenwood Forest lake camp the quest text names. This slice places the
-//! remaining four props (Planter, Treasure Chest, Sanctuary Postboxes, 1 Way Back Way — six
-//! objectives) as `legacy_data` regional rows, so the zone quest briefs can bind their objectives.
+//! remaining four props (Planter, Treasure Chest, Sanctuary Postboxes, 1 Way Back Way).
+//! The Sanctuary chest is not Ernest's treasure south of Rainbow Lake (412289 and 412302).
 //!
 //! The wire path is unchanged: `NpcVisibility::load` draws a regional `legacy_data` row as its
 //! own actor and `update` sends the 35/2 AddNpc the client reads (reader `0x00921a10`: u64
@@ -89,7 +89,11 @@ fn every_placed_prop_is_drawn_at_its_cited_spawn_and_clickable() {
         let objectives = row["objective_ids"]
             .as_array()
             .unwrap_or_else(|| panic!("{owner}: objective_ids is missing"));
-        assert!(!objectives.is_empty(), "{owner}: no objective id is noted");
+        if id == 9_500_001_012 {
+            assert!(objectives.is_empty(), "Sanctuary is not Ernest's treasure site");
+        } else {
+            assert!(!objectives.is_empty(), "{owner}: no objective id is noted");
+        }
         for objective in objectives {
             let objective = objective.as_str().unwrap();
             assert!(

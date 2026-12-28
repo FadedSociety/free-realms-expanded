@@ -225,6 +225,7 @@ mod tests {
                 rescues: Vec::new(),
                 provisioned: Default::default(),
                 treats: None,
+                party_runs: Default::default(),
             }),
         )
         .expect("the delivery quest definition loads");

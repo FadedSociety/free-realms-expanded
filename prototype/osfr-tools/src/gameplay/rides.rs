@@ -102,6 +102,7 @@ impl Gameplay {
     fn run_factor(&self) -> f32 {
         self.encounter.as_ref().map_or(1.0, |engine| engine.run_speed_factor())
             * self.consumable_effects.run_factor()
+            * if self.world_challenge.downhill() { 2.0 } else { 1.0 }
     }
 
     /// T532: the live happy-pet bonus for the movement allowance; 0 without the buff.
@@ -362,6 +363,51 @@ impl Gameplay {
         self.game_rules.may(GameAction::MemberOnly(MemberFeature::PetSummon), current_unix_seconds())
     }
 
+    pub(super) fn begin_display_trial(
+        &mut self,
+        character: &CharacterState,
+        target: u64,
+        item: i32,
+        now_ms: u64,
+    ) -> Outcome {
+        use crate::game_rules::GameAction;
+        let refuse = |message: &str| Outcome {
+            replies: vec![chat::system(message)],
+            ..Outcome::default()
+        };
+        if self.pets.has_trial() {
+            return refuse("You are already trying out a pet!");
+        }
+        let now = current_unix_seconds();
+        let wait = self.pets.trial_wait(now);
+        let action = GameAction::StartPetTrial { cooldown_remaining_seconds: u32::try_from(wait).unwrap_or(u32::MAX) };
+        if self.blocks(|g| g.pets) || !self.game_rules.may(action, now) {
+            return if wait > 0 {
+                refuse(&format!("You must wait {} hours and {} minutes before trying another pet.",
+                    wait / 3600, wait / 60 % 60))
+            } else {
+                refuse("Pet trials are unavailable here.")
+            };
+        }
+        if self.npc_coin_shop.as_ref().is_some_and(|shop| shop.members_only_pet(item))
+            && !self.may_summon_member_pet()
+        {
+            return refuse("You must be a Member to try this pet.");
+        }
+        let Some(display) = self.npc_visibility.as_ref().and_then(|view| view.shown_spawn(target)) else {
+            return Outcome::default();
+        };
+        match self.pets.try_display(character.guid, character.position, item, display, now_ms, now) {
+            Ok(spawn) => Outcome {
+                nearby: vec![spawn.clone()],
+                replies: vec![spawn, chat::system("Pet Trial will end in 10 minutes.")],
+                changed: true, // Persist the cooldown, never the trial follower.
+                ..Outcome::default()
+            },
+            Err(message) => refuse(message),
+        }
+    }
+
     /// W177: summon, dismiss and UI mode (family 53). Ownership comes only from the saved
     /// roster loaded by `adopt_pets`; the actor GUID is derived from the authenticated
     /// character, never from request bytes. T532: the happy-speed buff follows the pet.
@@ -432,10 +478,15 @@ impl Gameplay {
             })
             .map(|&(_, units)| units as usize)
             .sum();
+        let count_before = self.pets.pet_count();
         let room_before = self.pets.room();
         let replies = self
             .pets
             .adopt_granted(&granted, &mut self.inventory, now_ms / 1_000)?;
+        if let Some(removal) = self.pets.finish_adopted_trial(count_before) {
+            out.nearby.push(removal.clone());
+            out.replies.push(removal);
+        }
         out.changed |= !replies.is_empty();
         out.replies.extend(replies);
         // T486: a Station Cash order is not refused for a full roster (R), so a pet unit can be
@@ -541,9 +592,14 @@ impl Gameplay {
         now_ms: u64,
         out: &mut Outcome,
     ) {
-        if let Some(packet) = self.pets.end_trial(now_ms, false) {
-            out.nearby.push(packet.clone());
-            out.replies.push(packet);
+        if self.pets.has_trial() {
+            let blocked = self.blocks(|g| g.pets);
+            let wire = self.pets.tick_trial(now_ms, blocked, Some(character.position));
+            if let Some(line) = wire.notice {
+                out.replies.push(chat::system(line));
+            }
+            out.replies.extend(wire.private);
+            out.nearby.extend(wire.shared);
         }
         if self.pets.active_pet_id().is_none()
             && !self.pets.has_trial()
@@ -625,16 +681,12 @@ impl Gameplay {
         now_ms: u64,
     ) -> io::Result<Outcome> {
         if self.pets.has_trial() {
-            let force = zoned || self.blocks(|g| g.pets);
-            if let Some(packet) = self.pets.end_trial(now_ms, force) {
-                let mut out = Outcome::default();
-                if zoned {
-                    out.replies.extend(self.pets.clear_treasure());
-                }
-                out.nearby.push(packet.clone());
-                out.replies.push(packet);
-                return Ok(out);
+            let hide = zoned || self.blocks(|g| g.pets);
+            let mut out = Self::pet_outcome(self.pets.tick_trial(now_ms, hide, None));
+            if zoned {
+                out.replies.extend(self.pets.clear_treasure());
             }
+            return Ok(out);
         }
         // Expiry ends use, not ownership. Do not queue an expired pet for zoning back in.
         let expired = self.pets.active_pet_id().is_some_and(|id| {

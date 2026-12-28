@@ -229,6 +229,34 @@ fn birthday_eaters_finish_their_meals_unless_pulled_from_the_table() {
 }
 
 #[test]
+fn pondblasters_clear_both_bridges_without_cycling_the_first_pack() {
+    let engine = engine();
+    let mut abilities = OpeningAbilities::load(&content()).unwrap();
+    abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
+    for (job, level) in [(35, 2), (BRAWLER, 1)] {
+        let sim = engine.simulate_clear(14010, level, job, &bar(&abilities, job, level), home()).unwrap();
+        eprintln!("Pondblasters job {job}: {:?} in {}s", sim.end, sim.seconds);
+        assert_eq!(sim.end, SimEnd::Won, "job {job}");
+        if job == BRAWLER {
+            assert!((60.0..=150.0).contains(&sim.seconds), "{}s", sim.seconds);
+        }
+    }
+}
+
+#[test]
+fn thugawug_bumbler_taking_aim_archer_can_clear_both_calls() {
+    let engine = engine();
+    let mut abilities = OpeningAbilities::load(&content()).unwrap();
+    abilities.load_job_abilities(&content().join("job_abilities.json")).unwrap();
+    for (job, low, high) in [(35, 40., 75.), (BRAWLER, 60., 150.)] {
+        let sim = engine.simulate_clear(14076, 1, job, &bar(&abilities, job, 1), home()).unwrap();
+        eprintln!("Bumbler job {job}: {:?} in {}s", sim.end, sim.seconds);
+        assert_eq!(sim.end, SimEnd::Won, "job {job}");
+        assert!((low..=high).contains(&sim.seconds), "job {job}: {}s", sim.seconds);
+    }
+}
+
+#[test]
 fn every_overworld_instance_fight_takes_one_to_two_and_a_half_minutes_solo() {
     let engine = engine();
     let mut abilities = OpeningAbilities::load(&content()).unwrap();

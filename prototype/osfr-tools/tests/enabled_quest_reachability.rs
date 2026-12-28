@@ -68,9 +68,11 @@ mod quest_target_sets;
 use npc_quest_chain::{content_dir, read_json, reference_content};
 use osfr_tools::{
     chess_service,
-    encounter::director::{self, fight::GoalKind},
-    quest_engine::{CharacterEligibility, QuestEngine},
+    encounter::{EncounterEngine, director::{self, fight::GoalKind}},
+    quest_engine::{CharacterEligibility, QuestEngine, QuestEvent},
+    snowfight,
     world::NpcVisibility,
+    world_events::snowfall::{BOSS, Snowfall},
 };
 use quest_catalogue_fixture::{
     fixture, Defect, Scratch, FIXTURE_ABILITY, FIXTURE_BATTLE, FIXTURE_DEFECT, FIXTURE_ENEMY,
@@ -89,8 +91,7 @@ use std::{
 const CHARACTER: u64 = 7;
 const I32_MAX: u64 = i32::MAX as u64;
 const MAX_OBJECTIVE_COUNT: u64 = 1_000_000;
-/// `NpcVisibility::load` places every regional and extra-spawn actor here.
-const OPEN_WORLD_ZONE: u32 = 0;
+
 
 fn eligibility() -> CharacterEligibility {
     CharacterEligibility {
@@ -114,6 +115,8 @@ struct Catalogue {
     drawn_actors: BTreeSet<u64>,
     /// Fight actors that can actually produce a Freed fact, not just a kill.
     freeable: BTreeSet<u32>,
+    /// The public Snow Days throw is not a job cast and cannot target a combat enemy.
+    snowball_boss: bool,
     /// Shipped id sets the graded objective targets must resolve in.
     targets: Targets,
 }
@@ -126,13 +129,49 @@ impl Catalogue {
         // placed/extra/excluded filters the 35/2 update uses, and `content_key`
         // maps the runtime guid to the content NPC. Re-filtering authored rows
         // here would silently fork a loader rule.
-        let drawn = visibility.teleport_targets(OPEN_WORLD_ZONE);
+        let zones: BTreeSet<_> = visibility.model_actors().map(|(zone, ..)| zone).collect();
+        let drawn: Vec<_> = zones.into_iter().flat_map(|zone| visibility.teleport_targets(zone)).collect();
         let drawn_actors = drawn.iter().map(|target| target.guid).collect();
         let drawable = (drawn.into_iter())
             .filter_map(|target| visibility.content_key(target.guid))
             .collect();
         let giver_role_npcs = read_quest_giver_rows(root);
         let mut targets = Targets::load(root, &reference_content())?;
+        // The all-season archive above ignores the calendar. Sample the actual shared
+        // invasion during Day 12, when both the invaders and their leader are present.
+        drop(visibility);
+        const INVASION: u64 = 1_798_113_600_000 + 156_000;
+        let mut winter = NpcVisibility::load_in_season_at(root, INVASION)?;
+        winter.sample_snowfall(Snowfall::default().scene(0, INVASION));
+        let mut pile = false;
+        let mut invader = false;
+        let mut boss = false;
+        for (zone, npc) in winter.drawn_spawns() {
+            if zone != 0 { continue; }
+            match (npc.model_id, npc.name_string_id) {
+                (1757, 422872) if winter.dressing(npc.actor_id).is_some() => pile = true,
+                (1907, 420986) if winter.dressing(npc.actor_id).is_some() => invader = true,
+                (1944, 421084) if npc.actor_id == BOSS && winter.actor_name_at(BOSS).is_some() => boss = true,
+                _ => continue,
+            }
+            if pile && invader && boss { break; }
+        }
+        if pile && invader {
+            targets.defeatable.insert(1907);
+        }
+        drop(winter);
+        // A camp's base definition misses its quest-only shore and revealed forms
+        // and the Western Shores sites. Count only kinds the field loader placed.
+        if root.join("field_camps.json").is_file() {
+            let mut field = EncounterEngine::load(root, None)?;
+            field.load_behaviours(&root.join("behaviours.json"))?;
+            field.load_field_enemies(&root.join("field_enemies.json"))?;
+            field.load_field_camps(root)?;
+            targets.defeatable.extend(
+                targets.enemy_kinds.iter().copied()
+                    .filter(|&kind| field.field_enemy_site(kind, None).is_some()),
+            );
+        }
         let mut freeable = BTreeSet::new();
         for fight in director::load_dir(root)?.iter().filter(|fight| fight.is_enabled()) {
             // The director also resolves kinds local to a fight, absent from enemies.json.
@@ -173,6 +212,7 @@ impl Catalogue {
             drawable,
             drawn_actors,
             freeable,
+            snowball_boss: pile && boss,
             giver_role_npcs,
             targets,
         })
@@ -602,9 +642,18 @@ impl Catalogue {
                     ));
                 }
             }
+            "use_ability" if goal["ability_id"] == 421181 => {
+                if !self.snowball_boss || goal["target_actor_kind_id"] != 1944 {
+                    violations.push(format!(
+                        "{owner} (use_ability): Anti-Snowman Snowball requires a live pile and Abominable Snowman target 1944"
+                    ));
+                }
+            }
             "use_ability" => {
                 let ability = as_u32(&goal["ability_id"]).unwrap_or(0);
-                if !self.targets.abilities.contains(&ability) {
+                let spray = ability == 441989 && as_u32(&goal["target_actor_kind_id"])
+                    .is_some_and(|kind| matches!(kind, 944711 | 944712));
+                if !spray && !self.targets.abilities.contains(&ability) {
                     violations.push(format!(
                                 "{owner} (use_ability): ability {ability} is not a job or weapon-kit ability id"
                             ));
@@ -699,7 +748,7 @@ impl Catalogue {
                 ));
             } else if self
                 .engine
-                .quest_end_packet(quest.id, quest.giver_npc_id)
+                .quest_end_packet(quest.id, quest.giver_npc_id, None)
                 .is_err()
             {
                 violations.push(format!(
@@ -858,7 +907,7 @@ fn shipped_minigame_producers_are_pinned() {
         // Woven and Void Woven Wand forging rows 367/369 (`recipes.json`).
         [
             14, 18, 20, 21, 28, 29, 36, 37, 38, 39, 40, 41, 42, 43, 44, 46, 57, 66, 67, 74, 77, 79,
-            91, 93, 95, 97, 99, 109, 111, 113, 115, 117, 119, 125, 126, 134,
+            91, 93, 95, 97, 99, 109, 111, 113, 115, 117, 119, 125, 126, 127, 134,
             135, 136, 137, 138, 139, 141, 142, 144, 146, 147, 148, 149, 150, 151, 152, 153, 154,
             155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 169, 170, 171, 172,
             173, 174, 175, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191,
@@ -867,7 +916,7 @@ fn shipped_minigame_producers_are_pinned() {
             242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 256, 257, 258,
             259, 260, 261, 262, 263, 264, 265, 266, 267, 268, 270, 276, 283, 284, 285, 286, 287,
             288, 289, 290, 301, 302, 305, 306, 310, 311, 313, 314, 315, 322, 323, 324, 325, 326,
-            327, 328, 329, 330, 331, 332, 333, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359,
+            327, 328, 329, 330, 331, 332, 333, 334, 350, 351, 352, 353, 354, 355, 356, 357, 358, 359,
             360, 361, 365, 366, 367, 368, 369, 375, 376, 377, 378, 379, 380, 381, 383, 385, 387,
             388, 389, 390, 391, 392, 393, 394, 395, 396, 397, 398, 399, 400, 401, 402, 403, 404,
             405, 406, 407, 408, 409, 410, 411, 412, 413, 414, 415, 416, 417, 418, 419, 420, 421,
@@ -879,11 +928,11 @@ fn shipped_minigame_producers_are_pinned() {
             600, 601, 603, 604, 605, 606, 607, 608, 609, 610, 611, 612, 613, 614, 615, 616, 617,
             618, 619, 620, 621, 622, 623, 624, 625, 626, 627, 628, 629, 630, 631, 632, 633, 634,
             635, 636, 637, 638, 639, 640, 641, 642, 643, 644, 645, 646, 647, 648, 649, 650, 651,
-            652, 653, 654, 655, 658, 659, 660, 661, 666, 667, 668, 669, 681, 682, 683, 684, 685,
+            652, 653, 654, 655, 658, 659, 660, 661, 666, 667, 668, 669, 674, 681, 682, 683, 684, 685,
             686, 687, 688, 689, 690, 691, 692, 693, 694, 695, 696, 697, 698, 699, 710, 711, 726,
-            // (R) Trina's snowball challenges in Snowhill: Calvin, the invaders and the boss.
-            733, 734, 735,
-            1026, 1030, 1032, 1033, 1034, 1036, 1037, 1038, 1040, 1042, 1044, 1047, 1076, 1077, 1078,
+            // (R) Day 2 credits the hosted Snowball Fighting match, not the queue or invasion.
+            snowfight::GAME,
+            1026, 1030, 1032, 1033, 1034, 1036, 1037, 1038, 1040, 1042, 1044, 1047, 1055, 1076, 1077, 1078,
             1079, 1080, 1081, 1083, 1084, 1085, 1086, 1087, 1088, 1089, 1090, 1091, 1092, 1093,
             1094, 1095, 1096, 1097, 1098, 1103, 1105, 1106, 1107, 1108, 1110, 1112,
         ].into_iter().chain(starts).collect::<BTreeSet<_>>(),
@@ -894,6 +943,9 @@ fn shipped_minigame_producers_are_pinned() {
         catalogue.targets.minigames.len(),
         "every finish_minigame producer must declare its result facts"
     );
+    // Global.Text 441133 asks for completion; the match emits no quest result facts.
+    assert!(catalogue.targets.facts[&snowfight::GAME].is_empty());
+    assert!(!catalogue.targets.minigames.contains(&snowfight::QUEUE));
     assert!(catalogue.targets.reports(39, MinigameFact::Placement));
     assert!(!catalogue.targets.reports(39, MinigameFact::Elapsed));
     // L931: every derby row reports the derby's own facts (score, placement, knock-out) and
@@ -1357,6 +1409,45 @@ fn every_shipped_defeat_step_names_a_placed_enemy() {
         }
     }
     assert!(steps >= 7, "the shipped defeat steps shrank to {steps}");
+}
+
+#[test]
+fn trina_counts_ordinary_knockouts_and_boss_hits_independently() {
+    const TRINA: u64 = 9_000_000_492;
+    const DEFEND: u32 = 3_958_516;
+    const INVASION: u32 = 3_958_522;
+    let mut engine = QuestEngine::from_split_content(&content_dir(), CHARACTER, eligibility(), None).unwrap();
+    engine.set_open_events(&BTreeSet::from([DEFEND, INVASION]));
+    for id in [DEFEND, INVASION] {
+        assert!(engine.offer(id, TRINA).changed);
+        assert!(engine.accept(id).changed);
+    }
+    let throw = |target| QuestEvent::UseAbility { ability_id: 421181, target_actor_kind_id: target };
+    for miss in [
+        QuestEvent::KillActorKind { actor_kind_id: 1944, count: 1 },
+        QuestEvent::InteractNpc { npc_id: BOSS },
+        QuestEvent::UseAbility { ability_id: 62019, target_actor_kind_id: Some(1944) },
+        throw(None),
+        throw(Some(1907)),
+    ] {
+        assert!(!engine.on_event(miss).unwrap().changed);
+    }
+    let knockout = || QuestEvent::KillActorKind { actor_kind_id: 1907, count: 1 };
+    for _ in 0..14 { engine.on_event(knockout()).unwrap(); }
+    for _ in 0..9 { engine.on_event(throw(Some(1944))).unwrap(); }
+    assert_eq!(engine.progress(DEFEND).unwrap().counts, [14]);
+    assert_eq!(engine.progress(INVASION).unwrap().counts, [9]);
+    for id in [DEFEND, INVASION] {
+        assert!(!engine.begin_turnin(id, TRINA).changed);
+    }
+    engine.on_event(throw(Some(1944))).unwrap();
+    assert_eq!(engine.progress(DEFEND).unwrap().counts, [14]);
+    assert_eq!(engine.progress(INVASION).unwrap().counts, [10]);
+    assert!(!engine.on_event(throw(Some(1944))).unwrap().changed);
+    engine.on_event(knockout()).unwrap();
+    assert_eq!(engine.progress(DEFEND).unwrap().counts, [15]);
+    assert!(!engine.on_event(knockout()).unwrap().changed);
+    assert!(engine.begin_turnin(INVASION, TRINA).changed);
 }
 
 #[test]
@@ -2090,58 +2181,24 @@ fn unknown_use_item_is_rejected_at_load() {
     );
 }
 
-/// T789: every authored `use_ability` step, including the disabled records the enabled gate
-/// skips (3010011 still waits behind its hollow prerequisite chain), names a shipped ability and
-/// enemy definition. Without this, a typo in a disabled record would ship unseen.
+/// T789: check the same producers for disabled records that the enabled gate skips.
 #[test]
 fn every_authored_use_goal_resolves_in_the_shipped_tables() {
-    let root = content_dir();
-    let targets = Catalogue::load(&root).expect("the target sets load").targets;
+    let catalogue = Catalogue::load(&content_dir()).expect("the target sets load");
     let mut ability_steps = 0;
-    for quest in read_quests(&root) {
+    let mut violations = Vec::new();
+    for quest in &catalogue.quests {
         for goal in &quest.objectives {
             match goal["kind"].as_str() {
-                Some("use_ability") => {
-                    ability_steps += 1;
-                    let ability = as_u32(&goal["ability_id"]).unwrap_or(0);
-                    assert!(
-                        targets.abilities.contains(&ability),
-                        "quest {} objective {}: ability {ability} is not a job or weapon-kit ability id",
-                        quest.id,
-                        goal["id"].as_u64().unwrap_or(0)
-                    );
-                    if let Some(target) = goal.get("target_actor_kind_id") {
-                        let target = as_u32(target).unwrap_or(0);
-                        assert!(
-                            targets.enemy_kinds.contains(&target),
-                            "quest {} objective {}: target {target} is not a catalogue or enabled encounter enemy",
-                            quest.id,
-                            goal["id"].as_u64().unwrap_or(0)
-                        );
-                    }
-                }
-                Some("use_item") => {
-                    let item = goal["item_id"]
-                        .as_i64()
-                        .and_then(|id| i32::try_from(id).ok())
-                        .unwrap_or(0);
-                    assert!(
-                        targets.items.contains(&item),
-                        "quest {} objective {}: item {item} is not a shipped catalogue item",
-                        quest.id,
-                        goal["id"].as_u64().unwrap_or(0)
-                    );
-                    assert!(
-                        targets.consumables.contains(&item),
-                        "quest {} objective {}: item {item} has no single-use consumable row, so the bar can never spend it",
-                        quest.id,
-                        goal["id"].as_u64().unwrap_or(0)
-                    );
-                }
-                _ => {}
+                Some("use_ability") => ability_steps += 1,
+                Some("use_item") => {}
+                _ => continue,
             }
+            let owner = format!("quest {} objective {}", quest.id, goal["id"]);
+            catalogue.objective_violations(&mut violations, &owner, goal, false);
         }
     }
+    assert!(violations.is_empty(), "{}", violations.join("\n"));
     assert!(
         ability_steps >= 1,
         "the authored use_ability steps shrank to {ability_steps}; the disabled records are no longer covered"

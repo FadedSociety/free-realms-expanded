@@ -50,7 +50,7 @@ struct Target {
     guide_line: u32,
 }
 
-const TARGETS: [Target; 20] = [
+const TARGETS: [Target; 19] = [
     // Snowhill: Warrior, Blacksmith, Miner and other job trainers/quest givers.
     Target {
         npc_id: 9000000076,
@@ -60,15 +60,6 @@ const TARGETS: [Target; 20] = [
         hash: 365276068,
         dat_line: 9699,
         guide_line: 35,
-    },
-    Target {
-        npc_id: 9000000155,
-        name: "Morninglory",
-        file: "snowhill.json",
-        greeting: 70892,
-        hash: 682434084,
-        dat_line: 17991,
-        guide_line: 36,
     },
     Target {
         npc_id: 9000000208,
@@ -278,7 +269,7 @@ fn guide_name(file: &str) -> &'static str {
     }
 }
 
-/// The stock client locale rows for the 20 target hashes, keyed by hash with
+/// The stock client locale rows for the target hashes, keyed by hash with
 /// the one-based physical line and the client text. T299 pinned `dat_line` with
 /// the CRLF (`split("\r\n")`) index; after the locale's lone-LF records every
 /// line differs from the harness `str::lines()` index, so this suite keeps its
@@ -326,7 +317,7 @@ fn snowhill_and_greenwood_rows_send_their_greeting_in_26_3() {
         );
     }
     // A body that resolved to a neighbouring NPC's line would still be a valid
-    // locale id; pinning every row's own id and requiring 20 distinct ids
+    // locale id; pinning every row's own id and requiring distinct ids
     // rejects that substitution.
     assert_eq!(greetings.len(), TARGETS.len());
 
@@ -569,7 +560,7 @@ fn the_existing_greetings_and_other_regions_are_unchanged() {
             "existing binding {npc_id} in {file} changed"
         );
     }
-    // The T201/T257 extra spawns the three Snowhill greetings now travel with
+    // The T201/T257 extra spawns for the Snowhill teachers
     // keep the same runtime GUID -> content key binding.
     let extras = read_json(&content_dir().join("npc_spawns_extra.json"));
     for npc_id in [9000000076u64, 9000000155, 9000000208] {

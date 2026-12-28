@@ -133,7 +133,13 @@ impl Gameplay {
         });
         // A chance drop lands only if the bag takes it whole; a full bag loses
         // the drop, never the win's coins, prize or XP (T658).
-        for &drop in &reward.bonus_items {
+        for &(item, count) in &reward.bonus_items {
+            // Apprentice Wizard Shoes share a name, not a wearable model. Resolve at
+            // claim time: two contributors can need different fits for the same roll.
+            let drop = match (item, self.gender) {
+                (76379, 2) => (76380, count),
+                _ => (item, count),
+            };
             if self.inventory.accepts_reward_bundle(&[drop]) {
                 self.grant_reward(0, &[drop], out)?;
                 gifted |= self.mystery_chests.as_ref().is_some_and(|table| table.is_gift(drop.0));
@@ -150,6 +156,22 @@ impl Gameplay {
 mod tests {
     use super::*;
     use crate::encounter::EncounterReward;
+
+    #[test]
+    fn apprentice_shoes_follow_the_claimant_not_the_killer() {
+        let release = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+        for (gender, fitted) in [(1, 76379), (2, 76380)] {
+            let mut game = Gameplay::load(&release, None).unwrap();
+            game.gender = gender;
+            let prize = EncounterReward { bonus_items: vec![(76379, 1)], ..Default::default() };
+            game.apply_encounter_reward(prize, &mut Outcome::default()).unwrap();
+            let bag = game.inventory_state();
+            let shoes: Vec<_> = bag.items.iter().filter(|i| matches!(i.definition_id, 76379 | 76380))
+                .map(|i| (i.definition_id, i.count)).collect();
+            assert_eq!(shoes, [(fitted, 1)]);
+            assert!(game.inventory.reward_fits_gender(fitted, gender));
+        }
+    }
 
     #[test]
     fn wheel_and_power_up_packs_open_for_the_acting_player_only_on_grant() {

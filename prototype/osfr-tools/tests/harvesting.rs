@@ -118,9 +118,13 @@ fn recovered_produce_sets_match_original_locale_descriptions() {
         (117, ["punkin", "sunleaf", "rainleaf", "gummyfruit"]),
         (119, ["spiralmint", "briarmelon", "stainberry", "moonbean"]),
     ];
-    for (game_id, set) in expected {
+    for (game_id, mut set) in expected {
         let r = region(game_id).unwrap_or_else(|| panic!("region {game_id} exists"));
-        assert_eq!(r.produce, set, "region {game_id} produce set");
+        // Descriptions list the crops, not their positions in the movie.
+        let mut bins = r.produce;
+        bins.sort_unstable();
+        set.sort_unstable();
+        assert_eq!(bins, set, "region {game_id} produce set");
     }
     // The screenshot on the pinned wiki page shows the Lakesfield bins.
     let lakesfield = region(117).unwrap();

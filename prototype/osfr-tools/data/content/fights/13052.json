@@ -230,6 +230,7 @@
     "drops": []
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 13052 needs one native load of bw_corrupted_vale with this roster. Server replay does not verify client rendering."},
     {"kind": "video", "evidence": "JYASoEUYplE 0–12s: Vale marker near Wellington Dig Site in Bristlewood. Exterior only. n5B-UbM6Rco 2–16s: 15 knockouts, Savage, pink vultures and brown hound pack. 18–34s: downhill arch and two visible floating Corrupted Artifacts. 36–40s: blue fire."},
     {"kind": "video", "evidence": "n5B-UbM6Rco 42–44s warning; 46–48s fire; 50–64s white shaft and full boss bar amid pursuing hounds, blue pillars, purple Howling Fate-eaters; 66s first boss damage. 74–94s and 100–112s bar holds at 54.0% and 16.7% during summons. 76s and 102s taunts, black hounds with blue feet in orange smoke, recurring orange columns. 118–122s main checked and exit door in pool despite remaining hostiles."},
     {"kind": "video", "evidence": "Lym1bCP6xsE / mScP1WiTQ6o 2–54s: Medic has completed the optional objective with the boss still alive. Greater hound at full health phase, orange columns 8–12s and 36–40s, boss plateau at 54% 32–56s. Private Tubtom in chat, Flubtum interaction by two vultures at 52–54s: personal rescue, not a shared objective."},

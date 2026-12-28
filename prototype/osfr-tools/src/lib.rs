@@ -141,6 +141,7 @@ pub mod session;
 pub mod ship_combat;
 pub mod shop_stock;
 pub mod smelting;
+pub mod snowfight;
 pub mod soccer;
 pub mod soccer_ball;
 pub mod soccer_bots;

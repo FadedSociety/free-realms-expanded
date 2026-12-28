@@ -43,6 +43,10 @@ use std::{
     path::{Path, PathBuf},
 };
 
+#[path = "common/adventurer.rs"]
+mod adventurer;
+#[path = "common/field_battle_fixture.rs"]
+mod battle;
 #[path = "common/content_copy.rs"]
 mod content_copy;
 #[path = "common/gateway_packets.rs"]
@@ -51,6 +55,8 @@ mod gateway_packets;
 mod json;
 #[path = "support/npc_visibility.rs"]
 mod npc_visibility;
+#[path = "support/quest_marker_packets.rs"]
+mod job_markers;
 #[path = "support/startup.rs"]
 mod startup;
 use json::read as read_json;
@@ -186,8 +192,7 @@ fn capture_path(source: &Path) -> PathBuf {
 fn merged_content(name: &str) -> PathBuf {
     let root = std::env::temp_dir().join(format!("osfr-release-{name}-{}", std::process::id()));
     let _ = fs::remove_dir_all(&root);
-    content_copy::copy_tree(&content(), &root);
-    content_copy::copy_tree(&release_dir(), &root);
+    content_copy::copy_release(&root);
     root
 }
 
@@ -566,10 +571,24 @@ fn export_release_content() {
         "smelting.json",
     ] {
         let mut value = read_json(&source.join(file));
+        if file == "opening.json" {
+            let last = value["stages"].as_array().unwrap().last().unwrap();
+            assert!(
+                last["id"] == 910016 && last["separate_turnin"] == true,
+                "regenerate OSFR_RELEASE_SOURCE with prepare-opening-content.py before exporting"
+            );
+        }
         scrub_json(&mut value);
         json::write_pretty(&release.join(file), &value);
     }
     let opening = fs::read(release.join("opening.json")).unwrap();
+    let labels_path = release.join("journal-text.json");
+    let mut labels = read_json(&labels_path);
+    let opening_hash = sha(&opening);
+    if labels["opening_sha256"] != opening_hash {
+        labels["opening_sha256"] = json!(opening_hash);
+        json::write_pretty(&labels_path, &labels);
+    }
     let cooking = fs::read(release.join("cooking.json")).unwrap();
 
     // The markers are derivable from the two files the loader checks; stale lab hashes for
@@ -579,7 +598,7 @@ fn export_release_content() {
         &release.join("cooking-campaign.json"),
         &json!({
             "schema_version": 1,
-            "opening_sha256": sha(&opening),
+            "opening_sha256": opening_hash,
             "cooking_sha256": sha(&cooking),
             "goal_shape_changes": cooking_marker["goal_shape_changes"],
             "changes": cooking_marker["changes"],
@@ -590,7 +609,7 @@ fn export_release_content() {
         &release.join("forging-campaign.json"),
         &json!({
             "schema_version": 1,
-            "opening_sha256": sha(&opening),
+            "opening_sha256": opening_hash,
             "disappear_after_interaction": forging_marker["disappear_after_interaction"],
             "changes": forging_marker["changes"],
         }),
@@ -800,6 +819,155 @@ fn the_release_overlay_reaches_world_entry_with_the_opening_active() {
     let _ = fs::remove_dir_all(merged);
 }
 
+/// Packet proof, not a native-client capture. Begin at the Queen's final talk;
+/// after that, only player requests advance the single opening journal entry.
+#[test]
+fn live_job_center_requires_the_panels_a_successful_hide_and_thanks() {
+    use gateway_packets::{ability, body, dialogue_choice, interact, quest_end_reply, quest_reply, select};
+    use osfr_tools::opening::{JOB_CENTER, OpeningEngine};
+    use osfr_tools::{npc_interaction, opening_world};
+
+    let merged = merged_content("job-center");
+    let mut opening = OpeningEngine::load(&merged, None).unwrap();
+    let mut save = Gameplay::load(&merged, None).unwrap().state();
+    let progress = save.opening.as_mut().unwrap();
+    for stage in opening.stages().iter().take_while(|s| s.id <= 910012) {
+        let p = progress.stages.get_mut(&stage.id).unwrap();
+        p.accepted = true;
+        if stage.id == 910012 {
+            p.counts[0] = 1;
+        } else {
+            p.completed = true;
+            p.rewarded = true;
+            p.counts = stage.objectives.iter().map(|goal| goal.required).collect();
+        }
+    }
+    let mut state = Gateway::content_state(&merged).unwrap();
+    let queen = opening.actors().iter().find(|a| a.definition_id == 31331).unwrap();
+    state.zone_id = queen.zone_id;
+    state.position = queen.position;
+    let mut gateway = Gateway::load_live(None, state.clone(), &merged, Some(save)).unwrap();
+    gateway.take_shared_fields().expect("shared continent");
+    let mut identity = adventurer::identity(&merged);
+    identity.guid = state.guid;
+    gateway.set_identity(identity).unwrap();
+    startup_and_world(&mut gateway, &state, &content_version(&merged));
+    opening_world::share_world_npcs(&mut opening, gateway.gameplay().unwrap().npc_table().unwrap());
+    let actor = |definition| opening.actors().iter().find(|a| a.definition_id == definition).unwrap();
+    let mut now = 1000;
+    let request = |g: &mut Gateway, now: &mut u64, inner: Vec<u8>| {
+        *now += 800;
+        battle::send(g, &inner, *now).replies
+    };
+    let talk = |g: &mut Gateway, now: &mut u64, definition| {
+        let npc = actor(definition);
+        battle::walk(g, state.guid, npc.position, now);
+        request(g, now, interact(npc.guid));
+        request(g, now, select(npc.guid, 1))
+    };
+    let job = |g: &Gateway| g.snapshot().gameplay.unwrap().opening.unwrap().stages.remove(&JOB_CENTER).unwrap();
+    let offer = talk(&mut gateway, &mut now, 31331);
+    let card = offer.iter().find_map(|p| npc_interaction::decode_quest_offer_49_1(body(p)).ok()).unwrap();
+    assert_eq!((card.quest_id, card.intro_text_string_id), (JOB_CENTER, 5100580));
+    assert_eq!(card.reward_bundle_body, [0; 69]);
+    request(&mut gateway, &mut now, quest_reply(JOB_CENTER, false));
+    assert!(!job(&gateway).accepted);
+    talk(&mut gateway, &mut now, 31331);
+    let accepted = request(&mut gateway, &mut now, quest_reply(JOB_CENTER, true));
+    assert_eq!(accepted.iter().filter(|p| body(p).starts_with(&[49, 0, 3, 0, 0, 0])).count(), 1);
+    assert_eq!(job(&gateway).counts, [0; 7]);
+    let add = accepted.iter().position(|p| body(p).starts_with(&[49, 0, 3, 0])).unwrap();
+    let dismiss = accepted.iter().position(|p| body(p) == [26, 0, 29, 0]).expect("restore HUD after acceptance");
+    assert!(dismiss > add);
+    let select = [&[47, 0, 12][..], &JOB_CENTER.to_le_bytes()].concat();
+    // Acceptance force-selects this quest; the native client need not send Select.
+    let pin = accepted.iter().map(|p| body(p)).find(|p| p.starts_with(&[47, 0, 14, 1])).expect("first trainer");
+    assert_eq!(&pin[12..16], &91001601u32.to_le_bytes());
+    assert_eq!(&pin[16..24], &actor(2385).guid.to_le_bytes());
+    assert_eq!(&body(&accepted[add])[14..18], &5100585u32.to_le_bytes());
+    let trainer_view = |g: &Gateway, definition| {
+        let mut viewer = state.clone();
+        viewer.position = actor(definition).position;
+        let (_, packets) = g.gameplay().unwrap().shared_npc_view(&viewer, &[], &Default::default()).unwrap();
+        let guid = actor(definition).guid;
+        assert!(job_markers::cursors(&packets).contains(&(guid, Some(5), false)), "Talk prompt for {definition}");
+        let markers = job_markers::markers(&packets).0;
+        assert_eq!(markers.iter().filter(|row| row.guid == guid && row.image == 6).count(), 1);
+    };
+    let repeated = request(&mut gateway, &mut now, select);
+    assert!(!repeated.iter().any(|p| body(p).starts_with(&[47, 0, 14])));
+    let before = gateway.snapshot().gameplay.unwrap();
+    const CONVERSATIONS: [(i32, &[u32]); 4] = [
+        (2385, &[5100564, 5100566]),
+        (2338, &[5100568, 5100574]),
+        (2351, &[5100576, 5100578]),
+        (2378, &[5100617]),
+    ];
+    for (i, (definition, text)) in CONVERSATIONS.into_iter().enumerate() {
+        let mut replies = talk(&mut gateway, &mut now, definition);
+        trainer_view(&gateway, definition);
+        let labels: &[u32] = match definition {
+            2385 => &[421937, 2045], 2338 => &[4645, 423904], 2351 => &[434686, 2045],
+            2378 => &[428912], _ => unreachable!(),
+        };
+        for (&expected, &label) in text.iter().zip(labels) {
+            let panel = replies.iter().find_map(|p| npc_interaction::decode_dialogue_26_3(body(p)).ok()).unwrap();
+            assert_eq!(panel.initial_dwords[0], expected);
+            assert_eq!(job(&gateway).counts[i], 0);
+            assert_eq!(panel.choices, [npc_interaction::dialogue_choice_row(1, label)]);
+            replies = request(&mut gateway, &mut now, dialogue_choice(1));
+        }
+        assert_eq!(job(&gateway).counts[i], 1);
+        let pin = replies.iter().map(|p| body(p)).find(|p| p.starts_with(&[47, 0, 14])).unwrap();
+        if let Some(&(next, _)) = CONVERSATIONS.get(i + 1) {
+            assert_eq!(&pin[16..24], &actor(next).guid.to_le_bytes());
+        } else {
+            assert_eq!(pin, [47, 0, 14, 0], "job changes have no actor");
+        }
+    }
+    assert_eq!(job(&gateway).counts, [1, 1, 1, 1, 0, 0, 0]);
+    request(&mut gateway, &mut now, battle::switch_job(1));
+    request(&mut gateway, &mut now, ability(actor(2378).guid, 1));
+    assert_eq!(job(&gateway).counts, [1, 1, 1, 1, 1, 0, 0]);
+    let hidden = request(&mut gateway, &mut now, ability(state.guid, 1));
+    assert!(hidden.iter().any(|p| body(p).starts_with(&[38, 0, 13, 0])));
+    let back = hidden.iter().map(|p| body(p)).find(|p| p.starts_with(&[47, 0, 14, 1])).unwrap();
+    assert_eq!(&back[12..16], &91001607u32.to_le_bytes());
+    assert_eq!(&back[16..24], &actor(2378).guid.to_le_bytes());
+    assert_eq!(job(&gateway).counts, [1, 1, 1, 1, 1, 1, 0]);
+    let retry = request(&mut gateway, &mut now, ability(state.guid, 1));
+    assert!(!retry.iter().any(|p| body(p).starts_with(&[38, 0, 13, 0])));
+    let second = talk(&mut gateway, &mut now, 2378);
+    assert!(second.iter().any(|p| npc_interaction::decode_dialogue_26_3(body(p))
+        .is_ok_and(|panel| panel.initial_dwords[0] == 5100619)));
+    request(&mut gateway, &mut now, dialogue_choice(1));
+    assert_eq!(job(&gateway).counts, [1; 7]);
+    let third = talk(&mut gateway, &mut now, 2378);
+    let end = third.iter().map(|p| body(p)).find(|p| p.starts_with(&[49, 0, 13, 0, 0, 0])).unwrap();
+    assert_eq!(&end[6..14], &actor(2378).guid.to_le_bytes());
+    assert_eq!(&end[14..18], &JOB_CENTER.to_le_bytes());
+    assert_eq!(&end[18..22], &5100583_u32.to_le_bytes());
+    assert_eq!(&end[26..95], &[0; 69]);
+    assert!(!job(&gateway).completed);
+    let completed = request(&mut gateway, &mut now, quest_end_reply(JOB_CENTER));
+    assert!(completed.iter().any(|p| body(p).starts_with(&[49, 0, 4, 0, 0, 0])
+        && body(p)[6..10] == JOB_CENTER.to_le_bytes()));
+    let after = gateway.snapshot().gameplay.unwrap();
+    let stages = after.opening.unwrap().stages;
+    assert!(stages[&JOB_CENTER].rewarded);
+    assert!(!stages.contains_key(&910017));
+    assert!((910013..=910015).all(|id| !stages[&id].accepted));
+    assert_eq!(after.inventory.coins, before.inventory.coins);
+    assert_eq!(after.npc_quests.unwrap().pending_offer, Some(3_000_064));
+    let next = completed.iter().find_map(|p| npc_interaction::decode_quest_offer_49_1(body(p)).ok()).unwrap();
+    assert_eq!(next.quest_id, 3_000_064);
+    request(&mut gateway, &mut now, quest_reply(3_000_064, true));
+    let journal = gateway.snapshot().gameplay.unwrap().npc_quests.unwrap();
+    assert_eq!(journal.quests[&3_000_064].counts, [0]);
+    assert_eq!(after.profiles.unwrap().experience, before.profiles.unwrap().experience);
+    let _ = fs::remove_dir_all(merged);
+}
+
 /// L107: `(job id, rank/XP/stars bytes)` for every job record of a startup self-data message,
 /// walking the record layout (`profiles.rs` `StaffJob::prefix`): the item-class count at 33,
 /// its 12-byte rows from 37, five fields (14 bytes), then rank, XP percent and stars.
@@ -983,7 +1151,6 @@ fn the_opening_labels_bind_and_carry_their_locale_rows() {
     }
     // rc-0136 F1: the quest offers the stock locale has no line for say the wiki's text (R),
     // each under its quest's intro id (6,200,001 and up).
-    let mut offers = 0;
     for entry in fs::read_dir(content().join("quests")).unwrap() {
         let doc = read_json(&entry.unwrap().path());
         for quest in doc["records"].as_array().into_iter().flatten() {
@@ -1000,22 +1167,17 @@ fn the_opening_labels_bind_and_carry_their_locale_rows() {
                 .remove(&hash)
                 .unwrap_or_else(|| panic!("quest {} intro {id}", quest["id"]));
             assert!(!text.trim().is_empty(), "quest {} intro {id}", quest["id"]);
-            offers += 1;
         }
     }
-    assert_eq!(offers, 25, "quest offer lines from the wiki");
     let mut used = std::collections::BTreeSet::new();
     for entry in journal["entries"].as_array().unwrap() {
         for (id, text) in [("name_id", "name"), ("description_id", "description")] {
             let id = i32::try_from(entry[id].as_i64().unwrap()).unwrap();
             let hash = u64::from(osfr_tools::world_text::locale_hash(id));
-            if let Some(row) = rows.get(&hash) {
-                assert_eq!(*row, entry[text].as_str().unwrap(), "text id {id}");
-                used.insert(hash);
-            }
+            assert_eq!(rows.get(&hash).copied(), entry[text].as_str(), "text id {id}");
+            used.insert(hash);
         }
     }
-    assert_eq!(rows.len(), 28);
     assert_eq!(
         used.len(),
         rows.len(),

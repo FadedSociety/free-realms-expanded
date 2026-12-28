@@ -41,6 +41,8 @@ const UNISEX_SHARD: i32 = 75_665;
 
 fn fixture(reward: &[i32]) -> Fixture {
     let fixture = Fixture::for_character(CHARACTER);
+    // Merigold offers Introduce Yourself before Ranger Requisition on a fresh character.
+    fixture.patch_quest("adventurer.json", 3_000_020, |quest| quest["enabled"] = json!(false));
     fixture.patch_quest("chef.json", RANGER_REQUISITION, |quest| {
         let template = quest["rewards"][0]["items"][0].clone();
         assert_eq!(template["definition_id"], UNISEX_SHARD);
@@ -110,10 +112,12 @@ fn turn_in(game: &mut Gameplay) -> [u32; 3] {
         character_at_for(CHARACTER, zone, position)
     };
     let (merigold, ricardo) = (at(MERIGOLD), at(RICARDO));
-    offer(game, &merigold, MERIGOLD, RANGER_REQUISITION, 7_000);
+    let offered = offer(game, &merigold, MERIGOLD, RANGER_REQUISITION, 7_000);
+    let packet = offered.replies.iter().find(|packet| packet.starts_with(&[49, 0, 1, 0])).unwrap();
+    let card = osfr_tools::npc_interaction::decode_quest_offer_49_1(packet).unwrap();
     accept(game, &merigold, RANGER_REQUISITION, 7_010);
     talk_step(game, &ricardo, RICARDO, 7_020, "Chef: Ranger Requisition");
-    release_end_screen(
+    let end = release_end_screen(
         game,
         &ricardo,
         RANGER_REQUISITION,
@@ -135,6 +139,13 @@ fn turn_in(game: &mut Gameplay) -> [u32; 3] {
         QuestStatus::Completed
     );
     let after = ids.map(|id| owned(game, id));
+    let body = &card.reward_bundle_body;
+    assert_eq!(end.get(26..26 + body.len()), Some(body.as_slice()));
+    let shown = u32::from_le_bytes(body[61..65].try_into().unwrap()) as usize;
+    let previews = end[91..91 + 42 * shown].chunks_exact(42)
+        .map(|row| i32::from_le_bytes(row[21..25].try_into().unwrap()));
+    assert!(previews.eq(ids.into_iter().enumerate()
+        .filter_map(|(i, id)| (after[i] > before[i]).then_some(id))));
     [0, 1, 2].map(|i| after[i] - before[i])
 }
 

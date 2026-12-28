@@ -599,6 +599,7 @@
     "wheel_coins": 97
   },
   "source": [
+    {"kind": "reconstructed", "evidence": "(R) Fight 14023 needs one native load of sg_mugworts_hollow with this roster. Server replay does not verify client rendering."},
     {
       "kind": "client",
       "evidence": "Global.Text: 5704 title, 91647 card, 16174 main, 140172 bonus group; 76355 is the available imperative equivalent of the filmed bonus. 419737 warning, 419738 spirit call, 419740–41 retreat, 91191–93 farewell. Models.txt 512 fairy_druidmugwort_m.adr: com_cast_03 (1113), emo_talk_neutral_short/long (3104/3106)."

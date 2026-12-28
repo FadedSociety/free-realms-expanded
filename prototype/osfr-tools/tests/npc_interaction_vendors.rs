@@ -16,7 +16,7 @@ fn inventory_content_dir() -> PathBuf {
         .map(PathBuf::from)
         .unwrap_or_else(|| {
             PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-                .join("../../../lab/reports/round70-native-20261016T061000Z/content")
+                .join("data/release")
         })
 }
 
@@ -198,11 +198,14 @@ fn vendor_stock_is_loadable_and_supported_by_content_evidence() {
             unresolved_keys.insert(npc_id),
             "duplicate unresolved vendor {npc_id}"
         );
-        assert!(
-            npc_roles
-                .get(&npc_id)
-                .is_some_and(|roles| roles.contains("vendor"))
-        );
+        // The historical inventory survey includes retired counters. A former seller
+        // may remain as a quest giver but must not also have a live stock record.
+        let roles = npc_roles.get(&npc_id).expect("surveyed NPC still has a source row");
+        if !roles.contains("vendor") {
+            assert!(!vendor_keys.contains(&npc_id));
+            assert!(vendor_data["retired_vendors"].as_array().unwrap().iter().any(|r|
+                r["npc_id"].as_u64() == Some(npc_id) && r["retirement"].as_str().is_some_and(|s| !s.is_empty())));
+        }
         assert!(
             row["reason"]
                 .as_str()

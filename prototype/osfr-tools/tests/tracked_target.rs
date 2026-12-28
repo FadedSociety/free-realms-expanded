@@ -30,7 +30,7 @@ fn objective(id: u32, kind: ObjectiveKind) -> QuestObjective {
 /// unknown. The field kind also fights in that battle (930050 is in 12350's roster), and
 /// one other kind fights only in battle 96.
 fn with_places<R>(f: impl FnOnce(&Places) -> R) -> R {
-    let npc = |id: u64| (id == NPC).then_some([-1909.5, -44.4, 462.8]);
+    let npc = |id: u64| (id == NPC).then_some((NPC, 0, [-1909.5, -44.4, 462.8]));
     let enemy = |kind: u32, starter: Option<u64>| (kind == ENEMY_KIND && starter.is_none()).then_some((ENEMY_GUID, [-1971.4, -34.5, 539.8]));
     let poi = |id: u32| (id == POI).then_some((5, [10.0, 2.0, -30.0]));
     let battle = |id: u32| (id == BATTLE).then_some((MARKER_GUID, MARKER));
@@ -282,16 +282,16 @@ fn only_the_selected_quests_open_objectives_are_tracked() {
     with_places(|places| {
         // The first open objective with a place wins; the unlocated one is skipped.
         assert_eq!(
-            tracked_pin(Some(3_000_021), &open, 0, places),
-            Some(pin(2, NPC, 0, [-1909.5, -44.4, 462.8]))
+            tracked_pin(Some(3_000_021), &open, 0, places, |_, _| None),
+            Some((pin(2, NPC, 0, [-1909.5, -44.4, 462.8]), 0))
         );
         // No selected quest, or a selection with no open objectives (forged, another
         // player's, not active, finished): nothing.
-        assert_eq!(tracked_pin(None, &open, 0, places), None);
-        assert_eq!(tracked_pin(Some(3_000_021), &[], 0, places), None);
+        assert_eq!(tracked_pin(None, &open, 0, places, |_, _| None), None);
+        assert_eq!(tracked_pin(Some(3_000_021), &[], 0, places, |_, _| None), None);
         // Only an objective with no place at all: nothing, not a guess.
         assert_eq!(
-            tracked_pin(Some(3_000_021), &[&done_first], 0, places),
+            tracked_pin(Some(3_000_021), &[&done_first], 0, places, |_, _| None),
             None
         );
     });
@@ -301,8 +301,8 @@ fn only_the_selected_quests_open_objectives_are_tracked() {
 fn a_place_in_another_zone_is_not_pinned() {
     let reach = objective(3, ObjectiveKind::ReachPoi { poi_id: POI });
     with_places(|places| {
-        assert_eq!(tracked_pin(Some(9), &[&reach], 0, places), None);
-        assert!(tracked_pin(Some(9), &[&reach], 5, places).is_some());
+        assert_eq!(tracked_pin(Some(9), &[&reach], 0, places, |_, _| None), None);
+        assert!(tracked_pin(Some(9), &[&reach], 5, places, |_, _| None).is_some());
     });
 }
 

@@ -23,10 +23,15 @@ static NEXT: AtomicU64 = AtomicU64::new(0);
 
 struct Fixture {
     directory: PathBuf,
+    game_id: i32,
 }
 
 impl Fixture {
     fn new(spec: &Type8BoardSpec) -> Self {
+        Self::for_game(MINING_GAME_ID, spec)
+    }
+
+    fn for_game(game_id: i32, spec: &Type8BoardSpec) -> Self {
         let directory = std::env::temp_dir().join(format!(
             "osfr-mining-{}-{}",
             std::process::id(),
@@ -35,7 +40,7 @@ impl Fixture {
         fs::create_dir(&directory).unwrap();
         let content = json!({
             "schema_version": 1,
-            "game_id": MINING_GAME_ID,
+            "game_id": game_id,
             "profile_id": PROFILE,
             "name_id": 7910,
             "description_id": 7911,
@@ -47,14 +52,14 @@ impl Fixture {
             serde_json::to_vec(&content).unwrap(),
         )
         .unwrap();
-        Self { directory }
+        Self { directory, game_id }
     }
 
     fn load(&self, state: Option<Type8State>) -> Type8Engine {
         Type8Engine::load(
             &self.directory,
             "mining.json",
-            MINING_GAME_ID,
+            self.game_id,
             FIRST_INSTANCE,
             state,
         )
@@ -189,7 +194,7 @@ fn text_with<'a>(outcome: &'a Type8Outcome, prefix: &'a str) -> Option<String> {
 }
 
 fn enter_playing(engine: &mut Type8Engine) {
-    let id = FIRST_INSTANCE;
+    let id = engine.state().next_instance_id;
     engine.begin(PROFILE).unwrap();
     engine.handle(&header(5, id, -1)).unwrap();
     engine.handle(&client_payload(id, "OnConnectMsg")).unwrap();
@@ -563,6 +568,106 @@ fn collectable_fall_updates_goal_progress_and_reaching_quota_stops_the_level() {
         engine.state().active.as_ref().unwrap().collected,
         vec![2, 2]
     );
+}
+
+#[test]
+fn rich_gold_shows_agate_first_but_still_requires_gold_after_reload() {
+    let directory = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content");
+    let shipped = Type8Engine::load(&directory, "mining.json", MINING_GAME_ID, FIRST_INSTANCE, None).unwrap();
+    let game = mining::RICH_GOLD_MINING_GAME_ID;
+    let mut board = shipped.spec_for(Some(game)).unwrap().clone();
+    // This single-board fixture has no power-up table. Put one of each
+    // drop on a known exit while keeping the shipped cart and goal mapping.
+    board.powerup_percent = 0;
+    let width = board.width;
+    let mut drops = board.shape.iter().enumerate().filter_map(|(i, &cell)| {
+        (cell == 4).then(|| i - width)
+    });
+    let gem = drops.next().unwrap();
+    let ore = drops.next().unwrap();
+    board.shape[gem] = -708;
+    board.shape[ore] = -610;
+    let fixture = Fixture::for_game(game, &board);
+    let mut engine = fixture.load(None);
+    let msg = |s| client_payload(FIRST_INSTANCE, s);
+    engine.begin(PROFILE).unwrap();
+    engine.handle(&header(5, FIRST_INSTANCE, -1)).unwrap();
+    engine.handle(&msg("OnConnectMsg")).unwrap();
+    engine.handle(&msg("OnStartGameMsg")).unwrap();
+    let level = engine.handle(&msg("OnStartLevelMsg")).unwrap();
+    let carts: Vec<_> = texts(&level).into_iter().filter(|t| t.starts_with("OnQuotaInitMsg")).collect();
+    assert_eq!(carts, ["OnQuotaInitMsg\t0\t708\t0\t1\t909", "OnQuotaInitMsg\t1\t610\t5\t1\t909"]);
+    let fall = |pos: usize| {
+        client_payload(FIRST_INSTANCE, &format!("OnLevelEventMsg\t50\t{}\t{}", pos % width, pos / width))
+    };
+    let agate = engine.handle(&fall(gem)).unwrap();
+    assert!(has_text(&agate, "OnQuotaUpdateMsg\t0\t1\t0\t1"));
+    let mut resumed = fixture.load(Some(engine.state().clone()));
+    assert_eq!(resumed.state().active.as_ref().unwrap().collected, [0, 1]);
+    let gold = resumed.handle(&fall(ore)).unwrap();
+    assert!(has_text(&gold, "OnQuotaUpdateMsg\t1\t1\t5\t1"));
+    assert_eq!(resumed.state().active.as_ref().unwrap().collected, [1, 1]);
+}
+
+#[test]
+fn ambiguous_or_missing_quota_slots_refuse_the_board() {
+    for index in [-1, 0, 2] {
+        let board = spec(empty_rows(), vec![goal(0, ORE, 1, 1), goal(index, ORE_TWO, 1, 1)]);
+        let fixture = Fixture::new(&board);
+        assert!(Type8Engine::load(&fixture.directory, "mining.json", MINING_GAME_ID, FIRST_INSTANCE, None).is_err());
+    }
+}
+
+#[test]
+fn timed_ore_keeps_extra_drops_until_expiry_and_pays_once() {
+    const GEM: u16 = 704;
+    let mut rows = empty_rows();
+    rows[0].fill(-401); // A legal move remains after each fall.
+    rows[7][..3].copy_from_slice(&[-i32::from(ORE), -i32::from(GEM), -i32::from(ORE)]);
+    let mut board = spec_with(
+        rows,
+        vec![goal(0, ORE, 1, 1), goal(1, GEM, 0, 1)],
+        vec![
+            Type8Output { value: ORE, definition_id: ORE_DEFINITION, cluster_quantity: 1 },
+            Type8Output { value: GEM, definition_id: 2752, cluster_quantity: 1 },
+        ],
+    );
+    board.collectable = vec![ORE, GEM];
+    board.tiles.push(mining::Type8Kind { value: GEM, category: 700, icon_id: 909 });
+    let fixture = Fixture::for_game(COPPER_MINING_GAME_ID, &board);
+    let mut engine = fixture.load(None);
+    enter_playing(&mut engine);
+    let msg = |s| client_payload(FIRST_INSTANCE, s);
+    let quota = engine.handle(&msg("OnLevelEventMsg\t50\t3\t10")).unwrap();
+    assert!(has_text(&quota, "OnQuotaUpdateMsg\t0\t1\t1\t1"));
+    assert!(!has_text(&quota, "OnStopLevel"));
+    assert!(!engine.handle(&msg("OnNextLevelMsg")).unwrap().changed);
+    let gem = engine.handle(&msg("OnLevelEventMsg\t50\t4\t10")).unwrap();
+    assert!(has_text(&gem, "OnLevelEventMsg\t21\t2000\t1"));
+    let extra = engine.handle(&msg("OnLevelEventMsg\t50\t5\t10")).unwrap();
+    assert!(has_text(&extra, "OnQuotaUpdateMsg\t0\t2\t1\t1"));
+    assert_eq!(engine.state().active.as_ref().unwrap().score, 3_000);
+    let duration = board.duration_seconds * 1000;
+    engine.tick(duration - 1).unwrap();
+    assert_eq!(engine.state().active.as_ref().unwrap().phase, Type8Phase::Playing);
+    let stop = engine.tick(1).unwrap();
+    assert_eq!(texts(&stop), ["OnActiveMsg\tfalse", "OnStopLevel\t1\ttrue"]);
+    assert!(stop.transaction.is_none());
+    let win = engine.handle(&msg("OnNextLevelMsg")).unwrap();
+    assert_eq!(win.transaction.unwrap().grants, [(ORE_DEFINITION, 2), (2752, 1)]);
+    assert!(engine.handle(&msg("OnNextLevelMsg")).unwrap().transaction.is_none());
+    let over = engine.handle(&msg("FRServer_GameOver")).unwrap();
+    assert_eq!(over.replies[0][24..28], 3_000_i32.to_le_bytes());
+    assert!(engine.handle(&msg("FRServer_GameOver")).unwrap().replies.is_empty());
+    engine.handle(&msg("FRServer_GameClose")).unwrap();
+
+    enter_playing(&mut engine);
+    assert!(!engine.handle(&msg("OnLevelEventMsg\t50\t3\t10")).unwrap().changed);
+    let lost = engine.tick(duration).unwrap();
+    assert_eq!(texts(&lost), ["OnActiveMsg\tfalse", "OnStopLevel\t1\tfalse"]);
+    let late = engine.handle(&client_payload(FIRST_INSTANCE + 1, "OnNextLevelMsg")).unwrap();
+    assert!(!late.completed && late.transaction.is_none());
+    assert_eq!(engine.state().completed, 1);
 }
 
 #[test]

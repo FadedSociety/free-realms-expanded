@@ -22,8 +22,8 @@
 //!   `u64` at `@0x29..` the four leading racer guids in order. The local racer's card is read from its
 //!   own `33/14`: the top three from the guid list, the rest from `i32 @0x08` (`00ba1ea0`).
 //! * the live server sent all eight racers' `33/14` in place order about every 50 ms.
-//! * the results board lists a racer only once `laps >= lap limit`, ordered by laps, then total time
-//!   (`00b9abe0`, `00ba2700`, Lua `RaceResults`).
+//! * `00ce3330` publishes the racer's Finished flag when `laps >= lap limit`; the board
+//!   also lists unfinished racers (`00ba2700`, Lua `ScoreScreen`, tYpKJNMh5Ns 03:18).
 //!
 //! RECONSTRUCTED (R) here, all tunable in `kart_ai.json`: the AI follows the track's ordered gate
 //! waypoints as a closed loop at `loop length / lap_seconds * pace`; a racer starts on its grid slot
@@ -234,7 +234,7 @@ impl KartAi {
         let Some(GateRule::Coverage { finish_gate, min_gates }) = race.gate_rule else {
             return Err(bad());
         };
-        if order.len() < (min_gates as usize).max(3) || !order.contains(&finish_gate) {
+        if order.len() < (min_gates as usize + 1).max(3) || !order.contains(&finish_gate) {
             return Err(bad());
         }
         let mut seen = [false; crate::kart_service::MAX_GATES];
@@ -760,6 +760,10 @@ impl AiField {
             None => (self.p_local, self.p_local.min(self.total)),
         };
         rows.push((Who::Local, key, p));
+        // Start with the local racer for an exact finish tie, as in placement().
+        if self.finished.is_some() {
+            rows.rotate_right(1);
+        }
         // Descending key; the slot orders ties so the board is stable.
         rows.sort_by(|a, b| b.1.partial_cmp(&a.1).unwrap_or(std::cmp::Ordering::Equal));
         rows
@@ -1394,40 +1398,39 @@ impl AiField {
         (out, board_due)
     }
 
-    /// The local racer closed its last lap at `now_ms`: every AI's final `33/14` (an AI still
-    /// driving shows its projected total at free pace from here), and the local place
-    /// (1-based) with whether it beat the row's rival.
+    /// Freeze the local result once. The waiting board still shows unfinished racers'
+    /// completed laps (P2SusMJ2_tQ 02:50, tYpKJNMh5Ns 03:18), not their future totals.
     pub fn finish(&mut self, now_ms: u64, local_guid: u64) -> (Vec<Vec<u8>>, u8, Option<bool>) {
+        if let Some(done) = self.finished {
+            return (Vec::new(), done.place, self.beat_rival());
+        }
         self.advance(now_ms);
         let elapsed_ms = self.started_ms.map_or(0, |s| now_ms.saturating_sub(s));
-        self.finished = Some(LocalFinish {
-            at_ms: elapsed_ms,
-            place: 0,
-        });
         let local_s = elapsed_ms as f64 / 1000.0;
-        let ahead: Vec<usize> = (0..self.racers.len())
-            .filter(|i| self.finish_s(&self.racers[*i]) < local_s)
-            .collect();
-        let place = ahead.len() as u8 + 1;
-        let beat = self
-            .racers
-            .iter()
-            .find(|r| r.rival)
-            .map(|rival| self.finish_s(rival) >= local_s);
-        if let Some(done) = &mut self.finished {
-            done.place = place;
+        let place = self.racers.iter().filter(|r| self.finish_s(r) < local_s).count() as u8 + 1;
+        self.finished = Some(LocalFinish { at_ms: elapsed_ms, place });
+        (self.board_frames(now_ms, local_guid), place, self.beat_rival())
+    }
+
+    /// (R) At the end of the hold, complete outstanding rows at their projected free pace.
+    pub(crate) fn remaining_results(&self, local_guid: u64) -> Vec<Vec<u8>> {
+        let Some(done) = self.finished else { return Vec::new() };
+        if usize::from(done.place) > self.racers.len() {
+            return Vec::new();
         }
-        // Final order: finish time, the local racer among them.
-        let mut order: Vec<(Who, f64)> = (0..self.racers.len())
-            .map(|i| (Who::Ai(i), self.finish_s(&self.racers[i])))
-            .collect();
+        let local_s = done.at_ms as f64 / 1000.0;
+        let mut order = Vec::with_capacity(self.racers.len() + 1);
         order.push((Who::Local, local_s));
-        order.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
+        order.extend(self.racers.iter().enumerate().map(|(i, r)| (Who::Ai(i), self.finish_s(r))));
+        order.sort_by(|a, b| a.1.total_cmp(&b.1));
         let leaders: [u64; 4] =
             std::array::from_fn(|i| order.get(i).map_or(0, |r| self.guid_of(r.0, local_guid)));
         let mut out = Vec::new();
-        for (place, (who, _)) in order.iter().enumerate() {
+        for (place, (who, finish)) in order.iter().enumerate() {
             let Who::Ai(i) = *who else { continue };
+            if *finish <= local_s {
+                continue;
+            }
             let r = &self.racers[i];
             let (best, total, clock) = self.times(r, local_s, true);
             out.push(self.ai_progress(
@@ -1442,7 +1445,7 @@ impl AiField {
                 leaders,
             ));
         }
-        (out, place, beat)
+        out
     }
 
     /// The local racer's place (1-based) once it has finished.
@@ -1459,27 +1462,11 @@ impl AiField {
 
     /// Applies the field's place to the local racer's `33/14`.
     pub fn apply_local(&self, payload: &mut ProgressPayload, now_ms: u64) {
-        let board = match self.finished {
-            Some(done) => {
-                let local_s = done.at_ms as f64 / 1000.0;
-                let mut order: Vec<(Who, f64)> = (0..self.racers.len())
-                    .map(|i| (Who::Ai(i), self.finish_s(&self.racers[i])))
-                    .collect();
-                order.push((Who::Local, local_s));
-                order.sort_by(|a, b| a.1.partial_cmp(&b.1).unwrap_or(std::cmp::Ordering::Equal));
-                let leaders = std::array::from_fn(|i| {
-                    order.get(i).map_or(0, |r| self.guid_of(r.0, payload.racer_guid))
-                });
-                LocalBoard {
-                    slot: i32::from(done.place) - 1,
-                    gap_m: 0.0,
-                    remaining_m: 0.0,
-                    clock_s: (local_s - self.local_lap_start_s).max(0.0) as f32,
-                    leaders,
-                }
-            }
-            None => self.local_board(now_ms, payload.racer_guid),
-        };
+        // Use the same order as the other seven rows at the local crossing.
+        let at = self.finished.map_or(now_ms, |done| {
+            self.started_ms.unwrap_or(0).saturating_add(done.at_ms)
+        });
+        let board = self.local_board(at, payload.racer_guid);
         payload.slot = board.slot;
         payload.unknown_0c_bits = board.gap_m.to_bits();
         payload.unknown_10_bits = board.remaining_m.to_bits();

@@ -16,10 +16,10 @@
 //!   down, and the player has to remember it.
 //! - Whoever takes every treasure of the other side wins.
 //!
-//! Reconstructed (R), all in `treasure_war.json`: the hand of four, the deck size, colour and
-//! power of every card no footage shows, that a played card is discarded and replaced, that the
-//! discards are reshuffled when the deck runs out, that a tie against a treasure leaves it, the
-//! round cap (more treasures taken wins, level is nobody's win), and the opponents' skill.
+//! A tied duel ends the round; a tied attack leaves the treasure safe (JYoSoRzyLrI 238–240s,
+//! 394–396s). The rules panel and a four-card hand are visible in u81ExQEeINs 188s and
+//! JYoSoRzyLrI 192s. Reconstructed (R): the deck size, unfilmed colours and powers, discard and
+//! replacement, reshuffling when the deck runs out, the round cap and the opponents' skill.
 //! Client text 432006 names the colour wheel the other way round; the rules panel and a filmed
 //! duel (blue 6 beating red 4) agree with each other, so they win.
 use crate::power_ups::Rng;
@@ -78,6 +78,9 @@ pub struct Card {
     pub name_id: u32,
     pub color: Color,
     pub power: u8,
+    /// Added in play for each treasure the opponent has taken from this card's owner.
+    #[serde(default)]
+    pub power_per_lost_treasure: u8,
     pub evidence: Evidence,
 }
 
@@ -205,7 +208,14 @@ impl Content {
         }
         let mut seen = BTreeSet::new();
         for card in &self.cards {
-            if card.id == 0 || card.name_id == 0 || card.power > MAX_POWER || !seen.insert(card.id)
+            // The final lost treasure ends play. Every earlier power must fit a card token.
+            let peak = u16::from(card.power)
+                + u16::from(card.power_per_lost_treasure) * (self.treasures - 1) as u16;
+            if card.id == 0
+                || card.name_id == 0
+                || card.power > MAX_POWER
+                || peak > u16::from(u8::MAX)
+                || !seen.insert(card.id)
             {
                 return Err(invalid("invalid treasure war card"));
             }
@@ -226,7 +236,7 @@ impl Content {
 enum Phase {
     /// Each seat's pick, face down until both are in.
     Choose([Option<Card>; 2]),
-    /// The duel's winner picks a treasure; both played cards stay on the table.
+    /// The winner picks a treasure. Keep both base cards for the discard.
     Attack { attacker: usize, cards: [Card; 2] },
     /// `None` when the round cap ended it level.
     Over(Option<usize>),
@@ -246,6 +256,22 @@ struct Side {
     hand: Vec<Card>,
     discard: Vec<Card>,
     treasures: Vec<Treasure>,
+}
+
+impl Side {
+    fn lost(&self) -> usize {
+        self.treasures.iter().filter(|treasure| treasure.taken).count()
+    }
+
+    // Keep the printed value in the hand, deck, discard and treasure row. The same card
+    // can come back later, when its owner has lost more treasures.
+    fn in_play(&self, mut card: Card) -> Card {
+        if card.power_per_lost_treasure != 0 {
+            let bonus = card.power_per_lost_treasure.saturating_mul(self.lost() as u8);
+            card.power = card.power.saturating_add(bonus);
+        }
+        card
+    }
 }
 
 /// One seat's message, for whoever sits there.
@@ -320,8 +346,7 @@ impl Match {
 
     /// Treasures `seat` has taken.
     pub fn taken_by(&self, seat: usize) -> usize {
-        let theirs = &self.sides[1 - seat % 2].treasures;
-        theirs.iter().filter(|treasure| treasure.taken).count()
+        self.sides[1 - seat % 2].lost()
     }
 
     /// Everything `seat` may see, enough for its movie to draw the table from nothing.
@@ -354,20 +379,27 @@ impl Match {
             return Some(out);
         };
         let cards = [first, second];
-        match first.duel(&second) {
-            Ordering::Equal => {
-                for to in [0, 1] {
-                    out.push((to, duel_text(cards[to], cards[1 - to], 3)));
-                }
-                self.end_round(cards, &mut out);
-            }
-            order => {
-                let attacker = usize::from(order == Ordering::Less);
-                self.phase = Phase::Attack { attacker, cards };
-                for to in [0, 1] {
-                    self.say_duel(&mut out, to);
-                    self.say_phase(&mut out, to);
-                }
+        let first = self.sides[0].in_play(first);
+        let second = self.sides[1].in_play(second);
+        let (left, right) = match first.duel(&second) {
+            Ordering::Equal => (3, 3),
+            Ordering::Greater => (1, 2),
+            Ordering::Less => (2, 1),
+        };
+        out.push((0, duel_text(first, second, left)));
+        out.push((1, duel_text(second, first, right)));
+        if left == 3 {
+            self.end_round(cards, &mut out);
+        } else {
+            self.phase = Phase::Attack {
+                attacker: usize::from(right == 1),
+                cards,
+            };
+            // The movie pauses on the reveal. Only the winning card remains when the
+            // treasure prompt appears (JYoSoRzyLrI 206–216s).
+            for to in [0, 1] {
+                self.say_duel(&mut out, to);
+                self.say_phase(&mut out, to);
             }
         }
         Some(out)
@@ -380,17 +412,20 @@ impl Match {
             return None;
         };
         let defender = 1 - attacker;
-        let treasure = self.sides[defender].treasures.get_mut(slot)?;
+        let treasure = self.sides[defender].treasures.get(slot)?;
         if seat != attacker || treasure.taken {
             return None;
         }
-        let taken = cards[attacker].duel(&treasure.card) == Ordering::Greater;
+        let guardian = self.sides[defender].in_play(treasure.card);
+        let taken = self.sides[attacker].in_play(cards[attacker]).duel(&guardian)
+            == Ordering::Greater;
+        let treasure = &mut self.sides[defender].treasures[slot];
         treasure.taken = taken;
         treasure.seen |= !taken;
         let flip = |mine: u8| {
             format!(
                 "TW_Flip\t{mine}\t{slot}\t{}\t{}",
-                treasure.card.token(),
+                guardian.token(),
                 u8::from(taken)
             )
         };
@@ -403,6 +438,7 @@ impl Match {
             self.phase = Phase::Over(Some(attacker));
             for to in [0, 1] {
                 self.say_board(&mut out, to);
+                self.say_duel(&mut out, to);
                 self.say_phase(&mut out, to);
             }
         } else {
@@ -464,19 +500,21 @@ impl Match {
         out.push((seat, format!("TW_Board\t{mine}\t{theirs}")));
     }
 
-    /// The two duel slots: the seat's own card, then the other's, which is `?` until both are in.
+    /// Both picks stay face down until the reveal (Uq1xKk0lLII 34–36s).
     fn say_duel(&self, out: &mut Vec<Said>, seat: usize) {
         let text = match self.phase {
             Phase::Choose(picks) => {
-                let mine = picks[seat].map_or("-".into(), |card| card.token());
-                let theirs = if picks[1 - seat].is_some() { "?" } else { "-" };
-                format!("TW_Duel\t{mine}\t{theirs}\t0")
+                let backs = picks.map(|pick| if pick.is_some() { "?" } else { "-" });
+                format!("TW_Duel\t{}\t{}\t0", backs[seat], backs[1 - seat])
             }
-            Phase::Attack { attacker, cards } => duel_text(
-                cards[seat],
-                cards[1 - seat],
-                if attacker == seat { 1 } else { 2 },
-            ),
+            Phase::Attack { attacker, cards } => {
+                let winner = self.sides[attacker].in_play(cards[attacker]).token();
+                if attacker == seat {
+                    format!("TW_Duel\t{winner}\t-\t0")
+                } else {
+                    format!("TW_Duel\t-\t{winner}\t0")
+                }
+            }
             Phase::Over(_) => "TW_Duel\t-\t-\t0".into(),
         };
         out.push((seat, text));
@@ -496,13 +534,13 @@ impl Match {
         out.push((seat, format!("TW_Phase\t{name}\t{text_id}\t{score}")));
     }
 
-    /// The computer's moves for `seat`, as long as the game waits on it. It reads nothing a
-    /// player in that seat could not see.
+    /// The computer's moves for `seat` in this round. It reads nothing a player in that
+    /// seat could not see, and does not pre-play the next round's card.
     pub fn play_computer(&mut self, seat: usize, skill: u8) -> Vec<Said> {
         let mut out = Vec::new();
         loop {
             let said = match self.phase {
-                Phase::Choose(picks) if picks[seat].is_none() => {
+                Phase::Choose(picks) if out.is_empty() && picks.get(seat) == Some(&None) => {
                     let slot = self.computer_card(seat, skill);
                     self.play(seat, slot)
                 }
@@ -525,32 +563,33 @@ impl Match {
     }
 
     fn computer_card(&mut self, seat: usize, skill: u8) -> usize {
-        let hand = &self.sides[seat].hand;
-        let set = &self.content.cards;
-        let beaten = |card: &Card| {
-            set.iter()
-                .filter(|other| card.duel(other) == Ordering::Greater)
+        let side = &self.sides[seat];
+        let hand = &side.hand;
+        let beaten = |card: Card| {
+            self.content.cards.iter()
+                .filter(|other| card.duel(&self.sides[1 - seat].in_play(**other)) == Ordering::Greater)
                 .count()
         };
         let best = match skill {
             0 => None,
-            1 => (0..hand.len()).max_by_key(|slot| hand[*slot].power),
-            _ => (0..hand.len()).max_by_key(|slot| beaten(&hand[*slot])),
+            1 => (0..hand.len()).max_by_key(|slot| side.in_play(hand[*slot]).power),
+            _ => (0..hand.len()).max_by_key(|slot| beaten(side.in_play(hand[*slot]))),
         };
         let count = hand.len();
         best.unwrap_or_else(|| self.pick(count))
     }
 
     fn computer_treasure(&mut self, seat: usize, skill: u8, card: Card) -> usize {
-        let theirs = &self.sides[1 - seat].treasures;
+        let card = self.sides[seat].in_play(card);
+        let theirs = &self.sides[1 - seat];
         let open = |keep: &dyn Fn(&Treasure) -> bool| -> Vec<usize> {
-            let slots = theirs.iter().enumerate();
+            let slots = theirs.treasures.iter().enumerate();
             slots
                 .filter(|(_, treasure)| !treasure.taken && keep(treasure))
                 .map(|(slot, _)| slot)
                 .collect()
         };
-        let beats = |treasure: &Treasure| card.duel(&treasure.card) == Ordering::Greater;
+        let beats = |treasure: &Treasure| card.duel(&theirs.in_play(treasure.card)) == Ordering::Greater;
         // A remembered treasure it can beat, else one it has not seen, else any.
         let mut choices = Vec::new();
         if skill > 0 {
@@ -597,6 +636,7 @@ pub(super) mod tests {
             name_id: 1,
             color,
             power,
+            power_per_lost_treasure: 0,
             evidence: Evidence::R,
         }
     }
@@ -655,6 +695,7 @@ pub(super) mod tests {
     fn a_pick_stays_hidden_until_both_are_in() {
         let mut game = rigged(card(Color::Blue, 6), card(Color::Red, 4));
         let said = game.play(0, 0).unwrap();
+        assert!(texts(&said, 0).contains(&"TW_Duel\t?\t-\t0"));
         assert!(texts(&said, 1).contains(&"TW_Duel\t-\t?\t0"), "{said:?}");
         assert!(
             texts(&said, 1).iter().all(|text| !text.contains(",2,6")),
@@ -665,6 +706,8 @@ pub(super) mod tests {
         let said = game.play(1, 0).unwrap();
         assert!(texts(&said, 0).contains(&"TW_Duel\t1,1,2,6\t1,1,0,4\t1"));
         assert!(texts(&said, 1).contains(&"TW_Duel\t1,1,0,4\t1,1,2,6\t2"));
+        assert!(texts(&said, 0).contains(&"TW_Duel\t1,1,2,6\t-\t0"));
+        assert!(texts(&game.snapshot(1), 1).contains(&"TW_Duel\t-\t1,1,2,6\t0"));
         assert!(
             texts(&said, 0)
                 .iter()
@@ -675,6 +718,55 @@ pub(super) mod tests {
                 .iter()
                 .any(|text| text.starts_with("TW_Phase\tdefend\t433299"))
         );
+    }
+
+    #[test]
+    fn salvager_counts_its_owners_losses_in_the_duel_attack_and_defense() {
+        // JYoSoRzyLrI 492–510s: G2 becomes G11 against Weaponsmith G6 after three
+        // losses. u81ExQEeINs 484s: it also defends as G11 in the last treasure slot.
+        let cards = content();
+        let find = |id| *cards.cards.iter().find(|card| card.id == id).unwrap();
+        let salvager = find(100020334);
+        let smith = find(100020309);
+        for owner in [0, 1] {
+            let mut game = rigged(smith, smith);
+            let side = &mut game.sides[owner];
+            side.hand[0] = salvager;
+            for treasure in &mut side.treasures[..3] {
+                treasure.taken = true;
+            }
+            assert_eq!(game.computer_card(owner, 1), 0);
+            game.play(0, 0).unwrap();
+            let duel = game.play(1, 0).unwrap();
+            assert!(texts(&duel, owner).contains(
+                &"TW_Duel\t100020334,433543,1,11\t100020309,433468,1,6\t1"
+            ));
+            assert!(game.take(owner, 0).is_some());
+            assert_eq!(game.taken_by(owner), 1);
+
+            // The opponent wins the next duel, but cannot beat the last guardian.
+            game.sides[owner].hand[0] = card(Color::Blue, 1);
+            game.sides[owner].treasures[3].card = salvager;
+            game.play(owner, 0).unwrap();
+            game.play(1 - owner, 0).unwrap();
+            let flip = game.take(1 - owner, 3).unwrap();
+            assert!(texts(&flip, owner).contains(&"TW_Flip\t0\t3\t100020334,433543,1,11\t0"));
+            assert_eq!(game.result(), None);
+            assert_eq!(game.taken_by(1 - owner), 3);
+        }
+    }
+
+    #[test]
+    fn equal_power_and_colour_protect_the_treasure() {
+        // JYoSoRzyLrI 394–396s: Hedgewig defends against Dwarven Digger, R3 vs R3.
+        let mut game = rigged(card(Color::Red, 3), card(Color::Green, 1));
+        game.sides[1].treasures[0].card = card(Color::Red, 3);
+        game.play(0, 0).unwrap();
+        game.play(1, 0).unwrap();
+        let flip = game.take(0, 0).unwrap();
+        assert!(texts(&flip, 0).contains(&"TW_Flip\t1\t0\t1,1,0,3\t0"));
+        assert_eq!(game.taken_by(0), 0);
+        assert_eq!(game.waiting(), [true, true]);
     }
 
     #[test]
@@ -690,6 +782,10 @@ pub(super) mod tests {
             assert!(texts(&said, 0)[0].starts_with(&format!("TW_Flip\t1\t{slot}\t1,1,0,4\t1")));
             assert!(texts(&said, 1)[0].starts_with(&format!("TW_Flip\t0\t{slot}\t")));
             assert!(game.take(0, slot).is_none(), "a taken treasure is gone");
+            if game.result().is_some() {
+                assert!(texts(&said, 0).contains(&"TW_Duel\t-\t-\t0"));
+                assert!(texts(&said, 1).contains(&"TW_Duel\t-\t-\t0"));
+            }
         }
         assert_eq!(game.result(), Some(Some(0)));
         assert_eq!((game.taken_by(0), game.taken_by(1)), (4, 0));
@@ -787,10 +883,11 @@ pub(super) mod tests {
     #[test]
     fn bad_content_is_refused() {
         let good = (*content()).clone();
-        let broken: [fn(&mut Content); 5] = [
+        let broken: [fn(&mut Content); 6] = [
             |c| c.deck_size = c.hand_size + c.treasures,
             |c| c.cards[1].id = c.cards[0].id,
             |c| c.cards[0].power = 13,
+            |c| c.cards[0].power_per_lost_treasure = u8::MAX,
             |c| c.opponents.clear(),
             |c| c.max_rounds = 0,
         ];

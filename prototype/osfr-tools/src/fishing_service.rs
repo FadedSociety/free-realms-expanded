@@ -135,6 +135,9 @@ pub struct Change {
 /// pulled up to the rod, 5 held up with its banner.
 const REEL_UP: u32 = 4;
 const SCORED_CATCH: u32 = 5;
+// Models.txt sg_fishing_treasure_chest_bbe; ActorCompositeEffectDefinitions.xml moneyshot chest.
+const CHEST_MODEL: i32 = 1624;
+const CHEST_EFFECT: u32 = 15881;
 
 #[derive(Clone)]
 struct Tracked {
@@ -147,6 +150,8 @@ struct Tracked {
     rod_class: Option<i32>,
     fisherman_level: u32,
     anchor: Vec4,
+    /// The bank limits travel from entry, not from the last cast position.
+    leash_origin: [f32; 2],
     /// The 138/3 zone block: the spot's scene values ([`Scene::zone_words`]) for `enter`, the
     /// bundled `fishing.json` words for `begin`.
     zone_words: [f32; 5],
@@ -170,8 +175,15 @@ struct Tracked {
     lure_key: Option<String>,
     cast_sequence: u32,
     playing: bool,
-    /// L950: a settled catch's display, due in order (server time, packets): pulled up, then held up.
-    landing: Vec<(u64, Vec<Vec<u8>>)>,
+    /// A settled catch's display, due in order: pulled up, then held up.
+    landing: Vec<Landing>,
+}
+
+#[derive(Clone)]
+struct Landing {
+    at_ms: u64,
+    result: Vec<u8>,
+    rewards: Vec<Vec<u8>>,
 }
 
 impl Tracked {
@@ -402,6 +414,7 @@ impl FishingService {
                 rod_class: None,
                 fisherman_level,
                 anchor,
+                leash_origin: [anchor.x, anchor.z],
                 zone_words,
                 zone,
                 in_scene: scene.is_some(),
@@ -430,6 +443,15 @@ impl FishingService {
         self.sessions.get(&guid).map(|s| s.instance_id)
     }
 
+    /// Even after the reel resets to Idle, the catch presentation may still be queued.
+    pub(crate) fn can_visit_npc(&self, guid: u64, zone: u32) -> bool {
+        self.sessions.get(&guid).is_some_and(|round| {
+            round.in_scene && round.zone == Some(zone) && round.playing
+                && round.school_time_ms.is_some() && round.session.phase() == Phase::Idle
+                && round.attempt.is_none() && round.landing.is_empty()
+        })
+    }
+
     pub fn run_state(&self, guid: u64) -> Option<RunState> {
         let tracked = self.sessions.get(&guid)?;
         tracked.runs.state(tracked.instance_id)
@@ -450,6 +472,11 @@ impl FishingService {
             ..Change::default()
         };
         if terminal {
+            // A successful reel already committed. Don't replay its animations while zoning,
+            // but deliver any pending bag and XP updates before removing the round.
+            for landing in tracked.landing.drain(..) {
+                change.replies.extend(landing.rewards);
+            }
             change
                 .replies
                 .extend(tracked.school_ids.iter().copied().map(despawn_school));
@@ -785,8 +812,8 @@ impl FishingService {
 
     /// Per-tick upkeep for a fishing player: fire the bite timers, and end the round when the
     /// player has left the spot's zone or walked past the leash (R). A hole round (T514) has no
-    /// leash: it ends only with its scene, and its cast reach follows the player (R). `None`
-    /// without a round.
+    /// leash: it ends only with its scene. Cast reach follows the player in either case.
+    /// `None` without a round.
     pub fn supervise(
         &mut self,
         guid: u64,
@@ -798,8 +825,8 @@ impl FishingService {
             return Ok(None);
         };
         let (dx, dz) = (
-            position[0] - tracked.anchor.x,
-            position[2] - tracked.anchor.z,
+            position[0] - tracked.leash_origin[0],
+            position[2] - tracked.leash_origin[1],
         );
         let reach = dx * dx + dz * dz;
         let away = tracked.zone.is_some_and(|spot_zone| {
@@ -816,7 +843,7 @@ impl FishingService {
             z: position[2],
             w: 1.0,
         };
-        if tracked.in_scene && finite_vec(here) {
+        if tracked.zone.is_some() && finite_vec(here) {
             tracked.anchor = here;
         }
         self.tick(guid, now_ms).map(Some)
@@ -934,19 +961,23 @@ impl FishingService {
             _ => {}
         }
 
+        // State 2 of 00b6c290 repeats 138/6 until the reply arrives. Identify a repeat
+        // before advancing: even the frame that expires a line cannot start another one.
+        let casting = matches!(request, ClientRequest::CastAnim { .. } | ClientRequest::Cast { .. });
+        if casting && tracked.attempt.is_some() {
+            return advance(tracked, now_ms);
+        }
         // A reel cannot cause its own hook. The server must have signalled it earlier.
         let mut change = if matches!(request, ClientRequest::ReelIn { .. }) {
             Change::default()
         } else {
             advance(tracked, now_ms)?
         };
-        // L950: a new cast brings any catch display still due first, so it keeps its order.
-        let flush = if matches!(request, ClientRequest::Cast { .. }) {
-            u64::MAX
-        } else {
-            now_ms
-        };
-        land(tracked, flush, &mut change);
+        // A repeat during the fight or pull-up must not fast-forward the two results.
+        land(tracked, now_ms, &mut change);
+        if casting && !tracked.landing.is_empty() {
+            return Ok(change);
+        }
         if matches!(request, ClientRequest::ReelIn { .. })
             && tracked.attempt.is_none()
             && change.changed
@@ -959,18 +990,13 @@ impl FishingService {
                 // echoes it (native 2026-11-03: without the echo the client never plays the throw
                 // and no line or bobber shows; the Sanctuary fork's FishingPond.CastAnimation sends
                 // the same record back to everyone in view).
-                if tracked.attempt.is_none() && tracked.session.phase() != Phase::Idle {
+                if tracked.session.phase() != Phase::Idle {
                     return Err(Error::OutOfOrder);
                 }
                 change.replies.push(inner.to_vec());
                 change.changed = true;
             }
             ClientRequest::Cast { target, .. } => {
-                // State 2 of `00b6c290` resends 138/6 every frame until the reply lands, so a
-                // repeat is the same cast, not a refusal.
-                if tracked.attempt.is_some() {
-                    return Ok(change);
-                }
                 // Select before any mutation, so a refused cast changes nothing.
                 let sequence = tracked.cast_sequence.wrapping_add(1).max(1);
                 let school = tracked.targeted_school(target);
@@ -1097,10 +1123,11 @@ fn land(tracked: &mut Tracked, now_ms: u64, change: &mut Change) {
     let due = tracked
         .landing
         .iter()
-        .take_while(|(at, _)| *at <= now_ms)
+        .take_while(|step| step.at_ms <= now_ms)
         .count();
-    for (_, packets) in tracked.landing.drain(..due) {
-        change.replies.extend(packets);
+    for step in tracked.landing.drain(..due) {
+        change.replies.push(step.result);
+        change.replies.extend(step.rewards);
         change.changed = true;
     }
 }
@@ -1175,13 +1202,21 @@ fn settle_catch(
     let weight = fish.weight_kg[0] + (fish.weight_kg[1] - fish.weight_kg[0]) * weight_roll;
     let elapsed = now_ms.saturating_sub(attempt.cast_at_ms) as f32 / 1000.0;
     let score = fish.difficulty.saturating_mul(fish.rarity);
-    // L950: the model held up is the fish's own shape (the Lxzxrus fork holds up the underwater
-    // model); without one the client shows no catch.
-    let held = CONTENT.models.fish_by_grade[usize::from(grade) - 1] as u32;
+    // 00cd0150 omits size and weight for items. 0LCKMQz3zMs 246-254 and 272-278:
+    // a chest on the line, then the Rusty Can / Plastic Bag icon and name alone.
+    let item = fish.is_item();
+    let (held, effect) = if item {
+        (CHEST_MODEL as u32, CHEST_EFFECT)
+    } else {
+        (
+            CONTENT.models.fish_by_grade[usize::from(grade) - 1] as u32,
+            CONTENT.models.catch_effect as u32,
+        )
+    };
     let result = ResultBody {
         actor,
         at_18: SCORED_CATCH,
-        at_1c: false,
+        at_1c: item,
         at_20: fish.name_id,
         at_24: fish.icon_id,
         at_38: weight,
@@ -1191,13 +1226,14 @@ fn settle_catch(
         at_48: fish.rarity,
         at_4c: score,
         at_50: held,
-        at_74: CONTENT.models.catch_effect as u32,
+        at_74: effect,
         at_78: u32::from(grade),
         ..ResultBody::default()
     };
     let reel_up = ResultBody {
         actor,
         at_18: REEL_UP,
+        at_1c: item,
         at_20: fish.name_id,
         at_50: held,
         at_78: u32::from(grade),
@@ -1257,15 +1293,19 @@ fn settle_catch(
         return Ok(());
     };
 
-    // L950: paid now; shown as the client plays it: the fish fights, is pulled up to the rod
-    // (result 4), then held up with its banner while the bag fills (result 5 and the rewards).
+    // Paid now. Retail 0LCKMQz3zMs 42, 246, 272: "You receive" as the catch comes to
+    // the rod, before its separate held-up banner.
     let pulled_at = now_ms.saturating_add(CONTENT.timing.fight_ms);
-    let mut held_up = vec![result_reply(&result)];
-    held_up.extend(reward_packets);
-    tracked.landing = vec![
-        (pulled_at, vec![result_reply(&reel_up)]),
-        (pulled_at.saturating_add(CONTENT.timing.reel_up_ms), held_up),
-    ];
+    tracked.landing.push(Landing {
+        at_ms: pulled_at,
+        result: result_reply(&reel_up),
+        rewards: reward_packets,
+    });
+    tracked.landing.push(Landing {
+        at_ms: pulled_at.saturating_add(CONTENT.timing.reel_up_ms),
+        result: result_reply(&result),
+        rewards: Vec::new(),
+    });
     change.quest_events.push(QuestEvent::CollectItem {
         item_id: definition_id,
         quantity: 1,
@@ -1444,46 +1484,70 @@ fn bobber_reply(actor: Handle, target: Vec4) -> Vec<u8> {
     // positive one up without a null check.
     body.extend(CONTENT.models.bobber.to_le_bytes());
     body.extend(target.encode());
+    // 00770a70 builds the transform from a forward vector, not a quaternion. A zero
+    // direction collapses the bobber. (R) +Z as in Lxzxrus FishingSession.
     body.extend(
         Vec4 {
             x: 0.0,
             y: 0.0,
-            z: 0.0,
-            w: 1.0,
+            z: 1.0,
+            w: 0.0,
         }
         .encode(),
     );
     packet(Sub::SpawnBobber, body)
 }
 
-/// 138/18 for one attempt: its fish alone, as the head record (138/7 needs one). Caster only:
-/// case 18 has no handle. (R) The model follows the species' likeliest size (ties to the
-/// smaller); the catch card keeps the size `settle_catch` rolls.
-///
-/// (R) `on_hook` = 1: the client starts the fish at the hook in state 6 (`0x00cd3a70`, +0x10),
-/// and state 4 sends 138/7 past its +0xd9 gate (`0x00b6cbd5`). With 0 the fish starts away from
-/// the hook (`0x00b6d5d4`) and the lure is drawn there, but our hook 138/10 sets +0xd9
-/// (`0x00b6de7c`) and that gate then blocks the reel. Side effect: every escape (138/10 0,0)
-/// shows 'Item Lost', not 'Fish Escaped' (`0x00b6df48`).
+/// 138/18, caster only. 00b6cbd5 tests the head's hooked byte before sending 138/7,
+/// so the swimming biter named by 138/10 must not be the head. Only an item starts
+/// on the line (00cd3a70); a swimming head leaves the lure visible (00b6d9f9).
+/// Retail 0LCKMQz3zMs 20, 134, 152. (R) Run layout after Lxzxrus FishingSession.
 fn fish_run_reply(fish_key: u32, fish: &Species) -> Vec<u8> {
     let models = &CONTENT.models;
-    let grade = (1..=4)
-        .rev()
-        .max_by_key(|grade| fish.size_weights[grade - 1])
-        .unwrap_or(1);
+    let swimmer = |id, grade: usize| RunFish {
+        id,
+        model: models.fish_by_grade[grade - 1],
+        size_grade: grade as u32,
+        motion: models.fish_motion,
+        motion_tail: models.fish_motion_tail,
+        ..RunFish::default()
+    };
+    let mut id = fish_key;
+    let mut wanderer = |grade| {
+        id = id.wrapping_add(1).max(1);
+        swimmer(id, grade)
+    };
+    let fish = if fish.is_item() {
+        vec![
+            RunFish {
+                model: CHEST_MODEL,
+                on_hook: true,
+                ..swimmer(fish_key, 1)
+            },
+            wanderer(1),
+            wanderer(2),
+            wanderer(3),
+        ]
+    } else {
+        // (R) Show the likeliest grade until settlement rolls the actual size.
+        let grade = (1..=4)
+            .rev()
+            .max_by_key(|grade| fish.size_weights[grade - 1])
+            .unwrap_or(1);
+        vec![
+            wanderer(1),
+            swimmer(fish_key, grade),
+            wanderer(1),
+            wanderer(2),
+            wanderer(3),
+            wanderer(1),
+        ]
+    };
     fishing::encode_spawn_fish_run(&FishRun {
         flag: true, // R
         model: models.run_header,
         texture: Vec::new(), // R
-        fish: vec![RunFish {
-            id: fish_key,
-            model: models.fish_by_grade[grade - 1],
-            size_grade: grade as u32,
-            on_hook: true,
-            motion: models.fish_motion,
-            motion_tail: models.fish_motion_tail,
-            ..RunFish::default()
-        }],
+        fish,
     })
 }
 
@@ -1959,6 +2023,10 @@ impl FishingSpots {
         self.menu_string_id
     }
 
+    pub(crate) fn guide_for_scene(&self, zone: u32) -> Option<u64> {
+        self.spots.iter().find(|s| s.scene.zone_id == zone).map(|s| s.npc)
+    }
+
     fn spot(&self, npc: u64) -> Option<&Spot> {
         self.spots.iter().find(|s| s.npc == npc)
     }
@@ -2110,6 +2178,13 @@ struct Species {
     #[serde(default)]
     icon_id: u32,
     source_tags: BTreeMap<String, String>,
+}
+
+impl Species {
+    fn is_item(&self) -> bool {
+        // An area's `junk` pool can also contain quest fish listed in another lake.
+        !CONTENT.areas.iter().any(|area| area.fish.contains(&self.key))
+    }
 }
 
 #[derive(Deserialize)]

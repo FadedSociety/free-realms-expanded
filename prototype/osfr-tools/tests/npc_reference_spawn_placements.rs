@@ -1,6 +1,6 @@
 //! T698: the regional NPC rows placed from a name-matched reference spawn
 //! (`lab/fleet/quests/talk_spawns.py`) stand where their cited spawn says and are
-//! drawn by the production NPC visibility loader.
+//! drawn by the production NPC visibility loader only if they belong outdoors.
 //!
 //! The placement marker in `position_reason` is the brief's own wording; every
 //! value the test compares is read from the content, the cited `FabledRealms.lua`
@@ -67,14 +67,25 @@ fn placed_by_this_brief() -> Vec<Value> {
 #[test]
 fn placed_rows_match_the_cited_spawn_and_the_loader_draws_them() {
     let rows = placed_by_this_brief();
-    assert_eq!(
-        rows.len(),
-        17,
-        "16 earlier rows plus Coach Eddie from T665; a row lost its reference-spawn marker"
-    );
+    // The old name-only match picked the wrong Starlight. Check the video-identified
+    // Pegasus independently rather than requiring the obsolete placement marker.
+    let starlight = regional_rows().into_iter().find(|row| row["npc_id"] == 9_500_000_858_u64).unwrap();
+    assert_eq!(starlight["model_id"], 4760);
+    assert_eq!(starlight["name_string_id"], 413056);
+    assert!(starlight["field_sources"]["location_evidence"].as_array().unwrap().iter()
+        .any(|tag| tag["kind"] == "video"));
+    // Emmie C6Zj04drY_4 132–152: empty summit outside the mounted story encounter.
+    let general = rows.iter().find(|row| row["npc_id"] == 9_500_000_977_u64).unwrap();
+    assert_eq!(general["placement"], "instance");
     let locale = npc_greetings::locale_id_to_text();
     let models = models::read_models();
     let base = NpcVisibility::load(&content_dir()).unwrap();
+    let position = xyz(&starlight["position"]);
+    let mut matches = seen_from(&base, position).into_iter().filter(|actor| actor.actor_id == 9_500_000_858);
+    let body = matches.next().unwrap();
+    assert_eq!(&body.position[..3], &position);
+    assert_eq!(body.model_id, 4760);
+    assert!(matches.next().is_none());
     for row in rows {
         assert_placed_row_matches_cited_spawn(&row, &locale, &models, &base);
     }

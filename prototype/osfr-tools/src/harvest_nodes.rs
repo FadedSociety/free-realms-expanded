@@ -522,6 +522,7 @@ pub struct Visitor<'a> {
 pub struct GatheringNodes {
     sites: Arc<BTreeMap<u64, Site>>,
     shown: BTreeSet<u64>,
+    cleansed: Vec<u64>,
     /// (Fight, active job) last drawn. The run owns the spent GUIDs, including on relog.
     material_view: Option<(u32, i32)>,
     /// Open `collect_node` types, independent of event gates and depletion deadlines.
@@ -561,6 +562,7 @@ impl GatheringNodes {
         Ok(Some(Self {
             sites: Arc::new(sites),
             shown: BTreeSet::new(),
+            cleansed: Vec::new(),
             material_view: None,
             pickup_objectives: BTreeSet::new(),
             current: None,
@@ -587,6 +589,35 @@ impl GatheringNodes {
                 SiteKind::Pickup(kind) => self.pickup_objectives.contains(kind),
                 SiteKind::Gather(_) | SiteKind::Collect { .. } | SiteKind::Materials { .. } => true,
             }
+    }
+
+    /// Saved site claims double as the personal Gloam Pearl flag (G5101490–91).
+    /// A clean pearl is scenery, never a second pickup or a shared actor.
+    pub(crate) fn sync_pearls(&mut self, view: &mut NpcVisibility, claims: &[(u32, u64)]) -> bool {
+        const QUEST: u32 = 3_000_091;
+        let mut changed = false;
+        self.cleansed.retain(|&guid| {
+            if claims.contains(&(QUEST, guid)) { return true; }
+            changed |= view.remove(companion_guid(guid));
+            false
+        });
+        for &(id, guid) in claims {
+            if id != QUEST || self.cleansed.contains(&guid) { continue; }
+            let Some(site) = self.sites.get(&guid) else { continue };
+            if !matches!(&site.kind, SiteKind::Pickup(key) if key == CLEANSE_PEARL) { continue; }
+            let node = &site.actor;
+            let mut white = node_spawn(node, false);
+            white.actor_id = companion_guid(guid);
+            white.model_id = 4436; // ss_pearl_white_01, same contact mesh as 4435
+            white.name_string_id = 5_101_419;
+            white.hide_nameplate = 1;
+            white.composite_effect_id = 0;
+            white.unknown_float_51 = 0.;
+            view.add_prepared_actor(node.zone_id, white, "Cray Pearl".into(), node.position);
+            self.cleansed.push(guid);
+            changed = true;
+        }
+        changed
     }
 
     /// Set this player's current pickup types. The next `sync` draws or retires all
@@ -700,6 +731,17 @@ impl GatheringNodes {
         }
         gather.admit_job(who.unlocked_jobs)?;
         Ok(*gather)
+    }
+
+    /// Limit tracking to this viewer's still-present quest items, not the
+    /// terrain-wide collection, mining and harvesting populations.
+    pub(crate) fn shown_pickup(&self, kind: &str, zone: u32) -> Option<&NodeActor> {
+        let quests = node_guid(QUEST_NODE_TAG, 0)..=node_guid(QUEST_NODE_TAG, u32::MAX);
+        self.shown.range(quests).find_map(|guid| {
+            let site = self.sites.get(guid)?;
+            (site.actor.zone_id == zone && matches!(&site.kind, SiteKind::Pickup(key) if key == kind))
+                .then_some(&site.actor)
+        })
     }
 
     pub(crate) fn nearby_pickup(&self, kind: &str, zone: u32, position: [f32; 3]) -> Option<u64> {
@@ -913,6 +955,7 @@ fn node_guid(tag: u64, spawn_id: u32) -> u64 {
 }
 
 pub(crate) const INJURED_BIXIE: &str = "quest-injured-bixie-q3090002";
+pub(crate) const CLEANSE_PEARL: &str = "quest-cleanse-pearl-q3000091";
 
 pub(crate) fn medic_patient(node_type: &str) -> bool {
     matches!(node_type, INJURED_BIXIE | "quest-wounded-chugawug-q3090032") || node_type.starts_with("quest-vale-private-")

@@ -34,6 +34,10 @@ pub struct Pacing {
     /// Waves in all (the fight's own count or fewer keeps its own).
     #[serde(default)]
     pub waves: u32,
+    /// Placed packs wait for first contact within each guard's notice radius.
+    /// Incoming waves still pursue on arrival.
+    #[serde(default)]
+    pub local_aggro: bool,
     /// The pause between a wave's clearing and the next wave (or round).
     #[serde(default)]
     pub wave_gap_ms: u64,

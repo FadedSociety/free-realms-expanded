@@ -263,7 +263,10 @@ fn grant() -> RewardGrant {
 
 #[test]
 fn job_games_offer_their_jobs_type_not_its_id() {
-    for (job, job_type) in [(14, 9), (45, 10), (16, 12), (137, 21), (4, 0)] {
+    for (job, job_type) in [
+        (1, 0), (2, 2), (4, 0), (11, 2), (12, 2), (14, 9), (16, 12), (32, 2), (35, 2),
+        (43, 2), (45, 10), (48, 5), (49, 7), (52, 8), (137, 21),
+    ] {
         assert_eq!(minigame::offer_job_type(job), job_type, "job {job}");
     }
 }
@@ -435,6 +438,9 @@ fn offer_goals_follow_the_client_goal_reader() {
         MinigameRuns::new(8).unwrap().offer(bad).is_err(),
         "no such category prefix"
     );
+    let mut flash = offer_spec;
+    flash.objectives[0].category = 0;
+    assert!(MinigameRuns::new(8).unwrap().offer(flash).is_err(), "Flash needs a category");
 }
 
 #[test]

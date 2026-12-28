@@ -26,6 +26,8 @@
 
 #[path = "common/content_copy.rs"]
 mod content_copy;
+#[path = "common/round70_content.rs"]
+mod round70_content;
 #[allow(dead_code)]
 #[path = "common/npc_greetings.rs"]
 mod npc_greetings;
@@ -320,6 +322,34 @@ fn both_repair_guys_are_drawable_at_their_legacy_positions() {
             all_npc_ids.contains(&content_key),
             "NPC row {content_key} exists"
         );
+    }
+}
+
+#[test]
+fn kart_counters_share_stock_but_not_range_or_merchant_identity() {
+    use osfr_tools::npc_interaction::decode_coin_merchant_list_165_10;
+    // The repair snapshot predates driver gear. Exercise the shipped item catalogue.
+    let mut game = Gameplay::load(&round70_content::source(), None).unwrap();
+    let table = NpcVisibility::load(&content_dir()).unwrap();
+    let mut expected = None;
+    // Within 12 m of the old trainer-side guess but outside reach of the gate wall.
+    let approach = character_at([-276.7, -59.5, 1972.0]);
+    for guid in [9_000_000_048, 100_000_001_981, 100_000_003_008, 100_000_003_024, 100_000_003_040] {
+        assert!(menu(&click(&mut game, guid, &approach)).is_empty());
+        let here = character_at(table.actor_position(guid).unwrap());
+        let options = menu_options(&menu(&click(&mut game, guid, &here)));
+        let shop = options.iter().find(|(_, label)| *label == 30_139).unwrap().0;
+        let opened = choose(&mut game, guid, shop as u32, &here);
+        let packet = opened.replies.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
+        let list = decode_coin_merchant_list_165_10(packet).unwrap();
+        assert_eq!(u64::from(list.fields[3]) | (u64::from(list.fields[4]) << 32), guid);
+        let items: Vec<_> = list.entries.iter().map(|item| item.item_id).collect();
+        assert!(items.contains(&76292));
+        if let Some(first) = &expected {
+            assert_eq!(&items, first);
+        } else {
+            expected = Some(items);
+        }
     }
 }
 

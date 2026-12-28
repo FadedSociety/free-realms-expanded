@@ -93,22 +93,22 @@ fn frx123_sasparilla_ingredient_cannot_be_drunk_even_by_immediate_use() {
 }
 
 #[test]
-fn frx123_gold_badge_cheers_without_a_buff_or_charge_and_respects_recast() {
+fn frx123_gold_badge_shows_one_shield_to_both_players_until_expiry() {
     let Some((mut rig, near)) = rig("badge", 55831) else { return };
     let me = owner_guid(&rig);
-    let motion = osfr_tools::encounter::animation(me, 3306, false);
     let show = rig.press(PRESS);
-    let seen = rig.drain(near, PRESS);
-    assert!(inners(&show).contains(&motion) && inners(&seen).contains(&motion));
-    let stars = composites(&show);
-    assert_eq!(stars.len(), 1);
-    assert_eq!((stars[0].0, stars[0].2, stars[0].3), (me, 16530, me));
-    assert_eq!(composites(&seen), stars);
+    let shield = composites(&show);
+    assert_eq!(shield.len(), 1);
+    assert_eq!((shield[0].0, shield[0].2, shield[0].3), (me, 15224, me));
+    assert_eq!(composites(&rig.drain(near, PRESS)), shield);
     assert!(with_head(&show, [38, 0, 16, 0]).is_empty());
-    let denied = rig.press(PRESS + 1);
-    assert!(composites(&denied).is_empty() && !inners(&denied).contains(&motion));
-    assert_eq!(removed(&tick_owner(&mut rig, PRESS + 3_000)), [(me, stars[0].1)]);
-    assert_eq!(composites(&rig.press(PRESS + 10_000)).len(), 1);
+    // The same crest remains visible across the filmed camera rotations.
+    assert!(removed(&tick_owner(&mut rig, PRESS + 88_000)).is_empty());
+    assert!(composites(&rig.press(PRESS + 88_001)).is_empty());
+    let expiry = PRESS + 90_000;
+    assert_eq!(removed(&tick_owner(&mut rig, expiry)), [(me, shield[0].1)]);
+    assert_eq!(removed(&rig.drain(near, expiry)), [(me, shield[0].1)]);
+    assert_eq!(composites(&rig.press(expiry + 1)).len(), 1);
     assert_eq!(rig.count(55831), Some(1));
 }
 
@@ -629,8 +629,14 @@ fn energy(replies: &[Vec<u8>]) -> Option<(i32, i32)> {
     Some((word(sent, 4), word(sent, 8)))
 }
 
-/// Both players named, online and in one group, in the same zone and instance.
 fn group_of_two(table: &mut Table) {
+    group_online_players(table);
+    for guid in [1, 2] {
+        super::super::t020_group_routing::enter_member(&mut table.server.membership, guid, None);
+    }
+}
+
+pub(super) fn group_online_players(table: &mut Table) {
     use osfr_tools::social_lists::{
         CharacterIdentity, CharacterLookup, SocialLists, SocialName,
     };
@@ -640,11 +646,11 @@ fn group_of_two(table: &mut Table) {
             self.0.iter().find(|i| &i.name == name).cloned()
         }
     }
-    let ids: Vec<_> = (0..2_u64)
+    let ids: Vec<_> = (0..table.keys.len() as u64)
         .map(|i| CharacterIdentity {
             account_id: 10_001 + i,
             character_guid: i + 1,
-            name: SocialName::new(["Cee", "Dee"][i as usize], "Tester").unwrap(),
+            name: SocialName::new(["Cee", "Dee", "Ell", "Jay"][i as usize], "Tester").unwrap(),
         })
         .collect();
     for (index, identity) in ids.iter().enumerate() {
@@ -660,18 +666,18 @@ fn group_of_two(table: &mut Table) {
         world.joined.insert(id);
     }
     let social = &mut table.server.world.social;
-    let sent = social.invite_to_group(1, &ids[1].name, &Lookup(ids.clone()), 1_000).unwrap();
-    // The 40/1 the invitee gets ends with the echoed invite id and five zero words.
-    let invite = sent
-        .iter()
-        .find(|m| m.recipient_guid == 2 && m.bytes.starts_with(&[40, 0, 1, 0]))
-        .expect("the invitee gets the 40/1");
-    let at = invite.bytes.len() - 24;
-    let invite_id = u32::from_le_bytes(invite.bytes[at..at + 4].try_into().unwrap());
-    social.respond_group_invite(2, invite_id, true, 1_000).unwrap();
-    assert!(social.group_of(1).is_some() && social.group_of(1) == social.group_of(2));
-    for guid in [1, 2] {
-        super::super::t020_group_routing::enter_member(&mut table.server.membership, guid, None);
+    let lookup = Lookup(ids);
+    for identity in &lookup.0[1..] {
+        let guid = identity.character_guid;
+        let sent = social.invite_to_group(1, &identity.name, &lookup, 1_000).unwrap();
+        // The 40/1 ends with the echoed invite id and five zero words.
+        let invite = sent.iter()
+            .find(|m| m.recipient_guid == guid && m.bytes.starts_with(&[40, 0, 1, 0]))
+            .expect("the invitee gets the 40/1");
+        let at = invite.bytes.len() - 24;
+        let invite_id = u32::from_le_bytes(invite.bytes[at..at + 4].try_into().unwrap());
+        social.respond_group_invite(guid, invite_id, true, 1_000).unwrap();
+        assert!(social.group_of(1).is_some() && social.group_of(1) == social.group_of(guid));
     }
 }
 

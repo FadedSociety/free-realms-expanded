@@ -55,10 +55,10 @@ struct Greeting {
     inferred: bool,
 }
 
-/// The 17 rows T381 binds. Every line is in the row's own recovered text; the
+/// The rows T381 binds. Every line is in the row's own recovered text; the
 /// proof and the `(R)` inference (where any) are in the row's
 /// `field_sources.greeting_string_id` client note.
-const NEW_GREETINGS: [Greeting; 17] = [
+const NEW_GREETINGS: [Greeting; 16] = [
     Greeting {
         npc_id: 9500000368,
         file: "merry_vale.json",
@@ -118,16 +118,6 @@ const NEW_GREETINGS: [Greeting; 17] = [
         guide: MERRY_VALE_GUIDE,
         guide_line: 119,
         inferred: false,
-    },
-    Greeting {
-        npc_id: 9500000398,
-        file: "merry_vale.json",
-        greeting: 2898,
-        hash: 1115395599,
-        dat_line: 29544,
-        guide: MERRY_VALE_GUIDE,
-        guide_line: 58,
-        inferred: true,
     },
     Greeting {
         npc_id: 9500000405,
@@ -274,7 +264,7 @@ struct Blank {
 
 /// Every drawable row left blank. A new blank row fails
 /// `every_recovered_blank_row_is_bound_or_recorded` until it is recorded here.
-const BLANK_WITH_REASON: [Blank; 20] = [
+const BLANK_WITH_REASON: [Blank; 21] = [
     Blank {
         npc_id: 9500000370,
         file: "merry_vale.json",
@@ -299,6 +289,11 @@ const BLANK_WITH_REASON: [Blank; 20] = [
         npc_id: 9500000388,
         file: "merry_vale.json",
         reason: "Vendor row: her locale block holds Snowhill blacksmith/Smitty lines, not a Giggles line.",
+    },
+    Blank {
+        npc_id: 9500000398,
+        file: "merry_vale.json",
+        reason: "Krissa's verse (2898) belongs to the audition between Joona's introduction and praise (2897, 2905).",
     },
     Blank {
         npc_id: 9500000399,
@@ -422,9 +417,6 @@ fn quoted_locale_line(evidence: &str) -> &str {
     &evidence[start..end]
 }
 
-/// Bound after T316 (T894 Rylan, an undrawn row); expected in the owned files.
-const LATER_BOUND: [(u64, &str); 1] = [(9500000422, "merry_vale.json")];
-
 fn known_bound() -> BTreeSet<(String, u64)> {
     NEW_GREETINGS
         .iter()
@@ -438,11 +430,6 @@ fn known_bound() -> BTreeSet<(String, u64)> {
             OWNED_PRE_EXISTING
                 .iter()
                 .map(|(npc_id, file, _)| ((*file).to_owned(), *npc_id)),
-        )
-        .chain(
-            LATER_BOUND
-                .iter()
-                .map(|(npc_id, file)| ((*file).to_owned(), *npc_id)),
         )
         .collect()
 }
@@ -682,14 +669,36 @@ fn each_new_greeting_is_the_npcs_own_first_person_line() {
     }
 }
 
-/// Five representative rows drive the real 26/8 -> 26/9 -> Talk path and the
+const FESTIVAL_MS: u64 = 1_771_070_400_000; // 2026-02-14 12:00 UTC
+
+#[test]
+fn festival_speakers_leave_but_joyce_and_postmaster_vixie_stay() {
+    let mut view = NpcVisibility::load_in_season_at(&content_dir(), FESTIVAL_MS).unwrap();
+    assert_eq!(view.content_key(9500000396), Some(9500000396), "Joyce during the Festival");
+    // The calendar alone does not start the Sleeping Pixie reunion.
+    assert_eq!(view.content_key(9500000422), None, "Rylan before the reunion");
+    let speakers = [9500000371, 9500000393, 9500000397];
+    for id in speakers {
+        assert_eq!(view.content_key(id), Some(id), "missing Festival NPC {id}");
+    }
+    view.set_season_clock(Some(1_784_116_800_000)); // July
+    assert_eq!(view.content_key(9500000422), None, "Rylan outside the Festival");
+    for id in speakers {
+        assert_eq!(view.content_key(id), None, "Festival NPC {id} still answers");
+    }
+    assert_eq!(view.content_key(9000000174), Some(9000000174), "Postmaster Vixie");
+    assert_eq!(view.content_key(9500000396), Some(9500000396), "Joyce in July");
+}
+
+/// Representative rows drive the real 26/8 -> 26/9 -> Talk path and the
 /// in-world router. The 26/3 body is the row's greeting; the menu still carries
 /// only the existing options (Talk first, no greeting-derived option).
 #[test]
 fn the_new_greetings_are_26_3_bodies() {
-    let representatives: [(u64, &str); 5] = [
-        (9500000368, "merry_vale.json"),
+    let representatives = [
+        (9500000368_u64, "merry_vale.json"),
         (9500000395, "merry_vale.json"),
+        (9500000396, "merry_vale.json"), // Joyce at the balloon fence
         (9500000405, "merry_vale.json"),
         (9500000414, "merry_vale.json"),
         (9000000124, "stillwater_crossing.json"),
@@ -735,6 +744,7 @@ fn the_new_greetings_are_26_3_bodies() {
     }
 
     let mut game = Gameplay::load(&gameplay_dir(), None).expect("gameplay content loads");
+    game.set_event_clock(Some(FESTIVAL_MS));
     for (npc_id, file) in representatives {
         let target = NEW_GREETINGS
             .iter()
@@ -849,6 +859,11 @@ fn two_players_see_the_same_line_and_a_blank_stays_blank() {
         gameplay_talk_body(&mut game, blank.file, blank.npc_id),
         139_503,
         "a blank row must not inherit a neighbour's body"
+    );
+    assert_eq!(
+        gameplay_talk_body(&mut game, "merry_vale.json", 9500000398),
+        139_503,
+        "ordinary Talk with Krissa must not start her audition"
     );
     assert_eq!(
         gameplay_talk_body(&mut game, target.file, target.npc_id),

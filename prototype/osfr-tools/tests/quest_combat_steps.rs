@@ -175,6 +175,38 @@ fn kill(game: &mut Gameplay, index: u64, now: &mut u64) {
 }
 
 #[test]
+fn named_defeat_pins_the_field_once_instead_of_an_enemy_home() {
+    let fixture = fixture(
+        vec![goal(1, json!({
+            "kind": "defeat", "model_id": BIXIE, "count": 2,
+            "field_location": {"name_id": 700_222, "position": [9.5, -2.25, 3.75]}
+        }))],
+        &[enemy(0, BIXIE, 1), enemy(1, BIXIE, 1)],
+    );
+    let mut game = player(&fixture, A, BRAWLER, spot(0));
+    let at = character_at_for(A, OPEN_WORLD, spot(0));
+    let select = [&[47, 0, 12][..], &QUEST.to_le_bytes()].concat();
+    let selected = send(&mut game, &at, &select, 1);
+    let mut pins = selected.replies.iter().filter(|p| p.starts_with(&[47, 0, 14]));
+    let pin = pins.next().expect("selected hunt has a destination");
+    assert!(pins.next().is_none());
+    assert_eq!(pin.len(), 48);
+    assert_eq!(pin[..4], [47, 0, 14, 1]);
+    let word = |at: usize| u32::from_le_bytes(pin[at..at + 4].try_into().unwrap());
+    assert_eq!([word(4), word(8), word(12)], [QUEST, 0, 1]);
+    assert_eq!(&pin[16..24], &[0; 8], "no mortal indicator");
+    assert_eq!(word(24), 700_222);
+    assert_eq!([28, 32, 36, 40].map(|i| f32::from_bits(word(i))), [9.5, -2.25, 3.75, 1.0]);
+    assert_eq!(word(44), OPEN_WORLD);
+
+    let mut now = 100;
+    kill(&mut game, 0, &mut now);
+    assert_eq!(counts(&game, QUEST), [1]);
+    let again = send(&mut game, &at, &select, now + 1);
+    assert!(!again.replies.iter().any(|p| p.starts_with(&[47, 0, 14])));
+}
+
+#[test]
 fn defeat_any_of_several_kinds_counts_only_the_listed_kinds() {
     let fixture = fixture(
         vec![goal(
@@ -545,8 +577,6 @@ const SHIPPED_DEFEATS: &[(u32, usize, u32)] = &[
     (3_000_009, 0, 3_156),
     (3_000_010, 0, 920_001),
     (3_000_029, 1, 3_156),
-    (3_010_011, 0, 1_294),
-
     (3_110_002, 0, 930_096),
 ];
 const SHIPPED_DUNGEONS: &[(u32, usize, u32)] = &[
@@ -614,17 +644,29 @@ fn warrior_warm_up_needs_warrior_defeats_and_rites_wait_for_morninglory() {
 #[test]
 fn archer_hunts_require_the_right_job_target_and_instance() {
     for (id, step, fight, kind, other) in [
+        (3010005, 0, 14076, 1638, 3491), // Fumblers, not the Bumbler boss.
+        (3010007, 0, 14010, 1294, 950022), // Boomers share the model, not the credit.
+        (3010008, 0, 14010, 1294, 950022),
+        (3010011, 0, 14010, 1294, 950022),
         (3010026, 0, 14050, 3148, 1405098), // Sleepy Trainer is a separate side encounter.
         (3010027, 2, 14011, 950023, 930068), // not the boss
         (3010033, 0, 14119, 1411901, 425), // The outdoor model is not a duel victory.
         (3010034, 0, 14008, 1400807, 3115), // Not Roughguards.
     ] {
         let mut engine = shipped_engine_at(id, step);
-        for event in [hunt_kill(kind, fight, 43), hunt_kill(kind, 14012, 35), hunt_kill(other, fight, 35)] {
-            assert!(!engine.on_event(event).unwrap().changed);
+        let QuestEvent::Kill { mut fact } = kill_of(kind) else { unreachable!() };
+        fact.job = ARCHER as u32;
+        for event in [
+            QuestEvent::KillActorKind { actor_kind_id: kind, count: 1 },
+            QuestEvent::Kill { fact },
+            hunt_kill(kind, fight, 43),
+            hunt_kill(kind, 14012, 35),
+            hunt_kill(other, fight, 35),
+        ] {
+            assert!(!engine.on_event(event).unwrap().changed, "quest {id}");
         }
         engine.on_event(hunt_kill(kind, fight, 35)).unwrap();
-        assert_eq!(engine.progress(id).unwrap().counts[step], 1);
+        assert_eq!(engine.progress(id).unwrap().counts[step], 1, "quest {id}");
     }
 }
 
@@ -810,7 +852,7 @@ fn hello_fernando_needs_real_brawler_hunts_not_the_gate_or_generic_snakes() {
     const ID: u32 = 3030022;
     let mut q = shipped_engine_at(ID, 0);
     for (kind, fight, job) in [
-        (950022, 14010, 43), (1294, 14010, 35), (4419, 14038, 43), (950100, 14038, 43),
+        (1401001, 14010, 43), (1294, 14010, 35), (4419, 14038, 43), (950100, 14038, 43),
         (950101, 14038, 43), (1403801, 14042, 43), (1403802, 14038, 32),
     ] {
         assert!(!q.on_event(hunt_kill(kind, fight, job)).unwrap().changed);
@@ -974,6 +1016,31 @@ fn bad_combat_steps_are_refused_at_load() {
         (
             json!({"kind": "defeat", "model_id": TROLL, "count": 1, "in_fight": 0}),
             "fight zero",
+        ),
+        (
+            json!({"kind": "defeat", "model_id": BIXIE, "count": 1,
+                "field_location": {"name_id": 0, "position": [1, 2, 3]}}),
+            "a field with an empty locale id",
+        ),
+        (
+            json!({"kind": "defeat", "model_id": BIXIE, "count": 1,
+                "field_location": {"name_id": -1, "position": [1, 2, 3]}}),
+            "a negative field locale id",
+        ),
+        (
+            json!({"kind": "defeat", "model_id": BIXIE, "count": 1,
+                "field_location": {"name_id": 700_222, "position": [1, 1e100, 3]}}),
+            "a field coordinate that overflows f32",
+        ),
+        (
+            json!({"kind": "defeat", "count": 1,
+                "field_location": {"name_id": 700_222, "position": [1, 2, 3]}}),
+            "a journal destination is not a kill condition",
+        ),
+        (
+            json!({"kind": "use_ability", "ability_id": 441989, "count": 5,
+                "field_location": {"name_id": 0, "position": [1, 2, 3]}}),
+            "an unnamed ability destination",
         ),
         (json!({"kind": "enter_fight", "fight_id": 0}), "fight zero"),
         (

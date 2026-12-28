@@ -11,6 +11,7 @@ use super::*;
 use crate::{
     activity_portal::Kind,
     harvest_nodes::{Denied, Gather},
+    inventory::BAG_STACKS,
 };
 
 /// (R) Click reach for dressing, the gathering nodes' `interact_range`.
@@ -84,8 +85,8 @@ impl Gameplay {
             out.replies.push(chat::system(&Denied::Busy.message()));
             return Ok(Some(out));
         }
-        if let Some((id @ (422872 | 420986), _)) = self.npc_table().and_then(|v| v.actor_name_at(target)) {
-            return self.snowball_click(character.guid, target, id, position, now_ms).map(Some);
+        if let Some((id @ (421142 | 422872 | 420986), _)) = self.npc_table().and_then(|v| v.actor_name_at(target)) {
+            return self.snowball_click(character, target, id, position, now_ms).map(Some);
         }
         let name = name.as_deref().unwrap_or("plant");
         if let Some(line) = click.say_string_id {
@@ -111,15 +112,38 @@ impl Gameplay {
             // One body, one payout route: the tutorial's menu and job check own this step.
             return Ok(None);
         }
-        let grant = [(item, 1)];
-        if !self.inventory.has_definition(item) || !self.inventory.accepts_reward_bundle(&grant) {
-            out.replies.push(chat::system(
-                "Your bag is full. Make room before gathering.",
-            ));
-            return Ok(Some(out));
+        // USbT8xq59VY 1156–58 and T6Y-Ag98Oeg 960: the wild pick pays a
+        // Chef bundle first, then three samples. Board and tutorial grants are separate.
+        let grant: &[(i32, u32)] = match item {
+            2880 => &[(item, 1), (38_751, 3)],
+            2884 => &[(item, 1), (38_738, 3)],
+            _ => &[(item, 1)],
+        };
+        let limit = self.inventory.state().bag_stacks().max(BAG_STACKS);
+        let (bag, reward) = match self.inventory.staged_bundle(0, grant.iter().copied()) {
+            Ok((bag, reward)) if bag.state().bag_stacks() <= limit => (bag, reward),
+            _ => {
+                out.replies.push(chat::system(
+                    "Your bag is full. Make room before gathering.",
+                ));
+                return Ok(Some(out));
+            }
+        };
+        out.replies.extend(reward.replies);
+        if grant.len() > 1 {
+            // Send the two receipts before goal updates, using the granted deltas
+            // and actual instance IDs even when both stacks already existed.
+            for (&(definition, _), &(instance, units)) in grant.iter().zip(&reward.granted) {
+                out.replies.push(crate::mystery_chest::item_toast(
+                    target, character.guid, instance, definition, units, 0, bag.presentation(definition)?,
+                )?);
+            }
         }
+        out.granted_items = reward.granted;
+        out.changed = reward.changed;
         let mut staged = self.clone();
-        if let Err(error) = staged.grant_reward(0, &grant, &mut out) {
+        staged.inventory = bag;
+        if let Err(error) = staged.npc_inventory_events(self.inventory.state(), &mut out) {
             npc_event(serde_json::json!({
                 "event": "dressing_refused", "guid": target, "reason": error.to_string()
             }));
@@ -158,5 +182,72 @@ impl Gameplay {
             out.replies.extend(view.refresh()?);
         }
         Ok(())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wild_leaf_samples_and_bundle_fit_and_pay_together_once_per_regrow() {
+        let release = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+        let mut base = Gameplay::load(&release, None).unwrap();
+        // Leave room for the bundle but not the second stack.
+        for tint in 1..BAG_STACKS as i32 {
+            if base.inventory.state().bag_stacks() == BAG_STACKS - 1 {
+                break;
+            }
+            base.inventory.grant_with_tint(0, 76_624, 1, tint).unwrap();
+        }
+        for (target, bundle, sample, sample_name, icon) in [
+            (100_000_033_495_u64, 2880, 38_751, 148540, 7196),
+            (100_000_001_694, 2884, 38_738, 148527, 7182),
+        ] {
+            let mut game = base.clone();
+            let player = CharacterState {
+                guid: 1,
+                zone_id: 0,
+                position: game.npc_table().unwrap().actor_position(target).unwrap(),
+                rotation: [0.0, 0.0, 1.0],
+            };
+            game.update_npc_visibility(&player).unwrap();
+            let packet = npc_interaction::NpcInteractRequest { target, trailing_flag: false }.encode();
+            let pick = |game: &mut Gameplay, now| {
+                game.dressing_click_26_8(&packet, &player, now).unwrap().unwrap()
+            };
+            let before = game.inventory.state().clone();
+            let denied = pick(&mut game, 1_000);
+            assert_eq!(denied.replies, [chat::system("Your bag is full. Make room before gathering.")]);
+            assert!(!denied.changed && denied.nearby.is_empty());
+            assert_eq!(game.inventory.state(), &before);
+
+            game.inventory.consume_definition(76_624, 1).unwrap();
+            for (now, picks) in [(2_000, 1), (302_000, 2)] {
+                let paid = pick(&mut game, now);
+                let bag = game.inventory.state();
+                assert_eq!(bag.coins, before.coins);
+                assert_eq!(bag.bag_stacks(), BAG_STACKS);
+                let mut receipts = paid.replies.iter().filter(|p| p.starts_with(&[50, 0, 1, 1]));
+                for (id, units) in [(bundle, 1), (sample, 3)] {
+                    let stack = bag.items.iter().find(|row| row.definition_id == id).unwrap();
+                    assert_eq!(stack.count, picks * units);
+                    let toast = receipts.next().unwrap();
+                    assert_eq!(le::i32(toast, 16), Some(3));
+                    assert_eq!(le::u32(toast, 85), Some(units));
+                    assert_eq!(le::i32(toast, 89), Some(id));
+                    assert_eq!(le::i32(toast, 106), Some(stack.id));
+                    if id == sample {
+                        assert_eq!(le::i32(toast, 73), Some(icon));
+                        assert_eq!(le::i32(toast, 81), Some(sample_name));
+                    }
+                }
+                assert!(receipts.next().is_none());
+                let after = bag.clone();
+                let spent = pick(&mut game, now + 1);
+                assert_eq!(spent.replies, [chat::system(&Denied::Gone.message())]);
+                assert_eq!(game.inventory.state(), &after);
+            }
+        }
     }
 }

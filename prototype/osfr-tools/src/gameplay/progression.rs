@@ -20,12 +20,22 @@
 //!   event into counter increments there;
 //! * `waiting:<event>`: raised by a game or hook that does not exist yet; nothing fires them.
 use super::*;
+use crate::progression_extras::{CombinerRides, UNITED_WE_STAND};
+
+/// A component swap can leave the total unchanged.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum Observation {
+    Count(u32),
+    Combiner(CombinerRides),
+}
 
 /// Session-only achievement state, boxed in `Gameplay` (it is cloned at every staging site).
 #[derive(Clone, Debug, Default)]
 pub(super) struct AchievementSession {
     /// Actor receiving in-world celebrations; absent during login catch-up.
     pub(super) player: Option<u64>,
+    /// Last 150/4 or 150/7 snapshot. Inventory, not this cache, establishes ownership.
+    combiner: CombinerRides,
     /// The last overworld region the player stood in; 0 before the first classification.
     region: u32,
     /// Read owned lots once on entry, then use the committed edit's snapshot.
@@ -66,14 +76,14 @@ impl Gameplay {
 
     /// Data-bound counter values: one rank counter per unlocked job, the completed regional
     /// story quest total, and every state-derived counter of a rule that is still open.
-    pub(super) fn achievement_counters(&self) -> BTreeMap<String, u32> {
-        let mut counters = BTreeMap::<String, u32>::new();
+    pub(super) fn achievement_counters(&self) -> BTreeMap<String, Observation> {
+        let mut counters = BTreeMap::new();
         if let Some(profiles) = &self.profiles {
             for &profile in &profiles.state().unlocked {
                 if let Some(slug) = self.achievement_bindings.job_slug(profile) {
                     counters.insert(
                         format!("job_rank:{slug}"),
-                        profiles.rank(profile).saturating_sub(1),
+                        Observation::Count(profiles.rank(profile).saturating_sub(1)),
                     );
                 }
             }
@@ -82,7 +92,7 @@ impl Gameplay {
             // A repeatable quest taken again keeps counting (`QuestState::completed_count`).
             counters.insert(
                 "quest_completed_count".into(),
-                u32::try_from(quests.state().completed_count()).unwrap_or(1_000_000),
+                Observation::Count(u32::try_from(quests.state().completed_count()).unwrap_or(1_000_000)),
             );
         }
         self.observe_derived_counters(&mut counters);
@@ -90,29 +100,46 @@ impl Gameplay {
     }
 
     /// Counters computed from saved state for every rule that has not completed yet.
-    fn observe_derived_counters(&self, counters: &mut BTreeMap<String, u32>) {
+    fn observe_derived_counters(&self, counters: &mut BTreeMap<String, Observation>) {
         let state = self.progression_extras.achievement_state_ref();
         let done_numbers: BTreeSet<u32> = state
             .completed
             .iter()
             .filter_map(|key| key_number(key))
             .collect();
+        let mut rides = None;
         for rule in self.achievement_bindings.rules() {
             if state.completed.contains(&rule.key) || counters.contains_key(&rule.counter_key) {
                 continue;
             }
-            if let Some(value) = self.derived_counter(&rule.counter_key, &done_numbers) {
-                counters.insert(rule.counter_key.clone(), value);
-            }
+            let value = if rule.client_id == Some(UNITED_WE_STAND) || rule.counter_key == "mounts_owned" {
+                let Some(mounts) = &self.mounts else { continue };
+                let owned = rides.get_or_insert_with(|| mounts.catalog().owned_mounts(self.inventory.state()));
+                if rule.client_id == Some(UNITED_WE_STAND) {
+                    Observation::Combiner(owned.iter().map(|m| m.id).collect())
+                } else {
+                    Observation::Count(owned.len() as u32)
+                }
+            } else if let Some(value) = self.derived_counter(&rule.counter_key, &done_numbers) {
+                Observation::Count(value)
+            } else {
+                continue;
+            };
+            counters.insert(rule.counter_key.clone(), value);
         }
     }
 
     fn derived_counter(&self, key: &str, done_numbers: &BTreeSet<u32>) -> Option<u32> {
         let (kind, arg) = key.split_once(':').unwrap_or((key, ""));
         match kind {
-            "quest_done" => Some(u32::from(
-                self.npc_quests.as_ref()?.state().is_done(arg.parse().ok()?),
-            )),
+            "quest_done" => {
+                let state = self.npc_quests.as_ref()?.state();
+                let mut completed = 0;
+                for id in arg.split('|') {
+                    completed += u32::from(state.is_done(id.parse().ok()?));
+                }
+                Some(completed)
+            }
             "quest_repeat_completions" => {
                 let id = arg.parse().ok()?;
                 let quests = self.npc_quests.as_ref()?;
@@ -152,12 +179,7 @@ impl Gameplay {
             }
             "opening_complete" => Some(u32::from(self.opening.as_ref()?.complete())),
             "pets_owned" => Some(u32::try_from(self.pets.pet_count()).unwrap_or(u32::MAX)),
-            "mounts_owned" => {
-                let mounts = self.mounts.as_ref()?.catalog();
-                Some(mounts.owned_mounts(self.inventory.state()).len() as u32)
-            }
             "mounts_owned_of" => {
-                // The named rides by mount definition id (United We Stand's five combiner rides).
                 let wanted: BTreeSet<i32> = arg.split('|').filter_map(|n| n.parse().ok()).collect();
                 let mounts = self.mounts.as_ref()?.catalog();
                 let owned = mounts
@@ -215,7 +237,11 @@ impl Gameplay {
             return;
         }
         let state = self.progression_extras.achievement_state_ref();
-        out.replies.push(self.achievement_bindings.initialize_packet(state));
+        let rides = self.mounts.as_ref().map_or_else(CombinerRides::default, |mounts| {
+            mounts.catalog().owned_mounts(self.inventory.state()).iter().map(|m| m.id).collect()
+        });
+        self.achievement_session.combiner = rides;
+        out.replies.push(self.achievement_bindings.initialize_packet(state, rides, current_unix_seconds()));
     }
 
     /// Counter keys of the form `<prefix>:<id>|<id>...` that name this id.
@@ -268,8 +294,18 @@ impl Gameplay {
                 }
             }
             QuestEvent::Kill { fact } => {
-                let Some(name) = self.achievement_bindings.kind_name(fact.kind) else {
-                    return out;
+                let name = self.achievement_bindings.kind_name(fact.kind);
+                // Sanctuary (5) wins the banner lookup across both Bixie fields.
+                // 0Xb2hC8365Y 154s and U64bIZ85IKI 4s count them as Southern Wilds (1).
+                // Use the field kind's tag for this kill only, never an instance's.
+                let kill_region = if self.achievement_session.region == 5
+                    && fact.zone == 0
+                    && fact.fight.is_none()
+                    && fact.tags.iter().any(|tag| tag == "southern_wilds")
+                {
+                    1
+                } else {
+                    self.achievement_session.region
                 };
                 for key in keys_with("kill:") {
                     let mut parts = key.splitn(3, ':').skip(1);
@@ -278,7 +314,10 @@ impl Gameplay {
                         .and_then(|r| r.parse().ok())
                         .unwrap_or(u32::MAX);
                     let pattern = parts.next().unwrap_or("");
-                    if (region == 0 || region == self.achievement_session.region) && name.contains(pattern)
+                    // A Bandit Patrolman has no species in its display name.
+                    // U64bIZ85IKI 502s: this still counts toward Arrested Development.
+                    if (region == 0 || region == kill_region)
+                        && (name.is_some_and(|n| n.contains(pattern)) || fact.tags.iter().any(|t| t == pattern))
                     {
                         out.push((key, 1));
                     }
@@ -409,8 +448,8 @@ impl Gameplay {
         out.changed = true;
     }
 
-    /// Observe authoritative persisted progress. A partial observation alone
-    /// does not force a save or emit packets, including during a shared tick.
+    /// Partial observations do not force saves. Only changed combiner objectives
+    /// need live partial updates, since their counts cannot be inferred from the bar.
     pub(super) fn sync_achievement_progress(
         &mut self,
         out: &mut Outcome,
@@ -450,10 +489,19 @@ impl Gameplay {
         )?;
         let mut packets = Vec::new();
         let mut completed = Vec::new();
-        for (counter, value) in counters {
+        let mut combiner = self.achievement_session.combiner;
+        for (counter, observation) in counters {
             if only.is_some_and(|keys| !keys.contains(&counter)) {
                 continue;
             }
+            let value = match observation {
+                Observation::Count(value) => value,
+                Observation::Combiner(rides) => {
+                    rides.append_changes(combiner, &mut packets);
+                    combiner = rides;
+                    rides.count()
+                }
+            };
             let transition = achievements.observe(&counter, value, &rewards)?;
             if !transition.newly_completed.is_empty() {
                 packets.extend(transition.packets);
@@ -461,11 +509,23 @@ impl Gameplay {
                 completed.extend(transition.newly_completed);
             }
         }
+        self.achievement_session.combiner = combiner;
         if completed.is_empty() {
             self.progression_extras.set_achievement_state(achievements.into_state());
+            out.replies.extend(packets);
             return Ok(false);
         }
         self.commit_achievements(achievements, packets, &completed, out);
+        // 2fhn8kePbKQ 504s: the Mini Holiday Tree arrives alongside the sweater
+        // on An Unexpected Gift, rather than from a later inbox click.
+        const TREE: &str = "wiki:achievement:309:o-gifting-tree";
+        if completed.iter().any(|key| key == TREE)
+            && let Some((inventory, packets)) = self.progression_extras.deliver_trophy_item(TREE, &rewards)
+        {
+            self.inventory = inventory;
+            out.replies.extend(packets);
+            self.npc_inventory_events(rewards.inventory.state(), out)?;
+        }
         Ok(true)
     }
 
@@ -494,7 +554,7 @@ impl Gameplay {
     /// changed nothing relevant does no achievement work.
     pub(super) fn settle_achievement_counters(
         &mut self,
-        before: &BTreeMap<String, u32>,
+        before: &BTreeMap<String, Observation>,
         out: &mut Outcome,
     ) -> io::Result<()> {
         if let Some(edit) = &out.house_broadcast
@@ -561,6 +621,95 @@ mod tests {
                 knocked_out: false,
             },
         }
+    }
+
+    #[test]
+    fn sanctuary_field_bixies_advance_each_wilds_tier_once() {
+        let content = crate::content::bundled_content();
+        let mut game = Gameplay::load_session(&content, None).unwrap();
+        let mut engine = EncounterEngine::load(&content, None).unwrap();
+        engine.load_field_enemies(&content.join("field_enemies.json")).unwrap();
+        engine.load_field_camps(&content).unwrap();
+        engine.load_field_battles(&content.join("field_battles.json")).unwrap();
+        let medic = 11;
+        engine.set_player_job(medic, 20);
+        engine.on_zone_ready(medic, 0).unwrap();
+        let mut field = engine.take_shared_fields().unwrap();
+        let mut now = 10_000;
+        let mut previous = 0;
+        for (kind, number) in [(944711, 185), (944713, 186)] {
+            let (target, position) = engine.field_enemy_site(kind, None).unwrap();
+            let player = CharacterState { guid: 77, zone_id: 0, position, rotation: [0., 0., 1.] };
+            game.note_achievement_region(&player);
+            assert_eq!(game.achievement_session.region, 5);
+            let fact = (0..10).find_map(|_| {
+                now += 2_000;
+                engine.shared_attack(&mut field, player.guid, target, position, medic, now)
+                    .unwrap().kills.pop()
+            }).expect("a field kill at the Bixie camp");
+            assert!(fact.tags.iter().any(|t| t == "bixie"));
+            assert!(fact.tags.iter().any(|t| t == "southern_wilds"));
+
+            // Prior kills are independent of the currently tracked quest.
+            let rule = game.achievement_bindings.rules().iter()
+                .find(|r| key_number(&r.key) == Some(number)).unwrap();
+            let (threshold, id) = (rule.threshold, rule.client_id.unwrap());
+            game.apply_achievement_events(
+                vec![(rule.counter_key.clone(), threshold - previous - 1)], &mut Outcome::default(),
+            );
+            assert!(!done(&game, number));
+            let mut out = Outcome::default();
+            game.npc_quest_event(QuestEvent::Kill { fact }, &mut out).unwrap();
+            assert!(done(&game, number));
+            let earned = out.replies.iter().filter(|p| {
+                p.starts_with(&[150, 0, 3, 0, 0, 0]) && le::u32(p, 6) == Some(id)
+            });
+            assert_eq!(earned.count(), 1);
+            // The still-open tier detects a double increment from matching both name and tag.
+            let state = game.progression_extras.achievement_state_ref();
+            assert_eq!(state.counters["wiki:achievement:187:bixie-b-gone-iii"], threshold);
+            assert_eq!(game.achievement_session.region, 5);
+            previous = threshold;
+        }
+    }
+
+    #[test]
+    fn wilds_credit_does_not_follow_bixies_into_fights_or_other_regions() {
+        let mut game = Gameplay::load_session(&crate::content::bundled_content(), None).unwrap();
+        let mut events_at = |region, fact: &KillFact| {
+            game.achievement_session.region = region;
+            game.achievement_events_for(&QuestEvent::Kill { fact: fact.clone() })
+        };
+        let QuestEvent::Kill { mut fact } = kill(944711) else { unreachable!() };
+        fact.tags.push("bixie".into());
+        assert!(events_at(5, &fact).is_empty());
+        fact.tags.push("southern_wilds".into());
+        fact.fight = Some(13003);
+        assert!(events_at(5, &fact).is_empty());
+        fact.fight = None;
+        fact.zone = 1238;
+        assert!(events_at(5, &fact).is_empty());
+        fact.zone = 0;
+        assert!(events_at(8, &fact).is_empty());
+        assert_eq!(events_at(9, &fact), [("kill:9:bixie".to_owned(), 1)]);
+    }
+
+    #[test]
+    fn a_patrolmans_species_tag_counts_once_and_only_in_its_region() {
+        let mut game = game();
+        let mut bandit = kill(944715);
+        let QuestEvent::Kill { fact } = &mut bandit else { unreachable!() };
+        fact.tags.push("thugawug".into());
+        let mut out = Outcome::default();
+        game.achievement_session.region = 8;
+        game.npc_quest_event(bandit.clone(), &mut out).unwrap();
+        game.achievement_session.region = 1;
+        for _ in 0..4 {
+            game.npc_quest_event(bandit.clone(), &mut out).unwrap();
+        }
+        assert!(!done(&game, 179));
+        game.npc_quest_event(bandit, &mut out).unwrap();
+        assert!(done(&game, 179));
     }
 
     #[test]
@@ -701,6 +850,47 @@ mod tests {
     }
 
     #[test]
+    fn combiner_progress_addresses_the_ride_not_its_purchase_order() {
+        let release = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+        let mut game = Gameplay::load(&release, None).unwrap();
+        const PROGRESS: [u8; 10] = [150, 0, 7, 0, 0, 0, 0x15, 4, 0, 0];
+        // Fire Hawk, Blast Rover, Hover Ring, Hero Copter, Cyber Cycle.
+        let parts = [(78397, 29488u32), (78396, 29487), (78332, 29484), (78394, 29485), (78395, 29486)];
+        for (index, (item, id)) in parts.into_iter().enumerate() {
+            if index == 2 {
+                game = Gameplay::load(&release, Some(game.state())).unwrap();
+            }
+            if index == 0 || index == 2 {
+                let mut login = Outcome::default();
+                game.append_achievement_definitions(&mut login);
+                game.sync_achievement_at_login(&mut login).unwrap();
+                assert!(!login.replies.iter().any(|p| p.starts_with(&PROGRESS)));
+                let list = &login.replies[0];
+                let start = list.windows(12).position(|w| {
+                    w == [0x15, 4, 0, 0, 3, 0xc9, 7, 0, 4, 0xc9, 7, 0]
+                }).unwrap();
+                let row = &list[start..start + 700];
+                for i in 0..5 {
+                    let offset = 144 + i * 107 + 90;
+                    let owned = index == 2 && i >= 3;
+                    assert_eq!(&row[offset..offset + 4], &u32::from(owned).to_le_bytes());
+                }
+            }
+            let before = game.achievement_counters();
+            game.inventory.grant(0, item, 1).unwrap();
+            let mut out = Outcome::default();
+            game.settle_achievement_counters(&before, &mut out).unwrap();
+            let mut updates = out.replies.iter().filter(|p| p.starts_with(&PROGRESS));
+            let update = updates.next().unwrap();
+            assert_eq!(&update[10..14], &id.to_le_bytes());
+            assert_eq!(&update[14..18], &1u32.to_le_bytes());
+            assert_eq!(&update[18..], &((index + 1) as f32 / 5.0).to_le_bytes());
+            assert!(updates.next().is_none());
+            assert_eq!(done(&game, 259), index == 4);
+        }
+    }
+
+    #[test]
     fn repeat_turnins_count_across_reconnect_without_reissuing_claims() {
         use crate::quest_engine::{CharacterEligibility, QuestEngine, QuestRepeat};
 
@@ -712,6 +902,9 @@ mod tests {
         };
         let mut saved = load(None).state().clone();
         saved.repeats.insert(3954720, QuestRepeat { last: 1, times: 19 });
+        for id in [3951040, 3958676, 3951809, 3954907] {
+            saved.repeats.insert(id, QuestRepeat { last: 1, times: 3 });
+        }
         saved.repeats.insert(3955888, QuestRepeat { last: 1, times: 29 });
         saved.repeats.insert(3957176, QuestRepeat { last: 1, times: 70 });
         game.npc_quests = Some(load(Some(saved.clone())));
@@ -719,12 +912,15 @@ mod tests {
         assert!(done(&game, 312) && done(&game, 1074));
         assert!(!done(&game, 313) && !done(&game, 1075) && !done(&game, 1077));
         let before = game.achievement_counters();
+        assert!(!done(&game, 310), "repeating four dailies cannot replace the fifth");
+        saved.repeats.insert(3952343, QuestRepeat { last: 2, times: 1 });
         saved.repeats.insert(3954720, QuestRepeat { last: 2, times: 20 });
         saved.repeats.insert(3955888, QuestRepeat { last: 2, times: 30 });
         game.npc_quests = Some(load(Some(saved)));
         let mut out = Outcome::default();
         game.settle_achievement_counters(&before, &mut out).unwrap();
         assert!(out.changed && done(&game, 313) && done(&game, 1075) && done(&game, 1077));
+        assert!(done(&game, 310), "all five distinct Snow Days dailies");
         assert_eq!(game.progression_extras.pending_count(), 2);
         let saved = game.progression_extras.state();
         game.progression_extras =

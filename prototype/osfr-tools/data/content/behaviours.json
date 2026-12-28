@@ -33,6 +33,153 @@
     "1300319": {"preset": "drone_fauzz"}
   },
   "presets": {
+    "nekark_body": {
+      "mode": "stationary", "move_speed": 0, "run_speed": 0, "reach": 22, "attack_ms": 2250, "leash": 32,
+      "stance": {"move": "hold", "attack": null},
+      "rules": [
+        {"when": {"every": {"ms": 15000, "first_ms": 0}}, "do": [
+          {"attack": {"id": "nekark_sneeze"}},
+          {"attack": {"id": "nekark_right_wave", "wait_ms": 3000}},
+          {"attack": {"id": "nekark_headbutt", "wait_ms": 2250}},
+          {"attack": {"id": "nekark_sneeze", "wait_ms": 2250}},
+          {"attack": {"id": "nekark_left_wave", "wait_ms": 3000}},
+          {"attack": {"id": "nekark_headbutt", "wait_ms": 2250}}
+        ]}
+      ],
+      "note": "4429 Western Shores. XmXY75RsaBw 46–52,78–86 and t0W7EPnbrWU 64–98: repeated bubble passes roughly 6–8 s apart. (R) Alternate sides between volleys, leaving the 2.83 s special time to finish. Close headbutts miss at island range."
+    },
+    "nekark_cutlass": {
+      "mode": "stationary", "move_speed": 0, "run_speed": 0, "reach": 10, "attack_ms": 2500, "leash": 32,
+      "stance": {"move": "hold", "attack": null},
+      "rules": [
+        {"when": {"every": {"ms": 10000, "first_ms": 0}}, "do": [
+          {"attack": {"id": "nekark_cutlass_sweep"}},
+          {"attack": {"id": "nekark_cutlass_waggle", "wait_ms": 2500}},
+          {"attack": {"id": "nekark_cutlass_reverse", "wait_ms": 2500}},
+          {"attack": {"id": "nekark_cutlass_spin", "wait_ms": 2500}}
+        ]}
+      ],
+      "note": "4430 G5101618–24, ulQgc4FLiYI 10–14. (R) Lead with a sweep. Limb strikes spaced 2.5 s apart, longer than each 1.67–2 s clip; no extra swing between orders."
+    },
+    "nekark_plain": {
+      "mode": "stationary", "move_speed": 0, "run_speed": 0, "reach": 8.5, "attack_ms": 2500, "leash": 32,
+      "stance": {"move": "hold", "attack": null},
+      "rules": [
+        {"when": {"every": {"ms": 12500, "first_ms": 0}}, "do": [
+          {"attack": {"id": "nekark_plain_throw"}},
+          {"attack": {"id": "nekark_plain_sweep", "wait_ms": 2500}},
+          {"attack": {"id": "nekark_plain_reverse", "wait_ms": 2500}},
+          {"attack": {"id": "nekark_plain_waggle", "wait_ms": 2500}},
+          {"attack": {"id": "nekark_plain_spin", "wait_ms": 2500}}
+        ]}
+      ],
+      "note": "4431 G5101604–12. ulQgc4FLiYI 24–28. (R) Early scoop, then the shorter swipes and spin."
+    },
+    "nekark_hook": {
+      "mode": "stationary", "move_speed": 0, "run_speed": 0, "reach": 8.5, "attack_ms": 2500, "leash": 32,
+      "stance": {"move": "hold", "attack": null},
+      "rules": [
+        {"when": {"every": {"ms": 10000, "first_ms": 0}}, "do": [
+          {"attack": {"id": "nekark_hook_sweep"}},
+          {"attack": {"id": "nekark_hook_throw", "wait_ms": 2500}},
+          {"attack": {"id": "nekark_hook_spin", "wait_ms": 2500}},
+          {"attack": {"id": "nekark_hook_reverse", "wait_ms": 2500}}
+        ]}
+      ],
+      "note": "4432 G5101614–16. XmXY75RsaBw 10–16: forward spray while still alive. (R) Scoop follows the first sweep."
+    },
+    "nekark_katana": {
+      "mode": "stationary", "move_speed": 0, "run_speed": 0, "reach": 23, "attack_ms": 2500, "leash": 32,
+      "stance": {"move": "hold", "attack": null},
+      "rules": [
+        {"when": {"every": {"ms": 10000, "first_ms": 0}}, "do": [
+          {"attack": {"id": "nekark_katana_thrust"}},
+          {"attack": {"id": "nekark_katana_reverse", "wait_ms": 2500}},
+          {"attack": {"id": "nekark_katana_sweep", "wait_ms": 2500}},
+          {"attack": {"id": "nekark_katana_spin", "wait_ms": 2500}}
+        ]}
+      ],
+      "note": "4433, XmXY75RsaBw 0–6,24–30. (R) Long opening extension, then shorter moving cuts from the same root."
+    },
+    "nekark_squid": {
+      "mode": "stationary", "move_speed": 0, "run_speed": 0, "reach": 9, "attack_ms": 2500, "leash": 32,
+      "stance": {"move": "hold", "attack": null},
+      "rules": [
+        {"when": {"every": {"ms": 15000, "first_ms": 0}}, "do": [
+          {"attack": {"id": "nekark_squid_stab"}},
+          {"attack": {"id": "nekark_squid_sweep", "wait_ms": 2500}},
+          {"attack": {"id": "nekark_squid_smack", "wait_ms": 2500}},
+          {"attack": {"id": "nekark_squid_throw", "wait_ms": 2500}},
+          {"attack": {"id": "nekark_squid_spin", "wait_ms": 2500}},
+          {"attack": {"id": "nekark_squid_waggle", "wait_ms": 2500}}
+        ]}
+      ],
+      "note": "4434 G5101626–36. ulQgc4FLiYI 78–80. (R) Lead with the forward stab, follow with a sweep; leave the scoop for a longer engagement."
+    },
+    "dojo_ghost": {
+      "mode": "melee", "move_speed": 3, "run_speed": 9, "reach": 3, "attack_ms": 2250, "leash": 32,
+      "stance": {"move": "roam", "m": 2, "attack": "dojo_deadly_blow"},
+      "note": "Global.Text 5100939. (R) Close pursuit and slash at the dojo."
+    },
+    "dojo_striker": {
+      "mode": "melee", "move_speed": 3, "run_speed": 9, "reach": 3, "attack_ms": 2250, "leash": 32,
+      "stance": {"move": "roam", "m": 2, "attack": "dojo_deadly_blow"},
+      "rules": [{"when": {"every": {"ms": 6500, "first_ms": 600}}, "if": [{"target_beyond": 3}, {"target_within": 15}], "do": [{"attack": {"id": "dojo_shuriken"}}]}],
+      "note": "Global.Text 5101519–23. (R) Throw at range while closing, then use Deadly Blow."
+    },
+    "dojo_unmasked": {
+      "mode": "melee", "move_speed": 3, "run_speed": 8, "reach": 4, "attack_ms": 2400, "leash": 32,
+      "stance": {"move": "roam", "m": 2, "attack": "gloam_kick"},
+      "note": "G5101541. (R) Exposed Gloamlings use the native 1003 close attack."
+    },
+    "shore_snapper": {
+      "mode": "melee", "move_speed": 3, "run_speed": 8, "reach": 2.5, "attack_ms": 2300, "leash": 32,
+      "stance": {"move": "roam", "m": 4, "attack": "cray_pinch"},
+      "rules": [{"when": {"every": {"ms": 8100, "first_ms": 1200}}, "do": [{"attack": {"id": "cray_sand_throw"}}]}],
+      "note": "USbT8xq59VY 798–876. (R) Approach, pinch and throw sequence and pursuit distance."
+    },
+    "shore_bubbler": {
+      "mode": "melee", "move_speed": 3, "run_speed": 8, "reach": 2.5, "attack_ms": 2300, "leash": 32,
+      "stance": {"move": "roam", "m": 4, "attack": "cray_claw"},
+      "rules": [{"when": {"every": {"ms": 8100, "first_ms": 2000}}, "do": [{"attack": {"id": "cray_sand_throw"}}]}],
+      "note": "USbT8xq59VY 798–876. (R) Approach, pinch and throw sequence and pursuit distance."
+    },
+    "shore_king": {
+      "mode": "melee", "move_speed": 3, "run_speed": 8, "reach": 4.5, "attack_ms": 2300, "leash": 32,
+      "stance": {"move": "roam", "m": 4, "attack": "king_pinch"},
+      "rules": [{"when": {"every": {"ms": 8100, "first_ms": 800}}, "do": [{"attack": {"id": "cray_sand_throw"}}]}],
+      "note": "USbT8xq59VY 798–876. (R) Approach, pinch and throw sequence and pursuit distance."
+    },
+    "field_necronomicus": {
+      "mode": "melee", "move_speed": 3, "run_speed": 9, "reach": 4, "attack_ms": 2400, "leash": 24,
+      "stance": {"move": "chase", "attack": "gloam_kick"},
+      "rules": [
+        {"when": {"every": {"ms": 20000, "first_ms": 2500}}, "do": [{"attack": {"id": "gloam_darkness"}}]},
+        {"when": {"every": {"ms": 20000, "first_ms": 7300}}, "do": [{"attack": {"id": "gloam_clap"}}]},
+        {"when": {"every": {"ms": 20000, "first_ms": 9800}}, "do": [{"attack": {"id": "gloam_ground_pound"}}]},
+        {"when": {"every": {"ms": 20000, "first_ms": 12300}}, "do": [{"attack": {"id": "gloam_flick"}}]},
+        {"when": {"every": {"ms": 20000, "first_ms": 14800}}, "do": [{"attack": {"id": "gloam_headbutt"}}]},
+        {"when": {"every": {"ms": 20000, "first_ms": 17300}}, "do": [{"attack": {"id": "gloam_ground_pound"}}]}
+      ],
+      "note": "Field appearance, not Unleashed. (R) Two roughly 20 s-separated skull onsets in uSIHgVhmk1E. Sequence and basic order inferred."
+    },
+    "cave_necrowart": {
+      "mode": "melee",
+      "move_speed": 3.0,
+      "reach": 2.5,
+      "attack_ms": 2300,
+      "chase_limit": 12.0,
+      "stance": {"move": "chase", "attack": "necrowart_swipe"},
+      "note": "FyAKJ7rbWvc 250–268: close in and swipe. (R) Retaliate only and keep to the cave floor, including the smaller companions by the posts."
+    },
+    "cave_cultist": {
+      "mode": "stationary",
+      "reach": 8.0,
+      "attack_ms": 2300,
+      "leash": 12.0,
+      "stance": {"move": "hold", "attack": "cultist_drain"},
+      "note": "(R) Guard the approach and the separate floors from the air. Retaliate at range without following targets onto another ledge. FyAKJ7rbWvc 132–136 and 172–184."
+    },
     "field_roamer": {
       "mode": "melee",
       "move_speed": 3.0,

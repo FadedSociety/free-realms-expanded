@@ -450,6 +450,7 @@
       "title_string_id": 101400,
       "intro_text_string_id": 101408,
       "description_string_id": 101410,
+      "journal_description_string_id": 101401,
       "end_text_string_id": 101411,
       "giver_npc_id": 9500000645,
       "prerequisite_quest_ids": [],
@@ -482,6 +483,7 @@
           "id": 2,
           "npc_id": 9500000580,
           "dialogue_string_id": 101414,
+          "complete_after_dialogue": true,
           "lines": [
             {
               "text_id": 101414,
@@ -501,6 +503,10 @@
             {
               "kind": "legacy-data",
               "evidence": "Lxzxrus-Free-Realms-Server@5e3f831 src/Resources/Quests.json QuestId=3060 Goals[1] (fork goal index 1): Dialogue lines TextId 101414 (ResponseTextId 101415) then 101416 (ResponseTextId 103597); ids only"
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Wx-zNMz1UTE 72–74s: Emuzz's first question is open without credit; at 76s the dialogue is gone and Goal Complete appears. Use the last reply of the fork's two-line conversation; the second page and exact click are not visible in the sampled frames."
             }
           ]
         },
@@ -520,7 +526,18 @@
       "rewards": [
         {
           "coins": 30,
-          "items": [],
+          "items": [
+            {
+              "definition_id": 378,
+              "count": 5,
+              "source": [
+                {
+                  "kind": "video",
+                  "evidence": "Wx-zNMz1UTE 4-6s Yancy's Feminine Touch card: Treasure Ticket x5, 30 coins. Client item 378, name 2404."
+                }
+              ]
+            }
+          ],
           "job_xp": {
             "1": 20
           },
@@ -531,7 +548,7 @@
             },
             {
               "kind": "reconstructed",
-              "evidence": "(R) fork value, unverified; the forks call their own rewards placeholders. Job XP 20 goes to profile 1 (Adventurer) on the T202 ladder (three goals)."
+              "evidence": "(R) Keep Adventurer XP 20 for the three-goal quest; the recorded offer confirms the coins, not XP."
             }
           ]
         }
@@ -543,11 +560,15 @@
         },
         {
           "kind": "client",
-          "evidence": "Global.Text 101400 'Feminine Touch' (title), 101410 (description), 101408 (intro) and 101411 (end text) resolve in lab/reports/locale-id-to-text.json."
+          "evidence": "Global.Text 101400 'Feminine Touch' (title), 101401 (helper), 101410 (card description), 101408 (intro) and 101411 (end text) resolve in lab/reports/locale-id-to-text.json."
+        },
+        {
+          "kind": "video",
+          "evidence": "Wx-zNMz1UTE 4s shows card 101410; 32s shows helper 101401 with both questions. At 78s only Emuzz is checked. At 106s Tazinna is checked and Return to Yancy is active while her reply is still open."
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) T466: minted id 3000360 = 3000300 + (fork QuestId 3060 - 3000); XP rung 20 (three goals); coin value 30 is the fork's RewardCoins."
+          "evidence": "(R) T466 local quest id 3000360 for fork QuestId 3060."
         }
       ]
     },

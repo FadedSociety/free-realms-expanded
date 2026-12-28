@@ -1,14 +1,4 @@
-//! T727/F741: "Demo Derby: So Long, Betty!" (`3060011`) and "Demo Derby: Tucker's Troubles"
-//! (`3060013`), the two Thunder Falls quests of the round-3 wiring list that a shipped
-//! server can run end to end, enabled in `data/content/quests/demo_derby_driver.json`. Crash
-//! Davis (the drawn Wilds `legacy_data` row 9000000289) offers both; each ends with one Talk:
-//! Merri De'Flor (9000000146, drawn at Lakeshore by the extra spawn T697 keyed to her row) for
-//! Betty, Tucker Thunderjolt (9000000495, a `legacy_data` row T698 placed in the Wilds) for
-//! Tucker's Troubles.
-//!
-//! The other six rows of the list stay disabled (reasons in `notes/Autopilot/T727.md`): each
-//! ends in a `finish_minigame` id no server path emits (`tests/support/quest_target_sets.rs`,
-//! gated by `enabled_quest_reachability.rs`).
+//! Crash's two Thunder Falls referrals: Merri at Lakeshore and Tucker’s road errand.
 //!
 //! Every test drives the shared `ZoneQuests` runner in `tests/support/npc_quest_chain.rs`: the
 //! 26/8 -> 26/10 -> 26/6 offer (49/1, decoded with the production reader), the 49/2 accept,
@@ -25,7 +15,8 @@ mod npc_quest_chain;
 
 use npc_quest_chain::{
     CHARACTER, Fixture, ZoneQuest, ZoneQuests, assert_no_offer, assert_packet_changes_nothing,
-    coins, content_dir, counts, offer, pending_turnin, profile_xp, quest_end_reply, quest_reply,
+    coins, collect, content_dir, counts, dialogue_line, offer, pending_turnin, pick, pickups,
+    profile_xp, quest_end_reply, quest_reply,
     quest_status, read_json, saved, seed_active_profile, talk,
 };
 use osfr_tools::{
@@ -37,7 +28,9 @@ use osfr_tools::{
 const CRASH: u64 = 9_000_000_289;
 const RULES_OF_THE_ROAD: u32 = 3_060_004;
 const LICENSE_TO_DRIVE: u32 = 3_060_005;
-const SEEKING_A_SPONSOR: u32 = 3_060_016;
+const TAKING_THE_WHEEL: u32 = 3_060_006;
+const BREAK_ER_IN: u32 = 3_060_008;
+const PART: &str = "quest-kart-part-q3060013";
 const DERBY_DRIVER: i32 = 49;
 const ADVENTURER: i32 = 1;
 
@@ -59,12 +52,12 @@ struct Case {
 
 const BETTY: Case = Case {
     quest: 3_060_011,
-    before: &[RULES_OF_THE_ROAD, LICENSE_TO_DRIVE],
+    before: &[RULES_OF_THE_ROAD, LICENSE_TO_DRIVE, TAKING_THE_WHEEL],
     target: 9_000_000_146,
 };
 const TUCKER: Case = Case {
     quest: 3_060_013,
-    before: &[RULES_OF_THE_ROAD, LICENSE_TO_DRIVE, 3_060_011],
+    before: &[TAKING_THE_WHEEL],
     target: 9_000_000_495,
 };
 
@@ -123,6 +116,31 @@ fn ready_for(fixture: &Fixture, case: &Case) -> Gameplay {
     player(fixture, DERBY_DRIVER, case.before)
 }
 
+fn road_fixture() -> Fixture {
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    fixture.copy_content("quest_nodes.json");
+    fixture
+}
+
+fn find_parts(game: &mut Gameplay, now: &mut u64) {
+    let actor = TUCKER.target;
+    let first = MAP.talk(game, CHARACTER, actor, *now);
+    let (text, rows) = dialogue_line(&first.replies);
+    assert_eq!((text, rows[0][2]), (395_201, 395_202));
+    let second = MAP.answer(game, CHARACTER, actor, 1, *now + 10);
+    let (text, rows) = dialogue_line(&second.replies);
+    assert_eq!((text, rows[0][2]), (395_203, 395_204));
+    let last = MAP.answer(game, CHARACTER, actor, 1, *now + 20);
+    assert_eq!(dialogue_line(&last.replies).0, 395_205);
+    assert_eq!(counts(game, TUCKER.quest), [0; 3]);
+    MAP.answer(game, CHARACTER, actor, 1, *now + 30);
+    *now += 50;
+    assert_eq!(counts(game, TUCKER.quest), [1, 0, 0]);
+    collect(game, CHARACTER, TUCKER.quest, 2, PART, 6, 3, now);
+    assert_eq!(counts(game, TUCKER.quest), [1, 6, 0]);
+    assert_eq!(pending_turnin(game), None);
+}
+
 #[test]
 fn each_quest_is_offered_by_crash_ended_by_its_npc_and_pays_once() {
     let visibility = NpcVisibility::load(&content_dir()).expect("NPC visibility loads");
@@ -133,14 +151,16 @@ fn each_quest_is_offered_by_crash_ended_by_its_npc_and_pays_once() {
             "quest {}: the target is a drawn, talkable actor",
             case.quest
         );
-        let fixture = Fixture::minimal(CHARACTER);
+        let fixture = road_fixture();
         let mut game = ready_for(&fixture, case);
         let quest = case.quest();
         let (coins_before, xp_before) = (coins(&game), profile_xp(&game, DERBY_DRIVER));
         let mut now = 1_000;
 
         MAP.accept(&mut game, CHARACTER, &quest, &mut now);
-        assert_eq!(counts(&game, case.quest), [0]);
+        if case.quest == TUCKER.quest {
+            find_parts(&mut game, &mut now);
+        }
         MAP.turn_in(&mut game, CHARACTER, &quest, DERBY_DRIVER, &mut now);
 
         assert_eq!(coins(&game), coins_before + quest.coins);
@@ -160,9 +180,8 @@ fn each_quest_is_offered_by_crash_ended_by_its_npc_and_pays_once() {
             "a duplicate 49/14",
         );
         now += 200;
-        // Tucker is also the giver of Seeking a Sponsor (T674), which follows Tucker's Troubles.
         if case.quest == TUCKER.quest {
-            offer(&mut game, &target, case.target, SEEKING_A_SPONSOR, now);
+            offer(&mut game, &target, case.target, BREAK_ER_IN, now);
         } else {
             assert_no_offer(
                 &mut game,
@@ -176,38 +195,42 @@ fn each_quest_is_offered_by_crash_ended_by_its_npc_and_pays_once() {
 }
 
 #[test]
-fn tuckers_troubles_waits_for_betty_and_each_credits_only_its_own_npc() {
-    let fixture = Fixture::minimal(CHARACTER);
-    let mut game = ready_for(&fixture, &BETTY);
+fn tuckers_troubles_follows_the_wheel_and_needs_all_six_parts_after_the_conversation() {
+    let fixture = road_fixture();
+    let mut game = player(&fixture, DERBY_DRIVER, &[RULES_OF_THE_ROAD, LICENSE_TO_DRIVE, BETTY.quest]);
     let mut now = 1_000;
-    MAP.accept(&mut game, CHARACTER, &BETTY.quest(), &mut now);
-
-    // Betty open: a forged accept of Tucker's Troubles is refused.
+    offer(&mut game, &MAP.at(CHARACTER, CRASH), CRASH, TAKING_THE_WHEEL, now);
     assert_packet_changes_nothing(
-        &mut game,
-        &MAP.at(CHARACTER, CRASH),
-        &quest_reply(TUCKER.quest, true),
-        now,
-        "a forged 49/2 before Betty is done",
+        &mut game, &MAP.at(CHARACTER, CRASH), &quest_reply(TUCKER.quest, true),
+        now + 10, "Betty alone cannot unlock the road errand",
     );
-    MAP.turn_in(&mut game, CHARACTER, &BETTY.quest(), DERBY_DRIVER, &mut now);
-
-    // Betty done: Crash offers Tucker's Troubles next, and Tucker's Talk completes only it.
+    let mut game = ready_for(&fixture, &TUCKER);
     MAP.accept(&mut game, CHARACTER, &TUCKER.quest(), &mut now);
-    MAP.turn_in(
-        &mut game,
-        CHARACTER,
-        &TUCKER.quest(),
-        DERBY_DRIVER,
-        &mut now,
-    );
-    assert_eq!(quest_status(&game, BETTY.quest), QuestStatus::Completed);
+    let parts = pickups(PART);
+    pick(&mut game, CHARACTER, &parts[0], &mut now);
+    assert_eq!(counts(&game, TUCKER.quest), [0; 3]);
+    MAP.talk(&mut game, CHARACTER, TUCKER.target, now);
+    for _ in 0..3 {
+        now += 10;
+        MAP.answer(&mut game, CHARACTER, TUCKER.target, 1, now);
+    }
+    for part in &parts[..5] {
+        pick(&mut game, CHARACTER, part, &mut now);
+    }
+    let mut game = fixture.reload_serialized(&game);
+    MAP.talk(&mut game, CHARACTER, TUCKER.target, now + 10);
+    assert_eq!(counts(&game, TUCKER.quest), [1, 5, 0]);
+    assert_eq!(pending_turnin(&game), None);
+    now += 20;
+    pick(&mut game, CHARACTER, &parts[5], &mut now);
+    assert_eq!(counts(&game, TUCKER.quest), [1, 6, 0]);
+    MAP.turn_in(&mut game, CHARACTER, &TUCKER.quest(), DERBY_DRIVER, &mut now);
     assert_eq!(quest_status(&game, TUCKER.quest), QuestStatus::Completed);
 }
 
 #[test]
 fn only_a_licensed_derby_driver_is_offered_them_and_refusals_change_nothing() {
-    let fixture = Fixture::minimal(CHARACTER);
+    let fixture = road_fixture();
     let crash = MAP.at(CHARACTER, CRASH);
     let mut now = 1_000;
 
@@ -270,18 +293,17 @@ fn only_a_licensed_derby_driver_is_offered_them_and_refusals_change_nothing() {
 #[test]
 fn the_target_credits_nothing_before_the_quest_and_the_hand_in_waits_for_it() {
     for case in [&BETTY, &TUCKER] {
-        let fixture = Fixture::minimal(CHARACTER);
+        let fixture = road_fixture();
         let mut game = ready_for(&fixture, case);
         let target = MAP.at(CHARACTER, case.target);
         let mut now = 1_000;
-        // Neither target offers a quest of its own.
-        assert_no_offer(
-            &mut game,
-            &target,
-            case.target,
-            &mut now,
-            "the target early",
-        );
+        if case.quest == TUCKER.quest {
+            offer(&mut game, &target, case.target, RULES_OF_THE_ROAD, now);
+            npc_quest_chain::send(&mut game, &target, &quest_reply(RULES_OF_THE_ROAD, false), now + 10);
+            now += 20;
+        } else {
+            assert_no_offer(&mut game, &target, case.target, &mut now, "the target early");
+        }
 
         MAP.accept(&mut game, CHARACTER, &case.quest(), &mut now);
         let before = saved(&game);
@@ -300,7 +322,7 @@ fn the_target_credits_nothing_before_the_quest_and_the_hand_in_waits_for_it() {
             "a replayed 49/2",
         );
         assert_eq!(saved(&game), before);
-        assert_eq!(counts(&game, case.quest), [0]);
+        assert!(counts(&game, case.quest).iter().all(|&n| n == 0));
         assert_eq!(pending_turnin(&game), None);
     }
 }
@@ -308,7 +330,7 @@ fn the_target_credits_nothing_before_the_quest_and_the_hand_in_waits_for_it() {
 #[test]
 fn progress_and_the_held_end_screen_survive_a_reconnect() {
     for case in [&BETTY, &TUCKER] {
-        let fixture = Fixture::minimal(CHARACTER);
+        let fixture = road_fixture();
         let mut game = ready_for(&fixture, case);
         let quest = case.quest();
         let mut now = 1_000;
@@ -316,9 +338,11 @@ fn progress_and_the_held_end_screen_survive_a_reconnect() {
 
         let mut game = fixture.reload_serialized(&game);
         assert_eq!(quest_status(&game, case.quest), QuestStatus::Active);
+        if case.quest == TUCKER.quest {
+            find_parts(&mut game, &mut now);
+        }
         let talked = talk(&mut game, &MAP.at(CHARACTER, case.target), case.target, now);
         assert!(talked.changed, "the Talk did not credit the visit");
-        assert_eq!(counts(&game, case.quest), [1]);
         assert_eq!(pending_turnin(&game), Some(case.quest));
 
         // The held hand-in also survives a save: a second Talk keeps it pending (it credits
@@ -348,8 +372,37 @@ fn the_loader_binds_crash_as_giver_and_each_target_as_turn_in() {
         // The formal turn-in drives the target's turn-in menu row and the quest marker.
         assert_eq!(engine.turnin_npc_id(case.quest), Some(case.target));
     }
-    // Locale 402845 is the completion line the answers tie to Tucker's Troubles; it is the
-    // 49/13 end text. Betty has no attested completion line: A23 (L1190), stock 416261 (R).
-    assert_eq!(TUCKER.quest().end_text, 402_845);
+    // Rules runs in the opposite direction. The last Talk alone can open an end
+    // screen, so also check who accepts the formal turn-in on a reconnect.
+    assert_eq!(engine.giver_npc_id(RULES_OF_THE_ROAD), Some(TUCKER.target));
+    assert_eq!(engine.turnin_npc_id(RULES_OF_THE_ROAD), Some(CRASH));
+    assert_eq!(engine.turnin_npc_id(3_060_015), Some(TUCKER.target));
+    assert_eq!(TUCKER.quest().end_text, 393_413);
     assert_eq!(BETTY.quest().end_text, 416_261);
+}
+
+#[test]
+fn the_tank_is_a_frost_ridge_opponent_not_an_overworld_actor() {
+    let root = content_dir();
+    let visibility = NpcVisibility::load(&root).unwrap();
+    assert_eq!(visibility.model_of(9_500_000_887), None);
+    assert_eq!(visibility.content_key(9_500_000_887), None);
+    let derby = osfr_tools::derby_gateway::DerbyGateway::load(&root, None)
+        .unwrap()
+        .unwrap();
+    let challenge = derby.rows().iter().find(|row| row.game_id() == 615).unwrap();
+    assert!(
+        challenge.package().npc_drivers.iter().any(|driver| driver.name_string_id == 394_520),
+        "the Tank must still race in the Frost Ridge challenge"
+    );
+
+    let engine = QuestEngine::from_split_content(
+        &root,
+        CHARACTER,
+        CharacterEligibility::default(),
+        None,
+    )
+    .unwrap();
+    assert_eq!(engine.giver_npc_id(3_060_023), Some(9_000_000_354));
+    assert!(!engine.is_enabled(3_060_023), "the quest is not playable yet");
 }

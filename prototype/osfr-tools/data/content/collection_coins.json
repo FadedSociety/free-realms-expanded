@@ -203,11 +203,14 @@
       "tier": "elite",
       "collection_id": 289,
       "entry_id": 2051,
-      "pairing": "id-order",
+      "previous_binding": {
+        "spawn": 100000002095
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/seaside-exploration-coins-elite.json Id=2095 CollectionEntryId=2051"
+          "kind": "landmark",
+          "evidence": "Id=2095: Up Sandy Rocks. Seaside ridge above the suspension bridge; 5wPWW4obhSw 174-180s, player -998/-1000, named pickup."
         }
       ]
     },
@@ -323,11 +326,18 @@
       "tier": "rare",
       "collection_id": 270,
       "entry_id": 1940,
-      "pairing": "id-order",
+      "previous_binding": {
+        "spawn": 100000002103
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/wugachug-exploration-coins-rare.json Id=2103 CollectionEntryId=1940"
+          "kind": "landmark",
+          "evidence": "Id=2103: Two Trees. Between the pair of trees above the warpstone; 0KZmiiv707M 20-30s, ii3sbIqPM_U 12-20s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wugachug Rare Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -400,11 +410,18 @@
       "tier": "elite",
       "collection_id": 285,
       "entry_id": 2021,
-      "pairing": "id-order",
+      "previous_binding": {
+        "spawn": 100000002107
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/wugachug-exploration-coins-elite.json Id=2107 CollectionEntryId=2021"
+          "kind": "landmark",
+          "evidence": "Id=2107: Rabbit Rinsing. In the west river waterfall; 2GoLGmioef8 26-30s, QRvzf2pn6qA 36-40s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wugachug Elite Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -435,11 +452,18 @@
       "tier": "elite",
       "collection_id": 285,
       "entry_id": 2023,
-      "pairing": "id-order",
+      "previous_binding": {
+        "spawn": 100000002109
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/wugachug-exploration-coins-elite.json Id=2109 CollectionEntryId=2023"
+          "kind": "landmark",
+          "evidence": "Id=2109: Stage Presence. Roof over the drums, amp and singers; FMJhD6JeqqA 16-20s, player 79/-407."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wugachug Elite Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -449,11 +473,18 @@
       "tier": "elite",
       "collection_id": 285,
       "entry_id": 2024,
-      "pairing": "id-order",
+      "previous_binding": {
+        "spawn": 100000002110
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/wugachug-exploration-coins-elite.json Id=2110 CollectionEntryId=2024"
+          "kind": "landmark",
+          "evidence": "Id=2110: Wugachug Spy Spot. Fir above Chugawoot Farm behind Shifty; _4vPHcFOSG0 76-104s, player 118/-330."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Wugachug Elite Exploration (2026-10-27); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -499,11 +530,14 @@
       "tier": "rare",
       "collection_id": 268,
       "entry_id": 1960,
-      "pairing": "id-order",
+      "previous_binding": {
+        "spawn": 100000002113
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/blackspore-exploration-coins-rare.json Id=2113 CollectionEntryId=1960"
+          "kind": "landmark",
+          "evidence": "Id=2113: Mortal Resting Place. Inside the tent beside Janica, bw_tent_01 within 0.3 m; G9omVEA-uVQ 32-38s."
         }
       ]
     },
@@ -567,11 +601,14 @@
       "tier": "rare",
       "collection_id": 268,
       "entry_id": 1962,
-      "pairing": "id-order",
+      "previous_binding": {
+        "spawn": 100000002117
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/blackspore-exploration-coins-rare.json Id=2117 CollectionEntryId=1962"
+          "kind": "landmark",
+          "evidence": "Id=2117: Ghastly Mining. Southern cliff past the spectres and planks above Haunted Mines; FUYwlM8oykw 42-74s and Blackspore Rare walkthrough."
         }
       ]
     },
@@ -653,11 +690,14 @@
       "tier": "rare",
       "collection_id": 268,
       "entry_id": 1963,
-      "pairing": "id-order",
+      "previous_binding": {
+        "spawn": 100000002122
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/blackspore-exploration-coins-rare.json Id=2122 CollectionEntryId=1963"
+          "kind": "landmark",
+          "evidence": "Id=2122: Beyond Watchful Eyes. Far northern cove around the wall beyond the tree roots; BE5CPKyYu6k 46-50s."
         }
       ]
     },
@@ -1124,11 +1164,18 @@
       "tier": "elite",
       "collection_id": 291,
       "entry_id": 2065,
-      "pairing": "id-order",
+      "previous_binding": {
+        "spawn": 100000002480
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-elite.json Id=2480 CollectionEntryId=2065"
+          "kind": "landmark",
+          "evidence": "Id=2480: Darvon's Hook. Glowing crystal alcove left of the descent ramp; xiaSl00JgKU 6-14s and sNQUG-ushkE 116s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Sanctuary Elite Exploration (2026-10-24); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1138,11 +1185,18 @@
       "tier": "rare",
       "collection_id": 266,
       "entry_id": 1951,
-      "pairing": "id-order",
+      "previous_binding": {
+        "spawn": 100000002481
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=2481 CollectionEntryId=1951"
+          "kind": "landmark",
+          "evidence": "Id=2481: Darvon's Spot. Rock dead end below the bridge; KKYXlYPkv2o 20-28s names the entry, sNQUG-ushkE 148s locates the end."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Sanctuary Rare Exploration (2026-10-24); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1152,11 +1206,18 @@
       "tier": "rare",
       "collection_id": 266,
       "entry_id": 1952,
-      "pairing": "id-order",
+      "previous_binding": {
+        "spawn": 100000002482
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-rare.json Id=2482 CollectionEntryId=1952"
+          "kind": "landmark",
+          "evidence": "Id=2482: Break Free. Grate by the rope bridges; mu9Y82K62nk 8-12s, player -908/281, named pickup."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Sanctuary Rare Exploration (2026-10-24); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -1187,11 +1248,18 @@
       "tier": "elite",
       "collection_id": 291,
       "entry_id": 2066,
-      "pairing": "id-order",
+      "previous_binding": {
+        "spawn": 100000002484
+      },
+      "pairing": "playtest",
       "source": [
         {
-          "kind": "lxzxrus",
-          "evidence": "../lab/references/Lxzxrus-Free-Realms-Server@37ef175 src/Resources/CollectionNodeSpawns/1/sanctuary-exploration-coins-elite.json Id=2484 CollectionEntryId=2066"
+          "kind": "landmark",
+          "evidence": "Id=2484: A Small Cell. Under the walkway, behind cell bars; 8B_AYC7_x64 28-32s, JGD0bAuXsWY 20-24s."
+        },
+        {
+          "kind": "playtest",
+          "evidence": "Lxzxrus 8531c6d, Sanctuary Elite Exploration (2026-10-24); corroborated by the archived Wikibase route."
         }
       ]
     },
@@ -2272,11 +2340,14 @@
       "tier": "rare",
       "collection_id": 311,
       "entry_id": 2195,
-      "pairing": "id-order",
+      "previous_binding": {
+        "spawn": 100000036196
+      },
+      "pairing": "landmark",
       "source": [
         {
-          "kind": "sanctuary",
-          "evidence": "../lab/references/Sanctuary-main-20261019@10f129e src/Resources/CollectionCoins.json NpcDefinitionId=36196 CollectionId=312 EntryId=2203 (tier swap undone)"
+          "kind": "landmark",
+          "evidence": "Id=36196: The Great Rift. Waterfall ledge below sv_bridge_rock_small_01; xFyMZdlwfeM 92-114s, player 623/2395 reports already collected."
         }
       ]
     },
@@ -2352,12 +2423,6 @@
   ],
   "gaps": {
     "entries_without_coin": [],
-    "notes": [
-      {
-        "entry_id": 2039,
-        "spawn_guid": 100000002115,
-        "note": "coin 2115 cannot be reached on foot; it waits for a reachable spot (Lxzxrus-Free-Realms-Server@65ec688 docs/research/exploration-collections.md 'Checked in game')"
-      }
-    ]
+    "notes": []
   }
 }

@@ -126,8 +126,13 @@ pub struct ForgingRun {
     pub score: u32,
     pub remaining_ms: u32,
     pub wall_ms: u32,
+    /// Active board time only; bonus seconds extend the countdown, not the stopwatch.
+    #[serde(default)]
+    pub played_ms: u32,
     pub paused: bool,
     pub chains: u32,
+    #[serde(default)]
+    pub tiles_matched: u32,
     /// Old saves cannot reconstruct their longest chain from the number of moves.
     #[serde(default)]
     pub longest_chain: u32,
@@ -183,12 +188,14 @@ impl Forging {
             validate_run(a, &content.board)?;
         }
         let mut offers = crate::activity_portal::offer_texts(directory)?;
-        // PC MiniGameData 1047 is an anvil recipe, not a Games window tile.
-        offers.entry(1047).or_insert(OfferText {
-            name_id: 1813,
-            description_id: 22054,
-            difficulty: 1,
-        });
+        // PC MiniGameData also has anvil recipes that are not Games window tiles.
+        for (game, name_id, difficulty) in [(367, 386115, 3), (1047, 1813, 1), (1055, 7043, 3)] {
+            offers.entry(game).or_insert(OfferText {
+                name_id,
+                description_id: 22054,
+                difficulty,
+            });
+        }
         Ok(Self {
             content: Arc::new(content),
             offers: Arc::new(offers),
@@ -242,7 +249,9 @@ impl Forging {
                 || a.score > 1_000_000_000
                 || a.remaining_ms > 600_000
                 || a.wall_ms > MAX_WALL_MS
+                || a.played_ms > a.wall_ms
                 || a.chains > 100_000
+                || a.tiles_matched > a.chains * 100
                 || a.reshuffles > 1024
                 || a.board
                     .iter()
@@ -311,8 +320,10 @@ impl Forging {
             score: 0,
             remaining_ms: self.content.board.duration_seconds * 1000,
             wall_ms: 0,
+            played_ms: 0,
             paused: true,
             chains: 0,
+            tiles_matched: 0,
             longest_chain: 0,
             reshuffles: 0,
             end_sent: false,
@@ -366,23 +377,37 @@ impl Forging {
         let Some(current) = &self.state.active else {
             return Ok(ForgingOutcome::default());
         };
-        if elapsed_ms == 0 || matches!(current.phase, ForgingPhase::Won | ForgingPhase::Lost) {
+        // OnStopLevel(true) already stopped the clock. The movie waits for the
+        // bins and its end-stage animation before sending OnNextLevelMsg.
+        if elapsed_ms == 0
+            || matches!(
+                current.phase,
+                ForgingPhase::LevelComplete | ForgingPhase::Won | ForgingPhase::Lost
+            )
+        {
             return Ok(ForgingOutcome::default());
         }
+        let elapsed_ms = elapsed_ms.min(MAX_WALL_MS - current.wall_ms);
         let game_id = self.selected_game_id();
         let mut next = self.state.clone();
         let Some(a) = next.active.as_mut() else {
             return Ok(ForgingOutcome::default());
         };
-        a.wall_ms = a.wall_ms.saturating_add(elapsed_ms).min(MAX_WALL_MS);
+        a.wall_ms += elapsed_ms;
         let mut out = ForgingOutcome {
             changed: true,
             ..Default::default()
         };
         if a.phase == ForgingPhase::Playing && !a.paused {
-            a.remaining_ms = a.remaining_ms.saturating_sub(elapsed_ms);
+            let played = elapsed_ms.min(a.remaining_ms);
+            a.played_ms += played;
+            a.remaining_ms -= played;
         }
         if a.wall_ms == MAX_WALL_MS || (a.phase == ForgingPhase::Playing && a.remaining_ms == 0) {
+            // Before StartLevel there is no board to finish or return GameOver.
+            if a.phase != ForgingPhase::Playing {
+                return Ok(self.cancel());
+            }
             a.phase = ForgingPhase::Lost;
             // Whole-movie Pause suppresses the native end-stage/GameOver
             // timers. StopLevel blocks only board input; keep GFx ticking.
@@ -458,6 +483,9 @@ impl Forging {
         let mut out = ForgingOutcome::default();
         let mut presented = self.results_presented;
         if sub == 5 {
+            if matches!(a.phase, ForgingPhase::LevelComplete | ForgingPhase::Won | ForgingPhase::Lost) {
+                return Ok(out);
+            }
             out.replies.push(header_with_game(17, id, game_id));
             if a.phase == ForgingPhase::Offered {
                 out.replies.push(launch_packet());
@@ -526,6 +554,7 @@ impl Forging {
                         let chain = coordinates(list)?;
                         validate_chain(a, &chain, &self.content.board)?;
                         a.longest_chain = a.longest_chain.max(chain.len() as u32);
+                        a.tiles_matched += chain.len() as u32;
                         for &(x, y) in &chain {
                             a.board[y * SIDE + x] = 0;
                         }
@@ -667,13 +696,14 @@ impl Forging {
                     }
                 }
                 ["FRServer_GameOver"] => {
-                    if matches!(a.phase, ForgingPhase::Won | ForgingPhase::Lost) && !presented {
+                    if matches!(a.phase, ForgingPhase::Won | ForgingPhase::Lost) && !a.end_sent {
                         let won = a.phase == ForgingPhase::Won;
-                        let mut shown =
-                            results(a, won, self.content.board.duration_seconds, game_id);
+                        let mut shown = results(a, won, game_id);
                         // The wheel's slot goes out with the results, ahead of 39/19 (C4).
-                        if let Some(wheel) = self.wheel_packet(a.instance_id, game_id).filter(|_| won) {
-                            crate::minigame::insert_before_close(&mut shown, wheel);
+                        if won {
+                            if let Some(wheel) = self.wheel_packet(a.instance_id, game_id) {
+                                crate::minigame::insert_before_close(&mut shown, wheel);
+                            }
                         }
                         out.replies.extend(shown);
                         a.end_sent = true;
@@ -1251,18 +1281,25 @@ fn game_over(id: i32, won: bool, elapsed: u32, score: u32, game_id: i32) -> Vec<
     }
     b
 }
-fn results(a: &ForgingRun, won: bool, duration: u32, game_id: i32) -> Vec<Vec<u8>> {
-    let elapsed = duration.saturating_mul(1000).saturating_sub(a.remaining_ms) / 1000;
+fn results(a: &ForgingRun, won: bool, game_id: i32) -> Vec<Vec<u8>> {
+    // I8gxr12N6Gg 354s: Longest Chain and Tiles Matched. The scoreScreen
+    // movie reads type 101 statistics from Count, not from Score Points.
+    let rows = [
+        ("scoreTotalScore", 4, -1, a.score as i32),
+        ("m3_HighestChain", 101, a.longest_chain as i32, 0),
+        ("m3_TotalTilesCollected", 101, a.tiles_matched as i32, 0),
+    ];
     let mut scores = header_with_game(47, a.instance_id, game_id);
-    scores.extend(1_i32.to_le_bytes());
-    let name = b"scoreTotalScore";
-    scores.extend((name.len() as i32).to_le_bytes());
-    scores.extend(name);
-    for n in [-1_i32, 4, -1, -1, a.score as i32] {
-        scores.extend(n.to_le_bytes());
+    scores.extend((rows.len() as i32).to_le_bytes());
+    for (name, kind, count, points) in rows {
+        scores.extend((name.len() as i32).to_le_bytes());
+        scores.extend(name.as_bytes());
+        for n in [-1_i32, kind, count, -1, points] {
+            scores.extend(n.to_le_bytes());
+        }
     }
     vec![
-        game_over(a.instance_id, won, elapsed, a.score, game_id),
+        game_over(a.instance_id, won, a.played_ms / 1000, a.score, game_id),
         scores,
         header_with_game(19, a.instance_id, game_id),
     ]
@@ -1390,8 +1427,10 @@ mod ordinary_quit {
                 score: 40,
                 remaining_ms: 5_000,
                 wall_ms: 20_000,
+                played_ms: 0,
                 paused: true,
                 chains: 2,
+                tiles_matched: 0,
                 longest_chain: 0,
                 reshuffles: 0,
                 end_sent: true,
@@ -1415,8 +1454,10 @@ mod ordinary_quit {
                 score: 0,
                 remaining_ms: 0,
                 wall_ms: 180_000,
+                played_ms: 180_000,
                 paused: false,
                 chains: 0,
+                tiles_matched: 0,
                 longest_chain: 0,
                 reshuffles: 0,
                 end_sent: true,

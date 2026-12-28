@@ -193,6 +193,7 @@ impl Gameplay {
     pub(super) fn refresh_npc_quest_eligibility(&mut self, now_unix_seconds: u64) {
         let eligibility = self.character_eligibility(now_unix_seconds);
         if let Some(engine) = &mut self.npc_quests {
+            engine.set_job_center_complete(self.opening.as_ref().is_some_and(OpeningEngine::job_center_complete));
             engine.set_eligibility(eligibility);
             if engine.state().pending_offer.is_some_and(|id| engine.learned_referral(id)) {
                 engine.drop_open_offer();
@@ -299,7 +300,7 @@ impl Gameplay {
                         .as_ref()
                         .ok_or_else(|| invalid("NPC quest engine is unavailable"))?;
                     out.replies.push(
-                        quest_offer_packet(engine, quest_id)
+                        quest_offer_packet(engine, Some((&self.inventory, self.gender)), quest_id, None)
                             .map_err(|_| invalid("NPC quest offer could not be encoded"))?,
                     );
                     npc_event(serde_json::json!({
@@ -316,6 +317,9 @@ impl Gameplay {
                         .ok_or_else(|| invalid("NPC quest engine is unavailable"))?
                         .quest_add_packet(quest_id)?;
                     out.replies.push(packet);
+                    if quest_id == 3_000_067 && let Some(profile) = self.active_profile() {
+                        out.replies.extend(self.ability_activation_for(profile)?);
+                    }
                 }
                 crate::quest_engine::OutboundMessage::Quest(
                     crate::quest_engine::QuestMessage::QuestEnd { quest_id, actor_id },
@@ -324,9 +328,14 @@ impl Gameplay {
                         .npc_quests
                         .as_ref()
                         .ok_or_else(|| invalid("NPC quest engine is unavailable"))?
-                        .quest_end_packet(quest_id, actor_id)?;
+                        .quest_end_packet(quest_id, actor_id, Some((&self.inventory, self.gender)))?;
                     out.replies.push(packet);
                 }
+                crate::quest_engine::OutboundMessage::Quest(
+                    crate::quest_engine::QuestMessage::ObjectiveComplete {
+                        quest_id: crate::quest_engine::COOK_OFF, objective_id: 2, ..
+                    },
+                ) if self.roast_notice_shown => self.roast_notice_shown = false,
                 crate::quest_engine::OutboundMessage::Quest(message) => {
                     if let Some(packet) = message.encode_exact() {
                         out.replies.push(packet);
@@ -377,9 +386,14 @@ impl Gameplay {
         self.pet_earn_quest_event(&event);
         let achievement_events = self.achievement_events_for(&event);
         if let Some(engine) = &mut self.npc_quests {
+            let kraken = matches!(&event, crate::quest_engine::QuestEvent::Kill { fact } if fact.kind == 944_740)
+                && engine.progress(3_000_097).is_some_and(|p| p.field_active(3_000_097));
             // PB2: the one place credit is granted; a shared event also waits for the group.
             let result =
                 super::quest_combat::group_credit::credit(engine, event, &mut self.group_credit)?;
+            if kraken && engine.progress(3_000_097).is_some_and(|p| p.counts.first() == Some(&1)) {
+                self.nekark_shore.won();
+            }
             self.append_npc_quest_outcome_synced(result, out)?;
         }
         self.apply_achievement_events(achievement_events, out);
@@ -418,6 +432,9 @@ impl Gameplay {
         character: &CharacterState,
         out: &mut Outcome,
     ) -> io::Result<()> {
+        if self.outside_fishing_visit(character) {
+            return Ok(());
+        }
         // Only the owner can discover Sven's empty camp or his captive body.
         let search = match character.zone_id {
             0 => Some(3_160_032),
@@ -452,6 +469,18 @@ impl Gameplay {
         )
     }
 
+    pub(super) fn sync_held_quest_items(&mut self, out: &mut Outcome) -> io::Result<()> {
+        if let Some(engine) = &mut self.npc_quests
+            && engine.sync_inventory_turnins(self.inventory.state(), &mut out.replies)
+        {
+            out.changed = true;
+            if self.sync_quest_actors() && let Some(view) = self.npc_visibility.as_mut() {
+                out.replies.extend(view.refresh()?);
+            }
+        }
+        Ok(())
+    }
+
     // (R) Collect counts newly granted, non-rental items, not login snapshots
     // or existing stock. Equip counts changed owned slots, not packet claims.
     pub(super) fn npc_inventory_events(
@@ -462,9 +491,7 @@ impl Gameplay {
         if self.npc_quests.is_none() {
             return Ok(());
         }
-        if let Some(engine) = &mut self.npc_quests {
-            out.changed |= engine.sync_inventory_turnins(self.inventory.state(), &mut out.replies);
-        }
+        self.sync_held_quest_items(out)?;
         let totals = |state: &InventoryState| {
             let mut counts = std::collections::BTreeMap::<i32, u64>::new();
             for item in state.items.iter().filter(|item| item.rental.is_none()) {
@@ -499,6 +526,7 @@ impl Gameplay {
                     .map(|item| item.definition_id)
             })
             .collect();
+        if !equipped.is_empty() { self.credit_party_outfit(out)?; }
         for definition_id in equipped {
             self.npc_quest_event(
                 crate::quest_engine::QuestEvent::EquipItem { definition_id },
@@ -626,17 +654,18 @@ impl Gameplay {
         let Some(engine) = self.npc_quests.as_mut() else {
             return Ok(());
         };
-        let opening_ids = self
-            .opening
-            .as_ref()
-            .map(|opening| {
-                opening
-                    .journal_entries()
-                    .into_iter()
-                    .map(|entry| entry.quest_id)
-                    .collect()
-            })
-            .unwrap_or_default();
+        let mut opening_ids = BTreeSet::new();
+        if let Some(opening) = &self.opening {
+            // The self-data journal selects its first unrewarded entry. A saved
+            // regional selection takes precedence over that default on relog.
+            if engine.state().selected_quest_id.is_none() {
+                self.opening_focus = opening.stages().iter()
+                    .find(|stage| opening.tracking(stage.id))
+                    .filter(|stage| stage.id == crate::opening::JOB_CENTER)
+                    .map(|stage| stage.id);
+            }
+            opening_ids.extend(opening.stages().iter().map(|stage| stage.id));
+        }
         out.replies
             .extend(engine.active_login_packets(&opening_ids)?);
         engine.recover_acceptance(|id, grant| {
@@ -746,6 +775,10 @@ impl Gameplay {
             return Vec::new();
         };
         let treats = engine.treats();
+        let job_target = self.opening.as_ref()
+            .filter(|opening| opening.tracking(crate::opening::JOB_CENTER))
+            .and_then(|opening| opening.tracked_actor(crate::opening::JOB_CENTER))
+            .map(|pin| pin.guid);
         let (mut show, mut clear) = (Vec::new(), Vec::new());
         let mut drawn = (self.quest_markers.drawn.lock()).unwrap_or_else(|poison| poison.into_inner());
         for (guids, respawned) in [(fresh, true), (known, false)] {
@@ -758,10 +791,14 @@ impl Gameplay {
                 }
                 let wanted = if treats.is_some_and(|run| run.contains(guid)) {
                     Some(crate::quest_engine::treats::ICON)
+                } else if Some(guid) == job_target {
+                    // The three guild guides are keyless world extras, unlike Sunspark.
+                    Some(content.turnin_image_id)
                 } else {
                     self.encounter.as_ref()
                         .and_then(|battles| battles.quest_combat_icon(guid, engine))
                         .or_else(|| key.and_then(|key| marker_for(engine, key)).map(|marker| content.image_id(marker)))
+                        .or_else(|| (442310..=442312).contains(&name_id).then_some(crate::quest_markers::GUILD_ROLE))
                 };
                 let shown = drawn.get(&guid).copied();
                 if wanted == shown {

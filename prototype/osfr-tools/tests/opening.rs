@@ -1,4 +1,8 @@
-use osfr_tools::opening::{OpeningEngine, OpeningEvent, OpeningState, OpeningTrigger};
+use osfr_tools::opening::{
+    JOB_CENTER, JobCenterDialogue, OpeningEngine, OpeningEvent, OpeningProgress, OpeningState,
+    OpeningTrigger,
+};
+use osfr_tools::opening_journal::OpeningJournal;
 use serde_json::{Value, json};
 use std::fs;
 use std::path::PathBuf;
@@ -154,6 +158,222 @@ fn only_unordered_checkpoints_can_credit_a_goal_past_a_partial_count() {
             assert_eq!(resumed.unwrap().state().stages[&10].counts, [1, 1, 1, 0, 0, 0]);
         }
     }
+}
+
+fn release() -> PathBuf {
+    PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release")
+}
+
+fn through(last: u32) -> OpeningState {
+    let opening = OpeningEngine::load(&release(), None).unwrap();
+    let mut save = opening.state().clone();
+    for stage in opening.stages().iter().take_while(|stage| stage.id <= last) {
+        let p = save.stages.get_mut(&stage.id).unwrap();
+        p.accepted = true;
+        p.counts = stage.objectives.iter().map(|g| g.required).collect();
+        p.completed = true;
+        p.rewarded = true;
+    }
+    save
+}
+
+fn split_save() -> OpeningState {
+    let mut save = through(910015);
+    save.content_sha256 =
+        "c1f5ed3b124bdc35a5b51f56cbe596f83c88efa577242495b02b0421832a4470".into();
+    save.discoveries.insert(2);
+    save.stages.get_mut(&JOB_CENTER).unwrap().counts.truncate(4);
+    save.stages.insert(910017, OpeningProgress {
+        accepted: false, counts: vec![0; 5], completed: false, rewarded: false,
+    });
+    save
+}
+
+#[test]
+fn split_job_center_only_inherits_proven_actions_or_a_finished_epilogue() {
+    let original = split_save();
+    for (talks, paid, jobs, finished) in [
+        (0, false, None, false), (2, false, None, false), (4, false, None, false),
+        (4, true, None, false), (4, true, Some(0), false), (4, true, Some(1), false),
+        (4, true, Some(5), false), (4, true, Some(5), true),
+    ] {
+        let mut save = original.clone();
+        let job = save.stages.get_mut(&JOB_CENTER).unwrap();
+        job.accepted = talks > 0;
+        job.counts[..talks].fill(1);
+        job.completed = paid;
+        job.rewarded = paid;
+        let tail = save.stages.get_mut(&910017).unwrap();
+        tail.accepted = jobs.is_some();
+        tail.counts[..jobs.unwrap_or(0)].fill(1);
+        tail.completed = finished;
+        tail.rewarded = finished;
+
+        let migrated = OpeningEngine::load(&release(), Some(save.clone())).unwrap();
+        assert_eq!(migrated.state().discoveries, save.discoveries);
+        assert!(!migrated.state().stages.contains_key(&910017));
+        for (id, old) in save.stages.range(..JOB_CENTER) {
+            assert_eq!(&migrated.state().stages[id], old);
+        }
+        let p = &migrated.state().stages[&JOB_CENTER];
+        assert_eq!(p.accepted, talks > 0);
+        assert_eq!(&p.counts[..4], &save.stages[&JOB_CENTER].counts);
+        assert_eq!(p.counts[4], u32::from(jobs.unwrap_or(0) > 0));
+        assert_eq!(&p.counts[5..], &[u32::from(finished); 2]);
+        assert_eq!((p.completed, p.rewarded), (finished, finished));
+        assert_eq!(migrated.job_center_complete(), finished);
+        let reloaded = OpeningEngine::load(&release(), Some(migrated.state().clone())).unwrap();
+        assert_eq!(reloaded.state(), migrated.state());
+        assert!(reloaded.initialization(false).rewards.is_empty());
+    }
+}
+
+#[test]
+fn split_migration_refuses_unknown_releases_and_impossible_old_prefixes() {
+    let mut old = split_save();
+    let job = old.stages.get_mut(&JOB_CENTER).unwrap();
+    job.accepted = true;
+    job.counts.fill(1);
+    job.completed = true;
+    job.rewarded = true;
+    old.stages.get_mut(&910017).unwrap().accepted = true;
+    let reject = |change: fn(&mut OpeningState)| {
+        let mut broken = old.clone();
+        change(&mut broken);
+        assert_eq!(OpeningEngine::load(&release(), Some(broken)).unwrap_err().kind(),
+                   std::io::ErrorKind::InvalidData);
+    };
+    reject(|s| s.version = 2);
+    reject(|s| s.content_sha256.push('0'));
+    reject(|s| { s.discoveries.insert(999); });
+    reject(|s| { s.stages.remove(&910017); });
+    reject(|s| { s.stages.get_mut(&JOB_CENTER).unwrap().counts.pop(); });
+    reject(|s| s.stages.get_mut(&910017).unwrap().counts.push(0));
+    reject(|s| s.stages.get_mut(&910017).unwrap().counts[0] = 2);
+    reject(|s| s.stages.get_mut(&910017).unwrap().counts[1] = 1);
+    reject(|s| s.stages.get_mut(&910017).unwrap().rewarded = true);
+    reject(|s| s.stages.get_mut(&JOB_CENTER).unwrap().rewarded = false);
+    reject(|s| {
+        // The same unfinished farm bonus would be legal only after migration.
+        let p = s.stages.get_mut(&910015).unwrap();
+        p.completed = false;
+        p.rewarded = false;
+    });
+    reject(|s| {
+        let p = s.stages.get_mut(&JOB_CENTER).unwrap();
+        p.completed = false;
+        p.rewarded = false;
+    });
+    let other = Reference::new();
+    let mut edited = fs::read(release().join("opening.json")).unwrap();
+    edited.push(b' ');
+    fs::write(other.directory.join("opening.json"), edited).unwrap();
+    assert!(OpeningEngine::load(&other.directory, Some(old)).is_err());
+}
+
+fn speak(opening: &mut OpeningEngine, guid: u64) -> osfr_tools::opening::OpeningOutcome {
+    let actor = opening.actors().iter().find(|a| a.guid == guid).unwrap();
+    opening.set_location_without_events(actor.zone_id, actor.position).unwrap();
+    opening.on_interaction(guid).unwrap()
+}
+
+#[test]
+fn queen_to_sunspark_is_one_journal_entry_with_hide_then_a_distinct_turn_in() {
+    let mut opening = OpeningEngine::load(&release(), Some(through(910012))).unwrap();
+    let journal = OpeningJournal::load(&release()).unwrap();
+    let stage = opening.active_stage().unwrap();
+    assert_eq!(stage.id, JOB_CENTER);
+    let (queen, captain) = (stage.giver_guid, stage.turnin_guid);
+    assert_eq!(opening.job_center_dialogue(queen), Some(JobCenterDialogue::Offer));
+    assert!(opening.wants_actor(queen));
+    let before = opening.journal_entries();
+    let accepted = speak(&mut opening, queen);
+    assert!(accepted.changed && accepted.unlock_profiles.is_empty() && accepted.rewards.is_empty());
+    let add = journal.updates(&before, &opening.journal_entries()).unwrap();
+    assert_eq!(add.len(), 1);
+    assert_eq!(&add[0][..6], &[49, 0, 3, 0, 0, 0]);
+    assert_eq!(&add[0][6..10], &JOB_CENTER.to_le_bytes());
+    let hide = OpeningEvent::AbilityUsed { ability_id: 442283 };
+    assert!(!speak(&mut opening, captain).changed);
+    assert!(!opening.on_event(hide).unwrap().changed);
+    const LINES: [&[u32]; 4] = [
+        &[5100564, 5100566], &[5100568, 5100574], &[5100576, 5100578], &[5100617],
+    ];
+    for (index, lines) in LINES.into_iter().enumerate() {
+        let OpeningTrigger::Talk { actor_guid } = opening.objectives()[index].trigger else {
+            panic!("expected a Job Center conversation");
+        };
+        assert_eq!(opening.job_center_dialogue(actor_guid), Some(JobCenterDialogue::Talk(lines)));
+        assert!(speak(&mut opening, actor_guid).changed);
+    }
+    assert!(!opening.sync_profile(1).unwrap().changed);
+    assert!(!opening.on_event(hide).unwrap().changed);
+    assert!(opening.on_event(OpeningEvent::ClassSelected { profile_id: 1 }).unwrap().changed);
+    assert!(!opening.on_event(OpeningEvent::AbilityUsed { ability_id: 5100613 }).unwrap().changed);
+    assert!(!speak(&mut opening, captain).changed);
+    let mut opening = OpeningEngine::load(&release(), Some(opening.state().clone())).unwrap();
+    opening.sync_profile(45).unwrap();
+    assert!(!opening.on_event(hide).unwrap().changed);
+    opening.sync_profile(1).unwrap();
+    assert!(opening.on_event(hide).unwrap().changed);
+    assert!(!opening.on_event(hide).unwrap().changed);
+    assert_eq!(opening.job_center_dialogue(captain), Some(JobCenterDialogue::Talk(&[5100619])));
+    let before = opening.journal_entries();
+    let second = speak(&mut opening, captain);
+    assert!(second.changed && second.completed_title_ids.is_empty() && second.rewards.is_empty());
+    assert!(second.messages.is_empty(), "the native goal update already supplies the count");
+    let pending = opening.journal_entries();
+    let updates = journal.updates(&before, &pending).unwrap();
+    assert_eq!(updates.iter().map(|p| p[2]).collect::<Vec<_>>(), [9, 10]);
+    assert_eq!(&updates[1][10..14], &91001607_u32.to_le_bytes());
+    assert_eq!(opening.state().stages[&JOB_CENTER].counts, [1; 7]);
+    assert!(!opening.job_center_complete());
+    let mut opening = OpeningEngine::load(&release(), Some(opening.state().clone())).unwrap();
+    assert_eq!(opening.job_center_dialogue(captain), Some(JobCenterDialogue::TurnIn));
+    assert!(opening.wants_actor(captain));
+    assert!(!opening.handle_command("opening turnin").changed);
+    let third = speak(&mut opening, captain);
+    assert_eq!(third.completed_title_ids, [5100581]);
+    assert!(third.messages.is_empty(), "no optional detour alongside the Wilds referral");
+    assert!(third.rewards.is_empty());
+    let updates = journal.updates(&pending, &opening.journal_entries()).unwrap();
+    assert_eq!(updates.iter().map(|p| p[2]).collect::<Vec<_>>(), [4, 12]);
+    assert!(opening.job_center_complete() && opening.story_complete());
+    assert!(!speak(&mut opening, captain).changed);
+    assert_eq!(opening.active_stage().unwrap().id, 910013);
+    assert!(!opening.state().stages[&910013].accepted);
+    let mae = opening.active_stage().unwrap().giver_guid;
+    assert!(speak(&mut opening, mae).changed);
+    let resumed = OpeningEngine::load(&release(), Some(opening.state().clone())).unwrap();
+    assert!(resumed.job_center_complete() && resumed.state().stages[&910013].accepted);
+}
+
+#[test]
+fn old_active_farm_contract_can_progress_alongside_the_queen_route() {
+    let mut old = split_save();
+    let contract = old.stages.get_mut(&910015).unwrap();
+    contract.completed = false;
+    contract.rewarded = false;
+    contract.counts.fill(0);
+    let mut opening = OpeningEngine::load(&release(), Some(old)).unwrap();
+    assert_eq!(opening.active_stage().unwrap().id, 910015);
+    let job = opening.stages().iter().find(|s| s.id == JOB_CENTER).unwrap();
+    let queen = job.giver_guid;
+    let OpeningTrigger::Talk { actor_guid } = job.objectives[0].trigger else { unreachable!() };
+    assert!(opening.wants_actor(queen));
+    assert!(speak(&mut opening, queen).changed);
+    assert!(opening.sync_profile(14).unwrap().changed);
+    assert!(opening.wants_actor(actor_guid));
+    assert!(speak(&mut opening, actor_guid).changed);
+    let resumed = OpeningEngine::load(&release(), Some(opening.state().clone())).unwrap();
+    assert_eq!(resumed.state().stages[&910015].counts, [1, 0, 0, 0]);
+    assert_eq!(resumed.state().stages[&JOB_CENTER].counts, [1, 0, 0, 0, 0, 0, 0]);
+    let mut skipped = through(910011);
+    skipped.stages.get_mut(&JOB_CENTER).unwrap().accepted = true;
+    assert!(OpeningEngine::load(&release(), Some(skipped)).is_err());
+    let mut skipped = through(910012);
+    skipped.stages.get_mut(&910014).unwrap().accepted = true;
+    assert!(OpeningEngine::load(&release(), Some(skipped)).is_err());
 }
 
 #[test]
@@ -400,15 +620,9 @@ fn private_opening_content_loads_with_all_objectives_and_verified_actor_referenc
         std::env::var_os("OSFR_OPENING_REFERENCE").expect("OSFR_OPENING_REFERENCE is required"),
     );
     let engine = OpeningEngine::load(&directory, None).unwrap();
-    assert_eq!(engine.journal_entries().len(), 17);
-    assert_eq!(
-        engine
-            .journal_entries()
-            .iter()
-            .map(|q| q.objectives.len())
-            .sum::<usize>(),
-        51
-    );
+    let center = engine.stages().iter().find(|s| s.id == JOB_CENTER).unwrap();
+    let queen = engine.stages().iter().find(|s| s.id == 910012).unwrap();
+    assert_eq!(center.giver_guid, queen.turnin_guid);
     assert_eq!(engine.actors().len(), 27);
     assert_eq!(engine.discoveries().len(), 4);
     assert_eq!(engine.initial_profiles(), &[1, 43]);
@@ -466,7 +680,7 @@ fn private_opening_every_stage_is_completable_through_typed_events_and_reward_on
     );
     let mut engine = OpeningEngine::load(&directory, None).unwrap();
     let mut rewarded = std::collections::BTreeSet::new();
-    for _ in 0..17 {
+    for _ in 0..engine.stages().len() {
         let stage = engine.active_stage().unwrap().clone();
         let guide = engine
             .actors()
@@ -589,7 +803,7 @@ fn private_opening_every_stage_is_completable_through_typed_events_and_reward_on
             .values()
             .filter(|p| p.completed && p.rewarded)
             .count(),
-        17
+        engine.stages().len()
     );
     let mut reloaded = OpeningEngine::load(&directory, Some(engine.state().clone())).unwrap();
     assert!(reloaded.handle_command("opening turnin").rewards.is_empty());

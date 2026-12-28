@@ -9,6 +9,7 @@ use osfr_tools::fotomat;
 use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};
 use osfr_tools::game_store::{load_or_create, save};
 use osfr_tools::gameplay::Gameplay;
+use osfr_tools::world_events::snowfall;
 use osfr_tools::gateway::{Gateway, GatewayOutcome};
 use osfr_tools::jump_relay::{RELAY_BURST, RELAY_RATE_PER_SECOND};
 use osfr_tools::login;
@@ -100,6 +101,10 @@ mod tick_stats;
 mod room_routing;
 #[path = "osfr_gateway/world_event_routing.rs"]
 mod world_event_routing;
+#[path = "osfr_gateway/snowball.rs"]
+mod snowball;
+#[path = "osfr_gateway/snowhill_stones.rs"]
+mod snowhill_stones;
 #[path = "osfr_gateway/mail_routing.rs"]
 mod mail_routing;
 #[path = "osfr_gateway/party_routing.rs"]
@@ -421,7 +426,8 @@ struct Session {
     // (R) Directed shared-field view cache (W106): unchanged inputs retain the
     // known set; publish the view only after a successful delivery.
     known_npcs: BTreeSet<u64>,
-    greetings: ambient::Greetings,
+    stone_view: snowhill_stones::View,
+    greetings: osfr_tools::npc_ambient::Greetings,
     passive_draws: PassiveDraws,
     npc_visibility_revision: Option<u64>,
     /// T499: the quest revision this view last sent markers for (`Gameplay::quest_marker_revision`).
@@ -525,6 +531,7 @@ struct SharedWorld {
     /// When each running game last moved, for the idle limit.
     table_moved: BTreeMap<u32, u64>,
     pirate_queue: osfr_tools::ship_combat::Queue,
+    snow_line: osfr_tools::snowfight::line::Line,
     /// T461: the boxes pressed from the item bar; session-only.
     boomboxes: osfr_tools::boombox::Boomboxes,
     /// T557: the placed cakes; session-only.
@@ -631,6 +638,7 @@ impl SharedWorld {
             tables: BTreeMap::new(),
             table_moved: BTreeMap::new(),
             pirate_queue: Default::default(),
+            snow_line: Default::default(),
             boomboxes: Default::default(),
             cakes: Default::default(),
             portraits: None,
@@ -1092,7 +1100,8 @@ impl Session {
             recent: std::collections::VecDeque::new(),
             recent_on: options.dev_tools,
             known_npcs: BTreeSet::new(),
-            greetings: ambient::Greetings::default(),
+            stone_view: Default::default(),
+            greetings: osfr_tools::npc_ambient::Greetings::default(),
             passive_draws: PassiveDraws::default(),
             npc_visibility_revision: None,
             quest_marker_revision: 0,
@@ -1683,6 +1692,20 @@ impl Session {
         room_routing::lend(&mut staged_gateway, world);
         house_visits::admit(&mut staged_gateway, sessions, world, message, options);
         travel_routing::lend(&mut staged_gateway, sessions, world, membership, message);
+        let raid_instance = (self.known_npcs.contains(&snowfall::BOSS)
+            || self.known_npcs.contains(&snowfall::CHEST))
+            .then(|| membership.player_location(self.character_guid)).flatten()
+            .filter(|l| l.ready && self.gateway.is_world_loaded()).map(|l| l.instance_id);
+        if let Some(game) = staged_gateway.gameplay_mut() {
+            let access = world.players.get(self.id).map(|player|
+                world.world_events.luau_access(self.id, player.zone, now_ms)).unwrap_or_default();
+            game.lend_luaus(world.world_events.parties(), access);
+            if let Some(instance) = raid_instance {
+                game.lend_invasion(world.world_events.snowfall.access(
+                    instance, self.character_guid, game.invasion_time(), now_ms, &self.known_npcs,
+                ));
+            }
+        }
         let mut outcome = match staged_gateway.handle_at(message, now_ms) {
             Ok(outcome) => outcome,
             Err(error) => {
@@ -1718,6 +1741,16 @@ impl Session {
         let broadcast = outcome.broadcast.take();
         let admin_move = outcome.admin_move.take();
         let world_event = outcome.world_event.take();
+        let luau = staged_gateway.gameplay_mut().and_then(|game| game.take_luau());
+        let raid = staged_gateway.gameplay_mut().and_then(Gameplay::take_invasion);
+        let shot = if let Some((target, range)) = staged_gateway.gameplay_mut().and_then(Gameplay::take_social_throw) {
+            let Some(shot) = snowball::Shot::stage(self, world, sessions, target, range, now_ms) else {
+                self.queue_shared_message(&wrap_application(&osfr_tools::abilities::unsupported_cast_failure()))?;
+                return Ok(());
+            };
+            shot.include_owner(&mut outcome);
+            Some(shot)
+        } else { None };
         let lobby = outcome.open_lobby.take();
         let boombox = outcome.boombox.take();
         let Ok(cake) = cake_routing::stage(self, &mut staged_gateway, &mut outcome, world, now_ms)
@@ -1738,6 +1771,16 @@ impl Session {
             now_ms,
         )?;
         if committed {
+            if let Some(shot) = shot { shot.publish(self, world, sessions); }
+            if let (Some(instance), Some(action)) = (raid_instance, raid) {
+                world.world_events.snowfall.publish(instance, self.character_guid, now_ms, action);
+            }
+            if let Some(site) = luau {
+                world.world_events.start_luau(site, now_ms);
+                let parties = world.world_events.parties();
+                if let Some(game) = self.gateway.gameplay_mut() { game.update_luaus(parties); }
+                world_event_routing::update_luaus(sessions, parties);
+            }
             held.publish(self, sessions, world, membership);
             room_routing::publish(self, sessions, world, chess_table, now_ms);
             delivery::post_commit(self, sessions, world, broadcast, jump)?;
@@ -1787,7 +1830,7 @@ impl Session {
                     });
                 if target == self.character_guid || target == 0 || self.known_npcs.contains(&target) || ally
                 {
-                    // ponytail: at most 64 rows in one instance; no World clone.
+                    // Stage only this instance, never the entire world.
                     let mut field = field.clone();
                     let result = staged_gateway.handle_shared_field(
                         &action,
@@ -1799,7 +1842,9 @@ impl Session {
                     staged_field = Some((instance, field));
                 }
             }
-            if staged_field.is_none() && matches!(action, osfr_tools::encounter::SharedFieldAction::Item { .. }) {
+            if staged_field.is_none() && matches!(action,
+                osfr_tools::encounter::SharedFieldAction::Item { .. }
+                | osfr_tools::encounter::SharedFieldAction::ImmediateItem { .. }) {
                 outcome.replies.push(wrap_application(&osfr_tools::abilities::unsupported_cast_failure()));
             }
         }
@@ -1836,7 +1881,7 @@ impl Session {
                     .map(ZoneInstance::world_instance_id)
                     .transpose()?
                     .or_else(|| if transfer {
-                        room_routing::soccer_instance(&staged_gateway, world, membership, current.zone_id)
+                        room_routing::hosted_instance(&staged_gateway, world, membership, current.zone_id)
                     } else {
                         old_instance
                     });
@@ -2080,7 +2125,8 @@ impl Session {
         }
         if transfer {
             self.known_npcs.clear();
-            self.greetings = ambient::Greetings::default();
+            self.stone_view.clear();
+            self.greetings = osfr_tools::npc_ambient::Greetings::default();
             self.passive_draws = PassiveDraws::default();
             self.npc_visibility_revision = None;
             self.npc_view_position = None;
@@ -2881,6 +2927,7 @@ pub struct Server {
     faulted_fields: BTreeSet<i32>,
     /// Shared fields with nobody in them that already settled: not ticked until someone enters.
     dormant_fields: BTreeSet<i32>,
+    stones: snowhill_stones::Stones,
     /// (T507) Start of the last ambient pass: the next window is `(npc_ambient_ms, now]`.
     npc_ambient_ms: u64,
     start: Instant,
@@ -2908,7 +2955,7 @@ impl Server {
             .retain(|instance| instances.contains(instance));
         self.dormant_fields
             .retain(|instance| instances.contains(instance));
-        for instance in instances {
+        for &instance in &instances {
             if self.faulted_fields.contains(&instance) {
                 continue;
             }
@@ -2931,6 +2978,7 @@ impl Server {
                 );
             }
         }
+        self.stones.finish_tick(&instances, now_ms);
         // (T507) One ambient window per tick, shared by every instance's viewers.
         self.npc_ambient_ms = now_ms;
     }
@@ -2952,6 +3000,7 @@ impl Server {
                 .is_some_and(|l| l.instance_id == instance && l.ready)
                 && session.gateway.is_world_loaded()
             {
+                self.stones.contact(instance, &session.gateway, now_ms);
                 if let Some(player) = session.gateway.field_participant() {
                     if let Some(game) = session.gateway.gameplay() {
                         quests.extend(game.active_field_quests());
@@ -3041,7 +3090,7 @@ impl Server {
                 .unwrap()
                 .tick_shared_motion(&mut field, &players, now_ms, elapsed)?;
             resync |= out.changed;
-            packets.extend(out.replies.into_iter().filter(|p| field_packet(p)));
+            packets.extend(out.replies.into_iter().filter(|p| delivery::field_motion_packet(p)));
             for (key, player) in &active {
                 let damage = hits
                     .iter()
@@ -3149,6 +3198,13 @@ impl Server {
             // (T507) Ambient before the unchanged-view skip so idle NPCs animate
             // every tick. `hold_deaths` marks the first pass of this instance;
             // later resync passes in the same tick must not repeat the window.
+            let state = session.gateway.state();
+            let (zone_id, at) = (state.zone_id, state.position);
+            let mut snow = None;
+            let stepped = valid && hold_deaths && session.gateway.gameplay_mut().is_some_and(|game| {
+                snow = game.sample_invasion(&self.world.world_events.snowfall, instance, zone_id, at);
+                game.sample_procession(zone_id, at, now_ms)
+            });
             if valid && hold_deaths {
                 ambient::queue_due(session, ambient_world, ambient_from, now_ms);
             }
@@ -3167,12 +3223,16 @@ impl Server {
                 .gateway
                 .gameplay()
                 .map_or(0, |game| game.quest_marker_revision());
-            if valid
+            let table = session.gateway.gameplay().and_then(Gameplay::npc_table);
+            let unchanged = valid
                 && session.npc_visibility_revision == Some(revision)
                 && session.quest_marker_revision == quest_revision
-                && session.npc_view_position == Some(session.gateway.state().position)
-                && session.npc_view_fields == fields
-            {
+                && session.npc_view_position == Some(at)
+                && session.npc_view_fields == fields;
+            if unchanged && !stepped && snow.is_none() {
+                if hold_deaths {
+                    self.stones.sync(instance, session, now_ms);
+                }
                 continue;
             }
             // A session that loses readiness or its loaded world remains in this
@@ -3182,7 +3242,6 @@ impl Server {
             // by that instance.
             let game = session.gateway.gameplay().filter(|_| valid);
             let state = session.gateway.state();
-            let zone_id = state.zone_id;
             let (known, mut outgoing) = match game.and_then(Gameplay::npc_table) {
                 Some(table) if session.npc_visibility_revision != Some(revision) => {
                     session
@@ -3191,19 +3250,32 @@ impl Server {
                 }
                 _ => (std::borrow::Cow::Borrowed(&session.known_npcs), Vec::new()),
             };
-            let wanted = if let Some(game) = game {
+            // An in-place idle change also advances the delivered passive snapshot.
+            let passive_changed = !outgoing.is_empty();
+            let next = if unchanged && !table.is_some_and(|t| t.procession_needs_view(at, &known)) {
+                None
+            } else if let Some(game) = game {
                 let (wanted, packets) = game.shared_npc_view(state, &fields, &known)?;
                 outgoing.extend(packets);
                 if session.quest_marker_revision != quest_revision {
                     let kept = known.intersection(&wanted).copied().collect();
                     outgoing.extend(game.quest_marker_packets(&kept));
                 }
-                wanted
+                Some(wanted)
             } else {
                 let (wanted, packets) = NpcVisibility::hidden_view(&known);
                 outgoing.extend(packets);
-                wanted
+                Some(wanted)
             };
+            let wanted = next.as_ref().unwrap_or(&session.known_npcs);
+            if stepped && let Some(table) = table {
+                outgoing.extend(table.procession_steps(&known, wanted));
+            }
+            if let (Some(previous), Some(table)) = (snow, table)
+                && known.contains(&snowfall::BOSS) && wanted.contains(&snowfall::BOSS)
+            {
+                outgoing.extend(table.snowfall_steps(previous));
+            }
             let added: Vec<_> = wanted.difference(&known).copied().collect();
             for &guid in &added {
                 if !session.known_npcs.contains(&guid) {
@@ -3217,13 +3289,20 @@ impl Server {
                 Self::refuse_field_delivery(session, error);
                 continue;
             }
-            if !added.is_empty() || wanted.len() != session.known_npcs.len() {
-                let table = session.gateway.gameplay().and_then(Gameplay::npc_table);
-                session.passive_draws.commit(table, zone_id, &wanted, &added);
+            if let Some(wanted) = next {
+                if passive_changed || !added.is_empty() || wanted.len() != session.known_npcs.len() {
+                    let table = session.gateway.gameplay().and_then(Gameplay::npc_table);
+                    session.passive_draws.commit(table, zone_id, &wanted, &added);
+                }
+                // A passive redraw can replace even a retained GUID with a fresh AddNpc.
+                session.stone_view.retain(|id, _| wanted.contains(id) && !added.contains(id));
+                session.known_npcs = wanted;
+            }
+            if valid && (hold_deaths || !added.is_empty()) {
+                self.stones.sync(instance, session, now_ms);
             }
             session.npc_visibility_revision = Some(revision);
             session.quest_marker_revision = quest_revision;
-            session.known_npcs = wanted;
             session.npc_view_position = valid.then_some(session.gateway.state().position);
             session.npc_view_fields = fields;
         }
@@ -3315,6 +3394,7 @@ impl Server {
             studio_assets: BTreeMap::new(),
             faulted_fields: BTreeSet::new(),
             dormant_fields: BTreeSet::new(),
+            stones: Default::default(),
             npc_ambient_ms: 0,
             handshakes: IpLimiter::new(HANDSHAKES_PER_IP.0, HANDSHAKES_PER_IP.1, 1024),
             refused: 0,

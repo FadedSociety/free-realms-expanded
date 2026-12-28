@@ -274,22 +274,22 @@ fn corrected_sites_credit_the_named_album_slot_once_and_stay_hidden_on_reconnect
     // Existing legacy actors grouped by album, not by spawn order. The three additional
     // sites use the original players' positions, not the actor centres, for the click.
     let sites: &[(i32, &[(u64, i32)])] = &[
-        (266, &[(2483, 1936), (2473, 1955)]),
-        (268, &[(2114, 1938), (2111, 1961)]), // Keep the guide-checked Blackspore pair.
-        (270, &[(2106, 1968), (2104, 1969)]),
+        (266, &[(2483, 1936), (2481, 1951), (2482, 1952), (2473, 1955)]),
+        (268, &[(2114, 1938), (2113, 1960), (2111, 1961), (2117, 1962), (2122, 1963)]),
+        (270, &[(2103, 1940), (2106, 1968), (2104, 1969)]),
         (271, &[(2304, 1941), (2306, 1970), (2303, 1971)]),
         (273, &[(4477, 1943), (4480, 1974), (4474, 1975), (4479, 1976), (4478, 1977)]),
         (274, &[(4473, 1944), (4467, 1978), (4465, 1979), (4471, 1980), (4470, 1981)]),
         (275, &[(4492, 1945), (4491, 1982), (4489, 1983), (4490, 1984), (4488, 1985)]),
         (276, &[(4481, 1946), (4485, 1987), (4482, 1988), (4484, 1989)]),
-        (285, &[(2108, 2020), (2105, 2022)]),
+        (285, &[(2108, 2020), (2107, 2021), (2105, 2022), (2109, 2023), (2110, 2024)]),
         (289, &[(2096, 2046), (2101, 2047), (2090, 2048), (2091, 2049),
-                (2093, 2050), (2094, 2052), (2092, 2053)]),
+                (2093, 2050), (2095, 2051), (2094, 2052), (2092, 2053)]),
         (290, &[(2309, 2054), (2307, 2055), (2302, 2056), (2305, 2057), (2308, 2058)]),
         (291, &[(2475, 2059), (2474, 2060), (2479, 2061), (2476, 2062),
-                (2477, 2063), (2478, 2064)]),
+                (2477, 2063), (2478, 2064), (2480, 2065), (2484, 2066)]),
         (311, &[(4446, 2188), (4445, 2189), (4463, 2190), (4448, 2191),
-                (4451, 2192), (4453, 2193), (4461, 2194)]),
+                (4451, 2192), (4453, 2193), (4461, 2194), (36196, 2195)]),
         (312, &[(4450, 2196), (4452, 2197), (36199, 2198), (4455, 2199),
                 (4462, 2200), (4449, 2201), (4447, 2202), (4454, 2203)]),
     ];
@@ -298,6 +298,7 @@ fn corrected_sites_credit_the_named_album_slot_once_and_stay_hidden_on_reconnect
         (9_700_004_496_u64, 266_i32, 1953_i32, [-1248.0, -38.58, 544.0]),
         (9_700_004_497, 266, 1954, [-1335.0, -38.58, 310.0]),
         (9_700_004_498, 276, 1986, [-135.0, 32.3, -485.0]),
+        (100_000_002_115, 288, 2039, [-2484.18, -18.24, 1166.50]),
     ];
     let mut targets = std::collections::BTreeMap::new();
     for &(collection, entries) in sites {
@@ -319,6 +320,9 @@ fn corrected_sites_credit_the_named_album_slot_once_and_stay_hidden_on_reconnect
     let deck = at([-1337.0, -22.3, 309.0]);
     game.update_npc_visibility(&deck).unwrap();
     assert!(!click(&mut game, 9_700_004_497, &deck).changed);
+    let crest = at([-2519.431, -1.902856, 1201.663]);
+    game.update_npc_visibility(&crest).unwrap();
+    assert!(!click(&mut game, 100_000_002_115, &crest).changed);
     for &(guid, collection, entry, position) in &route {
         let who = at(position);
         game.update_npc_visibility(&who).unwrap();
@@ -336,7 +340,7 @@ fn corrected_sites_credit_the_named_album_slot_once_and_stay_hidden_on_reconnect
     let saved = serde_json::to_vec(&game.state()).unwrap();
     let mut relog = fixture.load(Some(serde_json::from_slice(&saved).unwrap()));
     let ledger = relog.state().progression_extras.unwrap().collections;
-    for collection in [273, 274, 275, 276, 290, 312] {
+    for collection in [266, 268, 270, 271, 273, 274, 275, 276, 285, 289, 290, 291, 311, 312] {
         assert!(ledger.is_completed(collection), "incomplete set {collection}");
     }
     for (guid, _, entry, position) in route {

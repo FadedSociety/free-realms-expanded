@@ -726,9 +726,7 @@
       "id": 3050010,
       "title_string_id": 71056,
       "giver_npc_id": 9000000107,
-      "prerequisite_quest_ids": [
-        3050009
-      ],
+      "prerequisite_quest_ids": [],
       "objectives": [
         {
           "kind": "finish_minigame",
@@ -875,10 +873,6 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) source explicitly says after row C4; mapped that page label to the preceding batch content key"
-        },
-        {
-          "kind": "reconstructed",
           "evidence": "(R) reward values are unknown, qualitative, non-coin, or ambiguous in this schema; rewards left empty"
         },
         {
@@ -888,13 +882,21 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Chef: Queensfields (fr_quest_chef_queensfields_b91ebc) follows Package Recovery! or Harvest Hiccup! and leads to Chef: Crazy Craving (fr_quest_chef_crazy_craving_ff7352). Both routes end at Honey."
         }
       ],
       "description_string_id": 71057,
       "intro_text_string_id": 71055,
       "end_text_string_id": 71058,
       "enabled": true,
-      "job": 45
+      "job": 45,
+      "prerequisite_any_quest_ids": [
+        3050009,
+        3050018
+      ]
     },
     {
       "id": 3050011,
@@ -2002,16 +2004,16 @@
         },
         {
           "kind": "reconstructed",
-          "evidence": "(R) intro/description/end-text ids from the client locale block around the title (T-1/T+1/T+2), filled by scripts/quest_text_backfill.py where unambiguous"
+          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) bulk-wired by lab/tools/quest_wire.py"
+          "kind": "client",
+          "evidence": "Global.Text 116500, 116502 and 116503: Gavin Greenpetal sends the chef to Honey after his harvest. 100542, 100544 and 100545 are Jonelle’s separate package route."
         }
       ],
-      "description_string_id": 100544,
-      "intro_text_string_id": 100542,
-      "end_text_string_id": 100545,
+      "description_string_id": 116502,
+      "intro_text_string_id": 116500,
+      "end_text_string_id": 116503,
       "enabled": true,
       "excludes_quest_ids": [
         3050009

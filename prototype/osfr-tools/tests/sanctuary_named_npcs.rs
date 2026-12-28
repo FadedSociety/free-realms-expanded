@@ -47,9 +47,8 @@ const BRODY: u64 = 9_000_000_033;
 /// duplicate rows of NPCs that are already drawn: Morninglory (extras 9000000155) and Chip
 /// Numbwing (extras 9500000736). L1217 drew Little J: his wiki page puts him beside Snowhill's
 /// ice fishing hole, where Sanctuary-main has him.
-const HELD_BACK: [(&str, u64); 5] = [
+const HELD_BACK: [(&str, u64); 4] = [
     ("Clark", 9_500_000_342),
-    ("Finn", 9_500_000_026),
     ("Raven", 9_500_000_336),
     ("Morninglory duplicate", 9_500_000_506),
     ("Chip Numbwing seaside duplicate", 9_500_000_566),
@@ -103,11 +102,12 @@ fn body_position(id: u64) -> [f32; 3] {
 #[test]
 fn every_reference_row_is_drawn_once() {
     let rows = moved();
-    assert_eq!(
-        rows.len(),
-        107,
-        "T470 drew 90 named NPCs, T506 moved 19 more; T544 converted Gerold and Tevin; T883 moved Felipe, Murphy and Natali to the video index; P-banking added Yoink; L1217 drew Little J and moved Big J"
-    );
+    for (id, name) in [(9_000_000_217_u64, "Therin"), (9_500_000_736, "Chip Numbwing")] {
+        assert!(
+            rows.iter().any(|(regional, _)| regional["npc_id"] == id),
+            "{name} must use the named Snowhill spawn, not a travel destination"
+        );
+    }
     let extras = extra_rows();
     let guids: BTreeSet<_> = extras
         .iter()

@@ -189,6 +189,38 @@ pub(super) fn merge_skill_outcome(out: &mut EncounterOutcome, other: EncounterOu
 }
 
 impl EncounterEngine {
+    /// The two non-damaging world actions share the regular ability lock, energy
+    /// regeneration and per-definition clock. Their cost and duration are (R).
+    pub(crate) fn start_field_skill(&mut self, skill: i32, now: u64) -> Result<(), i32> {
+        use crate::opening_abilities::{HIDE, HIDE_ENERGY, SPRAY};
+        let (cost, recast) = match skill {
+            HIDE => (HIDE_ENERGY, 15_000),
+            SPRAY => (0, 3_000),
+            _ => return Err(286),
+        };
+        let book = &self.skills.kit.book;
+        if self.active() || self.state.player_health == 0
+            || book.blocked(kits::status::ME, "act", now)
+            || book.blocked(kits::status::ME, "cast", now)
+        {
+            return Err(286);
+        }
+        if self.ability_ready.get(&skill).is_some_and(|&ready| ready > now) {
+            return Err(287);
+        }
+        if self.energy < cost {
+            return Err(285);
+        }
+        if skill == HIDE {
+            self.energy -= cost;
+            self.energy_regen_at = now.saturating_add(self.rules.energy.step_ms);
+            // Both local and shared field AI forget a protected player, including old threat.
+            self.field_grace_until = self.field_grace_until.max(now.saturating_add(5_000));
+        }
+        self.ability_ready.insert(skill, now.saturating_add(recast));
+        Ok(())
+    }
+
     /// Global.Text 93350: all three volunteers in one use, not three separate
     /// attacks. Both area selectors supply distinct living actors before damage.
     pub(super) fn paddles_lesson(&self) -> bool {
@@ -306,7 +338,7 @@ impl EncounterEngine {
                 nearby
                     .iter()
                     .copied()
-                    .filter(|(_, at)| distance(position, *at) <= select_range)
+                    .filter(|(_, at)| distance(position, *at) <= select_range && self.field_sight(position, *at))
                     .min_by(|(a_guid, a_at), (b_guid, b_at)| {
                         let key = |guid, at| (self.shielded(guid), focus != Some(guid), distance(position, at));
                         key(*a_guid, *a_at).partial_cmp(&key(*b_guid, *b_at)).unwrap_or(std::cmp::Ordering::Equal)
@@ -315,7 +347,7 @@ impl EncounterEngine {
             let Some((selected_guid, selected_at)) = selected else {
                 return Ok(refuse(288));
             };
-            if distance(position, selected_at) > select_range {
+            if distance(position, selected_at) > select_range || !self.field_sight(position, selected_at) {
                 return Ok(refuse(288));
             }
 
@@ -477,6 +509,14 @@ impl EncounterEngine {
         Ok(out)
     }
 
+    /// Field attacks share the guard sight band. Instance encounters have their
+    /// own authored targeting rules, including shots across scripted barriers.
+    pub(super) fn field_sight(&self, from: [f32; 3], to: [f32; 3]) -> bool {
+        self.state.active.is_some() || self.terrain.as_ref().is_none_or(|terrain| {
+            !terrain.obstacles().sight_blocked(self.content.world.zone_id, from, to)
+        })
+    }
+
     /// Every live, present, non-dormant enemy, as (guid, position). Job
     /// abilities and the held power-up select their targets from here.
     pub(super) fn living_enemies(&self) -> Vec<(u64, [f32; 3])> {
@@ -515,7 +555,7 @@ impl EncounterEngine {
         let mut targets: Vec<(u64, [f32; 3])> = self
             .living_enemies()
             .into_iter()
-            .filter(|(_, at)| distance(center, *at) <= radius)
+            .filter(|(_, at)| distance(center, *at) <= radius && self.field_sight(center, *at))
             .collect();
         targets.sort_by(|(a_guid, a_at), (b_guid, b_at)| {
             (Some(*a_guid) != primary, distance(center, *a_at), *a_guid)

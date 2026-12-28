@@ -8,6 +8,9 @@ use crate::world_regions::RegionTable;
 #[serde(deny_unknown_fields)]
 pub(super) struct Rules {
     open_combat_region: u32,
+    /// Shared field fights outside the open region, e.g. the Queensfields sprayer targets.
+    #[serde(default)]
+    open_combat_definitions: BTreeSet<i32>,
     patrols: BTreeMap<i32, f32>,
     /// (R) Shared enemy-family art, keyed by the same definition as the roster.
     /// Values are client Images.txt rows, not the overhead combat markers.
@@ -48,6 +51,7 @@ impl Rules {
         let count_ok = |n| (1..=self.positions.len()).contains(&n);
         if self.positions.len() > 16 || !count_ok(self.count) || self.objective_id <= 0
             || self.positions.iter().any(|p| !valid_position(*p))
+            || self.open_combat_definitions.iter().any(|&id| id <= 0)
             || self.patrols.values().any(|r| !(*r > 0.0 && *r <= 40.0))
             || self.panel_by_definition.values().any(|&image| image <= 0)
             || self.encounters.values().any(|p| !count_ok(p.count) || p.name.trim().is_empty()
@@ -123,7 +127,10 @@ impl EncounterEngine {
         for f in &mut self.field_sim.enemies {
             let [x, _, z] = f.actor.position;
             let region = policy.regions.as_ref().and_then(|r| r.region_at(content.world.zone_id, x, z));
-            if region == Some(rules.open_combat_region) {
+            if f.camp_view == field_camps::CampView::Shore
+                || region == Some(rules.open_combat_region)
+                || rules.open_combat_definitions.contains(&f.actor.definition_id)
+            {
                 f.starter = None;
                 continue;
             }

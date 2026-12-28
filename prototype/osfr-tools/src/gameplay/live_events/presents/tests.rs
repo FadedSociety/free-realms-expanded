@@ -1,6 +1,9 @@
 use super::*;
 use crate::{encounter::FightFact, quest_engine::QuestEvent};
 
+mod candi;
+mod raid;
+mod snowfight;
 const DEC_13: u64 = 1_797_163_200_000; // 2026-12-13 12:00 UTC
 const DAY: u64 = 86_400_000;
 const OPEN: u64 = DEC_13 + 12 * DAY;
@@ -75,6 +78,36 @@ fn at_tree(game: &Gameplay) -> CharacterState {
 }
 
 #[test]
+fn a_gift_thief_is_hit_at_the_present_ring_not_its_spawn_and_stops_when_hit() {
+    let mut game = load(DEC_13, None);
+    let mut player = at_tree(&game);
+    game.update_npc_visibility(&player).unwrap();
+    snow_click(&mut game, &player, PILE, 2_000);
+    let before = count(&game, 70454);
+    game.sample_procession(0, player.position, 6_000);
+    let (_, at, _, _) = game.npc_table().unwrap().dressing(INVADER).unwrap();
+    assert_eq!(at, [243., 26.45, 407.]);
+    snow_click(&mut game, &player, INVADER, 6_001);
+    assert_eq!(count(&game, 70454), before, "old position is not a valid hit");
+    player.position = at;
+    let hit = snow_click(&mut game, &player, INVADER, 7_610);
+    assert!(hit.replies.contains(&crate::abilities::effect_packets::encode_play_composite_effect(
+        INVADER, 5236, at,
+    )));
+    assert!(hit.replies.contains(&crate::chat::string_say(INVADER, 421169)));
+    let known = std::collections::BTreeSet::from([INVADER]);
+    game.sample_procession(0, at, 7_900);
+    assert!(game.npc_table().unwrap().procession_steps(&known, &known).next().is_none());
+    game.tick(&player, 8_310).unwrap();
+    assert_eq!(game.npc_model(INVADER), None);
+    game.tick(&player, 12_310).unwrap();
+    game.sample_procession(0, at, 12_400);
+    let (_, returned, _, _) = game.npc_table().unwrap().dressing(INVADER).unwrap();
+    assert!(returned[0] < 234. && returned[2] > 404., "rejoins the moving file");
+    assert_eq!(game.npc_model(INVADER), Some(1907));
+}
+
+#[test]
 fn snowballs_are_seasonal_and_per_player_not_per_quest() {
     let mut game = load(DEC_13, None);
     let mut player = at_tree(&game);
@@ -91,7 +124,7 @@ fn snowballs_are_seasonal_and_per_player_not_per_quest() {
     assert_eq!(count(&game, 70454), before, "expired snowballs");
     snow_click(&mut game, &player, PILE, 33_000);
     let hit = snow_click(&mut game, &player, INVADER, 33_100);
-    assert!(hit.replies.contains(&crate::encounter::animation(INVADER, 1150, false)));
+    assert!(hit.replies.contains(&crate::encounter::animation(INVADER, 1151, false)));
     let after = count(&game, 70454);
     assert!((1..=2).contains(&(after - before)));
     snow_click(&mut game, &player, INVADER, 33_101);
@@ -118,6 +151,53 @@ fn snowballs_are_seasonal_and_per_player_not_per_quest() {
     assert_eq!(count(&game, 70454), after);
 }
 
+#[test]
+fn everett_reopens_for_fresh_coal_without_resetting_trades_or_other_dailies() {
+    const TRADE: u32 = 3_954_720;
+    const EVERETT: u64 = 9_500_000_745;
+    let mut game = load(DEC_13, None);
+    game.open_quests_directly();
+    let offer = |game: &mut Gameplay, now| {
+        if game.npc_quests.as_ref().unwrap().state().pending_offer != Some(TRADE) {
+            talk_to(game, EVERETT, now);
+        }
+        assert_eq!(game.npc_quests.as_ref().unwrap().state().pending_offer, Some(TRADE));
+        reply(game, TRADE, 2);
+    };
+    assert_eq!(game.npc_quests.as_ref().unwrap().repeat_hours(3_951_040), Some(24));
+    for n in 1u32..=20 {
+        let now = 10_000 + u64::from(n) * 1_000;
+        if n == 6 {
+            let saved = serde_json::from_slice(&serde_json::to_vec(&game.state()).unwrap()).unwrap();
+            game = load(DEC_13, Some(saved));
+            game.open_quests_directly();
+        }
+        // Banked before talking, as in the public event. No calendar advances.
+        game.inventory.grant(0, 70454, 50).unwrap();
+        offer(&mut game, now);
+        assert_eq!(game.npc_quests.as_ref().unwrap().progress(TRADE).unwrap().counts[0], 50);
+        talk_to(&mut game, EVERETT, now + 100);
+        assert_eq!(count(&game, 70454), 0);
+        assert_eq!(game.npc_quests.as_ref().unwrap().state().pending_turnin, Some(TRADE));
+        reply(&mut game, TRADE, 14);
+        reply(&mut game, TRADE, 14);
+        assert_eq!(count(&game, 76634), n);
+        assert_eq!(game.npc_quests.as_ref().unwrap().state().completions(TRADE), n);
+        let done = &game.progression_extras.achievement_state_ref().completed;
+        assert_eq!(done.contains("wiki:achievement:312:coal-carrier"), n >= 5);
+        assert_eq!(done.contains("wiki:achievement:313:coal-train"), n == 20);
+    }
+    game.inventory.grant(0, 70454, 49).unwrap();
+    offer(&mut game, 31_000);
+    talk_to(&mut game, EVERETT, 31_100);
+    reply(&mut game, TRADE, 14);
+    assert_eq!((count(&game, 70454), count(&game, 76634)), (49, 20));
+    game.set_event_clock(Some(DEC_13 + 90 * DAY));
+    game.tick_live_events(33_000, Some((0, &mut Outcome::default())));
+    let journal = game.npc_quests.as_ref().unwrap();
+    assert!(!journal.can_offer(TRADE, EVERETT));
+    assert_eq!(journal.state().completions(TRADE), 20);
+}
 /// Everett supplies the one cookie not dropped by Crafty Robgoblins.
 fn earn_penguin_cookie(game: &mut Gameplay) {
     let id = 3_954_720;
@@ -146,8 +226,8 @@ fn earn_penguin_cookie(game: &mut Gameplay) {
     assert_eq!(count(game, 76_634), 1);
 }
 
-/// Drive the production event consumer and 49/14. The snowball challenge producer
-/// itself is exercised through Go and clicks in world_challenge/tests.rs.
+/// Drive the production event consumer and 49/14. Day 2 requires a finished
+/// match (Global.Text 441133), not a win or a particular team score.
 fn earn(game: &mut Gameplay, n: usize) {
     start(game, n);
     let id = QUESTS[n - 1];
@@ -168,8 +248,21 @@ fn earn(game: &mut Gameplay, n: usize) {
             assert_eq!(game.npc_quests.as_ref().unwrap().progress(id).unwrap().counts, [1]);
             game.emit_item_use(Some(76_624), &mut out).unwrap();
         }
+        6 => {
+            let player = at_tree(game);
+            game.update_npc_visibility(&player).unwrap();
+            for round in 0..15 {
+                let now = 350_000 + 6_000 * round;
+                snow_click(game, &player, PILE, now);
+                snow_click(game, &player, INVADER, now + 100);
+                assert_eq!(u64::from(game.npc_quests.as_ref().unwrap().progress(id).unwrap().counts[0]), round + 1);
+                game.tick(&player, now + 800).unwrap();
+                game.tick(&player, now + 5_000).unwrap();
+            }
+        }
+        12 => raid::ten_hits(game),
         _ => {
-            let minigame_id = [351, 733, 0, 0, 600, 734, 37, 0, 43, 0, 40, 735][n - 1];
+            let minigame_id = [351, crate::snowfight::GAME, 0, 0, 600, 0, 37, 0, 43, 0, 40][n - 1];
             for _ in 0..if n == 5 { 10 } else { 1 } {
                 game.npc_quest_event(QuestEvent::FinishMinigame { minigame_id }, &mut out).unwrap();
             }
@@ -292,8 +385,8 @@ fn late_last_day_awards_only_after_turnin_and_a_new_run_cannot_mix_receipts() {
 
     let id = QUESTS[11];
     start(&mut game, 12);
+    raid::ten_hits(&mut game);
     let engine = game.npc_quests.as_mut().unwrap();
-    engine.on_event(QuestEvent::FinishMinigame { minigame_id: 735 }).unwrap();
     assert!(engine.begin_turnin(id, TRINA).changed);
     assert_eq!(count(&game, BEAR), 0, "ready is not turned in");
     let mut blocked = game.clone();

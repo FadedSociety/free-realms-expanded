@@ -1275,7 +1275,7 @@ fn the_quest_record_text_giver_and_battle_resolve() {
     assert_eq!(engine.intro_text_string_id(QUEST), Some(INTRO));
     assert_eq!(engine.description_string_id(QUEST), Some(DESCRIPTION));
     assert_eq!(engine.end_text_string_id(QUEST), Some(END_TEXT));
-    let end = engine.quest_end_packet(QUEST, ANNE).unwrap();
+    let end = engine.quest_end_packet(QUEST, ANNE, None).unwrap();
     assert_eq!(end.len(), 99);
     assert_eq!(u32_at(&end, 14), QUEST);
     assert_eq!(u32_at(&end, 18), END_TEXT);
@@ -1317,7 +1317,7 @@ fn the_quest_record_text_giver_and_battle_resolve() {
         assert!(id != 0);
     }
     // The coins-only reward shows up on the 49/1 card too (bundle at 31).
-    let bundle = engine.quest_reward_bundle(QUEST).unwrap();
+    let bundle = engine.quest_reward_bundle(QUEST, None).unwrap();
     assert_eq!(bundle[0], 1, "bundle success flag");
     assert_eq!(
         i32::from_le_bytes(bundle[1..5].try_into().unwrap()),

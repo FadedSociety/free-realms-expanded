@@ -27,7 +27,7 @@ const MEMBER_RING_PRICE: u32 = 67;
 const STOCK: [i32; 6] = [75_030, 75_250, 75_260, 75_278, 75_294, 75_297];
 
 /// Roosey's `stores.json` purchase prices.
-fn stock_prices() -> BTreeMap<i32, u32> {
+fn stock_prices() -> BTreeMap<i32, (u32, u32)> {
     let stores = read_json(&data().join("stores.json"));
     stores["items"]
         .as_array()
@@ -36,7 +36,7 @@ fn stock_prices() -> BTreeMap<i32, u32> {
         .filter_map(|row| {
             Some((
                 row["item_id"].as_i64()? as i32,
-                row["purchase_price_coins"].as_u64()? as u32,
+                (row["purchase_price_coins"].as_u64()? as u32, row["sell_price_coins"].as_u64()? as u32),
             ))
         })
         .filter(|(id, _)| STOCK.contains(id))
@@ -122,7 +122,7 @@ fn roosey_coin_window_lists_her_stock_at_server_prices() {
     // pushed through the paired 35/37 batch.
     let mut updates = 0;
     for id in STOCK {
-        let price = prices[&id];
+        let (price, worth) = prices[&id];
         let loaded = inventory
             .definition_coin_price(id)
             .expect("the definition carries a coin price");
@@ -135,13 +135,14 @@ fn roosey_coin_window_lists_her_stock_at_server_prices() {
             "loaded price wire offset"
         );
         let captured = inventory.definition_was_captured(id);
-        if captured && loaded == price {
+        if captured && loaded == price && inventory.sale_flags(id).unwrap().1 == worth as i32 {
             continue;
         }
         updates += 1;
-        let record = inventory
+        let mut record = inventory
             .definition_record_with_coin_price(id, price)
             .expect("the definition can carry the corrected price");
+        osfr_tools::inventory::set_resell_value(&mut record, worth).unwrap();
         // Reader-derived pin: `008e3760` stores serialized dword 7 (bytes 28..32) at `+0x24`,
         // the column `00cff140` case 27 displays.
         assert_eq!(&record[28..32], &price.to_le_bytes(), "price wire offset");

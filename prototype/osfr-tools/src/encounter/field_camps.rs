@@ -4,8 +4,8 @@
 //!
 //! `field_camps.json` lists camps. A camp names an `enemies.json` definition (stats and the
 //! kill-credit definition id), a level, the field policy (respawn, aggro, leash, behaviour,
-//! drop table) and the `spawn_guid` of every body it takes over. Each body keeps its position
-//! and name from `npc_spawns_extra.json`, so there is one placement store, and wears the
+//! drop table) and the `spawn_guid` of every body it takes over. Each body keeps its position,
+//! heading and name from `npc_spawns_extra.json`, so there is one placement store, and wears the
 //! definition's model (and texture) when its own differs: the catalogue is the kind's look
 //! (rc-0136: a body bound to the wolf-den prop drew a 'dog house' that bit). The
 //! field GUID is the body's GUID, so the passive copy is hidden by the same exclusion that hides
@@ -24,6 +24,69 @@ const MAX_MEMBERS: usize = 1024;
 struct CampFile {
     schema_version: u32,
     camps: Vec<Camp>,
+    nekark: Option<Reef>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Reef {
+    sites: [Site; 11],
+    source: Vec<serde_json::Value>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Site {
+    original: u64,
+    definition_id: i32,
+    name: String,
+    name_id: i32,
+    at: [f32; 3],
+    heading: f32,
+    reach: f32,
+}
+
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub(in crate::encounter) enum CampView {
+    Ordinary,
+    Visitor,
+    Shore,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct ShoreFight {
+    definition_id: i32,
+    quests: Vec<u32>,
+    behaviour: String,
+    #[serde(default)]
+    passive_outside: bool,
+    revealed: Option<Revealed>,
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Revealed {
+    quest: u32,
+    definition_id: i32,
+    behaviour: String,
+}
+
+#[derive(Clone)]
+pub(in crate::encounter) struct StoryCamp {
+    bubbles: bool,
+    members: Vec<u64>,
+    quests: Vec<u32>,
+    reveal_quest: Option<u32>,
+}
+
+// Distinct shared health and target identities. Keep both exact in the Lua client.
+fn story_guid(guid: u64) -> u64 {
+    guid | (1 << 48)
+}
+
+fn revealed_guid(guid: u64) -> u64 {
+    guid | (1 << 49)
 }
 
 #[derive(Deserialize)]
@@ -38,6 +101,7 @@ struct Camp {
     leash_radius: f32,
     /// A `behaviours.json` preset name.
     behaviour: String,
+    shore_fight: Option<ShoreFight>,
     /// A `power_ups.json` drop table id; absent drops nothing.
     #[serde(default)]
     power_up_table: Option<String>,
@@ -72,6 +136,7 @@ struct Definition {
     #[serde(default)]
     texture_alias: String,
     name_string_id: i32,
+    level: Option<u32>,
     max_health: u32,
     damage: u32,
     boss: bool,
@@ -96,6 +161,8 @@ struct Body {
     texture_alias: String,
     position: [f32; 3],
     #[serde(default)]
+    heading: Option<f32>,
+    #[serde(default)]
     capture_match: Option<serde_json::Value>,
     /// EV: the body's event: an event camp's enemies stand only while it runs.
     #[serde(default)]
@@ -118,6 +185,27 @@ fn read<T: for<'a> Deserialize<'a>>(path: &Path, max_bytes: u64) -> io::Result<T
 }
 
 impl EncounterEngine {
+    pub(crate) fn hide_other_camp_view(
+        &self,
+        journal: Option<&crate::quest_engine::QuestEngine>,
+        hidden: &mut BTreeSet<u64>,
+    ) {
+        nekark::filter(journal, hidden);
+        for camp in &self.content.story_camps {
+            let active = |id: u32| journal.and_then(|q| q.progress(id)).is_some_and(|p| p.field_active(id));
+            let eligible = camp.quests.iter().any(|&id| active(id));
+            let revealed = camp.reveal_quest.is_some_and(active);
+            for &guid in &camp.members {
+                if eligible || revealed { hidden.insert(guid); }
+                if !eligible || revealed { hidden.insert(story_guid(guid)); }
+                if camp.reveal_quest.is_some() && !revealed { hidden.insert(revealed_guid(guid)); }
+                if !eligible && camp.bubbles {
+                    hidden.extend(CrayBubble::ids(story_guid(guid)));
+                }
+            }
+        }
+    }
+
     /// Add the camp enemies of `directory/field_camps.json` to the loaded field enemies. A content
     /// directory without the file has no camps. Load after [`Self::load_field_enemies`] (which
     /// replaces the field rows) and [`Self::load_behaviours`]; every refusal leaves the engine as
@@ -147,6 +235,7 @@ impl EncounterEngine {
         let mut areas = BTreeSet::new();
         let mut ids = BTreeSet::new();
         let mut field = Vec::new();
+        let mut story_camps = Vec::new();
         for camp in file.camps {
             if camp.id.is_empty()
                 || camp.id.len() > 120
@@ -163,7 +252,13 @@ impl EncounterEngine {
                 .find(|d| d.id == camp.definition)
                 .filter(|d| !d.boss)
                 .ok_or_else(|| invalid("field camp needs a non-boss enemy definition"))?;
-            for guid in camp.members {
+            if let Some(shore) = &camp.shore_fight
+                && (shore.quests.is_empty() || shore.quests.contains(&0)
+                    || shore.revealed.as_ref().is_some_and(|r| r.quest == 0 || shore.quests.contains(&r.quest)))
+            {
+                return Err(invalid("a shore fight needs a story quest"));
+            }
+            for &guid in &camp.members {
                 let body = bodies
                     .get(&guid)
                     .filter(|body| body.capture_match.is_none())
@@ -182,6 +277,7 @@ impl EncounterEngine {
                         name: body.name.clone().unwrap_or_else(|| definition.kind.clone()),
                         texture_alias: texture_alias.clone(),
                         position: body.position,
+                        heading: body.heading,
                         max_health: definition.max_health,
                         damage: definition.damage,
                         level: camp.level,
@@ -189,7 +285,8 @@ impl EncounterEngine {
                         stages: Vec::new(),
                         summon_below_percent: None,
                         skittish: false,
-                        scale: None,
+                        scale: self.scale.catalogue().by_kind(definition.definition_id)
+                            .and_then(|kind| kind.scale),
                         behaviour: Some(camp.behaviour.clone().into()),
                         power_up_table: camp.power_up_table.clone(),
                         live_event: camp.live_event.clone().or_else(|| body.live_event.clone()),
@@ -209,14 +306,90 @@ impl EncounterEngine {
                     attacks_in_overworld: camp.attacks_in_overworld,
                     instance: camp.instance,
                 };
-                field.push(self.build_field_enemy(
-                    actor,
-                    &mut guids,
-                    &mut areas,
-                    marker.combat_marker,
-                )?);
+                if let Some(shore) = &camp.shore_fight {
+                    // A revealed disguise needs its own shared life. The two investigators
+                    // and a visitor may all stand at the same camp at the same time.
+                    let first = (story_guid(guid), shore.definition_id, shore.quests.as_slice(), &shore.behaviour);
+                    let revealed = shore.revealed.as_ref().map(|r| {
+                        (revealed_guid(guid), r.definition_id, std::slice::from_ref(&r.quest), &r.behaviour)
+                    });
+                    for (id, kind, quests, behaviour) in std::iter::once(first).chain(revealed) {
+                        let stats = definitions.definitions.iter().find(|d| d.definition_id == kind && !d.boss)
+                            .ok_or_else(|| invalid("shore fight needs creature stats"))?;
+                        let mut story = actor.clone();
+                        story.actor.max_health = stats.max_health;
+                        story.actor.damage = stats.damage;
+                        story.actor.guid = id;
+                        story.actor.definition_id = kind;
+                        story.actor.level = stats.level.unwrap_or(camp.level);
+                        story.actor.model_id = stats.model_id;
+                        story.actor.name.clone_from(&stats.kind);
+                        story.actor.name_id = stats.name_string_id;
+                        story.actor.texture_alias.clone_from(&stats.texture_alias);
+                        story.actor.scale = self.scale.catalogue().by_kind(kind).and_then(|k| k.scale);
+                        story.actor.behaviour = Some(behaviour.clone().into());
+                        story.quest_ids.extend_from_slice(quests);
+                        story.attacks_in_overworld = true;
+                        story.instance_enemy = false;
+                        story.instance = None;
+                        story.leash_radius = Some(32.0);
+                        let mut enemy = self.build_field_enemy(story, &mut guids, &mut areas, marker.combat_marker)?;
+                        enemy.camp_view = CampView::Shore;
+                        field.push(enemy);
+                    }
+                    if shore.passive_outside { continue; }
+
+                }
+                let mut enemy = self.build_field_enemy(actor, &mut guids, &mut areas, marker.combat_marker)?;
+                if let Some(shore) = &camp.shore_fight {
+                    enemy.camp_view = CampView::Visitor;
+                    enemy.quest_ids.clone_from(&shore.quests);
+                    if let Some(r) = &shore.revealed { enemy.quest_ids.push(r.quest); }
+                }
+                field.push(enemy);
+            }
+            if let Some(shore) = camp.shore_fight {
+                story_camps.push(StoryCamp {
+                    members: camp.members, quests: shore.quests, bubbles: shore.definition_id == 944_731,
+                    reveal_quest: shore.revealed.map(|r| r.quest),
+                });
             }
         }
+        if let Some(reef) = file.nekark {
+            check_sources("Western Shores", &reef.source)?;
+            let first = self.field_sim.enemies.len() + field.len();
+            for (i, site) in reef.sites.into_iter().enumerate() {
+                let number = [8, 9, 10, 7, 6, 4, 5, 1, 3, 2, 0][i];
+                let stats = definitions.definitions.iter().find(|d| d.definition_id == site.definition_id && !d.boss)
+                    .ok_or_else(|| invalid("missing Western Shores definition"))?;
+                if site.name_id != 5_101_119 + number || (number == 0) != (site.definition_id == 944_740)
+                    || !bodies.get(&site.original).is_some_and(|b| b.model_id == stats.model_id)
+                {
+                    return Err(invalid("invalid Western Shores site"));
+                }
+                let actor = FieldActor {
+                    actor: Actor {
+                        guid: nekark::BODY + (i as u64 + 1) % 11,
+                        definition_id: site.definition_id, model_id: stats.model_id,
+                        name: site.name, name_id: site.name_id, texture_alias: stats.texture_alias.clone(),
+                        position: site.at, heading: Some(site.heading), scale: Some(1.),
+                        max_health: stats.max_health, damage: stats.damage,
+                        level: stats.level.ok_or_else(|| invalid("missing Western Shores level"))?,
+                        behaviour: Some(stats.id.clone().into()), ..Default::default()
+                    },
+                    respawn_seconds: Some(90), aggro_range: Some(site.reach),
+                    level_band: None, spawn_area: None, leash_radius: Some(32.), region: None,
+                    zone_id: self.content.world.zone_id, quest_ids: vec![nekark::QUEST],
+                    combat_marker: MarkerSetting::Shared, source: serde_json::Value::Null,
+                    instance_enemy: false, attacks_in_overworld: true, instance: None,
+                };
+                let mut f = self.build_field_enemy(actor, &mut guids, &mut areas, marker.combat_marker)?;
+                f.camp_view = CampView::Shore;
+                field.push(f);
+            }
+            self.field_sim.nekark = Some(nekark::Run { first, watching: false, ready_at: 0 });
+        }
+        Arc::make_mut(&mut self.content).story_camps.extend(story_camps);
         Arc::make_mut(&mut self.content).field_sites.extend(
             field
                 .iter()

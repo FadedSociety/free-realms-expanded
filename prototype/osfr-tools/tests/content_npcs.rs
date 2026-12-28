@@ -414,7 +414,9 @@ fn regional_npc_batch_and_resolved_job_references_validate() {
             if let Some(quest) = quest.as_object_mut() {
                 quest.remove("intro_text_string_id");
                 quest.remove("description_string_id");
+                quest.remove("journal_description_string_id");
                 quest.remove("end_text_string_id");
+                quest.remove("post_reward_text_string_id");
                 for goal in quest["objectives"].as_array_mut().unwrap() {
                     goal.as_object_mut().unwrap().remove("text_string_id");
                 }

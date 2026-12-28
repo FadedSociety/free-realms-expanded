@@ -107,8 +107,8 @@ fn crossing(height: f32, health: u32, shielded: bool, stagger: f32)
 fn crossing_rivals_damage_one_panel_once_even_when_neither_is_the_pursuit_target() {
     let (closest, hits, derby, _) = crossing(0.0, 100, false, 0.0);
     assert!(closest < 4.0, "crossing missed the actual bumpers by {} m", closest - 4.0);
-    assert_eq!(hits.len(), 1, "one entry, not reciprocal or repeated damage");
     let (rammer, victim) = hits[0];
+    assert_eq!(hits, [(rammer, victim), (victim, rammer)], "one impulse per chassis");
     let damage = derby.driver(rammer).unwrap().damage_dealt;
     assert!(damage > 0);
     assert_eq!(derby.driver(victim).unwrap().health, 100 - damage);
@@ -125,8 +125,8 @@ fn crossing_on_different_levels_is_a_near_miss() {
 #[test]
 fn an_incidental_knockout_cannot_be_hit_again_while_awaiting_reset() {
     let (_, hits, mut derby, _) = crossing(0.0, 1, false, 0.0);
-    assert_eq!(hits.len(), 1);
     let (rammer, victim) = hits[0];
+    assert_eq!(hits, [(rammer, victim), (victim, rammer)]);
     let wreck = derby.driver(victim).unwrap();
     assert_eq!((wreck.health, wreck.knockouts_taken), (0, 1));
     assert_eq!(derby.driver(rammer).unwrap().knockouts_made, 1);
@@ -149,7 +149,8 @@ fn an_incidental_knockout_cannot_be_hit_again_while_awaiting_reset() {
 #[test]
 fn shielded_rivals_broadcast_the_impact_without_losing_health() {
     let (_, hits, derby, _) = crossing(0.0, 100, true, 0.0);
-    assert_eq!(hits.len(), 1, "a protected collision is still a single physical contact");
+    let (a, b) = hits[0];
+    assert_eq!(hits, [(a, b), (b, a)], "one protected contact, both impulses");
     for key in [hits[0].0, hits[0].1] {
         let driver = derby.driver(key).unwrap();
         assert_eq!((driver.health, driver.damage_dealt, driver.damage_received), (100, 0, 0));

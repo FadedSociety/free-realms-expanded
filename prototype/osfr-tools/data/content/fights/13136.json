@@ -1,0 +1,136 @@
+{
+  "schema_version": 1,
+  "id": 13136,
+  "kind": "quest_fight",
+  "title_id": 5101811,
+  "description_id": 510186,
+  "icon_id": 17877,
+  "difficulty": 2,
+  "entry": {"quest_ids": [3000096], "min_combat_level": 1},
+  "place": {
+    "zone": 13136,
+    "arena": "ss_nekark_cave",
+    "arrive": [231, 11.24, 184],
+    "heading": [0, 0, 1],
+    "fall_below": 3,
+    "exit_door": [232.8, 11.16, 182.8],
+    "exit_requires_use": true,
+    "rooms": [
+      {"id": "orchid_basin", "box": [259, 10, 218, 294, 26, 248]}
+    ]
+  },
+  "rules": {
+    "knockouts": 5,
+    "wire": {"lives": true},
+    "group_max": 4,
+    "retry": true,
+    "score": {"per_enemy": 3000, "per_objective": 75000, "per_knockout_left": 50000, "knockout_penalty": 10000, "quick_value": 1000000, "quick_loss_per_s": 500, "quick_time_s": 1}
+  },
+  "kinds": {
+    "gloamling": {
+      "definition_id": 1313601, "name": "Gloamling", "name_id": 5101588, "model_id": 4201,
+      "rank": "minion", "nameplate": "normal", "damage": 35,
+      "behaviour": {"notice": 8, "chase_limit": 13, "move_speed": 3, "stance": {"move": "chase", "attack": "gloam_clap"}}
+    },
+    "tentacle": {
+      "definition_id": 1313602, "name": "Nekark", "name_id": 5101589, "model_id": 4431,
+      "rank": "tough", "nameplate": "normal", "target_radius": 0.8, "max_health": 3000, "damage": 48,
+      "behaviour": {
+        "mode": "stationary", "notice": 10, "chase_limit": 14, "move_speed": 0,
+        "stance": {"move": "hold", "attack": "gloam_kick"},
+        "rules": [
+          {"id": "sweep", "when": {"every": {"ms": 6000, "first_ms": 1500}}, "if": [{"target_within": 5}], "do": [{"attack": {"id": "snowface_sweep"}}]}
+        ]
+      }
+    },
+    "pearl": {
+      "definition_id": 1313603, "name": "Gloam Pearl", "name_id": 5101798, "model_id": 4435,
+      "rank": "object", "nameplate": "normal", "scale": 1.5, "target_radius": 0.55, "max_health": 5000,
+      "overhead_effect_id": 16860,
+      "behaviour": {"mode": "stationary", "move_speed": 0, "stance": {"move": "hold", "attack": null}}
+    },
+    "orchid": {
+      "definition_id": 1313604, "name": "Orchid Eventide", "name_id": 5101587, "model_id": 4447,
+      "texture_alias": "eviltide", "rank": "tough", "nameplate": "normal", "damage": 59,
+      "behaviour": {
+        "notice": 11, "chase_limit": 19, "leash": 19, "move_speed": 3,
+        "stance": {"move": "chase", "attack": "peaks_ninja_slash"},
+        "rules": [
+          {"id": "shuriken", "when": {"every": {"first_ms": 500, "ms": 5000}}, "if": [{"target_beyond": 4}, {"target_within": 15}], "do": [{"attack": {"id": "peaks_shuriken"}}]},
+          {"id": "close_distance", "when": {"every": {"first_ms": 4000, "ms": 8000}}, "if": [{"target_beyond": 5}, {"target_within": 12}], "do": [{"relocate": {"to": "target", "effect": "flash"}}]}
+        ]
+      }
+    },
+    "orchid_restored": {
+      "definition_id": 1313605, "name": "Orchid Eventide", "name_id": 5101599, "model_id": 4447, "side": "ally",
+      "texture_alias": "eventide", "rank": "normal", "nameplate": "normal",
+      "behaviour": {"mode": "stationary", "move_speed": 0, "stance": {"move": "hold", "attack": null}, "rules": [
+        {"id": "recovering", "when": {"spawned": {}}, "once": true, "do": [{"set": {"invulnerable": true, "untargetable": true}}]}
+      ]}
+    }
+  },
+  "actors": {
+    "ledge_1": {"definition": "gloamling", "at": [232, 14.25, 229], "heading": 2.9},
+    "ledge_2": {"definition": "gloamling", "at": [236, 14.25, 229], "heading": -2.9},
+    "ledge_3": {"definition": "gloamling", "at": [232, 14.39, 235], "heading": 2.9},
+    "ledge_4": {"definition": "gloamling", "at": [236, 14.25, 235], "heading": -2.9},
+    "bend_1": {"definition": "gloamling", "at": [235, 14.61, 248], "heading": -3.05},
+    "bend_2": {"definition": "gloamling", "at": [235, 14.61, 253], "heading": -3.05},
+    "ramp_foot_1": {"definition": "gloamling", "at": [203, 6.98, 245], "heading": -0.36},
+    "ramp_foot_2": {"definition": "gloamling", "at": [204, 7.24, 249], "heading": -1.15},
+    "pool_1": {"definition": "gloamling", "at": [205, 6.81, 242], "heading": -0.95},
+    "pool_2": {"definition": "gloamling", "at": [211, 6.9, 238], "heading": 0.4},
+    "pool_3": {"definition": "gloamling", "at": [215, 7.07, 253], "heading": -2.8},
+    "pool_4": {"definition": "gloamling", "at": [220, 6.99, 252], "heading": -2.44},
+    "tentacle_sw": {"definition": "tentacle", "at": [211.4, 6.96, 243.2], "heading": -1.38},
+    "tentacle_ne": {"definition": "tentacle", "at": [216.5, 7.07, 247.3], "heading": -1.92},
+    "west_guard_1": {"definition": "gloamling", "at": [272, 14.5, 223], "heading": -0.45},
+    "west_guard_2": {"definition": "gloamling", "at": [278, 14.22, 225], "heading": -0.96},
+    "north_guard_1": {"definition": "gloamling", "at": [285, 14.74, 229], "heading": -1.37},
+    "north_guard_2": {"definition": "gloamling", "at": [284, 14.6, 236], "heading": -1.81},
+    "east_guard_1": {"definition": "gloamling", "at": [269, 14.69, 240], "heading": -2.83},
+    "east_guard_2": {"definition": "gloamling", "at": [278, 14.38, 239], "heading": -2.15},
+    "west_pearl": {"definition": "pearl", "at": [276, 14.3, 224], "guarded_by": "kind:tentacle"},
+    "north_pearl": {"definition": "pearl", "at": [285, 14.68, 232], "guarded_by": "kind:tentacle"},
+    "east_pearl": {"definition": "pearl", "at": [276.5, 14.38, 240.25], "guarded_by": "kind:tentacle"},
+    "orchid": {"definition": "orchid", "at": [270, 14.23, 233], "heading": -1.57, "guarded_by": "kind:tentacle", "protection": {"tag": "kind:pearl", "damage_percent": 0}},
+    "restored": {"definition": "orchid_restored", "at": [270, 14.58, 230], "heading": -1.2, "dormant": true}
+  },
+  "objectives": [
+    {"id": "reach_orchid", "kind": "reach", "text_id": 5101800, "target": {"point": "orchid_basin"}, "primary": true},
+    {"id": "nekark", "kind": "defeat", "text_id": 5101531, "target": {"definition": "tentacle"}, "count": 2, "primary": true, "concurrent": true},
+    {"id": "pearls", "kind": "destroy", "text_id": 5101802, "target": {"definition": "pearl"}, "count": 3, "primary": true}
+  ],
+  "script": [
+    {"id": "ward_basin", "when": {"fight_started": {}}, "once": true, "do": [
+      {"on": "kind:pearl", "set": {"invulnerable": true}}
+    ]},
+    {"id": "challenge", "when": {"objective_done": {"id": "reach_orchid"}}, "once": true, "do": [
+      {"on": "kind:pearl", "set": {"invulnerable": false}},
+      {"on": "actor:orchid", "say": {"text_id": 5101850, "how": "white"}}
+    ]},
+    {"id": "gloam_broken", "when": {"objective_done": {"id": "pearls"}}, "once": true, "do": [
+      {"quest_goal": {"id": "orchid_freed"}},
+      {"on": "kind:gloamling", "leave": {}},
+      {"on": "actor:orchid", "leave": {}},
+      {"wake": {"tag": "actor:restored"}},
+      {"on": "actor:restored", "set": {"invulnerable": true, "untargetable": true}},
+      {"on": "actor:restored", "say": {"text_id": 5101851, "how": "white"}, "wait_ms": 1500},
+      {"on": "actor:restored", "say": {"text_id": 5101852, "how": "white"}, "wait_ms": 1250},
+      {"on": "actor:restored", "say": {"text_id": 5101892, "how": "white"}, "wait_ms": 1000}
+    ]}
+  ],
+  "rewards": {"coins": 0, "job_xp": 34},
+  "source": [
+    {"kind": "reconstructed", "evidence": "(R) The ss_nekark_cave route for this roster needs one native load. The two timelines share terrain, not participants, credit, or rewards."},
+    {"kind": "wiki", "evidence": "Heroes Journal: The Seaside Gloam Invasion rev 49889: one-time cave battle after the ghost reveal, break Orchid’s control through the pearls. Gloamling rev 50126 and Nekark rev 50128 list Unwanted Guests. Kai rev 50406 gives the quest; the fight against Nekark’s body and its treasure chest are later, offshore."},
+    {"kind": "video", "evidence": "oqBVt0Z_bqs 0–2 s: Kai’s offer in chat, quest started, boarded cave, two difficulty lights, palms, Go. 6–18 s: five lives, both opening goals, paired Gloamlings at ledge and bend. 20–28 s: drop into water, both plain pink limbs, Defeat Nekark 0/2 to complete, some flanking Gloamlings still up. 30–50 s: climb outside ramp and turn into upper passage; Orchid and glowing pearls visible before reach credit."},
+    {"kind": "video", "evidence": "QJEHVYJWq1Y 0–16 s: approach along ledge, around ramp and into water past Gloamlings. 18–20 s: nearest Nekark range 11 to 15 m and 1/2. 26–28 s: second limb, reach still pending. 36–38 s: reach checks, third row 0/3, white Orchid announcement and bubble. 42–56 s: dark outfit and golden wings, close fighting amid blue flames, red Gloam Pearl targets, 1/3 then 2/3 then check. No kill quota for the Gloamlings or Orchid."},
+    {"kind": "video", "evidence": "oqBVt0Z_bqs 52–60 s and QJEHVYJWq1Y 38–56 s: pearl destruction completes Stop Orchid Eventide and starts Return to Kai before leaving. 62–66 s and 58–64 s respectively: three white lines from red-named Orchid, pale costume best seen in the former. oqBVt0Z_bqs 70–80 s back through junction to violet door, Exit X/mouse; 82–86 s win, 1,275,500, 34 Stars, 473 coins in Members Only Bonus. QJEHVYJWq1Y 56 s already shows 473, not a second payout."},
+    {"kind": "client", "evidence": "Global.Text 510186 card, 5101811 activity, 5101800/5101531/5101802 goals, 5101587–89/5101599/5101798 names, 5101850–52 and 5101892 speech. Images.txt 17877 icon_ui_combatstart_panelgraphic_seaside.dds matches the curved palms on the card. Models.txt 4201 gloamling_m_default.adr (headflames), 4431 nekark_tentacle_default.adr (oil slick, ripples and splash), 4435 ss_pearl_black_01.adr, 4447 fairy_f_orchideventide.adr with eviltide and eventide texture aliases."},
+    {"kind": "reconstructed", "evidence": "(R) Registered ss_nekark_cave minimap tiles to both recordings and sampled cave_dojo_kraken_01.cdt, transform (237.173−z,9.700+y,230.120+x). Estimated actor homes, pack sizes, headings, fall limit, X259 threshold, flower-patch recovery and X232.8 Z182.8 door. Limbs fitted to HUD ranges and pool footage. Pearl triangle fitted to three halos and torches; not the two submerged white props. The 5101811 title and name variants are inferred from the neighboring encounter strings."},
+    {"kind": "reconstructed", "evidence": "(R) Keep the pearls visible, warded until both limbs fall and someone reaches the basin. Orchid’s immunity, releasing the surviving Gloamlings at clear and the non-attacking red-name replacement reflect her dependence on the pearls and the two-second reveal bracket. Delays approximate the sampled dialogue. Composite 16860 uses particle 24656, a small looping blue Gloam pool; pearl scale and hit radii estimated."},
+    {"kind": "reconstructed", "evidence": "(R) Threat, ranges and combat timings are local. Tentacle contacts reuse slots 1003 and 1002 for a strike and sweep. Global.Text 5101812/14/16 suggest teleport, blow and shuriken: estimated close, melee and throw using the existing Ninja attacks. 4447 lists slot 1002, not the throw’s 1101; the projectile is an approximation, not a confirmed cast. Damage uses oqBVt0Z_bqs 12/58 s group hits as guides, not identified attackers. Health approximates the 2490/3113 attacks, quick limb clears and multi-hit pearls at QJEHVYJWq1Y 44–54 s."},
+    {"kind": "reconstructed", "evidence": "(R) Group cap and retry follow comparable instanced fights. Score weights approximate the filmed full-life result using the local quick-completion curve; the breakdown is unseen. Only the card’s Stars are fixed here, not a flat grant of member coins, gear or a repeat of Kai’s quest reward."}
+  ]
+}

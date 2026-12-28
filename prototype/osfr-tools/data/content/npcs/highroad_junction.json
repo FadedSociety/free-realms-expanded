@@ -40,19 +40,26 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Highroad Vale Pet Adoption Center (client). No video."
+        "Highroad Vale: right rail at the paw arch, across from the red-roofed Pet Adventures house. Also inside the tutorial pen. Not a vendor at the Highroad Junction warpstone."
       ],
       "quests_given": [],
       "quest_ids_given": [],
       "quests_given_text": [
-        "Pet Trainer: Pet Basics, Pet Trainer: Mischievous Mess, Pet Trainer: Happy Happy! (all three are wording matches on the Pet Trainer page). Pirate treasure chapters with no title found (see #Quest index)."
+        "A Time of Need",
+        "Mood Management",
+        "Early Adoption",
+        "Supply Run",
+        "Fresh and Clean",
+        "The Bowl is Half Full",
+        "Exercise Marks the Spot",
+        "Buried Treasure"
       ],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
       "vendor_stock_reason": "The page provides no vendor stock for this NPC.",
       "services": [
-        "Trial-pet care chain: choose a pet, feed, groom, walk."
+        "Pet Adventures: calm and cheer the pets, choose a trial pet, find supplies, groom, feed, walk and search for treasure."
       ],
       "services_reason": null,
       "position": [
@@ -67,8 +74,8 @@
         0.0,
         0.8202204753861273
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "low",
       "placement_candidates": [
         {
@@ -78,7 +85,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 17. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3.5 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.8 m from every other row; moved 6.5 m south-east from [-448.399469, -3.885, 187.858615] to [-450.9, -4.49, 193.86], the lab terrain bake: terrain floor, no obstacle over it. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Pet Adventures quest giver inside the Highroad Vale tutorial. The same appearance is visible at its exterior fence. The old Junction fallback point is not a recovered transform for either scene; the later overworld has the Bugawug Queen in the Vale clearing.",
       "source": [
         {
           "kind": "client",
@@ -87,6 +94,30 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 878 fairy_f_pet_trainer_01.agr: auburn bob, leafwinter wings, white rolled sleeves, grape apron with pet emblem, army cargo trousers."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Mob:Alena Goldenheart, portrait bbada165007ad59ac2314f63fc94f524: auburn bob, pale blue wings, purple paw apron and green trousers."
+        },
+        {
+          "kind": "video",
+          "evidence": "iud_NyVa_2o 14:58-15:00, 15:14-15:22 and 25:14: Alena by the right rail opposite the pet house before and after Pet Adventures, and inside the lesson by the gate."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Pet Adventures quest giver inside the Highroad Vale tutorial. The same appearance is visible at its exterior fence. The old Junction fallback point is not a recovered transform for either scene; the later overworld has the Bugawug Queen in the Vale clearing."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 436851-436888: Pet Adventures offers and completions. Extra Treasure (436889) is not confirmed on the filmed route."
+        },
+        {
+          "kind": "video",
+          "evidence": "iud_NyVa_2o 15:18 A Time of Need; 17:24 Mood Management; 20:26 Supply Run; 22:22 Fresh and Clean; 24:50-24:54 treasure to collars and supplies."
         }
       ],
       "field_sources": {
@@ -220,8 +251,12 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part B. Job trainers and job NPCs, row 51; source cell: [client]"
+            "kind": "video",
+            "evidence": "iud_NyVa_2o 14:58-15:00, 15:14-15:22 and 25:14: Alena by the right rail opposite the pet house before and after Pet Adventures, and inside the lesson by the gate."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Pet Adventures quest giver inside the Highroad Vale tutorial. The same appearance is visible at its exterior fence. The old Junction fallback point is not a recovered transform for either scene; the later overworld has the Bugawug Queen in the Vale clearing."
           }
         ],
         "quests_given": [
@@ -239,7 +274,11 @@
         "quests_given_text": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part B. Job trainers and job NPCs, row 51; source cell: [client]"
+            "evidence": "Global.Text 436851-436888: Pet Adventures offers and completions. Extra Treasure (436889) is not confirmed on the filmed route."
+          },
+          {
+            "kind": "video",
+            "evidence": "iud_NyVa_2o 15:18 A Time of Need; 17:24 Mood Management; 20:26 Supply Run; 22:22 Fresh and Clean; 24:50-24:54 treasure to collars and supplies."
           }
         ],
         "quests_accepted": [
@@ -269,7 +308,11 @@
         "services": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part B. Job trainers and job NPCs, row 51; source cell: [client]"
+            "evidence": "Global.Text 436851-436888: Pet Adventures offers and completions. Extra Treasure (436889) is not confirmed on the filmed route."
+          },
+          {
+            "kind": "video",
+            "evidence": "iud_NyVa_2o 15:18 A Time of Need; 17:24 Mood Management; 20:26 Supply Run; 22:22 Fresh and Clean; 24:50-24:54 treasure to collars and supplies."
           }
         ],
         "services_reason": [
@@ -290,8 +333,12 @@
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "iud_NyVa_2o 14:58-15:00, 15:14-15:22 and 25:14: Alena by the right rail opposite the pet house before and after Pet Adventures, and inside the lesson by the gate."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Pet Adventures quest giver inside the Highroad Vale tutorial. The same appearance is visible at its exterior fence. The old Junction fallback point is not a recovered transform for either scene; the later overworld has the Bugawug Queen in the Vale clearing."
           }
         ],
         "position_w": [
@@ -312,14 +359,22 @@
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "iud_NyVa_2o 14:58-15:00, 15:14-15:22 and 25:14: Alena by the right rail opposite the pet house before and after Pet Adventures, and inside the lesson by the gate."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Pet Adventures quest giver inside the Highroad Vale tutorial. The same appearance is visible at its exterior fence. The old Junction fallback point is not a recovered transform for either scene; the later overworld has the Bugawug Queen in the Vale clearing."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "iud_NyVa_2o 14:58-15:00, 15:14-15:22 and 25:14: Alena by the right rail opposite the pet house before and after Pet Adventures, and inside the lesson by the gate."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Pet Adventures quest giver inside the Highroad Vale tutorial. The same appearance is visible at its exterior fence. The old Junction fallback point is not a recovered transform for either scene; the later overworld has the Bugawug Queen in the Vale clearing."
           }
         ],
         "placement_confidence": [
@@ -339,8 +394,38 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 878 fairy_f_pet_trainer_01.agr: auburn bob, leafwinter wings, white rolled sleeves, grape apron with pet emblem, army cargo trousers."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR Mob:Alena Goldenheart, portrait bbada165007ad59ac2314f63fc94f524: auburn bob, pale blue wings, purple paw apron and green trousers."
+          },
+          {
+            "kind": "video",
+            "evidence": "iud_NyVa_2o 14:58-15:00, 15:14-15:22 and 25:14: Alena by the right rail opposite the pet house before and after Pet Adventures, and inside the lesson by the gate."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Models.txt 878 fairy_f_pet_trainer_01.agr: auburn bob, leafwinter wings, white rolled sleeves, grape apron with pet emblem, army cargo trousers."
+          },
+          {
+            "kind": "wiki",
+            "evidence": "Fanbyte FR Mob:Alena Goldenheart, portrait bbada165007ad59ac2314f63fc94f524: auburn bob, pale blue wings, purple paw apron and green trousers."
+          },
+          {
+            "kind": "video",
+            "evidence": "iud_NyVa_2o 14:58-15:00, 15:14-15:22 and 25:14: Alena by the right rail opposite the pet house before and after Pet Adventures, and inside the lesson by the gate."
+          }
         ]
-      }
+      },
+      "model_id": 878,
+      "model_file_name": "fairy_f_pet_trainer_01.agr"
     },
     {
       "npc_id": 9000000015,
@@ -1353,7 +1438,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Wiki: the Highroad Junction version of the Bixie Pikeman."
+        "Wiki: the Highroad Junction version of the Bixie Pikeman.",
+        "NsI9gVOLMFE 144-174 s: the road from the warpstone leads to a wooded clearing with polearm guards near the purple queen. The footage establishes the group, not individual transforms."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -1365,29 +1451,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -443.6,
-        -4.018,
-        181.24
+        -636.2331,
+        2.502077,
+        260.9699
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.5720475257855376,
+        0.36086805552618834,
         0.0,
-        0.8202204753861273
+        0.9326168808791464
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
       "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 17,
-          "poi_name": "Highroad Junction",
-          "match_score": 17
-        }
-      ],
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 17 by longest normalized whole-name score 17; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 1.4 m south-west from [-442.600874, -3.885, 182.240649] to [-443.6, -4.018, 181.24], world editor /api/probe: stand.y -4.018 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Use the Bixie Guardian spawn matching this row's existing model source (2914) in the group by queen 2913. Other same-name spawns exist; this is not a captured actor identity.",
       "source": [
         {
           "kind": "client",
@@ -1400,6 +1480,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1657 spawn 2914; src/Resources/Npcs.json Id=2914, NameId=442610, ModelId=4474 (bixie_m_elite_guard_gloamed.adr)."
+        },
+        {
+          "kind": "video",
+          "evidence": "NsI9gVOLMFE 144-174 s: the road from the warpstone leads to a wooded clearing with polearm guards near the purple queen. The footage establishes the group, not individual transforms."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki Bixie Pikeman rev 45836 identifies Bixie Guardian as the Highroad variant."
         }
       ],
       "field_sources": {
@@ -1591,6 +1683,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part E. Enemies, bosses and event NPCs, row 79; source cell: [client name] [wiki Bixie Pikeman]"
+          },
+          {
+            "kind": "video",
+            "evidence": "NsI9gVOLMFE 144-174 s: the road from the warpstone leads to a wooded clearing with polearm guards near the purple queen. The footage establishes the group, not individual transforms."
           }
         ],
         "quests_given": [
@@ -1665,79 +1761,90 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1657 spawn 2914; src/Resources/Npcs.json Id=2914, NameId=442610, ModelId=4474 (bixie_m_elite_guard_gloamed.adr)."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "kind": "video",
+            "evidence": "NsI9gVOLMFE 144-174 s: the road from the warpstone leads to a wooded clearing with polearm guards near the purple queen. The footage establishes the group, not individual transforms."
           }
         ],
         "position_reason": [
           {
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1657 spawn 2914; src/Resources/Npcs.json Id=2914, NameId=442610, ModelId=4474 (bixie_m_elite_guard_gloamed.adr)."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Use the Bixie Guardian spawn matching this row's existing model source (2914) in the group by queen 2913. Other same-name spawns exist; this is not a captured actor identity."
           }
         ],
         "position_w": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1657 spawn 2914; src/Resources/Npcs.json Id=2914, NameId=442610, ModelId=4474 (bixie_m_elite_guard_gloamed.adr). XYZ only."
           }
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1657 spawn 2914; src/Resources/Npcs.json Id=2914, NameId=442610, ModelId=4474 (bixie_m_elite_guard_gloamed.adr)."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Y-axis yaw quaternion from the spawn heading."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1657 spawn 2914; src/Resources/Npcs.json Id=2914, NameId=442610, ModelId=4474 (bixie_m_elite_guard_gloamed.adr)."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1657 spawn 2914; src/Resources/Npcs.json Id=2914, NameId=442610, ModelId=4474 (bixie_m_elite_guard_gloamed.adr)."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Use the Bixie Guardian spawn matching this row's existing model source (2914) in the group by queen 2913. Other same-name spawns exist; this is not a captured actor identity."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) No POI candidates: the coordinate source is a matching Legacy spawn."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "evidence": "(R) No startup AddNpc identity match; this is a Legacy placement."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1657 spawn 2914; src/Resources/Npcs.json Id=2914, NameId=442610, ModelId=4474 (bixie_m_elite_guard_gloamed.adr)."
           }
         ],
         "model_id": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2914 (same name)"
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1657 spawn 2914; src/Resources/Npcs.json Id=2914, NameId=442610, ModelId=4474 (bixie_m_elite_guard_gloamed.adr)."
           }
         ],
         "model_file_name": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2914 (same name)"
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1657 spawn 2914; src/Resources/Npcs.json Id=2914, NameId=442610, ModelId=4474 (bixie_m_elite_guard_gloamed.adr)."
           }
         ]
       },
+      "heading": 0.738397,
       "model_id": 4474,
       "model_file_name": "bixie_m_elite_guard_gloamed.adr"
     },
@@ -1774,7 +1881,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Wiki: the Highroad Junction version of the Queensfields Bixie Battlemage."
+        "Wiki: the Highroad Junction version of the Queensfields Bixie Battlemage.",
+        "NsI9gVOLMFE 144-174 s: the road from the warpstone leads to a wooded clearing with pink-winged casters near the purple queen. The footage establishes the group, not individual transforms."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -1786,34 +1894,23 @@
       "services": [],
       "services_reason": "The regional row lists no distinct service.",
       "position": [
-        -439.5,
-        -3.625,
-        193.3
+        -638.3171,
+        2.662244,
+        265.7742
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.5720475257855376,
+        0.6809565300523961,
         0.0,
-        0.8202204753861273
+        0.7323238383249587
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "low",
-      "placement_candidates": [
-        {
-          "poi_id": 17,
-          "poi_name": "Highroad Junction",
-          "match_score": 17
-        },
-        {
-          "poi_id": 24,
-          "poi_name": "Queensfields",
-          "match_score": 12
-        }
-      ],
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "medium",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 17 by longest normalized whole-name score 17; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row sat 1.35 m from Coin Farmer Goldwupp and 2 m from Mercy Merrywings. The wiki gives it only as the Highroad Junction version of the Queensfields Bixie Battlemage; moved onto free terrain; moved 2.9 m north-east from [-441.02, -3.75, 190.85] to [-439.5, -3.625, 193.3], world editor /api/probe: stand.y -3.625 from the terrain, no water, 7 or 8 of 8 directions open. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Use the Bixie Magus spawn matching this row's existing model source (2916) in the group by queen 2913. Other same-name spawns exist; this is not a captured actor identity.",
       "source": [
         {
           "kind": "client",
@@ -1826,6 +1923,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1659 spawn 2916; src/Resources/Npcs.json Id=2916, NameId=442609, ModelId=4473 (bixie_f_mage_gloamed.adr)."
+        },
+        {
+          "kind": "video",
+          "evidence": "NsI9gVOLMFE 144-174 s: the road from the warpstone leads to a wooded clearing with pink-winged casters near the purple queen. The footage establishes the group, not individual transforms."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki Bixie Battlemage rev 45835 identifies Bixie Magus as the Highroad variant."
         }
       ],
       "field_sources": {
@@ -2017,6 +2126,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part E. Enemies, bosses and event NPCs, row 78; source cell: [client name] [wiki Bixie Battlemage]"
+          },
+          {
+            "kind": "video",
+            "evidence": "NsI9gVOLMFE 144-174 s: the road from the warpstone leads to a wooded clearing with pink-winged casters near the purple queen. The footage establishes the group, not individual transforms."
           }
         ],
         "quests_given": [
@@ -2091,83 +2204,90 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1659 spawn 2916; src/Resources/Npcs.json Id=2916, NameId=442609, ModelId=4473 (bixie_f_mage_gloamed.adr)."
           },
           {
-            "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) L1125 warpstone rock: this NPC stood on the warpstone dais (or inside its floating rock, model 280 sg_warpstone_01.adr, now drawn at every stone); moved 3.6 m out to open ground at the height grid's level."
+            "kind": "video",
+            "evidence": "NsI9gVOLMFE 144-174 s: the road from the warpstone leads to a wooded clearing with pink-winged casters near the purple queen. The footage establishes the group, not individual transforms."
           }
         ],
         "position_reason": [
           {
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1659 spawn 2916; src/Resources/Npcs.json Id=2916, NameId=442609, ModelId=4473 (bixie_f_mage_gloamed.adr)."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Use the Bixie Magus spawn matching this row's existing model source (2916) in the group by queen 2913. Other same-name spawns exist; this is not a captured actor identity."
           }
         ],
         "position_w": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) Null because no captured NPC float4 W component was joined."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1659 spawn 2916; src/Resources/Npcs.json Id=2916, NameId=442609, ModelId=4473 (bixie_f_mage_gloamed.adr). XYZ only."
           }
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1659 spawn 2916; src/Resources/Npcs.json Id=2916, NameId=442609, ModelId=4473 (bixie_f_mage_gloamed.adr)."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Y-axis yaw quaternion from the spawn heading."
           }
         ],
         "placement": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1659 spawn 2916; src/Resources/Npcs.json Id=2916, NameId=442609, ModelId=4473 (bixie_f_mage_gloamed.adr)."
           }
         ],
         "placement_source": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1659 spawn 2916; src/Resources/Npcs.json Id=2916, NameId=442609, ModelId=4473 (bixie_f_mage_gloamed.adr)."
           }
         ],
         "placement_confidence": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) low measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Use the Bixie Magus spawn matching this row's existing model source (2916) in the group by queen 2913. Other same-name spawns exist; this is not a captured actor identity."
           }
         ],
         "placement_candidates": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) No POI candidates: the coordinate source is a matching Legacy spawn."
           }
         ],
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
+            "evidence": "(R) No startup AddNpc identity match; this is a Legacy placement."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1659 spawn 2916; src/Resources/Npcs.json Id=2916, NameId=442609, ModelId=4473 (bixie_f_mage_gloamed.adr)."
           }
         ],
         "model_id": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2916 (same name)"
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1659 spawn 2916; src/Resources/Npcs.json Id=2916, NameId=442609, ModelId=4473 (bixie_f_mage_gloamed.adr)."
           }
         ],
         "model_file_name": [
           {
             "kind": "legacy-data",
-            "evidence": "lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=2916 (same name)"
+            "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:1659 spawn 2916; src/Resources/Npcs.json Id=2916, NameId=442609, ModelId=4473 (bixie_f_mage_gloamed.adr)."
           }
         ]
       },
+      "heading": 1.498136,
       "model_id": 4473,
       "model_file_name": "bixie_f_mage_gloamed.adr"
     },
@@ -2638,7 +2758,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Near her hive south of Highroad Junction\" (2521447408)."
+        "\"Near her hive south of Highroad Junction\" (2521447408).",
+        "NsI9gVOLMFE 168-174 s: one purple winged queen in the grove among the Bixies, away from the warpstone."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -2687,6 +2808,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "NsI9gVOLMFE 168-174 s: one purple winged queen in the grove among the Bixies, away from the warpstone."
+        },
+        {
+          "kind": "legacy-data",
+          "evidence": "FreeRealms-Legacy FabledRealms.lua:1656, Npcs.json Id=2913: the queen is already drawn by npc_spawns_extra.json GUID 100000002913, model 4472 (bixie_f_bugawugqueen.adr)."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Keep the quest reference only. Global.Text 5101397 places the queen south of town. Client Models.txt 4470 is a male Chugawug, not a second queen at the warpstone."
         }
       ],
       "field_sources": {
@@ -2878,6 +3011,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part E. Enemies, bosses and event NPCs, row 77; source cell: [client] [wiki Raven]"
+          },
+          {
+            "kind": "video",
+            "evidence": "NsI9gVOLMFE 168-174 s: one purple winged queen in the grove among the Bixies, away from the warpstone."
           }
         ],
         "quests_given": [
@@ -3009,24 +3146,10 @@
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
-          }
-        ],
-        "model_id": [
-          {
-            "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
-          }
-        ],
-        "model_file_name": [
-          {
-            "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "evidence": "(R) No startup AddNpc identity match for this regional listing."
           }
         ]
-      },
-      "model_id": 4470,
-      "model_file_name": "chugawug_m_bugawug_01.adr"
+      }
     },
     {
       "npc_id": 9500000330,
@@ -3061,7 +3184,8 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "No standing place in Highroad shown. The station markers in the same recording read Battle, Housing, Pet Adventures, Kart Racing, Mining and Trading Card Game, 10 to 36 m from the player. [video yJ2KHN9I7EI/00014, /00022, /00024, /00026, /00244]"
+        "No standing place in Highroad shown. The station markers in the same recording read Battle, Housing, Pet Adventures, Kart Racing, Mining and Trading Card Game, 10 to 36 m from the player. [video yJ2KHN9I7EI/00014, /00022, /00024, /00026, /00244]",
+        "yJ2KHN9I7EI 14 s: Chatty appears as a tutorial portrait. NsI9gVOLMFE 0-16 and 144 s shows the warpstone vendors, not a Chatty mannequin."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -3114,6 +3238,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "yJ2KHN9I7EI 14 s: Chatty appears as a tutorial portrait. NsI9gVOLMFE 0-16 and 144 s shows the warpstone vendors, not a Chatty mannequin."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "FR Mob:Chatty and Free Realms Wiki Chatty rev 49972 identify the Treeble at Camp Chatty in Greenwood Forest."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) The Highroad record documents the station tutorials. Do not draw client Models.txt 3381 (human_m_mannequin_chatty.agr) as the Treeble."
         }
       ],
       "field_sources": {
@@ -3369,6 +3505,10 @@
           {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part A. Greeters and the new-player flow, row 39; source cell: [client] [video] [wiki Chatty]"
+          },
+          {
+            "kind": "video",
+            "evidence": "yJ2KHN9I7EI 14 s: Chatty appears as a tutorial portrait. NsI9gVOLMFE 0-16 and 144 s shows the warpstone vendors, not a Chatty mannequin."
           }
         ],
         "quests_given": [
@@ -3516,24 +3656,10 @@
         "capture_match": [
           {
             "kind": "reconstructed",
-            "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
-          }
-        ],
-        "model_id": [
-          {
-            "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
-          }
-        ],
-        "model_file_name": [
-          {
-            "kind": "client",
-            "evidence": "Resources/Models.txt and the client locale: the file and line named after this NPC."
+            "evidence": "(R) No startup AddNpc identity match for this regional listing."
           }
         ]
-      },
-      "model_id": 3381,
-      "model_file_name": "human_m_mannequin_chatty.agr"
+      }
     },
     {
       "npc_id": 9500000331,
@@ -3995,7 +4121,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "Seen as a blue marker next to Highroad Junction landmarks (video spells it \"Goldwrupp\": fktAs_GRrjM/00028, /00342, /00572)."
+        "Highroad Junction inn-side road verge beside the Jackpot Plant, not the warpstone. Blue overalls, red neckerchief, hoe. Not visible in every recording."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -4009,29 +4135,23 @@
       ],
       "services_reason": null,
       "position": [
-        -440.456593,
-        -3.7228,
-        189.620347
+        -479.84,
+        -6.54,
+        180.7
       ],
       "position_w": null,
       "rotation": [
         0.0,
-        -0.5720475257855376,
+        0.49688013784373675,
         0.0,
-        0.8202204753861273
+        0.8678191796776499
       ],
-      "placement": "poi_anchor",
-      "placement_source": "reconstructed_poi_name_match",
-      "placement_confidence": "medium",
-      "placement_candidates": [
-        {
-          "poi_id": 17,
-          "poi_name": "Highroad Junction",
-          "match_score": 17
-        }
-      ],
+      "placement": "unanchored",
+      "placement_source": "reconstructed_unanchored_default",
+      "placement_confidence": "low",
+      "placement_candidates": [],
       "capture_match": null,
-      "position_reason": "(R) Chosen POI id 17 by longest normalized whole-name score 17; final NPC xyz uses deterministic XZ spiral offset and is not a captured NPC transform.",
+      "position_reason": "(R) Position on the grassy verge of the inn road, from light 1374881817 toward signpost 1374881923, about 21 m from Merigold. Facing the junction. Estimated from landmarks, not a captured transform. Keep the two shop icons distinct on the same verge, 3.3 m from the Jackpot Plant.",
       "source": [
         {
           "kind": "client",
@@ -4048,6 +4168,14 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "9C29LRmL288 0:02-0:12 and o3b5eJBUnzc 0:26: beside the inn road, between the lantern and flowered sign. ElaG64YFbKM 0:22-0:26: separate SC icons on Coin Farmer Goldwupp and Jackpot Plant."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Position on the grassy verge of the inn road, from light 1374881817 toward signpost 1374881923, about 21 m from Merigold. Facing the junction. Estimated from landmarks, not a captured transform."
         }
       ],
       "field_sources": {
@@ -4285,16 +4413,12 @@
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part D. Merchants, row 67; source cell: [client name] [video] [wiki Muglap, sibling only]"
-          },
-          {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part D. Merchants, row 67; source cell: [client name] [video] [wiki Muglap, sibling only]"
+            "evidence": "9C29LRmL288 0:02-0:12 and o3b5eJBUnzc 0:26: beside the inn road, between the lantern and flowered sign. ElaG64YFbKM 0:22-0:26: separate SC icons on Coin Farmer Goldwupp and Jackpot Plant."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part D. Merchants, row 67; source cell: [client name] [video] [wiki Muglap, sibling only]"
+            "kind": "reconstructed",
+            "evidence": "(R) Position on the grassy verge of the inn road, from light 1374881817 toward signpost 1374881923, about 21 m from Merigold. Facing the junction. Estimated from landmarks, not a captured transform."
           }
         ],
         "quests_given": [
@@ -4401,18 +4525,26 @@
         ],
         "position": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
+            "kind": "video",
+            "evidence": "9C29LRmL288 0:02-0:12 and o3b5eJBUnzc 0:26: beside the inn road, between the lantern and flowered sign. ElaG64YFbKM 0:22-0:26: separate SC icons on Coin Farmer Goldwupp and Jackpot Plant."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC position is POI/zone anchor plus deterministic golden-angle XZ offset, except exact AddNpc identity matches copied without offset."
+            "evidence": "(R) Position on the grassy verge of the inn road, from light 1374881817 toward signpost 1374881923, about 21 m from Merigold. Facing the junction. Estimated from landmarks, not a captured transform."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the two shop icons distinct on the same verge, 3.3 m from the Jackpot Plant."
           }
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "9C29LRmL288 0:02-0:12 and o3b5eJBUnzc 0:26: beside the inn road, between the lantern and flowered sign. ElaG64YFbKM 0:22-0:26: separate SC icons on Coin Farmer Goldwupp and Jackpot Plant."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Position on the grassy verge of the inn road, from light 1374881817 toward signpost 1374881923, about 21 m from Merigold. Facing the junction. Estimated from landmarks, not a captured transform."
           }
         ],
         "position_w": [
@@ -4423,36 +4555,68 @@
         ],
         "rotation": [
           {
-            "kind": "client",
-            "evidence": "../lab/content/startup-snapshot/startup.json world.points_of_interest id=17 position/heading (opcode 57); English label crosswalk ../lab/references/FreeRealms-Legacy/src/Resources/PointOfInterests.json Id=17 NameId=103715 matches native name_string_id."
+            "kind": "video",
+            "evidence": "9C29LRmL288 0:02-0:12 and o3b5eJBUnzc 0:26: beside the inn road, between the lantern and flowered sign. ElaG64YFbKM 0:22-0:26: separate SC icons on Coin Farmer Goldwupp and Jackpot Plant."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) POI heading converted to a Y-axis yaw quaternion; center uses the lowest-id POI heading, default uses identity; exact captures retain native quaternion."
+            "evidence": "(R) Position on the grassy verge of the inn road, from light 1374881817 toward signpost 1374881923, about 21 m from Merigold. Facing the junction. Estimated from landmarks, not a captured transform."
           }
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "9C29LRmL288 0:02-0:12 and o3b5eJBUnzc 0:26: beside the inn road, between the lantern and flowered sign. ElaG64YFbKM 0:22-0:26: separate SC icons on Coin Farmer Goldwupp and Jackpot Plant."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) poi_anchor is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Position on the grassy verge of the inn road, from light 1374881817 toward signpost 1374881923, about 21 m from Merigold. Facing the junction. Estimated from landmarks, not a captured transform."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the two shop icons distinct on the same verge, 3.3 m from the Jackpot Plant."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "9C29LRmL288 0:02-0:12 and o3b5eJBUnzc 0:26: beside the inn road, between the lantern and flowered sign. ElaG64YFbKM 0:22-0:26: separate SC icons on Coin Farmer Goldwupp and Jackpot Plant."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_poi_name_match records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Position on the grassy verge of the inn road, from light 1374881817 toward signpost 1374881923, about 21 m from Merigold. Facing the junction. Estimated from landmarks, not a captured transform."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the two shop icons distinct on the same verge, 3.3 m from the Jackpot Plant."
           }
         ],
         "placement_confidence": [
           {
+            "kind": "video",
+            "evidence": "9C29LRmL288 0:02-0:12 and o3b5eJBUnzc 0:26: beside the inn road, between the lantern and flowered sign. ElaG64YFbKM 0:22-0:26: separate SC icons on Coin Farmer Goldwupp and Jackpot Plant."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) medium measures anchor name-resolution confidence; NPC XYZ remains reconstructed."
+            "evidence": "(R) Position on the grassy verge of the inn road, from light 1374881817 toward signpost 1374881923, about 21 m from Merigold. Facing the junction. Estimated from landmarks, not a captured transform."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the two shop icons distinct on the same verge, 3.3 m from the Jackpot Plant."
           }
         ],
         "placement_candidates": [
           {
+            "kind": "video",
+            "evidence": "9C29LRmL288 0:02-0:12 and o3b5eJBUnzc 0:26: beside the inn road, between the lantern and flowered sign. ElaG64YFbKM 0:22-0:26: separate SC icons on Coin Farmer Goldwupp and Jackpot Plant."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) Candidates are whole-name POI text matches sorted by normalized label length descending then POI id ascending; zone-center POI inputs are listed with score zero."
+            "evidence": "(R) Position on the grassy verge of the inn road, from light 1374881817 toward signpost 1374881923, about 21 m from Merigold. Facing the junction. Estimated from landmarks, not a captured transform."
+          },
+          {
+            "kind": "video",
+            "evidence": "FkfOdHngFtM 0:26, 1:00–1:02 shows distinct Jackpot Plant and Coin Farmer Goldwupp interaction prompts. Not a shared POI body. Relative placement only; separation is approximate."
           }
         ],
         "capture_match": [
@@ -4460,8 +4624,23 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "heading": [
+          {
+            "kind": "video",
+            "evidence": "9C29LRmL288 0:02-0:12 and o3b5eJBUnzc 0:26: beside the inn road, between the lantern and flowered sign. ElaG64YFbKM 0:22-0:26: separate SC icons on Coin Farmer Goldwupp and Jackpot Plant."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Position on the grassy verge of the inn road, from light 1374881817 toward signpost 1374881923, about 21 m from Merigold. Facing the junction. Estimated from landmarks, not a captured transform."
+          },
+          {
+            "kind": "video",
+            "evidence": "FkfOdHngFtM 0:26, 1:00–1:02 shows distinct Jackpot Plant and Coin Farmer Goldwupp interaction prompts. Not a shared POI body. Relative placement only; separation is approximate."
+          }
         ]
-      }
+      },
+      "heading": 1.04
     },
     {
       "npc_id": 9500000333,
@@ -5424,17 +5603,16 @@
         "Boss of Hewey's Escape; an escaped Durango Zoo bear. \"He isn't really mean, something's just upset him...\" (577399500)"
       ],
       "roles": [
-        "quest_giver"
+        "enemy"
       ],
-      "enemy_kind": null,
+      "enemy_kind": "Boss of Hewey's Escape",
       "location_evidence": [
-        "The Bear Cave east of Harold. [video: nameplate and health bar, fktAs_GRrjM/00416 to /00486]"
+        "The Bear Cave east of Harold. [video: nameplate and health bar, fktAs_GRrjM/00416 to /00486]",
+        "Named boss inside Hewey's Escape. Outside, the red bear behind the rope is static and the sign offers the encounter."
       ],
       "quests_given": [],
       "quest_ids_given": [],
-      "quests_given_text": [
-        "Brawler: Hewey's Escape!"
-      ],
+      "quests_given_text": [],
       "quests_accepted": [],
       "quests_accepted_reason": "No explicit quoted hand-in to this NPC was isolated; full guide quest text remains in quests_given_text.",
       "vendor_stock": null,
@@ -5453,8 +5631,8 @@
         0.0,
         0.8202204753861273
       ],
-      "placement": "unanchored",
-      "placement_source": "reconstructed_zone_center",
+      "placement": "instance",
+      "placement_source": "instance_interior",
       "placement_confidence": "low",
       "placement_candidates": [
         {
@@ -5464,7 +5642,7 @@
         }
       ],
       "capture_match": null,
-      "position_reason": "(R) No POI-name match in this NPC location text; position is offset around reconstructed zone center from POI ids 17. This is not a recovered NPC transform. (R) Review 2026-11-12 (npc-placement-b): the row was within 3 m of 0 other row(s) on the POI spiral (); no source places it more exactly than the area, so it moved to the nearest free flat spot at least 3.2 m from every other row; moved 1.8 m north-west from [-440.577655, -3.885, 182.362601] to [-439.58, -3.872, 180.86], the lab terrain bake: terrain floor, no obstacle over it. The position is still a reconstruction, not a captured transform.",
+      "position_reason": "(R) Encounter 13074 owns the combatant. Retain the old regional point as metadata only. The silent bear by the baskets is a separate gate preview, not another quest target.",
       "source": [
         {
           "kind": "client",
@@ -5481,6 +5659,18 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "video",
+          "evidence": "NsI9gVOLMFE 3:20-3:24 and Tq071So28ao 6:30-6:46, 7:04, 9:14: one red bear, back to the approach, beyond the rope. Tq071So28ao 7:36-7:42 and 8:08-8:18: named hostile inside, not an overworld quest giver."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Encounter 13074 owns the combatant. Retain the old regional point as metadata only. The silent bear by the baskets is a separate gate preview, not another quest target."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 91 bear_normal.adr, hewey texture alias, matching the red bear in the Fanbyte portrait 7d36ddb89661292eb4e0220b8cd23871 and encounter 13074."
         }
       ],
       "field_sources": {
@@ -5690,44 +5880,32 @@
         ],
         "roles": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part E. Enemies, bosses and event NPCs, row 75; source cell: [client] [video] [wiki]"
-          },
-          {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part E. Enemies, bosses and event NPCs, row 75; source cell: [client] [video] [wiki]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part E. Enemies, bosses and event NPCs, row 75; source cell: [client] [video] [wiki]"
+            "evidence": "NsI9gVOLMFE 3:20-3:24 and Tq071So28ao 6:30-6:46, 7:04, 9:14: one red bear, back to the approach, beyond the rope. Tq071So28ao 7:36-7:42 and 8:08-8:18: named hostile inside, not an overworld quest giver."
           },
           {
             "kind": "reconstructed",
-            "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
-          },
-          {
-            "kind": "reconstructed",
-            "evidence": "(R) role categories normalize the guide title/role, quest, service, section, and job-reference evidence; they do not describe native actor behavior"
+            "evidence": "(R) Encounter 13074 owns the combatant. Retain the old regional point as metadata only. The silent bear by the baskets is a separate gate preview, not another quest target."
           }
         ],
         "enemy_kind": [
           {
+            "kind": "video",
+            "evidence": "NsI9gVOLMFE 3:20-3:24 and Tq071So28ao 6:30-6:46, 7:04, 9:14: one red bear, back to the approach, beyond the rope. Tq071So28ao 7:36-7:42 and 8:08-8:18: named hostile inside, not an overworld quest giver."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) this row does not establish an enemy kind"
+            "evidence": "(R) Encounter 13074 owns the combatant. Retain the old regional point as metadata only. The silent bear by the baskets is a separate gate preview, not another quest target."
           }
         ],
         "location_evidence": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part E. Enemies, bosses and event NPCs, row 75; source cell: [client] [video] [wiki]"
-          },
-          {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part E. Enemies, bosses and event NPCs, row 75; source cell: [client] [video] [wiki]"
+            "evidence": "NsI9gVOLMFE 3:20-3:24 and Tq071So28ao 6:30-6:46, 7:04, 9:14: one red bear, back to the approach, beyond the rope. Tq071So28ao 7:36-7:42 and 8:08-8:18: named hostile inside, not an overworld quest giver."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part E. Enemies, bosses and event NPCs, row 75; source cell: [client] [video] [wiki]"
+            "kind": "reconstructed",
+            "evidence": "(R) Encounter 13074 owns the combatant. Retain the old regional point as metadata only. The silent bear by the baskets is a separate gate preview, not another quest target."
           }
         ],
         "quests_given": [
@@ -5752,16 +5930,12 @@
         ],
         "quests_given_text": [
           {
-            "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part E. Enemies, bosses and event NPCs, row 75; source cell: [client] [video] [wiki]"
-          },
-          {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part E. Enemies, bosses and event NPCs, row 75; source cell: [client] [video] [wiki]"
+            "evidence": "NsI9gVOLMFE 3:20-3:24 and Tq071So28ao 6:30-6:46, 7:04, 9:14: one red bear, back to the approach, beyond the rope. Tq071So28ao 7:36-7:42 and 8:08-8:18: named hostile inside, not an overworld quest giver."
           },
           {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part E. Enemies, bosses and event NPCs, row 75; source cell: [client] [video] [wiki]"
+            "kind": "reconstructed",
+            "evidence": "(R) Encounter 13074 owns the combatant. Retain the old regional point as metadata only. The silent bear by the baskets is a separate gate preview, not another quest target."
           }
         ],
         "quests_accepted": [
@@ -5828,8 +6002,12 @@
         ],
         "position_reason": [
           {
+            "kind": "video",
+            "evidence": "NsI9gVOLMFE 3:20-3:24 and Tq071So28ao 6:30-6:46, 7:04, 9:14: one red bear, back to the approach, beyond the rope. Tq071So28ao 7:36-7:42 and 8:08-8:18: named hostile inside, not an overworld quest giver."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) This explanation distinguishes native POI input from reconstructed NPC coordinates; zone defaults remain flagged unanchored."
+            "evidence": "(R) Encounter 13074 owns the combatant. Retain the old regional point as metadata only. The silent bear by the baskets is a separate gate preview, not another quest target."
           }
         ],
         "position_w": [
@@ -5850,14 +6028,22 @@
         ],
         "placement": [
           {
+            "kind": "video",
+            "evidence": "NsI9gVOLMFE 3:20-3:24 and Tq071So28ao 6:30-6:46, 7:04, 9:14: one red bear, back to the approach, beyond the rope. Tq071So28ao 7:36-7:42 and 8:08-8:18: named hostile inside, not an overworld quest giver."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) unanchored is a reconstructed placement classification; only matching AddNpc identity is exact."
+            "evidence": "(R) Encounter 13074 owns the combatant. Retain the old regional point as metadata only. The silent bear by the baskets is a separate gate preview, not another quest target."
           }
         ],
         "placement_source": [
           {
+            "kind": "video",
+            "evidence": "NsI9gVOLMFE 3:20-3:24 and Tq071So28ao 6:30-6:46, 7:04, 9:14: one red bear, back to the approach, beyond the rope. Tq071So28ao 7:36-7:42 and 8:08-8:18: named hostile inside, not an overworld quest giver."
+          },
+          {
             "kind": "reconstructed",
-            "evidence": "(R) reconstructed_zone_center records placement method and provenance, not a recovered NPC transform."
+            "evidence": "(R) Encounter 13074 owns the combatant. Retain the old regional point as metadata only. The silent bear by the baskets is a separate gate preview, not another quest target."
           }
         ],
         "placement_confidence": [
@@ -5877,8 +6063,41 @@
             "kind": "reconstructed",
             "evidence": "(R) Null means no regional name-string or model-id identity matched any of the 23 startup AddNpc rows; regional rows currently have no model_id."
           }
+        ],
+        "model_id": [
+          {
+            "kind": "video",
+            "evidence": "NsI9gVOLMFE 3:20-3:24 and Tq071So28ao 6:30-6:46, 7:04, 9:14: one red bear, back to the approach, beyond the rope. Tq071So28ao 7:36-7:42 and 8:08-8:18: named hostile inside, not an overworld quest giver."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 91 bear_normal.adr, hewey texture alias, matching the red bear in the Fanbyte portrait 7d36ddb89661292eb4e0220b8cd23871 and encounter 13074."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "video",
+            "evidence": "NsI9gVOLMFE 3:20-3:24 and Tq071So28ao 6:30-6:46, 7:04, 9:14: one red bear, back to the approach, beyond the rope. Tq071So28ao 7:36-7:42 and 8:08-8:18: named hostile inside, not an overworld quest giver."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 91 bear_normal.adr, hewey texture alias, matching the red bear in the Fanbyte portrait 7d36ddb89661292eb4e0220b8cd23871 and encounter 13074."
+          }
+        ],
+        "texture_alias": [
+          {
+            "kind": "video",
+            "evidence": "NsI9gVOLMFE 3:20-3:24 and Tq071So28ao 6:30-6:46, 7:04, 9:14: one red bear, back to the approach, beyond the rope. Tq071So28ao 7:36-7:42 and 8:08-8:18: named hostile inside, not an overworld quest giver."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 91 bear_normal.adr, hewey texture alias, matching the red bear in the Fanbyte portrait 7d36ddb89661292eb4e0220b8cd23871 and encounter 13074."
+          }
         ]
-      }
+      },
+      "model_id": 91,
+      "model_file_name": "bear_normal.adr",
+      "texture_alias": "hewey"
     },
     {
       "npc_id": 9000000145,
@@ -5916,7 +6135,7 @@
       ],
       "enemy_kind": null,
       "location_evidence": [
-        "\"Mercy Merrywings is near the Pet Adoption Center in Highroad Junction.\" (670827856). [video: green marker 106 m then 10 m, zone banner not readable, bLxqx_aCizY/00000, /00004, /00024]"
+        "Near the Pet Adoption Center in Highroad Junction (670827856). bLxqx_aCizY 0:00-0:24: marker reads 106 m, not a close approach or a recovered position."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -5971,6 +6190,22 @@
         {
           "kind": "reconstructed",
           "evidence": "(R) NPC id is a reconstructed package key; no actor id is captured for this regional row"
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte FR Mob:Mercy Merrywings, portrait 2c3d460778df616a3249dc4645b16235: auburn bob, purple eyes, pale blue leaf wings, white collar and violet apron straps, matching the female Pet Trainer outfit."
+        },
+        {
+          "kind": "client",
+          "evidence": "Models.txt 878 fairy_f_pet_trainer_01.agr: auburn bob, leafwinter wings, white rolled sleeves, grape apron with pet emblem, army cargo trousers."
+        },
+        {
+          "kind": "client",
+          "evidence": "Mercy Merrywings near the Highroad Junction Pet Adoption Center (670827856)."
+        },
+        {
+          "kind": "video",
+          "evidence": "bLxqx_aCizY 0:00, 0:04 and 0:24: 106 m marker throughout."
         }
       ],
       "field_sources": {
@@ -6209,15 +6444,11 @@
         "location_evidence": [
           {
             "kind": "client",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part B. Job trainers and job NPCs, row 48; source cell: [client] [video] [wiki Pet Trainer]"
+            "evidence": "Mercy Merrywings near the Highroad Junction Pet Adoption Center (670827856)."
           },
           {
             "kind": "video",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part B. Job trainers and job NPCs, row 48; source cell: [client] [video] [wiki Pet Trainer]"
-          },
-          {
-            "kind": "wiki",
-            "evidence": "notes/Build Guides/Content/NPCs/NPCs - Highroad Junction.md#Part B. Job trainers and job NPCs, row 48; source cell: [client] [video] [wiki Pet Trainer]"
+            "evidence": "bLxqx_aCizY 0:00, 0:04 and 0:24: 106 m marker throughout."
           }
         ],
         "quests_given": [
@@ -6378,14 +6609,22 @@
         ],
         "model_id": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AMercy_Merrywings"
+            "kind": "wiki",
+            "evidence": "Fanbyte FR Mob:Mercy Merrywings, portrait 2c3d460778df616a3249dc4645b16235: auburn bob, purple eyes, pale blue leaf wings, white collar and violet apron straps, matching the female Pet Trainer outfit."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 878 fairy_f_pet_trainer_01.agr: auburn bob, leafwinter wings, white rolled sleeves, grape apron with pet emblem, army cargo trousers."
           }
         ],
         "model_file_name": [
           {
-            "kind": "reconstructed",
-            "evidence": "(R) stand-in body: the most common model of drawn pixie female NPCs; race/gender from the fanbyte wiki page https://fr.fanbyte.com/wiki/FR_Mob%3AMercy_Merrywings"
+            "kind": "wiki",
+            "evidence": "Fanbyte FR Mob:Mercy Merrywings, portrait 2c3d460778df616a3249dc4645b16235: auburn bob, purple eyes, pale blue leaf wings, white collar and violet apron straps, matching the female Pet Trainer outfit."
+          },
+          {
+            "kind": "client",
+            "evidence": "Models.txt 878 fairy_f_pet_trainer_01.agr: auburn bob, leafwinter wings, white rolled sleeves, grape apron with pet emblem, army cargo trousers."
           }
         ],
         "greeting_reason": [
@@ -6395,8 +6634,8 @@
           }
         ]
       },
-      "model_id": 456,
-      "model_file_name": "fairy_druid_f.adr",
+      "model_id": 878,
+      "model_file_name": "fairy_f_pet_trainer_01.agr",
       "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
     },
     {
@@ -9405,7 +9644,7 @@
       ],
       "enemy_kind": "Wandering enemy added 8 October 2013 for the Super Spooktacular.",
       "location_evidence": [
-        "\"North of the Cursed Graveyard\" in Stillwater Crossing, and north of the spiralmint patch in Highroad Junction (wiki). Not seen in video."
+        "\"North of the Cursed Graveyard\" in Stillwater Crossing, and north of the spiralmint patch in Highroad Junction (wiki). Footage shows the approach from Stillwater Crossing past the graveyard to a wooded clearing, not a separate junction-center sighting."
       ],
       "quests_given": [],
       "quest_ids_given": [],
@@ -9436,6 +9675,7 @@
       "placement_candidates": [],
       "capture_match": null,
       "position_reason": "Legacy built-content spawn coordinates copied from lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2834; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4168 (ModelId=4565, ModelFileName=human_m_wraith_gray.agr, NameId=5102447). (R) matched by the spawn's client name (talk_spawns.py) (R).",
+      "live_event": "halloween",
       "source": [
         {
           "kind": "client",
@@ -9452,6 +9692,10 @@
         {
           "kind": "legacy-data",
           "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2834; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4168 (ModelId=4565, ModelFileName=human_m_wraith_gray.agr, NameId=5102447). (R) The spawn's client NameId resolves to 'Two of Three', the row's name (talk_spawns.py)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Free Realms Wiki Two of Three rev 50194: Super Spooktacular enemy. Super Spooktacular rev 48700 lists Two of Three under Enemies and the 8 October 2013 appearance in week two."
         }
       ],
       "field_sources": {
@@ -9653,6 +9897,10 @@
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Stillwater Crossing.md#Part F. Enemies, bosses and event NPCs, row 91; source cell: [client] [wiki Two of Three]"
           },
           {
+            "kind": "video",
+            "evidence": "dCKyNMH0eDo 0 s: Stillwater Crossing warpstone; 12 s and 24 s: road to the Cursed Graveyard and purple flowers; 36 s and 54 s: Two of Three targeted in the clearing."
+          },
+          {
             "kind": "wiki",
             "evidence": "notes/Build Guides/Content/NPCs/NPCs - Stillwater Crossing.md#Part F. Enemies, bosses and event NPCs, row 91; source cell: [client] [wiki Two of Three]"
           }
@@ -9801,6 +10049,12 @@
           {
             "kind": "legacy-data",
             "evidence": "lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2834; lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4168 (ModelId=4565, ModelFileName=human_m_wraith_gray.agr, NameId=5102447)."
+          }
+        ],
+        "live_event": [
+          {
+            "kind": "wiki",
+            "evidence": "Free Realms Wiki Two of Three rev 50194: Super Spooktacular enemy. Super Spooktacular rev 48700 lists Two of Three under Enemies and the 8 October 2013 appearance in week two."
           }
         ]
       },

@@ -289,13 +289,11 @@ fn native_sell_changes_exactly_one_stack_and_the_coin_balance() {
     );
 }
 
-/// Hess sells the rank-14 Welding Apron. A rank-20 Adventurer cannot substitute for
-/// the Blacksmith; an eligible Blacksmith need not be the currently selected job.
+/// A rank-20 Adventurer cannot substitute for the gear's job. The qualifying job
+/// need not be active, including for the abbreviated Ninja and Archer listings.
 #[test]
 fn vendor_gear_checks_the_same_owned_job_in_the_window_and_both_buys() {
-    const HESS: u64 = 9_500_000_034;
-    const APRON: i32 = 75_831;
-    const BLACKSMITH: i32 = 16;
+    use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};
     let scratch = scratch::Scratch::new("vendor-gear");
     let release = content_dir().with_file_name("release");
     for name in [
@@ -309,54 +307,75 @@ fn vendor_gear_checks_the_same_owned_job_in_the_window_and_both_buys() {
     }
     let content = content_dir();
     let mut menu = NpcInteraction::load(&content.join("npcs"), &content.join("stores.json")).unwrap();
-    let position = menu.location(HESS).unwrap().1;
-    let character = CharacterState {
-        guid: 7,
-        zone_id: 0,
-        position,
-        rotation: [0.; 3],
-    };
-    let choice = menu
-        .interact(HESS, 0, position, None)
-        .unwrap()
-        .options
-        .into_iter()
-        .find(|row| row.action == NpcAction::Shop)
-        .unwrap()
-        .id as u32;
     let profiles = osfr_tools::profiles::Profiles::load(scratch.path(), None).unwrap();
-    let mut state = Gameplay::load(scratch.path(), None).unwrap().state();
-    state.inventory.coins = 10_000;
-    for rank in [13, 14] {
-        let jobs = state.profiles.as_mut().unwrap();
-        jobs.active = 1;
-        jobs.unlocked.insert(BLACKSMITH);
-        jobs.experience.insert(1, profiles.curve(1).xp_for(20));
-        jobs.experience.insert(BLACKSMITH, profiles.curve(BLACKSMITH).xp_for(rank));
-        let mut game = Gameplay::load(scratch.path(), Some(state.clone())).unwrap();
-        game.handle_in_world(&interact(HESS), &character, NOW).unwrap();
-        let opened = game.handle_in_world(&select(HESS, choice), &character, NOW).unwrap();
-        let list = opened.replies.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
-        let group = decode_coin_merchant_list_165_10(list).unwrap();
-        let apron = group.entries.iter().find(|row| row.item_id == APRON as u32).unwrap();
-        assert_eq!(apron.can_buy, rank == 14);
-        assert_eq!(apron.tint_value, 253);
-        let before = game.inventory_state().clone();
-        let coin = coin_buy_packet(HESS, group.fields[0], APRON, 1);
-        let direct = game.handle_in_world(&coin, &character, NOW).unwrap();
-        let receipt = completions(&direct.replies).remove(0);
-        let legacy = game.handle_in_world(&vendor_buy_packet(42, APRON, 1), &character, NOW).unwrap();
-        let reply = legacy.replies.iter().find(|p| p.starts_with(&[66, 0, 44, 0])).unwrap();
-        assert_eq!(merchant_status(reply), u32::from(rank == 14));
-        if rank == 13 {
-            assert_eq!(receipt.result, coin_shop::RESULT_FAILURE);
-            assert_eq!(game.inventory_state(), &before);
-        } else {
-            assert_eq!((receipt.result, receipt.definition, receipt.tint), (RESULT_OK, APRON, 253));
-            let bag = game.inventory_state();
-            let held = bag.items.iter().find(|item| item.id == receipt.leading_item).unwrap();
-            assert_eq!((held.definition_id, held.tint, held.count), (APRON, 253, 2));
-            assert_eq!(bag.coins, before.coins - 2 * receipt.price);
+    let mut base = Gameplay::load(scratch.path(), None).unwrap().state();
+    base.inventory.coins = 10_000;
+    for (vendor, item, job, minimum, name, icon, tint) in [
+        (9_500_000_034, 75_831, 16, 14, 132_839, 5525, 253), // Hess
+        (9_500_000_888, 76_233, 2, 10, 133_241, 5372, 234),  // Coiled Viper
+        (9_500_000_115, 76_251, 2, 16, 133_259, 2486, 253),  // Crouching Tiger
+        (9_500_000_166, 75_217, 35, 16, 130_961, 3717, 264), // Locksley
+    ] {
+        let position = menu.location(vendor).unwrap().1;
+        let character = CharacterState {
+            guid: 7,
+            zone_id: 0,
+            position,
+            rotation: [0.; 3],
+        };
+        let choice = menu
+            .interact(vendor, 0, position, None)
+            .unwrap()
+            .options
+            .into_iter()
+            .find(|row| row.action == NpcAction::Shop)
+            .unwrap()
+            .id as u32;
+        let store = resale::rows().iter().find(|row| row["item_id"] == item).unwrap();
+        let regular = u32::try_from(store["purchase_price_coins"].as_u64().unwrap()).unwrap();
+        let member = u32::try_from(store["member_price_coins"].as_u64().unwrap()).unwrap();
+        for rank in [minimum - 1, minimum] {
+            let mut state = base.clone();
+            let jobs = state.profiles.as_mut().unwrap();
+            jobs.active = 1;
+            jobs.unlocked.insert(job);
+            jobs.experience.insert(1, profiles.curve(1).xp_for(20));
+            jobs.experience.insert(job, profiles.curve(job).xp_for(rank));
+            let mut game = Gameplay::load(scratch.path(), Some(state)).unwrap();
+            let rules = |active| GameRuleSet::new(MembershipState::new(active, None), RulePolicy::default());
+            game.set_game_rules(rules(false));
+            game.handle_in_world(&interact(vendor), &character, NOW).unwrap();
+            let opened = game.handle_in_world(&select(vendor, choice), &character, NOW).unwrap();
+            let list = opened.replies.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
+            let group = decode_coin_merchant_list_165_10(list).unwrap();
+            let entry = group.entries.iter().find(|row| row.item_id == item as u32)
+                .unwrap_or_else(|| panic!("vendor {vendor} missing gear {item}"));
+            assert_eq!(entry.can_buy, rank == minimum, "item {item}, rank {rank}");
+            assert_eq!((entry.name_id, entry.icon_id, entry.tint_value), (name, icon, tint as u32));
+            let before = game.inventory_state().clone();
+            let coin = coin_buy_packet(vendor, group.fields[0], item, 1);
+            let direct = game.handle_in_world(&coin, &character, NOW).unwrap();
+            let receipt = completions(&direct.replies).remove(0);
+            if rank == minimum {
+                assert_eq!((receipt.result, receipt.definition, receipt.tint), (RESULT_OK, item, tint));
+                assert_eq!(receipt.price, regular);
+                assert_eq!(game.inventory_state().coins, before.coins - regular);
+            } else {
+                assert_eq!(receipt.result, coin_shop::RESULT_FAILURE);
+                assert_eq!(game.inventory_state(), &before);
+            }
+            game.set_game_rules(rules(true));
+            let legacy = game.handle_in_world(&vendor_buy_packet(42, item, 1), &character, NOW).unwrap();
+            let reply = legacy.replies.iter().find(|p| p.starts_with(&[66, 0, 44, 0])).unwrap();
+            assert_eq!(merchant_status(reply), u32::from(rank == minimum));
+            if rank < minimum {
+                assert_eq!(game.inventory_state(), &before);
+            } else {
+                let bag = game.inventory_state();
+                let held = bag.items.iter().find(|item| item.id == receipt.leading_item).unwrap();
+                assert_eq!((held.definition_id, held.tint, held.count), (item, tint, 2));
+                assert_eq!(bag.coins, before.coins - regular - member);
+            }
         }
     }
 }

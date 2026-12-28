@@ -98,6 +98,9 @@ impl EncounterEngine {
     /// The player is in `zone` now. Pickups left in another zone are gone from
     /// the client already, so forget them (no removal packets).
     pub fn enter_zone(&mut self, zone: u32) {
+        if zone != self.world().zone_id {
+            self.field_sim.retain_decoys(|_| false);
+        }
         if self.pickup_zone.is_some_and(|previous| previous != zone) {
             self.pickups.clear();
         }

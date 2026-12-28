@@ -732,6 +732,12 @@ impl Obstacles {
         self.zones.contains_key(&zone)
     }
 
+    /// Eye-height band for combat between finite world positions. Unlike walking,
+    /// a shot straight up or down can still intersect a bridge or cave floor.
+    pub(crate) fn sight_blocked(&self, zone: u32, from: [f32; 3], to: [f32; 3]) -> bool {
+        self.zones.get(&zone).is_some_and(|mesh| mesh.segment_hits(from, to, 1.4, 1.65))
+    }
+
     pub fn segment_blocked(
         &self,
         zone: u32,

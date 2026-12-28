@@ -436,6 +436,9 @@ pub struct Protection {
 #[serde(deny_unknown_fields)]
 pub struct Assist {
     pub target: String,
+    /// Throw once beside a named enemy. After interval_ms the enemy strikes
+    /// back with `animation`, knocking out this non-targetable actor.
+    pub countered_lob: Option<String>,
     pub interval_ms: u64,
     pub reach: f32,
     pub animation: i32,
@@ -455,6 +458,8 @@ pub struct Pose {
     pub effect_from: Option<String>,
     /// One-shot on rescue. Hold position for the farewell instead of fleeing immediately.
     pub rise_animation: i32,
+    /// How long a rescued ally stays visible, measured from the rescue, not its speech.
+    pub farewell_ms: Option<u32>,
 }
 
 #[derive(Clone, Debug, Default, Deserialize, PartialEq)]
@@ -536,6 +541,9 @@ pub enum Trigger {
     HealthBelow {
         tag: String,
         pct: u32,
+        /// Stop a burst at this transition until the director has acted.
+        #[serde(default)]
+        stop: bool,
     },
     Died {
         tag: String,
@@ -580,6 +588,8 @@ pub enum Action {
     OpenExit,
     SetObjective { id: String, state: GoalState },
     Credit { id: String, n: u32 },
+    /// A journal-only milestone, not an extra objective or score on the battle HUD.
+    QuestGoal(String),
     Fail,
     Win,
     DropPowerUps { table: String, at: Option<String> },
@@ -745,6 +755,13 @@ fn action(name: &str, v: &Value) -> Result<Action, String> {
     Ok(match name {
         "spawn_wave" => Action::SpawnWave(text("id")?),
         "open_exit" => Action::OpenExit,
+        "quest_goal" => {
+            let id = text("id")?;
+            if !crate::content::valid_fight_goal(&id) {
+                return Err("invalid quest goal id".into());
+            }
+            Action::QuestGoal(id)
+        }
         "rescue" => Action::Rescue,
         "withdraw" => Action::Withdraw,
         "animation" => Action::Animation(positive_id()?),
@@ -1106,6 +1123,9 @@ pub struct Fight {
     /// Fleeing ally slot and horizontal distance around its loop.
     #[serde(skip)]
     pub(super) flights: Vec<(usize, f32)>,
+    /// (actor slot, one-shot rule, threshold) for mandatory phase changes.
+    #[serde(skip)]
+    pub(super) stops: Vec<(usize, usize, u32)>,
     /// Only fights with player-dependent script conditions need a resource sample.
     #[serde(skip)]
     pub(super) checks_player: bool,
@@ -1498,6 +1518,17 @@ impl Fight {
         self.check_waves()?;
         self.check_objectives()?;
         self.check_script()?;
+        self.stops.clear();
+        for (r, rule) in self.script.iter().enumerate() {
+            let Trigger::HealthBelow { tag, pct, stop: true } = &rule.when else { continue };
+            let mut actors = self.roster.iter().enumerate().filter(|(_, s)| s.tags.contains(tag));
+            let Some((i, _)) = actors.next().filter(|(_, s)| s.side == Side::Enemy && actors.next().is_none())
+            else { return Err(format!("/script/{r}/when: stop requires one enemy")); };
+            if !rule.once || !rule.conditions.is_empty() || !(2..=100).contains(pct) {
+                return Err(format!("/script/{r}/when: stop requires an unconditional one-shot at 2..100 percent"));
+            }
+            self.stops.push((i, r, *pct));
+        }
         self.checks_player = self.script.iter().flat_map(|rule| &rule.conditions)
             .any(|c| matches!(c, Cond::PlayerHealthBelow(_) | Cond::FullEnergy(_)));
         Ok(())
@@ -1804,6 +1835,12 @@ impl Fight {
             let Some(hit) = &row.assist else { continue };
             let i = named[key];
             let j = named.get(&hit.target).copied();
+            if let Some(attack) = &hit.countered_lob
+                && (!name_ok(attack) || j.is_none() || row.flee.is_some()
+                    || row.consume.is_some() || roster[i].interact.is_some() || !row.dormant)
+            {
+                return Err(format!("/actors/{key}/assist/countered_lob: needs a dormant non-interactive ally, attack and named enemy"));
+            }
             if j.is_none() && !known.contains(hit.target.as_str()) {
                 return Err(format!("/actors/{key}/assist: unknown target '{}'", hit.target));
             }
@@ -1898,6 +1935,9 @@ impl Fight {
     /// Every wave must be able to fire: its trigger names real things, and a chain of
     /// `wave_left` leads back to a wave something starts.
     fn check_waves(&self) -> Result<(), String> {
+        if let Some(w) = self.waves.iter().position(|w| matches!(w.when, Trigger::HealthBelow { stop: true, .. })) {
+            return Err(format!("/waves/{w}/when: stop belongs on a one-shot script rule"));
+        }
         let spawned: BTreeSet<&str> = self
             .script
             .iter()
@@ -2244,6 +2284,9 @@ impl Fight {
                         at: Some(point), ..
                     } if !self.points.contains_key(point) => {
                         return Err(format!("{at}: unknown point '{point}'"));
+                    }
+                    Action::QuestGoal(id) if self.objectives.iter().any(|o| o.id == *id) => {
+                        return Err(format!("{at}: quest goal '{id}' is already on the HUD"));
                     }
                     Action::Rescue => {
                         let tag = step.on.as_ref().ok_or_else(|| format!("{at}: rescue needs a captive"))?;

@@ -1,5 +1,5 @@
 #[path = "npc_quest_chain.rs"]
-mod npc_quest_chain;
+pub(super) mod npc_quest_chain;
 
 use super::{CHLOE, active_stealth, completed_chapter, content_root};
 use npc_quest_chain::{CHARACTER, reference_with_reward_items};
@@ -17,10 +17,10 @@ const FIVE: u32 = 3_110_007;
 const POLLEN: u32 = 3_110_009;
 const REE: u64 = 9_000_000_180;
 
-fn after_ty() -> QuestState {
+fn after_stealth() -> QuestState {
     completed_chapter(CHARACTER, true, Some(QuestProgress {
         status: QuestStatus::Completed,
-        counts: vec![1; 4],
+        counts: vec![1; 5],
     }))
 }
 
@@ -82,10 +82,34 @@ fn hand_in(q: &mut QuestEngine, id: u32, bag: &RewardState) -> RewardState {
 }
 
 #[test]
-fn strike_needs_tys_hand_in_and_three_distinct_cray_quotas_before_the_boss() {
+fn stealth_saves_keep_learned_lessons_and_paid_or_pending_reports() {
+    use super::{STEALTH_REFERRAL, TY};
+    for (old, expected) in [
+        ([1, 0, 0, 0], [0, 0, 1, 0, 0]),
+        ([1, 1, 1, 0], [1, 0, 1, 0, 0]),
+    ] {
+        let q = load(completed_chapter(CHARACTER, true, Some(active_stealth(old.to_vec()))));
+        assert_eq!(q.progress(STEALTH_REFERRAL).unwrap().counts, expected);
+        assert!(!q.can_offer(STRIKE, CHLOE));
+    }
+    let mut unpaid = completed_chapter(CHARACTER, true, Some(active_stealth(vec![1; 4])));
+    unpaid.pending_turnin = Some(STEALTH_REFERRAL);
+    unpaid.pending_turnin_actor = Some(TY);
+    let q = load(unpaid);
+    assert_eq!(q.pending_turnin_actor(), Some(CHLOE));
+    assert_eq!(q.progress(STEALTH_REFERRAL).unwrap().counts, [1; 5]);
+    let mut paid = after_stealth();
+    paid.quests.get_mut(&STEALTH_REFERRAL).unwrap().counts = vec![1; 4];
+    let q = load(paid);
+    assert!(q.can_offer(STRIKE, CHLOE));
+    assert_eq!(q.pending_turnin_actor(), None);
+}
+
+#[test]
+fn strike_needs_chloes_hand_in_and_three_distinct_cray_quotas_before_the_boss() {
     let partial = completed_chapter(CHARACTER, true, Some(active_stealth(vec![1, 1, 1, 0])));
     assert!(!load(partial).can_offer(STRIKE, CHLOE));
-    let mut q = load(after_ty());
+    let mut q = load(after_stealth());
     assert!(!q.can_offer(BAGS, CHLOE));
     assert!(!q.can_offer(FIVE, CHLOE));
     accept(&mut q, STRIKE);
@@ -113,7 +137,7 @@ fn strike_needs_tys_hand_in_and_three_distinct_cray_quotas_before_the_boss() {
 
 #[test]
 fn the_right_challenge_then_ree_then_ninja_rank_unlock_pollen_without_a_contract() {
-    let mut save = after_ty();
+    let mut save = after_stealth();
     save.quests.insert(STRIKE, QuestProgress {
         status: QuestStatus::Completed,
         counts: vec![5, 7, 1, 1],
@@ -145,7 +169,7 @@ fn the_right_challenge_then_ree_then_ninja_rank_unlock_pollen_without_a_contract
 
 #[test]
 fn pollen_counts_only_ninja_hive_bixies_and_pays_the_filmed_88_stars_once() {
-    let mut save = after_ty();
+    let mut save = after_stealth();
     for id in [BAGS, FIVE] {
         save.quests.insert(id, QuestProgress { status: QuestStatus::Completed, counts: vec![1, 1] });
     }
@@ -178,7 +202,7 @@ fn tys_old_level_ten_turnin_survives_but_an_unfinished_referral_still_needs_ree(
         (QuestStatus::Active, true, [1, 1]),
         (QuestStatus::Completed, false, [1, 1]),
     ] {
-        let mut save = after_ty();
+        let mut save = after_stealth();
         save.quests.insert(gate, QuestProgress { status: status.clone(), counts: vec![1] });
         save.pending_turnin = pending.then_some(gate);
         save.pending_turnin_actor = pending.then_some(9_000_000_223);
@@ -197,7 +221,7 @@ fn the_old_hills_poi_is_not_a_kill_or_medicine_but_paid_handins_stay_paid() {
         (QuestStatus::Active, true, [1, 1, 1]),
         (QuestStatus::Completed, false, [1, 1, 1]),
     ] {
-        let mut save = after_ty();
+        let mut save = after_stealth();
         save.quests.insert(quest, QuestProgress { status: status.clone(), counts: vec![1] });
         save.pending_turnin = pending.then_some(quest);
         save.pending_turnin_actor = pending.then_some(9_000_000_151);
@@ -216,7 +240,7 @@ fn old_rank_only_saves_keep_earned_turnins_but_cannot_skip_the_bags() {
         (QuestStatus::Active, 1, true, [1, 1]),
         (QuestStatus::Completed, 1, false, [1, 1]),
     ] {
-        let mut save = after_ty();
+        let mut save = after_stealth();
         save.quests.insert(FIVE, QuestProgress { status: status.clone(), counts: vec![rank] });
         save.pending_turnin = pending.then_some(FIVE);
         save.pending_turnin_actor = pending.then_some(CHLOE);

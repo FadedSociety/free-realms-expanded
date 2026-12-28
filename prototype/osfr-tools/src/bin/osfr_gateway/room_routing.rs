@@ -11,6 +11,8 @@
 use super::*;
 #[path = "pirates_routing.rs"]
 mod pirates_routing;
+#[path = "snowfight_routing.rs"]
+mod snowfight_routing;
 use osfr_tools::{
     checkers_lobby::HostedGame,
     chess::{ChessMessage, ChessParticipant},
@@ -54,6 +56,7 @@ pub(super) fn application(
     world: &mut SharedWorld,
     now_ms: u64,
 ) -> Option<Vec<Delivery>> {
+    if let Some(out) = snowfight_routing::application(session, inner, world, now_ms) { return Some(out); }
     let request = match lobby_wire::decode_request(inner) {
         Ok(request) => request?,
         Err(_) => return Some(Vec::new()),
@@ -136,6 +139,10 @@ pub(super) fn open(session: &mut Session, world: &mut SharedWorld, lobby_type: u
 pub(super) fn lend(gateway: &mut Gateway, world: &SharedWorld) {
     // Under the World, Play takes the Pirate's Plunder line (`pirates_routing`).
     gateway.open_pirates_line(world.pirate_queue.stats());
+    if let Some(game) = gateway.gameplay_mut() {
+        let (count, seconds) = world.snow_line.stats();
+        game.snow_line_stats = Some((seconds, count));
+    }
     let Some(id) = gateway.hosted_table() else {
         return;
     };
@@ -147,7 +154,7 @@ pub(super) fn lend(gateway: &mut Gateway, world: &SharedWorld) {
 
 /// The first arrival creates a private child. Later arrivals join that child, even while
 /// the first client is loading. A scene number alone never authorizes a spectator.
-pub(super) fn soccer_instance(
+pub(super) fn hosted_instance(
     gateway: &Gateway,
     world: &SharedWorld,
     membership: &World,
@@ -155,17 +162,19 @@ pub(super) fn soccer_instance(
 ) -> Option<i32> {
     let id = u32::try_from(gateway.hosted_table()?).ok()?;
     let table = world.tables.get(&id)?;
-    let HostedTable::Soccer(game) = table else { return None };
-    if game.scene_id() != zone || !table.seated(gateway.state().guid) {
-        return None;
-    }
-    world.rooms.room(id)?.members().find_map(|guid| {
+    if !table.seated(gateway.state().guid) { return None; }
+    let joined = |guid| {
         if !table.seated(guid) {
             return None;
         }
         let instance = membership.player_location(guid)?.instance_id;
         (membership.instance(instance)?.zone_id == zone).then_some(instance)
-    })
+    };
+    match table {
+        HostedTable::Soccer(game) if game.scene_id() == zone => world.rooms.room(id)?.members().find_map(joined),
+        HostedTable::Snowfight(game) if zone == osfr_tools::snowfight::ZONE => game.members().find_map(joined),
+        _ => None,
+    }
 }
 
 /// After the commit: the table goes back, the other seat hears what it is owed, and a game every
@@ -253,6 +262,7 @@ fn settle_draw(
 /// sends the others back to the list.
 pub(super) fn tick(server: &mut Server, now_ms: u64) {
     pirates_routing::tick(server, now_ms);
+    snowfight_routing::tick(server, now_ms);
     for guid in server.world.rooms.seats_due(now_ms) {
         if !ready(server, guid) {
             match server.world.rooms.leave(guid) {
@@ -438,6 +448,7 @@ impl SharedWorld {
         let mut told = Vec::new();
         let mut finished = Vec::new();
         self.pirate_queue.leave(guid);
+        told.extend(snowfight_routing::packets(self.snow_line.leave(guid)));
         for (id, table) in self.tables.iter_mut().filter(|(_, table)| table.seated(guid)) {
             match table.forfeit(guid) {
                 Ok(messages) => told.extend((messages.into_iter())

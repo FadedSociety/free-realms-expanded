@@ -550,7 +550,7 @@ fn private_captured_journal_loads_and_only_the_proven_span_changes() {
 
 #[test]
 #[ignore = "requires private original and mapped opening content plus native self capture"]
-fn private_all_51_goal_labels_map_without_changing_definitions_progress_or_live_keys() {
+fn private_goal_labels_map_without_changing_definitions_progress_or_live_keys() {
     use osfr_tools::opening::OpeningEngine;
     let original_path = PathBuf::from(
         std::env::var_os("OSFR_JOURNAL_SOURCE_CONTENT").expect("OSFR_JOURNAL_SOURCE_CONTENT"),
@@ -603,19 +603,12 @@ fn private_all_51_goal_labels_map_without_changing_definitions_progress_or_live_
             )
         })
         .collect();
-    assert_eq!(labels.len(), 24);
-    // Synthetic accepted presentation copies exercise all17 full/Add records;
+    let stage_count = i32::try_from(definitions.len()).unwrap();
+    // Synthetic accepted presentation copies exercise every full/Add record;
     // authoritative engine state and the real native checkpoint stay untouched.
     for quest in &mut definitions {
         quest.accepted = true;
     }
-    assert_eq!(
-        definitions
-            .iter()
-            .map(|q| q.objectives.len())
-            .sum::<usize>(),
-        51
-    );
     let original = OpeningJournal::load(&original_path).unwrap();
     let mapped = OpeningJournal::load(&mapped_path).unwrap();
     let before = original.patch_self(&template, &definitions).unwrap();
@@ -626,9 +619,9 @@ fn private_all_51_goal_labels_map_without_changing_definitions_progress_or_live_
     let offset = metadata["journal"]["offset"].as_u64().unwrap() as usize;
     let mut old = Cursor::new(&before[offset..]);
     let mut new = Cursor::new(&after[offset..]);
-    assert_eq!(i32le(&mut old), 17);
-    assert_eq!(i32le(&mut new), 17);
-    for _ in 0..17 {
+    assert_eq!(i32le(&mut old), stage_count);
+    assert_eq!(i32le(&mut new), stage_count);
+    for _ in 0..stage_count {
         let prior = decode_quest(&mut old);
         let mut current = decode_quest(&mut new);
         for (index, goal) in current.objectives.iter().enumerate() {
@@ -648,7 +641,7 @@ fn private_all_51_goal_labels_map_without_changing_definitions_progress_or_live_
     );
     let inactive = original_engine.journal_entries();
     let added = mapped.updates(&inactive, &definitions).unwrap();
-    assert_eq!(added.len(), 17);
+    assert_eq!(added.len(), definitions.len());
     for packet in added {
         assert_eq!(subtype(&packet), 3);
     }

@@ -134,7 +134,7 @@
     "bonus_item_on_completion": true
   },
   "source": [
-    {"kind": "video", "evidence": "7TGb7TmbrqQ, level 10 Warrior: 0 s five on badge, Defeat Mac and 0/4. Racks at 34–42, 80, 114 and 180–182 s. Collin 68–78 s; guarded treasure chest 146–160 s, 24 coins. Basic Attack Warrior Tunic appears at rack four BEFORE Mac dies. Exit at 196–222 s."},
+    {"kind": "video", "evidence": "7TGb7TmbrqQ, level 10 Warrior: 0 s five on badge, Defeat Mac and 0/4. Racks at 34–42, 80, 114 and 180–182 s. Collin 68–78 s; guarded treasure chest 146–160 s, 24 coins. Basic Attack Warrior Tunic appears at rack four BEFORE Mac dies. Door visible at 196–222 s; activation not shown."},
     {"kind": "client", "evidence": "Global.Text 5710, 15236, 15241, 15368, 38372, 38426–27, 38431, 38436, 130607–611, 424596; panel 674. Models 322 sg_weapon_rack, 151 sg_treasure_chest_01 (com_cast_01 open, com_stand open pose), 476 Collin. Item 76324 is the recorded tunic."},
     {"kind": "wiki", "evidence": "Highroad Hijinx guide: difficulty 2, 118 stars or less, 26-coin slot and named job equipment. Two bonus sets per job."},
     {"kind": "reconstructed", "evidence": "(R) L1409: manual scripts/dungeon_fights.py mapping. Approximate formations from visible fighters and red clusters registered to client map (93/98 archived frames); dots overlap and move. Subtypes, offsets, headings, camp radii, Mac timing, damage and FX (5386 rack sparkle, 5596 chest gold) are inferred. Coin award to opener. Use 118 XP pending score scaling; omit unbound Mystery Pack and gender-only bonus variants. No proof yet for member payout. The scene sg_highroad_hijinx needs one native load with this roster."}

@@ -3,7 +3,7 @@ use osfr_tools::{
     encounter::director::{self, entrances::Table},
     gameplay::Gameplay,
     gateway::Gateway,
-    opening::{OpeningEngine, OpeningTrigger},
+    opening::{JOB_CENTER, JobCenterDialogue, OpeningEngine, OpeningTrigger},
 };
 use serde_json::Value;
 use std::{
@@ -69,6 +69,25 @@ fn interact(g: &mut Gateway, guid: u64, choice: i32, now: &mut u64) {
     *now += 800;
     g.handle_at(&wrap(&p), *now).unwrap();
 }
+fn story_talk(g: &mut Gateway, opening: &OpeningEngine, guid: u64, now: &mut u64) {
+    battle::send(g, &battle::interact(guid), *now);
+    interact(g, guid, 1, now);
+    let mut reply = |packet: Vec<u8>| {
+        *now += 800;
+        battle::send(g, &packet, *now);
+    };
+    match opening.job_center_dialogue(guid) {
+        Some(JobCenterDialogue::Offer) => reply(battle::quest_reply(JOB_CENTER, true)),
+        Some(JobCenterDialogue::Talk(lines)) => {
+            for _ in lines {
+                reply(battle::dialogue_choice(1));
+            }
+        }
+        Some(JobCenterDialogue::TurnIn) => reply(battle::quest_end_reply(JOB_CENTER)),
+        None => {}
+    }
+}
+
 fn engine(g: &Gateway, content: &Path) -> OpeningEngine {
     let game = g.gameplay().unwrap();
     let mut engine = OpeningEngine::load(content, game.state().opening).unwrap();
@@ -154,10 +173,9 @@ fn private_all_opening_actions_dungeon_return_and_restarts() {
     let before = g.snapshot();
     interact(&mut g, guide.guid, 1, &mut now);
     assert_eq!(g.snapshot(), before);
-    for stage_index in 0..17 {
+    for _ in 0..engine(&g, &content).stages().len() {
         let e = engine(&g, &content);
         let stage = e.active_stage().unwrap().clone();
-        assert_eq!(stage.id, 910001 + stage_index);
         let giver = e
             .actors()
             .iter()
@@ -165,7 +183,7 @@ fn private_all_opening_actions_dungeon_return_and_restarts() {
             .unwrap()
             .clone();
         move_to(&mut g, giver.position, &mut now);
-        interact(&mut g, giver.guid, 1, &mut now);
+        story_talk(&mut g, &e, giver.guid, &mut now);
         for _ in 0..200 {
             let e = engine(&g, &content);
             let progress = &e.state().stages[&stage.id];
@@ -252,7 +270,7 @@ fn private_all_opening_actions_dungeon_return_and_restarts() {
                     .find(|a| a.guid == stage.turnin_guid)
                     .unwrap();
                 move_to(&mut g, actor.position, &mut now);
-                interact(&mut g, actor.guid, 1, &mut now);
+                story_talk(&mut g, &e, actor.guid, &mut now);
                 continue;
             };
             match goal.trigger {
@@ -262,7 +280,7 @@ fn private_all_opening_actions_dungeon_return_and_restarts() {
                         select(&mut g, id, &mut now);
                     }
                     move_to(&mut g, actor.position, &mut now);
-                    interact(&mut g, actor.guid, 1, &mut now);
+                    story_talk(&mut g, &e, actor.guid, &mut now);
                 }
                 OpeningTrigger::Gather { .. } | OpeningTrigger::Craft { .. } => {
                     let target = serde_json::to_value(&goal.trigger).unwrap();
@@ -410,8 +428,11 @@ fn private_all_opening_actions_dungeon_return_and_restarts() {
                     move_to(&mut g, giver.position, &mut now);
                     interact(&mut g, giver.guid, 1, &mut now);
                 }
-                OpeningTrigger::AbilityUsed { .. } => {
-                    panic!("ability goal needs a verified native request")
+                OpeningTrigger::AbilityUsed { ability_id } => {
+                    assert_eq!(ability_id, 442283);
+                    now += 800;
+                    battle::send(&mut g, &battle::melee(1), now);
+                    assert_eq!(engine(&g, &content).state().stages[&JOB_CENTER].counts[5], 1);
                 }
             }
         }

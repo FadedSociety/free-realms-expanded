@@ -148,6 +148,7 @@ fn saved_state(quests: &[(u32, QuestStatus, u32)]) -> QuestState {
         rescues: Vec::new(),
         provisioned: Default::default(),
         treats: None,
+        party_runs: Default::default(),
     }
 }
 

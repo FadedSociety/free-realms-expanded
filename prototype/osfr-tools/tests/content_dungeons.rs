@@ -1,5 +1,5 @@
 use content::{ContentDb, Dungeon};
-use osfr_tools::content;
+use osfr_tools::{content, inventory::Inventory};
 use serde_json::{Value, json};
 use std::{
     collections::{HashMap, HashSet},
@@ -160,13 +160,16 @@ impl Catalogues {
         result
     }
 
-    fn resolves(&self, reference: &Value) -> bool {
+    fn resolves(&self, reference: &Value, inventory: &Inventory) -> bool {
         let kind = reference["kind"].as_str().unwrap_or("");
         if let Some(id) = reference["target_id"].as_u64() {
             return match kind {
                 "zone" => self.zones.contains(&id),
                 "npc" => self.npc_actor_ids.contains(&id) || self.npc_content_ids.contains(&id),
-                "item" => self.item_ids.contains(&id),
+                "item" => {
+                    self.item_ids.contains(&id)
+                        || i32::try_from(id).is_ok_and(|id| inventory.has_definition(id))
+                }
                 _ => false,
             };
         }
@@ -315,6 +318,7 @@ fn external_references_resolve_or_are_listed() {
     let mut all_keys = HashSet::new();
     let mut expected_unresolved = HashSet::new();
     let catalogues = Catalogues::load(&root);
+    let inventory = Inventory::load(&manifest.join("data/release"), None).unwrap();
     for entry in fs::read_dir(&directory).unwrap() {
         let path = entry.unwrap().path();
         if path.extension().is_none_or(|ext| ext != "json") {
@@ -330,7 +334,7 @@ fn external_references_resolve_or_are_listed() {
                 all_keys.insert(reference_key.clone()),
                 "duplicate reference {reference_key:?}"
             );
-            if catalogues.resolves(reference) {
+            if catalogues.resolves(reference, &inventory) {
                 assert!(
                     !unresolved_keys.contains(&reference_key),
                     "resolved reference is still unresolved: {reference_key:?}"
