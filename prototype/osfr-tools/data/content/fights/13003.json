@@ -226,7 +226,7 @@
       "model_id": 1906,
       "rank": "object",
       "death_effect_id": 16302,
-      "overhead_effect_id": 16391,
+      "overhead_effect_id": 16392,
       "target_radius": 2.5,
       "max_health": 3600
     },
@@ -727,7 +727,7 @@
               {
                 "say": {
                   "text_id": 421148,
-                  "how": "system"
+                  "how": "notice_green"
                 }
               }
             ],
@@ -848,7 +848,7 @@
               {
                 "say": {
                   "text_id": 421148,
-                  "how": "system"
+                  "how": "notice_green"
                 }
               }
             ],
@@ -1433,7 +1433,7 @@
     },
     {
       "kind": "video",
-      "evidence": "5_U-uAzDuR4 64-66/106 s, YiiSNx4cjZw 58-62/84-96 s and PkDgb0sfUD8 38-40 s: marked Bixie Tunnels have a red down arrow above their bar. (R) Composite 16391, emitter 22220, arrow_combat_overhead_red.xml at 6 m for model 1906. Wall decoration is not a combat target."
+      "evidence": "YiiSNx4cjZw 58/86 s: the red arrow points down from above the tunnel's health bar. The green warning has no speaker prefix or bubble. Guest 20261228T081958Z-443ad2aa frames 140/238: the 6 m arrow crosses the name. Guest 20261228T090927Z-ec84cd1a frames 17-46: the 10 m arrow disappears above the camera on approach. (R) Use the 8 m variant (16392, emitter 22219) for model 1906. Wall decoration is not a combat target."
     },
     {
       "kind": "video",

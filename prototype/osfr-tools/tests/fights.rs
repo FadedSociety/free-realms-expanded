@@ -690,7 +690,7 @@ fn hive_bars_belong_to_enemies_and_only_the_tunnels_get_the_red_arrow() {
         let scale = if hp { engine.wire_data().enemy_name_scale } else { 0.0 };
         assert_eq!(spawn.name_scale, scale, "{}", spawn.npc_name);
         let arrows = packets.iter().filter(|p| p.starts_with(&[35, 0, 41, 0])
-            && p[4..12] == packet[4..12] && p[16..20] == 16391_i32.to_le_bytes()).count();
+            && p[4..12] == packet[4..12] && p[16..20] == 16392_i32.to_le_bytes()).count();
         if spawn.model_id == 1906 {
             assert!(hp);
             assert_eq!(arrows, 1);
@@ -720,8 +720,14 @@ fn each_bixie_pair_emerges_with_one_spray_from_the_mouth_not_the_back_wall() {
         let honey = |p: &&Vec<u8>| p.starts_with(&[35, 0, 16, 0]) && p[20..24] == 16303_i32.to_le_bytes();
         assert!(!arrival.iter().any(|p| honey(&p)));
         let mut batches = 0;
+        let mut warnings = 0;
         for step in 1..=40 {
             let packets = engine.tick(at, BRAWLER, 1000 + 500 * step).unwrap().replies;
+            for p in packets.iter().filter(|p| p.starts_with(&[103, 0]) && p[2..6] == 421148_i32.to_le_bytes()) {
+                assert_eq!(p[6..10], [0; 4], "{key}: no icon");
+                assert_eq!(p[10..14], 1_i32.to_le_bytes(), "{key}: green HUD warning");
+                warnings += 1;
+            }
             let drones: Vec<_> = packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0])
                 && p[16..20] == 220_i32.to_le_bytes()).collect();
             let mut sprays = packets.iter().filter(honey);
@@ -751,6 +757,7 @@ fn each_bixie_pair_emerges_with_one_spray_from_the_mouth_not_the_back_wall() {
             }
             assert!(sides[0] * sides[1] < 0.0 && sides.iter().all(|s| s.abs() < 0.8));
         }
+        assert_eq!(warnings, 1, "{key}: warn once on approach, not every brood tick");
         assert_eq!(batches, 1, "{key}: both live so no second pair");
         let reload = engine.on_zone_ready(BRAWLER, 21500).unwrap();
         assert!(!reload.replies.iter().any(|p| honey(&p)), "no cast on rejoin");
