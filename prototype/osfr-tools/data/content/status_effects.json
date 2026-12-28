@@ -161,6 +161,17 @@
     }
    ]
   },
+  "bugawug_honey": {
+   "name_id": 5101236,
+   "icon_id": 3846,
+   "speed": 0.7,
+   "dealt": 0.8,
+   "default_ms": 3000,
+   "source": [
+    {"kind": "client", "evidence": "Global.Text 5101236–37: the Bixie Magus slows movement and weakens attacks. Images.txt 3846 icon_status_slow_32."},
+    {"kind": "reconstructed", "evidence": "(R) One three-second debuff with the existing slow and attack_down strengths and the slow icon."}
+   ]
+  },
   "slow": {
    "effect_id": 1104,
    "speed": 0.7,

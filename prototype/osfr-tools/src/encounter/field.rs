@@ -1108,15 +1108,27 @@ impl EncounterEngine {
                 let attack_damage = f.attack_damage(hit * self.skills.kit.book.dealt(guid), mitigation)
                     .saturating_sub(victim.absorb);
                 let damage = attack_damage.min(left);
-                if damage > 0 && self.skills.kit.table.is_some() {
-                    if shared {
-                        self.field_sim.incoming.entry(victim.guid).or_default().push((guid, damage));
-                    } else {
-                        self.arena.incoming.push(arena_ai::IncomingHit {
+                if damage > 0 && damage < left {
+                    // Field hits carry stat debuffs only. Don't turn arena control,
+                    // displacement or periodic attacks into instant field effects.
+                    let riders: Vec<_> = attack.riders.iter().filter(|r| {
+                        r.tick_ms == 0 && r.knockback == 0. && self.skills.kit.statuses
+                            .row(&r.status)
+                            .is_some_and(|row| row.speed.is_some() || row.dealt.is_some())
+                    }).cloned().collect();
+                    if self.skills.kit.table.is_some() || !riders.is_empty() {
+                        let queue = if shared {
+                            self.field_sim.incoming.entry(victim.guid).or_default()
+                        } else {
+                            // Opening starters can skip the solo arena tick that records this.
+                            self.arena.seen.insert(victim.guid, victim.position);
+                            &mut self.arena.incoming
+                        };
+                        queue.push(arena_ai::IncomingHit {
                             victim: victim.guid,
                             attacker: guid,
                             damage,
-                            riders: Vec::new(),
+                            riders,
                         });
                     }
                 }

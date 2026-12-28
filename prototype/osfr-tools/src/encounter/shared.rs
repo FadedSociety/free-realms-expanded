@@ -18,7 +18,7 @@ pub(super) struct FieldSim {
     /// read and write it; `reset_session` clears it selectively on exit.
     pub(super) attacks: BTreeMap<u64, u64>,
     /// The next member effects pass consumes each landed hit once, before the next motion.
-    pub(super) incoming: BTreeMap<u64, Vec<(u64, u32)>>,
+    pub(super) incoming: BTreeMap<u64, Vec<arena_ai::IncomingHit>>,
     pub(super) statuses: kits::status::StatusSet,
     /// Enemy GUIDs whose walk animation is active. `tick_encounter`,
     /// `tick_field` and `tick_wanderers_for` write it, late-join initialisation
@@ -285,8 +285,8 @@ impl SharedFieldState {
     pub fn set_active_quests(&mut self, active: &BTreeSet<u32>, events: &BTreeSet<String>) {
         self.events.clone_from(events);
         for f in &mut self.field_sim.enemies {
-            if f.actor.guid == raven::GUID {
-                continue; // The reveal, not a journal or calendar event, makes Raven visible.
+            if self.field_sim.grove.is_some() && raven::combatant(f.actor.guid) {
+                continue; // The reveal owns both halves of the Queen/Raven swap.
             }
             let on = in_event(&f.actor, events);
             let eligible =
@@ -628,11 +628,15 @@ impl EncounterEngine {
         self.with_shared_fields(runtime, sender, |engine| {
             let mut out = EncounterOutcome::default();
             engine.tick_job_effects(now_ms, &mut out)?;
-            if let Some(hits) = engine.field_sim.incoming.remove(&sender) {
-                if let Some(at) = engine.field_sim.seen.get(&sender).copied() {
-                    for (attacker, damage) in hits {
-                        engine.react_to_hit(attacker, damage, at, now_ms, &mut out)?;
+            if let Some(hits) = engine.field_sim.incoming.remove(&sender)
+                && !engine.god && engine.state.player_health > 0
+                && let Some(at) = engine.field_sim.seen.get(&sender).copied()
+            {
+                for hit in hits {
+                    for rider in hit.riders {
+                        engine.apply_status(sender, &rider.status, rider.ms, now_ms, &mut out);
                     }
+                    engine.react_to_hit(hit.attacker, hit.damage, at, now_ms, &mut out)?;
                 }
             }
             engine.claim_kill_credits(sender, now_ms, &mut out);
@@ -736,6 +740,62 @@ pub(super) mod tests {
             .load_field_enemies(&dir.join("field_enemies.json"))
             .unwrap();
         (dir, engine)
+    }
+
+    #[test]
+    fn highroad_honey_slows_and_weakens_only_the_landed_hits_recipient() {
+        let (dir, mut driver) = engine();
+        let content = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
+        let actor = Arc::make_mut(&mut driver.field_sim.enemies[0].actor);
+        actor.behaviour = Some(serde_json::json!({
+            "stance": {"move": "chase", "attack": "highroad_honey"}
+        }));
+        let normal = actor.damage;
+        driver.load_behaviours(&content.join("behaviours.json")).unwrap();
+        driver.load_wire(&content).unwrap();
+        // Enemy statuses also work without a weapon kit.
+        driver.skills.kit.statuses = Arc::new(kits::StatusTable::builtin().clone());
+        let at = [4., 0., 0.];
+        let factors = |e: &EncounterEngine| (e.run_speed_factor(), e.skills.damage(TEST_ENEMY, 100));
+        let mut solo = driver.clone();
+        solo.set_player_guid(2);
+        solo.tick(at, 0, 1000).unwrap();
+        assert_eq!(factors(&solo), (0.7, 80.));
+
+        let mut field = driver.take_shared_fields().unwrap();
+        let mut victim = driver.clone();
+        victim.set_player_guid(2);
+        let mut players = [
+            driver.field_participant(1, [6., 0., 0.], true),
+            victim.field_participant(2, at, true),
+        ];
+        let (out, hits) = driver.shared_motion(&mut field, &players, 1000, 100).unwrap();
+        assert!(out.replies.iter().any(|p| p.starts_with(&[36, 0, 4, 0])
+            && p[4..12] == TEST_ENEMY.to_le_bytes() && p[36..44] == 2_u64.to_le_bytes()));
+        let &[(2, damage)] = hits.as_slice() else { panic!("unexpected victims: {hits:?}") };
+        assert!(damage > 0 && damage < normal);
+        victim.receive_field_damage(damage, 1000, true);
+        driver.shared_effects(&mut field, 1, 1100).unwrap();
+        victim.shared_effects(&mut field, 2, 1100).unwrap();
+        assert_eq!(factors(&driver), (1., 100.));
+        assert_eq!(factors(&victim), (0.7, 80.));
+        victim.shared_effects(&mut field, 2, 4099).unwrap();
+        assert_eq!(factors(&victim), (0.7, 80.));
+        victim.shared_effects(&mut field, 2, 4100).unwrap();
+        assert_eq!(factors(&victim), (1., 100.));
+
+        players[1].absorb = normal;
+        let (_, hits) = driver.shared_motion(&mut field, &players, 5000, 100).unwrap();
+        assert_eq!(hits, [(2, 0)]);
+        victim.shared_effects(&mut field, 2, 5100).unwrap();
+        assert_eq!(factors(&victim), (1., 100.));
+        players[1].absorb = 0;
+        players[1].dodge = 100;
+        let (_, hits) = driver.shared_motion(&mut field, &players, 8000, 100).unwrap();
+        assert!(hits.is_empty());
+        victim.shared_effects(&mut field, 2, 8100).unwrap();
+        assert_eq!(factors(&victim), (1., 100.));
+        let _ = fs::remove_dir_all(dir);
     }
 
     #[test]

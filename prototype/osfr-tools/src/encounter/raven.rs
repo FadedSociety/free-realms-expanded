@@ -4,8 +4,11 @@ use super::*;
 use crate::world::NpcInterest;
 
 pub(crate) const GUID: u64 = 131000950336;
-const QUEEN: u64 = 9500000329;
-const GUARD: u64 = 9500000326;
+pub(crate) const QUEEN: u64 = 9500000329;
+pub(super) const GUARDIAN: i32 = 930337;
+pub(super) const MAGUS: i32 = 930338;
+const GUARD: u64 = 100000002914;
+const LAST: u64 = 100000002936;
 const LIFT: u64 = GUID + 1;
 const LOG: u64 = GUID + 2;
 const REVEAL: u64 = 14_150;
@@ -16,14 +19,23 @@ const SPOKEN: [(u64, u64, i32); 4] = [
     (13250, GUARD, 5101977),
 ];
 
-pub(crate) fn entourage(guid: u64) -> bool {
-    matches!(guid, QUEEN | GUARD | 9500000327)
+pub(super) fn combatant(guid: u64) -> bool {
+    matches!(guid, GUID | GUARD..=LAST)
+}
+
+#[derive(Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Band {
+    first: FieldActor,
+    others: Vec<(u64, [f32; 3], f32)>,
 }
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Scene {
     schema_version: u32,
+    guardian: Band,
+    magus: Band,
     raven: FieldActor,
     approach_m: f32,
     lift: [f32; 3],
@@ -39,6 +51,7 @@ struct Clock {
     next_line: usize,
     greeted: bool,
     rise: f32,
+    lowering: Option<(u64, f32)>,
 }
 
 #[derive(Clone)]
@@ -49,6 +62,18 @@ pub(super) struct Grove {
 }
 
 impl Grove {
+    pub(super) fn transformed(&self) -> bool {
+        self.clock.greeted
+    }
+
+    fn move_stumps(&self, out: &mut EncounterOutcome) {
+        for n in 0..4 {
+            out.replies
+                .push(movement(LOG + n as u64, self.stump(n), [0., 0., 1.]));
+        }
+        out.changed = true;
+    }
+
     // The model origin is near the base, not on the playable cut face.
     fn stump(&self, n: usize) -> [f32; 3] {
         let [x, y, z] = self.scene.perches[n];
@@ -141,12 +166,60 @@ impl EncounterEngine {
         // world-boss curve. Kill facts still use the proper rank.
         Arc::make_mut(&mut raven.actor).rank = Some(Rank::WorldBoss);
         raven.present = false;
+        let mut guards = Vec::new();
+        let mut areas = BTreeSet::new();
+        for (band, kind) in [(&scene.guardian, GUARDIAN), (&scene.magus, MAGUS)] {
+            let row = &band.first;
+            if row.actor.definition_id != kind
+                || row.instance_enemy
+                || row.instance.is_some()
+                || !row.quest_ids.is_empty()
+                || row.actor.live_event.is_some()
+                || row.actor.dormant
+                || !row.attacks_in_overworld
+            {
+                return Err(invalid("invalid Highroad guard"));
+            }
+            let first = (
+                row.actor.guid,
+                row.actor.position,
+                row.actor.heading.unwrap_or(0.),
+            );
+            for (guid, pos, heading) in std::iter::once(first).chain(band.others.iter().copied()) {
+                if !(GUARD..=LAST).contains(&guid) || distance(pos, scene.lift) > 55. {
+                    return Err(invalid("Highroad guard outside the grove"));
+                }
+                let mut body = row.clone();
+                body.actor.guid = guid;
+                body.actor.position = pos;
+                body.actor.heading = Some(heading);
+                guards.push(self.build_field_enemy(body, &mut guids, &mut areas, raven.marker)?);
+            }
+        }
+        // GUID collisions were rejected by build_field_enemy. Require the full Legacy set.
+        if guards.len() != (LAST - GUARD + 1) as usize {
+            return Err(invalid("incomplete Highroad guard roster"));
+        }
+        // W102's three starter placeholders borrowed these exact Legacy bodies.
+        // Only the version with the filmed grove replaces them.
+        let replaced = 131000102007..=131000102009;
+        self.field_sim
+            .enemies
+            .retain(|f| !replaced.contains(&f.actor.guid));
+        let sites = &mut Arc::make_mut(&mut self.content).field_sites;
+        sites.retain(|site| !replaced.contains(&site.1));
+        sites.extend(
+            guards
+                .iter()
+                .map(|f| (f.actor.definition_id, f.actor.guid, f.actor.position, None)),
+        );
         self.field_sim.grove = Some(Grove {
             index: self.field_sim.enemies.len(),
             scene: Arc::new(scene),
             clock: Clock::default(),
         });
         self.field_sim.enemies.push(raven);
+        self.field_sim.enemies.extend(guards);
         self.rebuild_behaviours()
     }
 
@@ -158,7 +231,9 @@ impl EncounterEngine {
     ) {
         let sim = &mut self.field_sim;
         let Some(grove) = &mut sim.grove else { return };
-        let f = &mut sim.enemies[grove.index];
+        let (boss, guards) = sim.enemies.split_at_mut(grove.index + 1);
+        let f = &mut boss[grove.index];
+        let guards = &mut guards[..(LAST - GUARD + 1) as usize];
         let clock = &mut grove.clock;
         let home = f.actor.position;
         if f.state.health == 0 {
@@ -167,8 +242,23 @@ impl EncounterEngine {
             if f.present {
                 f.present = false;
                 f.reset_motion();
-                *clock = Clock::default();
+                for guard in guards {
+                    guard.present = true;
+                }
+                clock.greeted = false;
+                clock.lowering = Some((now, clock.rise));
                 out.changed = true;
+            }
+            // The lift stops on defeat. The cut faces are still descending beside
+            // the chest at 128–130 s; keep collision until they reach the ground.
+            if let Some((start, rise)) = clock.lowering {
+                clock.rise = (rise - now.saturating_sub(start) as f32 / 8000.).max(0.);
+                if clock.rise == 0. {
+                    *clock = Clock::default();
+                    out.changed = true;
+                } else {
+                    grove.move_stumps(out);
+                }
             }
             return;
         }
@@ -190,6 +280,9 @@ impl EncounterEngine {
         if now.saturating_sub(clock.last_present) > 15_000 {
             *clock = Clock::default();
             f.present = false;
+            for guard in guards {
+                guard.present = true;
+            }
             f.state = enemy_state(&f.actor);
             f.reset_motion();
             sim.kills.hits.remove(&GUID);
@@ -229,6 +322,22 @@ impl EncounterEngine {
             out.replies.push(animation(GUID, 1404, false));
             out.replies.push(crate::chat::string_say(GUID, 423710));
             clock.greeted = true;
+            // Remove the whole formation, including engaged actors: no invisible
+            // attacks, stale effects or carry-over damage credit after the swap.
+            for guard in guards {
+                let id = guard.actor.guid;
+                guard.present = false;
+                guard.reset_motion();
+                if guard.state.health > 0 {
+                    guard.state = enemy_state(&guard.actor);
+                }
+                sim.kills.hits.remove(&id);
+                sim.brains.remove(&id);
+                sim.attacks.remove(&id);
+                sim.homing.remove(&id);
+                sim.moving.remove(&id);
+                self.skills.forget_target(id);
+            }
         }
         let flight_ms = elapsed - REVEAL;
         let rise = ((flight_ms as f32 - 3000.) / 12_000.).clamp(0., 1.);
@@ -236,10 +345,7 @@ impl EncounterEngine {
             let first = clock.rise == 0.;
             clock.rise = rise;
             if !first {
-                for n in 0..4 {
-                    out.replies
-                        .push(movement(LOG + n as u64, grove.stump(n), [0., 0., 1.]));
-                }
+                grove.move_stumps(out);
             }
             out.changed = true;
         }
@@ -268,16 +374,17 @@ impl SharedFieldState {
     }
 
     pub(super) fn grove_interest(&self, visible: &mut Vec<NpcInterest>) {
-        let Some(grove) = self.live_grove() else {
+        let Some(grove) = &self.field_sim.grove else {
             return;
         };
-        visible.retain(|npc| !matches!(npc.guid, 131000102007..=131000102009));
-        if grove.clock.rise > 0. {
+        if let Some(position) = self.raven_lift() {
             visible.push(NpcInterest {
                 guid: LIFT,
-                position: grove.scene.lift,
+                position,
                 engaged: false,
             });
+        }
+        if grove.clock.rise > 0. {
             for n in 0..4 {
                 visible.push(NpcInterest {
                     guid: LOG + n as u64,
@@ -292,12 +399,16 @@ impl SharedFieldState {
         if !(LIFT..LOG + 4).contains(&guid) {
             return None;
         }
-        let lift = self.raven_lift()?;
         let vent = guid == LIFT;
         let at = if vent {
-            lift
+            self.raven_lift()?
         } else {
-            self.live_grove()?.stump((guid - LOG) as usize)
+            let grove = self
+                .field_sim
+                .grove
+                .as_ref()
+                .filter(|g| g.clock.rise > 0.)?;
+            grove.stump((guid - LOG) as usize)
         };
         let prop = Actor {
             guid,
@@ -323,10 +434,10 @@ impl SharedFieldState {
 }
 
 #[cfg(test)]
-mod tests {
+pub(super) mod tests {
     use super::*;
 
-    fn grove() -> (EncounterEngine, SharedFieldState, FieldParticipant) {
+    pub(in crate::encounter) fn grove() -> (EncounterEngine, SharedFieldState, FieldParticipant) {
         let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content");
         let mut e = EncounterEngine::load(&dir, None).unwrap();
         e.load_behaviours(&dir.join("behaviours.json")).unwrap();
@@ -385,7 +496,27 @@ mod tests {
                 .unwrap()
                 .0
         };
-        assert!(view(&f, p.position).contains(&QUEEN));
+        let before = view(&f, p.position);
+        assert!(before.contains(&QUEEN));
+        assert_eq!(table.content_key(QUEEN), None, "approach, not a talk menu");
+        assert!(!before.contains(&9500000326) && !before.contains(&9500000327));
+        assert!(
+            !before
+                .iter()
+                .any(|id| (131000102007..=131000102009).contains(id))
+        );
+        for id in GUARD..=LAST {
+            assert!(before.contains(&id), "guard {id} not visible");
+            let packets = f.initialization(id).unwrap();
+            assert!(
+                packets.iter().any(|p| p.starts_with(&[35, 0, 10, 0])),
+                "red dot"
+            );
+            assert!(
+                packets.iter().any(|p| p.starts_with(&[35, 0, 5, 0])),
+                "field HP"
+            );
+        }
         p.known_npcs.as_mut().unwrap().remove(&QUEEN);
         assert!(speech(&step(&mut e, &mut f, &p, 0)).is_empty());
         p.known_npcs.as_mut().unwrap().insert(QUEEN);
@@ -407,7 +538,7 @@ mod tests {
         }
         step(&mut e, &mut f, &p, 15_150);
         let after = view(&f, p.position);
-        assert!(after.contains(&GUID) && !after.iter().copied().any(entourage));
+        assert!(after.contains(&GUID) && !after.contains(&QUEEN));
         assert!(
             !after
                 .iter()
@@ -417,6 +548,12 @@ mod tests {
         assert!(other.initialization(GUID).unwrap().is_empty());
         p.known_npcs = Some(after);
         assert_eq!(speech(&step(&mut e, &mut f, &p, 15_250)), [(GUID, 423710)]);
+        assert!(
+            !view(&f, p.position)
+                .iter()
+                .any(|i| (GUARD..=LAST).contains(i))
+        );
+        assert!(f.initialization(GUARD).unwrap().is_empty());
         assert!(speech(&step(&mut e, &mut f, &p, 15_350)).is_empty());
         e.shared_attack(&mut f, 77, GUID, p.position, 35, 15_500)
             .unwrap();
@@ -449,6 +586,7 @@ mod tests {
         assert_eq!(f.health(GUID), hp);
         assert!(view(&f, p.position).contains(&QUEEN));
         assert!(f.raven_lift().is_none() && f.initialization(LOG).unwrap().is_empty());
+        assert!(view(&f, p.position).contains(&GUARD));
     }
 
     #[test]
@@ -511,10 +649,24 @@ mod tests {
         assert!(
             f.interest_candidates(false)
                 .iter()
-                .all(|n| !(GUID..LOG + 4).contains(&n.guid))
+                .all(|n| n.guid != GUID && n.guid != LIFT)
         );
         let deadline = f.respawn_at(GUID).unwrap();
         step(&mut e, &mut f, &p, now + 100);
+        assert!(!f.initialization(GUARD).unwrap().is_empty());
+        let top = |f: &SharedFieldState| {
+            f32::from_le_bytes(
+                f.initialization(LOG).unwrap()[0][41..45]
+                    .try_into()
+                    .unwrap(),
+            )
+        };
+        let upper = top(&f);
+        step(&mut e, &mut f, &p, now + 1100);
+        assert!(top(&f) < upper);
+        assert!(f.raven_lift().is_none());
+        step(&mut e, &mut f, &p, now + 8200);
+        assert!(f.initialization(LOG).unwrap().is_empty());
         step(&mut e, &mut f, &p, deadline);
         assert!(f.initialization(GUID).unwrap().is_empty());
         p.known_npcs = Some(BTreeSet::from([QUEEN]));

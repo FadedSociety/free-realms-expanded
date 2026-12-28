@@ -134,9 +134,9 @@ impl EncounterEngine {
 
     pub(crate) const RAVEN_CHEST_NAME: i32 = 156_971;
 
-    /// A personal AddNpc and use cursor, never a shared field actor. (R) Use
-    /// the treasure model and held-open pose from fight 13050, already open
-    /// as the player approaches in tS0B1efkBss.
+    /// tS0B1efkBss 124–140: open gold chest with blue bands. Model 151's
+    /// Default2 is sg_treasure_chest_02.dds; Default1 is the brown chest.
+    /// The prop and the use cursor belong only to this participant.
     pub(crate) fn place_raven_chest(&mut self, death_ms: u64, out: &mut EncounterOutcome) {
         let owner = self.me();
         if owner == 0 || self.active() || self.in_rehearsal() {
@@ -149,6 +149,7 @@ impl EncounterEngine {
             actor_id: guid,
             name_string_id: Self::RAVEN_CHEST_NAME,
             model_id: 151,
+            texture_alias: "Default2".into(),
             position: [x, y, z, 1.],
             rotation: [0., 0., 1., 0.],
             animation_id: 1301,

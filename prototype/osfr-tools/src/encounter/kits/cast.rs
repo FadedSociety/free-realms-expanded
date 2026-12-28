@@ -79,7 +79,7 @@ impl EncounterEngine {
     }
 
     pub(crate) fn run_speed_factor(&self) -> f32 {
-        self.skills.kit.passive.speed
+        self.skills.kit.passive.speed * self.skills.kit.book.speed(ME)
     }
 
     pub(in crate::encounter) fn refresh_passives(&mut self) {

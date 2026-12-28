@@ -15,6 +15,16 @@
     }
   ],
   "attacks": {
+    "highroad_pike": {
+      "kind": "melee", "reach": 3, "hit": 1, "interval_ms": 1800, "animation": 1001, "effect": 5409,
+      "note": "4474 bixie_m_elite_guard_gloamed.adr binds com_h2h_attack_01 to bixie_warrior_com_1hs_attack_01 with weapon_trail and ap_contact at 0.5083 s. (R) First swing, normal impact, reach, strength and recovery."
+    },
+    "highroad_honey": {
+      "kind": "lob", "range": 8, "radius": 1, "hit": 0.5, "interval_ms": 2300,
+      "animation": 1114, "wire": "4627", "projectile_effect": 5609, "effect": 16979,
+      "riders": [{"status": "bugawug_honey", "ms": 0}],
+      "note": "Global.Text 5101236–37: Bugawug Honey, minor damage, slower movement and weaker attacks. 4473 bixie_f_mage_gloamed.adr com_cast_04 triggers bixie_gloamed-weapon_mage_attack, ap_contact at 0.8439 s. tS0B1efkBss 127–134s: a violet ball travels from the Magus at the chest. (R) Cast choice, PRJ_mana-ball_purple_1 5609 and honey_drip 16979, short range, half hit and cadence. One field target."
+    },
     "raven_rake": {"kind": "melee", "reach": 4, "hit": 1, "interval_ms": 2000, "animation": 1000, "effect": 17007, "note": "5102141–42: basic scratch. (R) Harpy hand attack with Raven feather hit-flash."},
     "raven_volley": {"kind": "lob", "range": 20, "radius": 1, "hit": 1, "interval_ms": 2000, "animation": 1111, "wire": "4627", "projectile_effect": 16188, "effect": 17007, "note": "5102143–44: moderate range. (R) Harpy cast 01, purple trail, Raven hit-flash."},
     "raven_barrage": {"kind": "lob", "range": 44, "radius": 1, "hit": 1, "interval_ms": 2000, "animation": 1112, "wire": "4627", "projectile_effect": 16188, "effect": 17007, "note": "5102145–46: long range only. (R) Harpy cast 02 with the same projectile. The filmed fire ring is not attributed to the boss."},
