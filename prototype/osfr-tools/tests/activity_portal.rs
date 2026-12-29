@@ -996,6 +996,8 @@ fn shipped_recipes_join_their_live_crafting_rows() {
                 .any(|row| matches!(row.category, 12 | 14 | 21) && u64::from(row.content_id) == *id)
         })
         .count();
-    // The reconstructed recipes (2026-11-07) join live crafting rows too.
-    assert_eq!(joined, 87);
+    // The reconstructed recipes (2026-11-07) join live crafting rows too. Motorsmith Tank Top
+    // now names its own client MiniGameData 1055, which the captured server activity lists
+    // never carried (row 441 is Intrepid Protector Axe's 171), so it has no Games window row.
+    assert_eq!(joined, 86);
 }

@@ -300,6 +300,8 @@ const SELF_IDENTIFYING: [u64; 1] = [9500000206];
 
 /// The bindings already in the two files before T317 (W126): Burglz and Troy Ridewrangler.
 const PRE_EXISTING: [(u64, u32); 2] = [(9500000563, 441432), (9500000639, 441037)];
+/// Briarwood rows another slice bound before T317: Mary and Oakheart.
+const BRIARWOOD_PRE_EXISTING: [(u64, u32); 2] = [(9600000050, 17292), (9500000188, 16581)];
 
 /// T379 (another slice) appended one binding-only repair-guy row to seaside.json;
 /// its own suite pins that row's greeting and transform. The farm-lot Reginald
@@ -802,7 +804,7 @@ fn the_existing_greetings_and_other_regions_are_unchanged() {
             if edited.contains(&npc_id) || APPENDED_BY_OTHER_SLICES.contains(&npc_id) {
                 continue;
             }
-            match PRE_EXISTING.iter().find(|(id, _)| *id == npc_id) {
+            match PRE_EXISTING.iter().chain(BRIARWOOD_PRE_EXISTING.iter()).find(|(id, _)| *id == npc_id) {
                 Some((_, greeting)) => assert_eq!(
                     record["greeting_string_id"].as_u64(),
                     Some(u64::from(*greeting)),

@@ -1804,7 +1804,11 @@ fn staged_state(
 fn restage(game: &mut Gameplay, step: TutorialStep, accepted: bool) {
     let state = game.opening.as_ref().unwrap().state().clone();
     let (state, _, _) = staged_state(state, step, accepted);
-    game.opening = Some(OpeningEngine::load(&reference(), Some(state)).unwrap());
+    let mut opening = OpeningEngine::load(&reference(), Some(state)).unwrap();
+    if let Some(view) = game.npc_visibility.as_ref() {
+        crate::opening_world::share_world_npcs(&mut opening, view);
+    }
+    game.opening = Some(opening);
 }
 
 /// One active opening stage for a tutorial step.

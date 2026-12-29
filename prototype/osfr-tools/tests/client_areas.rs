@@ -229,7 +229,28 @@ fn every_shipped_season_is_active_inside_its_window_and_not_outside() {
             "{name} is missing from client_areas.json"
         );
     }
+    // A season whose event is explicitly not dated (Shrouded Gloam's 2012 sightings are
+    // not an annual schedule) is never active by date; hand toggles still run it.
+    let calendar: serde_json::Value = serde_json::from_slice(
+        &fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("data/content/event_calendar.json"))
+            .unwrap(),
+    )
+    .unwrap();
+    let undated: BTreeSet<String> = calendar["events"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .filter(|event| event["by_date"] == serde_json::Value::Bool(false))
+        .filter_map(|event| event["season"].as_str().map(str::to_owned))
+        .collect();
     for (name, start, end, _) in rows {
+        if undated.contains(&name) {
+            assert!(
+                !areas.is_season_active(&name, window(2026, start, end).0),
+                "{name} is undated"
+            );
+            continue;
+        }
         let active = |time| areas.is_season_active(&name, time);
         // 2028 is a leap year, 2026 is not.
         for year in [2026, 2028] {
@@ -256,40 +277,42 @@ fn a_season_without_client_areas_gates_by_date_and_switches_nothing() {
         !quiet.is_empty(),
         "the evidence seasons have no client areas"
     );
+    // The clock can jump over other boundaries: Halloween ends during Lost
+    // Treasures Month. Expect exactly the area changes of those other seasons.
+    let calendar = shipped();
+    let held = |time| {
+        let mut ids = BTreeSet::from([4173]);
+        for (name, _, _, areas) in &rows {
+            if calendar.is_season_active(name, time) {
+                ids.extend(areas.iter().map(|&id| id as i32));
+            }
+        }
+        ids
+    };
     for (name, start, end, _) in quiet {
         let (first, last) = window(2026, *start, *end);
         let mut areas = shipped();
-        assert!(
-            !areas.is_season_active("Halloween", first),
-            "{name} overlaps Halloween"
-        );
-        // Only the pad is held, in and out of the window.
-        let pad = enables([4173]);
-        assert_eq!(read_all(&areas.world_ready_packets(first)), pad, "{name}");
-        assert_eq!(
-            read_all(&areas.world_ready_packets(last + 60_000)),
-            pad,
-            "{name}"
-        );
-        // Crossing either edge changes no area, so no packet. T775: the boundary is still
-        // reported, so seasonal NPCs that are not client areas follow the same clock.
-        assert!(areas.season_changes(first - 60_000).is_empty());
-        assert!(
-            !areas.season_changed(),
-            "{name}: the baseline reports nothing"
-        );
-        assert!(areas.season_changes(first).is_empty(), "{name} opens");
-        assert!(areas.season_changed(), "{name} opens without an area");
-        assert!(areas.season_changes(first + 30_000).is_empty());
-        assert!(
-            !areas.season_changed(),
-            "{name}: the same minute reports once"
-        );
-        assert!(
-            areas.season_changes(last + 60_000).is_empty(),
-            "{name} closes"
-        );
-        assert!(areas.season_changed(), "{name} closes without an area");
+        let mut previous = first - 60_000;
+        let mut before = held(previous);
+        assert!(areas.season_changes(previous).is_empty());
+        assert!(!areas.season_changed(), "{name}: the baseline reports nothing");
+        for time in [first, first + 30_000, last + 60_000] {
+            let after = held(time);
+            assert_eq!(
+                read_all(&areas.world_ready_packets(time)),
+                enables(after.iter().copied()),
+                "{name} at {time}"
+            );
+            let mut expected: Vec<_> = before.difference(&after).map(|&id| (id, false, 0)).collect();
+            expected.extend(enables(after.difference(&before).copied()));
+            assert_eq!(read_all(&areas.season_changes(time)), expected, "{name} at {time}");
+            let changed = rows.iter().any(|(other, ..)| {
+                calendar.is_season_active(other, previous) != calendar.is_season_active(other, time)
+            });
+            assert_eq!(areas.season_changed(), changed, "{name} boundary at {time}");
+            previous = time;
+            before = after;
+        }
     }
 
     // The loader takes an empty list too, whatever the shipped rows are.

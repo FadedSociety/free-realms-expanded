@@ -344,7 +344,9 @@ fn all_twelve_earned_days_open_at_trina_once_even_after_trade_and_relog() {
         journal.quests[&cookie].counts.len(), save.inventory.coins);
     let mut early = load(OPEN - 1, Some(save.clone()));
     everett_quest(&mut early, 2_000);
-    assert_ne!(early.npc_quests.as_ref().unwrap().state().pending_offer, Some(cookie));
+    // The coal trade is continuously repeatable (repeat_hours 0, Fanbyte Snow Days), so
+    // Everett offers it again at once; nothing is granted until the trade is completed.
+    assert_eq!(early.npc_quests.as_ref().unwrap().state().pending_offer, Some(cookie));
     assert_eq!(early.inventory_state(), &save.inventory);
     let mut game = load(OPEN, Some(save));
     let coins = game.inventory_state().coins;

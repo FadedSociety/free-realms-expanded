@@ -1937,10 +1937,11 @@ impl Gameplay {
             // T230: the shared busy table gates a Station Cash order exactly like an activity.
             // P-games-window: an open offer's own advertised bundles may be bought before Go.
             let mut vehicle = None;
-            if matches!(inner[2], 1 | 3) {
+            if matches!(inner[2], 1 | 3)
+                && let Ok(order) = crate::station_cash::decode_order(inner, inner[2] == 1)
+            {
                 use crate::station_cash as sc;
                 let preview = inner[2] == 1;
-                let order = sc::decode_order(inner, preview)?;
                 if let [detail] = order.details.as_slice() {
                     let Ok(purchase) = self.sc_vehicle(detail.bundle_id) else {
                         let id = order.tracking_id;
