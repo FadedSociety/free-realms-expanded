@@ -470,7 +470,8 @@ fn cook_off_tarisa_reward_wells_on_preaccepted_and_offer_reload_paths() {
                 client.game.set_event_clock(Some(gates::OPEN_MS));
                 client.game.set_world_dir(Some(fixture.path().join("live"))).unwrap();
                 let loaded = login(client);
-                assert!(loaded.replies.iter().any(|p| has_family(p, 49, 3, Some(CATASTROPHE))));
+                assert!(!loaded.replies.iter().any(|p| has_family(p, 49, 3, Some(CATASTROPHE))),
+                    "a restored quest must not restart");
                 assert!(!loaded.replies.iter().any(|p| has_family(p, 49, 13, Some(CATASTROPHE))));
             };
             login(&mut client);

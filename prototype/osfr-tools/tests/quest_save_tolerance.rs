@@ -465,12 +465,10 @@ fn more_and_fewer_objectives_reset_active_counters_and_clear_turnin() {
         assert_eq!(engine.progress(1).unwrap().status, QuestStatus::Active);
         assert_eq!(engine.state().pending_turnin, None);
         assert_eq!(engine.state().selected_quest_id, Some(1));
-        assert!(
-            !engine
-                .active_login_packets(&BTreeSet::new())
-                .unwrap()
-                .is_empty()
-        );
+        let mut journal = osfr_tools::startup_selfdata::QuestRecords::default();
+        engine.restore_journal(&mut journal, &BTreeSet::new()).unwrap();
+        assert_eq!(journal.first[0].quest_id(), 1);
+        assert_eq!(journal.first[0].objectives.len(), goals);
         assert!(
             engine
                 .on_event(QuestEvent::CollectItem {
@@ -524,12 +522,9 @@ fn removed_quests_drop_active_state_and_keep_completion_history() {
     assert_eq!(engine.state().pending_offer, None);
     assert_eq!(engine.state().pending_turnin, None);
     assert_eq!(engine.state().selected_quest_id, None);
-    assert!(
-        engine
-            .active_login_packets(&BTreeSet::new())
-            .unwrap()
-            .is_empty()
-    );
+    let mut journal = osfr_tools::startup_selfdata::QuestRecords::default();
+    engine.restore_journal(&mut journal, &BTreeSet::new()).unwrap();
+    assert!(journal.first.is_empty());
     assert!(
         !engine
             .on_event(QuestEvent::CollectItem {
@@ -687,12 +682,9 @@ fn disabled_quests_drop_active_counters_but_preserve_completed_history() {
         }
         assert_eq!(engine.state().pending_turnin, None);
         assert_eq!(engine.state().selected_quest_id, None);
-        assert!(
-            engine
-                .active_login_packets(&BTreeSet::new())
-                .unwrap()
-                .is_empty()
-        );
+        let mut journal = osfr_tools::startup_selfdata::QuestRecords::default();
+        engine.restore_journal(&mut journal, &BTreeSet::new()).unwrap();
+        assert!(journal.first.is_empty());
         assert!(!engine.begin_turnin(3_000_021, 9_000_000_189).changed);
     }
 }

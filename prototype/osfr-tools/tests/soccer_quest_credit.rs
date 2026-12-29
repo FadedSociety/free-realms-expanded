@@ -653,13 +653,8 @@ fn the_credit_survives_a_reconnect() {
         loaded.replies.iter().all(|p| !p.starts_with(&[39, 0, 18])),
         "no replayed result"
     );
-    // World entry rehydrates the saved journal row (the existing login sync);
-    // it carries the saved counter, and nothing new is credited or paid.
-    assert_eq!(
-        objective_updates(&loaded.replies, QUEST),
-        [(1, 1)],
-        "the login sync carries the saved counter"
-    );
+    // The saved counter is in self-data, not a second live goal update on zone entry.
+    assert!(objective_updates(&loaded.replies, QUEST).is_empty());
     assert!(objective_completions(&loaded.replies, QUEST).is_empty());
     assert_eq!(counts(&restored), [1], "the objective survives the save");
     assert_eq!(

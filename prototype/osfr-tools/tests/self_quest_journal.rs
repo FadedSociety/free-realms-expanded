@@ -220,32 +220,27 @@ fn reference_only_session_sends_the_empty_journal() {
 }
 
 #[test]
-fn a_saved_split_quest_comes_back_once_by_49_3_not_in_the_self_data() {
+fn a_saved_split_quest_comes_back_once_alongside_opening_without_a_start_or_progress_replay() {
     let content = opening_content();
     let state = saved(&content, |state| {
+        state["opening"]["stages"]["910001"]["accepted"] = json!(true);
+        state["npc_quests"]["selected_quest_id"] = json!(SPLIT_QUEST);
+        state["npc_quests"]["auto_switch_selected"] = json!(true);
         state["npc_quests"]["quests"][SPLIT_QUEST.to_string()] =
             json!({"status": "active", "counts": [0]});
     });
     let mut gateway = load(&content, Some(state));
     let mut replies = login(&mut gateway);
     let records = parse_self_with_quest_bindings(&replies[7], &[]).quest_records;
-    assert_eq!(
-        ids(&records),
-        Vec::<u32>::new(),
-        "the split quest is not in the span"
-    );
+    assert_eq!(ids(&records), [910001, SPLIT_QUEST]);
+    assert_eq!(tail(&records), (0, SPLIT_QUEST as i32, 1, 10, 30));
+    assert_eq!(records.first[1].prefix[29], 0, "new goal notices must remain enabled");
+    assert_eq!(records.first[1].objectives[0].tail[0], 1);
     replies.extend(gateway.handle(&wrap(&[13, 0])).unwrap().replies);
     replies.extend(gateway.handle(&wrap(&[10, 0])).unwrap().replies);
-    let adds: Vec<_> = replies
-        .iter()
-        .filter(|packet| packet.len() > 7 && packet[..3] == [5, 0, 1])
-        .map(|packet| &packet[7..])
-        .filter(|body| body.len() >= 10 && body[..6] == [49, 0, 3, 0, 0, 0])
-        .map(|body| u32::from_le_bytes(body[6..10].try_into().unwrap()))
-        .collect();
-    assert_eq!(
-        adds,
-        [SPLIT_QUEST],
-        "exactly one 49/3 adds it to the journal"
-    );
+    for body in replies.iter().filter(|p| p.starts_with(&[5, 0, 1])).map(|p| &p[7..]) {
+        if body.len() >= 10 && body[..2] == [49, 0] && body[6..10] == SPLIT_QUEST.to_le_bytes() {
+            assert!(!matches!(body[2], 3 | 8 | 9 | 10), "replayed a saved event: {}", body[2]);
+        }
+    }
 }

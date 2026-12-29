@@ -70,9 +70,8 @@ impl Gameplay {
         self.register_breadcrumb_crosswalk(crosswalk);
         self.job_browser_packet = job_browser.packet;
         self.refresh_npc_quest_eligibility(current_unix_seconds());
-        // Bind is the load-time level-change notification. The login packet sync
-        // (`append_npc_quest_login_sync`) rebuilds the 49/3 + completion frames from
-        // this committed state, so dropping the staging outcome here loses nothing.
+        // Bind is the load-time level-change notification. The self-data journal
+        // is built from this committed state, so the staging outcome isn't replayed.
         // The sync also re-arms session-only client-objective registrations
         // (45/6, 45/10, 45/11), whose packets would be dropped with it; keep the
         // session's view of them and let the login/`handle_in_world` sync send them.
@@ -654,20 +653,12 @@ impl Gameplay {
         let Some(engine) = self.npc_quests.as_mut() else {
             return Ok(());
         };
-        let mut opening_ids = BTreeSet::new();
-        if let Some(opening) = &self.opening {
-            // The self-data journal selects its first unrewarded entry. A saved
-            // regional selection takes precedence over that default on relog.
-            if engine.state().selected_quest_id.is_none() {
-                self.opening_focus = opening.stages().iter()
-                    .find(|stage| opening.tracking(stage.id))
-                    .filter(|stage| stage.id == crate::opening::JOB_CENTER)
-                    .map(|stage| stage.id);
-            }
-            opening_ids.extend(opening.stages().iter().map(|stage| stage.id));
+        if let Some(opening) = &self.opening && engine.state().selected_quest_id.is_none() {
+            self.opening_focus = opening.stages().iter()
+                .find(|stage| opening.tracking(stage.id))
+                .filter(|stage| stage.id == crate::opening::JOB_CENTER)
+                .map(|stage| stage.id);
         }
-        out.replies
-            .extend(engine.active_login_packets(&opening_ids)?);
         engine.recover_acceptance(|id, grant| {
             super::crafting::give_quest_supplies(
                 grant, &mut self.inventory, &mut self.learned_recipes, &self.recipe_catalog, out,
@@ -684,12 +675,9 @@ impl Gameplay {
         Ok(())
     }
 
-    /// The login self-data quest journal (`00940c60`): this character's own quests, never
-    /// the captured character's. Opening content owns it when loaded (its accepted,
-    /// unrewarded stages); otherwise the captured records of the local quests the character
-    /// holds (1617, with its bound counter); with no gameplay, none. Split quests stay out:
-    /// `append_npc_quest_login_sync` adds them with 49/3, and the client inserts without a
-    /// duplicate check (`009225d0` -> `008e9330`), so listing them here would show them twice.
+    /// The login journal (`00940c60`) holds this character's opening or local
+    /// quests and active regional quests. The client inserts without deduplication
+    /// (`009225d0` -> `008e9330`); no second list of 49/3 adds on world entry.
     pub fn write_self_quests(
         game: Option<&Self>,
         data: &mut crate::startup_selfdata::SelfData,
@@ -700,14 +688,21 @@ impl Gameplay {
             return Ok(());
         };
         data.quests = game.quests.state().clone();
+        let mut excluded = BTreeSet::new();
         if let (Some(journal), Some(opening)) = (&game.journal, &game.opening) {
             replace_quest_journal(data, &journal.journal(&opening.journal_entries())?)?;
-            return Ok(());
+            excluded.extend(opening.stages().iter().map(|stage| stage.id));
+        } else {
+            let quests = &game.quests.state().quests;
+            let completed = quests.values().filter(|quest| quest.rewarded).count() as i32;
+            let own = |id| quests.get(&id).is_some_and(|q| q.accepted && !q.rewarded);
+            retain_quests(data, own, completed)?;
+            excluded.extend(data.quest_records.first.iter().map(|row| row.quest_id()));
         }
-        let quests = &game.quests.state().quests;
-        let completed = quests.values().filter(|quest| quest.rewarded).count() as i32;
-        let own = |id| quests.get(&id).is_some_and(|q| q.accepted && !q.rewarded);
-        retain_quests(data, own, completed)
+        if let Some(engine) = &game.npc_quests {
+            engine.restore_journal(&mut data.quest_records, &excluded)?;
+        }
+        Ok(())
     }
 }
 

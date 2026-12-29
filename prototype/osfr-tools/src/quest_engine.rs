@@ -11,7 +11,9 @@ use crate::{
     rewards::{
         self, GrantFailure, ItemGrant, RewardBundleRow, RewardDisplay, RewardGrant, RewardState,
     },
-    startup_messages, startup_world,
+    startup_messages,
+    startup_selfdata::{QuestFirstRecord, QuestObjectiveRecord, QuestRecords, RewardBundle, write_quest_record},
+    startup_world,
 };
 use serde::{Deserialize, Serialize, de::DeserializeOwned};
 use serde_json::Value;
@@ -2373,148 +2375,70 @@ impl QuestEngine {
     /// Locale fields absent from this content set and reward display rows use
     /// zero/empty placeholders (R); authoritative reward grants remain typed.
     pub fn quest_add_packet(&self, quest_id: u32) -> io::Result<Vec<u8>> {
-        self.quest_record(quest_id, false)
-    }
-
-    /// `suppress_banner` is the record's SuppressStartBanner byte (+36; Sanctuary's
-    /// `ClientQuest`): the 49/3 handler (`00c7cd40` case 3) shows "Quest Started!" through
-    /// `NotifyQuestStarted` (`00a92680`) only while it is 0, so a quest the player already holds
-    /// is restored at login with it set.
-    fn quest_record(&self, quest_id: u32, suppress_banner: bool) -> io::Result<Vec<u8>> {
-        let definition = self
-            .definitions
-            .get(&quest_id)
-            .ok_or_else(|| invalid("unknown quest add definition"))?;
-        let progress = self
-            .state
-            .quests
-            .get(&quest_id)
-            .ok_or_else(|| invalid("quest add has no saved progress"))?;
         let mut bytes = header49(3);
-        put_i32(
-            &mut bytes,
-            quest_id
-                .try_into()
-                .map_err(|_| invalid("quest id exceeds i32"))?,
-        );
-        put_i32(&mut bytes, definition.reward.display.name_id);
-        let summary = self.split_locale_fields.get(&quest_id)
-            .and_then(|fields| fields.journal_description_string_id)
-            .unwrap_or(0)
-            .try_into()
-            .map_err(|_| invalid("journal description exceeds i32"))?;
-        // 00baf490 localizes record +8 and +12 separately. 00cf7cd0 exposes them
-        // as QuestDescription (journal, column 2) and HelperText (tracker, column 10).
-        put_i32(&mut bytes, summary);
-        put_i32(&mut bytes, summary);
-        bytes.push(0);
-        bytes.extend(0i64.to_le_bytes());
-        put_i32(&mut bytes, 0);
-        bytes.push(u8::from(suppress_banner));
-        bytes.extend(0.0f32.to_le_bytes());
-        bytes.extend([0; 69]);
-        let indices = definition.journal_indices();
-        put_i32(&mut bytes, indices.len() as i32);
-        // (R) A goal without authored text shows the quest description, else its title.
-        let fallback_text = self
-            .description_string_id(quest_id)
-            .or(self.title_string_id(quest_id))
-            .unwrap_or(0);
-        for index in indices {
-            let (id, current, required) = definition.journal_goal(index, &progress.counts);
-            let text = self
-                .objective_text
-                .get(&(quest_id, id))
-                .copied()
-                .unwrap_or(fallback_text);
-            // Key, definition id, name and description locale ids (`008fd770`). The client
-            // rekeys objectives by definition id (`00baf380` -> `00bab950`) and 49/8/9/10 find
-            // them by it (`00c7a910`), so it is the objective id. The helper's goal line is
-            // the name (`00cf7fd0` column 0; id 0 prints "<STRING 0 NOT FOUND>"); description
-            // repeats it (R), as the opening journal's goal labels do.
-            for value in [id, id, text, text] {
-                put_i32(
-                    &mut bytes,
-                    value
-                        .try_into()
-                        .map_err(|_| invalid("objective id exceeds i32"))?,
-                );
-            }
-            bytes.push(0);
-            bytes.extend([0; 69]);
-            for value in [0, current, required, 0] {
-                put_i32(
-                    &mut bytes,
-                    value
-                        .try_into()
-                        .map_err(|_| invalid("objective count exceeds i32"))?,
-                );
-            }
-            bytes.push(0);
-            put_i32(&mut bytes, 0);
-        }
-        put_i32(&mut bytes, 0);
-        bytes.push(0);
-        bytes.push(0);
+        write_quest_record(&mut bytes, &self.quest_record(quest_id, false)?)?;
         bytes.push(u8::from(self.state.selected_quest_id == Some(quest_id)));
         Ok(bytes)
     }
 
-    /// Rehydrate every active regional record using the accept-path QuestAdd and objective wire
-    /// sequence. `excluded` contains opening IDs, whose journal owns their login synchronization.
-    pub fn active_login_packets(&self, excluded: &BTreeSet<u32>) -> io::Result<Vec<Vec<u8>>> {
-        let active: Vec<u32> = self
-            .state
-            .quests
-            .iter()
-            .filter_map(|(&id, progress)| {
-                (progress.status == QuestStatus::Active && !excluded.contains(&id)).then_some(id)
-            })
-            .collect();
-        let mut packets = Vec::new();
-        for quest_id in active {
-            let (Some(definition), Some(progress)) = (
-                self.definitions.get(&quest_id),
-                self.state.quests.get(&quest_id),
-            ) else {
-                return Err(invalid("unknown quest add definition"));
-            };
-            packets.push(self.quest_record(quest_id, true)?);
-
-            for activation in definition.activations(&progress.counts, 0) {
-                packets.push(activation.encode_exact()
-                    .ok_or_else(|| invalid("quest objective activation cannot be encoded"))?);
+    fn quest_record(&self, quest_id: u32, restoring: bool) -> io::Result<QuestFirstRecord> {
+        let definition = self.definitions.get(&quest_id).ok_or_else(|| invalid("unknown quest definition"))?;
+        let counts = &self.state.quests.get(&quest_id).ok_or_else(|| invalid("quest has no saved progress"))?.counts;
+        let word = |value: u32| i32::try_from(value).map(i32::to_le_bytes)
+            .map_err(|_| invalid("quest field exceeds i32"));
+        let empty_reward = || RewardBundle {
+            success: 0, fixed_fields: [0; 60], entries: Vec::new(), trailing_value: 0,
+        };
+        let mut prefix = [0; 34];
+        prefix[..4].copy_from_slice(&word(quest_id)?);
+        prefix[4..8].copy_from_slice(&definition.reward.display.name_id.to_le_bytes());
+        // 00cf7cd0: journal description and tracker helper text.
+        let summary = word(self.split_locale_fields.get(&quest_id)
+            .and_then(|fields| fields.journal_description_string_id).unwrap_or(0))?;
+        prefix[8..12].copy_from_slice(&summary);
+        prefix[12..16].copy_from_slice(&summary);
+        if restoring {
+            prefix[30..34].copy_from_slice(&overall_progress(definition, counts).to_le_bytes());
+        }
+        let indices = definition.journal_indices();
+        let stage = if restoring { definition.stage(counts) } else { 0..0 };
+        let mut objectives = Vec::with_capacity(indices.len());
+        let fallback_text = self.description_string_id(quest_id).or(self.title_string_id(quest_id)).unwrap_or(0);
+        for index in indices {
+            let (id, current, required) = definition.journal_goal(index, counts);
+            let text = word(self.objective_text.get(&(quest_id, id)).copied().unwrap_or(fallback_text))?;
+            // The client rekeys by definition id (00baf380); the helper uses the name (00cf7fd0).
+            let mut prefix = [0; 13];
+            prefix[..4].copy_from_slice(&word(id)?);
+            prefix[4..8].copy_from_slice(&text);
+            prefix[8..12].copy_from_slice(&text);
+            let mut tail = [0; 21];
+            // A new accept activates goals with 49/8. A snapshot carries their current state.
+            if restoring {
+                tail[0] = if current == required { 2 } else { u8::from(stage.contains(&index)) };
             }
-            for index in definition.journal_indices() {
-                let (objective_id, current, required) = definition.journal_goal(index, &progress.counts);
-                if current == 0 {
-                    continue;
-                }
-                let percent = overall_progress(definition, &progress.counts);
-                packets.push(
-                    QuestMessage::ObjectiveUpdate {
-                        quest_id,
-                        objective_id,
-                        current,
-                        progress: percent,
-                    }
-                    .encode_exact()
-                    .ok_or_else(|| invalid("quest objective progress cannot be encoded"))?,
-                );
-                if current == required {
-                    packets.push(
-                        QuestMessage::ObjectiveComplete {
-                            quest_id,
-                            objective_id,
-                            progress: percent,
-                        }
-                        .encode_exact()
-                        .ok_or_else(|| invalid("quest objective completion cannot be encoded"))?,
-                    );
-                }
+            tail[4..8].copy_from_slice(&word(current)?);
+            tail[8..12].copy_from_slice(&word(required)?);
+            objectives.push(QuestObjectiveRecord { key: id, prefix, reward: empty_reward(), tail });
+        }
+        Ok(QuestFirstRecord { prefix, reward: empty_reward(), objectives, tail: [0; 6] })
+    }
+
+    /// Restore held quests in self-data, never as new 49/3 accepts. The client's
+    /// quest +36 flag (wire prefix[29]) mutes later updates and completions too
+    /// (00c7cd40 cases 9/10), so setting it just to hide a start banner loses progress notices.
+    pub fn restore_journal(&self, journal: &mut QuestRecords, excluded: &BTreeSet<u32>) -> io::Result<()> {
+        for (&id, progress) in &self.state.quests {
+            if progress.status != QuestStatus::Active || excluded.contains(&id) {
+                continue;
+            }
+            journal.first.push(self.quest_record(id, true)?);
+            if self.state.selected_quest_id == Some(id) {
+                journal.first_tail[4..8].copy_from_slice(&id.to_le_bytes());
+                journal.first_tail[8] = u8::from(self.state.auto_switch_selected);
             }
         }
-        Ok(packets)
+        Ok(())
     }
 
     /// The actor that must be visible before the pending 49/13 can open, if one is pending.

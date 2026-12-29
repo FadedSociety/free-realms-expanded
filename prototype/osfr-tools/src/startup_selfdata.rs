@@ -256,7 +256,7 @@ pub struct CollectionKeyedRow {
     pub payload: [u8; 29],
 }
 
-#[derive(Clone, Debug, Eq, PartialEq, Serialize, Deserialize)]
+#[derive(Clone, Debug, Default, Eq, PartialEq, Serialize, Deserialize)]
 pub struct QuestRecords {
     pub first: Vec<QuestFirstRecord>,
     /// (R) Fixed 17-byte tail after the first list.
@@ -897,13 +897,18 @@ fn write_objective_list(out: &mut Vec<u8>, rows: &[QuestObjectiveRecord]) -> io:
     Ok(())
 }
 
+pub(crate) fn write_quest_record(out: &mut Vec<u8>, record: &QuestFirstRecord) -> io::Result<()> {
+    out.extend_from_slice(&record.prefix);
+    write_reward_bundle(out, &record.reward)?;
+    write_objective_list(out, &record.objectives)?;
+    out.extend_from_slice(&record.tail);
+    Ok(())
+}
+
 fn write_quest_records(out: &mut Vec<u8>, records: &QuestRecords) -> io::Result<()> {
     put_len(out, records.first.len(), "too many first-list quests")?;
     for record in &records.first {
-        out.extend_from_slice(&record.prefix);
-        write_reward_bundle(out, &record.reward)?;
-        write_objective_list(out, &record.objectives)?;
-        out.extend_from_slice(&record.tail);
+        write_quest_record(out, record)?;
     }
     out.extend_from_slice(&records.first_tail);
     put_len(out, records.second.len(), "too many second-list quests")?;
