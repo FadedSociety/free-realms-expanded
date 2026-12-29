@@ -105,6 +105,15 @@ impl PirateArena {
         self.return_to.guid
     }
 
+    fn remove_lost_seat(&self, out: &mut Outcome) {
+        if !self.entered {
+            // Terminate the outstanding 41/107 before removing its seat.
+            // The dock card observes the resulting invalid row via its prize list.
+            out.replies.push(crate::encounter::wire::terminate(self.game_id.cast_unsigned(), self.run_id));
+        }
+        out.replies.push(crate::minigame::state_remove_packet(self.run_id, self.game_id));
+    }
+
     /// `packets` for every player who hears the match: this client's own replies when it does, the
     /// others' through the relay.
     fn tell(&mut self, packets: Vec<Vec<u8>>, out: &mut Outcome) {
@@ -750,8 +759,7 @@ impl Gameplay {
         if state == ship_combat::EXITING && !arena.told_exit {
             arena.told_exit = true;
             if arena.waiting_go {
-                // The match went on without this player: the offer closes, and home.
-                out.replies.push(crate::minigame::state_remove_packet(arena.run_id, arena.game_id));
+                arena.remove_lost_seat(out);
                 out.replies.push(chat::system(PIRATES_SEAT_LOST));
             } else {
                 out.replies.push(ship_combat::game_state(ship_combat::EXITING));
@@ -869,7 +877,7 @@ impl Gameplay {
         let me = arena.me();
         if arena.hosted.is_some() && arena.fleet.is_none() {
             // The World no longer has the match: home, as from a quit.
-            out.replies.push(crate::minigame::state_remove_packet(arena.run_id, arena.game_id));
+            arena.remove_lost_seat(&mut out);
             if arena.entered {
                 let back = arena.return_to.clone();
                 out.replies.push(crate::kart_gateway::player_status(back.guid, ship_combat::STATUS_NORMAL));

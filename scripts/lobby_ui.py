@@ -56,6 +56,92 @@ def defer_arena_map(chunk: bytes) -> bytes:
     ))
 
 
+def _dock_offers(chunk: bytes) -> bytes:
+    """Mirror the three MinigameStartScreen edits in lua_probe_overlay on stock Windows Lua 5.1."""
+    # Only the pinned client layout. Keep the nested calendar callbacks intact,
+    # including their debug records. Emit all three splices in one pass.
+    data = memoryview(chunk)
+    parts = []
+    cursor = 0
+
+    def splice(header, pool_size, pool_bytes, children_bytes, at, stop, line, registers, extra, hex_code):
+        nonlocal cursor
+        n = header[-1]
+        base = chunk.index(struct.pack("<III4BI", 0, *header), cursor)
+        code = base + 20
+        pool = code + n * 4
+        children = pool + pool_bytes
+        lines = children + children_bytes
+        locals_at = lines + 4 + n * 4
+        if (struct.unpack_from("<I", data, pool)[0] != pool_size
+                or struct.unpack_from("<I", data, lines)[0] != n):
+            raise ValueError("Unexpected MinigameStartScreen layout")
+
+        guard = bytes.fromhex(hex_code)
+        added = len(guard) // 4
+        delta = added - (stop - at)
+        count = struct.pack("<I", n + delta)
+        parts.extend((data[cursor:base + 15], bytes([registers]), count))
+        if at == 27:  # Show's marketplace branch skips initial card setup.
+            jump = code + 21 * 4
+            if data[jump:jump + 4] != bytes.fromhex("16001480"):
+                raise ValueError("Unexpected MinigameStartScreen.Show branch")
+            parts.extend((data[code:jump], struct.pack("<I", 0x80140016 + (delta << 14))))
+            code = jump + 4
+        parts.extend((data[code:base + 20 + at * 4], guard, data[base + 20 + stop * 4:pool],
+                      struct.pack("<I", pool_size + len(extra)), data[pool + 4:children]))
+        for value in extra:
+            if value is None:
+                parts.append(b"\0")
+            elif isinstance(value, bytes):
+                parts.append(struct.pack("<BI", 4, len(value) + 1) + value + b"\0")
+            else:
+                parts.append(struct.pack("<Bd", 3, value))
+        parts.extend((data[children:lines], count, data[lines + 4:lines + 4 + at * 4],
+                      struct.pack("<I", line) * added, data[lines + 4 + stop * 4:locals_at + 4]))
+        cursor = locals_at + 4
+        for _ in range(struct.unpack_from("<I", data, locals_at)[0]):
+            pos = cursor + 4 + struct.unpack_from("<I", data, cursor)[0]
+            start, finish = struct.unpack_from("<II", data, pos)
+            parts.extend((data[cursor:pos], struct.pack("<II", start + delta if start > at else start,
+                                                       finish + delta)))
+            cursor = pos + 8
+
+    # Show: only a new, live, non-lobby Pirate map may arm this card.
+    splice((43, 136, 0, 2, 0, 11, 194), 77, 1298, 121, 27, 27, 58, 11,
+           (b"dockOfferId", None, b"IsInLobby", b"pcall", 13, b"GetMinigameId", 1032, 1033, 1034),
+           "0980d3a6 85000900 86c05301 9c808000 9a400000 16000580 85001400 c6804f00 "
+           "00010000 9cc08001 9a000000 16800380 1740d401 16000380 05011400 46815400 "
+           "80010000 1cc18001 1a010000 16800180 57c0d402 16c00080 5700d502 16400080 "
+           "1740d502 16000080 094081a6")
+    # Hide: disarm before Pop or a flyout callback can re-enter OnRewardsData.
+    splice((150, 256, 0, 3, 0, 7, 206), 65, 1106, 104, 0, 0, 152, 7,
+           (b"dockOfferId",), "c5c00000 c900d0a0")
+    # OnRewardsData: replace only GetRewardsData; the ordinary Invoke remains.
+    # Return before Invoke on the invalidated, detached movie.
+    splice((652, 658, 0, 1, 0, 6, 14), 8, 145, 4, 3, 5, 655, 11,
+           (b"dockOfferId", b"pcall", b"GetMinigameType", b"GetMinigameId", 13, None, -1, 0,
+            b"m_Enabled", b"visible", b"Ui", b"IsInLobby", b"Context", b"block", b"Client",
+            b"ContextDepth", 1, b"IsCurrent", b"CONTEXT_HIDE", b"ScoreScreen", b"screenShown",
+            b"ActivityPortal", b"isShown", b"MinigameDetail", b"BrowserV2", b"MiniGameStatusHandler",
+            b"dontShowMain", b"Hide", 2, b"currentMiniGameType", b"HUD", b"showMain"),
+           "46c04100 54008000 8b804000 9c400001 86004200 9a000000 16001880 c5400200 "
+           "06814200 40010000 dcc08001 45410200 86c14200 c0010000 5cc18001 da000000 "
+           "16400180 5a010000 16c00080 17004302 16400080 57800003 16001480 09404384 "
+           "da000000 16401380 5a010000 16c01280 17804302 16401280 17804303 16c01180 "
+           "18408087 16401180 c6c14100 d4018003 17c0c303 16401080 c6014400 da010000 "
+           "16800f80 c6414400 da010000 16c00e80 c5810400 c6c1c403 dc818000 da410000 "
+           "16800d80 c5010500 c641c503 da410000 16800c80 c5810500 c6c1c503 1700c603 "
+           "16800b80 c5010500 cb41c603 46824600 dc818001 da010000 16000a80 c5c10600 "
+           "c601c703 da410000 16000980 c5410700 c681c703 da410000 16000880 c5c10700 "
+           "c641c403 da410000 16000780 c5010800 c641c403 da410000 16000680 c5410800 "
+           "c681c803 da410000 16000580 cbc14800 41020900 82020000 dc410002 c5810500 "
+           "c6c1c503 17c0c303 16c00280 c6414400 da410000 16000280 c5410800 c681c803 "
+           "da410000 16000180 c5410800 c981c392 c5810900 cbc1c903 dc410001 1e008000")
+    parts.append(data[cursor:])
+    return b"".join(parts)
+
+
 def flash_sound_commands(chunk: bytes) -> bytes:
     """Route old FR_event sound commands through the client's tracked emitters."""
     # Windows Lua 5.1 leaf functions; equivalent source in lua_probe_overlay.py.
@@ -167,6 +253,7 @@ def build(source: Path, output: Path) -> None:
         if chunk.count(window) != 1:
             raise ValueError("Unexpected Lua 5.1 instruction sequence")
         chunk = chunk.replace(window, window[:4] + bytes.fromhex(after) + window[8:], 1)
+    chunk = _dock_offers(chunk)
     with output.open("xb") as dest:
         dest.write(stable_frame_updates(flash_sound_commands(defer_arena_map(chunk))))
 

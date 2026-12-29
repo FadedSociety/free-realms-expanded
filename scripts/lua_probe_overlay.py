@@ -13,7 +13,7 @@ BRIDGE_SOURCE = Path(__file__).with_name("lua_bridge.lua")
 # The private client built by lobby_ui.py, paired only with its exact source.
 LOBBY_PAIR = (
     "D301F2C4206DB9C2A5714D79B703914763383EDD5918DD2087FCB6E1C661956D",
-    "40FA3A2E23922C7F976544D81CD2A97EBF688DEA14DCA8DA36EB97C530C91F64",
+    "766EA0358B7B2D73C0523FCD9FD9169F1775B13863957FF559DE6FB2D44D4A7C",
 )
 
 
@@ -170,6 +170,51 @@ def validate_lua_probe(package, original_client, lab):
             else:
                 body = b"path)\n        UiSoundHandler:" + command + b"(tonumber(path))"
             source_bytes = source_bytes[:start] + prefix + body + source_bytes[end:]
+        # Match lobby_ui._dock_offers. Pre-Go removal invalidates the active
+        # row and notifies the reward listener, not EncounterCancelled.
+        show = b"        self.visible = true\n        if ActivityPortal.isShown or QuestHandler.isQuestWindowShown then"
+        hide = b"    Hide = function(self, mode, go)\n      FunctionStack:Pop(FunctionStack.WAIT_FOR_SHOW_MAIN)"
+        refresh = b'      self:print("OnRewardsData")\n      self:GetRewardsData()'
+        if any(source_bytes.count(anchor) != 1 for anchor in (show, hide, refresh)):
+            raise ValueError("Lua probe dock card layout changed")
+        source_bytes = source_bytes.replace(show, b"""        self.visible = true
+        self.dockOfferId = nil
+        if not Ui.IsInLobby() then
+          local ok, kind = pcall(self.GetMinigameType, self)
+          if ok and kind == 13 then
+            local found, id = pcall(self.GetMinigameId, self)
+            if found and (id == 1032 or id == 1033 or id == 1034) then
+              self.dockOfferId = id
+            end
+          end
+        end
+        if ActivityPortal.isShown or QuestHandler.isQuestWindowShown then""", 1)
+        source_bytes = source_bytes.replace(hide, b"""    Hide = function(self, mode, go)
+      MinigameStartScreen.dockOfferId = nil
+      FunctionStack:Pop(FunctionStack.WAIT_FOR_SHOW_MAIN)""", 1)
+        source_bytes = source_bytes.replace(refresh, b"""      self:print("OnRewardsData")
+      local oldCount = #self.RewardsData
+      self:GetRewardsData()
+      local offered = self.dockOfferId
+      if offered then
+        local ok, kind = pcall(self.GetMinigameType, self)
+        local found, id = pcall(self.GetMinigameId, self)
+        if not ok or not found or kind ~= 13 or id ~= offered then
+          self.dockOfferId = nil
+          if ok and found and kind == -1 and id == -1 and oldCount > 0 and #self.RewardsData == 0
+              and self.m_Enabled and self.visible and not Ui.IsInLobby() and not Context.block
+              and Client.ContextDepth == 1 and Context:IsCurrent(self.CONTEXT_HIDE)
+              and not ScoreScreen.screenShown and not ActivityPortal.isShown and not MinigameDetail.visible
+              and not BrowserV2.visible and not MiniGameStatusHandler.dontShowMain then
+            self:Hide(2, false)
+            if Client.ContextDepth == 0 and not self.visible and not MiniGameStatusHandler.dontShowMain then
+              MiniGameStatusHandler.currentMiniGameType = -1
+              HUD:showMain()
+            end
+            return
+          end
+        end
+      end""", 1)
         # Match the arena-only branch in lobby_ui.defer_arena_map.
         close = b"          Housing:OnUpdateHousingInstanceInfo()\n        else\n          HUD:showMain()"
         if source_bytes.count(close) != 1:

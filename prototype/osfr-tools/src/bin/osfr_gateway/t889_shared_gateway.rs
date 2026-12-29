@@ -1148,6 +1148,7 @@ fn sail_one_pirates_match<const N: usize>(tag: &str) {
         decline.extend([255; 8]);
         let declined = table.send(friend, &decline, reformed + 2);
         assert!(has(&declined, &[39, 0, 19]));
+        assert!(!has(&declined, &[41, 0, 121, 0]), "a client decline already cancels the offer");
         assert!(!has(&declined, &[31, 0]) && !has(&declined, &[39, 0, 45]));
         assert!(table.server.sessions[&table.keys[friend]].gateway.hosted_table().is_none());
         let offered = offer_at_dock(&mut table, 0, reformed + 3);
@@ -1168,6 +1169,71 @@ fn sail_one_pirates_match<const N: usize>(tag: &str) {
         tick_client(&mut table, 0, reformed + 3_000);
         assert_eq!(balance(&table, 0), replay_balance, "abandoning the replay paid nothing");
         assert!(table.server.world.tables.is_empty());
+
+        // A pending seat closes without manufacturing a start, score or wheel.
+        let again = reformed + 3_100;
+        table.exchange_complete(0, &[13, 0], again);
+        table.exchange_complete(0, &[10, 0], again + 1);
+        assert!(has(&table.send(0, &play, again + 2), &[141, 0, 4, 0]));
+        let formed = again + 2 + u64::from(rules.wait_seconds) * 1000;
+        room_routing::tick(&mut table.server, formed);
+        let deadline = formed + u64::from(content.report_timeout_seconds) * 1000;
+        let pending = [0, friend].map(|index| (index, offer_at_dock(&mut table, index, formed + 1)));
+        let pending = if N == 5 {
+            // The native X sends 26/42 before its 39/6. Local dismissal restores the HUD.
+            let dismissed = table.send(friend, &[26, 0, 42, 0], formed + 2);
+            assert!(has(&dismissed, &[39, 0, 19]) && !has(&dismissed, &[41, 0, 121, 0]));
+            assert!(table.server.sessions[&table.keys[friend]].gateway.hosted_table().is_none());
+            &pending[..1]
+        } else {
+            &pending[..]
+        };
+        for &(index, _) in pending {
+            tick_client(&mut table, index, deadline - 1);
+            let early = table.drain(index, deadline - 1);
+            assert!(!has(&early, &[39, 0, 19]) && !has(&early, &[41, 0, 121, 0]));
+        }
+        for &(index, run) in pending {
+            let paid = balance(&table, index);
+            let start = table.seen[index].iter().find(|p| {
+                p.starts_with(&[41, 0, 107, 0]) && p[8..12] == run.to_le_bytes()
+            }).expect("this offer's encounter");
+            let mut terminate = vec![41, 0, 121, 0];
+            terminate.extend_from_slice(&start[4..12]);
+            terminate.push(0);
+            tick_client(&mut table, index, deadline);
+            let expired = table.drain(index, deadline);
+            let removed = expired.iter().position(|p| p.starts_with(&[39, 0, 19]) && p[3..7] == run.to_le_bytes())
+                .expect("the expired card is removed");
+            assert!(expired[..removed].contains(&terminate), "cancel before removing the pending game");
+            assert_eq!(expired.iter().filter(|p| p.starts_with(&[41, 0, 121, 0])).count(), 1);
+            assert!(!expired.iter().any(|p| matches!(p.as_slice(), [31, 0, ..] | [39, 0, 17 | 18 | 45 | 47, ..])));
+            assert_eq!(balance(&table, index), paid);
+            assert!(table.server.sessions[&table.keys[index]].gateway.hosted_table().is_none());
+        }
+        for &(index, _) in pending {
+            tick_client(&mut table, index, deadline + 100);
+            assert!(!has(&table.drain(index, deadline + 100), &[41, 0, 121, 0]));
+        }
+        let queued = deadline + 200;
+        assert!(has(&table.send(0, &play, queued), &[141, 0, 4, 0]), "can requeue after expiry");
+        let next = queued + u64::from(rules.wait_seconds) * 1000;
+        room_routing::tick(&mut table.server, next);
+        let fresh = offer_at_dock(&mut table, 0, next + 1);
+        let expired_run = pending[0].1;
+        assert_ne!(fresh, expired_run);
+        // Late Go, cancel and removal acknowledgements from the expired card
+        // must neither accept nor close the replacement.
+        replay_go[3..7].copy_from_slice(&expired_run.to_le_bytes());
+        for subtype in [5, 6, 7, 7] {
+            replay_go[2] = subtype;
+            let late = table.send(0, &replay_go, next + u64::from(subtype));
+            assert!(!late.iter().any(|p| matches!(p.as_slice(), [31, 0, ..] | [39, 0, 17 | 19 | 45, ..] | [41, 0, 121, 0, ..])));
+        }
+        replay_go[2] = 5;
+        replay_go[3..7].copy_from_slice(&fresh.to_le_bytes());
+        assert!(has(&table.exchange_complete(0, &replay_go, next + 10), &[31, 0]));
+        assert_eq!(balance(&table, 0), replay_balance);
         return;
     }
     // Leave via the actual client quit path. The last exit must not pay a wheel.

@@ -413,6 +413,31 @@ class DemoTests(unittest.TestCase):
 class ProbeCompositionTests(unittest.TestCase):
     """The disposable copy includes the startup chat repair and the repository bridge."""
 
+    @unittest.skipUnless(LUA and (LAB / "content/lua-probe/lua-probe.json").is_file()
+                         and (LAB / "working/OSFR.Client/OSFR Client/UI/ScriptsBase.bin").is_file(),
+                         "requires Lua 5.1 and the private client probe")
+    def test_only_a_lost_foreground_pirate_offer_releases_the_dock(self):
+        client = LAB / "working/OSFR.Client/OSFR Client"
+        with tempfile.TemporaryDirectory() as folder:
+            built = Path(folder) / lua_probe_overlay.BASE
+            built.parent.mkdir()
+            load_script("lobby_ui.py").build(client / lua_probe_overlay.BASE, built)
+            source = lua_probe_overlay.validate_lua_probe(
+                LAB / "content/lua-probe", folder, LAB)["run_source"]
+        card = source.index(b"  MinigameStartScreen = {")
+
+        def methods(first, following):
+            start = source.index(b"    " + first + b" = function(", card)
+            return source[start:source.index(b"    " + following + b" = function(", start)]
+
+        harness = b"MinigameStartScreen = {\n" + b"".join((
+            methods(b"Show", b"OnResize"), methods(b"Hide", b"OnMarketClosed"),
+            methods(b"GetMinigameId", b"GetLeaderboardId"), methods(b"GetMinigameType", b"GetMinigameName"),
+            methods(b"GetRewardsData", b"GetCurrentJobIcon"), methods(b"OnRewardsData", b"PopulateRewards"),
+        )) + b"}\n" + (ROOT / "tests/fixtures/dock_offer.lua").read_bytes()
+        result = subprocess.run([LUA, "-"], input=harness, capture_output=True, timeout=5)
+        self.assertEqual(result.returncode, 0, result.stderr)
+
     def test_the_bridge_is_appended_after_the_probe(self):
         base = b"-- probe\nprobe.loaded\n"
         bridge = BRIDGE_LUA.read_bytes()
