@@ -1727,9 +1727,12 @@ impl CoinShop {
             if let Some(quote) = self.quote_override(id) {
                 quote.write(&mut row);
             }
-            // A late 165/2 or 165/8 refresh must not overwrite the Worth just
-            // advertised by the open merchant with the catalogue default.
-            if self.open_stock.contains(&id) && let Some(worth) = self.sell_worth_override(id) {
+            // Buy and Sell share a definition cache. A late 165/2 or 165/8
+            // must preserve Worth even for owned items not on this shelf.
+            if (self.open_stock.contains(&id)
+                || self.inventory.state().items.iter().any(|item| item.definition_id == id))
+                && let Some(worth) = self.sell_worth_override(id)
+            {
                 crate::inventory::set_resell_value(&mut row, worth)
                     .ok_or_else(|| invalid("invalid merchant resale value"))?;
             }
