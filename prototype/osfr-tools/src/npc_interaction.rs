@@ -1764,6 +1764,12 @@ impl NpcInteraction {
                     continue;
                 }
             }
+            if id == crate::world_challenge::PACKAGE_RECOVERY {
+                options.retain(|(action, _)| !matches!(action, NpcAction::Talk));
+                if !crate::world_challenge::package_unlocked(quests) {
+                    continue;
+                }
+            }
             if id == crate::world_challenge::BIXIE_BUD_BLITZ {
                 options.retain(|(action, _)| !matches!(action, NpcAction::Talk));
                 if !crate::world_challenge::blitz_unlocked(quests) {

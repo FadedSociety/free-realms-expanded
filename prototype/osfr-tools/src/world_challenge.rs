@@ -66,6 +66,14 @@ pub(crate) fn summit_unlocked(quests: Option<&crate::quest_engine::QuestEngine>)
     quests.is_some_and(|q| summit_travel(q) || q.eligibility().member && q.quest_wants_minigame(SUMMIT_QUEST, SHOOSHBOOMING))
 }
 
+/// Fanbyte, Package Recovery!: obtain Jonelle's quest to unlock the bag, then replay anytime.
+pub(crate) const PACKAGE_RECOVERY: u32 = 538;
+pub(crate) const PACKAGE_QUEST: u32 = 3_050_008;
+
+pub(crate) fn package_unlocked(quests: Option<&crate::quest_engine::QuestEngine>) -> bool {
+    crate::world::QuestGate::Since { since_accepted: PACKAGE_QUEST }.open(quests)
+}
+
 /// The keg stays playable after the Postman has handed in Bixie Buds.
 pub(crate) const BIXIE_BUD_BLITZ: u32 = 243;
 

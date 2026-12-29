@@ -347,12 +347,14 @@ impl Gameplay {
         // At most one reward-denial line (T382). `quest.messages` stays unspoken: the client
         // writes its own progress and completion text from 49/9 (0x00a931b0) and 49/4
         // (0x00a928b0), and split titles are only `Quest <id>` placeholders.
-        if let Some(line) = quest
-            .denial
-            .as_ref()
-            .and_then(crate::quest_engine::QuestDenial::message)
-        {
-            out.replies.push(chat::system(line));
+        if let Some(denial) = &quest.denial && let Some(line) = denial.message() {
+            // Stuff shows no capacity. Older characters can be several stacks over the limit.
+            out.replies.push(if *denial == crate::quest_engine::QuestDenial::NeedSpace {
+                let shown = self.inventory.state().bag_stacks();
+                chat::system(&format!("{shown}/{} stacks. {line}", crate::inventory::BAG_STACKS))
+            } else {
+                chat::system(line)
+            });
         }
         // Abandonment and completing the collect step both retire unclaimed
         // personal drops. This also covers credit earned outside a pickup.

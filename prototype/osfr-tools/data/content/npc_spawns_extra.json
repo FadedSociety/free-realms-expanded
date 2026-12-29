@@ -46132,7 +46132,10 @@
         }
       ],
       "position_w": null,
-      "content_key": 9500004075
+      "content_key": 9500004075,
+      "quest_gate": {
+        "since_accepted": 3050008
+      }
     },
     {
       "spawn_guid": 100000004097,

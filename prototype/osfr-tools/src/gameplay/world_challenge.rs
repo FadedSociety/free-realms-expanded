@@ -190,6 +190,9 @@ impl Gameplay {
             return self.game_rules.membership.is_active_at(current_unix_seconds())
                 && world_challenge::summit_unlocked(self.npc_quests.as_ref());
         }
+        if id == world_challenge::PACKAGE_RECOVERY {
+            return world_challenge::package_unlocked(self.npc_quests.as_ref());
+        }
         if id == world_challenge::BIXIE_BUD_BLITZ {
             return world_challenge::blitz_unlocked(self.npc_quests.as_ref());
         }
@@ -431,7 +434,7 @@ impl Gameplay {
     fn quest_course_interrupted(&self, offered: Offered, character: &CharacterState) -> bool {
         matches!(offered.id, world_challenge::MASTERLESS_NINJA | world_challenge::LIVE_BAIT
             | world_challenge::SHOOSHBOOMING | world_challenge::MISSING_SOCCER_BALLS
-            | world_challenge::GUEST_OF_HONOR)
+            | world_challenge::GUEST_OF_HONOR | world_challenge::PACKAGE_RECOVERY)
             && self.world_challenge.playing()
             && (offered.zone != character.zone_id || !self.challenge_still_available(offered))
     }

@@ -824,6 +824,72 @@ fn toolbar(replies: &[Vec<u8>]) -> &[u8] {
     replies.iter().rev().find(|p| p.starts_with(&[36, 0, 5, 0])).expect("job toolbar")
 }
 
+const MAILBAG: u64 = 100_000_004_095;
+
+// The stump-side X prompt used to select the nearer bag instead of Jonelle, even
+// before her hand-in. Exercise the real Talk, Thanks and Yes rather than a game stub.
+fn prepare_package(game: &mut Gameplay, row: &Challenge) {
+    const JONELLE: u64 = 9_000_000_120;
+    let player = where_is(game, row.giver);
+    // The opening-only reference lacks the Delivery Derailed reward shard.
+    let release = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    game.inventory = crate::inventory::Inventory::load(&release, None).unwrap();
+    game.profiles.as_mut().unwrap().unlock(45).unwrap();
+    game.profiles.as_mut().unwrap().activate(45).unwrap();
+    game.saved_npc_quests = Some(serde_json::from_value(serde_json::json!({
+        "version": 1, "character_id": player.guid, "auto_switch_selected": false,
+        "quests": {"3050007": {"status": "active", "counts": [0]}}
+    })).unwrap());
+    game.bind_npc_quest_catalogue(&crate::content::bundled_content(), player.guid).unwrap();
+    game.open_quests_directly();
+    game.update_npc_visibility(&player).unwrap();
+    let visible = game.npc_table().unwrap().visible();
+    assert!(visible.contains(&JONELLE) && !visible.contains(&MAILBAG));
+    let early = send(game, &player, &click(MAILBAG), T0 - 100);
+    assert!(find(&early.replies, &[26, 0, 9, 0]).is_none());
+    let (_, talk) = choose_challenge(game, JONELLE, 3300, T0 - 90);
+    assert!(find(&talk.replies, &[49, 0, 13, 0]).is_some());
+    let mut thanks = vec![49, 0, 14, 0, 0, 0];
+    thanks.extend(3_050_007_u32.to_le_bytes());
+    let paid = send(game, &player, &thanks, T0 - 80);
+    assert!(game.inventory.state().items.iter().any(|i| i.definition_id == 10856 && i.count == 1));
+    let next = find(&paid.replies, &[49, 0, 1, 0]).expect("Package Recovery offer");
+    assert_eq!(crate::le::u32(next, 6), Some(world_challenge::PACKAGE_QUEST));
+    assert!(!game.npc_table().unwrap().visible().contains(&MAILBAG));
+    assert!(!game.challenge_available(row.id), "offered is not accepted");
+    let mut accept = vec![49, 0, 2, 0, 0, 0];
+    accept.extend(world_challenge::PACKAGE_QUEST.to_le_bytes());
+    accept.push(1);
+    let accepted = send(game, &player, &accept, T0 - 70);
+    assert!(spawns(&accepted.replies).iter().any(|n| n.actor_id == MAILBAG));
+}
+
+#[test]
+fn package_recovery_rechecks_abandonment_at_go_and_allows_completed_replays() {
+    let mut game = game();
+    let row = shipped_row(&game, world_challenge::PACKAGE_RECOVERY);
+    let mut first = game.clone();
+    prepare_package(&mut first, &row);
+    let (at, instance, _) = offer(&mut first, row.giver, row.name_id, T0);
+    let mut abandon = vec![26, 0, 23, 0];
+    abandon.extend(world_challenge::PACKAGE_QUEST.to_le_bytes());
+    send(&mut first, &at, &abandon, T0 + 2);
+    assert!(!first.npc_table().unwrap().visible().contains(&MAILBAG));
+    let stale = send(&mut first, &at, &lifecycle(5, instance), T0 + 3);
+    assert!(find(&stale.replies, &[47, 0, 10]).is_none());
+    assert!(!first.world_challenge.is_active());
+
+    game.saved_npc_quests = Some(serde_json::from_value(serde_json::json!({
+        "version": 1, "character_id": at.guid, "auto_switch_selected": false,
+        "quests": {"3050007": {"status": "completed", "counts": [1]},
+                   "3050008": {"status": "completed", "counts": [1, 1, 1]}}
+    })).unwrap());
+    game.bind_npc_quest_catalogue(&crate::content::bundled_content(), at.guid).unwrap();
+    let (_, instance, _) = offer(&mut game, row.giver, row.name_id, T0 + 10);
+    let replay = send(&mut game, &at, &lifecycle(5, instance), T0 + 20);
+    assert!(find(&replay.replies, &[47, 0, 10]).is_some());
+}
+
 /// Follow the actors in the actual Go/stage packets, not the planner's internal list.
 /// The beach buckets have their own quest prerequisites and prop route in zone_quests_seaside.
 #[test]
@@ -844,6 +910,10 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
             profiles.select(11, &game.inventory).unwrap();
             assert!(!game.challenge_available(row.id), "missing the mayor's list");
         }
+        let package = row.id == world_challenge::PACKAGE_RECOVERY;
+        if package {
+            prepare_package(&mut game, row);
+        }
         let job = game.challenge_profile(row);
         game.profiles.as_mut().unwrap().unlock(job).unwrap();
         let guest = row.id == world_challenge::GUEST_OF_HONOR;
@@ -852,7 +922,7 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
         }
         if guest {
             prepare_guest(&mut game, row);
-        } else {
+        } else if !package {
             install(&mut game, ObjectiveKind::FinishMinigame { minigame_id: row.id }, 1);
         }
         if row.id == world_challenge::SHOOSHBOOMING {
@@ -880,6 +950,8 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
                 assert_eq!(quests.progress(GUEST_QUEST).unwrap().counts, [1, 1, won, 0, 0]);
                 assert_eq!(toolbar(&out.replies), toolbar(original), "restore the job bar on exit");
                 assert_eq!(toolbar(&g.ability_activation_for(job).unwrap()), toolbar(original));
+            } else if package {
+                assert_eq!(quests.progress(world_challenge::PACKAGE_QUEST).unwrap().counts, [1, won, 0]);
             } else {
                 assert_eq!(quests.progress(1).unwrap().counts, [won]);
             }
