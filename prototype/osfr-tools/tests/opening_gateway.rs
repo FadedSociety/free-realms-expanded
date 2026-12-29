@@ -184,6 +184,12 @@ fn private_all_opening_actions_dungeon_return_and_restarts() {
             .clone();
         move_to(&mut g, giver.position, &mut now);
         story_talk(&mut g, &e, giver.guid, &mut now);
+        // The restart discarded Bartle's chained offer. A new Talk must reopen it.
+        if stage.id == 910012 {
+            assert!(!engine(&g, &content).state().stages[&stage.id].accepted);
+            now += 800;
+            battle::send(&mut g, &battle::quest_reply(stage.id, true), now);
+        }
         for _ in 0..200 {
             let e = engine(&g, &content);
             let progress = &e.state().stages[&stage.id];
@@ -271,6 +277,11 @@ fn private_all_opening_actions_dungeon_return_and_restarts() {
                     .unwrap();
                 move_to(&mut g, actor.position, &mut now);
                 story_talk(&mut g, &e, actor.guid, &mut now);
+                if stage.id == 910011 {
+                    assert!(!engine(&g, &content).state().stages[&stage.id].rewarded);
+                    now += 800;
+                    battle::send(&mut g, &battle::quest_end_reply(stage.id), now);
+                }
                 continue;
             };
             match goal.trigger {
@@ -413,7 +424,13 @@ fn private_all_opening_actions_dungeon_return_and_restarts() {
                         g.tick_at(now).unwrap();
                         move_to(&mut g, fight.exit_spot(), &mut now);
                         now += 100;
-                        g.tick_at(now).unwrap();
+                        let arrived = g.tick_at(now).unwrap();
+                        if fight.place.exit_requires_use {
+                            assert_eq!(battle::won_flag(&arrived.replies), None);
+                            now += 500;
+                            let used = battle::send(&mut g, &battle::interact(fight.guid(None)), now);
+                            assert_eq!(battle::won_flag(&used.replies), Some(1));
+                        }
                     } else {
                         while let Some((enemy, at, _)) = battle::active_enemy(&g) {
                             kill(&mut g, enemy, at, &mut now);

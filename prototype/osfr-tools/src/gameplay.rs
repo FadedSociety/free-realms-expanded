@@ -375,7 +375,7 @@ pub struct Gameplay {
     last_npc_dialogue: Option<(u32, u64, u64, Vec<u8>)>,
     /// Quest offered as a dialog choice: (runtime guid, content key, quest id).
     pending_quest_choice: Option<(u64, u64, u32)>,
-    job_center_panel: Option<southern_wilds::Panel>,
+    opening_panel: Option<southern_wilds::Panel>,
     direct_quests: bool,
     /// T543: this session's open quest conversation, if a Talk started one. Never saved:
     /// a reconnect restarts the step's conversation at its first line.
@@ -1355,7 +1355,7 @@ impl Gameplay {
             npc_interaction,
             last_npc_dialogue: None,
             pending_quest_choice: None,
-            job_center_panel: None,
+            opening_panel: None,
             direct_quests: false,
             quest_conversation: None,
             pending_choice_packets: Vec::new(),
@@ -1760,7 +1760,7 @@ impl Gameplay {
 
     pub fn reset_session(&mut self) {
         self.roast_notice_shown = false;
-        self.job_center_panel = None;
+        self.opening_panel = None;
         self.opening_focus = None;
         self.tracked_pin = crate::quest_journal::Tracker::default();
         self.harley = None;
@@ -2602,7 +2602,7 @@ impl Gameplay {
         if let Some(outcome) = self.handle_collection_coin(inner, character)? {
             return Ok(outcome);
         }
-        if let Some(out) = self.job_center_reply(inner, character)? {
+        if let Some(out) = self.opening_panel_reply(inner, character)? {
             return Ok(out);
         }
         if let Some(outcome) = self.handle_npc_packet(inner, character, now_ms)? {
@@ -4142,6 +4142,9 @@ impl Gameplay {
                     // action. OpeningEngine independently checks job and range.
                     if !selection {
                         out.replies.push(OpeningWorld::menu(&actor));
+                        return Ok(out);
+                    }
+                    if self.show_bartle_panel(guid, &mut out)? {
                         return Ok(out);
                     }
                     if let Some(dialogue) = self.opening()?.job_center_dialogue(guid) {
