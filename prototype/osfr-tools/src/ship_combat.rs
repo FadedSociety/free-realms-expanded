@@ -484,6 +484,9 @@ pub struct Prize {
     pub item_id: i32,
     pub name_id: i32,
     pub icon_id: i32,
+    /// Resolved for this offer from the item catalogue, never an override on the grant.
+    #[serde(skip)]
+    pub icon_tint: i32,
     #[serde(default = "one")]
     pub quantity: u32,
 }
@@ -512,7 +515,7 @@ impl Prize {
     pub fn row(&self) -> crate::rewards::RewardBundleRow {
         let mut body = vec![0]; // hidden
         let quantity = i32::try_from(self.quantity).unwrap_or(i32::MAX);
-        for v in [self.icon_id, 0, self.name_id, quantity, self.item_id, 0, 0, 0] {
+        for v in [self.icon_id, self.icon_tint, self.name_id, quantity, self.item_id, 0, 0, 0] {
             body.extend(v.to_le_bytes());
         }
         body.push(0); // members only
@@ -3135,7 +3138,13 @@ mod tests {
     #[test]
     fn a_wheel_shows_eight_items_and_the_coins_and_comes_round() {
         let content = content();
-        let prize = |id: i32| Prize { item_id: id, name_id: 1000 + id, icon_id: 2000 + id, quantity: 1 };
+        let prize = |id: i32| Prize {
+            item_id: id,
+            name_id: 1000 + id,
+            icon_id: 2000 + id,
+            icon_tint: if id == 1 { 256 } else { 0 },
+            quantity: 1,
+        };
         let place = Arena {
             prizes: (1..=12).map(prize).collect(),
             wheel_coins: 25,
@@ -3165,6 +3174,9 @@ mod tests {
         assert_eq!(entry[..4], 1_u32.to_le_bytes(), "an Item entry");
         let body = &entry[4..];
         assert_eq!(body[1..5], first[0].icon_id.to_le_bytes(), "the icon after the hidden byte");
+        assert_eq!(body[5..9], 256_i32.to_le_bytes(), "the icon's palette ID");
+        let second = &preview[65 + 38 + 4..];
+        assert_eq!(second[5..9], 0_i32.to_le_bytes(), "the next icon stays untinted");
         assert_eq!(body[9..13], first[0].name_id.to_le_bytes(), "the name after the tint");
         assert_eq!(body[13..17], 1_i32.to_le_bytes(), "the quantity");
         assert_eq!(body[17..21], first[0].item_id.to_le_bytes(), "the item");

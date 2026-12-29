@@ -356,9 +356,18 @@ impl Gameplay {
         spec.description_id = ship_combat::OFFER_DESCRIPTION;
         // The offer's Prizes and the wheel after the board: this map's own, the rows the player
         // may wear (a boys' or girls' piece only to that gender, `reward_fits_gender`).
-        let wheel = arena.wheel(seed, |prize| {
+        let mut wheel = arena.wheel(seed, |prize| {
             self.inventory.reward_fits_gender(prize.item_id, self.gender)
         });
+        // RewardPreview.Entries resolves its own tint, not the item's default. Keep the
+        // same icon/tint pair for the offer and the eventual 39/45 landing.
+        for prize in &mut wheel {
+            if let Ok(item) = self.inventory.presentation(prize.item_id)
+                && item.icon_id == prize.icon_id
+            {
+                prize.icon_tint = item.icon_tint;
+            }
+        }
         let coins = if wheel.is_empty() { 0 } else { arena.wheel_coins };
         spec.reward_bundles = ship_combat::wheel_bundles(&wheel, coins);
         // The game's own board comes first. With a wheel, 39/19 then opens the end screen that

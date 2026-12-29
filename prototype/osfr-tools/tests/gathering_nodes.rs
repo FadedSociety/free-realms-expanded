@@ -3458,13 +3458,20 @@ fn pirates_fixture() -> Fixture {
     fixture
 }
 
-/// The client item table's rows: each item's (GenderUsage, MembersOnly), read from the shipped
-/// `item-table.json` by its own column and flag names (GenderUsage 0 anyone, 1 boys, 2 girls).
-fn item_rows() -> std::collections::HashMap<i32, (i64, bool)> {
+#[derive(Clone, Copy)]
+struct PirateItem {
+    gender: i64,
+    members: bool,
+    icon_tint: i32,
+}
+
+/// Read the shipped client table independently of the gameplay inventory.
+fn item_rows() -> std::collections::HashMap<i32, PirateItem> {
     let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release/item-table.json");
     let table: Value = serde_json::from_slice(&fs::read(path).unwrap()).unwrap();
     let column = |name: &str| (table["columns"].as_array().unwrap().iter()).position(|c| c == name);
     let (gender, flags) = (column("GenderUsage").unwrap(), column("Flags").unwrap());
+    let tint = column("IconData.TintId").unwrap();
     let members = (table["flags"].as_array().unwrap().iter())
         .position(|f| f == "MembersOnly")
         .unwrap();
@@ -3472,7 +3479,12 @@ fn item_rows() -> std::collections::HashMap<i32, (i64, bool)> {
         .map(|row| {
             let id = i32::try_from(row[0].as_i64().unwrap()).unwrap();
             let flags = row[1][flags].as_i64().unwrap();
-            (id, (row[1][gender].as_i64().unwrap(), flags >> members & 1 == 1))
+            let item = PirateItem {
+                gender: row[1][gender].as_i64().unwrap(),
+                members: flags >> members & 1 == 1,
+                icon_tint: i32::try_from(row[1][tint].as_i64().unwrap()).unwrap(),
+            };
+            (id, item)
         })
         .collect()
 }
@@ -3486,7 +3498,7 @@ fn item_rows() -> std::collections::HashMap<i32, (i64, bool)> {
 /// entries); no entry and coins stops it on the coin slot after them.
 #[derive(Debug, PartialEq)]
 enum WheelStop {
-    Item { icon_id: i32, name_id: i32, item_id: i32, quantity: i32 },
+    Item { icon_id: i32, icon_tint: i32, name_id: i32, item_id: i32, quantity: i32 },
     Coins(i32),
 }
 
@@ -3505,6 +3517,7 @@ fn wheel_stop(packet: &[u8]) -> WheelStop {
             let body = &bundle[69..69 + 34];
             WheelStop::Item {
                 icon_id: word(body, 1),
+                icon_tint: word(body, 5),
                 name_id: word(body, 9),
                 quantity: word(body, 13),
                 item_id: word(body, 17),
@@ -3593,12 +3606,17 @@ impl PiratesFinish {
     /// The map's prizes the offer's preview lists (each found as its Item entry's type word and
     /// first fields, the `0103c460` order), and the preview's coin field: the bundle's head starts
     /// 65 bytes before its first entry (61 head bytes, then the count).
-    fn shown(&self, map: &osfr_tools::ship_combat::Arena) -> (Vec<i32>, i32) {
+    fn shown(
+        &self,
+        map: &osfr_tools::ship_combat::Arena,
+        rows: &std::collections::HashMap<i32, PirateItem>,
+    ) -> (Vec<i32>, i32) {
         let mut found = Vec::new();
         for prize in &map.prizes {
             let mut entry = 1_u32.to_le_bytes().to_vec();
             entry.push(0);
-            for word in [prize.icon_id, 0, prize.name_id, 1, prize.item_id] {
+            let tint = rows[&prize.item_id].icon_tint;
+            for word in [prize.icon_id, tint, prize.name_id, 1, prize.item_id] {
                 entry.extend(word.to_le_bytes());
             }
             if let Some(at) = self.offer.windows(entry.len()).position(|w| w == entry.as_slice()) {
@@ -3639,23 +3657,24 @@ fn a_finished_pirates_match_spins_its_maps_wheel_for_a_boy_and_a_girl() {
     for gender in [1, 2] {
         let mut run = finish_pirates_match(&fixture, fixture.state(false, true), gender);
         let map = &content.arenas[run.arena];
-        let (shown, coins) = run.shown(map);
-        let wears = |id: &i32| row(*id).0 == 0 || row(*id).0 == i64::from(gender);
+        let (shown, coins) = run.shown(map, &rows);
+        let wears = |id: &i32| row(*id).gender == 0 || row(*id).gender == i64::from(gender);
         let fitting: Vec<i32> = map.prizes.iter().map(|p| p.item_id).filter(wears).collect();
         assert_eq!(shown.len(), fitting.len().min(8), "gender {gender}: eight of the rows they wear");
         assert!(shown.iter().all(wears), "gender {gender}: only their own rows: {shown:?}");
         assert_eq!(coins, map.wheel_coins as i32, "gender {gender}: the Coins slot");
         for id in &shown {
-            let (usage, members) = row(*id);
-            assert!(usage == 0 || !members, "gender {gender}: {id} is a wearable a non-member can wear");
+            let item = row(*id);
+            assert!(item.gender == 0 || !item.members, "gender {gender}: {id} is a wearable a non-member can wear");
         }
         let (result, scores, wheel, close) = (run.packet(18), run.packet(47), run.packet(45), run.packet(19));
         assert_eq!(run.end[result.unwrap()][15], 1, "gender {gender}: status 1 at any place");
         assert!(scores < wheel && wheel < close, "39/47, 39/45, 39/19: {scores:?} {wheel:?} {close:?}");
         let paid = coins_paid(&run);
         match wheel_stop(&run.end[wheel.unwrap()]) {
-            WheelStop::Item { icon_id, name_id, item_id, quantity } => {
+            WheelStop::Item { icon_id, icon_tint, name_id, item_id, quantity } => {
                 assert!(shown.contains(&item_id), "gender {gender}: one of the items shown");
+                assert_eq!(icon_tint, row(item_id).icon_tint, "landing uses the same tint as the preview");
                 let prize = map.prizes.iter().find(|p| p.item_id == item_id).unwrap();
                 assert_eq!((icon_id, name_id, quantity), (prize.icon_id, prize.name_id, 1));
                 assert_eq!(run.owned(item_id), 1, "gender {gender}: the prize is in the bag");
