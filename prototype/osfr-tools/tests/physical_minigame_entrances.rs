@@ -313,6 +313,16 @@ fn atlas_arrivals_face_a_visible_usable_minigame_entrance() {
         let [fx, _, fz] = to.rotation;
         assert!((1.5..=3.5).contains(&dx.hypot(dz)), "{id}: not beside the entrance");
         assert!(dx * fx + dz * fz > 0.99 * dx.hypot(dz), "{id}: facing away");
+        if id == 132 {
+            // A direct click succeeds even when X targets Jolly Roger instead of the book.
+            for other in travel.replies.iter().filter_map(|p| parse_add_npc(p).ok()) {
+                if other.is_interactable != 0 && other.actor_id != npc.actor_id {
+                    let x = other.position[0] - at.position[0];
+                    let z = other.position[2] - at.position[2];
+                    assert!(dx.hypot(dz) < x.hypot(z), "dock prompt stolen by {}", other.actor_id);
+                }
+            }
+        }
         let clicked = interact(&mut game, &at, npc.actor_id, 6_100);
         (npc, clicked)
     };
