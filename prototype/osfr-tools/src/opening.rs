@@ -12,6 +12,7 @@ use std::path::Path;
 pub const JOB_CENTER: u32 = 910016;
 const SPLIT_RELEASE: &str = "c1f5ed3b124bdc35a5b51f56cbe596f83c88efa577242495b02b0421832a4470";
 const UNIFIED_RELEASE: &str = "c658e1658d98ef49568a54276a52aef6f03c1a58a956337ccec54175faa33110";
+const SHOWDOWN_RELEASE: &str = "215bbb1a528d7d9d46eb6f4283d05e6ab0c2ed19e1459b7213bf9d8f5ba1af33";
 
 /// Stock speech IDs in the order observed in yrpmMEqgcL4. A panel response
 /// continues a conversation; only the final response is an opening interaction.
@@ -84,9 +85,11 @@ impl OpeningProgress {
 
 impl OpeningState {
     fn validate_and_migrate(&mut self, content: &OpeningContent, hash: &str) -> io::Result<()> {
-        let split = self.content_sha256 == SPLIT_RELEASE && hash == UNIFIED_RELEASE;
+        // Showdown changes only a future hand-in. Keep paid flags, counts and wallet intact.
+        let split = self.content_sha256 == SPLIT_RELEASE && matches!(hash, UNIFIED_RELEASE | SHOWDOWN_RELEASE);
+        let prior = self.content_sha256 == UNIFIED_RELEASE && hash == SHOWDOWN_RELEASE;
         if self.version != 1
-            || (!split && self.content_sha256 != hash)
+            || (!split && !prior && self.content_sha256 != hash)
             || self.stages.len() != content.stages.len() + usize::from(split)
         {
             return Err(invalid("opening save does not match this content version"));
@@ -125,6 +128,8 @@ impl OpeningState {
             // Only a turned-in epilogue is grandfathered. Other job/hat checks
             // cannot establish a Hide cast or a second conversation.
             job.counts.extend([tail.counts[0], u32::from(tail.completed), u32::from(tail.completed)]);
+        }
+        if split || prior {
             self.content_sha256 = hash.to_owned();
         }
         Ok(())

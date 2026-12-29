@@ -6,6 +6,8 @@
 use super::*;
 use crate::opening::OpeningStage;
 use crate::quest_engine::{QuestProgress, QuestState, QuestStatus};
+#[path = "../../tests/common/content_copy.rs"]
+mod content_copy;
 
 fn shipped() -> PathBuf {
     PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content")
@@ -27,6 +29,78 @@ fn opening_through(stage_id: u32) -> OpeningEngine {
         progress.counts = stage.objectives.iter().map(|g| g.required).collect();
     }
     OpeningEngine::load(&release(), Some(state)).unwrap()
+}
+
+#[test]
+fn showdown_returns_sheila_only_to_the_rescuer_before_bartle_pays_once() {
+    use crate::startup_world::parse_add_npc;
+    use std::collections::BTreeSet;
+    const SHEILA: u64 = 100_000_002_088;
+    const BARTLE: u64 = 9_000_000_021;
+    const PRIOR: &str = "c658e1658d98ef49568a54276a52aef6f03c1a58a956337ccec54175faa33110";
+    // The campaign needs the base encounter and ability files as well as the overlay.
+    let content = std::env::temp_dir().join(format!("osfr-sheila-{}", std::process::id()));
+    std::fs::create_dir(&content).unwrap();
+    content_copy::copy_release(&content);
+    let mut save = Gameplay::load(&content, None).unwrap().state();
+    save.opening = Some(opening_through(910011).state().clone());
+    let load = |state| Gameplay::load(&content, Some(state)).unwrap();
+    let mut game = load(save);
+    let at = CharacterState {
+        guid: 1, zone_id: 0, rotation: [0., 0., 1.],
+        position: game.npc_table().unwrap().actor_position(BARTLE).unwrap(),
+    };
+    let view = |game: &Gameplay| game.shared_npc_view(&at, &[], &BTreeSet::new()).unwrap().0;
+    let talk = |game: &mut Gameplay| {
+        let engine = game.opening_mut().unwrap();
+        engine.set_location_without_events(at.zone_id, at.position).unwrap();
+        let result = engine.on_interaction(BARTLE).unwrap();
+        game.apply_opening(result, &mut Outcome::default()).unwrap();
+    };
+    let before = view(&game);
+    assert!(before.contains(&BARTLE));
+    assert!(!before.contains(&SHEILA));
+    let balance = game.inventory.state().coins;
+    talk(&mut game);
+    assert!(game.opening().unwrap().state().stages[&910011].accepted);
+    let other = game.clone();
+    assert!(!view(&game).contains(&SHEILA));
+    let revision = game.npc_visibility_revision();
+    let kill = game.opening_mut().unwrap().on_event(OpeningEvent::Defeat { definition_id: 920002 }).unwrap();
+    game.apply_opening(kill, &mut Outcome::default()).unwrap();
+    assert_ne!(game.npc_visibility_revision(), revision);
+    let (returned, packets) = game.shared_npc_view(&at, &[], &before).unwrap();
+    assert!(returned.contains(&SHEILA) && !view(&other).contains(&SHEILA));
+    let mut horses = packets.iter().filter(|p| p.starts_with(&[35, 0, 2, 0]))
+        .map(|p| parse_add_npc(p).unwrap()).filter(|p| p.actor_id == SHEILA);
+    let horse = horses.next().unwrap();
+    assert!(horses.next().is_none());
+    assert_eq!((horse.model_id, horse.texture_alias.as_str(), horse.tint_alias.as_str()),
+               (2098, "palomino", "bubblegum"));
+    assert_eq!(game.inventory.state().coins, balance);
+
+    // Old clients may have logged out either side of the report. Do not top up a paid save.
+    let mut pending = game.state();
+    pending.opening.as_mut().unwrap().content_sha256 = PRIOR.into();
+    let mut resumed = load(pending);
+    assert!(view(&resumed).contains(&SHEILA));
+    assert_eq!(resumed.inventory.state().coins, balance);
+    talk(&mut resumed);
+    assert_eq!(resumed.inventory.state().coins, balance + 28);
+    let mut paid = resumed.state();
+    assert!(paid.opening.as_ref().unwrap().stages[&910011].rewarded);
+    assert_ne!(paid.opening.as_ref().unwrap().content_sha256, PRIOR);
+    let mut current = load(paid.clone());
+    assert!(view(&current).contains(&SHEILA));
+    talk(&mut current);
+    assert_eq!(current.inventory.state().coins, balance + 28);
+    paid.opening.as_mut().unwrap().content_sha256 = PRIOR.into();
+    paid.inventory.coins = balance + 25;
+    let mut grandfathered = load(paid);
+    assert!(view(&grandfathered).contains(&SHEILA));
+    talk(&mut grandfathered);
+    assert_eq!(grandfathered.inventory.state().coins, balance + 25);
+    std::fs::remove_dir_all(content).unwrap();
 }
 
 /// Every shipped quest record id whose client title is `title_id` (read from the data).

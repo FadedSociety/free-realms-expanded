@@ -14279,10 +14279,15 @@
         {
           "kind": "legacy-data",
           "evidence": "FreeRealms-Legacy@9e08202 src/Resources/Npcs.json Id=2088 TextureAlias=palomino"
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "JrQj6bJmXhE 8:00 and 6I_I0vxJn7I 6:16, 6:50: pink saddled horse beside Bartle. (R) horse_f.adr bubblegum tint on the palomino coat."
         }
       ],
       "position_w": null,
-      "texture_alias": "palomino"
+      "texture_alias": "palomino",
+      "tint_alias": "bubblegum"
     },
     {
       "spawn_guid": 100000002089,

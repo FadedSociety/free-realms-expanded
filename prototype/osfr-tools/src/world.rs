@@ -259,6 +259,7 @@ impl WalkPose {
     }
 }
 
+const SHEILA: u64 = 100_000_002_088;
 const LITTLE_J: u64 = 9_500_000_699;
 const LIANA: u64 = 100_000_004_356;
 const LIANA_KEY: u64 = 9_500_000_390;
@@ -341,6 +342,7 @@ pub struct NpcVisibility {
     excluded: Arc<HashSet<u64>>,
     quest_gates: Arc<Vec<(u64, QuestGate)>>,
     quest_hidden: BTreeSet<u64>,
+    sheila_missing: bool,
     quest_poses: QuestPoses,
     // As with `visible`, the shared writer tracks its own delivered copy.
     drawn_quest_poses: QuestPoses,
@@ -1482,8 +1484,18 @@ impl NpcVisibility {
         true
     }
 
+    /// JrQj6bJmXhE 5:40 vs 8:00: Sheila is back at the wagon before Bartle pays.
+    /// The opening's `completed` flag waits for that payment, not the defeat of Mac.
+    pub(crate) fn sync_sheila(&mut self, opening: &crate::opening::OpeningEngine) {
+        let missing = opening.state().stages.get(&910011).is_some_and(|p| p.counts != [1]);
+        if self.sheila_missing != missing {
+            self.sheila_missing = missing;
+            self.revision = self.revision.wrapping_add(1);
+        }
+    }
+
     pub(crate) fn quest_hidden(&self, guid: u64) -> bool {
-        self.quest_hidden.contains(&guid)
+        (guid == SHEILA && self.sheila_missing) || self.quest_hidden.contains(&guid)
     }
 
     /// Add every battle spawner as a static actor, with its combat marker (T879).

@@ -1020,6 +1020,9 @@ impl Gameplay {
         if let Some(view) = &mut npc_visibility {
             view.exclude_actor_guids([harley::HARLEY]);
             snowhill_playground::install(view);
+            if let Some(engine) = &opening {
+                view.sync_sheila(engine);
+            }
         }
         let opening_twins = (opening.as_mut().zip(npc_visibility.as_ref()))
             .map_or_else(BTreeSet::new, |(o, v)| crate::opening_world::share_world_npcs(o, v));
@@ -4449,6 +4452,9 @@ impl Gameplay {
             out.changed |= profiles.add_experience(25)?;
             out.replies.extend(profiles.experience_packets(previous_xp));
             self.npc_quest_profiles_changed(out)?;
+        }
+        if result.changed && let (Some(view), Some(opening)) = (&mut self.npc_visibility, &self.opening) {
+            view.sync_sheila(opening);
         }
         out.changed |= self.settle_opening_twins(result.completed_title_ids);
         Ok(())

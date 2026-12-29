@@ -1439,9 +1439,9 @@
       ],
       "ordered": true,
       "original_quest_id": null,
-      "provenance": "Recovered title/story actions; reconstructed reserved quest ID, prerequisites, counts, reward economy and actor bindings. No missing original Quests.json claims.",
+      "provenance": "JrQj6bJmXhE 8:02–8:08 and Fanbyte FR Quest:Cobblestone Showdown: 28 coins from Bartle after defeating Mac. Quest and actor bindings reconstructed.",
       "reward": {
-        "coins": 25,
+        "coins": 28,
         "items": [],
         "stage_id": 910011
       },
