@@ -2356,30 +2356,6 @@
       "show_pickup_effect": true
     },
     {
-      "key": "quest-present-3",
-      "name": "Present",
-      "model_id": 323,
-      "scale": 0.48,
-      "composite_effect_id": 5386,
-      "interact_range": 12,
-      "cursor_id": 17,
-      "placement_y_offset": 0.0,
-      "drop_table": [],
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "name": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "scale": "(R) Pickup-sized footprint based on the client collision mesh; the full scenery model obstructs nearby actors.",
-        "composite_effect_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      },
-      "name_id": 2238
-    },
-    {
       "key": "quest-rabbit",
       "name": "Rabbit",
       "model_id": 403,
@@ -9203,14 +9179,14 @@
       "key": "quest-flower-2",
       "zone_definition_id": 1,
       "node_type": "quest-flower-2",
-      "max_active_nodes": 3,
+      "max_active_nodes": 1,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "max_active_nodes": "(R) One bouquet for Woe is Willie, not several alternative pickups in Snowhill.",
         "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -9234,21 +9210,6 @@
       "zone_definition_id": 1,
       "node_type": "quest-poster",
       "max_active_nodes": 11,
-      "respawn_seconds": 30,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "key": "quest-present-3",
-      "zone_definition_id": 1,
-      "node_type": "quest-present-3",
-      "max_active_nodes": 3,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
@@ -18411,46 +18372,14 @@
       "pool_key": "quest-flower-2",
       "zone_definition_id": 1,
       "position": [
-        284.55,
-        27.15,
-        292.67
+        -379.7,
+        0.7805,
+        -613.4
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 369,
-      "pool_key": "quest-flower-2",
-      "zone_definition_id": 1,
-      "position": [
-        290.09,
-        26.19,
-        288.96
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 370,
-      "pool_key": "quest-flower-2",
-      "zone_definition_id": 1,
-      "position": [
-        296.45,
-        26.4,
-        288.6
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Global.Text 36872 and 141127 name the Pixie Nursery. Open flower bed by Peacepetal; neither the exact spot nor the speaker of 36879 is confirmed.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -18643,54 +18572,6 @@
       "source_tag": "reconstructed",
       "source_tags": {
         "position": "(R) moved 4.0 m from [-2097.48, -33.17, 1133.16]: the old spot was in water; the editor probes find open ground here: terrain y -33.05, 0.46 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 41 walkable cells joined to it (2026-11-09)",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 385,
-      "pool_key": "quest-present-3",
-      "zone_definition_id": 1,
-      "position": [
-        296.09,
-        27.69,
-        294.96
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 386,
-      "pool_key": "quest-present-3",
-      "zone_definition_id": 1,
-      "position": [
-        292.39,
-        27.69,
-        300.51
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 387,
-      "pool_key": "quest-present-3",
-      "zone_definition_id": 1,
-      "position": [
-        279.85,
-        27.28,
-        295.6
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) moved 7.0 m from [285.85, 25.9, 299.21]: the old spot was on steep ground: it changes 2.1 m within 1.5 m; the editor probes find open ground here: terrain y 27.28, 0.71 m of rise within 1.5 m, no water, nothing solid over it or 1 m to any side, 41 walkable cells joined to it (2026-11-09)",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },

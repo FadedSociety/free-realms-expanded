@@ -11,6 +11,7 @@ mod sc_display;
 
 const TAD: u64 = 9_500_000_773;
 const TO_SUMMIT: i32 = 304;
+pub(super) const WILLIES_CRATE: u64 = 100_000_033_647;
 
 fn summit_row() -> [u32; 5] {
     npc_interaction::dialogue_choice_row(TO_SUMMIT, 8073)
@@ -1211,9 +1212,8 @@ impl Gameplay {
                 return Ok(Some(treat));
             }
             let Some((key, at)) = self.content_npc_actor(request.target) else {
-                // The training penguins are already drawn, but have no permanent Talk menu.
-                // Only an outstanding feed step owns this click; never create a second bird.
-                if (100_000_090_046..=100_000_090_050).contains(&request.target) {
+                // These placed actors have no Talk menu. Only the open objective owns the click.
+                if matches!(request.target, WILLIES_CRATE | 100_000_090_046..=100_000_090_050) {
                     let mut out = Outcome::default();
                     if !self.blocks(|gates| gates.location)
                         && self.overworld_actor_distance_sq(character, request.target).is_some()

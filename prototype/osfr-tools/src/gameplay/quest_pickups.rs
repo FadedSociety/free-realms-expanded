@@ -209,7 +209,7 @@ pub(super) fn tracked_site(node_type: &str) -> bool {
 
 pub(super) fn personal_node(node_type: &str) -> bool {
     fishing_node(node_type) || tracked_site(node_type)
-        || matches!(node_type, "quest-jarvie-mushrooms-q3160014" | "quest-animal-cage-q3010021")
+        || matches!(node_type, "quest-jarvie-mushrooms-q3160014" | "quest-animal-cage-q3010021" | "quest-flower-2")
         || instance_node(node_type)
 }
 

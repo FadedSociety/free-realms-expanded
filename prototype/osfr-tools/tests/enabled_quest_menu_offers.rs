@@ -806,7 +806,7 @@ fn travel_and_pickup_quests_reach_their_own_end_screen_and_pay_once() {
                 && steps.iter().any(|o| o["kind"] != "talk_to_npc")
                 && steps.iter().all(|o| matches!(
                     o["kind"].as_str(), Some("visit_position" | "emote_at" | "trick_or_treat" | "collect_node" | "talk_to_npc")
-                ))
+                ) || (quest.id == 3_953_175 && o["kind"] == "interact_actor"))
                 && angling::starts_in_hole(quest) == private
         });
     }
@@ -987,7 +987,7 @@ fn forgotten_princess_credits_one_resident_then_whittington_not_darkthorne() {
 
 #[test]
 fn willie_waits_for_carries_answer_and_only_pays_on_the_return() {
-    use npc_quest_chain::{coins, counts, dialogue_body, end_screen_from, offer, pick, pickups, send, talk};
+    use npc_quest_chain::{coins, counts, dialogue_body, end_screen_from, interact, offer, pickups, send, talk};
     use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};
     let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
     fixture.copy_content("quest_nodes.json");
@@ -996,10 +996,10 @@ fn willie_waits_for_carries_answer_and_only_pays_on_the_return() {
     let guest = || GameRuleSet::new(MembershipState::new(false, None), RulePolicy::default());
     let mut game = fixture.game(None);
     let mut now = 1000;
-    for (id, summary, node, answer, closing, pay) in [
-        (3_953_151, 36841u32, None, 140713, 9541, 30),
-        (3_953_175, 36851, Some("quest-present-3"), 140715, 9767, 30),
-        (3_953_383, 36874, Some("quest-flower-2"), 140719, 9768, 61),
+    for (id, summary, answer, closing, pay) in [
+        (3_953_151, 36841u32, 140713, 9541, 30),
+        (3_953_175, 36851, 140715, 9767, 30),
+        (3_953_383, 36874, 140719, 9768, 61),
     ] {
         game.set_game_rules(guest());
         npc_quest_chain::assert_no_offer(&mut game, &home, willie, &mut now, "members only");
@@ -1012,14 +1012,50 @@ fn willie_waits_for_carries_answer_and_only_pays_on_the_return() {
         let entry = accepted.replies.iter().find(|p| npc_quest_chain::has_family(p, 49, 3, Some(id))).unwrap();
         assert_eq!(&entry[14..18], &summary.to_le_bytes());
         now += 100;
-        if let Some(key) = node {
-            pick(&mut game, CHARACTER, &pickups(key)[0], &mut now);
-            assert_eq!(counts(&game, id), [1, 0, 0]);
-        } else {
+        let step = usize::from(id != 3_953_151);
+        if step == 0 {
             assert_eq!(dialogue_body(&talk(&mut game, &home, willie, now)), 72489);
             send(&mut game, &home, &dialogue_choice(1), now + 10);
+        } else {
+            let (target, site, approach, model) = if id == 3_953_175 {
+                (100_000_033_647, [231.80011, 23.472292, 371.4872], [234., 23.47, 371.5], 84)
+            } else {
+                assert_eq!(dialogue_body(&talk(&mut game, &home, willie, now)), 141127);
+                send(&mut game, &home, &dialogue_choice(1), now + 10);
+                let flowers = pickups("quest-flower-2");
+                assert_eq!(flowers.len(), 1);
+                (flowers[0].guid, [-379.7, 0.7805, -613.4], [-380.2, 0.79, -612.68], 541)
+            };
+            game = fixture.reload_serialized(&game);
+            game.open_quests_directly();
+            now += 20;
+            let select = [&[47, 0, 12][..], &id.to_le_bytes()].concat();
+            let selected = send(&mut game, &home, &select, now);
+            let pin = selected.replies.iter().find(|p| p.starts_with(&[47, 0, 14, 1])).expect("pickup pin");
+            assert_eq!(pin[16..24], target.to_le_bytes());
+            assert_eq!(pin[28..40], site.map(f32::to_le_bytes).concat());
+            interact(&mut game, &home, target, now + 1);
+            let away = character_at_for(CHARACTER, 1, approach);
+            interact(&mut game, &away, target, now + 2);
+            let here = character_at_for(CHARACTER, 0, approach);
+            for clock in [1_797_768_000_000, 1_768_478_400_000] {
+                game.set_event_clock(Some(clock));
+                assert_eq!(game.npc_model(target), Some(model));
+            }
+            game.on_location(&here, now + 3).unwrap();
+            let view = npc_quest_chain::visible_npcs(&mut game, &here);
+            assert!(view.iter().any(|p| p.actor_id == target && p.is_interactable == 1));
+            if id == 3_953_175 {
+                interact(&mut game, &here, 100_000_033_646, now + 4);
+            }
+            assert_eq!(counts(&game, id), [0, 0, 0]);
+            interact(&mut game, &here, target, now + 5);
+            assert_eq!(counts(&game, id), [1, 0, 0]);
+            assert!(game.take_group_credits().is_empty());
+            interact(&mut game, &here, target, now + 6);
+            assert_eq!(counts(&game, id), [1, 0, 0]);
+            game = fixture.reload_serialized(&game);
         }
-        let step = usize::from(node.is_some());
         let line = talk(&mut game, &springs, carrie, now + 20);
         assert_eq!(dialogue_body(&line), answer);
         assert_eq!(counts(&game, id)[step], 0);
@@ -1987,6 +2023,13 @@ fn play_route(
         if objective["kind"] == "use_item" {
             client.buy_and_use(id, i, objective["item_id"].as_i64().unwrap() as i32,
                 objective["count"].as_u64().unwrap() as u32);
+            continue;
+        }
+        if id == 3_953_175 && objective["kind"] == "interact_actor" {
+            let actor = objective["actor_guid"].as_u64().unwrap();
+            client.at.position = client.game.npc_table().unwrap().actor_position(actor).unwrap();
+            client.send(npc_interact(actor)).unwrap();
+            assert_eq!(counts(&client.game, id)[i], 1);
             continue;
         }
         if chef::order(quest) {

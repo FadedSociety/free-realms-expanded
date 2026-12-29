@@ -13620,8 +13620,9 @@
       ],
       "objectives": [
         {
-          "kind": "collect_node",
+          "kind": "interact_actor",
           "id": 1,
+          "actor_guid": 100000033647,
           "text_string_id": 36855,
           "source": [
             {
@@ -13629,20 +13630,22 @@
               "evidence": "Collect the present (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_getting_the_girl_368679)."
             },
             {
-              "kind": "wiki",
-              "evidence": "client: model evnt_presents_01.adr is in Models.txt, seen by eye below"
+              "kind": "client",
+              "evidence": "Global.Text 36849, 36856, 36866 and 103108: take the present from Willie’s Crate beside his home at 3 Icecrest Ct."
             },
             {
-              "kind": "wiki",
-              "evidence": "seen: stack of wrapped gifts (sheets/l_existing.png r0c2, tile of evnt_presents_01.adr)"
+              "kind": "legacy-data",
+              "evidence": "FabledRealms.lua:3866, Npcs.json 33647: sh_crate_01.adr, model 84, name 36866."
             },
             {
-              "kind": "wiki",
-              "evidence": "wiki: step text in quests.merged.json (wiki:fr_quest_getting_the_girl_368679)."
+              "kind": "video",
+              "evidence": "IUzENIsdzq8 at 48/72s shows one wooden box by the porch."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) Click the existing crate to take the skates and socks. The interaction itself is not on film."
             }
-          ],
-          "node_type": "quest-present-3",
-          "quantity": 1
+          ]
         },
         {
           "kind": "talk_to_npc",

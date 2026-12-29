@@ -2376,6 +2376,9 @@ impl Gameplay {
             Some((id, crate::world::OPEN_WORLD_ZONE, self.npc_interaction.as_ref()?.location(id)?.1))
         };
         let npc = |id: u64| {
+            if id == npc::WILLIES_CRATE {
+                return Some((id, crate::world::OPEN_WORLD_ZONE, self.npc_visibility.as_ref()?.actor_position(id)?));
+            }
             self.npc_interaction.as_ref().and_then(|npcs| {
                 let zone = npcs.fishing_zone(id).unwrap_or(crate::world::OPEN_WORLD_ZONE);
                 if zone != crate::world::OPEN_WORLD_ZONE && character.zone_id == crate::world::OPEN_WORLD_ZONE {
@@ -2445,7 +2448,7 @@ impl Gameplay {
         if let (Some(quest_id), Some(goal)) = (selected, open.first())
             && let crate::quest_engine::ObjectiveKind::CollectNode { node_type } = &goal.kind
             && (quest_pickups::tracked_site(node_type)
-                || matches!(node_type.as_str(), "quest-surfboard" | "quest-lotion" | "quest-ball"))
+                || matches!(node_type.as_str(), "quest-surfboard" | "quest-lotion" | "quest-ball" | "quest-flower-2"))
             && let Some(site) = self.gathering_nodes.as_ref().and_then(|nodes| nodes.shown_pickup(node_type, character.zone_id))
         {
             wanted = Some(crate::quest_journal::Pin {

@@ -50578,6 +50578,10 @@
             "evidence": "Global.Text 72489: Willie asks whether the poem has been read to Carrie. Only before the reading."
           },
           {
+            "kind": "client",
+            "evidence": "Global.Text 141127: Willie asks for the flowers from the Pixie Nursery only before collection."
+          },
+          {
             "kind": "reconstructed",
             "evidence": "(R) Use the single Exit response; no reply label recovered."
           }
@@ -50589,6 +50593,14 @@
         {
           "quest_id": 3953151,
           "text_id": 72489,
+          "response_text_id": 4826,
+          "objective_ids": [
+            1
+          ]
+        },
+        {
+          "quest_id": 3953383,
+          "text_id": 141127,
           "response_text_id": 4826,
           "objective_ids": [
             1
