@@ -2187,13 +2187,17 @@ impl Gameplay {
             let kart = staged.kart_entry.as_mut().ok_or_else(|| unloaded("kart"))?;
             let before = kart.state().clone();
             let mut replies = kart.tick(now_ms)?;
-            if kart
+            if let Some(race) = kart
                 .state()
                 .race
                 .as_ref()
-                .is_some_and(|race| race.phase == crate::kart_service::RacePhase::Aborted)
+                .filter(|race| race.phase == crate::kart_service::RacePhase::Aborted)
             {
-                // Reuse ordinary race return so a timed-out kart cannot strand the player.
+                // Timeout has no client 41/109. End the native hub before zoning, as on manual quit.
+                replies.push(crate::encounter::wire::terminate(
+                    race.context.encounter_id,
+                    race.context.instance_id.cast_signed(),
+                ));
                 let mut returned =
                     staged.handle_kart_entry(&[], Some("realm exit"), character, now_ms)?;
                 replies.append(&mut returned.replies);
