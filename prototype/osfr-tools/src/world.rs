@@ -2058,7 +2058,9 @@ impl NpcVisibility {
                 if self.visible.contains(&guid) {
                     packets.push(crate::encounter::SharedFieldState::removal(guid));
                 }
-                let pose = self.scene_pose(guid).or_else(|| self.walk_for(guid).map(|w| w.pose));
+                let pose = self.scene_pose(guid)
+                    .or_else(|| self.march.and_then(|m| m.pose(guid)))
+                    .or_else(|| self.walk_for(guid).map(|w| w.pose));
                 packets.extend(npc.draw_packets(pose, self.quest_poses)?);
             }
         }

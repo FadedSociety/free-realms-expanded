@@ -209,7 +209,7 @@ pub(super) fn tracked_site(node_type: &str) -> bool {
 
 pub(super) fn personal_node(node_type: &str) -> bool {
     fishing_node(node_type) || tracked_site(node_type)
-        || matches!(node_type, "quest-jarvie-mushrooms-q3160014" | "quest-animal-cage-q3010021" | "quest-flower-2")
+        || matches!(node_type, "quest-jarvie-mushrooms-q3160014" | "quest-animal-cage-q3010021" | "quest-flower-2" | "quest-golden-bear")
         || instance_node(node_type)
 }
 
@@ -539,7 +539,7 @@ impl Gameplay {
         };
         let denied = self.gathering_nodes.as_ref().and_then(|nodes| {
             nodes
-                .admit_pickup(target, character.zone_id, character.position, busy, needs)
+                .admit_pickup(target, character.zone_id, character.position, busy, needs, self.npc_visibility.as_ref())
                 .err()
         });
         if let Some(denied) = denied {
@@ -731,9 +731,9 @@ mod tests {
         nodes.consume(nest.guid, 1).unwrap();
         let shows_nest = |change: &NodeChange| matches!(change, NodeChange::Show(n) if n.guid == nest.guid);
         assert!(!nodes.sync_with_spent(86_400_000, true, Some(&visited), &[]).iter().any(shows_nest));
-        assert!(nodes.admit_pickup(nest.guid, nest.zone_id, nest.position, false, true).is_err());
+        assert!(nodes.admit_pickup(nest.guid, nest.zone_id, nest.position, false, true, None).is_err());
         assert!(nodes.sync_with_spent(86_400_001, true, None, &[]).iter().any(shows_nest));
-        assert!(nodes.admit_pickup(nest.guid, nest.zone_id, nest.position, false, true).is_ok());
+        assert!(nodes.admit_pickup(nest.guid, nest.zone_id, nest.position, false, true, None).is_ok());
     }
 
     #[test]

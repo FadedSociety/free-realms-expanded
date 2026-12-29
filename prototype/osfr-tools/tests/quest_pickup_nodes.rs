@@ -194,14 +194,66 @@ fn barrels_of_fun_requires_distinct_thistlerow_sites_even_after_relogin() {
 
 // ObjectiveTargetUpdate (47/14, reader 00a8b440): check the destination in
 // the response that changes the selected task, not just the journal counter.
-fn seaside_target(out: &Outcome, quest: u32, step: u32, actor: u64, position: [f32; 3]) {
+fn pickup_target(out: &Outcome, quest: u32, step: u32, actor: u64, position: [f32; 3]) {
     let pin = out.replies.iter().find(|p| p.starts_with(&[47, 0, 14, 1]))
         .unwrap_or_else(|| panic!("missing destination for {quest}.{step}"));
     assert_eq!(pin[4..8], quest.to_le_bytes());
     assert_eq!(pin[12..16], step.to_le_bytes());
     assert_eq!(pin[16..24], actor.to_le_bytes());
     assert_eq!(pin[28..40], position.map(f32::to_le_bytes).concat());
-    assert_eq!(pin[44..48], 0u32.to_le_bytes(), "Seaside is in the overworld");
+    assert_eq!(pin[44..48], 0u32.to_le_bytes(), "Pickup route is in the overworld");
+}
+
+#[test]
+fn golden_bear_tracks_one_live_body_and_only_the_finder_gets_credit() {
+    use npc_quest_chain::interact;
+    use osfr_tools::startup_world::parse_add_npc;
+    const QUEST_ID: u32 = 3_952_407;
+    const ISABELLA: u64 = 9_500_000_310;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    fixture.copy_content("quest_nodes.json");
+    let nodes = pickups("quest-golden-bear");
+    let [bear] = nodes.as_slice() else { panic!("only one bear should wander north of camp") };
+    let guid = bear.guid;
+    let camp = character_at_for(CHARACTER, 0, content_position("greenwood_forest.json", ISABELLA));
+    let mut game = zone_player(&fixture, CHARACTER, ADVENTURER);
+    assert_eq!(game.npc_model(guid), None);
+    offer(&mut game, &camp, ISABELLA, QUEST_ID, 100);
+    accept(&mut game, &camp, QUEST_ID, 150);
+    let mut game = fixture.reload_serialized(&game);
+    let observer = game.clone();
+    assert!(game.sample_procession(0, camp.position, 9_200));
+    let first = game.npc_table().unwrap().actor_position(guid).unwrap();
+    assert!(first[0] > camp.position[0] + 20., "not on top of Isabella");
+    let view = game.update_npc_visibility(&camp).unwrap();
+    let body = view.iter().filter_map(|p| parse_add_npc(p).ok()).find(|n| n.actor_id == guid).unwrap();
+    assert_eq!(body.position[..3], first);
+    assert_eq!((body.name_string_id, body.is_interactable, body.hide_nameplate), (71599, 1, 0));
+    assert!(quest_marker_packets::cursors(&view).contains(&(guid, Some(17), false)));
+    assert!(quest_marker_packets::markers(&view).0.iter().any(|m| m.guid == guid && m.image == 6));
+    let select = [&[47, 0, 12][..], &QUEST_ID.to_le_bytes()].concat();
+    let selected = send(&mut game, &camp, &select, 9_210);
+    pickup_target(&selected, QUEST_ID, 1, guid, first);
+    game.sample_procession(0, camp.position, 21_000);
+    let now = game.npc_table().unwrap().actor_position(guid).unwrap();
+    assert!(now[0] > first[0] + 12.);
+    let stale = character_at_for(CHARACTER, 0, first);
+    let refused = interact(&mut game, &stale, guid, 21_010);
+    assert!(said(&refused, "Move closer"));
+    pickup_target(&refused, QUEST_ID, 1, guid, now);
+    interact(&mut game, &character_at_for(CHARACTER, 1, now), guid, 21_020);
+    assert_eq!(counts(&game, QUEST_ID), [0, 0]);
+    let here = character_at_for(CHARACTER, 0, now);
+    let found = interact(&mut game, &here, guid, 21_030);
+    assert!(removed(&found, guid));
+    assert!(game.take_group_credits().is_empty());
+    assert_eq!(counts(&observer, QUEST_ID), [0, 0]);
+    assert!(observer.npc_model(guid).is_some());
+    pickup_target(&found, QUEST_ID, 2, ISABELLA, camp.position);
+    interact(&mut game, &here, guid, 21_040);
+    let loaded = fixture.reload_serialized(&game);
+    assert_eq!(counts(&loaded, QUEST_ID), [1, 0]);
+    assert_eq!(loaded.npc_model(guid), None);
 }
 
 #[test]
@@ -274,7 +326,7 @@ fn seaside_errands_track_one_pickup_then_the_return_speaker() {
         assert!(quest_marker_packets::cursors(&view).contains(&(guid, Some(17), false)));
         assert!(quest_marker_packets::markers(&view).0.iter()
             .any(|m| m.guid == guid && m.name == name && m.image > 0));
-        seaside_target(&selected, quest, step, guid, [x, y, z]);
+        pickup_target(&selected, quest, step, guid, [x, y, z]);
         assert_eq!(counts(&game, quest), expected, "arrival alone cannot collect {key}");
 
         let picked = interact(&mut game, &here, guid, 1_080);
@@ -282,7 +334,7 @@ fn seaside_errands_track_one_pickup_then_the_return_speaker() {
         assert!(objective_update(&picked, quest, step, 1));
         assert!(objective_complete(&picked, quest, step));
         assert!(objective_activated(&picked, quest, step + 1));
-        seaside_target(&picked, quest, step + 1, back, at(CHARACTER, back).position);
+        pickup_target(&picked, quest, step + 1, back, at(CHARACTER, back).position);
         expected[step as usize - 1] = 1;
         assert_eq!(counts(&game, quest), expected);
         let repeat = interact(&mut game, &here, guid, 1_090);

@@ -1844,15 +1844,24 @@
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "name": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "model_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "model_id": "(R) Fanbyte Golden Bear photo 141155: rounded ears, two fangs and a broad dark muzzle like bear_normal.adr (91), not the fierce bear.",
         "scale": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "composite_effect_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "interact_range": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "cursor_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "placement_y_offset": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
+        "drop_table": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "tint_alias": "(R) Olive-gold coat in photo 141155; bear_normal_tint.dds. Exact original alias unknown.",
+        "notifications": "Fanbyte The Golden Bear of Greenwood, 2009-11-11: a question mark over the wandering bear."
       },
-      "name_id": 71599
+      "name_id": 71599,
+      "tint_alias": "olive",
+      "notifications": [
+        {
+          "image_id": 6,
+          "name_id": 71599
+        }
+      ]
     },
     {
       "key": "quest-pretty-presents",
@@ -8924,14 +8933,14 @@
       "key": "quest-golden-bear",
       "zone_definition_id": 1,
       "node_type": "quest-golden-bear",
-      "max_active_nodes": 3,
+      "max_active_nodes": 1,
       "respawn_seconds": 30,
       "source_tag": "reconstructed",
       "source_tags": {
         "key": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "zone_definition_id": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
         "node_type": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "max_active_nodes": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "max_active_nodes": "One Golden Bear to find, not a pack. Global.Text 71603 and the Fanbyte creature and quest pages.",
         "respawn_seconds": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },
@@ -16990,46 +16999,14 @@
       "pool_key": "quest-golden-bear",
       "zone_definition_id": 1,
       "position": [
-        -1639.17,
-        -38.1326,
-        -455.57
+        -1628,
+        -39.3,
+        -444
       ],
       "heading": 0.0,
       "source_tag": "reconstructed",
       "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 274,
-      "pool_key": "quest-golden-bear",
-      "zone_definition_id": 1,
-      "position": [
-        -1644.71,
-        -38.0,
-        -451.86
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
-        "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
-      }
-    },
-    {
-      "id": 275,
-      "pool_key": "quest-golden-bear",
-      "zone_definition_id": 1,
-      "position": [
-        -1649.49,
-        -37.84,
-        -453.72
-      ],
-      "heading": 0.0,
-      "source_tag": "reconstructed",
-      "source_tags": {
-        "position": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it",
+        "position": "(R) Fanbyte Golden Bear (2009-09-08): between Archer camp and lake. Quest page (2009-11-11): north of camp, not close to Isabella. A daytime sighting conflicts with the night hint (71604); no hard time gate. Exact route unknown.",
         "heading": "(R) quest pick-up from lab/tools/quest_wire.py: the wiki step names it, and no capture places it"
       }
     },

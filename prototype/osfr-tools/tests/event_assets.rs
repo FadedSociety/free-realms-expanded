@@ -314,7 +314,7 @@ fn event_pickups_stand_only_while_their_event_runs() {
     let any = *candy.iter().next().unwrap();
     let actor = nodes.actors().find(|node| node.guid == any).unwrap();
     let (zone, position) = (actor.zone_id, actor.position);
-    let click = |nodes: &GatheringNodes| nodes.admit_pickup(any, zone, position, false, true);
+    let click = |nodes: &GatheringNodes| nodes.admit_pickup(any, zone, position, false, true, None);
     assert_eq!(click(&nodes), Err(Denied::NotNeeded));
     let halloween = ["halloween".to_owned()].into();
     nodes.set_running_events(&halloween);

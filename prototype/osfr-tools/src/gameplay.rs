@@ -2448,11 +2448,12 @@ impl Gameplay {
         if let (Some(quest_id), Some(goal)) = (selected, open.first())
             && let crate::quest_engine::ObjectiveKind::CollectNode { node_type } = &goal.kind
             && (quest_pickups::tracked_site(node_type)
-                || matches!(node_type.as_str(), "quest-surfboard" | "quest-lotion" | "quest-ball" | "quest-flower-2"))
+                || matches!(node_type.as_str(), "quest-surfboard" | "quest-lotion" | "quest-ball" | "quest-flower-2" | "quest-golden-bear"))
             && let Some(site) = self.gathering_nodes.as_ref().and_then(|nodes| nodes.shown_pickup(node_type, character.zone_id))
         {
             wanted = Some(crate::quest_journal::Pin {
-                quest_id, objective_id: goal.id, guid: site.guid, zone_id: site.zone_id, position: site.position,
+                quest_id, objective_id: goal.id, guid: site.guid, zone_id: site.zone_id,
+                position: site.position_in(self.npc_visibility.as_ref()),
             });
         }
         self.pin_harley(&mut wanted);
