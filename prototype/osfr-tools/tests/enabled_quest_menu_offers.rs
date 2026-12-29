@@ -986,6 +986,59 @@ fn forgotten_princess_credits_one_resident_then_whittington_not_darkthorne() {
 }
 
 #[test]
+fn greenwood_reports_use_the_right_speaker_and_pay_only_on_claim() {
+    use npc_quest_chain::{coins, counts, end_screen_from, end_screen_reward, offer, pick, pickups, send, talk};
+    use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};
+    const BEAR: u32 = 3_952_407;
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    fixture.copy_content("quest_nodes.json");
+    let (camp, isabella) = shipped().giver(CHARACTER, 9_500_000_310).unwrap();
+    let (forest, carson) = shipped().giver(CHARACTER, 9_500_000_293).unwrap();
+    let (dig, ambrose) = shipped().giver(CHARACTER, 9_000_000_005).unwrap();
+    let guest = || GameRuleSet::new(MembershipState::new(false, None), RulePolicy::default());
+    let mut game = fixture.game(None);
+    game.open_quests_directly();
+    game.set_game_rules(guest());
+    // Greenwood Toads remains available even when the bear search isn't.
+    offer(&mut game, &camp, isabella, 3_955_836, 100);
+    send(&mut game, &camp, &quest_reply(3_955_836, false), 110);
+    for (at, id, start, giver, intro, summary, finish, speaker, closing, pay) in [
+        (0, 3_950_161, &forest, carson, 71551, 71553u32, &dig, ambrose, 71559, 30),
+        (1000, BEAR, &camp, isabella, 71595, 71597, &camp, isabella, 71598, 45),
+    ] {
+        if id == BEAR {
+            game.set_game_rules(GameRuleSet::default());
+        }
+        game.open_quests_directly();
+        let before = coins(&game);
+        let opened = offer(&mut game, start, giver, id, at + 200);
+        let card = opened.replies.iter().find_map(|p| decode_quest_offer_49_1(p).ok()).unwrap();
+        assert_eq!((card.intro_text_string_id, card.members_only), (intro, id == BEAR));
+        assert_eq!(&card.reward_bundle_body[1..5], &u32::to_le_bytes(pay));
+        let accepted = accept(&mut game, start, id, at + 250);
+        let journal = accepted.replies.iter().find(|p| npc_quest_chain::has_family(p, 49, 3, Some(id))).unwrap();
+        assert_eq!(&journal[14..18], &summary.to_le_bytes());
+        if id == BEAR {
+            let mut now = at + 300;
+            pick(&mut game, CHARACTER, &pickups("quest-golden-bear")[0], &mut now);
+            assert_eq!(counts(&game, id), [1, 0]);
+        }
+        game = fixture.reload_serialized(&game);
+        game.open_quests_directly();
+        game.set_game_rules(guest());
+        let end = end_screen_from(talk(&mut game, finish, speaker, at + 400), id, speaker, closing);
+        assert_eq!(end_screen_reward(&end), (pay, 0));
+        assert_eq!(coins(&game), before);
+        let claim = quest_end_reply(id);
+        send(&mut game, finish, &claim, at + 450);
+        game = fixture.reload_serialized(&game);
+        assert_eq!(quest_status(&game, id), QuestStatus::Completed);
+        assert_eq!(coins(&game), before + pay);
+        assert_packet_changes_nothing(&mut game, finish, &claim, at + 500, "replayed Greenwood claim");
+    }
+}
+
+#[test]
 fn willie_waits_for_carries_answer_and_only_pays_on_the_return() {
     use npc_quest_chain::{coins, counts, dialogue_body, end_screen_from, interact, offer, pickups, send, talk};
     use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};

@@ -4396,13 +4396,13 @@
       ],
       "rewards": [
         {
-          "coins": 5,
+          "coins": 30,
           "items": [],
           "job_xp": {},
           "source": [
             {
               "kind": "wiki",
-              "evidence": "Finishing the Job (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_finishing_the_job_25652a)."
+              "evidence": "Fanbyte fr_quest_Finishing_the_Job_86c17cf1.html:8-13: Coins 30 in the original reward cell."
             }
           ]
         }
@@ -4413,14 +4413,15 @@
           "evidence": "Finishing the Job (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_finishing_the_job_25652a)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "client",
+          "evidence": "Global.Text 71553 journal. Ambrose answers the report at 71559 (quest_dialog after the 71557-71558 delivery): no ruins, only flora, fauna and wildlife; he agrees to pay."
         }
       ],
       "description_string_id": 71553,
       "intro_text_string_id": 71551,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 71559,
+      "journal_description_string_id": 71553
     },
     {
       "id": 3950162,
@@ -10750,13 +10751,13 @@
       ],
       "rewards": [
         {
-          "coins": 5,
+          "coins": 45,
           "items": [],
           "job_xp": {},
           "source": [
             {
               "kind": "wiki",
-              "evidence": "The Golden Bear of Greenwood (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_the_golden_bear_of_greenwood_4a95d2)."
+              "evidence": "Fanbyte fr_quest_The_Golden_Bear_of_Greenwood_100bf03d.html:8-14: Coins 45 in the original reward cell."
             }
           ]
         }
@@ -10773,11 +10774,17 @@
         {
           "kind": "client",
           "evidence": "Closing line from the client's own quest block: title 71596 + 2 = 71598, a quest_dialog line that reads as the turn-in reply (lead read, A23)."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "Fanbyte fr_quest_The_Golden_Bear_of_Greenwood_100bf03d.html:8-14: membership required to begin; find the Golden Bear and return to Isabella. Journal matches Global.Text 71597."
         }
       ],
       "description_string_id": 71597,
       "enabled": true,
-      "end_text_string_id": 71598
+      "end_text_string_id": 71598,
+      "journal_description_string_id": 71597,
+      "members_only": true
     },
     {
       "id": 3952471,
