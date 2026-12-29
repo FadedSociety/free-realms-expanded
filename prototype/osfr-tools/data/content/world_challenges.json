@@ -33,7 +33,7 @@
       "description_id": 5073,
       "icon_id": 312,
       "difficulty": 2,
-      "profile": 0,
+      "profile": 4,
       "time_limit_seconds": 120,
       "win_goal_id": 388162,
       "stages": [
@@ -1084,7 +1084,7 @@
       "description_id": 93382,
       "icon_id": 312,
       "difficulty": 1,
-      "profile": 0,
+      "profile": 4,
       "time_limit_seconds": 90,
       "win_goal_id": 388162,
       "stages": [
@@ -1116,7 +1116,7 @@
       "description_id": 93758,
       "icon_id": 312,
       "difficulty": 1,
-      "profile": 0,
+      "profile": 4,
       "time_limit_seconds": 90,
       "win_goal_id": 388162,
       "stages": [
@@ -1149,7 +1149,7 @@
       "description_id": 93760,
       "icon_id": 312,
       "difficulty": 1,
-      "profile": 0,
+      "profile": 4,
       "time_limit_seconds": 90,
       "win_goal_id": 388162,
       "stages": [
@@ -1546,7 +1546,7 @@
       "description_id": 100966,
       "icon_id": 312,
       "difficulty": 1,
-      "profile": 0,
+      "profile": 4,
       "time_limit_seconds": 90,
       "win_goal_id": 388162,
       "stages": [
@@ -1785,7 +1785,7 @@
       "description_id": 115499,
       "icon_id": 312,
       "difficulty": 2,
-      "profile": 0,
+      "profile": 4,
       "time_limit_seconds": 120,
       "win_goal_id": 388162,
       "stages": [
@@ -1816,7 +1816,7 @@
       "description_id": 116059,
       "icon_id": 312,
       "difficulty": 1,
-      "profile": 0,
+      "profile": 4,
       "time_limit_seconds": 90,
       "win_goal_id": 388162,
       "stages": [
@@ -3585,7 +3585,7 @@
       "description_id": 101615,
       "icon_id": 312,
       "difficulty": 1,
-      "profile": 0,
+      "profile": 4,
       "time_limit_seconds": 90,
       "win_goal_id": 388162,
       "click_pickups": true,

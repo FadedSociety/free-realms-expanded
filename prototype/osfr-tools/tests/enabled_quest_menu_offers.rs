@@ -232,9 +232,10 @@ impl Shipped {
     /// Where `character_id` stands to click `npc` (its content row), and the
     /// runtime actor it clicks.
     fn giver(&self, character_id: u64, npc: u64) -> Option<(CharacterState, u64)> {
-        let &(actor, zone, position) = self.actors.get(&npc)?;
-        // A lot actor has no continent location; stand in its drawn scene.
-        let (zone, position) = self.npcs.location(npc).unwrap_or((zone, position));
+        let &(actor, zone, drawn) = self.actors.get(&npc)?;
+        // The catalogue labels regions within the continent. Only the draw set
+        // tells us which scene owns the actor, including farms and fishing holes.
+        let position = self.npcs.location(npc).map_or(drawn, |(_, at)| at);
         Some((character_at_for(character_id, zone, position), actor))
     }
 
@@ -2995,9 +2996,8 @@ fn the_gate_uses_no_dev_commands() {
     // Regional labels share a runtime field. Check the drawn zone and authored point.
     let giver = shipped.records[&quest].giver_npc_id;
     let &(_, zone, drawn) = &shipped.actors[&giver];
-    let (zone, position) = shipped.npcs.location(giver).unwrap_or((zone, drawn));
     assert_eq!(client.at.zone_id, zone);
-    assert_eq!(client.at.position, position);
+    assert_eq!(client.at.position, shipped.npcs.location(giver).map_or(drawn, |(_, at)| at));
 }
 
 #[test]
