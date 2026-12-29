@@ -2123,6 +2123,18 @@ fn local_gather_drop_is_gated_on_service_job_and_new_count() {
     assert_eq!(item_count(&case.game, 2884), 1);
     assert_eq!(opening_count(&case), 1);
 
+    // Check range while the shared Rainleaf is still visible. The fourth pick
+    // retires it until regrowth, so a stale selection no longer tests distance.
+    let mut distant = case.character.clone();
+    distant.position[0] += 100.0;
+    let (state, save) = snapshot(&case.game);
+    let out = case
+        .game
+        .handle_in_world(&choose(case.actor), &distant, 1_000)
+        .unwrap();
+    assert_eq!(chat_texts(&out.replies), ["Move closer to interact."]);
+    assert_refusal_changed_nothing(&case, &state, &save);
+
     case.game.profiles.as_mut().unwrap().activate(45).unwrap();
     for round in 1..4 {
         case.game
@@ -2138,16 +2150,11 @@ fn local_gather_drop_is_gated_on_service_job_and_new_count() {
     assert_refusal_changed_nothing(&case, &state, &save);
     assert_eq!(item_count(&case.game, 2884), 4);
 
-    case.character.position = [case.character.position[0] + 100.0, 0.0, 0.0];
-    let (state, save) = snapshot(&case.game);
     let out = case
         .game
-        .handle_in_world(&choose(case.actor), &case.character, 1_100)
+        .handle_in_world(&choose(case.actor), &distant, 1_100)
         .unwrap();
-    assert_eq!(
-        chat_texts(&out.replies),
-        vec!["Move closer to interact.".to_owned()]
-    );
+    assert!(out.replies.is_empty(), "the harvested plant is hidden");
     assert_refusal_changed_nothing(&case, &state, &save);
 
     // The fruit and ore drops use the same service/job gate.

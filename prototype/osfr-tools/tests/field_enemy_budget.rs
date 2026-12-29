@@ -169,14 +169,25 @@ fn southern_wilds_fight_in_the_shared_field_and_credit_their_own_kinds() {
         .load_field_battles(&root.join("field_battles.json"))
         .unwrap();
     let groups = field["spawn_groups"].as_array().unwrap();
-    let tent = groups.iter().position(|g| g["id"] == "mid_highroad_tent_hooligans").unwrap();
-    let wilds = &groups[tent + 1..];
-    for group in wilds {
+    let attacks: Value = serde_json::from_slice(&std::fs::read(root.join("attacks.json")).unwrap()).unwrap();
+    let cast_ms = attacks["attacks"]["bixie_mage_cast"]["windup_ms"].as_u64().unwrap();
+    // The quest-gated Gloam Lord also spawns in the Wilds. Only the starter
+    // camps below use this budget; JSON order does not identify a camp.
+    let enemies = field["enemies"].as_array().unwrap();
+    for group in groups {
         let id = group["id"].as_str().unwrap();
-        let &(_, _, count, level, _) = WILDS
-            .iter()
-            .find(|&&(name, ..)| id == name)
-            .unwrap_or_else(|| panic!("unknown camp after the tent: {id}"));
+        let Some(&(_, _, count, level, _)) = WILDS.iter().find(|&&(name, ..)| name == id) else {
+            for guid in group["members"].as_array().unwrap() {
+                let row = enemies.iter().find(|e| e["guid"] == *guid).unwrap();
+                assert!(
+                    row["attacks_in_overworld"] == false
+                        || row["quest_ids"].as_array().is_some_and(|ids| !ids.is_empty())
+                        || row["level"].as_u64().unwrap() > u64::from(STARTER_MAX_LEVEL),
+                    "unbudgeted open starter camp: {id}"
+                );
+            }
+            continue;
+        };
         let members = group["members"].as_array().unwrap();
         assert_eq!(members.len(), count, "{id}");
         for member in members {
@@ -191,7 +202,7 @@ fn southern_wilds_fight_in_the_shared_field_and_credit_their_own_kinds() {
     let mut now = 10_000;
     let mut west_road = BTreeSet::new();
     for (id, kind, _, level, rank) in WILDS {
-        let group = wilds.iter().find(|g| g["id"] == id).unwrap();
+        let group = groups.iter().find(|g| g["id"] == id).unwrap();
         let tier = scale::tier_of_level(level as u8);
         for member in group["members"].as_array().unwrap() {
             let guid = member.as_u64().unwrap();
@@ -208,7 +219,15 @@ fn southern_wilds_fight_in_the_shared_field_and_credit_their_own_kinds() {
             at[2] += if kind == 944712 { 6.0 } else { 2.0 };
             let mut player = engine.field_participant(101, at, true);
             player.known_npcs = Some(BTreeSet::from([guid]));
-            let (out, _) = engine.shared_motion(&mut shared, &[player], now, 100).unwrap();
+            let players = [player];
+            let (mut out, _) = engine.shared_motion(&mut shared, &players, now, 100).unwrap();
+            if kind == 944712 {
+                // A mage starts its cast at range; the stationary target takes
+                // the hit on contact, not on the first frame of the animation.
+                assert!(job_playtest::hits_from(&out.replies, guid).is_empty());
+                now += cast_ms;
+                (out, _) = engine.shared_motion(&mut shared, &players, now, cast_ms).unwrap();
+            }
             let hits = job_playtest::hits_from(&out.replies, guid);
             let normal = scale::enemy_hit(rank, tier);
             assert!(
