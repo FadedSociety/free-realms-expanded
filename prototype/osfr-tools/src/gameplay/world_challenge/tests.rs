@@ -356,10 +356,8 @@ fn pressing_go_away_from_the_giver_cancels_the_offer() {
         find(&out.replies, &[35, 0, 2, 0]).is_none(),
         "nothing is laid out"
     );
-    assert!(
-        find(&out.replies, &[39, 0, 19]).is_some(),
-        "the start screen closes"
-    );
+    assert!(before(&out.replies, &[39, 0, 18], &[39, 0, 47]));
+    assert!(before(&out.replies, &[39, 0, 47], &[39, 0, 19]));
     assert!(!game.world_challenge.is_active());
 }
 
@@ -561,6 +559,7 @@ fn zoning_away_drops_the_offer() {
     let (mut player, _, _) = offer(&mut game, PRACTICE_DUMMY, 22_102, T0);
     player.zone_id = 7;
     let out = game.pet_tick(&player, T0 + 100).unwrap_or_default();
+    assert!(find(&out.replies, &[39, 0, 18]).is_none(), "no verdict before Go");
     assert!(find(&out.replies, &[39, 0, 19]).is_some());
     assert!(!game.world_challenge.is_active());
 }
@@ -703,7 +702,7 @@ fn nenjai_rechecks_the_referral_and_restores_the_starter_for_a_fresh_attempt() {
     profiles.unlock(ARCHER).unwrap();
     profiles.activate(ARCHER).unwrap();
     let refused = send(&mut game, &player, &lifecycle(5, instance), T0 + 10);
-    assert!(find(&refused.replies, &[39, 0, 17]).is_none(), "not a Ninja at Go");
+    assert!(find(&refused.replies, &[47, 0, 10]).is_none(), "not a Ninja at Go");
     assert!(!game.world_challenge.is_active());
     game.profiles.as_mut().unwrap().activate(2).unwrap();
     game.update_npc_visibility(&player).unwrap();
@@ -780,6 +779,45 @@ fn prepare_guest(game: &mut Gameplay, row: &Challenge) {
         page = send(game, &at, &[26, 0, 6, 0, 1, 0, 0, 0], now);
     }
     assert_eq!(game.npc_quests.as_ref().unwrap().progress(GUEST_QUEST).unwrap().counts, [1, 0, 0, 0, 0]);
+}
+
+#[test]
+fn refused_fireworks_go_closes_the_launch_and_allows_a_fresh_start() {
+    let mut game = game();
+    let row = shipped_row(&game, world_challenge::GUEST_OF_HONOR);
+    let job = game.challenge_profile(&row);
+    let profiles = game.profiles.as_mut().unwrap();
+    profiles.unlock(job).unwrap();
+    profiles.activate(job).unwrap();
+    prepare_guest(&mut game, &row);
+    let (player, id, _) = offer(&mut game, row.giver, row.name_id, T0);
+    let prior = game.state();
+    // Within the general course radius, but out of reach of the actual cart.
+    let away = at([-472.5, 9.864, 758.19]);
+    let denied = send(&mut game, &away, &lifecycle(5, id), T0 + 10);
+    let terminal: Vec<_> = denied.replies.iter().filter(|p| p.starts_with(&[39, 0])).collect();
+    assert_eq!(terminal.iter().map(|p| p[2]).collect::<Vec<_>>(), [17, 18, 47, 19]);
+    for p in &terminal {
+        assert_eq!(p[3..7], id.to_le_bytes());
+        assert_eq!(p[11..15], row.id.to_le_bytes());
+    }
+    assert_eq!(terminal[1][15..], [0; 13], "no win, stars, time or score");
+    assert!(find(&denied.replies, &[47, 0, 10]).is_none());
+    assert!(find(&denied.replies, &[36, 0, 5, 0]).is_none());
+    assert_eq!(game.world_challenge.runs.state(id), Some(RunState::Cancelled));
+    assert!(!game.world_challenge.is_active());
+    let after = game.state();
+    assert_eq!(after.inventory, prior.inventory);
+    assert_eq!(after.profiles, prior.profiles);
+    assert_eq!(after.npc_quests, prior.npc_quests);
+
+    send(&mut game, &player, &lifecycle(7, id), T0 + 20);
+    let (_, fresh, _) = offer(&mut game, row.giver, row.name_id, T0 + 30);
+    assert_ne!(fresh, id);
+    let start = send(&mut game, &player, &lifecycle(5, fresh), T0 + 40);
+    assert!(find(&start.replies, &[39, 0, 17]).is_some());
+    assert!(find(&start.replies, &[47, 0, 10]).is_some());
+    assert_eq!(game.world_challenge.firework_profile(), Some(job));
 }
 
 fn toolbar(replies: &[Vec<u8>]) -> &[u8] {
@@ -1056,8 +1094,8 @@ fn zoning_invalidates_go_and_the_last_click_before_the_next_tick() {
     let go = lifecycle(5, instance);
     let mut stale = game.clone();
     let refused = send(&mut stale, &away, &go, T0 + 100);
-    assert!(find(&refused.replies, &[39, 0, 19]).is_some());
-    assert!(find(&refused.replies, &[39, 0, 17]).is_none());
+    assert!(before(&refused.replies, &[39, 0, 18], &[39, 0, 19]));
+    assert!(find(&refused.replies, &[47, 0, 10]).is_none(), "no timer in the wrong zone");
     assert!(!stale.world_challenge.is_active());
 
     let started = send(&mut game, &player, &go, T0 + 100);

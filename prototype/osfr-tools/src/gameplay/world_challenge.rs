@@ -120,15 +120,20 @@ impl State {
         }
     }
 
-    /// Drop an unstarted or just-refused run, telling the client to close its start screen.
     fn cancel(&mut self, out: &mut Outcome, text: &str) {
         if let Some(offered) = self.offered.take() {
+            let id = offered.instance;
+            let game = offered.id as i32;
+            let after_go = matches!(self.runs.state(id), Some(RunState::Starting | RunState::Playing));
             let _ = self.runs.disconnect();
             out.replies.push(chat::system(text));
-            out.replies.push(minigame::state_remove_packet(
-                offered.instance,
-                offered.id as i32,
-            ));
+            if after_go {
+                // A zero result releases the client without settling a played loss.
+                out.replies.extend(minigame::result_packets(id, game, false, 0, 0, 0)
+                    .expect("zero stars and elapsed time fit the result packet"));
+            } else {
+                out.replies.push(minigame::state_remove_packet(id, game));
+            }
         }
     }
 }
@@ -474,81 +479,18 @@ impl Gameplay {
         now_ms: u64,
         out: &mut Outcome,
     ) -> io::Result<()> {
-        let (Some(offered), Some(content)) = (
-            self.world_challenge.offered,
-            self.world_challenge.content.clone(),
-        ) else {
-            return Ok(());
+        let Some(offered) = self.world_challenge.offered else { return Ok(()) };
+        let session = match self.plan_world_challenge(offered, character, now_ms) {
+            Ok(session) => session,
+            Err(reason) => {
+                // Without 39/17 the client processes the loss but skips its HUD teardown.
+                // Acknowledge Go without installing a session, timer, targets or abilities.
+                out.replies.extend(ack);
+                self.world_challenge.cancel(out, reason);
+                return Ok(());
+            }
         };
-        let Some(row) = content.get(offered.id)
-            .filter(|_| offered.zone == character.zone_id && self.challenge_still_available(offered))
-            .cloned()
-        else {
-            self.world_challenge.cancel(out, UNAVAILABLE);
-            return Ok(());
-        };
-        let tuning = *content.tuning();
-        let interaction = self.npc_interaction.as_ref();
-        let giver = interaction.and_then(|npcs| npcs.location(row.giver));
-        let Some((_, giver)) = giver else {
-            self.world_challenge.cancel(out, UNAVAILABLE);
-            return Ok(());
-        };
-        if !Session::within_start_range(&tuning, giver, character.position)
-            || (row.id == world_challenge::GUEST_OF_HONOR
-                && (self.content_npc_key(world_challenge::FIREWORK_CART) != Some(row.giver)
-                    || self.overworld_actor_distance_sq(character, world_challenge::FIREWORK_CART).is_none()))
-            || ((row.ordered_contacts || row.pursuit().is_some() || row.id == world_challenge::SHOOSHBOOMING)
-                && (offered.zone != character.zone_id
-                    || !interaction.is_some_and(|npcs| {
-                        npcs.in_reach(row.giver, character.zone_id, character.position)
-                    })))
-        {
-            self.world_challenge.cancel(out, FAR);
-            return Ok(());
-        }
-        let recipients = (row.stages.iter())
-            .flat_map(|stage| stage.recipients.iter().copied().chain(stage.bucket.map(|b| b.key)))
-            .filter_map(|key| {
-                let position = interaction
-                    .and_then(|npcs| npcs.location(key))
-                    .map(|(_, at)| at)
-                    .or_else(|| self.npc_visibility.as_ref()?.actor_position(key))?;
-                Some((key, position))
-            })
-            .collect();
-        let zone = character.zone_id;
-        let terrain = self.terrain.clone();
-        let flat = !terrain
-            .as_ref()
-            .is_some_and(|terrain| terrain.grid(zone).is_some());
-        let ground = |x: f32, z: f32| terrain.as_ref()?.height_at(zone, x, z);
-        let (clearance, body, step) = (tuning.prop_clearance, tuning.body_height, tuning.walk_step);
-        let prop_floor = |x: f32, z: f32, from: f32| {
-            (terrain.as_ref())?.obstacles().surface_below(zone, x, z, from + step, 2.0 * step)
-        };
-        let blocked = |a: [f32; 3], b: [f32; 3]| {
-            (terrain.as_ref()).is_some_and(|t| t.obstacles().segment_blocked(zone, a, b, clearance, body))
-        };
-        let setup = Setup {
-            instance: offered.instance,
-            zone_id: zone,
-            giver,
-            recipients,
-            xp: self.challenge_xp(&row),
-            now_ms,
-            seed: now_ms
-                ^ character.guid.rotate_left(17)
-                ^ (u64::from(offered.instance as u32) << 32),
-            ground: &ground,
-            blocked: &blocked,
-            prop_floor: &prop_floor,
-            flat,
-        };
-        let Some(session) = Session::plan(&row, &tuning, setup) else {
-            self.world_challenge.cancel(out, NO_ROOM);
-            return Ok(());
-        };
+        let row = session.challenge();
         npc_event(serde_json::json!({
             "event": "world_challenge_laid", "id": row.id, "stages": session.laid_positions()
         }));
@@ -565,6 +507,71 @@ impl Gameplay {
             out.replies.extend(self.ability_activation_for(profile)?);
         }
         Ok(())
+    }
+
+    fn plan_world_challenge(
+        &self,
+        offered: Offered,
+        character: &CharacterState,
+        now_ms: u64,
+    ) -> Result<Session, &'static str> {
+        let content = self.world_challenge.content.as_ref().ok_or(UNAVAILABLE)?;
+        let row = content.get(offered.id)
+            .filter(|_| offered.zone == character.zone_id && self.challenge_still_available(offered))
+            .ok_or(UNAVAILABLE)?;
+        let tuning = content.tuning();
+        let interaction = self.npc_interaction.as_ref();
+        let (_, giver) = interaction.and_then(|npcs| npcs.location(row.giver)).ok_or(UNAVAILABLE)?;
+        if !Session::within_start_range(tuning, giver, character.position)
+            || (row.id == world_challenge::GUEST_OF_HONOR
+                && (self.content_npc_key(world_challenge::FIREWORK_CART) != Some(row.giver)
+                    || self.overworld_actor_distance_sq(character, world_challenge::FIREWORK_CART).is_none()))
+            || ((row.ordered_contacts || row.pursuit().is_some() || row.id == world_challenge::SHOOSHBOOMING)
+                && (offered.zone != character.zone_id
+                    || !interaction.is_some_and(|npcs| {
+                        npcs.in_reach(row.giver, character.zone_id, character.position)
+                    })))
+        {
+            return Err(FAR);
+        }
+        let recipients = (row.stages.iter())
+            .flat_map(|stage| stage.recipients.iter().copied().chain(stage.bucket.map(|b| b.key)))
+            .filter_map(|key| {
+                let position = interaction
+                    .and_then(|npcs| npcs.location(key))
+                    .map(|(_, at)| at)
+                    .or_else(|| self.npc_visibility.as_ref()?.actor_position(key))?;
+                Some((key, position))
+            })
+            .collect();
+        let zone = character.zone_id;
+        let terrain = self.terrain.as_ref();
+        let flat = !terrain
+            .is_some_and(|terrain| terrain.grid(zone).is_some());
+        let ground = |x: f32, z: f32| terrain?.height_at(zone, x, z);
+        let (clearance, body, step) = (tuning.prop_clearance, tuning.body_height, tuning.walk_step);
+        let prop_floor = |x: f32, z: f32, from: f32| {
+            terrain?.obstacles().surface_below(zone, x, z, from + step, 2.0 * step)
+        };
+        let blocked = |a: [f32; 3], b: [f32; 3]| {
+            terrain.is_some_and(|t| t.obstacles().segment_blocked(zone, a, b, clearance, body))
+        };
+        let setup = Setup {
+            instance: offered.instance,
+            zone_id: zone,
+            giver,
+            recipients,
+            xp: self.challenge_xp(row),
+            now_ms,
+            seed: now_ms
+                ^ character.guid.rotate_left(17)
+                ^ (u64::from(offered.instance as u32) << 32),
+            ground: &ground,
+            blocked: &blocked,
+            prop_floor: &prop_floor,
+            flat,
+        };
+        Session::plan(row, tuning, setup).ok_or(NO_ROOM)
     }
 
     /// The host tick (the common world path runs it from `pet_tick`): the deadline, the area, and

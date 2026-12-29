@@ -79,7 +79,8 @@ fn shooshbooming_gates_and_tads_shortcut_require_the_earned_state() {
     let instance = start(&mut c);
     let mut far = Client::new(c.game.clone(), village.clone());
     let refused = far.send(lifecycle(5, &instance)).unwrap();
-    assert!(!refused.replies.iter().any(|p| p.starts_with(&[39, 0, 17])));
+    assert!(!refused.replies.iter().any(|p| p.starts_with(&[47, 0, 10])), "no course timer");
+    assert!(refused.replies.iter().any(|p| p.starts_with(&[39, 0, 19])), "close the launch");
     let before = coins(&c.game);
     let go = c.send(lifecycle(5, &instance)).unwrap();
     assert!(go.replies.contains(&vec![47, 0, 10, 90, 0, 0, 0]));
