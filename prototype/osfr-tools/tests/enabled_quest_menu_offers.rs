@@ -986,6 +986,63 @@ fn forgotten_princess_credits_one_resident_then_whittington_not_darkthorne() {
 }
 
 #[test]
+fn willie_waits_for_carries_answer_and_only_pays_on_the_return() {
+    use npc_quest_chain::{coins, counts, dialogue_body, end_screen_from, offer, pick, pickups, send, talk};
+    use osfr_tools::game_rules::{GameRuleSet, MembershipState, RulePolicy};
+    let fixture = Fixture::minimal(CHARACTER).with_bulk_quests();
+    fixture.copy_content("quest_nodes.json");
+    let (home, willie) = shipped().giver(CHARACTER, 9_500_000_781).unwrap();
+    let (springs, carrie) = shipped().giver(CHARACTER, 9_500_000_734).unwrap();
+    let guest = || GameRuleSet::new(MembershipState::new(false, None), RulePolicy::default());
+    let mut game = fixture.game(None);
+    let mut now = 1000;
+    for (id, summary, node, answer, closing, pay) in [
+        (3_953_151, 36841u32, None, 140713, 9541, 30),
+        (3_953_175, 36851, Some("quest-present-3"), 140715, 9767, 30),
+        (3_953_383, 36874, Some("quest-flower-2"), 140719, 9768, 61),
+    ] {
+        game.set_game_rules(guest());
+        npc_quest_chain::assert_no_offer(&mut game, &home, willie, &mut now, "members only");
+        game.set_game_rules(GameRuleSet::default());
+        game.open_quests_directly();
+        let before = coins(&game);
+        let opened = offer(&mut game, &home, willie, id, now + 10);
+        assert!(opened.replies.iter().find_map(|p| decode_quest_offer_49_1(p).ok()).unwrap().members_only);
+        let accepted = accept(&mut game, &home, id, now + 20);
+        let entry = accepted.replies.iter().find(|p| npc_quest_chain::has_family(p, 49, 3, Some(id))).unwrap();
+        assert_eq!(&entry[14..18], &summary.to_le_bytes());
+        now += 100;
+        if let Some(key) = node {
+            pick(&mut game, CHARACTER, &pickups(key)[0], &mut now);
+            assert_eq!(counts(&game, id), [1, 0, 0]);
+        } else {
+            assert_eq!(dialogue_body(&talk(&mut game, &home, willie, now)), 72489);
+            send(&mut game, &home, &dialogue_choice(1), now + 10);
+        }
+        let step = usize::from(node.is_some());
+        let line = talk(&mut game, &springs, carrie, now + 20);
+        assert_eq!(dialogue_body(&line), answer);
+        assert_eq!(counts(&game, id)[step], 0);
+        send(&mut game, &springs, &dialogue_choice(1), now + 30);
+        assert_eq!(counts(&game, id)[step], 1);
+        // Membership gates the offer, not a delivery already made.
+        game = fixture.reload_serialized(&game);
+        game.open_quests_directly();
+        game.set_game_rules(guest());
+        end_screen_from(talk(&mut game, &home, willie, now + 40), id, willie, closing);
+        assert_eq!(coins(&game), before);
+        let claim = quest_end_reply(id);
+        send(&mut game, &home, &claim, now + 50);
+        assert_eq!(coins(&game), before + pay);
+        assert_eq!(quest_status(&game, id), QuestStatus::Completed);
+        assert_packet_changes_nothing(&mut game, &home, &claim, now + 60, "repeated Willie claim");
+        game = fixture.reload_serialized(&game);
+        now += 100;
+    }
+    assert_eq!(gateway_vendor::count_definition(game.inventory_state(), 3382), 1);
+    assert!(game.state().progression_extras.unwrap().collections.is_collected(314));
+}
+#[test]
 fn cool_kids_waits_for_returned_books_not_just_six_pickups() {
     use npc_quest_chain::{coins, counts, dialogue_body, end_screen_from, offer, pick, pickups, send, talk};
     const NOTES: u32 = 3_954_534;
