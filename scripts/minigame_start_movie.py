@@ -69,22 +69,38 @@ def position_start_window(body: bytearray) -> None:
     body[end:end] = resize
 
 
-def build(source: Path, output: Path) -> None:
-    movie = source.read_bytes()
+def bind_start_icon(body: bytearray) -> None:
+    """Let MinigameWindowFlyout.setIcon replace sprite 184's three-shield placeholder."""
+    # Only change the placement at depth 19. Scale the 128px holder by
+    # 1.25 x 1.125 at (111,76), above Switch Jobs. The name shrinks by four bytes.
+    body[9121:9140] = bytes.fromhex("c9400048000d45617c00") + b"icon\0"
+    struct.pack_into("<I", body, 9112, 20)  # PlaceObject2
+    struct.pack_into("<I", body, 8962, 174)  # DefineSprite
+
+
+def prepare_movie(movie: bytes, *, start_only: bool = False) -> bytes:
     digest = hashlib.sha256(movie).hexdigest()
+    if start_only and digest != START_SCREEN:
+        raise ValueError("MinigameStartScreen.gfx does not match its pin")
     layout = MOVIES.get(digest)
     if layout is None:
         raise ValueError("Expected an original Windows minigame start or loot wheel movie")
     # The packed movies have extra bytes beyond their declared end tags.
     length = struct.unpack_from("<I", movie, 4)[0]
     body = bytearray(zlib.decompress(movie[8:])[:length - 8])
+    # Edit from the highest stock offset down. Each change resizes its tag.
     if digest == START_SCREEN:
         position_start_window(body)
     guard_tint(body, *layout)
+    if digest == START_SCREEN:
+        bind_start_icon(body)
+    return movie[:4] + struct.pack("<I", len(body) + 8) + zlib.compress(body, 9)
+
+
+def build(source: Path, output: Path) -> None:
+    prepared = prepare_movie(source.read_bytes())
     with output.open("xb") as dest:
-        dest.write(movie[:4])
-        dest.write(struct.pack("<I", len(body) + 8))
-        dest.write(zlib.compress(body, 9))
+        dest.write(prepared)
 
 
 if __name__ == "__main__":

@@ -36,15 +36,13 @@ class BundleClientOverlayTest(unittest.TestCase):
         make_bundle.copy_fixed_inputs(self.bundle)
         return make_bundle.copy_client_overlay(self.bundle)
 
-    def test_bundle_serves_the_22_pinned_files_and_records_the_patch_pin(self):
+    def test_bundle_serves_the_creator_and_activity_card_and_records_the_patch_pin(self):
         pin = self.build()
         overlay = self.bundle / "client-overlay"
-        manifest, count = bundle_common.verify_manifest(overlay)  # what W121 accepts
-        self.assertEqual(count, 22)
-        self.assertEqual(
-            {entry["path"]: entry["sha256"] for entry in manifest["files"]},
-            {path: file_pin for _, path, file_pin in client_overlay.OVERLAY},
-        )
+        manifest, _ = bundle_common.verify_manifest(overlay)  # what W121 accepts
+        files = {entry["path"]: entry["sha256"] for entry in manifest["files"]}
+        self.assertEqual(files.pop(client_overlay.START_CARD), sha256(overlay / client_overlay.START_CARD))
+        self.assertEqual(files, {path: file_pin for _, path, file_pin in client_overlay.OVERLAY})
         for _, path, file_pin in client_overlay.OVERLAY:
             self.assertEqual(sha256(overlay / path), file_pin, path)
         self.assertEqual(pin, sha256(overlay / "manifest.json"))

@@ -15,9 +15,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from bundle_common import LAB, make_manifest, require_regular_source, sha256_file  # noqa: E402
+sys.path.insert(1, str(Path(__file__).resolve().parents[1]))
+from bundle_common import CLIENT_RESOURCES, LAB, make_manifest, require_regular_source, sha256_file  # noqa: E402
+from minigame_start_movie import prepare_movie  # noqa: E402
 
 CACHE = LAB / "references" / "asset-cache"
+START_CARD = "custom/MinigameStartScreen.gfx"
 
 # (cached file, client path, SHA-256). The three table pins are the harness's.
 # Client paths are read from FreeRealms.exe:
@@ -68,6 +71,26 @@ OVERLAY = (
 )
 
 
+def _start_card(source: Path) -> bytes:
+    # Catalog entry 5942. Reject an unknown client before installing any files.
+    with require_regular_source(source / "Assets_008.pack", source).open("rb") as pack:
+        pack.seek(38699164)
+        return prepare_movie(pack.read(40141), start_only=True)
+
+
+def install_generated(root: Path) -> None:
+    source = root if (root / "Assets_008.pack").exists() else CLIENT_RESOURCES.parent
+    data = _start_card(source)
+    target = root / START_CARD
+    if target.exists():
+        if require_regular_source(target, root).read_bytes() != data:
+            raise ValueError(f"refusing to replace a different {target.name}")
+        return
+    target.parent.mkdir(parents=True, exist_ok=True)
+    with target.open("xb") as output:
+        output.write(data)
+
+
 def install(root: Path, cache: Path = CACHE) -> None:
     """Pin-check every source first, so a refusal writes nothing; then copy each under root."""
     checked = []
@@ -76,6 +99,7 @@ def install(root: Path, cache: Path = CACHE) -> None:
         if hashlib.sha256(data).hexdigest() != pin:
             raise ValueError(f"client overlay source does not match its pin: {name}")
         checked.append((root / path, data))
+    install_generated(root)
     for target, data in checked:
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(data)
@@ -95,8 +119,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--out", type=Path, required=True, help="new folder to serve at the patch URL")
     out = parser.parse_args().out
-    build(out)
-    print(f"Client overlay: {out} ({len(OVERLAY)} files)")
+    manifest = build(out)
+    print(f"Client overlay: {out} ({len(manifest['files'])} files)")
     print(f"Manifest SHA-256 pin: {sha256_file(out / 'manifest.json')}")
     return 0
 
