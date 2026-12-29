@@ -1537,6 +1537,15 @@ impl CoinShop {
             if let Some(quote) = self.quote_override(id) {
                 quote.write(&mut row);
             }
+            // Both tabs share the definition cache. A late 165/2 or 165/8 can
+            // replace a Sell row even when this merchant doesn't stock it.
+            if (self.open_stock.contains(&id)
+                || self.inventory.state().items.iter().any(|item| item.definition_id == id))
+                && let Some(worth) = self.sell_worth_override(id)
+            {
+                crate::inventory::set_resell_value(&mut row, worth)
+                    .ok_or_else(|| invalid("invalid merchant resale value"))?;
+            }
             batch.push(row);
         }
         if !batch.is_empty() {

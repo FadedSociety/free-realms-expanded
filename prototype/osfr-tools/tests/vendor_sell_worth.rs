@@ -114,6 +114,32 @@ fn listed(row: &ItemDefinition) -> Option<u32> {
 }
 
 #[test]
+fn late_refresh_keeps_the_sell_price_for_an_item_not_on_the_shelf() {
+    let fixture = Fixture::new(&["profiles.json"]);
+    let path = fixture.content.join("vendors.json");
+    let mut vendors = read_json(&path);
+    vendors["vendors"][0]["item_ids"] = serde_json::json!([MALLET]);
+    std::fs::write(path, serde_json::to_vec(&vendors).unwrap()).unwrap();
+
+    let mut state = fixture.state();
+    give(&mut state, &[(NECKLACE, 1)]);
+    let instance = state.inventory.items[0].id;
+    let mut gateway = fixture.connect(state);
+    let opened = decoded(&fixture.open_shop(&mut gateway));
+    let mut request = vec![165, 0, 2, 0, 1, 0, 0, 0];
+    request.extend(NECKLACE.to_le_bytes());
+    let refreshed = decoded(&send(&mut gateway, &request));
+    assert_eq!(refreshed[&NECKLACE], opened[&NECKLACE]);
+
+    let before = inventory_of(&gateway).coins;
+    let sale = send(&mut gateway, &sell_packet(0, instance, 1));
+    assert_eq!(completions(&sale)[0].result, RESULT_SUCCESS);
+    let paid = inventory_of(&gateway).coins - before;
+    assert_eq!(paid, resale(NECKLACE));
+    assert_eq!(listed(&refreshed[&NECKLACE]), Some(paid));
+}
+
+#[test]
 fn shop_open_shows_each_owned_item_at_what_165_5_pays() {
     let fixture = Fixture::new(&["profiles.json"]);
     let inventory = Inventory::load(&fixture.content, None).expect("fixture inventory loads");
@@ -134,6 +160,11 @@ fn shop_open_shows_each_owned_item_at_what_165_5_pays() {
         .find(|packet| packet.starts_with(&[165, 0, 10, 0]))
         .expect("the Shop choice sends the 165/10 coin merchant list");
     let group = decode_coin_merchant_list_165_10(list).expect("165/10 matches the client reader");
+    let mut request = vec![165, 0, 2, 0, 1, 0, 0, 0];
+    request.extend(NECKLACE.to_le_bytes());
+    let shelf = decoded(&send(&mut gateway, &request));
+    assert_eq!(listed(&shelf[&NECKLACE]), Some(resale(NECKLACE)));
+
     let mut buy = vec![165, 0, 4, 0];
     buy.extend((u64::from(group.fields[3]) | (u64::from(group.fields[4]) << 32)).to_le_bytes());
     buy.extend(group.fields[0].to_le_bytes());
@@ -404,6 +435,11 @@ fn member_quotes_survive_login_definition_requests_and_seasonal_grants() {
         let granted = decoded(&buy.replies);
         let row = &granted[&id];
         assert_eq!((row.cost, row.member_discount), (price, 0), "{id}");
+        if id == 69_827 {
+            let refreshed = decoded(&shop.handle(&[165, 0, 8, 0]).unwrap().replies);
+            assert_eq!(listed(&refreshed[&id]), None, "seasonal item cannot be sold");
+            assert_eq!(refreshed[&id], *row);
+        }
     }
 }
 
