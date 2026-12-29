@@ -1,4 +1,4 @@
-"""Build private MinigameStartScreen.gfx or LootWheelOfAwesomeness.gfx.
+"""Build a private MinigameStartScreen.gfx, LootWheelOfAwesomeness.gfx or ToolTipSystem.gfx.
 
     python -I minigame_start_movie.py <original.gfx> <client>/custom/<same-name.gfx>
 """
@@ -15,6 +15,8 @@ START_SCREEN = "c9a55a24d21f39871327342fd87d38c54da8363274a2d8dce9b7751fc615f684
 MOVIES = {
     START_SCREEN: (10530, 56),
     "f30fd882087a1350d540cd1f03974cc110cf6b1f5d738e54838b78357ff8dd80": (8837, 59),
+    # ToolTipSystem (Assets_007, entry 5438) loads its own mask on prize hover.
+    "224cea8e012e427fe00e6555c568860161bbf6de38642aa64812be4f82313983": (14761, 56),
 }
 
 
@@ -84,7 +86,7 @@ def prepare_movie(movie: bytes, *, start_only: bool = False) -> bytes:
         raise ValueError("MinigameStartScreen.gfx does not match its pin")
     layout = MOVIES.get(digest)
     if layout is None:
-        raise ValueError("Expected an original Windows minigame start or loot wheel movie")
+        raise ValueError("Expected an original Windows minigame start, loot wheel or tooltip movie")
     # The packed movies have extra bytes beyond their declared end tags.
     length = struct.unpack_from("<I", movie, 4)[0]
     body = bytearray(zlib.decompress(movie[8:])[:length - 8])
