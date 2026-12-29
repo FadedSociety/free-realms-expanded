@@ -2917,14 +2917,14 @@
         }
       ],
       "bonuses": [],
-      "coins": 40,
+      "coins": 1,
       "xp": 30,
       "source": [
         "names, icon, difficulty: client MiniGameData",
-        "goals: wiki fr_minigame_package_recovery",
+        "Win The Game: 1 coin (Fanbyte fr_minigame_package_recovery; video 3g-uAEiAZVs at 0:46), separate from returning to Jonelle",
         "Recover five Stolen Packages: mail package model (R)",
         "giver: Jonelle's Mailbag, the wiki's start",
-        "coins, xp: wiki or (R) by difficulty",
+        "xp: (R) by difficulty",
         "(R) time limit 120 s: video 3g-uAEiAZVs, start card 0:00, 1:58 at 0:02"
       ]
     },
