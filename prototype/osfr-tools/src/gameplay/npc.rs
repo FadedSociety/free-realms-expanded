@@ -9,6 +9,7 @@ mod dressing;
 mod mailbox;
 mod sc_display;
 
+const BARTLE: u64 = 9_000_000_021;
 const TAD: u64 = 9_500_000_773;
 const TO_SUMMIT: i32 = 304;
 pub(super) const WILLIES_CRATE: u64 = 100_000_033_647;
@@ -2423,7 +2424,18 @@ impl Gameplay {
             };
             let body = context.body_string_id.filter(|id| *id != 0 && Some(*id) != greeting)
                 .or_else(|| follow_up.filter(|line| !line.objective_ids.is_empty()).map(|line| line.text_id))
-                .or_else(|| greeting.filter(|id| *id != 0))
+                // (R) Bartle's Pappy referral says Sheila is still missing. After the report,
+                // reuse his recovered thanks as a greeting, never another payable card.
+                .or_else(|| {
+                    if key == BARTLE && greeting == Some(4420092)
+                        && self.opening.as_ref().and_then(|o| o.state().stages.get(&910011))
+                            .is_some_and(|stage| stage.rewarded)
+                    {
+                        Some(4420108)
+                    } else {
+                        greeting.filter(|id| *id != 0)
+                    }
+                })
                 .or_else(|| self.npc_quests.as_ref()?.talk_line(key, follow_up.map(|line| line.text_id)))
                 .unwrap_or(NO_OFFER_LINE);
             if let Some(line) = follow_up.filter(|line| line.text_id == body) {

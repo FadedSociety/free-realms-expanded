@@ -163,6 +163,38 @@ fn showdown_returns_sheila_only_to_the_rescuer_before_bartle_pays_once() {
     std::fs::remove_dir_all(content).unwrap();
 }
 
+#[test]
+fn bartle_greets_each_player_for_their_own_rescue_without_reopening_the_reward() {
+    use crate::encounter::SharedFieldAction;
+    const BARTLE: u64 = 9_000_000_021;
+    let content = std::env::temp_dir().join(format!("osfr-bartle-{}", std::process::id()));
+    std::fs::create_dir(&content).unwrap();
+    content_copy::copy_release(&content);
+    let mut fresh = Gameplay::load_session(&content, None).unwrap();
+    let mut save = fresh.state();
+    let mut story = opening_through(910012).state().clone();
+    story.stages.get_mut(&910012).unwrap().accepted = true;
+    save.opening = Some(story);
+    let mut paid = Gameplay::load_session(&content, Some(save)).unwrap();
+    for (game, line) in [(&mut paid, 4420108), (&mut fresh, 4420092)] {
+        game.bind_npc_quest_catalogue(&content, 1).unwrap();
+        let at = CharacterState {
+            guid: 1, zone_id: 0, rotation: [0., 0., 1.],
+            position: game.npc_table().unwrap().actor_position(BARTLE).unwrap(),
+        };
+        game.update_npc_visibility(&at).unwrap();
+        let coins = game.inventory_state().coins;
+        let click = SharedFieldAction::Interact { target: BARTLE, flag: 0 }.request();
+        let talk = SharedFieldAction::Select { target: BARTLE, choice: 1 }.request();
+        game.handle_in_world(&click, &at, 100).unwrap();
+        let out = game.handle_in_world(&talk, &at, 200).unwrap();
+        let bubble = out.replies.iter().find_map(|p| npc_interaction::decode_dialogue_26_3(p).ok()).unwrap();
+        assert_eq!(bubble.initial_dwords[0], line);
+        assert!(!out.replies.iter().any(|p| matches!(p.as_slice(), [49, 0, 1 | 13, ..] | [50, 0, 1, ..])));
+        assert_eq!(game.inventory_state().coins, coins);
+    }
+    std::fs::remove_dir_all(content).unwrap();
+}
 /// Every shipped quest record id whose client title is `title_id` (read from the data).
 fn records_titled(title_id: u32) -> Vec<u32> {
     let mut ids = Vec::new();
