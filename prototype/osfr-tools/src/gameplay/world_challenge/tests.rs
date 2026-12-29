@@ -748,6 +748,7 @@ fn nenjai_rechecks_the_referral_and_restores_the_starter_for_a_fresh_attempt() {
 #[test]
 fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
     use crate::consumable_effects::{Boosted, Kind::Boost, Spec};
+    use crate::derby_gateway::DEMO_DERBY_DRIVER_PROFILE as DRIVER;
     use crate::world_challenge::Kind;
 
     let mut base = game();
@@ -765,7 +766,19 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
             profiles.select(11, &game.inventory).unwrap();
             assert!(!game.challenge_available(row.id), "missing the mayor's list");
         }
-        let job = game.challenge_profile(row);
+        // The eight mailbox deliveries belong to Postman even when the player
+        // arrives as a driver. Do not derive the expected payee from the row.
+        let delivery = matches!(row.id, 14 | 238 | 239 | 240 | 248 | 263 | 266 | 270);
+        let job = if delivery {
+            let profiles = game.profiles.as_mut().unwrap();
+            profiles.unlock(DRIVER).unwrap();
+            profiles.activate(DRIVER).unwrap();
+            let refused = game.begin_world_challenge(row.id, row.giver, 0).unwrap();
+            assert!(find(&refused.replies, &[39, 0, 16]).is_none(), "untrained: {}", row.id);
+            POSTMAN
+        } else {
+            game.challenge_profile(row)
+        };
         game.profiles.as_mut().unwrap().unlock(job).unwrap();
         if row.id == world_challenge::MASTERLESS_NINJA {
             game.profiles.as_mut().unwrap().activate(job).unwrap();
@@ -779,9 +792,11 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
             game.profiles.as_mut().unwrap().select(11, &game.inventory).unwrap();
         }
         let balance = |g: &Gameplay| g.inventory.state().coins;
-        let xp = |g: &Gameplay| g.profiles.as_ref().unwrap().state().experience
-            .get(&job).copied().unwrap_or_default();
+        let experience = |g: &Gameplay, profile| g.profiles.as_ref().unwrap().state().experience
+            .get(&profile).copied().unwrap_or_default();
+        let xp = |g: &Gameplay| experience(g, job);
         let before = (balance(&game), xp(&game));
+        let driver_before = delivery.then(|| experience(&game, DRIVER));
         let (player, instance, _) = offer(&mut game, row.giver, row.name_id, T0);
         for raises in [Boosted::Stars, Boosted::Coins] {
             game.apply_consumable_effect(player.guid, player.position, Spec {
@@ -897,6 +912,10 @@ fn every_giver_course_quits_times_out_and_pays_the_displayed_boosted_reward() {
         let raised = |n: u32| n + n.div_ceil(2);
         assert_eq!(coins, raised(row.coins + row.bonuses.iter().map(|b| b.coins).sum::<u32>()));
         assert_eq!(stars, raised(game.challenge_xp(row)));
+        if let Some(before) = driver_before {
+            assert!(stars > 0, "missing Postman XP on {}", row.id);
+            assert_eq!(experience(&game, DRIVER), before, "delivery XP leaked to driver on {}", row.id);
+        }
         assert_eq!(over[16..20], stars.to_le_bytes());
         let paid = find(&step.replies, &[39, 0, 68]).expect("paid reward bundle");
         // 15-byte header, six dwords, members-only byte, then the first reward bundle.
