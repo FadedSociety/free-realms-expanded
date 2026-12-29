@@ -1312,8 +1312,10 @@ fn bumbleberry_spends_on_completion_and_pays_once_across_a_relog() {
     assert_eq!((player.held(PRODUCE), player.xp()), (0, before));
     let ripe_at = watered_at + 300_000;
     player.game.set_event_clock(Some(ripe_at));
-    let ripe = actor(&player.finish(), 3445);
+    let mature = player.finish();
+    let ripe = actor(&mature, 3445);
     assert_eq!(ripe.actor_id, crop.actor_id);
+    assert_eq!(&packet(&mature, 188, 16)[32..40], &soil.actor_id.to_le_bytes());
     player.click(&ripe);
     player.click(&ripe); // duplicate input while harvesting
     assert_eq!((player.held(PRODUCE), player.xp()), (0, before));
