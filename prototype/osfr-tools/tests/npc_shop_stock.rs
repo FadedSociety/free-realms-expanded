@@ -273,6 +273,12 @@ fn every_vendor_shop_the_menu_offers_lists_its_priced_stock() {
         let window = open_stock(&mut game, *npc_id, name, &character, shop.id as u32, now);
         let items = stock_ids(&window);
         assert_eq!(items.len(), window.entries.len(), "duplicate stock at {name}");
+        // The Sells lists use “Talen I” and “Wrist Guards”; display the actual client items.
+        match *npc_id {
+            9_500_000_269 => assert!(items.contains(&75_618) && items.contains(&75_628)),
+            9_500_000_691 => assert!(items.contains(&76_258)),
+            _ => {}
+        }
         for row in &window.entries {
             let id = row.item_id as i32;
             let p = inventory.presentation(id).unwrap();
