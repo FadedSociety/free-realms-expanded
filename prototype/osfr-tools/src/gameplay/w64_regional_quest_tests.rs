@@ -2922,10 +2922,10 @@ fn behaviour_presets_drive_enemy_movement() {
     assert_eq!(summoner.mode, crate::encounter::Mode::Skittish);
     assert_eq!((summoner.run_ms, summoner.leash), (4000, 12.0));
 
-    // A copy of the field enemies with the Hooligans given a behaviour.
-    let dir = std::env::temp_dir().join(format!("osfr-behaviours-{}", std::process::id()));
-    std::fs::create_dir_all(&dir).unwrap();
-    let source = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/content/field_enemies.json");
+    // The shipped Hooligans open a battle card. Aggro alone must not make a
+    // starter attack; opt the test copy into field combat separately.
+    let dir = Scratch::new("osfr-behaviours");
+    let source = bundled_content().join("field_enemies.json");
     let mut enemies: serde_json::Value =
         serde_json::from_slice(&std::fs::read(&source).unwrap()).unwrap();
     let with = |enemies: &mut serde_json::Value, behaviour: serde_json::Value| {
@@ -2952,10 +2952,23 @@ fn behaviour_presets_drive_enemy_movement() {
     };
     let home = [-1971.408_f32, -34.51335, 539.8358];
     let near = [home[0] + 6.0, home[1], home[2]];
+    let beside = [home[0] + 1.5, home[1], home[2]];
+    let swings = |out: &EncounterOutcome| out.replies.iter().any(|p| {
+        p.starts_with(&[32, 0, 7, 0]) && p[4..12] == HOOLIGAN.to_le_bytes()
+    });
 
     let path = with(&mut enemies, "stationary".into());
     encounter.reload_field_enemies(&path).unwrap();
     encounter.set_active_quests(&BTreeSet::from([3_030_007]));
+    assert!(!swings(&encounter.tick(beside, 2, 49_000).unwrap()), "noncombat starter");
+
+    let mut battles: serde_json::Value = serde_json::from_slice(
+        &std::fs::read(bundled_content().join("field_battles.json")).unwrap(),
+    ).unwrap();
+    battles["skirmishes"]["open_combat_definitions"].as_array_mut().unwrap().push(4154.into());
+    let policy = dir.join("field_battles.json");
+    std::fs::write(&policy, serde_json::to_vec(&battles).unwrap()).unwrap();
+    encounter.reload_field_battles(&policy).unwrap();
     assert_eq!(
         encounter.behaviour(HOOLIGAN).unwrap().mode,
         crate::encounter::Mode::Stationary
@@ -2963,13 +2976,10 @@ fn behaviour_presets_drive_enemy_movement() {
     for step in 1..=20_u64 {
         let out = encounter.tick(near, 2, 50_000 + step * 250).unwrap();
         assert!(moves(&out).is_empty(), "a stationary enemy never moves");
+        assert!(!swings(&out), "no melee hit from six metres");
     }
-    let beside = [home[0] + 1.5, home[1], home[2]];
     let swing = encounter.tick(beside, 2, 60_000).unwrap();
-    assert!(
-        swing.replies.iter().any(|p| p.starts_with(&[32, 0, 7, 0])),
-        "but it still swings within reach"
-    );
+    assert!(swings(&swing), "but it still swings within reach");
 
     // Twice the default speed: two 250 ms ticks cover 3 m, not 1.5 m.
     let path = with(
@@ -3020,7 +3030,6 @@ fn behaviour_presets_drive_enemy_movement() {
     .unwrap();
     assert!(encounter.load_behaviours(&typo).is_err());
     assert_eq!(encounter.behaviour(100_000_096_001).unwrap().run_ms, 4000);
-    std::fs::remove_dir_all(&dir).unwrap();
 }
 
 /// Delinquent Dilemma reveals walking starters, not killable copies of the club roster.
