@@ -142,6 +142,7 @@ fn synthetic_state(board: Vec<u16>, idle: Vec<bool>, reshuffles: u32) -> Type8St
             reshuffles,
             end_sent: false,
             best_chain: 0,
+            tile_birth: Vec::new(),
         }),
     }
 }

@@ -305,6 +305,7 @@ fn harvested_bundles_grant_once_from_a_serialized_completion_state() {
         reshuffles: 0,
         end_sent: false,
         best_chain: 0,
+        tile_birth: Vec::new(),
     };
     let state = Type8State {
         version: 1,

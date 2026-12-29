@@ -227,6 +227,10 @@ pub struct Type8Run {
     pub phase: Type8Phase,
     pub board: Vec<u16>,
     pub idle: Vec<bool>,
+    /// Creation sequence per cell. Grid.aTiles retains falling tiles and
+    /// appends replacements. Empty on boards without powers and old saves.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub tile_birth: Vec<u32>,
     pub tile_queue: Vec<u16>,
     pub random_queue: Vec<u16>,
     pub rng: u32,
@@ -242,6 +246,25 @@ pub struct Type8Run {
     /// The longest chain so far, for the Goals panel.
     #[serde(default)]
     pub best_chain: u32,
+}
+
+impl Type8Run {
+    fn reset_births(&mut self, spawns: Spawns<'_>) {
+        self.tile_birth.clear();
+        if !spawns.powerups.is_empty() {
+            self.tile_birth.extend(0..self.board.len() as u32);
+        }
+    }
+
+    fn newest(&self) -> u32 {
+        self.tile_birth.iter().copied().max().unwrap_or(0)
+    }
+
+    fn stamp(&mut self, cell: usize, newest: &mut u32) -> io::Result<()> {
+        *newest = newest.checked_add(1).ok_or_else(|| invalid("tile sequence overflow"))?;
+        self.tile_birth[cell] = *newest;
+        Ok(())
+    }
 }
 
 #[derive(Clone, Debug, Serialize, Deserialize, PartialEq, Eq)]
@@ -639,8 +662,11 @@ impl Type8Engine {
         {
             return Err(invalid("mining state outside its instance namespace"));
         }
-        if let Some(run) = &state.active {
+        if let Some(run) = &mut state.active {
             validate_run(run, &content.spec)?;
+            if run.tile_birth.is_empty() {
+                run.reset_births(content.spawns());
+            }
         }
         let content = Arc::new(content);
         games.insert(game_id, content.clone());
@@ -858,6 +884,7 @@ impl Type8Engine {
                 || a.instance_id >= s.next_instance_id
                 || a.board.len() > MAX_BOARD_CELLS
                 || a.idle.len() != a.board.len()
+                || (!a.tile_birth.is_empty() && a.tile_birth.len() != a.board.len())
                 || a.tile_queue.len() > QUEUE_TARGET * 2
                 || a.random_queue.len() > QUEUE_TARGET * 2
                 || a.rng == 0
@@ -908,6 +935,7 @@ impl Type8Engine {
             reshuffles: 0,
             end_sent: false,
             best_chain: 0,
+            tile_birth: Vec::new(),
         };
         self.state.next_instance_id = next;
         self.state.active = Some(run);
@@ -979,9 +1007,9 @@ impl Type8Engine {
             } else {
                 Type8Phase::Lost
             };
-            if timed {
-                message(&mut out, run.instance_id, self.game_id, "OnActiveMsg\tfalse")?;
-            } else if cleared {
+            // OnActiveMsg(false) pauses SoeClient before GameClient can
+            // tick the failure animation or send OnNextLevelMsg on success.
+            if !timed && cleared {
                 let mut last = (*self.content).clone();
                 last.levels.clear();
                 self.content = Arc::new(last);
@@ -1933,6 +1961,7 @@ fn initialize_board(
     }
     run.board = vec![TILE_EMPTY; spec.width * spec.height];
     run.idle = vec![true; spec.width * spec.height];
+    run.reset_births(spawns);
     run.tile_queue.clear();
     for y in 0..spec.height {
         for x in 0..spec.width {
@@ -2109,6 +2138,7 @@ fn gravity(
     game_id: i32,
     spawns: Spawns<'_>,
 ) -> io::Result<()> {
+    let mut newest = run.newest();
     // AS2 scans columns right-to-left and holes bottom-to-top; the earliest
     // queued replacement ends lowest among the new top rows of that column.
     // Each column runs from its own first tile, which is where `Grid.checkFalls`
@@ -2128,6 +2158,9 @@ fn gravity(
             if target != y {
                 run.board[target * spec.width + x] = value;
                 run.board[i] = TILE_EMPTY;
+                if !run.tile_birth.is_empty() {
+                    run.tile_birth[target * spec.width + x] = run.tile_birth[i];
+                }
                 run.idle[target * spec.width + x] = false;
             }
         }
@@ -2139,6 +2172,9 @@ fn gravity(
                 .ok_or_else(|| invalid("mining tile queue empty"))?;
             run.tile_queue.remove(0);
             run.board[target * spec.width + x] = value;
+            if !run.tile_birth.is_empty() {
+                run.stamp(target * spec.width + x, &mut newest)?;
+            }
             run.idle[target * spec.width + x] = false;
             if run.tile_queue.len() < QUEUE_MIN {
                 let mut add = Vec::new();
@@ -2433,10 +2469,12 @@ fn wild_tiles(
     game_id: i32,
 ) -> io::Result<()> {
     let mut tiles = init_random_tiles(run, spec, is_selectable);
+    let mut newest = run.newest();
     // The pressed tile turns into a wildcard first (`doWildTiles`, 1035-1046)
     // and is popped out of the array, so it is never redrawn.
     run.board[board_index(spec, points[0])] = TILE_WILDCARD;
     run.idle[board_index(spec, points[0])] = false;
+    run.stamp(board_index(spec, points[0]), &mut newest)?;
     tiles.retain(|tile| *tile != points[0]);
     // The original loops the full `_nPower`, stopping early only when the array is
     // exhausted (1011-1031). The client list must name every implied tile, and a
@@ -2454,6 +2492,7 @@ fn wild_tiles(
         }
         run.board[board_index(spec, (x, y))] = TILE_WILDCARD;
         run.idle[board_index(spec, (x, y))] = false;
+        run.stamp(board_index(spec, (x, y)), &mut newest)?;
     }
     Ok(())
 }
@@ -2514,8 +2553,10 @@ fn shuffle_tiles(
     // one, so the rotation never includes it and a powerup can never be recycled.
     // `InitRandomTileArray(IDLE)` also excludes the freshly appeared wildcard.
     candidates.retain(|tile| *tile != points[0]);
+    let mut newest = run.newest();
     run.board[board_index(spec, points[0])] = TILE_WILDCARD;
     run.idle[board_index(spec, points[0])] = false;
+    run.stamp(board_index(spec, points[0]), &mut newest)?;
     if power == 0 {
         return Err(invalid("mining action exceeds its power"));
     }
@@ -2543,12 +2584,15 @@ fn shuffle_tiles(
         .iter()
         .map(|&position| run.board[board_index(spec, position)])
         .collect();
+    let births: Vec<_> = placements.iter().map(|&p| run.tile_birth[board_index(spec, p)]).collect();
     let destinations = shuffle_placements(&drawn_values, &placements);
     for index in 0..n {
         // The mover of index `i` is the tile drawn at `(i + n - 1) % n`, which
         // the recovered list parks for slot `i`.
-        let mover = drawn_values[(index + n - 1) % n];
-        run.board[board_index(spec, destinations[index])] = mover;
+        let mover = (index + n - 1) % n;
+        let dest = board_index(spec, destinations[index]);
+        run.board[dest] = drawn_values[mover];
+        run.tile_birth[dest] = births[mover];
     }
     Ok(())
 }
@@ -2828,8 +2872,8 @@ fn action_draw(run: &mut Type8Run, out: &mut Type8Outcome, game_id: i32) -> io::
     Ok(value as u32)
 }
 
-/// Recovered `InitRandomTileArray` (`ServerGrid` 685-712): row-major board order
-/// over the playable rectangle, holding every idle eligible tile.
+/// Grid.RandomTileAddTiles walks aTiles, not coordinates. Destruction
+/// adds idle blockers in a second pass after the selectable tiles.
 fn init_random_tiles(
     run: &Type8Run,
     spec: &Type8BoardSpec,
@@ -2844,6 +2888,10 @@ fn init_random_tiles(
             }
         }
     }
+    tiles.sort_unstable_by_key(|&p| {
+        let i = board_index(spec, p);
+        (run.board[i] == TILE_BLOCKER, run.tile_birth[i])
+    });
     tiles
 }
 
@@ -3084,6 +3132,7 @@ mod shape_tests {
             reshuffles: 0,
             end_sent: false,
             best_chain: 0,
+            tile_birth: Vec::new(),
         }
     }
 

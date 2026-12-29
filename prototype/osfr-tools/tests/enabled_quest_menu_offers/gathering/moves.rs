@@ -35,7 +35,7 @@ impl Board {
     }
 
     // The client names the tiles selected by its advertised random queue. Dynamite
-    // draws one ring at a time; the other powerups draw from a row-major bag.
+    // draws one ring at a time; the other powerups draw in creation order.
     pub(super) fn press(&self, run: &Type8Run, at: usize) -> String {
         let power = run.board[at];
         let mut picks = vec![at];
@@ -51,6 +51,7 @@ impl Board {
                 (eligible && i != at).then_some(i)
             }));
         }
+        pool.sort_unstable_by_key(|&i| (run.board[i] == TILE_BLOCKER, run.tile_birth[i]));
         for &draw in run.random_queue.iter().take(self.powers[&power] - 1) {
             if power == TILE_POWERUP_DYNAMITE {
                 for p in self.neighbours(*picks.last().unwrap()) {
@@ -75,16 +76,38 @@ impl Board {
         format!("OnActionMsg\t{power}\t{}", self.positions(picks))
     }
 
-    // Spend the free powerups and release after the third tile. Longer chains
-    // earn an extra 200 points per tile and can beat Rucks before the bins fill.
+    // Spend stars on the largest remaining quota. Save them rather than
+    // wasting them on off-colour chains, even when those chains are long.
     pub(super) fn short_chain(&self, run: &Type8Run) -> String {
-        if let Some(at) = run.board.iter().position(|tile| self.powers.contains_key(tile)) {
+        let mut best = None;
+        for (i, &tile) in run.board.iter().enumerate() {
+            for a in self.neighbours(i) {
+                for b in self.neighbours(i).filter(|&b| b > a) {
+                    let triple = [run.board[a], tile, run.board[b]];
+                    let Some(&v) = triple.iter().find(|&&v| v != TILE_WILDCARD) else { continue };
+                    let v = colour(v);
+                    if !self.spec.selectable.contains(&v)
+                        || triple.iter().any(|&t| t != TILE_WILDCARD && colour(t) != v)
+                    {
+                        continue;
+                    }
+                    let need = self.spec.goals.iter().zip(&run.collected)
+                        .find(|(g, _)| g.value == v).unwrap();
+                    let deficit = need.0.quota.saturating_sub(*need.1) as i32;
+                    let stars = triple.iter().filter(|&&t| t == TILE_WILDCARD).count() as i32;
+                    let rank = (deficit - 20) * (1 + stars) - triple.iter().filter(|&&t| t >= 500).count() as i32;
+                    if best.is_none_or(|(old, _)| rank > old) {
+                        best = Some((rank, [a, i, b]));
+                    }
+                }
+            }
+        }
+        if best.is_none_or(|(rank, _)| rank < 0)
+            && let Some(at) = run.board.iter().position(|tile| self.powers.contains_key(tile))
+        {
             return self.press(run, at);
         }
-        let mut chain = self.action(run, None, false);
-        let (end, _) = chain.match_indices(',').nth(5).expect("three coordinate pairs");
-        chain.truncate(end + 1);
-        chain
+        format!("OnChainMsg\t{}", self.positions(best.unwrap().1))
     }
     pub(super) fn action(&self, run: &Type8Run, target: Option<i32>, chasing_score: bool) -> String {
         let w = self.spec.width;
