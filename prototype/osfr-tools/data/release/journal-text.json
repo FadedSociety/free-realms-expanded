@@ -2,7 +2,7 @@
  "schema_version": 1,
  "locale": 8,
  "notice": "Local reconstructed objective labels for the opening restoration. Original stock text and gameplay definitions are preserved.",
- "opening_sha256": "215bbb1a528d7d9d46eb6f4283d05e6ab0c2ed19e1459b7213bf9d8f5ba1af33",
+ "opening_sha256": "7204b93a4c6637add93b08b8f4e5a3f9f4d79b2ec394774f9d56574ead3781eb",
  "entries": [
   {
    "quest_id": 910001,

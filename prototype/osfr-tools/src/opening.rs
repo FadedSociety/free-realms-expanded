@@ -13,6 +13,7 @@ pub const JOB_CENTER: u32 = 910016;
 const SPLIT_RELEASE: &str = "c1f5ed3b124bdc35a5b51f56cbe596f83c88efa577242495b02b0421832a4470";
 const UNIFIED_RELEASE: &str = "c658e1658d98ef49568a54276a52aef6f03c1a58a956337ccec54175faa33110";
 const SHOWDOWN_RELEASE: &str = "215bbb1a528d7d9d46eb6f4283d05e6ab0c2ed19e1459b7213bf9d8f5ba1af33";
+const QUEEN_RELEASE: &str = "7204b93a4c6637add93b08b8f4e5a3f9f4d79b2ec394774f9d56574ead3781eb";
 
 /// Stock speech IDs in the order observed in yrpmMEqgcL4. A panel response
 /// continues a conversation; only the final response is an opening interaction.
@@ -85,9 +86,11 @@ impl OpeningProgress {
 
 impl OpeningState {
     fn validate_and_migrate(&mut self, content: &OpeningContent, hash: &str) -> io::Result<()> {
-        // Showdown changes only a future hand-in. Keep paid flags, counts and wallet intact.
-        let split = self.content_sha256 == SPLIT_RELEASE && matches!(hash, UNIFIED_RELEASE | SHOWDOWN_RELEASE);
-        let prior = self.content_sha256 == UNIFIED_RELEASE && hash == SHOWDOWN_RELEASE;
+        // Both payout corrections apply only to future hand-ins. Never replay a grant.
+        let split = self.content_sha256 == SPLIT_RELEASE
+            && matches!(hash, UNIFIED_RELEASE | SHOWDOWN_RELEASE | QUEEN_RELEASE);
+        let prior = matches!((self.content_sha256.as_str(), hash),
+            (UNIFIED_RELEASE, SHOWDOWN_RELEASE | QUEEN_RELEASE) | (SHOWDOWN_RELEASE, QUEEN_RELEASE));
         if self.version != 1
             || (!split && !prior && self.content_sha256 != hash)
             || self.stages.len() != content.stages.len() + usize::from(split)
@@ -756,8 +759,10 @@ impl OpeningEngine {
         let command = words.last().copied().unwrap_or("status");
         if matches!(command, "accept" | "turnin") {
             if let Some(stage) = self.active_stage() {
-                // This chapter uses the native Accept / Thanks responses, not chat.
-                if stage.id == JOB_CENTER && stage.separate_turnin {
+                // Do not bypass the native Yes / Thanks responses with a chat command.
+                if stage.id == 910012 || (stage.id == 910011 && command == "turnin")
+                    || (stage.id == JOB_CENTER && stage.separate_turnin)
+                {
                     return self.status();
                 }
                 let accepted = self.state.stages.get(&stage.id).is_some_and(|p| p.accepted);

@@ -292,6 +292,11 @@ fn private_all_opening_actions_dungeon_return_and_restarts() {
                     }
                     move_to(&mut g, actor.position, &mut now);
                     story_talk(&mut g, &e, actor.guid, &mut now);
+                    if stage.id == 910012 {
+                        assert_eq!(engine(&g, &content).state().stages[&stage.id].counts, [1, 0]);
+                        now += 800;
+                        battle::send(&mut g, &battle::quest_end_reply(stage.id), now);
+                    }
                 }
                 OpeningTrigger::Gather { .. } | OpeningTrigger::Craft { .. } => {
                     let target = serde_json::to_value(&goal.trigger).unwrap();

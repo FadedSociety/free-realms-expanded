@@ -1489,9 +1489,9 @@
       ],
       "ordered": true,
       "original_quest_id": null,
-      "provenance": "Recovered title/story actions; reconstructed reserved quest ID, prerequisites, counts, reward economy and actor bindings. No missing original Quests.json claims.",
+      "provenance": "yrpmMEqgcL4 0:00–0:12: Queen Valerian Thanks then Visiting the Job Center. Fanbyte FR Quest:Off to the Queen: 30 coins. Quest and actor bindings reconstructed.",
       "reward": {
-        "coins": 25,
+        "coins": 30,
         "items": [],
         "stage_id": 910012
       },

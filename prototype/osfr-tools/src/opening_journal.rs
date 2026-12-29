@@ -476,7 +476,7 @@ fn empty_reward(bytes: &mut Vec<u8>) {
     bytes.extend([0; 69]);
 }
 
-// Both recorded Thanks panels have an empty preview. The balance changes on 49/14.
+// The recorded Thanks panels have an empty preview. Paid reports grant on 49/14.
 pub(crate) fn turnin_screen(guid: u64, quest: u32, text: u32) -> Vec<u8> {
     let mut bytes = packet(13);
     crate::quest_engine::put_end_screen_ids(&mut bytes, quest as i32, guid, text);

@@ -866,7 +866,17 @@ fn live_job_center_requires_the_panels_a_successful_hide_and_thanks() {
         request(g, now, select(npc.guid, 1))
     };
     let job = |g: &Gateway| g.snapshot().gameplay.unwrap().opening.unwrap().stages.remove(&JOB_CENTER).unwrap();
-    let offer = talk(&mut gateway, &mut now, 31331);
+    let report = talk(&mut gateway, &mut now, 31331);
+    let end = report.iter().map(|p| body(p)).find(|p| p.starts_with(&[49, 0, 13, 0])).unwrap();
+    assert_eq!(&end[6..14], &actor(31331).guid.to_le_bytes());
+    assert_eq!(&end[14..18], &910012u32.to_le_bytes());
+    assert_eq!(&end[18..22], &4420116u32.to_le_bytes());
+    assert!(!report.iter().any(|p| body(p).starts_with(&[49, 0, 1, 0])));
+    let unpaid = gateway.snapshot().gameplay.unwrap();
+    assert_eq!(unpaid.opening.unwrap().stages[&910012].counts, [1, 0]);
+    let offer = request(&mut gateway, &mut now, quest_end_reply(910012));
+    assert_eq!(gateway.snapshot().gameplay.unwrap().inventory.coins, unpaid.inventory.coins + 30);
+    assert!(!job(&gateway).accepted);
     let card = offer.iter().find_map(|p| npc_interaction::decode_quest_offer_49_1(body(p)).ok()).unwrap();
     assert_eq!((card.quest_id, card.intro_text_string_id), (JOB_CENTER, 5100580));
     assert_eq!(card.reward_bundle_body, [0; 69]);

@@ -80,6 +80,7 @@ fn showdown_returns_sheila_only_to_the_rescuer_before_bartle_pays_once() {
     assert_eq!(game.inventory.state().coins, balance);
 
     // Old clients may have logged out either side of the report. Do not top up a paid save.
+    assert!(!game.opening_mut().unwrap().handle_command("turnin").changed);
     let mut pending = game.state();
     pending.opening.as_mut().unwrap().content_sha256 = PRIOR.into();
     let mut resumed = load(pending);
@@ -160,6 +161,75 @@ fn showdown_returns_sheila_only_to_the_rescuer_before_bartle_pays_once() {
     assert!(view(&grandfathered).contains(&SHEILA));
     talk(&mut grandfathered);
     assert_eq!(grandfathered.inventory.state().coins, balance + 25);
+    std::fs::remove_dir_all(content).unwrap();
+}
+
+#[test]
+fn queen_report_preserves_pending_and_paid_saves_without_replaying_discovery() {
+    const QUEEN: u64 = 9_500_000_519;
+    const PREVIOUS: &str = "215bbb1a528d7d9d46eb6f4283d05e6ab0c2ed19e1459b7213bf9d8f5ba1af33";
+    let content = std::env::temp_dir().join(format!("osfr-queen-{}", std::process::id()));
+    std::fs::create_dir(&content).unwrap();
+    content_copy::copy_release(&content);
+    let load = |state| Gameplay::load(&content, Some(state)).unwrap();
+    let mut pending = Gameplay::load(&content, None).unwrap().state();
+    let mut story = opening_through(910012).state().clone();
+    story.content_sha256 = PREVIOUS.into();
+    story.discoveries.insert(4);
+    let stage = story.stages.get_mut(&910012).unwrap();
+    stage.accepted = true;
+    stage.counts[0] = 1;
+    pending.opening = Some(story);
+    pending.inventory.coins = 1606;
+    let mut game = load(pending);
+    let at = CharacterState {
+        guid: 1, zone_id: 0, rotation: [0., 0., 1.],
+        position: game.npc_table().unwrap().actor_position(QUEEN).unwrap(),
+    };
+    let talk = crate::encounter::SharedFieldAction::Select { target: QUEEN, choice: 1 }.request();
+    let mut thanks = vec![49, 0, 14, 0, 0, 0];
+    thanks.extend(910012u32.to_le_bytes());
+    let approach = |g: &mut Gameplay| {
+        let opening = g.opening_mut().unwrap();
+        assert!(opening.on_position(at.zone_id, at.position).unwrap().rewards.is_empty());
+        assert!(opening.state().discoveries.contains(&4));
+        assert!(!opening.handle_command("turnin").changed);
+    };
+    approach(&mut game);
+    game.handle_in_world(&talk, &at, 100).unwrap();
+    game = load(game.state());
+    approach(&mut game);
+    game.handle_in_world(&thanks, &at, 200).unwrap(); // no active panel after login
+    game.handle_in_world(&talk, &at, 300).unwrap();
+    let away = CharacterState { position: [0.; 3], ..at.clone() };
+    game.handle_in_world(&thanks, &away, 400).unwrap();
+    game.handle_in_world(&thanks, &at, 500).unwrap();
+    game.handle_in_world(&talk, &at, 600).unwrap();
+    assert_eq!(game.inventory_state().coins, 1606);
+    assert_eq!(game.opening().unwrap().state().stages[&910012].counts, [1, 0]);
+    let out = game.handle_in_world(&thanks, &at, 700).unwrap();
+    let receipt = out.replies.iter().position(|p| p.starts_with(&[50, 0, 1, 1]) && le::u32(p, 4) == Some(30)).unwrap();
+    let offer = out.replies.iter().position(|p| p.starts_with(&[49, 0, 1, 0])).unwrap();
+    assert!(receipt < offer);
+    game.handle_in_world(&thanks, &at, 800).unwrap();
+    assert_eq!(game.inventory_state().coins, 1636);
+    let mut paid = game.state();
+    assert_ne!(paid.opening.as_ref().unwrap().content_sha256, PREVIOUS);
+    for expected in [1636, 1631] {
+        if expected == 1631 {
+            paid.opening.as_mut().unwrap().content_sha256 = PREVIOUS.into();
+            paid.inventory.coins = expected;
+        }
+        let mut resumed = load(paid.clone());
+        approach(&mut resumed);
+        let next = resumed.handle_in_world(&talk, &at, 900).unwrap();
+        let card = next.replies.iter().find_map(|p| npc_interaction::decode_quest_offer_49_1(p).ok()).unwrap();
+        assert_eq!(card.quest_id, 910016);
+        resumed.handle_in_world(&thanks, &at, 1000).unwrap();
+        let stages = &resumed.opening().unwrap().state().stages;
+        assert!(stages[&910012].rewarded && !stages[&910016].accepted);
+        assert_eq!(resumed.inventory_state().coins, expected);
+    }
     std::fs::remove_dir_all(content).unwrap();
 }
 

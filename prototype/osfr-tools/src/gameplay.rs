@@ -4144,11 +4144,7 @@ impl Gameplay {
                         out.replies.push(OpeningWorld::menu(&actor));
                         return Ok(out);
                     }
-                    if self.show_bartle_panel(guid, &mut out)? {
-                        return Ok(out);
-                    }
-                    if let Some(dialogue) = self.opening()?.job_center_dialogue(guid) {
-                        self.show_job_center(guid, dialogue, &mut out)?;
+                    if self.show_story_panel(guid, &mut out)? {
                         return Ok(out);
                     }
                     // Old checkpoints returned to the cave's original world
@@ -4182,11 +4178,7 @@ impl Gameplay {
                     };
                     let result = self.opening_mut()?.on_interaction(guid)?;
                     let accepted = result.accepted;
-                    let completed = !result.completed_title_ids.is_empty();
                     self.apply_opening(result, &mut out)?;
-                    if completed && let Some(crate::opening::JobCenterDialogue::Offer) = self.opening()?.job_center_dialogue(guid) {
-                        self.show_job_center(guid, crate::opening::JobCenterDialogue::Offer, &mut out)?;
-                    }
                     if accepted
                         && matches!(
                             &actor.action,
