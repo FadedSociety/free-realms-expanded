@@ -1096,9 +1096,9 @@ fn quest_nodes_load_rejects_bad_rows() {
 
 /// Two wiring batches each made a `quest-crate` pool; the merge kept one pool of six for both
 /// quests, so one quest's crates counted for the other and nine spots shared six live nodes.
-/// A pick-up node type (and so its pools and spots) belongs to exactly one quest.
+/// Only Wintery Basin deliberately credits two quests for one personal blast.
 #[test]
-fn no_two_quests_share_a_pickup_node_type() {
+fn only_the_two_basin_quests_share_a_pickup_node_type() {
     let mut owners = std::collections::BTreeMap::<String, BTreeSet<u64>>::new();
     for entry in fs::read_dir(content_dir().join("quests")).expect("the shipped quest files") {
         let path = entry.expect("a quest file entry").path();
@@ -1117,5 +1117,10 @@ fn no_two_quests_share_a_pickup_node_type() {
     // Not a pin: only proof that the walk above read the shipped pick-up steps.
     assert!(owners.len() >= 200, "only {} pick-up node types read", owners.len());
     owners.retain(|_, quests| quests.len() > 1);
+    assert_eq!(
+        owners.remove("quest-ice-hole-q3070038"),
+        Some(BTreeSet::from([3_070_038, 3_958_668])),
+        "only the crew and Breaking the Ice share the six holes",
+    );
     assert!(owners.is_empty(), "pick-up node types shared between quests: {owners:?}");
 }

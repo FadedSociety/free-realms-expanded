@@ -935,7 +935,11 @@ fn reed_offers_the_two_fisherman_quests_in_order() {
 
 // Real cached scene and full quest catalogue, unlike the in-place trainer chapter.
 fn fishing_rig(level: u32) -> Rig {
-    let fixture = Fixture::for_character(CHARACTER).with_bulk_quests();
+    fishing_rig_for(CHARACTER, level)
+}
+
+fn fishing_rig_for(guid: u64, level: u32) -> Rig {
+    let fixture = Fixture::for_character(guid).with_bulk_quests();
     fixture.copy_content("npc_presentation.json");
     use_release_starter_tables(&fixture);
     fs::copy(
@@ -945,8 +949,8 @@ fn fishing_rig(level: u32) -> Rig {
     fs::copy(content_dir().join("fishing_spots.json"), fixture.path().join("fishing_spots.json")).unwrap();
     add_fish_definitions(fixture.path());
     let mut rig = Rig {
-        game: fixture.game_as(CHARACTER, None),
-        character: character_at_for(CHARACTER, STILLWATER_ZONE, reed_position()),
+        game: fixture.game_as(guid, None),
+        character: character_at_for(guid, STILLWATER_ZONE, reed_position()),
         fixture,
         now: 10_000,
     };
@@ -954,7 +958,7 @@ fn fishing_rig(level: u32) -> Rig {
     let curves = osfr_tools::profiles::load_curves(rig.fixture.path()).unwrap();
     let mut state = rig.game.state();
     state.profiles.as_mut().unwrap().experience.insert(FISHERMAN_PROFILE, curves[&FISHERMAN_PROFILE].xp_for(level));
-    rig.game = rig.fixture.game_as(CHARACTER, Some(state));
+    rig.game = rig.fixture.game_as(guid, Some(state));
     rig
 }
 
@@ -1007,7 +1011,7 @@ const CAPTAIN: u64 = 100_000_003_697;
 const ERNEST: u64 = 9_500_005_645;
 
 fn basin_trip(rig: &mut Rig) -> i32 {
-    rig.character = character_at_for(CHARACTER, 0, content_position("quest_spawned.json", 9_500_005_569));
+    rig.character = character_at_for(rig.character.guid, 0, content_position("quest_spawned.json", 9_500_005_569));
     rig.game.update_npc_visibility(&rig.character).unwrap();
     enter_hole(rig, CAPTAIN, 564)
 }
@@ -1143,22 +1147,40 @@ fn breaking_the_ice_starts_at_fisherman_eighteen_without_joining_the_crew() {
 fn breaking_the_ice_keeps_its_spent_holes_after_abandoning_the_crew_and_rejoining() {
     const CREW: u32 = 3_070_038;
     const ICE: u32 = 3_958_668;
-    let mut rig = fishing_rig(18);
-    let mut state = rig.game.state();
-    seed_quest(&mut state, CREW, QuestStatus::Active, &[1, 6, 1, 0, 0]);
-    seed_quest(&mut state, ICE, QuestStatus::Active, &[6, 0, 0]);
-    rig.game = rig.fixture.game_as(CHARACTER, Some(state));
-    let visit = basin_trip(&mut rig);
+    let enter = |guid| {
+        let mut rig = fishing_rig_for(guid, 18);
+        let mut state = rig.game.state();
+        seed_quest(&mut state, CREW, QuestStatus::Active, &[1, 6, 1, 0, 0]);
+        seed_quest(&mut state, ICE, QuestStatus::Active, &[6, 0, 0]);
+        rig.game = rig.fixture.game_as(guid, Some(state));
+        let visit = basin_trip(&mut rig);
+        (rig, visit)
+    };
+    let (mut rig, visit) = enter(CHARACTER);
+    let (mut other, _) = enter(CHARACTER + 1);
     let holes = pickups("quest-ice-hole-q3070038");
+    assert_eq!(holes.len(), 6);
     let blast = |rig: &mut Rig, index: usize| {
         rig.character.position = holes[index].position;
         rig.game.update_npc_visibility(&rig.character).unwrap();
         rig.interact_at(holes[index].guid)
     };
-    blast(&mut rig, 0);
+    let first = blast(&mut rig, 0);
+    assert!(objective_update(&first, CREW, 4, 1));
+    assert!(objective_update(&first, ICE, 2, 1));
+    assert!(pickup_packets::removed(&first.replies, holes[0].guid));
+    assert!(!blast(&mut rig, 0).changed);
     assert_eq!(counts(&rig.game, CREW), [1, 6, 1, 1, 0]);
     assert_eq!(counts(&rig.game, ICE), [6, 1, 0]);
+
+    // The two journals share credit, not the two players or their spent patches.
+    assert_eq!(counts(&other.game, CREW), [1, 6, 1, 0, 0]);
+    assert_eq!(counts(&other.game, ICE), [6, 0, 0]);
+    assert!(blast(&mut other, 0).changed);
+    assert_eq!(counts(&other.game, CREW), [1, 6, 1, 1, 0]);
+    assert_eq!(counts(&other.game, ICE), [6, 1, 0]);
     rig.send(&quest_abandon(CREW));
+    assert_eq!(rig.status(CREW), QuestStatus::Abandoned);
     assert!(leave_round(&mut rig, visit).scene_zoning.is_some());
     rig = rig.reconnect();
     basin_trip(&mut rig);
@@ -1172,6 +1194,8 @@ fn breaking_the_ice_keeps_its_spent_holes_after_abandoning_the_crew_and_rejoinin
     rig.take_end(ERNEST, ICE, 410_102);
     rig.turn_in(ICE, 14, 30);
     assert_eq!(rig.status(ICE), QuestStatus::Completed);
+    assert_eq!(rig.status(CREW), QuestStatus::Abandoned);
+    assert_eq!(counts(&other.game, ICE), [6, 1, 0]);
     assert_eq!(quest_choice_title(&rig.talk_at(ERNEST)), None, "cooldown");
 }
 
