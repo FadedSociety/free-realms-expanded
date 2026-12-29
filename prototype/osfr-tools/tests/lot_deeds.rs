@@ -39,6 +39,7 @@ const BOG_SHORE_PRICE: u32 = 100;
 /// Seaside Lot: property 14, bundle 4536, wiki rev 49520 regular 300 SC -> 75 SC.
 const SEASIDE_DEED: i32 = 10_384;
 const WILDS_FARM_DEED: i32 = 11_435;
+const BRIARWOOD_FARM_DEED: i32 = 11_524;
 /// Apartment: property 24 stays disabled (its client scene is a header-only stub), deed 10337.
 const DISABLED_DEED: i32 = 10_337;
 /// Wilds Condo: the starter (property 25), deed 17184. Free through 127/23 with its kit (L040).
@@ -525,10 +526,14 @@ fn a_deed_that_names_two_lots_is_refused() {
 #[test]
 fn shipped_deeds_name_their_lot_and_only_sold_lots_are_listed() {
     let houses = HousingContent::bundled().unwrap();
-    let inventory = round70_inventory();
+    let legacy = round70_inventory();
+    let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("data/release");
+    let inventory = Inventory::load(&release, None).unwrap();
     for lot in &houses.lots {
         let Some(deed) = &lot.deed else { continue };
-        let presentation = inventory
+        // Round 70 predates the PC farm deed. Several unsold legacy deeds have PS3 names.
+        let definitions = if deed.item_id == BRIARWOOD_FARM_DEED { &inventory } else { &legacy };
+        let presentation = definitions
             .presentation(deed.item_id)
             .unwrap_or_else(|_| panic!("deed {} has no catalogue row", deed.item_id));
         assert_eq!(
@@ -543,7 +548,7 @@ fn shipped_deeds_name_their_lot_and_only_sold_lots_are_listed() {
         );
     }
     let shop = CoinShop::new(
-        &round70(),
+        &release,
         inventory,
         StoreCatalogue::load(&stores()).unwrap(),
         usize::MAX,
@@ -602,7 +607,10 @@ fn shipped_deeds_name_their_lot_and_only_sold_lots_are_listed() {
         listed.push(lot.property_id);
     }
     listed.sort_unstable();
-    assert_eq!(listed, vec![3, 4, 5, 6, 10, 14, 16, 19, 20, 21]);
+    assert_eq!(listed, vec![3, 4, 5, 6, 10, 14, 16, 19, 20, 21, 33]);
+    assert!(shop.sc_catalogue().listing(WILDS_FARM_DEED as u32).is_none());
+    assert_eq!(shop.sc_catalogue().listing(BRIARWOOD_FARM_DEED as u32).unwrap().price, 138);
+    assert!(service.grant_deed(OWNER, BRIARWOOD_FARM_DEED).is_err());
 }
 
 /// 66/1 asks the housing session without committing: an unowned lot previews at its price and

@@ -174,6 +174,33 @@ fn farmer_wug_sells_topsoil_through_the_coin_window() {
     }
 }
 
+#[test]
+fn machine_only_goods_are_not_for_sale_at_wug_or_through_the_global_coin_window() {
+    let fixture = VendorFixture::for_vendor(&fixture_root(), "wug-gear", WUG, "sanctuary.json");
+    let mut gateway = connect_with(
+        fixture.reference(), fixture.character(), fixture.content(), fixture.state(500_000, false),
+    );
+    let before = inventory_of(&gateway);
+    for (actor, context) in [(0, u32::MAX), (WUG, 0)] {
+        let context = if actor == WUG {
+            send(&mut gateway, &interact(WUG));
+            let opened = send(&mut gateway, &select(WUG, fixture.option()));
+            let packet = opened.iter().find(|p| p.starts_with(&[165, 0, 10, 0])).unwrap();
+            decode_coin_merchant_list_165_10(packet).unwrap().fields[0]
+        } else {
+            context
+        };
+        let replies = send(&mut gateway, &[165, 0, 8, 0]);
+        let stock = dynamic_records(replies.iter().find(|p| p.starts_with(&[165, 0, 9, 0])).unwrap());
+        for item in [910_350, 910_370, 910_374, 910_380] {
+            assert!(!stock.iter().any(|r| r.0 == item && r.2[0] == 0));
+            let refused = send(&mut gateway, &coin_buy_packet(actor, context, item, 1));
+            assert_ne!(gateway_vendor::completions(&refused)[0].result, osfr_tools::coin_shop::RESULT_SUCCESS);
+            assert_eq!(inventory_of(&gateway), before);
+        }
+    }
+}
+
 /// Wug sells Rainleaf Seed (category 302, NoSale), not the Chef board's Bundle of Rainleaf.
 #[test]
 fn farmer_wugs_seed_needs_its_own_stack_and_cannot_be_cashed_in_as_produce() {

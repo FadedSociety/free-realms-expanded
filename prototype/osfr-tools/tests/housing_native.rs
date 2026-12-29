@@ -511,6 +511,7 @@ fn every_subtype_uses_the_same_explicit_family_boundary() {
             unknown22: String::new(),
             unknown23: String::new(),
             unknown24: false,
+            factory: None,
         }),
         HousingPacket::FixtureUpdate(populated_update()),
         HousingPacket::FixtureRemove(FixtureRemove { fixture_guid: 7 }),
@@ -674,6 +675,7 @@ fn instance_data_fixtures_are_bare_instances_so_the_build_box_stays_aligned() {
         unknown22: String::new(),
         unknown23: String::new(),
         unknown24: false,
+        factory: None,
     };
     let sizes: Vec<usize> = (0..3).map(|n| with(n).encode().unwrap().len()).collect();
     assert_eq!(sizes[1] - sizes[0], 137, "key + 133-byte FixtureInstance");

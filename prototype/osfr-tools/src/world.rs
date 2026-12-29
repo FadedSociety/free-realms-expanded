@@ -1606,6 +1606,14 @@ impl NpcVisibility {
         self.update_scene(zone_id, position, false)
     }
 
+    /// A newly loaded scene has no previous AddNpc packets, even if the
+    /// property reuses the same zone. Keep the catalogue and regrowth timers.
+    pub(crate) fn forget_scene(&mut self) {
+        self.visible.clear();
+        self.zone_id = None;
+        self.last_position = None;
+    }
+
     pub(crate) fn update_scene(
         &mut self,
         zone_id: u32,
@@ -1616,10 +1624,8 @@ impl NpcVisibility {
             return Err(invalid("NPC visibility position is not finite"));
         }
         if self.shared && (!private_scene || zone_id == OPEN_WORLD_ZONE) {
-            // Re-entering the same property needs fresh actors on the new scene.
-            if self.zone_id.take().is_some() {
-                self.visible.clear();
-                self.last_position = None;
+            if self.zone_id.is_some() {
+                self.forget_scene();
             }
             return Ok(Vec::new());
         }

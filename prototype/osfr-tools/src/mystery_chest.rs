@@ -173,6 +173,15 @@ pub fn item_reward(
     icon_id: i32,
     name_id: i32,
 ) -> io::Result<Vec<u8>> {
+    item_bundle(REWARD_KIND_MYSTERY_CHEST, source_guid, player_guid, item_id,
+        definition_id, quantity, tint, icon_tint, icon_id, name_id)
+}
+
+/// The same 50/1 item entry is used for ordinary world pickups (kind 0).
+pub(crate) fn item_bundle(
+    kind: i32, source_guid: u64, player_guid: u64, item_id: i32, definition_id: i32,
+    quantity: u32, tint: i32, icon_tint: i32, icon_id: i32, name_id: i32,
+) -> io::Result<Vec<u8>> {
     if item_id <= 0 {
         return Err(invalid("reward item instance id must be positive"));
     }
@@ -191,7 +200,7 @@ pub fn item_reward(
     bytes.extend_from_slice(&0i32.to_le_bytes()); // coin award
     bytes.extend_from_slice(&0i32.to_le_bytes()); // XP award
     bytes.extend_from_slice(&0i32.to_le_bytes()); // unresolved, zero
-    bytes.extend_from_slice(&REWARD_KIND_MYSTERY_CHEST.to_le_bytes());
+    bytes.extend_from_slice(&kind.to_le_bytes());
     bytes.extend_from_slice(&0i32.to_le_bytes()); // unresolved, zero
     bytes.extend_from_slice(&0i32.to_le_bytes()); // unresolved, zero
     bytes.extend_from_slice(&1.0f32.to_le_bytes()); // multiplier

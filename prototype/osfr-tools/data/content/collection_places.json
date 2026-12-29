@@ -72,6 +72,17 @@
    "source": "(R) anchored on the person the spot is named for: Gorg in npcs/briarwood.json; radius (R)"
   },
   {
+   "entry_id": 1844,
+   "name": "Brambleback's Farm",
+   "position": [
+    -708.851,
+    -44.946,
+    2069.161
+   ],
+   "radius": 30.0,
+   "source": "Sanctuary@10f129e PointOfInterests.json Id=25 'Brambleback Farm' Position, the map point of the same name; (R) radius"
+  },
+  {
    "entry_id": 1845,
    "name": "Darrel's Hut and Mini-Frog Storage",
    "position": [
@@ -246,6 +257,17 @@
    ],
    "radius": 30.0,
    "source": "Sanctuary@10f129e PointOfInterests.json Id=30 'Singing Crystal Mines' Position, the map point of the same name; (R) radius"
+  },
+  {
+   "entry_id": 1919,
+   "name": "The Chugaroot Patch",
+   "position": [
+    58.901,
+    29.872,
+    -345.668
+   ],
+   "radius": 30.0,
+   "source": "Sanctuary@10f129e PointOfInterests.json Id=21 'Chugaroot Farm' Position, the map point of the same name; (R) radius"
   },
   {
    "entry_id": 1926,
@@ -528,12 +550,6 @@
   },
   {
    "collection_id": 247,
-   "entry_id": 1844,
-   "name": "Brambleback's Farm",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 247,
    "entry_id": 1848,
    "name": "The Quarry",
    "reason": "no sourced position yet"
@@ -776,12 +792,6 @@
    "collection_id": 261,
    "entry_id": 1918,
    "name": "The Sasparilla Brewery",
-   "reason": "no sourced position yet"
-  },
-  {
-   "collection_id": 261,
-   "entry_id": 1919,
-   "name": "The Chugaroot Patch",
    "reason": "no sourced position yet"
   },
   {

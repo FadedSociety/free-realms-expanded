@@ -128,7 +128,9 @@ impl Catalogue {
         // here would silently fork a loader rule.
         let drawn = visibility.teleport_targets(OPEN_WORLD_ZONE);
         let drawn_actors = drawn.iter().map(|target| target.guid).collect();
-        let drawable = (drawn.into_iter())
+        let drawable = drawn.into_iter()
+            .chain(visibility.teleport_targets(33)) // Reginald's farm copy is not the Nettleseed actor.
+            .chain(visibility.teleport_targets(34)) // Farmer Chug is drawn on the Wilds Farm only.
             .filter_map(|target| visibility.content_key(target.guid))
             .collect();
         let giver_role_npcs = read_quest_giver_rows(root);
@@ -291,7 +293,8 @@ impl Catalogue {
     /// Objective kinds whose target this gate resolves. Everything else is only
     /// bounded by the split loader; the target test prints the gap.
     fn unchecked_objective_kinds(&self) -> BTreeSet<&str> {
-        const CHECKED: [&str; 19] = [
+        const CHECKED: &[&str] = &[
+            "farm_action",
             "enter_fight",
             "fight_goal",
             "talk_to_npc",
@@ -578,6 +581,15 @@ impl Catalogue {
                             ));
                 }
             }
+            "farm_action" => {
+                // The split loader checks the tagged action/seed/sample combinations.
+                // Every nonzero target must also be obtainable as a real inventory item.
+                if let Some(item) = goal["item_id"].as_i64()
+                    && item != 0 && !self.targets.items.contains(&(item as i32))
+                {
+                    violations.push(format!("{owner} (farm_action): no inventory definition for {item}"));
+                }
+            }
             "collect_node" => {
                 let node_type = goal["node_type"].as_str().unwrap_or_default();
                 if node_type.is_empty() || !self.targets.nodes.contains(node_type) {
@@ -688,13 +700,12 @@ impl Catalogue {
                     quest.id, quest.title_string_id
                 ));
             }
-            if self
-                .engine
-                .empty_reward_quest_end_packet(quest.id, quest.giver_npc_id)
-                .is_some()
-            {
+            // Fanbyte bfa814: the automatic Meet Farmer Chug referral alone
+            // has no reward. The first payout is for removing ten weeds.
+            let empty = self.engine.empty_reward_quest_end_packet(quest.id, quest.giver_npc_id).is_some();
+            if empty != (quest.id == 3_960_001) {
                 violations.push(format!(
-                    "quest {}: the 49/13 end screen encodes an empty reward bundle",
+                    "quest {}: unexpected empty reward status ({empty}) on 49/13",
                     quest.id
                 ));
             } else if self

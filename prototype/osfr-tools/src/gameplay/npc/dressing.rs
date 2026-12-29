@@ -10,7 +10,9 @@
 use super::*;
 use crate::{
     activity_portal::Kind,
+    farming::mixing::wild_sample,
     harvest_nodes::{Denied, Gather},
+    inventory::BAG_STACKS,
 };
 
 /// (R) Click reach for dressing, the gathering nodes' `interact_range`.
@@ -92,8 +94,6 @@ impl Gameplay {
             out.replies.push(chat::string_say(target, line));
         }
         let Some(item) = click.item_id else {
-            // (R) rc-0136 F4 gather 2: a kind with no served item (Wildroot, Briarapple) still
-            // answers, so the click is never silent.
             if click.say_string_id.is_none() {
                 out.replies.push(chat::system(&format!(
                     "There is nothing to gather from the {name} right now."
@@ -111,15 +111,16 @@ impl Gameplay {
             // One body, one payout route: the tutorial's menu and job check own this step.
             return Ok(None);
         }
-        let grant = [(item, 1)];
-        if !self.inventory.has_definition(item) || !self.inventory.accepts_reward_bundle(&grant) {
-            out.replies.push(chat::system(
-                "Your bag is full. Make room before gathering.",
-            ));
-            return Ok(Some(out));
-        }
+        // (R) Keep the existing Chef bundle for cooking and quest hand-ins.
+        // Wildroot and Briarapple drop only the sample, not a second copy.
+        let sample = wild_sample(item, target);
+        let grant: &[(i32, u32)] = match sample {
+            Some((id, count)) if id != item => &[(item, 1), (id, count)],
+            Some(row) => &[row],
+            None => &[(item, 1)],
+        };
         let mut staged = self.clone();
-        if let Err(error) = staged.grant_reward(0, &grant, &mut out) {
+        if let Err(error) = staged.grant_reward(0, grant, &mut out) {
             npc_event(serde_json::json!({
                 "event": "dressing_refused", "guid": target, "reason": error.to_string()
             }));
@@ -128,6 +129,23 @@ impl Gameplay {
                 replies: vec![refused],
                 ..Outcome::default()
             }));
+        }
+        if staged.inventory.state().bag_stacks() > self.inventory.state().bag_stacks().max(BAG_STACKS) {
+            return Ok(Some(Outcome {
+                replies: vec![chat::system("Your bag is full. Make room before gathering.")],
+                ..Outcome::default()
+            }));
+        }
+        if let Some((sample_id, count)) = sample {
+            // hDGrs8WcdBU 188 and 0IaICGnTWWQ 250 show just the sample.
+            // grant_bundle records one stack per input, in order: the sample
+            // follows any Chef bundle and precedes any quest rewards.
+            let index = grant.len() - 1;
+            crate::farming::item_notices(
+                &staged.inventory, &out.granted_items[index..=index], target, character.guid,
+                0, &mut out.replies,
+            )?;
+            staged.farm_event("sample", sample_id, count, &mut out)?;
         }
         staged.plant_picked(character.guid, target, now_ms, Some(click.regrow_seconds), &mut out)?;
         out.replies

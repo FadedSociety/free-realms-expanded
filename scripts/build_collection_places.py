@@ -45,7 +45,12 @@ def walk(o, f):
 
 for f in glob.glob(os.path.join(CONTENT, "npcs", "*.json")):
     walk(json.load(open(f, encoding="utf-8")), os.path.basename(f))
-ALIAS = {"lavender coast": "lavender coast pass", "greenwood": "greenwood forest"}
+ALIAS = {
+    "lavender coast": "lavender coast pass",
+    "greenwood": "greenwood forest",
+    "brambleback's farm": "brambleback farm",
+    "the chugaroot patch": "chugaroot farm",
+}
 places, gaps = [], []
 for c in cat["collections"]:
     if c["category_id"] != 1 or c["id"] in coin_sets or c["id"] in metas or c["id"] in (311, 312):

@@ -236,7 +236,14 @@ pub(super) fn fan_out(
         let Some(gameplay) = session.gateway.gameplay_mut() else {
             continue;
         };
-        for packet in gameplay.visit_update(&broadcast, visitor) {
+        let packets = match gameplay.visit_update(&broadcast, visitor) {
+            Ok(packets) => packets,
+            Err(error) => {
+                event(json!({"event": "house_visit_update_failed", "session": session.id.0, "error": error.to_string()}));
+                continue;
+            }
+        };
+        for packet in packets {
             if session
                 .queue_shared_message(&wrap_application(&packet))
                 .is_err()
@@ -247,6 +254,11 @@ pub(super) fn fan_out(
         }
     }
 }
+
+#[cfg(test)]
+#[allow(dead_code)]
+#[path = "../../../tests/common/gateway_packets.rs"]
+mod gateway_packets;
 
 #[cfg(test)]
 #[path = "../../../tests/common/gateway_reference.rs"]
@@ -278,11 +290,74 @@ mod tests {
             build_areas: Vec::new(),
             fixtures: Vec::new(),
             surfaces: Default::default(),
+            farm: None,
             permissions: (permission.into_iter())
                 .map(|level| LotPermission { guid: GUEST, level })
                 .collect(),
             locked,
         }
+    }
+
+    #[test]
+    fn viewers_receive_only_the_current_farm_tool_after_the_farmers_add_pc() {
+        use osfr_tools::players::MessageKind;
+        use osfr_tools::startup_world::parse_add_npc;
+        use test_support::Rig;
+        let files = ["houses.json", "housing_fixtures.json", "../release/item-table.json",
+            "../release/item-table-supplement.json", "boomboxes.json"];
+        let Some(mut rig) = Rig::with_files("farm-tool-visit", 78_075, &files) else { return };
+        rig.exchange(&[127, 0, 23, 0], 3_000);
+        let actor = rig.scene.session.character_guid;
+        let lot = rig.scene.session.gateway.gameplay().unwrap().own_house_lots()
+            .into_iter().find(|lot| lot.property_id == 34).unwrap();
+        rig.exchange(&gateway_packets::enter_house(lot.lot_guid), 3_100);
+        rig.exchange(&[13, 0], 3_200);
+        let loaded = rig.exchange(&[10, 0], 3_300);
+        let use_fixture = |rig: &mut Rig, model, now| {
+            let npc = loaded.iter().filter_map(|p| parse_add_npc(p.get(7..)?).ok())
+                .find(|npc| npc.model_id == model).unwrap();
+            let at = npc.position[..3].try_into().unwrap();
+            rig.exchange(&gateway_packets::move_to(actor, at), now);
+            rig.exchange(&gateway_packets::interact(npc.actor_id), now + 100);
+        };
+        use_fixture(&mut rig, 3415, 10_000);
+        rig.exchange(&[188, 0, 6, 0], 10_200);
+        let equip = rig.exchange(&[188, 0, 7, 0, 1, 0, 0, 0], 10_300);
+        let is_icon = |p: &[u8]| p.starts_with(&[35, 0, 10, 0]) && p[8..16] == actor.to_le_bytes();
+        let empty = equip.iter().filter_map(|p| p.get(7..)).find(|p| is_icon(p)).unwrap();
+        assert_eq!(empty[25..29], 331i32.to_le_bytes());
+        let (key, arrived) = rig.viewer_as(2, 3., 0);
+        let id = rig.scene.sessions[&key].id;
+        let icons = |messages: &[osfr_tools::players::OutboundMessage]| {
+            let mut seen = false;
+            let mut images = Vec::new();
+            for message in messages.iter().filter(|m| m.recipient == id) {
+                let p = &message.bytes[7..];
+                if message.kind == MessageKind::Spawn && p[4..12] == actor.to_le_bytes() {
+                    seen = true;
+                } else if is_icon(p) {
+                    assert!(seen, "tool arrived before farmer");
+                    images.push(i32::from_le_bytes(p[25..29].try_into().unwrap()));
+                }
+            }
+            assert!(seen);
+            images
+        };
+        assert_eq!(icons(&arrived), [331]);
+        rig.move_viewer(key, 900.);
+        use_fixture(&mut rig, 3519, 20_000);
+        rig.scene.tick(&rig.options, 30_100);
+        assert!(!rig.drain(key, 30_100).iter().any(|p| is_icon(&p[7..])));
+        let farmer = rig.scene.world.players.get(rig.scene.session.id).unwrap();
+        let (zone, at) = (farmer.zone, farmer.position);
+        let rejoin = |rig: &mut Rig| rig.scene.world.players.update_pose(id, zone, at, 0.).unwrap();
+        assert_eq!(icons(&rejoin(&mut rig)), [258]);
+        rig.exchange(&[188, 0, 7, 0, 0, 0, 0, 0], 30_200);
+        let clear = rig.drain(key, 30_200);
+        assert!(clear.iter().any(|p| p[7..].starts_with(&[35, 0, 11, 0])
+            && p[15..23] == actor.to_le_bytes() && p[23..27] == 258i32.to_le_bytes()));
+        rig.move_viewer(key, 900.);
+        assert!(icons(&rejoin(&mut rig)).is_empty());
     }
 
     #[test]

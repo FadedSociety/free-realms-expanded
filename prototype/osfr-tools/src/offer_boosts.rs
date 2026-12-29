@@ -13,8 +13,7 @@
 //! * The rows come from the client's store, so the bundles must be Marketplace listings the client
 //!   already holds (66/5).
 //!
-//! Which bundles the live server advertised was never captured: the list is data
-//! (`offer_boosts.json`, R).
+//! `offer_boosts.json` combines recorded promotions and reconstructed rotations.
 
 use serde::Deserialize;
 use std::{collections::BTreeMap, io, path::Path};
@@ -165,6 +164,7 @@ fn encounter_panel(inner: &[u8]) -> Option<(i32, i32, usize)> {
 enum OfferSource {
     Battle(u32),
     Vehicle,
+    Farm,
     Minigame,
 }
 
@@ -219,6 +219,11 @@ impl Watch {
         }
     }
 
+    pub(crate) fn pending_farm(&self) -> Option<i32> {
+        let card = self.pending.as_ref()?;
+        matches!(card.source, OfferSource::Farm).then_some(card.instance)
+    }
+
     /// Close the offer on its own Go or leave, even if the game sends no reply.
     pub fn inbound(&mut self, inner: &[u8]) {
         let Some(pending) = &self.pending else { return };
@@ -226,6 +231,11 @@ impl Watch {
             OfferSource::Battle(battle) => {
                 crate::encounter::matches_battle_request(inner, battle, pending.instance)
             }
+            // Match the same lifecycle header as MinigameRuns::handle_client.
+            // A delayed Go from the previous cart or barrel must not dismiss this panel.
+            OfferSource::Farm => matches!(inner, [39, 0, 5 | 6, ..])
+                && inner.len() == 15 && word(inner, 3) == Some(pending.instance)
+                && inner[7..] == [0xff; 8],
             // A delayed encounter Go or leave cannot close a 39/16 offer, even
             // if the two services allocated the same instance number.
             OfferSource::Vehicle if matches!(inner, [41, 0, 108 | 109, 0, ..]) => {
@@ -325,6 +335,7 @@ impl Watch {
                 source: match trailer {
                     Some(_) if kind == 4 => OfferSource::Battle(game as u32),
                     Some(_) => OfferSource::Vehicle,
+                    None if kind == 1 && matches!(game, 750..=789 | 801) => OfferSource::Farm,
                     None => OfferSource::Minigame,
                 },
                 ads,

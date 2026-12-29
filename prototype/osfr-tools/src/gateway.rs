@@ -999,6 +999,11 @@ impl Gateway {
         self.gameplay.as_deref()?.visiting_house()
     }
 
+    /// Resolve crop actors against the listener's loaded lot, never a global actor list.
+    pub fn dancing_plants(&self, center: [f32; 3], radius: f32) -> Vec<u64> {
+        self.gameplay.as_deref().map_or_else(Vec::new, |g| g.dancing_plants(center, radius))
+    }
+
     pub fn take_pending_transfer(&mut self) -> Option<crate::players::ZoneInstance> {
         self.pending_transfer.take()
     }
@@ -1926,15 +1931,17 @@ impl Gateway {
         {
             return Ok(GatewayOutcome::default());
         }
-        let Some(game) = &self.gameplay else {
+        let Some(game) = &mut self.gameplay else {
             return Ok(GatewayOutcome::default());
         };
+        // The idle fast path below skips Gameplay::tick but still counts as play.
+        game.advance_playtime(now_ms);
         if let Some(dst) = game.arena_relocation(&self.state) {
             // Rebase both the client's pose and the movement validator before combat runs.
             return self.stage_staff_pose(dst.position, dst.rotation, None, now_ms);
         }
         if !game.is_opening()
-            && !game.needs_personal_tick()
+            && !game.needs_personal_tick(now_ms)
             && !game.accepts_kart_loading_application(&[33, 0])
             && !game.derby_active()
             && !game.is_soccer_active()
@@ -1946,6 +1953,7 @@ impl Gateway {
         let result = gameplay.tick_with_pets(&self.state, now_ms)?;
         let mut outcome = GatewayOutcome {
             group_heal: result.group_heal,
+            house_broadcast: result.house_broadcast,
             state_changed: result.changed,
             gameplay_changed: result.changed,
             replies: result.replies.iter().map(|r| wrapped(r)).collect(),

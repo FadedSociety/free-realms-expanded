@@ -117,6 +117,7 @@ const MAX_ORDER_STRING: usize = 256;
 const MAX_LOCALE_STRING: usize = 32;
 const MAX_DETAIL_STRING: usize = 64;
 const MAX_ORDER_DETAILS: usize = 16;
+const MAX_ORDER_QUANTITY: u32 = 99;
 /// T744: the client streams two bundles per 66/27 request (`00b48120`); this bounds the entry
 /// vector a hostile body can ask for.
 const MAX_CONTENT_REQUESTS: usize = 8;
@@ -192,16 +193,18 @@ pub struct RideFamilyShelf {
     pub parent: RideCategory,
 }
 
-/// T657: a top-level Marketplace category for rows that are neither rides nor boomboxes.
-/// `category_id` doubles as the 66/6 group key of the bundles it holds (the convention T526 uses
-/// for the ride children). A row lists here when its `stores.json` item category is in
-/// `item_category_ids`, or else when its item definition type is in `item_types`.
+/// Item shelves use their category ID as the 66/6 group key. A named
+/// marketing item takes precedence over its inventory category and type.
 #[derive(Clone, Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct ItemShelf {
     pub category_id: u32,
     pub category_name_id: u32,
     pub display_order: u32,
+    #[serde(default)]
+    pub parent_id: u32,
+    #[serde(default)]
+    pub item_ids: Vec<i32>,
     #[serde(default)]
     pub item_category_ids: Vec<u32>,
     #[serde(default)]
@@ -246,9 +249,9 @@ pub struct Config {
     /// B2: the ride families under the ride sub-categories (see [`RideFamilyShelf`]). Empty lists
     /// every ride straight under its sub-category, as before.
     pub ride_families: Vec<RideFamilyShelf>,
-    /// T657: the top-level categories for every other listing. A listed non-ride row that no shelf
-    /// names is refused at load, so no non-ride row falls back to the Rides parent.
+    /// Parents precede their children. Unmapped non-ride listings fail at load.
     pub item_shelves: Vec<ItemShelf>,
+    pub category_icons: BTreeMap<u32, u32>,
     /// P-shops-marketplace: the 66/9 bundle groups (see [`BundleGroup`]). Empty keeps the older
     /// single all-listings group, so fixtures are unchanged.
     pub bundle_groups: Vec<BundleGroup>,
@@ -258,6 +261,8 @@ pub struct Config {
     pub new_item_ids: Vec<i32>,
     /// Marketing item -> (delivered item, quantity). An empty pack is held off sale.
     pub pack_contents: BTreeMap<i32, Vec<(i32, u32)>>,
+    /// Opt-in packet quantities. Ordinary listings and unconfigured packs sell singly.
+    pub max_per_order: BTreeMap<i32, u32>,
     pub sc_price_scale: f64,
     pub min_price_sc: u32,
     pub max_price_sc: u32,
@@ -280,9 +285,11 @@ impl Default for Config {
             ride_categories: Vec::new(),
             ride_families: Vec::new(),
             item_shelves: Vec::new(),
+            category_icons: BTreeMap::new(),
             bundle_groups: Vec::new(),
             new_item_ids: Vec::new(),
             pack_contents: BTreeMap::new(),
+            max_per_order: BTreeMap::new(),
             sc_price_scale: 1.0,
             min_price_sc: 1,
             max_price_sc: 100_000,
@@ -309,8 +316,13 @@ impl Config {
             })
             || !self.ride_categories_valid()
             || !self.ride_families_valid()
+            || self.category_icons.values().any(|&image| image == 0 || image > i32::MAX as u32)
             || !self.item_shelves_valid()
             || !self.bundle_groups_valid()
+            || self.max_per_order.iter().any(|(&pack, &max)| {
+                !(1..=MAX_ORDER_QUANTITY).contains(&max)
+                    || self.pack_contents.get(&pack).is_none_or(Vec::is_empty)
+            })
             || self.pack_contents.iter().any(|(&pack, pieces)| {
                 pack <= 0 || pieces.len() > MAX_ORDER_DETAILS || pieces.iter().enumerate().any(
                     |(i, &(id, count))| {
@@ -415,17 +427,23 @@ impl Config {
         }
         let mut ids = BTreeSet::new();
         // 1 and 2 are the Rides and Boombox top-level orders (`tree_nodes`).
-        let mut orders = BTreeSet::from([1, 2]);
+        let mut orders = BTreeSet::from([(0, 1), (0, 2)]);
         let mut categories = BTreeSet::new();
         let mut types = BTreeSet::new();
+        let mut items = BTreeSet::new();
         for shelf in &self.item_shelves {
-            if !ids.insert(shelf.category_id)
-                || !orders.insert(shelf.display_order)
+            // Requiring an earlier parent also rules out cycles during count propagation.
+            if (shelf.parent_id != 0 && !ids.contains(&shelf.parent_id))
+                || !ids.insert(shelf.category_id)
+                || !orders.insert((shelf.parent_id, shelf.display_order))
                 || shelf.category_id == 0
                 || shelf.category_name_id == 0
                 || shelf.display_order == 0
-                || (shelf.item_category_ids.is_empty() && shelf.item_types.is_empty())
-                || shelf.item_category_ids.len() + shelf.item_types.len() > MAX_ITEM_SHELF_KEYS
+                || (shelf.item_category_ids.is_empty() && shelf.item_types.is_empty()
+                    && shelf.item_ids.is_empty()
+                    && !self.item_shelves.iter().any(|child| child.parent_id == shelf.category_id))
+                || shelf.item_category_ids.len() + shelf.item_types.len() + shelf.item_ids.len() > MAX_ITEM_SHELF_KEYS
+                || shelf.item_ids.iter().any(|&id| id <= 0 || !items.insert(id))
                 || self.base_reserved(shelf.category_id)
                 || self
                     .ride_categories
@@ -484,13 +502,11 @@ impl Config {
     /// content error, never a Rides fallback (the T657 bug).
     fn listing_group(
         &self,
-        kind: RowKind,
-        ride_category: Option<RideCategory>,
-        family: Option<u16>,
-        category_id: Option<u32>,
+        row: &StoreRow,
         item_type: i32,
         ride: bool,
     ) -> io::Result<u32> {
+        let StoreRow { kind, ride_category, family, category_id, .. } = *row;
         // A missing/off block promises a payment-free older content set; no catalogue is sent, so
         // the category table is not required there. Enabling Station Cash requires it again.
         if !self.enabled {
@@ -517,7 +533,9 @@ impl Config {
                 if ride || item_type == RIDE_ITEM_TYPE {
                     return Ok(self.category_group_id);
                 }
-                if let Some(shelf) = self.item_shelf(category_id, item_type) {
+                if let Some(shelf) = self.item_shelves.iter().find(|s| s.item_ids.contains(&row.item_id))
+                    .or_else(|| self.item_shelf(category_id, item_type))
+                {
                     return Ok(shelf.category_id);
                 }
                 Err(invalid("station cash row has no Marketplace category"))
@@ -537,6 +555,10 @@ impl Config {
                 .iter()
                 .find(|shelf| shelf.item_types.contains(&item_type))
         })
+    }
+
+    fn order_limit(&self, item: i32) -> u32 {
+        self.max_per_order.get(&item).copied().unwrap_or(1)
     }
 
     /// `round(sc_price * sc_price_scale)`, refused outside the data bounds.
@@ -996,15 +1018,7 @@ impl Catalogue {
         let mut listings = Vec::new();
         let mut earn_only = Vec::new();
         for row in rows {
-            let StoreRow {
-                item_id,
-                sc_price,
-                icon_id,
-                kind,
-                ride_category,
-                family,
-                category_id,
-            } = row;
+            let StoreRow { item_id, sc_price, icon_id, kind, .. } = row;
             if item_id <= 0 || sc_price == 0 || sc_price > MAX_PRICE_SC {
                 return Err(invalid("invalid station cash row"));
             }
@@ -1025,16 +1039,18 @@ impl Catalogue {
                     continue;
                 }
             }
+            let price = config.scaled_price(sc_price)?;
+            let limit = config.order_limit(item_id);
+            if limit > 1 && (price > MAX_PRICE_SC / limit
+                || config.pack_contents[&item_id].iter().any(|&(id, n)| {
+                    n > i32::MAX as u32 / limit || !inventory.accepts_reward(id, n * limit)
+                }))
+            {
+                return Err(invalid("station cash pack exceeds order price or stack limit"));
+            }
             let ride = is_ride(item_id);
             let name_id = u32::try_from(presentation.name_id).unwrap_or(0);
-            let group = config.listing_group(
-                kind,
-                ride_category,
-                family,
-                category_id,
-                presentation.item_type,
-                ride,
-            )?;
+            let group = config.listing_group(&row, presentation.item_type, ride)?;
             let listing = Listing {
                 bundle_id: u32::try_from(item_id)
                     .map_err(|_| invalid("invalid station cash id"))?,
@@ -1048,7 +1064,7 @@ impl Catalogue {
                     .unwrap_or(name_id),
                 icon_id: icon_id.unwrap_or_else(|| u32::try_from(presentation.icon_id).unwrap_or(0)),
                 icon_tint: u32::try_from(presentation.icon_tint).unwrap_or(0),
-                price: config.scaled_price(sc_price)?,
+                price,
                 group,
                 deed: presentation.item_type == DEED_ITEM_TYPE,
                 ride,
@@ -1093,8 +1109,7 @@ impl Catalogue {
         view
     }
 
-    /// The 66/7 tree nodes the store shows: Rides, Boombox and the T657 item shelves at the top
-    /// level, then the ride sub-categories under Rides (T526).
+    /// The 66/7 tree includes both item and ride subcategories.
     fn tree_nodes(&self) -> Vec<TreeNode> {
         let config = &self.config;
         let rides = Shelf {
@@ -1109,7 +1124,7 @@ impl Catalogue {
                 // T657: the shelf id is its own 66/6 group key, like the T526 ride children.
                 category_group_id: shelf.category_id,
             },
-            parent_id: 0,
+            parent_id: shelf.parent_id,
             display_order: shelf.display_order,
         });
         let children = config.ride_categories.iter().map(|shelf| TreeNode {
@@ -1231,7 +1246,8 @@ impl OrderRecord {
     pub(crate) fn is_valid(&self) -> bool {
         self.store_id != 0
             && (1..=i32::MAX as u32).contains(&self.bundle_id)
-            && self.quantity == 1
+            && (1..=MAX_ORDER_QUANTITY).contains(&self.quantity)
+            && self.total % self.quantity == 0
             && self.tint >= 0
             && (1..=MAX_PRICE_SC).contains(&self.total)
     }
@@ -1533,15 +1549,18 @@ pub fn place_order(
             None => return refusal(order, ORDER_FAILURE),
         }
     } else {
-        let mut staged = inventory.clone();
         let grant = match catalogue.config.pack_contents.get(&listing.item_id) {
-            Some(pieces) => staged.grant_bundle(0, pieces),
-            None => staged.grant_with_tint(0, listing.item_id, 1, detail.tint),
+            // Catalogue::build validated the largest delivery against every stack.
+            Some(pieces) => inventory.staged_bundle(0, pieces.iter().map(|&(id, count)| {
+                (id, count * detail.quantity)
+            })),
+            None => {
+                let mut staged = inventory.clone();
+                staged.grant_with_tint(0, listing.item_id, 1, detail.tint)
+                    .map(|granted| (staged, granted))
+            }
         };
-        let granted = match grant {
-            Ok(granted) => granted,
-            Err(_) => return refusal(order, ORDER_FAILURE),
-        };
+        let Ok((staged, granted)) = grant else { return refusal(order, ORDER_FAILURE) };
         if staged.state().bag_stacks() > bag_capacity {
             return refusal(order, ORDER_FAILURE);
         }
@@ -1600,14 +1619,17 @@ fn price<'a>(
         return Err(ORDER_FAILURE);
     }
     let detail = order.details[0];
-    if detail.quantity != 1 || detail.store_id != catalogue.config.store_id {
+    if detail.store_id != catalogue.config.store_id {
         return Err(ORDER_FAILURE);
     }
     let listing = catalogue.listing(detail.bundle_id).ok_or(ORDER_FAILURE)?;
     if detail.tint != 0 && catalogue.config.pack_contents.contains_key(&listing.item_id) {
         return Err(ORDER_FAILURE);
     }
-    let total = listing.price;
+    if !(1..=catalogue.config.order_limit(listing.item_id)).contains(&detail.quantity) {
+        return Err(ORDER_FAILURE);
+    }
+    let total = listing.price.checked_mul(detail.quantity).ok_or(ORDER_FAILURE)?;
     let replay = wallet.already_paid(&detail, order.tracking_id);
     if !replay {
         if listing.owned_by(inventory) {
@@ -1728,7 +1750,7 @@ pub(crate) fn bool_packet(opcode: u16, value: bool) -> Vec<u8> {
 /// 66/7 + category tree (`00b48040`/`00b43090`/`00b3fd70`/`00b3b080`): one node per shelf, each
 /// counting its own bundles and its descendants' (the client walks the parent chain the same way,
 /// `00c37e70`). `00b3b080` reads the parent as the first of its three record dwords and
-/// `00b43090` re-keys every node by it, so a child must name the Rides category here.
+/// `00b43090` re-keys every node by it, so each child must name its parent here.
 fn category_tree_packet(catalogue: &Catalogue) -> Vec<u8> {
     let nodes = catalogue.tree_nodes();
     let counts = catalogue.category_counts(&nodes);
@@ -1738,7 +1760,8 @@ fn category_tree_packet(catalogue: &Catalogue) -> Vec<u8> {
         put_u32(&mut bytes, node.shelf.category_id);
         put_u32(&mut bytes, node.shelf.category_id);
         put_u32(&mut bytes, node.shelf.category_name_id);
-        put_string(&mut bytes, "");
+        let image = catalogue.config.category_icons.get(&node.shelf.category_id).copied().unwrap_or(0);
+        put_string(&mut bytes, &decimal(image));
         put_string(&mut bytes, "");
         put_u32(&mut bytes, node.parent_id);
         put_u32(&mut bytes, count);
@@ -1878,8 +1901,8 @@ fn bundle_record(bytes: &mut Vec<u8>, catalogue: &Catalogue, listing: &Listing, 
     // +208 is the terms locale id, not a visibility byte: `009a56d0` cases 14-15 read it as
     // `HasTermsAndConditions`/`TermsAndConditions`. The old 1 named locale 1.
     put_u32(bytes, 0);
-    // +212 MaxPerOrder (`009a56d0` case 16). The order path accepts quantity 1 only, so is 1.
-    put_u32(bytes, 1);
+    // +212 MaxPerOrder (`009a56d0` case 16). Same limit for preview and checkout.
+    put_u32(bytes, catalogue.config.order_limit(listing.item_id));
     put_u32(bytes, index as u32 + 1);
     put_u32(bytes, 0);
     put_u32(bytes, 0);

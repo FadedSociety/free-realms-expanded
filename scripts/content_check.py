@@ -1401,6 +1401,7 @@ class Checker:
             "collect_item": ("item_id", "quantity"), "reach_poi": ("poi_id", None),
             "visit_zone": ("zone_id", None), "gather_resource": ("resource_id", "quantity"),
             "collect_node": ("node_type", "quantity"),
+            "farm_action": ("action", "quantity"),
             "craft_recipe": ("recipe_id", "quantity"), "finish_minigame": ("minigame_id", "count"),
             "perform_pet_trick": ("trick_id", "count"),
             "equip_item": ("definition_id", None), "visit_position": ("zone_id", None),
@@ -1436,6 +1437,17 @@ class Checker:
                     valid_target = type(target) is int and 1 <= target <= 0xffffffffffffffff
                 elif key in ("item_id", "definition_id", "client_id"):
                     valid_target = type(target) is int and 1 <= target <= 0x7fffffff
+                elif key == "action":
+                    item = goal.get("item_id", 0)
+                    if target == "sample":
+                        valid_target = type(item) is int and (item == 14262 or 38734 <= item <= 38752)
+                    elif target in ("plant", "water", "harvest", "seed", "mix"):
+                        valid_target = type(item) is int and (item in (14261, 78035) or 38715 <= item <= 38733)
+                    else:
+                        valid_target = (type(item) is int and item == 0 and target in (
+                            "weed", "soil", "can", "fill", "buy_soil", "clear", "machine", "wagon",
+                            "market", "bird", "wild_mix", "bug", "till", "fertilize", "miracle",
+                            "douse", "barrel", "cure", "simone"))
                 elif key == "node_type":
                     valid_target = (isinstance(target, str) and 1 <= len(target) <= 64
                                     and not any(ord(c) < 32 for c in target))

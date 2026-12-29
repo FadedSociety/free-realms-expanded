@@ -742,6 +742,53 @@ fn a_new_condo_comes_with_a_chicken_and_standing_blocks_once() {
 }
 
 #[test]
+fn legacy_condo_blocks_and_new_farm_samples_survive_the_same_relog() {
+    let content = Content::with_houses();
+    item_catalogue::write(&content.0, &[
+        item_catalogue::sized_row(KIT_BLOCK as u32, 64),
+        item_catalogue::sized_row(38_734, 64),
+        item_catalogue::sized_row(38_735, 64),
+    ]);
+    let mut game = content.game();
+    let lot = granted(&mut game).instance_guid;
+    let blocks = standing(&game);
+    let first = blocks.iter().map(|f| f.item_instance_id).min().unwrap() as i32;
+    let last = first + KIT_BLOCKS as i32 - 1;
+    // A legacy bag sees the Chicken as its last allocation, not the standing blocks.
+    for counter in [None, Some(i64::from(first))] {
+        let mut save = game.state();
+        save.inventory.next_instance_id = counter;
+        let mut save = Gameplay::load(&content.0, Some(save)).unwrap().state();
+        let mut bag = osfr_tools::inventory::Inventory::load(&content.0, Some(save.inventory)).unwrap();
+        bag.grant(0, 38_734, 1).unwrap();
+        save.inventory = bag.state().clone();
+        let loaded = Gameplay::load(&content.0, Some(save)).unwrap();
+        assert_eq!(standing(&loaded), blocks);
+        assert_eq!(owned(&loaded, 38_734), [(last + 1, 1)]);
+    }
+
+    // A save already written after picking both varieties: neither piece can be lost.
+    let mut save = game.state();
+    save.inventory.items.push(single(first, 38_734));
+    save.inventory.items.push(single(first + 1, 38_735));
+    save.inventory.next_instance_id = Some(i64::from(first) + 2);
+    let repaired = Gameplay::load(&content.0, Some(save)).unwrap();
+    let mut loaded = Gameplay::load(&content.0, Some(repaired.state())).unwrap();
+    assert_eq!(standing(&loaded), standing(&repaired));
+    assert_eq!(owned(&loaded, 38_734), [(first, 1)]);
+    assert_eq!(owned(&loaded, 38_735), [(first + 1, 1)]);
+    loaded.handle_in_world(&enter(lot), &character(), 2_000).unwrap();
+    loaded.initialize_world(&character(), 3_000).unwrap();
+    loaded.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    for block in blocks {
+        let take = loaded.handle_in_world(&pickup(block.fixture_guid), &character(), 5_000).unwrap();
+        assert!(take.changed);
+    }
+    let saved = Gameplay::load(&content.0, Some(loaded.state())).unwrap();
+    assert!(standing(&saved).is_empty());
+    assert_eq!(owned(&saved, KIT_BLOCK).iter().map(|(_, n)| n).sum::<u32>(), KIT_BLOCKS as u32);
+}
+#[test]
 fn a_standing_block_picks_up_as_one_block_and_the_save_reloads() {
     let content = Content::with_houses();
     let mut game = content.game();
@@ -931,7 +978,7 @@ fn wall_and_floor_reach_visitors_persist_and_clear_independently() {
     // Compare the entire visitor stream to the owner's surface actors only. Designer
     // progress is private and its celebration travels separately through nearby.
     let mut visit = |edit: &osfr_tools::gameplay::Outcome| {
-        let seen = guest.visit_update(edit.house_broadcast.as_ref().unwrap(), VISITOR);
+        let seen = guest.visit_update(edit.house_broadcast.as_ref().unwrap(), VISITOR).unwrap();
         let visible = edit.replies.iter().filter(|p| {
             matches!(p.as_slice(), [35, 0, 2 | 3 | 46 | 48, 0, ..])
         });
@@ -996,6 +1043,48 @@ fn wall_and_floor_reach_visitors_persist_and_clear_independently() {
     assert!(guest.state().housing.is_none());
 }
 
+#[test]
+fn duplicate_farm_prizes_remain_placeable_after_a_pickup_and_reload() {
+    let content = Content::with_fixtures();
+    let supplement = "item-table-supplement.json";
+    fs::copy(Path::new(env!("CARGO_MANIFEST_DIR")).join("data/release").join(supplement),
+        content.0.join(supplement)).unwrap();
+    let mut save = content.game().state();
+    let mut bag = osfr_tools::inventory::Inventory::load(&content.0, Some(save.inventory)).unwrap();
+    for pot in 910320..=910339 {
+        bag.grant(0, pot, 1).unwrap();
+        bag.grant(0, pot, 1).unwrap();
+    }
+    save.inventory = bag.state().clone();
+    let mut game = Gameplay::load(&content.0, Some(save)).unwrap();
+    let house = granted(&mut game).instance_guid;
+    game.handle_in_world(&enter(house), &character(), 2_000).unwrap();
+    let load = game.initialize_world(&character(), 3_000).unwrap();
+    let list = FixtureItemList::decode(reply(&load.replies, 43)).unwrap();
+    for pot in 910320..=910339 {
+        let ids: BTreeSet<_> = list.items.iter().filter(|i| i.item_definition_id == pot)
+            .map(|i| i.fixture_guid).collect();
+        assert_eq!(ids.len(), 2, "two separately selectable copies of pot {pot}");
+    }
+
+    game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    let item = owned(&game, 910320)[0].0 as u32;
+    let fixture = place_item(&mut game, item);
+    assert_eq!(owned(&game, 910320).len(), 1);
+    let mut game = Gameplay::load(&content.0, Some(game.state())).unwrap();
+    game.handle_in_world(&enter(house), &character(), 2_000).unwrap();
+    let load = game.initialize_world(&character(), 3_000).unwrap();
+    let pot = updates(&load.replies).into_iter().find(|u| u.instance.guid == fixture).unwrap();
+    let plant = actors(&load.replies).into_iter().find(|a| a.actor_id == pot.instance.npc_guid).unwrap();
+    assert_eq!((plant.model_id, plant.texture_alias.as_str()), (3682, "fun-bumbleberry-L1"));
+    game.handle_in_world(&edit(true), &character(), 4_000).unwrap();
+    let returned = game.handle_in_world(&pickup(fixture), &character(), 4_100).unwrap();
+    let [back] = backpack(&returned.replies, 2)[..] else { panic!("missing returned plant") };
+    assert_eq!(owned(&game, 910320).len(), 2);
+    place_item(&mut game, back as u32);
+    assert_eq!(owned(&game, 910320).len(), 1);
+    assert_eq!(standing(&game).iter().filter(|f| f.fixture_definition_id == 910320).count(), 1);
+}
 #[test]
 fn the_generated_fixture_table_lists_an_owned_block_and_chair_on_entry() {
     let content = Content::with_fixtures();
@@ -1987,7 +2076,7 @@ fn a_friend_visits_sees_the_owners_edit_and_leaves_without_a_trace() {
     let broadcast = (picked.house_broadcast.clone()).expect("the edit reaches the lot's visitors");
     assert_eq!(broadcast.house_guid, lot);
     assert_eq!(broadcast.lot.fixtures.len(), KIT_BLOCKS - 1);
-    let sent = guest.visit_update(&broadcast, VISITOR);
+    let sent = guest.visit_update(&broadcast, VISITOR).unwrap();
     assert_eq!(
         housing(&sent),
         [41],

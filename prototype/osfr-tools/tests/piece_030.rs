@@ -1,7 +1,6 @@
 //! Work item 030 acceptance: house native acceptance replay and gate report.
 //!
-//! These vectors run against `src/restoration/piece_030.rs`, which includes `src/housing.rs` by
-//! `#[path]` so the module compiles before the lead registers either one in `src/lib.rs`.
+//! The restoration vectors use the same housing types as the gateway.
 //!
 //! ORIGINAL evidence used by these vectors (all outside Git, see
 //! `notes/Research/Pieces/030 House native acceptance.md`):

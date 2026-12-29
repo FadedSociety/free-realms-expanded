@@ -663,7 +663,7 @@ impl JobAbility {
 
 /// The evidenced 160-byte 36/13 definition: id at 4, name at 10, description
 /// at 14, icon at 18 and energy cost at 50; optional fields stay zero.
-fn definition(
+pub(crate) fn definition(
     id: i32,
     name_id: i32,
     description_id: i32,
@@ -689,7 +689,7 @@ fn definition(
 /// energy cost, icon, name, then 4, the range as a float (the live bar carries 5.0, 10.0 or
 /// 15.0 there: p12 36/5 t=546232; 0.0 is the same bytes as the older integer 0), 1, the
 /// id again, 0 and the trailing ForceDismount byte.
-fn ability_entry(
+pub(crate) fn ability_entry(
     toolbar: &mut Vec<u8>,
     definition_id: i32,
     energy_cost: i32,

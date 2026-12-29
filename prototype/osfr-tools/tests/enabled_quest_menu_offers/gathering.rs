@@ -234,6 +234,198 @@ fn gathering_boards_pay_their_quests_from_real_chains_and_falls() {
     });
 }
 
+fn check_baskets(id: i32, replies: &[Vec<u8>]) {
+    let mut bins = Vec::new();
+    for p in replies.iter().filter(|p| p.starts_with(&[39, 0, 14])) {
+        let msg = std::str::from_utf8(&p[19..p.len() - 1]).unwrap();
+        if let Some(args) = msg.strip_prefix("OnQuotaInitMsg\t") {
+            let fields: Vec<_> = args.split('\t').map(|v| v.parse::<i32>().unwrap()).collect();
+            assert_eq!(fields[0], bins.len() as i32, "final slot must center four bins");
+            assert_eq!(&fields[2..4], &[0, 25], "count-only basket, four percent per tile");
+            bins.push(fields[1]);
+        }
+    }
+    assert_eq!(bins.len(), 4);
+    // game_farming.gfx: mBin3, mBin1, mBin2, mBin4. The surviving Perry's
+    // and Lakesfield board photos crop out the row of baskets.
+    let visible = [bins[2], bins[0], bins[1], bins[3]];
+    match id {
+        109 => assert_eq!(visible, [415, 401, 410, 407]), // Queensfields 131403
+        111 => assert_eq!(visible, [416, 411, 403, 413]), // Farnum 131488
+        113 => assert_eq!(visible, [414, 405, 401, 410]), // Chugaroot 130947
+        119 => assert_eq!(visible, [409, 404, 403, 413]), // Thorny 128279
+        _ => {}
+    }
+}
+
+fn harvest_bonus(id: i32) -> &'static [i32] {
+    match id {
+        109 | 113 => &[2887, 2877], // Stainberry, Spiralmint
+        111 | 115 | 119 => &[2884, 2875], // Rainleaf, Gummyfruit
+        117 => &[],
+        _ => panic!("unexpected harvest {id}"),
+    }
+}
+
+#[test]
+fn timed_harvest_keeps_earned_bundles_but_not_win_rewards_on_quit_or_loss() {
+    let fixture = fixture();
+    let b = &BOARDS[&109];
+    let mut state = fixture.game(None).state();
+    state.profiles.as_mut().unwrap().unlocked.insert(b.job);
+    let at = character_at_for(CHARACTER, 0, [0.; 3]);
+    for quit in [true, false] {
+        let mut client = Client::new(fixture.game(Some(state)), at.clone());
+        let row = b.row.unwrap().to_le_bytes();
+        client.send([&[167, 0, 1, 2][..], &row, &[0; 4]].concat()).unwrap();
+        let instance = client.run(b.job).instance_id;
+        client.send(type8_frame(5, instance)).unwrap();
+        let movie = |msg: &str| type8_payload(instance, msg);
+        for msg in ["OnConnectMsg", "OnStartGameMsg", "OnStartLevelMsg"] {
+            client.send(movie(msg)).unwrap();
+        }
+        let xp = npc_quest_chain::profile_xp(&client.game, b.job);
+        let old = client.game.inventory_state().clone();
+        for _ in 0..100 {
+            let run = client.run(b.job);
+            if let Some(idle) = b.idle(&run) {
+                client.send(movie(&idle)).unwrap();
+            }
+            client.send(movie(&b.action(&run, Some(2881), false))).unwrap();
+            if count_definition(client.game.inventory_state(), 2881) > count_definition(&old, 2881) {
+                break;
+            }
+        }
+        let held = client.game.inventory_state().clone();
+        assert!(count_definition(&held, 2881) > count_definition(&old, 2881));
+        assert_eq!(held.coins, old.coins);
+        for &extra in harvest_bonus(109) {
+            assert_eq!(count_definition(&held, extra), count_definition(&old, extra));
+        }
+        if !quit {
+            client.now += u64::from(client.run(b.job).remaining_ms);
+            client.game.tick(&client.at, client.now).unwrap();
+            assert_eq!(client.run(b.job).phase, Type8Phase::Lost);
+            client.send(movie("OnNextLevelMsg")).unwrap();
+            client.send(movie("FRServer_GameOver")).unwrap();
+        }
+        client.send(vec![26, 0, 42, 0]).unwrap();
+        assert_eq!(client.game.inventory_state(), &held);
+        assert_eq!(npc_quest_chain::profile_xp(&client.game, b.job), xp);
+        state = client.game.state();
+        assert_eq!(state.harvesting.as_ref().unwrap().completed, 0);
+        assert_eq!(fixture.game(Some(state.clone())).inventory_state(), &held);
+    }
+}
+
+#[test]
+fn timed_harvest_reloads_do_not_reuse_the_previous_regions_bins() {
+    let fixture = fixture();
+    let chef = harvesting::CHEF_PROFILE_ID;
+    let mut state = fixture.game(None).state();
+    state.profiles.as_mut().unwrap().unlocked.insert(chef);
+    let at = character_at_for(CHARACTER, 0, [0.; 3]);
+    let save = fixture.path().join("harvest-tour.json");
+    // The fields share a job and some, but not all, produce. Switch back to
+    // the default board (111) between regional runs on the same character.
+    for id in [113, 119, 109, 111, 115, 117] {
+        let mut client = Client::new(fixture.game(Some(state)), at.clone());
+        let xp = npc_quest_chain::profile_xp(&client.game, chef);
+        let wins = client.game.state().harvesting.unwrap().completed;
+        client.play_board(id, 0, None);
+        let snapshot = game_store::Snapshot {
+            character: client.at,
+            gameplay: Some(client.game.state()),
+            pets: None,
+        };
+        game_store::save(&save, &snapshot).unwrap();
+        state = game_store::load_or_create(&save, at.clone()).unwrap().gameplay.unwrap();
+        let board = state.harvesting.as_ref().unwrap();
+        assert_eq!(board.completed, wins + 1, "game {id}");
+        assert!(board.active.is_none());
+        assert!(state.profiles.as_ref().unwrap().experience[&chef] > xp, "game {id}");
+    }
+}
+fn score_rows(replies: &[Vec<u8>]) -> BTreeMap<&str, [i32; 5]> {
+    let packet = replies.iter().find(|p| p.starts_with(&[39, 0, 47])).unwrap();
+    let mut rest = &packet[15..];
+    let word = |bytes: &mut &[u8]| {
+        let (value, tail) = bytes.split_at(4);
+        *bytes = tail;
+        i32::from_le_bytes(value.try_into().unwrap())
+    };
+    let mut rows = BTreeMap::new();
+    for _ in 0..word(&mut rest) {
+        let length = word(&mut rest) as usize;
+        let (name, fields) = rest.split_at(length);
+        rest = fields;
+        let row = std::array::from_fn(|_| word(&mut rest));
+        assert!(rows.insert(std::str::from_utf8(name).unwrap(), row).is_none());
+    }
+    assert!(rest.is_empty());
+    rows
+}
+
+#[test]
+fn harvest_stats_count_only_accepted_presses_and_reset_on_a_new_board() {
+    let mut game = Type8Engine::load(
+        &content_dir(), harvesting::CONTENT_FILE, 111, harvesting::FIRST_INSTANCE_ID, None,
+    ).unwrap();
+    let keys = ["m3_DynamitesUsed", "m3_WildTilesUsed", "m3_DestructsUsed", "m3_ShufflesUsed"];
+    for (id, expected) in [(111, [1, 2, 3, 4]), (109, [0; 4])] {
+        let b = &BOARDS[&id];
+        game.begin_game(Some(id), harvesting::CHEF_PROFILE_ID).unwrap();
+        let instance = game.state().active.as_ref().unwrap().instance_id;
+        game.handle(&type8_frame(5, instance)).unwrap();
+        let movie = |text: &str| type8_payload(instance, text);
+        for msg in ["OnConnectMsg", "OnStartGameMsg", "OnStartLevelMsg"] {
+            game.handle(&movie(msg)).unwrap();
+        }
+        let mut used = [0; 4];
+        let mut locks = 0;
+        for _ in 0..500 {
+            if used == expected && (id == 109 || locks > 0) {
+                break;
+            }
+            if let Some(idle) = b.idle(game.state().active.as_ref().unwrap()) {
+                game.handle(&movie(&idle)).unwrap();
+            }
+            let run = game.state().active.as_ref().unwrap();
+            let wanted = run.board.iter().enumerate().find(|&(_, &tile)| {
+                b.powers.contains_key(&tile) && {
+                    let i = usize::from(tile - 950);
+                    used[i] < expected[i]
+                }
+            });
+            let action = if let Some((at, &tile)) = wanted {
+                used[usize::from(tile - 950)] += 1;
+                b.press(run, at)
+            } else {
+                let chain = b.action(run, None, false);
+                let mut coords = chain.strip_prefix("OnChainMsg\t").unwrap()
+                    .split_terminator(',').map(|v| v.parse::<usize>().unwrap());
+                while let Some(x) = coords.next() {
+                    let tile = run.board[coords.next().unwrap() * b.spec.width + x];
+                    locks += i32::from((500..600).contains(&tile));
+                }
+                chain
+            };
+            game.handle(&movie(&action)).unwrap();
+        }
+        assert_eq!(used, expected);
+        assert!(game.handle(&movie("OnActionMsg\t950\t0,0,")).is_err());
+        game.tick(game.state().active.as_ref().unwrap().remaining_ms).unwrap();
+        game.handle(&movie("OnNextLevelMsg")).unwrap();
+        let results = game.handle(&movie("FRServer_GameOver")).unwrap();
+        let stats = score_rows(&results.replies);
+        for (key, count) in keys.into_iter().zip(expected) {
+            assert_eq!(stats[key], [-1, 101, count, -1, 0], "{id} {key}");
+        }
+        assert_eq!(stats["m3_TilesUnlocked"], [-1, 101, locks, -1, 0]);
+        game.handle(&movie("FRServer_GameClose")).unwrap();
+    }
+}
+
 #[test]
 fn an_empty_timed_harvest_loses_without_granting_a_win_or_items() {
     let mut game = Type8Engine::load(
@@ -280,7 +472,17 @@ fn an_empty_timed_harvest_loses_without_granting_a_win_or_items() {
         .unwrap();
     assert_eq!(over[15], 0);
     assert_eq!(over[20..24], 135_u32.to_le_bytes());
+    let rows = score_rows(&out.replies);
+    assert_eq!(rows["TotalTime"], [-1, 2, 135, -1, 0]);
+    assert_eq!(rows["m3_TotalBonusTime"], [-1, 2, 0, -1, 0]);
+    assert_eq!(rows["m3_TotalTilesCollected"], [-1, 101, 0, -1, 0]);
     assert_eq!(game.state().completed, 0);
+}
+
+enum Play {
+    Normal,
+    QuitAtRecord,
+    ShortChains,
 }
 
 impl Client {
@@ -300,6 +502,10 @@ impl Client {
     }
 
     pub(super) fn play_board(&mut self, id: i32, score: u32, target: Option<i32>) -> u32 {
+        self.play_round(id, score, target, Play::Normal)
+    }
+
+    fn play_round(&mut self, id: i32, score: u32, target: Option<i32>, play: Play) -> u32 {
         let b = &BOARDS[&id];
         let packet = if let Some(row) = b.row {
             [&[167, 0, 1, 2][..], &row.to_le_bytes(), &[0; 4]].concat()
@@ -319,11 +525,27 @@ impl Client {
         let instance = self.run(b.job).instance_id;
         self.send(type8_frame(5, instance)).unwrap();
         let movie = |text: &str| type8_payload(instance, text);
-        for msg in ["OnConnectMsg", "OnStartGameMsg", "OnStartLevelMsg"] {
-            self.send(movie(msg)).unwrap();
-        }
-        let mut run = self.run(b.job);
         let farm = b.job == harvesting::CHEF_PROFILE_ID;
+        for msg in ["OnConnectMsg", "OnStartGameMsg", "OnStartLevelMsg"] {
+            let response = self.send(movie(msg)).unwrap();
+            if farm && msg == "OnStartLevelMsg" {
+                check_baskets(id, &response.replies);
+            }
+        }
+        let started_at = self.now;
+        let mut run = self.run(b.job);
+        let before = |client: &Self, item| count_definition(client.game.inventory_state(), item);
+        let quantities: Vec<_> = b
+            .spec
+            .outputs
+            .iter()
+            .map(|o| before(self, o.definition_id))
+            .collect();
+        let bonus: Vec<_> = if farm {
+            harvest_bonus(id).iter().map(|&item| (item, before(self, item))).collect()
+        } else {
+            Vec::new()
+        };
         let mut at_quota = None;
         let mut elapsed = None;
         for _ in 0..500 {
@@ -331,6 +553,11 @@ impl Client {
                 break;
             }
             assert_eq!(run.phase, Type8Phase::Playing);
+            if matches!(play, Play::QuitAtRecord) && run.score >= score {
+                self.send(vec![26, 0, 42, 0]).unwrap();
+                assert!(self.game.state().harvesting.unwrap().active.is_none());
+                return run.score;
+            }
             if farm
                 && b.spec
                     .goals
@@ -341,16 +568,19 @@ impl Client {
                 // The original keeps accepting chains after the goals light up.
                 let first = *at_quota.get_or_insert(run.score);
                 if run.score > first && run.score >= score {
-                    let duration = run.remaining_ms;
-                    assert!(duration > b.spec.duration_seconds * 1000);
-                    elapsed = Some(duration / 1000);
+                    // The two requests before pause still count as playing time.
+                    let before_pause = self.now;
                     self.send(movie("OnNextLevelMsg")).unwrap();
                     self.send(movie("FRServer_Pause\ttrue")).unwrap();
+                    let remaining = u64::from(run.remaining_ms) - (self.now - before_pause);
+                    let played = self.now - started_at + remaining;
+                    assert!(played > u64::from(b.spec.duration_seconds) * 1000);
+                    elapsed = Some((played / 1000) as u32);
                     self.now += 1_000;
                     self.game.tick(&self.at, self.now).unwrap();
-                    assert_eq!(self.run(b.job).remaining_ms, duration);
+                    assert_eq!(u64::from(self.run(b.job).remaining_ms), remaining);
                     self.send(movie("FRServer_Pause\tfalse")).unwrap();
-                    self.now += u64::from(duration) - 260;
+                    self.now += remaining - 250;
                     self.game.tick(&self.at, self.now).unwrap();
                     assert_eq!(self.run(b.job).phase, Type8Phase::Playing);
                     self.now += 250;
@@ -369,10 +599,47 @@ impl Client {
             if let Some(idle) = b.idle(&run) {
                 self.send(movie(&idle)).unwrap();
             }
-            let action = b.action(&run, target, !farm && run.score < score);
-            self.send(movie(&action))
+            let action = if matches!(play, Play::ShortChains) {
+                b.short_chain(&run)
+            } else {
+                b.action(&run, target, !farm && run.score < score)
+            };
+            let moved = self.send(movie(&action))
                 .unwrap_or_else(|e| panic!("game {id}: {action}: {e}"));
-            run = self.run(b.job);
+            let next = self.run(b.job);
+            if farm {
+                let mut expected = BTreeMap::new();
+                for (i, g) in b.spec.goals.iter().enumerate() {
+                    let (was, now) = (run.collected[i], next.collected[i]);
+                    let bundles = now / 25 - was / 25;
+                    if bundles != 0 {
+                        let item = b.spec.outputs.iter().find(|o| o.value == g.value).unwrap();
+                        expected.insert(item.definition_id, bundles * item.cluster_quantity);
+                    }
+                    let threshold = match g.value {
+                        407 | 411 | 405 | 402 | 408 | 404 => 75,
+                        415 | 416 | 414 | 412 | 406 | 409 => 125,
+                        _ => 0,
+                    };
+                    if was < threshold && now >= threshold {
+                        for &extra in harvest_bonus(id) {
+                            expected.insert(extra, 1);
+                        }
+                    }
+                }
+                for p in moved.replies.iter().filter(|p| p.starts_with(&[50, 0, 1, 1]) && p.len() == 114) {
+                    let item = i32::from_le_bytes(p[89..93].try_into().unwrap());
+                    let units = u32::from_le_bytes(p[85..89].try_into().unwrap());
+                    assert_eq!(p[48..56], self.at.guid.to_le_bytes());
+                    assert_eq!(expected.remove(&item), Some(units), "duplicate or unearned receipt {item}");
+                    assert!(self.game.inventory_state().items.iter().any(|stack| {
+                        stack.definition_id == item && p[106..110] == stack.id.to_le_bytes()
+                    }));
+                    assert!(!moved.nearby.contains(p));
+                }
+                assert!(expected.is_empty(), "missing harvest receipts {id}: {expected:?}");
+            }
+            run = next;
         }
         assert_eq!(
             run.phase,
@@ -383,13 +650,9 @@ impl Client {
         assert!(run.chains > 0);
         // Only the server's 39/18 result can establish a score, not the movie's report.
         self.send(movie("FRServer_ScoreSet\t999999")).unwrap();
-        let before = |client: &Self, item| count_definition(client.game.inventory_state(), item);
-        let quantities: Vec<_> = b
-            .spec
-            .outputs
-            .iter()
-            .map(|o| before(self, o.definition_id))
-            .collect();
+        for &(item, old) in &bonus {
+            assert_eq!(before(self, item), old + 2, "both goals paid before results in {id}");
+        }
         self.send(movie("OnNextLevelMsg")).unwrap();
         let results = self.send(movie("FRServer_GameOver")).unwrap();
         let over = results
@@ -400,8 +663,18 @@ impl Client {
         assert_eq!(over[11..15], id.to_le_bytes());
         assert_eq!(over[15], 1);
         assert_eq!(over[24..28], run.score.to_le_bytes());
+        let rows = score_rows(&results.replies);
+        assert_eq!(rows["scoreTotalScore"], [-1, 4, -1, -1, run.score as i32]);
         if let Some(seconds) = elapsed {
             assert_eq!(over[20..24], seconds.to_le_bytes());
+            let bonus = seconds - b.spec.duration_seconds;
+            assert_eq!(rows["TotalTime"], [-1, 2, seconds as i32, -1, 0]);
+            assert_eq!(rows["m3_TotalBonusTime"], [-1, 2, bonus as i32, -1, 0]);
+            assert_eq!(rows["m3_HighestChain"], [-1, 101, run.best_chain as i32, -1, 0]);
+            let matched = run.collected.iter().sum::<u32>();
+            assert_eq!(rows["m3_TotalTilesCollected"], [-1, 101, matched as i32, -1, 0]);
+        } else {
+            assert_eq!(rows.len(), 1, "not a timed harvest");
         }
         self.send(movie("OnNextLevelMsg")).unwrap();
         assert!(
@@ -412,6 +685,9 @@ impl Client {
                 .iter()
                 .any(|p| p.starts_with(&[39, 0, 18]))
         );
+        for (item, old) in bonus {
+            assert_eq!(before(self, item), old + 2, "replayed extra {item} in {id}");
+        }
         for (o, old) in b.spec.outputs.iter().zip(quantities) {
             let k = b
                 .spec
@@ -563,7 +839,16 @@ impl Client {
             assert_eq!(counts(&self.game, quest.id), before);
         }
         if minimum > 0 {
-            assert!(self.play_board(id, 0, None) < minimum);
+            let points = if BOARDS[&id].job == harvesting::CHEF_PROFILE_ID {
+                let wins = self.game.state().harvesting.unwrap().completed;
+                assert!(self.play_round(id, minimum, None, Play::QuitAtRecord) >= minimum);
+                assert_eq!(get(self), 0, "a record without a win must not count");
+                assert_eq!(self.game.state().harvesting.unwrap().completed, wins);
+                self.play_round(id, 0, None, Play::ShortChains)
+            } else {
+                self.play_board(id, 0, None)
+            };
+            assert!(points < minimum, "expected a low-scoring win, got {points} of {minimum}");
             assert_eq!(get(self), 0, "a low-scoring win must not beat the record");
         }
         for _ in 0..total + 3 {

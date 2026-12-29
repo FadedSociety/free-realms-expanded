@@ -70,6 +70,8 @@ use delivery::{
 mod boombox_routing;
 #[path = "osfr_gateway/cake_routing.rs"]
 mod cake_routing;
+#[path = "osfr_gateway/farm_spray.rs"]
+mod farm_spray;
 #[path = "osfr_gateway/card_listener.rs"]
 mod card_listener;
 #[path = "osfr_gateway/portrait_http.rs"]
@@ -1662,7 +1664,8 @@ impl Session {
         // Combat bundles have been split above, so the current binding and view are authoritative.
         if combat
             && let Some(inner) = children[0].get(7..)
-            && cake_routing::refuse_unseen_target(self, inner, world, now_ms)
+            && (farm_spray::route(self, inner, world, membership, sessions, now_ms)
+                || cake_routing::refuse_unseen_target(self, inner, world, now_ms))
         {
             return Ok(());
         }
@@ -1900,6 +1903,13 @@ impl Session {
                     .insert(self.character_guid, hours);
             }
             let mut deliveries = staged_world.ride_fanout(self.id, &outcome.nearby);
+            // A tool switch can be purely visual. Update before movement can introduce
+            // this farmer to another viewer, even when no save was necessary.
+            if !outcome.nearby.is_empty() && staged_gateway.visiting_house().is_some()
+                && let Some(game) = staged_gateway.gameplay()
+            {
+                staged_world.players.set_farm_tool(self.id, game.farm_tool_icon(&current));
+            }
             if transfer && staged_world.joined.contains(&self.id) {
                 deliveries.extend(delivery::zone_out(&mut staged_world, self.id));
             }
@@ -2354,7 +2364,8 @@ impl Session {
         let mut held =
             group_arena::Held::enter(&mut staged_gateway, membership, self.character_guid);
         room_routing::lend(&mut staged_gateway, world);
-        let outcome = staged_gateway.tick_at(now_ms)?;
+        let mut outcome = staged_gateway.tick_at(now_ms)?;
+        let house_broadcast = outcome.house_broadcast.take();
         held.leave(&mut staged_gateway, &outcome, true);
         let table = staged_gateway.reclaim_table();
         let committed = self.commit_outcome(
@@ -2368,6 +2379,9 @@ impl Session {
         )?;
         committed.then(|| held.publish(self, sessions, world, membership));
         committed.then(|| room_routing::publish(self, sessions, world, table, now_ms));
+        if committed {
+            house_visits::fan_out(sessions, self.character_guid, house_broadcast, world, options);
+        }
         gm_powers_routing::tick(self, sessions, world, membership, now_ms)?;
         self.flush_position(now_ms)
     }
