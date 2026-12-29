@@ -12963,9 +12963,24 @@
             {
               "kind": "wiki",
               "evidence": "npc lookup 'carrie' -> 9500000734"
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 140713 is Carrie’s reply paired with Return to Willie 140711; earlier wording 36844."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No recorded answer button; use Exit on the single reply, with credit on dismissal."
             }
           ],
-          "npc_id": 9500000734
+          "npc_id": 9500000734,
+          "lines": [
+            {
+              "text_id": 140713,
+              "response_text_id": 4826
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -13003,12 +13018,18 @@
           "evidence": "49/1 offer line (ShowQuestStartScreen 0x00a94be0 formats it as QuestNpcIntroTextMessage; 0 shows the client's default 'Can you help me?' 8125): the quest table matched the wiki offer line to client id 36839 (lab/reports/locale-id-to-text.json)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "wiki",
+          "evidence": "Fanbyte 706a1555: membership required to begin. Carrie receives the delivery; return to Willie."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 36841 journal, 9541 Willie’s response to Carrie’s verdict."
         }
       ],
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 9541,
+      "members_only": true,
+      "journal_description_string_id": 36841
     },
     {
       "id": 3953153,
@@ -13635,9 +13656,24 @@
             {
               "kind": "wiki",
               "evidence": "Give the present to Carrie at the hot springs (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_getting_the_girl_368679)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 140715 is Carrie’s reply paired with Return to Willie 140711; earlier wording 36867."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No recorded answer button; use Exit on the single reply, with credit on dismissal."
             }
           ],
-          "npc_id": 9500000734
+          "npc_id": 9500000734,
+          "lines": [
+            {
+              "text_id": 140715,
+              "response_text_id": 4826
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -13671,14 +13707,20 @@
           "evidence": "Getting the Girl (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_getting_the_girl_368679)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "wiki",
+          "evidence": "Fanbyte 5785d176: membership required to begin. Carrie receives the delivery; return to Willie."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 36851 journal, 9767 Willie’s response to Carrie’s verdict."
         }
       ],
       "description_string_id": 36849,
       "intro_text_string_id": 36849,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 9767,
+      "members_only": true,
+      "journal_description_string_id": 36851
     },
     {
       "id": 3953176,
@@ -15537,9 +15579,24 @@
             {
               "kind": "wiki",
               "evidence": "Give the flowers to Carrie at the Snowhill hot springs (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_woe_is_willie_d19cda)."
+            },
+            {
+              "kind": "client",
+              "evidence": "Global.Text 140719 is Carrie’s reply paired with Return to Willie 140711; earlier wording 36880."
+            },
+            {
+              "kind": "reconstructed",
+              "evidence": "(R) No recorded answer button; use Exit on the single reply, with credit on dismissal."
             }
           ],
-          "npc_id": 9500000734
+          "npc_id": 9500000734,
+          "lines": [
+            {
+              "text_id": 140719,
+              "response_text_id": 4826
+            }
+          ],
+          "complete_after_dialogue": true
         },
         {
           "kind": "talk_to_npc",
@@ -15584,14 +15641,20 @@
           "evidence": "Woe is Willie (lab/references/quest-table-20261102/quests.merged.json wiki:fr_quest_woe_is_willie_d19cda)."
         },
         {
-          "kind": "reconstructed",
-          "evidence": "(R) No closing line in the wiki or the client block: stock client line 416261 'Thanks for helping us!' (an NPC-side line beside its player reply 416262; no client code references it)."
+          "kind": "wiki",
+          "evidence": "Fanbyte 7cf05756: membership required to begin. Carrie receives the delivery; return to Willie."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 36874 journal, 9768 Willie’s response to Carrie’s verdict."
         }
       ],
       "description_string_id": 36872,
       "intro_text_string_id": 36872,
       "enabled": true,
-      "end_text_string_id": 416261
+      "end_text_string_id": 9768,
+      "members_only": true,
+      "journal_description_string_id": 36874
     },
     {
       "id": 3953396,

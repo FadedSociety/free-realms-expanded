@@ -50577,10 +50577,30 @@
             "kind": "reconstructed",
             "evidence": "(R) The client has no greeting for this NPC; its quests' own text carries the talk."
           }
+        ],
+        "quest_replies": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 72489: Willie asks whether the poem has been read to Carrie. Only before the reading."
+          },
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Use the single Exit response; no reply label recovered."
+          }
         ]
       },
       "heading": 0.914959985,
-      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk."
+      "greeting_reason": "The client has no greeting for this NPC; its quests' own text carries the talk.",
+      "quest_replies": [
+        {
+          "quest_id": 3953151,
+          "text_id": 72489,
+          "response_text_id": 4826,
+          "objective_ids": [
+            1
+          ]
+        }
+      ]
     },
     {
       "npc_id": 9500000782,
