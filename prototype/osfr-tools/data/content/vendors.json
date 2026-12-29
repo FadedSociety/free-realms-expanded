@@ -69,27 +69,27 @@
     }
   },
   "coverage": {
-    "vendor_keys_total": 206,
-    "vendors_with_item_ids": 177,
+    "vendor_keys_total": 210,
+    "vendors_with_item_ids": 181,
     "vendors_without_item_ids": 29,
-    "wiki_npc_pages_with_sells_lists": 95,
-    "unique_wiki_stock_names": 1133,
+    "wiki_npc_pages_with_sells_lists": 99,
+    "unique_wiki_stock_names": 1173,
     "named_video_stock_claims_without_item_id": 0,
     "named_content_stock_claims": 11,
-    "item_names_considered": 1145,
-    "items_resolved": 2364,
+    "item_names_considered": 1185,
+    "items_resolved": 2404,
     "items_ambiguous": 20,
     "items_unmatched": 71,
     "unique_name_id_matches_missing_from_startup": 0,
     "no_exact_name_id_match": 70,
     "member_only_flags_recovered": 0,
-    "items_with_stores_price": 2364,
+    "items_with_stores_price": 2404,
     "mapped_items_without_stores_price": 0,
-    "vendors_with_runtime_item_ids": 171,
+    "vendors_with_runtime_item_ids": 175,
     "t797_pet_kit_rows": 326,
     "reconstructed_vendors": 60,
     "reconstructed_stock_rows": 316,
-    "coin_vendors": 171,
+    "coin_vendors": 175,
     "travelling_merchant_stops": 6,
     "retired_vendors": 5,
     "retired_stock_rows": 41
@@ -151,6 +151,1570 @@
     "9000000048": [100000001981, 100000003008, 100000003024, 100000003040]
   },
   "vendors": [
+    {
+      "npc_id": 100000004284,
+      "npc_name": "Defenseman Dan",
+      "npc_content_file": "snowhill.json",
+      "vendor_stock_description": "Elite Black and Elite Pink Star Sweeper bandanas, jerseys, shorts, shin guards and cleats.",
+      "stock_completeness": "all_named_evidence_items_mapped",
+      "item_ids": [
+        61856,
+        61296,
+        62136,
+        62416,
+        61576,
+        61855,
+        61295,
+        62135,
+        62415,
+        61575
+      ],
+      "items": [
+        {
+          "item_id": 61856,
+          "item_name": "Elite Black Star Sweeper Bandana",
+          "source_stock_name": "Elite Black Star Sweeper Bandana",
+          "item_name_id": 404286,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Defenseman_Dan_7a124588.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Star Sweeper Bandana"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404286,
+            "english_text": "Elite Black Star Sweeper Bandana",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61856
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61296,
+          "item_name": "Elite Black Star Sweeper Jersey",
+          "source_stock_name": "Elite Black Star Sweeper Jersey",
+          "item_name_id": 403726,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Defenseman_Dan_7a124588.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Star Sweeper Jersey"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 403726,
+            "english_text": "Elite Black Star Sweeper Jersey",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61296
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 62136,
+          "item_name": "Elite Black Star Sweeper Shorts",
+          "source_stock_name": "Elite Black Star Sweeper Shorts",
+          "item_name_id": 404566,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Defenseman_Dan_7a124588.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Star Sweeper Shorts"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404566,
+            "english_text": "{n}Elite Black Star Sweeper Shorts{pl=\"Elite Black Star Sweeper Shorts\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 62136
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 62416,
+          "item_name": "Elite Black Star Sweeper Shin Guards",
+          "source_stock_name": "Elite Black Star Sweeper Shin Guards",
+          "item_name_id": 404846,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Defenseman_Dan_7a124588.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Star Sweeper Shin Guards"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404846,
+            "english_text": "{n}Elite Black Star Sweeper Shin Guards{pl=\"Elite Black Star Sweeper Shin Guards\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 62416
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61576,
+          "item_name": "Elite Black Star Sweeper Cleats",
+          "source_stock_name": "Elite Black Star Sweeper Cleats",
+          "item_name_id": 404006,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Defenseman_Dan_7a124588.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Star Sweeper Cleats"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404006,
+            "english_text": "{n}Elite Black Star Sweeper Cleats{pl=\"Elite Black Star Sweeper Cleats\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61576
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61855,
+          "item_name": "Elite Pink Star Sweeper Bandana",
+          "source_stock_name": "Elite Pink Star Sweeper Bandana",
+          "item_name_id": 404285,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Defenseman_Dan_7a124588.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Star Sweeper Bandana"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404285,
+            "english_text": "Elite Pink Star Sweeper Bandana",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61855
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61295,
+          "item_name": "Elite Pink Star Sweeper Jersey",
+          "source_stock_name": "Elite Pink Star Sweeper Jersey",
+          "item_name_id": 403725,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Defenseman_Dan_7a124588.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Star Sweeper Jersey"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 403725,
+            "english_text": "Elite Pink Star Sweeper Jersey",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61295
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 62135,
+          "item_name": "Elite Pink Star Sweeper Shorts",
+          "source_stock_name": "Elite Pink Star Sweeper Shorts",
+          "item_name_id": 404565,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Defenseman_Dan_7a124588.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Star Sweeper Shorts"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404565,
+            "english_text": "{n}Elite Pink Star Sweeper Shorts{pl=\"Elite Pink Star Sweeper Shorts\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 62135
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 62415,
+          "item_name": "Elite Pink Star Sweeper Shin Guards",
+          "source_stock_name": "Elite Pink Star Sweeper Shin Guards",
+          "item_name_id": 404845,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Defenseman_Dan_7a124588.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Star Sweeper Shin Guards"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404845,
+            "english_text": "{n}Elite Pink Star Sweeper Shin Guards{pl=\"Elite Pink Star Sweeper Shin Guards\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 62415
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61575,
+          "item_name": "Elite Pink Star Sweeper Cleats",
+          "source_stock_name": "Elite Pink Star Sweeper Cleats",
+          "item_name_id": 404005,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Defenseman_Dan_7a124588.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Star Sweeper Cleats"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404005,
+            "english_text": "{n}Elite Pink Star Sweeper Cleats{pl=\"Elite Pink Star Sweeper Cleats\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61575
+          },
+          "runtime_eligible": true
+        }
+      ]
+    },
+    {
+      "npc_id": 100000004285,
+      "npc_name": "Ben Kickback",
+      "npc_content_file": "snowhill.json",
+      "vendor_stock_description": "Elite Black and Elite Pink Snowhill Stopper bandanas, jerseys, shorts, shin guards and cleats.",
+      "stock_completeness": "all_named_evidence_items_mapped",
+      "item_ids": [
+        61821,
+        61261,
+        62101,
+        62381,
+        61541,
+        61820,
+        61260,
+        62100,
+        62380,
+        61540
+      ],
+      "items": [
+        {
+          "item_id": 61821,
+          "item_name": "Elite Black Snowhill Stopper Bandana",
+          "source_stock_name": "Elite Black Snowhill Stopper Bandana",
+          "item_name_id": 404251,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Ben_Kickback_016b326e.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Snowhill Stopper Bandana"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404251,
+            "english_text": "Elite Black Snowhill Stopper Bandana",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61821
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61261,
+          "item_name": "Elite Black Snowhill Stopper Jersey",
+          "source_stock_name": "Elite Black Snowhill Stopper Jersey",
+          "item_name_id": 403691,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Ben_Kickback_016b326e.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Snowhill Stopper Jersey"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 403691,
+            "english_text": "Elite Black Snowhill Stopper Jersey",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61261
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 62101,
+          "item_name": "Elite Black Snowhill Stopper Shorts",
+          "source_stock_name": "Elite Black Snowhill Stopper Shorts",
+          "item_name_id": 404531,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Ben_Kickback_016b326e.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Snowhill Stopper Shorts"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404531,
+            "english_text": "{n}Elite Black Snowhill Stopper Shorts{pl=\"Elite Black Snowhill Stopper Shorts\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 62101
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 62381,
+          "item_name": "Elite Black Snowhill Stopper Shin Guards",
+          "source_stock_name": "Elite Black Snowhill Stopper Shin Guards",
+          "item_name_id": 404811,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Ben_Kickback_016b326e.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Snowhill Stopper Shin Guards"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404811,
+            "english_text": "{n}Elite Black Snowhill Stopper Shin Guards{pl=\"Elite Black Snowhill Stopper Shin Guards\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 62381
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61541,
+          "item_name": "Elite Black Snowhill Stopper Cleats",
+          "source_stock_name": "Elite Black Snowhill Stopper Cleats",
+          "item_name_id": 403971,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Ben_Kickback_016b326e.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Snowhill Stopper Cleats"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 403971,
+            "english_text": "{n}Elite Black Snowhill Stopper Cleats{pl=\"Elite Black Snowhill Stopper Cleats\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61541
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61820,
+          "item_name": "Elite Pink Snowhill Stopper Bandana",
+          "source_stock_name": "Elite Pink Snowhill Stopper Bandana",
+          "item_name_id": 404250,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Ben_Kickback_016b326e.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Snowhill Stopper Bandana"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404250,
+            "english_text": "Elite Pink Snowhill Stopper Bandana",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61820
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61260,
+          "item_name": "Elite Pink Snowhill Stopper Jersey",
+          "source_stock_name": "Elite Pink Snowhill Stopper Jersey",
+          "item_name_id": 403690,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Ben_Kickback_016b326e.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Snowhill Stopper Jersey"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 403690,
+            "english_text": "Elite Pink Snowhill Stopper Jersey",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61260
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 62100,
+          "item_name": "Elite Pink Snowhill Stopper Shorts",
+          "source_stock_name": "Elite Pink Snowhill Stopper Shorts",
+          "item_name_id": 404530,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Ben_Kickback_016b326e.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Snowhill Stopper Shorts"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404530,
+            "english_text": "{n}Elite Pink Snowhill Stopper Shorts{pl=\"Elite Pink Snowhill Stopper Shorts\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 62100
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 62380,
+          "item_name": "Elite Pink Snowhill Stopper Shin Guards",
+          "source_stock_name": "Elite Pink Snowhill Stopper Shin Guards",
+          "item_name_id": 404810,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Ben_Kickback_016b326e.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Snowhill Stopper Shin Guards"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404810,
+            "english_text": "{n}Elite Pink Snowhill Stopper Shin Guards{pl=\"Elite Pink Snowhill Stopper Shin Guards\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 62380
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61540,
+          "item_name": "Elite Pink Snowhill Stopper Cleats",
+          "source_stock_name": "Elite Pink Snowhill Stopper Cleats",
+          "item_name_id": 403970,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Ben_Kickback_016b326e.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Snowhill Stopper Cleats"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 403970,
+            "english_text": "{n}Elite Pink Snowhill Stopper Cleats{pl=\"Elite Pink Snowhill Stopper Cleats\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61540
+          },
+          "runtime_eligible": true
+        }
+      ]
+    },
+    {
+      "npc_id": 100000004286,
+      "npc_name": "Cobi Slide-by",
+      "npc_content_file": "snowhill.json",
+      "vendor_stock_description": "Elite Black and Elite Pink Durable Defender bandanas, jerseys, shorts, shin guards and cleats.",
+      "stock_completeness": "all_named_evidence_items_mapped",
+      "item_ids": [
+        61716,
+        61121,
+        61996,
+        62276,
+        61436,
+        61715,
+        61120,
+        61995,
+        62275,
+        61435
+      ],
+      "items": [
+        {
+          "item_id": 61716,
+          "item_name": "Elite Black Durable Defender Bandana",
+          "source_stock_name": "Elite Black Durable Defender Bandana",
+          "item_name_id": 404146,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Cobi_Slide_by_87a64696.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Durable Defender Bandana"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404146,
+            "english_text": "Elite Black Durable Defender Bandana",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61716
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61121,
+          "item_name": "Elite Black Durable Defender Jersey",
+          "source_stock_name": "Elite Black Durable Defender Jersey",
+          "item_name_id": 403551,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Cobi_Slide_by_87a64696.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Durable Defender Jersey"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 403551,
+            "english_text": "Elite Black Durable Defender Jersey",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61121
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61996,
+          "item_name": "Elite Black Durable Defender Shorts",
+          "source_stock_name": "Elite Black Durable Defender Shorts",
+          "item_name_id": 404426,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Cobi_Slide_by_87a64696.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Durable Defender Shorts"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404426,
+            "english_text": "{n}Elite Black Durable Defender Shorts{pl=\"Elite Black Durable Defender Shorts\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61996
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 62276,
+          "item_name": "Elite Black Durable Defender Shin Guards",
+          "source_stock_name": "Elite Black Durable Defender Shin Guards",
+          "item_name_id": 404706,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Cobi_Slide_by_87a64696.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Durable Defender Shin Guards"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404706,
+            "english_text": "{n}Elite Black Durable Defender Shin Guards{pl=\"Elite Black Durable Defender Shin Guards\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 62276
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61436,
+          "item_name": "Elite Black Durable Defender Cleats",
+          "source_stock_name": "Elite Black Durable Defender Cleats",
+          "item_name_id": 403866,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Cobi_Slide_by_87a64696.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Durable Defender Cleats"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 403866,
+            "english_text": "{n}Elite Black Durable Defender Cleats{pl=\"Elite Black Durable Defender Cleats\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61436
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61715,
+          "item_name": "Elite Pink Durable Defender Bandana",
+          "source_stock_name": "Elite Pink Durable Defender Bandana",
+          "item_name_id": 404145,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Cobi_Slide_by_87a64696.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Durable Defender Bandana"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404145,
+            "english_text": "Elite Pink Durable Defender Bandana",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61715
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61120,
+          "item_name": "Elite Pink Durable Defender Jersey",
+          "source_stock_name": "Elite Pink Durable Defender Jersey",
+          "item_name_id": 403550,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Cobi_Slide_by_87a64696.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Durable Defender Jersey"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 403550,
+            "english_text": "Elite Pink Durable Defender Jersey",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61120
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61995,
+          "item_name": "Elite Pink Durable Defender Shorts",
+          "source_stock_name": "Elite Pink Durable Defender Shorts",
+          "item_name_id": 404425,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Cobi_Slide_by_87a64696.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Durable Defender Shorts"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404425,
+            "english_text": "{n}Elite Pink Durable Defender Shorts{pl=\"Elite Pink Durable Defender Shorts\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61995
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 62275,
+          "item_name": "Elite Pink Durable Defender Shin Guards",
+          "source_stock_name": "Elite Pink Durable Defender Shin Guards",
+          "item_name_id": 404705,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Cobi_Slide_by_87a64696.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Durable Defender Shin Guards"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404705,
+            "english_text": "{n}Elite Pink Durable Defender Shin Guards{pl=\"Elite Pink Durable Defender Shin Guards\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 62275
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61435,
+          "item_name": "Elite Pink Durable Defender Cleats",
+          "source_stock_name": "Elite Pink Durable Defender Cleats",
+          "item_name_id": 403865,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Cobi_Slide_by_87a64696.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Durable Defender Cleats"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 403865,
+            "english_text": "{n}Elite Pink Durable Defender Cleats{pl=\"Elite Pink Durable Defender Cleats\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61435
+          },
+          "runtime_eligible": true
+        }
+      ]
+    },
+    {
+      "npc_id": 100000004287,
+      "npc_name": "Tad Thrasher",
+      "npc_content_file": "snowhill.json",
+      "vendor_stock_description": "Elite Black and Elite Pink Silent Screen bandanas, jerseys, shorts, shin guards and cleats.",
+      "stock_completeness": "all_named_evidence_items_mapped",
+      "item_ids": [
+        61681,
+        61086,
+        61961,
+        62241,
+        61401,
+        61680,
+        61085,
+        61960,
+        62240,
+        61400
+      ],
+      "items": [
+        {
+          "item_id": 61681,
+          "item_name": "Elite Black Silent Screen Bandana",
+          "source_stock_name": "Elite Black Silent Screen Bandana",
+          "item_name_id": 404111,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Tad_Thrasher_f55a5584.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Silent Screen Bandana"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404111,
+            "english_text": "Elite Black Silent Screen Bandana",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61681
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61086,
+          "item_name": "Elite Black Silent Screen Jersey",
+          "source_stock_name": "Elite Black Silent Screen Jersey",
+          "item_name_id": 403516,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Tad_Thrasher_f55a5584.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Silent Screen Jersey"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 403516,
+            "english_text": "Elite Black Silent Screen Jersey",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61086
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61961,
+          "item_name": "Elite Black Silent Screen Shorts",
+          "source_stock_name": "Elite Black Silent Screen Shorts",
+          "item_name_id": 404391,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Tad_Thrasher_f55a5584.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Silent Screen Shorts"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404391,
+            "english_text": "{n}Elite Black Silent Screen Shorts{pl=\"Elite Black Silent Screen Shorts\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61961
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 62241,
+          "item_name": "Elite Black Silent Screen Shin Guards",
+          "source_stock_name": "Elite Black Silent Screen Shin Guards",
+          "item_name_id": 404671,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Tad_Thrasher_f55a5584.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Silent Screen Shin Guards"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404671,
+            "english_text": "{n}Elite Black Silent Screen Shin Guards{pl=\"Elite Black Silent Screen Shin Guards\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 62241
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61401,
+          "item_name": "Elite Black Silent Screen Cleats",
+          "source_stock_name": "Elite Black Silent Screen Cleats",
+          "item_name_id": 403831,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Tad_Thrasher_f55a5584.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Black Silent Screen Cleats"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 403831,
+            "english_text": "{n}Elite Black Silent Screen Cleats{pl=\"Elite Black Silent Screen Cleats\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61401
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61680,
+          "item_name": "Elite Pink Silent Screen Bandana",
+          "source_stock_name": "Elite Pink Silent Screen Bandana",
+          "item_name_id": 404110,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Tad_Thrasher_f55a5584.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Silent Screen Bandana"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404110,
+            "english_text": "Elite Pink Silent Screen Bandana",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61680
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61085,
+          "item_name": "Elite Pink Silent Screen Jersey",
+          "source_stock_name": "Elite Pink Silent Screen Jersey",
+          "item_name_id": 403515,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Tad_Thrasher_f55a5584.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Silent Screen Jersey"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 403515,
+            "english_text": "Elite Pink Silent Screen Jersey",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61085
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61960,
+          "item_name": "Elite Pink Silent Screen Shorts",
+          "source_stock_name": "Elite Pink Silent Screen Shorts",
+          "item_name_id": 404390,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Tad_Thrasher_f55a5584.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Silent Screen Shorts"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404390,
+            "english_text": "{n}Elite Pink Silent Screen Shorts{pl=\"Elite Pink Silent Screen Shorts\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61960
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 62240,
+          "item_name": "Elite Pink Silent Screen Shin Guards",
+          "source_stock_name": "Elite Pink Silent Screen Shin Guards",
+          "item_name_id": 404670,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Tad_Thrasher_f55a5584.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Silent Screen Shin Guards"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 404670,
+            "english_text": "{n}Elite Pink Silent Screen Shin Guards{pl=\"Elite Pink Silent Screen Shin Guards\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 62240
+          },
+          "runtime_eligible": true
+        },
+        {
+          "item_id": 61400,
+          "item_name": "Elite Pink Silent Screen Cleats",
+          "source_stock_name": "Elite Pink Silent Screen Cleats",
+          "item_name_id": 403830,
+          "purchase_price_coins": 9453,
+          "member_price_coins": 8507,
+          "sell_price_coins": 945,
+          "member_only": null,
+          "price_basis": "Fanbyte listing and client Cost agree; member and resale prices from stores.json.",
+          "source_tags": [
+            "client",
+            "wiki",
+            "catalogue",
+            "stores"
+          ],
+          "stock_source": {
+            "kind": "wiki",
+            "page": "fr_mob_Tad_Thrasher_f55a5584.html",
+            "section": "Items for Sale",
+            "listed_as": "Elite Pink Silent Screen Cleats"
+          },
+          "item_source": {
+            "kind": "item_table",
+            "path": "data/release/item-table.json",
+            "name_id": 403830,
+            "english_text": "{n}Elite Pink Silent Screen Cleats{pl=\"Elite Pink Silent Screen Cleats\"}",
+            "class": 134,
+            "min_profile_rank": 20,
+            "item_type": 1
+          },
+          "price_source": {
+            "kind": "stores.json",
+            "item_id": 61400
+          },
+          "runtime_eligible": true
+        }
+      ]
+    },
     {
       "npc_id": 9600000502,
       "npc_name": "Bicycle Kick Sam",

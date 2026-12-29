@@ -112,6 +112,10 @@ const VENDOR_STOCK_SPAWNS: &[u64] = &[
 const REPRESENTATIVE: &[(u64, Option<(i32, u32)>)] = &[
     (9_600_000_502, Some((52, 20))), // Bicycle Kick Sam, Briarwood Blaster
     (9_000_000_162, Some((52, 20))), // Offside Oscar, Wild Winger
+    (100_000_004_284, Some((52, 20))), // Defenseman Dan, Star Sweeper
+    (100_000_004_285, Some((52, 20))), // Ben Kickback, Snowhill Stopper
+    (100_000_004_286, Some((52, 20))), // Cobi Slide-by, Durable Defender
+    (100_000_004_287, Some((52, 20))), // Tad Thrasher, Silent Screen
     (9_500_000_067, Some((2, 12))),  // Striking Cheetah, Ninja
     (9_500_000_074, Some((43, 20))), // Trent Gingertuft, Brawler
     (9_500_000_720, None), // Twiggi Truespirit, Pet Supplies

@@ -4,6 +4,1058 @@
   "region_zone_id": 13,
   "records": [
     {
+      "npc_id": 100000004284,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Defenseman Dan",
+      "name_string_id": 410107,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 410107
+        }
+      ],
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Merchant"
+      ],
+      "roles": [
+        "vendor"
+      ],
+      "location_evidence": [
+        "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "vendor_stock": "Elite Black and Elite Pink Star Sweeper bandanas, jerseys, shorts, shin guards and cleats.",
+      "services": [],
+      "position": [
+        -155.5718,
+        11.03603,
+        449.6047
+      ],
+      "position_w": null,
+      "heading": -2.709994,
+      "rotation": [
+        0.0,
+        -0.9768055478024725,
+        0.0,
+        0.21412828347117444
+      ],
+      "model_id": 1085,
+      "model_file_name": "human_m_soccerred.agr",
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Legacy built-content spawn coordinates copied from ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107).",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 410107 Defenseman Dan, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Keep the existing actor key for Legacy 4284; not a captured ID."
+        },
+        {
+          "kind": "video",
+          "evidence": "m8CYOdMqTJU 146: Defenseman Dan <Merchant>, white shirt and red shorts under the tent."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4284; not a captured ID."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4284; not a captured ID."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4284; not a captured ID."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410107 Defenseman Dan, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410107 Defenseman Dan, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410107 Defenseman Dan, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "m8CYOdMqTJU 146: Defenseman Dan <Merchant>, white shirt and red shorts under the tent."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "services": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Defenseman_Dan_7a124588.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410107 Defenseman Dan, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410107 Defenseman Dan, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2950; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4284 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410107)."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 100000004285,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Ben Kickback",
+      "name_string_id": 410098,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 410098
+        }
+      ],
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Merchant"
+      ],
+      "roles": [
+        "vendor"
+      ],
+      "location_evidence": [
+        "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "vendor_stock": "Elite Black and Elite Pink Snowhill Stopper bandanas, jerseys, shorts, shin guards and cleats.",
+      "services": [],
+      "position": [
+        -164.1124,
+        11.03483,
+        428.2341
+      ],
+      "position_w": null,
+      "heading": 1.918966,
+      "rotation": [
+        0.0,
+        0.8188949490009627,
+        0.0,
+        0.5739434314466111
+      ],
+      "model_id": 1084,
+      "model_file_name": "human_m_soccerblue.agr",
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Legacy built-content spawn coordinates copied from ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098).",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 410098 Ben Kickback, 3227 Merchant; Models.txt 1084 human_m_soccerblue.agr."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Keep the existing actor key for Legacy 4285; not a captured ID."
+        },
+        {
+          "kind": "video",
+          "evidence": "m8CYOdMqTJU 150: Ben Kickback <Merchant> in blue under the coin marker."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4285; not a captured ID."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4285; not a captured ID."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4285; not a captured ID."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410098 Ben Kickback, 3227 Merchant; Models.txt 1084 human_m_soccerblue.agr."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410098 Ben Kickback, 3227 Merchant; Models.txt 1084 human_m_soccerblue.agr."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410098 Ben Kickback, 3227 Merchant; Models.txt 1084 human_m_soccerblue.agr."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "video",
+            "evidence": "m8CYOdMqTJU 150: Ben Kickback <Merchant> in blue under the coin marker."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "services": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Ben_Kickback_016b326e.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410098 Ben Kickback, 3227 Merchant; Models.txt 1084 human_m_soccerblue.agr."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410098 Ben Kickback, 3227 Merchant; Models.txt 1084 human_m_soccerblue.agr."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2951; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4285 (ModelId=1084, ModelFileName=human_m_soccerblue.agr, NameId=410098)."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 100000004286,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Cobi Slide-by",
+      "name_string_id": 410065,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 410065
+        }
+      ],
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Merchant"
+      ],
+      "roles": [
+        "vendor"
+      ],
+      "location_evidence": [
+        "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "vendor_stock": "Elite Black and Elite Pink Durable Defender bandanas, jerseys, shorts, shin guards and cleats.",
+      "services": [],
+      "position": [
+        -161.2231,
+        11.03606,
+        427.5063
+      ],
+      "position_w": null,
+      "heading": -1.174466,
+      "rotation": [
+        0.0,
+        -0.5540596831585879,
+        0.0,
+        0.8324769471271893
+      ],
+      "model_id": 1085,
+      "model_file_name": "human_m_soccerred.agr",
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Legacy built-content spawn coordinates copied from ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065).",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 410065 Cobi Slide-by, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Keep the existing actor key for Legacy 4286; not a captured ID."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4286; not a captured ID."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4286; not a captured ID."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4286; not a captured ID."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410065 Cobi Slide-by, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410065 Cobi Slide-by, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410065 Cobi Slide-by, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merchant 3227 as on Defenseman Dan and Ben Kickback at the same camp (m8CYOdMqTJU 146–150)."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "services": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Cobi_Slide_by_87a64696.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410065 Cobi Slide-by, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 410065 Cobi Slide-by, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2952; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4286 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=410065)."
+          }
+        ]
+      }
+    },
+    {
+      "npc_id": 100000004287,
+      "id_kind": "reconstructed_content_key",
+      "reference_ids": [],
+      "name": "Tad Thrasher",
+      "name_string_id": 409951,
+      "name_string_ids": [
+        {
+          "table": "client_locale",
+          "id": 409951
+        }
+      ],
+      "zone": "Snowhill",
+      "zone_id": 13,
+      "region_pages": [
+        "Snowhill"
+      ],
+      "presence": "listed",
+      "title_or_role": [
+        "Merchant"
+      ],
+      "roles": [
+        "vendor"
+      ],
+      "location_evidence": [
+        "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+      ],
+      "quests_given": [],
+      "quest_ids_given": [],
+      "quests_given_text": [],
+      "quests_accepted": [],
+      "vendor_stock": "Elite Black and Elite Pink Silent Screen bandanas, jerseys, shorts, shin guards and cleats.",
+      "services": [],
+      "position": [
+        -178.4731,
+        10.68299,
+        445.9513
+      ],
+      "position_w": null,
+      "heading": -2.753848,
+      "rotation": [
+        0.0,
+        -0.9812655510597629,
+        0.0,
+        0.19266011082572285
+      ],
+      "model_id": 1085,
+      "model_file_name": "human_m_soccerred.agr",
+      "placement": "legacy_data",
+      "placement_source": "legacy_data_spawn",
+      "placement_confidence": "high",
+      "placement_candidates": [],
+      "capture_match": null,
+      "position_reason": "Legacy built-content spawn coordinates copied from ../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951).",
+      "source": [
+        {
+          "kind": "legacy-data",
+          "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+        },
+        {
+          "kind": "client",
+          "evidence": "Global.Text 409951 Tad Thrasher, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+        },
+        {
+          "kind": "wiki",
+          "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+        },
+        {
+          "kind": "reconstructed",
+          "evidence": "(R) Keep the existing actor key for Legacy 4287; not a captured ID."
+        }
+      ],
+      "field_sources": {
+        "npc_id": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4287; not a captured ID."
+          }
+        ],
+        "id_kind": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4287; not a captured ID."
+          }
+        ],
+        "reference_ids": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Keep the existing actor key for Legacy 4287; not a captured ID."
+          }
+        ],
+        "name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409951 Tad Thrasher, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "name_string_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409951 Tad Thrasher, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "name_string_ids": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409951 Tad Thrasher, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "zone": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "zone_id": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "region_pages": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "presence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "title_or_role": [
+          {
+            "kind": "reconstructed",
+            "evidence": "(R) Merchant 3227 as on Defenseman Dan and Ben Kickback at the same camp (m8CYOdMqTJU 146–150)."
+          }
+        ],
+        "roles": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "location_evidence": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quest_ids_given": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_given_text": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "quests_accepted": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "vendor_stock": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "services": [
+          {
+            "kind": "wiki",
+            "evidence": "fr_mob_Tad_Thrasher_f55a5584.html: Snowhill Soccer Field, east encampment, Soccer Clothing; Items for Sale."
+          }
+        ],
+        "position": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "position_w": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "heading": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "rotation": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "model_id": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409951 Tad Thrasher, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "model_file_name": [
+          {
+            "kind": "client",
+            "evidence": "Global.Text 409951 Tad Thrasher, 3227 Merchant; Models.txt 1085 human_m_soccerred.agr."
+          }
+        ],
+        "placement": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "placement_source": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "placement_confidence": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "placement_candidates": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "capture_match": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ],
+        "position_reason": [
+          {
+            "kind": "legacy-data",
+            "evidence": "../lab/references/FreeRealms-Legacy/src/Scripts/Zone/FabledRealms.lua:2953; ../lab/references/FreeRealms-Legacy/src/Resources/Npcs.json Id=4287 (ModelId=1085, ModelFileName=human_m_soccerred.agr, NameId=409951)."
+          }
+        ]
+      }
+    },
+    {
       "npc_id": 100000033605,
       "id_kind": "reconstructed_content_key",
       "reference_ids": [],
