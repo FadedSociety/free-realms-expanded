@@ -125,7 +125,8 @@
       "behaviour": {
         "notice": 110,
         "chase_limit": 110,
-        "move_speed": 5
+        "move_speed": 5,
+        "advance_to": [112.2, 78.97, 394.0]
       }
     },
     "incoming_mage": {
@@ -2417,7 +2418,11 @@
     },
     {
       "kind": "reconstructed",
-      "evidence": "(R) Finale: 12 m approach, three incoming packs of 3/2/3 on the return route. Each must fall and have started at least 9/7/6 seconds earlier before the next pack or boss; timing between the faster and slower runs. Two more escort Fauzz from the basin. Only reinforcements and Fauzz notice and chase out to 110 m at 5 m/s: intercept them on the way back as in the combat update, or let them reach the Queen."
+      "evidence": "(R) Finale: captors at 32 m, two reinforcements at 12 m. The third wave waits for the pair to fall and at least 6 s from their arrival. Fauzz and two escorts follow the third wave after it falls and is at least 1 s old. Reinforcements and Fauzz give chase out to 110 m at 5 m/s."
+    },
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Incoming Warriors enter through the near pair's opening. A straight approach from the basin can strand the second Warrior on the lip at X/Z 128.91/393.15. Lower floor of the opening Y 78.97 from zone_1203.obs."
     }
   ]
 }
