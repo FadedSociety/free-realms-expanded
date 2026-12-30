@@ -1026,8 +1026,7 @@ fn danger_peaks_starter_brawler_frees_the_birds_and_defeats_taka() {
             if g.gameplay().unwrap().startup_health().unwrap().0 == 0 {
                 recoveries += 1;
                 assert!(recoveries <= 5, "out of lives at {group} {now}ms");
-                replies = send(&mut g, &[41, 0, 122, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], now).replies;
-                assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
+                replies = recover_in_place(&mut g, now).replies;
             } else {
                 let [x, z] = path[leg];
                 let reached;
@@ -1082,6 +1081,7 @@ fn danger_peaks_starter_brawler_frees_the_birds_and_defeats_taka() {
         if reached { break; }
     }
     let before = g.gameplay().unwrap().inventory_state().coins;
+    let kill_stars = brawler_stars(&g);
     let exit = interact(fight.guid(None));
     now += 503; // Three Brawler prizes, then the one-coin landing.
     let result = send(&mut g, &exit, now);
@@ -1096,7 +1096,7 @@ fn danger_peaks_starter_brawler_frees_the_birds_and_defeats_taka() {
     assert_eq!((g.state().zone_id, g.state().position, g.state().rotation), (0, door.at, entry_rotation));
     let after = g.snapshot().gameplay.unwrap();
     assert_eq!(after.inventory.coins, before + 26);
-    assert_eq!(after.profiles.unwrap().experience[&BRAWLER], 50);
+    assert_eq!(after.profiles.unwrap().experience[&BRAWLER], kill_stars + 50);
     assert!(after.encounter.unwrap().active.is_none());
     drop(g);
     drop(fixture);
@@ -1225,9 +1225,7 @@ fn rumbledome_starter_brawler_survives_the_traps_and_goldcrusher() {
         if g.gameplay().unwrap().startup_health().unwrap().0 == 0 {
             recoveries += 1;
             assert!(recoveries <= 3, "out of lives after {killed} kills, {slams} slams");
-            replies.extend(send(&mut g, &[41, 0, 122, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], now).replies);
-            assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
-            assert_eq!(g.state().position, here);
+            replies.extend(recover_in_place(&mut g, now).replies);
         } else if now >= stunned_until {
             if let Some((at, when)) = loot {
                 if !held && distance(here, at) > 0.8 {
@@ -1275,6 +1273,7 @@ fn rumbledome_starter_brawler_survives_the_traps_and_goldcrusher() {
     assert!(paid.len() <= 7);
     let collected = paid.iter().sum::<u32>();
     assert_eq!(coins(&g), before + collected);
+    let kill_stars = brawler_stars(&g);
     let results = send(&mut g, &interact(fight.guid(None)), now + 500);
     assert_eq!(won_flag(&results.replies), Some(1));
     assert!(said(&results.replies, speaker, 438828));
@@ -1282,9 +1281,9 @@ fn rumbledome_starter_brawler_survives_the_traps_and_goldcrusher() {
     send(&mut g, &13_u16.to_le_bytes(), now + 1600);
     send(&mut g, &10_u16.to_le_bytes(), now + 1700);
     assert_eq!((g.state().zone_id, g.state().position, g.state().rotation), (0, door.at, entry_rotation));
-    assert_eq!(g.snapshot().gameplay.unwrap().profiles.unwrap().experience[&BRAWLER], 50);
+    assert_eq!(brawler_stars(&g), kill_stars + 50);
     assert_eq!(coins(&g), before + collected);
-    println!("Dome clear {now}ms: 8 fighters, {released} roots, {slams} slams, {recoveries} recoveries, +{collected} coins {paid:?}, +50 XP");
+    println!("Dome clear {now}ms: 8 fighters, {released} roots, {slams} slams, {recoveries} recoveries, +{collected} coins {paid:?}, {kill_stars} kill XP +50 victory XP");
     drop(g);
     drop(fixture);
 }
@@ -1382,8 +1381,7 @@ fn sheep_watch_starter_brawler_herds_the_flock_and_faces_both_alphas() {
         if g.gameplay().unwrap().startup_health().unwrap().0 == 0 {
             knockouts += 1;
             assert!(knockouts <= 5, "out of lives after {} kills", dead.len());
-            let here = g.state().position;
-            recover_in_place(&mut g, now, here);
+            recover_in_place(&mut g, now + 50);
             println!("Sheep Watch free recovery {knockouts} at {now}ms after {} kills", dead.len());
         }
         if opened && loot.is_none() { break; }
@@ -1442,11 +1440,12 @@ fn sheep_watch_starter_brawler_herds_the_flock_and_faces_both_alphas() {
         g.tick_at(now).unwrap();
     }
     assert_eq!(coins(&g), before + 14 + 20 + 51, "two alpha piles and member bonus");
+    let kill_stars = brawler_stars(&g);
     now = (now + 500).next_multiple_of(6) + 4;
     let results = send(&mut g, &interact(fight.guid(None)), now);
     assert_eq!(won_flag(&results.replies), Some(1));
     let state = g.snapshot().gameplay.unwrap();
-    assert_eq!(state.profiles.unwrap().experience[&BRAWLER], 122);
+    assert_eq!(state.profiles.unwrap().experience[&BRAWLER], kill_stars + 122);
     assert_eq!(state.inventory.coins, before + 14 + 20 + 51 + 14);
     let landing = rows(&results.replies, 39, 45);
     assert_eq!(landing.len(), 1);
@@ -1457,7 +1456,8 @@ fn sheep_watch_starter_brawler_herds_the_flock_and_faces_both_alphas() {
     assert_eq!((g.state().zone_id, g.state().position, g.state().rotation), (0, door.at, entry_rotation));
     assert_eq!(potions(&g), starting_potions + 3);
     assert_eq!(coins(&g), before + 99);
-    println!("Sheep Watch clear {now}ms: six sheep, 49 wolves, both alphas, +99 coins, +122 XP, three potions");
+    assert_eq!(brawler_stars(&g), kill_stars + 122);
+    println!("Sheep Watch clear {now}ms: six sheep, 49 wolves, both alphas, +99 coins, {kill_stars} kill XP +122 victory XP, three potions");
     drop(g);
     drop(fixture);
 }
@@ -1951,7 +1951,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
         if health.0 == 0 {
             println!("KO {knockouts} at {now}ms, remaining {hp:?}");
             assert!((1..=5).contains(&knockouts));
-            recover_in_place(&mut g, now, here);
+            recover_in_place(&mut g, now + 50);
         }
         for i in group.clone() {
             if let Some((cast, aim)) = casts[i]
@@ -2005,6 +2005,8 @@ fn hive_starter_brawler_destroys_both_tunnels() {
                 now = rescue_worker(&mut g, now, "captive_1", &[]);
             }
             if *name == "last sentries" {
+                // Heal outside the alert radius before starting the timed brood check.
+                now = rest_in_hive(&mut g, now);
                 now = eastern_rooms(&mut g, now);
                 counterattack = true;
                 println!("back at tunnel at {now}ms, HP {:?}", g.gameplay().unwrap().startup_health());
@@ -2237,7 +2239,8 @@ fn rest_in_hive(g: &mut Gateway, start: u64) -> u64 {
         g.tick_at(now).unwrap();
         let current = g.gameplay().unwrap().startup_health().unwrap().0;
         if current != hp {
-            assert_eq!(current, (hp + max / 20).min(max));
+            // Five percent rounds to the nearest HP, including after a mid-run rank-up.
+            assert_eq!(current, (hp + (max + 10) / 20).min(max));
             if let Some(previous) = last_heal {
                 assert_eq!(now - previous, 1000);
             }
@@ -2252,15 +2255,27 @@ fn rest_in_hive(g: &mut Gateway, start: u64) -> u64 {
     panic!("did not recover out of combat: {hp}/{max}");
 }
 
-fn recover_in_place(g: &mut Gateway, now: u64, here: [f32; 3]) {
+fn brawler_stars(g: &Gateway) -> u32 {
+    let stars = g.snapshot().gameplay.unwrap().profiles.unwrap().experience[&BRAWLER];
+    assert!(stars > 0, "starter earned no combat stars");
+    stars
+}
+
+fn recover_in_place(g: &mut Gateway, now: u64) -> GatewayOutcome {
     assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
+    let here = g.state().position;
     let coins = g.gameplay().unwrap().inventory_state().coins;
+    // A starter can rank up during the fight. Recovery must preserve that new maximum.
+    let (hp, max) = g.gameplay().unwrap().startup_health().unwrap();
+    assert_eq!(hp, 0);
+    assert!(max >= 500);
     let mut free = [0; 13];
     free[..4].copy_from_slice(&[41, 0, 122, 0]);
-    send(g, &free, now + 50);
+    let outcome = send(g, &free, now);
     assert_eq!(g.state().position, here);
-    assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
+    assert_eq!(g.gameplay().unwrap().startup_health(), Some((max, max)));
     assert_eq!(g.gameplay().unwrap().inventory_state().coins, coins);
+    outcome
 }
 
 fn tunnel_warning(p: &[u8]) -> bool {
@@ -2392,8 +2407,7 @@ fn destroy_tunnel(
         if g.gameplay().unwrap().startup_health().unwrap().0 == 0 {
             downs += 1;
             println!("down at {now}ms: mound HP {mound_hp}, living drones {alive:?}");
-            let here = g.state().position;
-            recover_in_place(g, now, here);
+            recover_in_place(g, now + 50);
         }
         if destroyed.is_some_and(|at| now >= at + 8100) {
             break;
