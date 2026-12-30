@@ -889,7 +889,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
     assert_eq!(g.gameplay().unwrap().consumable_effects().combat_buff(), None);
     let hive = director::load_dir(&content).unwrap().into_iter().find(|f| f.id == 13003).unwrap();
-    const KEYS: [&str; 44] = [
+    const KEYS: [&str; 50] = [
         "approach_1", "approach_2", "approach_3", "approach_4",
         "g1", "g2", "g3", "g4", "ledge_mage_1", "ledge_mage_2",
         "g5", "g6", "junction_1", "junction_2", "g7", "junction_mage",
@@ -901,9 +901,10 @@ fn hive_starter_brawler_destroys_both_tunnels() {
         "g16", "g17", "g18", "g19", "crossing_guard",
         "tunnel_2_guard_4", "tunnel_2_guard_3", "tunnel_2_guard_1", "tunnel_2_guard_2",
         "tunnel_2_mage_1", "tunnel_2_mage_2",
+        "g21", "g20", "g23", "g22", "elite_guard_1", "elite_guard_2",
     ];
     // Only advance once this group is dead. The side chamber requires a turn around the rock.
-    let packs: [(&str, std::ops::Range<usize>, &[[f32; 2]]); 18] = [
+    let packs: &[(&str, std::ops::Range<usize>, &[[f32; 2]])] = &[
         ("approach", 0..4, &[[309., 260.]]),
         ("ledge", 4..10, &[[274.5, 265.5]]),
         ("junction", 10..16, &[[254.5, 290.2]]),
@@ -925,6 +926,15 @@ fn hive_starter_brawler_destroys_both_tunnels() {
         ("second rear", 41..42, &[[212., 315.5]]),
         // Skirt the raised lip west of (206, 312) instead of walking through it.
         ("second mages", 42..44, &[[208., 314.], [207., 311.], [205., 310.]]),
+        // Walk back around the ridge, then stay east of the ravine until past the Elite.
+        ("west approach", 44..45, &[
+            [202., 306.], [207., 311.], [208., 314.], [206., 321.], [205., 333.], [190., 344.5],
+        ]),
+        ("west elite", 45..46, &[[191.8, 346.8]]),
+        ("west flank", 46..47, &[[197.5, 350.5]]),
+        ("west center", 47..48, &[[193., 349.]]),
+        ("west rear", 48..49, &[[191., 349.8]]),
+        ("west tail", 49..50, &[[190., 352.5]]),
     ];
     let mage = KEYS.map(|k| matches!(k,
         "g4" | "ledge_mage_1" | "ledge_mage_2" | "g7" | "junction_mage"
@@ -939,7 +949,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
             .find(|p| p[4..12] == guid.to_le_bytes()).unwrap();
         let npc = parse_add_npc(add).unwrap();
         let identity = match KEYS[i] {
-            "g13" => (16346, 218),
+            "g13" | "g20" => (16346, 218),
             _ if mage[i] => (16347, 211),
             _ => (16348, 220),
         };
@@ -1061,11 +1071,27 @@ fn hive_starter_brawler_destroys_both_tunnels() {
         ]);
         follow(g, now, &[[256.5, 359.], [248., 335.], [240.5, 347.5]])
     };
+    let check_progress = |g: &Gateway, now, knockouts, kills| {
+        assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
+        let run = g.snapshot().gameplay.unwrap().encounter.unwrap().active.unwrap();
+        // Free goals count departed captives on restore, not explicit script credits.
+        let wire = serde_json::to_value(run.run_save.unwrap()).unwrap();
+        let saved = serde_json::from_value(wire).unwrap();
+        let restored = director::Run::restore(&hive, &saved, now).unwrap();
+        assert_eq!(restored.knockouts, knockouts);
+        assert_eq!(restored.kills as usize, kills);
+        assert!(!restored.exit_is_open());
+        let (_, freed, required) = restored.goal("bonus").unwrap();
+        assert_eq!((freed, required), (3, 4));
+        println!("at {now}ms, restored {kills} kills, {freed}/{required}, HP {:?}, KO {knockouts}",
+            g.gameplay().unwrap().startup_health());
+    };
     let mut pile = None;
     let mut counterattack = false;
     let mut second_warning = None;
-    let before = g.gameplay().unwrap().inventory_state().coins;
-    for _ in 0..1500 {
+    let initial_coins = g.gameplay().unwrap().inventory_state().coins;
+    let mut before = initial_coins;
+    for _ in 0..2000 {
         now += 100;
         let (name, group, path) = &packs[pack];
         let from = g.state().position;
@@ -1121,7 +1147,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
                     assert!(group.contains(&i), "{} alerted during {name}", KEYS[i]);
                     let range = distance(home[i], here);
                     println!("{} at {:?}: {text} at {now}ms, {range:.2}m from {here:?}", KEYS[i], home[i]);
-                    if KEYS[i] == "g13" {
+                    if matches!(KEYS[i], "g13" | "g20") {
                         assert!(matches!(text, 38287 | 38288));
                     } else {
                         assert!(matches!(text, 38279..=38281) && range <= 15.01);
@@ -1138,7 +1164,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
                 assert_ne!(actor.name_string_id, 421147, "tunnel released a drone during {name}");
                 if actor.name_string_id == 139649 {
                     assert_eq!(actor.model_id, 841);
-                    assert_eq!(*name, "elite");
+                    assert!(matches!(*name, "elite" | "west elite"));
                     assert!(pile.replace(actor.actor_id).is_none());
                 }
             } else if p.starts_with(&[35, 0, 8, 0]) && [tunnel, second].contains(&id(4)) {
@@ -1192,8 +1218,17 @@ fn hive_starter_brawler_destroys_both_tunnels() {
                 counterattack = true;
                 println!("back at tunnel at {now}ms, HP {:?}", g.gameplay().unwrap().startup_health());
             }
-            if *name == "elite" {
-                let coin = pile.expect("elite should drop one personal pile");
+            if *name == "second mages" {
+                // The second pivot is below the floor; use the filmed position above it.
+                let (end, downs) = destroy_tunnel(&mut g, &ready.replies, second, brood(2), now,
+                    step_toward, [195.83, 82.338, 297.31], 82.85, second_warning);
+                now = end;
+                knockouts += downs;
+                assert!(knockouts <= 5);
+                check_progress(&g, now, knockouts, group.end + 10);
+            }
+            if matches!(*name, "elite" | "west elite") {
+                let coin = pile.take().expect("elite should drop one personal pile");
                 let burst = packets(&replies, [35, 0, 41, 0]).into_iter()
                     .find(|p| p[4..12] == coin.to_le_bytes()).unwrap();
                 assert_eq!(i32_at(burst, 16), 15093);
@@ -1214,7 +1249,8 @@ fn hive_starter_brawler_destroys_both_tunnels() {
                 let repeat = send(&mut g, &click, now + 600);
                 assert!(packets(&repeat.replies, [38, 0, 19, 0]).is_empty());
                 assert_eq!(g.gameplay().unwrap().inventory_state().coins, before + 28);
-                println!("elite {now}ms: burst 15093, +499 early, +500 pickup 15094, +28 only once");
+                before += 28;
+                println!("{name} {now}ms: burst 15093, +499 early, +500 pickup 15094, +28 only once");
                 now += 600;
             }
             pack += 1;
@@ -1230,30 +1266,12 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     assert!(landed > 0);
     assert_eq!(hp, [0; KEYS.len()]);
 
-    assert!(pile.is_some());
-    // The second tunnel's pivot is below the floor. Use the filmed player position
-    // and require the drones to emerge on the upper lip, not the rock beneath it.
-    let (now, downs) = destroy_tunnel(&mut g, &ready.replies, second, brood(2), now, step_toward,
-        [195.83, 82.338, 297.31], 82.85, second_warning);
-    knockouts += downs;
-    assert!(knockouts <= 5);
-    assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
-    let run = g.snapshot().gameplay.unwrap().encounter.unwrap().active.unwrap();
-    // Free goals count departed captives on restore, not explicit script credits.
-    let wire = serde_json::to_value(run.run_save.unwrap()).unwrap();
-    let saved = serde_json::from_value(wire).unwrap();
-    let restored = director::Run::restore(&hive, &saved, now).unwrap();
-    assert_eq!(restored.knockouts, knockouts);
-    assert_eq!(restored.kills as usize, KEYS.len() + 2 * (4 + 1));
-    assert!(!restored.exit_is_open());
-    let (_, freed, required) = restored.goal("bonus").unwrap();
-    assert_eq!((freed, required), (3, 4));
-    println!("both tunnels at {now}ms, restored {freed}/{required}, HP {:?}, KO {knockouts}",
-        g.gameplay().unwrap().startup_health());
+    assert_eq!(g.gameplay().unwrap().inventory_state().coins, initial_coins + 56);
+    check_progress(&g, now, knockouts, KEYS.len() + 10);
     drop(g);
     drop(fixture);
     assert!(!room.exists() && !content.exists());
-    println!("Hive tunnels complete: .54 collision, 44 defenders, 8 drones, 2 mounds, fixture removed");
+    println!("Hive west clear: .54 collision, 50 defenders, 8 drones, 2 mounds, +56 coins, fixture removed");
 }
 
 fn recover_in_place(g: &mut Gateway, now: u64, here: [f32; 3]) {
