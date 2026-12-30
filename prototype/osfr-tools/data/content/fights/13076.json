@@ -110,6 +110,7 @@
   "rewards": {
     "coins": 289,
     "job_xp": 104,
+    "bonus_item_on_completion": true,
     "bonus_by_job": {"2": [76256, 76257, 76258, 76259, 76260, 76261], "11": [76126, 76127, 76128, 76129, 76130, 76131], "12": [76450, 76453, 76454, 76457], "32": [76366, 76367, 76368, 76369, 76370, 76371], "35": [75780, 75781, 75782, 75783, 75784, 75785], "43": [75901, 75902, 75903, 75904, 75905, 75906]},
     "bonus": {"items": [[38824, 1], [38825, 1]]}
   },
@@ -120,6 +121,7 @@
     {"kind": "client", "evidence": "Global.Text 407578–80, 407778–79, 407810–11, 407825–26, 407839–40, 408161–62, 408256–57, 408565/588/590, 409321–24/329, 409340–41, 409585–86/593–94/636–37, 409897–98/919–20/933/939, 410058/141/223–24, 439020–23. Models.txt, AnimationTypes.xml, ActorSockets.xml, ActorCompositeEffectDefinitions.xml and packed ActorParticleEmitterDefinitions.xml / ADR clip bindings."},
     {"kind": "client", "evidence": "Resources/SKY/sky_buried_temple.xml; 407495 queen, 439014 Garros and 409938 optional tunnels. 3979 giant with twin COG emitters; 1567 static hole, 1339 tarantulas, 1440 Rocklar Warrior, 1579 atop the baked model 1677 dais."},
     {"kind": "video", "evidence": "eKu9opRtAKU 2/8/30/46/62/96/122/134/236/410/422/428 s: five KOs, all three rows from entry, six independent tunnel kills, Garros first, exit by use, 289 coins, 104 stars, Power Punch Brawler Pants and two consumables; no wheel."},
+    {"kind": "video", "evidence": "eKu9opRtAKU 132–136 s: the sixth tunnel checks the bonus and the Power Punch Brawler reward appears while spiders are still attacking. The 428 s recap shows the pants once."},
     {"kind": "reconstructed", "evidence": "(R) Position estimates from pre-pull minimap clusters projected onto the collision floor. Spawn counts, unseen patrols, Shaper body, actor sizes, crystal variants, attack and release timing, 45% damage taken (2609→1174), combat HP, phase triggers and drop pools are reconstructions. Two slave releases; neither recording proves a spiderling wave on the hisses or an artifact click. Use the observed full-clear payout and same-tier job gear pool, not a guaranteed pants drop."},
     {"kind": "wiki", "evidence": "Assistant Bogse rev 45341, Assistantbogse.jpg (5a6b10bc) and Broheim Backfire (a474eb57): same parted dark hair, moustache, brown vest, grey shirt and wrist guards. No miner helmet."},
     {"kind": "reconstructed", "evidence": "(R) Broheim's default 1639 dwarf_m_biker.adr (Legacy Npcs.json 3857; Models.txt 1639, biker_moe mesh texture) matches both portraits. Rescue in the Ruins rev 25476 and Fanbyte 60670c place Bogse behind the exit. Client 440419–25. Exact web position and speech timing inferred. Rescue still requires leaving victorious, not talking to a duplicate."}

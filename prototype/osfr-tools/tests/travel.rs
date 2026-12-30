@@ -618,7 +618,7 @@ fn no_table_or_gate_teleport_lands_inside() {
         );
     }
 
-    for id in [60i64, 62, 64, 71, 78, 84, 90] {
+    for id in [60i64, 62, 64, 71, 78, 84, 90, 121] {
         let point = points
             .iter()
             .find(|p| p["id"].as_i64().unwrap() == id)
@@ -637,7 +637,7 @@ fn no_table_or_gate_teleport_lands_inside() {
             // The path is on the +Z side of the hive steps.
             assert!(spawn[2] > pos[2]);
         }
-        if matches!(id, 62 | 64 | 71 | 78) {
+        if matches!(id, 62 | 64 | 71 | 78 | 121) {
             // Facing away can leave the player in range but without an X prompt.
             assert!(d <= 7.0, "{name}: beyond interaction range");
             let facing = vec3(&point["facing"]);

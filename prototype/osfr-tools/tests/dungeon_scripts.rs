@@ -2179,6 +2179,16 @@ fn precursor_hairs_and_shaper_beams_stop_at_contact_instead_of_sticking_to_the_p
     }
 }
 
+fn check_bonus_gear(fight: &Fight, job: i32, hit: &osfr_tools::encounter::EncounterOutcome, complete: bool) {
+    let mut items = hit.rewards.iter().flat_map(|r| &r.items);
+    if complete {
+        let &(item, count) = items.next().expect("gear on the final bonus target");
+        assert_eq!(count, 1);
+        assert!(fight.rewards.bonus_by_job[&job].contains(&item));
+    }
+    assert!(items.next().is_none(), "unexpected early or duplicate bonus");
+}
+
 #[test]
 fn precursor_tunnels_count_the_holes_not_their_broods_and_garros_blocks_the_queen() {
     use director::fight::GoalState::{Active, Done};
@@ -2206,13 +2216,15 @@ fn precursor_tunnels_count_the_holes_not_their_broods_and_garros_blocks_the_quee
     warrior_kill(&mut engine, brood.0, &mut now);
     assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 0);
     for i in 1..=6 {
-        warrior_kill(&mut engine, actor(&fight, &format!("tunnel_{i}")).0, &mut now);
+        let hit = finishing_blow(&mut engine, actor(&fight, &format!("tunnel_{i}")).0, WARRIOR, &mut now);
+        check_bonus_gear(&fight, WARRIOR, &hit, i == 6);
         let run = engine.fight_run().unwrap();
         assert_eq!(run.goal("bonus").unwrap().1, i);
         assert_eq!(run.alive("actor:venoxa"), 0);
         assert!(!run.exit_is_open());
     }
     assert_eq!(engine.fight_run().unwrap().goal("bonus"), Some((Done, 6, 6)));
+    assert!(engine.clone().on_zone_ready(WARRIOR, now + 100).unwrap().rewards.is_empty());
     now += 6000;
     engine.tick(hole.1, WARRIOR, now).unwrap();
     assert_eq!(engine.fight_run().unwrap().alive("tunnel_1_brood"), 0);
@@ -2242,7 +2254,10 @@ fn precursor_tunnels_count_the_holes_not_their_broods_and_garros_blocks_the_quee
     assert_eq!(run.alive("sentinels"), 2);
     assert!(!run.exit_is_open());
     warrior_kill(&mut engine, actor(&fight, "venoxa").0, &mut now);
-    take_dungeon_exit(&mut engine, &fight, now);
+    let end = engine.handle(&click(fight.guid(None)), 77, fight.exit_spot(), WARRIOR, now + 500).unwrap();
+    assert_eq!(end.win_completed, Some(fight.id));
+    let [award] = end.rewards.as_slice() else { panic!("one payout at the door") };
+    assert_eq!(award.items, fight.rewards.bonus.items, "only the two consumables remain");
 }
 
 #[test]
@@ -6218,14 +6233,25 @@ fn six_lost_explorers_killed_out_of_order_clear_only_their_own_piles() {
         let (_, spot, _) = engine.standing_enemies().into_iter().find(|e| e.0 == spirit).unwrap();
         now += 1000;
         let hit = engine.attack(spirit, spot, BRAWLER, 0, now).unwrap();
+        check_bonus_gear(&fight, BRAWLER, &hit, done == 5);
         let removed: Vec<_> = hit.replies.iter().filter(|p| p.starts_with(&[35, 0, 3, 0]))
             .map(|p| u64::from_le_bytes(p[6..14].try_into().unwrap()))
             .filter(|id| piles.iter().any(|p| p.0 == *id)).collect();
         assert_eq!(removed, [piles[i].0], "spirit {}", i + 1);
         assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, done as u32 + 1);
     }
-    let visible = spawned(&engine.on_zone_ready(BRAWLER, now + 100).unwrap().replies);
+    let reload = engine.on_zone_ready(BRAWLER, now + 100).unwrap();
+    assert!(reload.rewards.is_empty());
+    let visible = spawned(&reload.replies);
     assert!(piles.iter().all(|(pile, _)| !visible.contains(pile)));
+    assert!(!engine.fight_run().unwrap().exit_is_open());
+    now += 1000;
+    engine.tick(fight.points["pearls"][0], BRAWLER, now).unwrap();
+    finishing_blow(&mut engine, actor(&fight, "boss").0, BRAWLER, &mut now);
+    let end = engine.handle(&click(fight.guid(None)), 77, fight.exit_spot(), BRAWLER, now + 500).unwrap();
+    assert_eq!(end.win_completed, Some(fight.id));
+    let [award] = end.rewards.as_slice() else { panic!("one payout at the door") };
+    assert_eq!(award.items.len(), usize::from(award.victory_wheel_item.is_some()), "only a wheel prize remains");
 }
 
 #[test]

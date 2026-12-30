@@ -2814,6 +2814,8 @@ fn cave_arrivals_face_the_barricade_from_the_walk_up_side() {
         (85, "cracked_claw_caverns", 1204, [-2267.70, 896.02]),
         // The captured map point is already inside the solid palisade.
         (86, "tanglewood_fort", 1227, [-360.28, 2403.68]),
+        // Stillwater's iron gate (bs_gate_01.adr), behind the invisible X target.
+        (121, "cursed_graveyard", 1251, [-1159.97, 743.29]),
     ] {
         let gate = row(&table, door);
         let request = [&[90, 0][..], &point.to_le_bytes()].concat();

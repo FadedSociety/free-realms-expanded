@@ -2984,10 +2984,16 @@
         744.34753
       ],
       "spawn": [
-        -1160.3678,
-        -40.6939,
-        744.34753
+        -1161.9345,
+        -41.145,
+        747.4773
       ],
+      "facing": [
+        0.447618,
+        0.0,
+        -0.894225
+      ],
+      "spawn_source": "(R) Face the Stillwater iron gate from the road, 3.5 m outside the interaction point. Landing on the pin put the camera behind the bars on arrival and return.",
       "heading": -0.46408,
       "icon_id": 11970,
       "notification_type": 3,
