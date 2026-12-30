@@ -889,7 +889,14 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
     assert_eq!(g.gameplay().unwrap().consumable_effects().combat_buff(), None);
     let hive = director::load_dir(&content).unwrap().into_iter().find(|f| f.id == 13003).unwrap();
-    const KEYS: [&str; 71] = [
+    let queen = hive.guid(Some(hive.roster.iter().position(|a| a.key == "speaker").unwrap()));
+    let crowned = packets(&ready.replies, [35, 0, 2, 0]).into_iter()
+        .find(|p| p[4..12] == queen.to_le_bytes()).map(|p| parse_add_npc(p).unwrap()).unwrap();
+    assert_eq!((crowned.name_string_id, crowned.model_id), (16234, 217));
+    let [qx, qy, qz, _] = crowned.position;
+    let mut queen_call = None;
+    let mut outer_wave = None;
+    const KEYS: [&str; 74] = [
         "approach_1", "approach_2", "approach_3", "approach_4",
         "g1", "g2", "g3", "g4", "ledge_mage_1", "ledge_mage_2",
         "g5", "g6", "junction_1", "junction_2", "g7", "junction_mage",
@@ -905,6 +912,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
         "bend_guard", "g24", "g25", "g26", "g27", "bend_mage_1", "bend_mage_2",
         "basin_guard_1", "g28", "basin_guard_2", "g29", "g31", "g30",
         "pass_guard_1", "g32", "pass_guard_2", "g33", "g34", "g35", "pass_mage_1", "pass_mage_2",
+        "w1.0.0.0", "w1.0.1.0", "w1.0.2.0",
     ];
     // Only advance once this group is dead. The side chamber requires a turn around the rock.
     let packs: &[(&str, std::ops::Range<usize>, &[[f32; 2]])] = &[
@@ -953,18 +961,24 @@ fn hive_starter_brawler_destroys_both_tunnels() {
         ("pass approach", 63..64, &[[146.5, 420.], [114.5, 415.]]),
         ("pass right", 64..65, &[[119., 412.]]),
         ("pass mages", 65..71, &[[116., 409.5], [113., 404.]]),
+        ("outer captors", 71..74, &[
+            [114., 399.], [115., 395.], [117., 389.], [115., 380.], [114., 377.],
+        ]),
     ];
     let mage = KEYS.map(|k| matches!(k,
         "g4" | "ledge_mage_1" | "ledge_mage_2" | "g7" | "junction_mage"
         | "g11" | "g12" | "side_mage_1" | "side_mage_2"
         | "tunnel_2_mage_1" | "tunnel_2_mage_2" | "g27" | "bend_mage_1" | "bend_mage_2"
-        | "g35" | "pass_mage_1" | "pass_mage_2"
+        | "g35" | "pass_mage_1" | "pass_mage_2" | "w1.0.2.0"
     ));
-    let guards = KEYS.map(|key| hive.guid(Some(hive.roster.iter().position(|a| a.key == key).unwrap())));
+    let slots = KEYS.map(|key| hive.roster.iter().position(|a| a.key == key).unwrap());
+    let guards = slots.map(|i| hive.guid(Some(i)));
     let mut hp = [0; KEYS.len()];
-    let mut positions = std::array::from_fn::<_, { KEYS.len() }, _>(|i| {
+    let mut present = slots.map(|i| hive.roster[i].start);
+    let mut positions = slots.map(|i| hive.roster[i].spot);
+    let check_spawn = |i: usize, replies: &[Vec<u8>]| {
         let guid = guards[i];
-        let add = packets(&ready.replies, [35, 0, 2, 0]).into_iter()
+        let add = packets(replies, [35, 0, 2, 0]).into_iter()
             .find(|p| p[4..12] == guid.to_le_bytes()).unwrap();
         let npc = parse_add_npc(add).unwrap();
         let identity = match KEYS[i] {
@@ -974,13 +988,21 @@ fn hive_starter_brawler_destroys_both_tunnels() {
         };
         assert_eq!((npc.name_string_id, npc.model_id), identity);
         assert_eq!(npc.hide_nameplate, 0);
-        let bar = packets(&ready.replies, [35, 0, 5, 0]).into_iter()
+        let bar = packets(replies, [35, 0, 5, 0]).into_iter()
             .find(|p| p[4..12] == guid.to_le_bytes()).unwrap();
-        hp[i] = i32_at(bar, 20);
-        assert_eq!(hp[i], i32_at(bar, 16));
-        assert!(hp[i] > 0);
-        [npc.position[0], npc.position[1], npc.position[2]]
-    });
+        let full = i32_at(bar, 20);
+        assert_eq!(full, i32_at(bar, 16));
+        assert!(full > 0);
+        ([npc.position[0], npc.position[1], npc.position[2]], full)
+    };
+    for i in 0..KEYS.len() {
+        if present[i] {
+            (positions[i], hp[i]) = check_spawn(i, &ready.replies);
+        } else {
+            assert!(packets(&ready.replies, [35, 0, 2, 0]).into_iter()
+                .all(|p| p[4..12] != guards[i].to_le_bytes()));
+        }
+    }
     assert_eq!(hp[..4], [260; 4]);
     let home = positions;
     let distance = |a: [f32; 3], b: [f32; 3]| (a[0]-b[0]).hypot(a[2]-b[2]).hypot(a[1]-b[1]);
@@ -1158,7 +1180,13 @@ fn hive_starter_brawler_destroys_both_tunnels() {
                 assert_eq!(*name, "second mages");
                 assert!(second_warning.replace(now).is_none());
             }
-            if p.starts_with(&[15, 0, 4, 0])
+            if p.starts_with(&[15, 0, 4, 0]) && id(4) == queen {
+                assert_eq!(i32_at(p, 12), 14787, "the defense must not start at the outer ring");
+                assert_eq!(&p[16..23], &[0, 1, 1, 3, 0, 0, 0]);
+                assert_eq!(*name, "outer captors");
+                assert!(queen_call.replace(now).is_none());
+                println!("Queen calls for help at {now}ms");
+            } else if p.starts_with(&[15, 0, 4, 0])
                 && let Some(i) = guards.iter().position(|&g| g == id(4)) && !mage[i]
             {
                 let text = i32_at(p, 12);
@@ -1169,7 +1197,14 @@ fn hive_starter_brawler_destroys_both_tunnels() {
                     if matches!(KEYS[i], "g13" | "g20") {
                         assert!(matches!(text, 38287 | 38288));
                     } else {
-                        assert!(matches!(text, 38279..=38281) && range <= 15.01);
+                        assert!(matches!(text, 38279..=38281));
+                        if hive.roster[slots[i]].start {
+                            assert!(range <= 15.01);
+                        } else {
+                            // Reinforcements arrive already alerted, unlike standing guards.
+                            assert_eq!(outer_wave, Some(now));
+                            assert!(range > 15.);
+                        }
                     }
                     barks[i] = Some(text);
                 }
@@ -1181,6 +1216,15 @@ fn hive_starter_brawler_destroys_both_tunnels() {
             } else if p.starts_with(&[35, 0, 2, 0]) {
                 let actor = parse_add_npc(p).unwrap();
                 assert_ne!(actor.name_string_id, 421147, "tunnel released a drone during {name}");
+                if let Some(i) = guards.iter().position(|&g| g == actor.actor_id) {
+                    assert!(group.contains(&i) && !present[i]);
+                    let range = distance(here, [qx, qy, qz]);
+                    assert!((31.1..=32.01).contains(&range), "wave at {range}m");
+                    assert_eq!(*outer_wave.get_or_insert(now), now);
+                    (positions[i], hp[i]) = check_spawn(i, &replies);
+                    present[i] = true;
+                    println!("{} at {now}ms: {} HP, {range:.2}m from Queen", KEYS[i], hp[i]);
+                }
                 if actor.name_string_id == 139649 {
                     assert_eq!(actor.model_id, 841);
                     assert!(matches!(*name, "elite" | "west elite"));
@@ -1222,7 +1266,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
             assert!((1..=5).contains(&knockouts));
             recover_in_place(&mut g, now, here);
         }
-        if group.clone().all(|i| hp[i] == 0) {
+        if group.clone().all(|i| present[i] && hp[i] == 0) {
             // A released lob survives its caster. Keep processing the same group's
             // damage packets through the landing tick before switching to idle regen.
             if group.clone().any(|i| casts[i].is_some_and(|(at, _)| now < at + 500)) {
@@ -1262,7 +1306,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
                 assert!(knockouts <= 5);
                 check_progress(&g, now, knockouts, group.end + 10);
             }
-            if matches!(*name, "west tail" | "bend mages" | "basin rear" | "pass right") {
+            if matches!(*name, "west tail" | "bend mages" | "basin rear" | "pass right" | "pass mages") {
                 check_progress(&g, now, knockouts, group.end + 10);
                 now = rest_in_hive(&mut g, now);
             }
@@ -1305,12 +1349,14 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     assert!(landed > 0);
     assert_eq!(hp, [0; KEYS.len()]);
 
+    assert!(queen_call.is_some());
+    assert!(distance(g.state().position, [qx, qy, qz]) > 12.);
     assert_eq!(g.gameplay().unwrap().inventory_state().coins, initial_coins + 56);
     check_progress(&g, now, knockouts, KEYS.len() + 10);
     drop(g);
     drop(fixture);
     assert!(!room.exists() && !content.exists());
-    println!("Hive pass clear: .54 collision, 71 defenders, 8 drones, 2 mounds, +56 coins, fixture removed");
+    println!("Hive outer captors clear: .54 collision, 74 defenders, 8 drones, 2 mounds, +56 coins, fixture removed");
 }
 
 // Spend real encounter ticks out of reach. Never inject a heal or skip the pickup/AI clock.
