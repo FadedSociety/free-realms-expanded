@@ -7712,6 +7712,58 @@ fn check_fauzz_bar(mut engine: EncounterEngine, boss: u64, now: u64) {
     }
 }
 
+/// Resolve kills before the Queen's proximity trigger. The old clearing battle
+/// ended when no defenders stood; the Hive must still start its defense.
+#[test]
+fn hive_opening_guards_credit_the_archer_contract_but_never_clear_the_dungeon() {
+    const ARCHER: i32 = 35;
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(ARCHER, 20);
+    engine.begin(HIVE_FIGHT, at([0.; 3]), ARCHER).unwrap();
+    let mut now = 2_000;
+    engine.on_zone_ready(ARCHER, now).unwrap();
+    let fight = engine.fight_run().unwrap().definition().clone();
+    let (boss, _) = actor(&fight, "boss");
+    let mut remaining: std::collections::BTreeSet<_> = fight.roster.iter().enumerate()
+        .filter(|(_, slot)| slot.start && slot.tags.iter().any(|tag| tag == "guards"))
+        .map(|(i, _)| fight.guid(Some(i)))
+        .collect();
+    let mut counts = [0; 3];
+    // Barrage can kill several guards, including on a nonlethal hit to the target.
+    for _ in 0..150 * remaining.len() {
+        let Some(&guid) = remaining.first() else { break };
+        let (_, spot, _) = engine.standing_enemies().into_iter().find(|e| e.0 == guid)
+            .expect("every missing guard must have produced a kill fact");
+        now += 700;
+        let hit = engine.attack(guid, spot, ARCHER, 0, now).unwrap();
+        for kill in hit.kills {
+            assert!(remaining.remove(&kill.guid), "duplicate or unexpected kill: {kill:?}");
+            assert_eq!((kill.fight, kill.job), (Some(HIVE_BATTLE), ARCHER as u32));
+            match kill.kind {
+                930053 => counts[0] += 1,
+                930052 => counts[1] += 1,
+                1300352 => counts[2] += 1,
+                _ => {}
+            }
+        }
+        assert!(!hit.facts.iter().any(|f| matches!(f, FightFact::Cleared { .. } | FightFact::Won { .. })));
+        let run = engine.fight_run().unwrap();
+        assert_eq!(run.life(boss), Some(director::Life::Waiting));
+        assert!(!run.exit_is_open(), "premature exit after attacking {guid}");
+    }
+    assert!(remaining.is_empty(), "guards left: {remaining:?}");
+    // Contract: All Around Win (3010010), not a pin on the size of each pack.
+    let [warriors, mages, elites] = counts;
+    assert!(warriors >= 18 && mages >= 10 && elites >= 2, "{counts:?}");
+    let refresh = engine.on_zone_ready(ARCHER, now + 100).unwrap();
+    assert!(engine.standing_enemies().is_empty(), "a cleared guard respawned on refresh");
+    assert!(!spawned(&refresh.replies).contains(&boss));
+    let meeting = engine.tick(actor(&fight, "speaker").1, ARCHER, now + 200).unwrap();
+    assert!(meeting.facts.iter().any(|f| matches!(f, FightFact::Goal { goal, .. } if goal == "queen_rescued")));
+    assert!(!engine.standing_enemies().is_empty(), "the Queen still needs defending");
+}
+
 #[test]
 fn hive_elites_each_drop_one_claimable_pile_not_a_second_exit_payment() {
     let (mut engine, fight, mut now) = enter_dungeon(HIVE_FIGHT);
