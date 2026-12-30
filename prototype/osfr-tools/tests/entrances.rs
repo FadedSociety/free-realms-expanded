@@ -889,7 +889,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
     assert_eq!(g.gameplay().unwrap().consumable_effects().combat_buff(), None);
     let hive = director::load_dir(&content).unwrap().into_iter().find(|f| f.id == 13003).unwrap();
-    const KEYS: [&str; 50] = [
+    const KEYS: [&str; 57] = [
         "approach_1", "approach_2", "approach_3", "approach_4",
         "g1", "g2", "g3", "g4", "ledge_mage_1", "ledge_mage_2",
         "g5", "g6", "junction_1", "junction_2", "g7", "junction_mage",
@@ -902,6 +902,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
         "tunnel_2_guard_4", "tunnel_2_guard_3", "tunnel_2_guard_1", "tunnel_2_guard_2",
         "tunnel_2_mage_1", "tunnel_2_mage_2",
         "g21", "g20", "g23", "g22", "elite_guard_1", "elite_guard_2",
+        "bend_guard", "g24", "g25", "g26", "g27", "bend_mage_1", "bend_mage_2",
     ];
     // Only advance once this group is dead. The side chamber requires a turn around the rock.
     let packs: &[(&str, std::ops::Range<usize>, &[[f32; 2]])] = &[
@@ -935,11 +936,17 @@ fn hive_starter_brawler_destroys_both_tunnels() {
         ("west center", 47..48, &[[193., 349.]]),
         ("west rear", 48..49, &[[191., 349.8]]),
         ("west tail", 49..50, &[[190., 352.5]]),
+        ("bend approach", 50..51, &[
+            [176.5, 384.5], [175.5, 385.5], [175., 387.5], [174., 399.5],
+        ]),
+        ("bend right", 51..52, &[[176., 404.]]),
+        ("bend left", 52..53, &[[171.5, 405.8]]),
+        ("bend mages", 53..57, &[[175., 409.], [175.5, 414.]]),
     ];
     let mage = KEYS.map(|k| matches!(k,
         "g4" | "ledge_mage_1" | "ledge_mage_2" | "g7" | "junction_mage"
         | "g11" | "g12" | "side_mage_1" | "side_mage_2"
-        | "tunnel_2_mage_1" | "tunnel_2_mage_2"
+        | "tunnel_2_mage_1" | "tunnel_2_mage_2" | "g27" | "bend_mage_1" | "bend_mage_2"
     ));
     let guards = KEYS.map(|key| hive.guid(Some(hive.roster.iter().position(|a| a.key == key).unwrap())));
     let mut hp = [0; KEYS.len()];
@@ -1091,7 +1098,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     let mut second_warning = None;
     let initial_coins = g.gameplay().unwrap().inventory_state().coins;
     let mut before = initial_coins;
-    for _ in 0..2000 {
+    for _ in 0..2500 {
         now += 100;
         let (name, group, path) = &packs[pack];
         let from = g.state().position;
@@ -1227,6 +1234,10 @@ fn hive_starter_brawler_destroys_both_tunnels() {
                 assert!(knockouts <= 5);
                 check_progress(&g, now, knockouts, group.end + 10);
             }
+            if *name == "west tail" {
+                check_progress(&g, now, knockouts, group.end + 10);
+                now = rest_in_hive(&mut g, now);
+            }
             if matches!(*name, "elite" | "west elite") {
                 let coin = pile.take().expect("elite should drop one personal pile");
                 let burst = packets(&replies, [35, 0, 41, 0]).into_iter()
@@ -1271,7 +1282,33 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     drop(g);
     drop(fixture);
     assert!(!room.exists() && !content.exists());
-    println!("Hive west clear: .54 collision, 50 defenders, 8 drones, 2 mounds, +56 coins, fixture removed");
+    println!("Hive bend clear: .54 collision, 57 defenders, 8 drones, 2 mounds, +56 coins, fixture removed");
+}
+
+// Spend real encounter ticks out of reach. Never inject a heal or skip the pickup/AI clock.
+fn rest_in_hive(g: &mut Gateway, start: u64) -> u64 {
+    let (initial, max) = g.gameplay().unwrap().startup_health().unwrap();
+    assert!(initial > 0 && initial < max);
+    let mut hp = initial;
+    let mut last_heal = None;
+    for tick in 1..=250 {
+        let now = start + tick * 100;
+        g.tick_at(now).unwrap();
+        let current = g.gameplay().unwrap().startup_health().unwrap().0;
+        if current != hp {
+            assert_eq!(current, (hp + max / 20).min(max));
+            if let Some(previous) = last_heal {
+                assert_eq!(now - previous, 1000);
+            }
+            last_heal = Some(now);
+            hp = current;
+            if hp == max {
+                println!("idle regeneration {initial} → {hp} over {}ms", now - start);
+                return now;
+            }
+        }
+    }
+    panic!("did not recover out of combat: {hp}/{max}");
 }
 
 fn recover_in_place(g: &mut Gateway, now: u64, here: [f32; 3]) {
