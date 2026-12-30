@@ -2778,6 +2778,26 @@ fn tanglewood_orders_gate_each_trial_and_boulders_descend_out_of_phase() {
 }
 
 #[test]
+fn trail_of_betrayal_marks_oakhearts_shaman_apart_from_the_summoners() {
+    let mut engine = shipped_engine();
+    engine.set_player_guid(77);
+    engine.set_player_job(WARRIOR, 15);
+    engine.begin(13050, at([-546.12, -39.05, 2591.94]), WARRIOR).unwrap();
+    for now in [2000, 2500] {
+        let ready = engine.on_zone_ready(WARRIOR, now).unwrap();
+        let fight = engine.fight_run().unwrap().definition();
+        // Only the Shaman carries a Magic Pouch. All six casters share one model.
+        let shaman = combat_plate(&ready.replies, actor(fight, "ramp_1").0);
+        assert_eq!((shaman.model_id, shaman.name_string_id), (168, 38253));
+        for key in ["south_1", "west_1", "spur_1", "ridge_1", "rise_1"] {
+            let npc = enemy_with_health(&ready.replies, actor(fight, key).0);
+            assert_eq!((npc.model_id, npc.name_string_id), (168, 15623), "{key}");
+            assert_eq!((npc.hide_nameplate, npc.unknown_flag_41), (0, 0), "{key}");
+        }
+    }
+}
+
+#[test]
 fn trail_of_betrayal_sergeants_lead_the_road_pull_and_the_fork_waits() {
     let (mut engine, fight, mut now) = enter_dungeon(13050);
     let group = |prefix, count| (1..=count)
