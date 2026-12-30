@@ -4198,6 +4198,28 @@ fn croaking_vale_requires_both_smugglers_in_either_order_but_not_the_frogs() {
 #[test]
 fn danger_peaks_tents_stop_replacing_guards_and_only_taka_opens_the_exit() {
     let (mut engine, fight, mut now) = enter_dungeon(14001);
+    let ready = engine.clone().on_zone_ready(WARRIOR, now).unwrap();
+    for (i, slot) in fight.roster.iter().enumerate() {
+        let guid = fight.guid(Some(i));
+        let name = match slot.kind.as_str() {
+            "courier" | "receiver" | "bird_cage" => {
+                // The receiver shares a model and name with a hostile Ninja.
+                let spawn = ready.replies.iter().find(|p| p.starts_with(&[35, 0, 2, 0])
+                    && p[4..12] == guid.to_le_bytes()).unwrap();
+                let npc = osfr_tools::startup_world::parse_add_npc(spawn).unwrap();
+                assert_eq!(npc.unknown_flag_41, 0, "{}", slot.key);
+                if slot.kind != "bird_cage" { assert_eq!(npc.hide_nameplate, 1); }
+                continue;
+            }
+            "tent_guard" => continue, // Checked below on each emergence.
+            "shadow_talon_master" => 39871,
+            "shadow_talon_ninja" | "swordsman" => 15568,
+            "ninja_tent" => 423104,
+            "taka" => 15570,
+            other => panic!("unexpected Danger Peaks actor {other}"),
+        };
+        assert_eq!(combat_plate(&ready.replies, guid).name_string_id, name, "{}", slot.key);
+    }
     for i in 1..=10 {
         rescue_once(&mut engine, &fight, &format!("cage_{i}"), &mut now, i);
         if i >= 9 {
@@ -4211,12 +4233,21 @@ fn danger_peaks_tents_stop_replacing_guards_and_only_taka_opens_the_exit() {
         let (tent, pos) = actor(&fight, &format!("tent_{i}"));
         let guard = actor(&fight, &format!("tent_{i}_guard")).0;
         for cycle in 0..3 {
+            let mut sprays = 0;
             for _ in 0..22 {
                 now += 500;
-                engine.tick(pos, WARRIOR, now).unwrap();
+                let tick = engine.tick(pos, WARRIOR, now).unwrap();
+                if tick.replies.iter().any(|p| dome_effect(p, 16332)) {
+                    sprays += 1;
+                    assert_eq!(combat_plate(&tick.replies, guard).name_string_id, 15568);
+                }
             }
+            assert_eq!(sprays, usize::from(cycle < 2));
             assert_eq!(engine.standing_enemies().iter().any(|e| e.0 == guard), cycle < 2, "tent {i} cycle {cycle}");
-            if cycle == 1 { warrior_kill(&mut engine, tent, &mut now); }
+            if cycle == 1 {
+                let hit = warrior_kill_packets(&mut engine, tent, &mut now);
+                assert_eq!(hit.iter().filter(|p| dome_effect(p, 16296)).count(), 1);
+            }
             if cycle < 2 { warrior_kill(&mut engine, guard, &mut now); }
         }
         warrior_kill(&mut engine, actor(&fight, &format!("master_{i}")).0, &mut now);

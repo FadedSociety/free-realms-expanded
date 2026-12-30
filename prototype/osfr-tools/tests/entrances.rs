@@ -914,6 +914,195 @@ fn walk_step(g: &mut Gateway, terrain: &Terrain, to: [f32; 3], now: u64) -> (Vec
 }
 
 #[test]
+fn danger_peaks_starter_brawler_frees_the_birds_and_defeats_taka() {
+    let table = table();
+    let door = row(&table, "danger_peaks");
+    let Some(StarterArena { mut g, ready, terrain, entry_rotation, fixture }) = starter_brawler(door, 1235, &[
+        ("obs", "e8d98183f374d4b232e8e05be76e28ee7916195cb3b24dfabc813079fe35cd5d"),
+        ("hgt", "f5db24ec677f35ebfd4641c947a935f076524dc3fdc645a2f6734c270f3055ee"),
+    ]) else { return };
+    let fight = shipped_fight(14001);
+    let actors: std::collections::BTreeMap<_, _> = fight.roster.iter().enumerate()
+        .map(|(i, a)| (fight.guid(Some(i)), a)).collect();
+    let boss = actors.iter().find(|(_, a)| a.boss).unwrap().0;
+    let cages: Vec<_> = actors.iter().filter(|(_, a)| a.kind == "bird_cage")
+        .map(|(&id, a)| (id, a.spot)).collect();
+    let me = g.state().guid;
+    // Walk the switchback down from the ledge. At each pull, double back along
+    // the cleared part of the trail to dodge throws; never walk through a tent wall.
+    let route: &[(&str, usize, &[[f32; 2]])] = &[
+        ("fork", 1, &[[109., 225.6], [70., 189.], [60., 181.], [54., 181.]]),
+        ("stockade", 0, &[[34., 174.], [24., 174.], [18., 173.]]),
+        ("lower", 0, &[[2., 169.], [-8., 166.], [-9., 162.], [-8., 158.]]),
+        ("outer", 5, &[
+            [-12.8, 167.6], [-15.5, 159.8], [-1.6, 157.], [-4., 149.5], [-5., 143.1],
+            [-8.5, 139.4], [-14., 137.], [-14., 129.], [-12., 125.], [-18.5, 141.],
+            [-20.8, 134.2], [-20.5, 126.5], [-15.1, 118.],
+        ]),
+        ("master_1", 0, &[[14., 102.], [29., 92.]]),
+        ("bend", 0, &[[35., 87.], [42., 82.], [49., 78.], [54., 72.]]),
+        ("pass", 1, &[[57., 65.], [74., 56.], [89., 57.], [94., 56.]]),
+        ("tent_1", 0, &[[93., 55.], [98., 58.]]),
+        ("fire", 0, &[[117., 57.], [128., 57.], [132., 55.]]),
+        // The throwers can hold their ground outside melee range. Sweep their
+        // side of each pull before doubling back, including the far end of the ledge.
+        ("ledge", 1, &[[134., 36.], [160., 35.], [166., 32.], [169., 31.], [172., 35.7]]),
+        ("camp", 3, &[
+            [134., 36.], [132., 55.], [154., 62.], [162., 53.], [171., 55.],
+            [174., 56.], [181., 58.], [185., 63.], [171., 63.], [185., 63.],
+        ]),
+        ("tent_2", 0, &[[188., 63.], [195., 64.]]),
+        ("junction", 5, &[
+            [184., 63.], [163., 63.], [156., 66.], [155., 95.], [160., 113.], [160., 130.],
+            [160., 136.], [156., 137.], [154., 141.], [158., 144.], [162., 144.],
+            [168., 145.], [167., 138.], [164., 135.], [162., 138.],
+        ]),
+        ("climb", 0, &[[180., 142.], [190., 144.], [194., 148.], [194., 152.], [191., 153.]]),
+        ("flags", 0, &[[226., 175.], [235., 178.], [241., 182.], [242., 188.]]),
+        ("boss", 1, &[[262., 203.], [277., 210.], [285., 218.]]),
+    ];
+    let mut live = std::collections::BTreeMap::new();
+    let mut fallen = BTreeSet::new();
+    let mut freed = BTreeSet::new();
+    let mut dialogue = Vec::new();
+    let mut tents = BTreeSet::new();
+    let mut sprays = 0;
+    let mut throws = 0;
+    let mut slashes = 0;
+    let mut recoveries = 0;
+    let mut now = 700;
+    let mut next = now;
+    let mut replies = ready.replies;
+    for &(group, turn, path) in route {
+        let mut leg = 0;
+        let mut returning = false;
+        let start = now;
+        loop {
+            for p in replies.iter().map(|p| unframe(p)) {
+                let id = |at: usize| u64::from_le_bytes(p[at..at+8].try_into().unwrap());
+                if p.starts_with(&[35, 0, 2, 0]) {
+                    let guid = id(4);
+                    if let Some(a) = actors.get(&guid)
+                        && a.side == director::fight::Side::Enemy
+                    {
+                        let npc = parse_add_npc(p).unwrap();
+                        let [x, y, z, _] = npc.position;
+                        assert_eq!((npc.hide_nameplate, npc.unknown_flag_41), (0, 1), "{}", a.key);
+                        assert!(live.insert(guid, [x, y, z]).is_none());
+                    }
+                } else if p.starts_with(&[125, 0]) {
+                    if let Some(pos) = live.get_mut(&id(2)) {
+                        *pos = [10, 14, 18].map(|i| f32::from_le_bytes(p[i..i+4].try_into().unwrap()));
+                    }
+                } else if p.starts_with(&[35, 0, 5, 0]) && i32_at(p, 20) == 0 {
+                    if live.remove(&id(4)).is_some() { fallen.insert(id(4)); }
+                } else if p.starts_with(&[15, 0, 4, 0]) && matches!(i32_at(p, 12), 39641 | 39642 | 39645 | 39647) {
+                    dialogue.push(i32_at(p, 12));
+                } else if p.starts_with(&[36, 0, 4, 0]) && actors.contains_key(&id(4)) {
+                    assert_eq!((id(36), i32_at(p, 56), i32_at(p, 118)), (me, 1101, 15494));
+                    throws += 1;
+                } else if p.starts_with(&[35, 0, 16, 0]) {
+                    match i32_at(p, 20) {
+                        16332 => sprays += 1,
+                        16296 => { assert!(tents.insert(id(4))); }
+                        5591 => { assert_eq!(id(4), *boss); slashes += 1; }
+                        _ => {}
+                    }
+                }
+            }
+            assert_eq!(won_flag(&replies), None);
+            replies.clear();
+            if leg == path.len() {
+                let remaining = live.keys().filter(|guid| {
+                    let key = &actors[*guid].key;
+                    key.starts_with(group) || (group == "climb" && key == "master_2")
+                });
+                if remaining.clone().next().is_none() { break; }
+                assert!(now - start < 180_000, "{group}: {:?}", remaining.map(|k| (&actors[k].key, live[k])).collect::<Vec<_>>());
+                returning = true;
+                leg -= 2;
+            }
+            now += 100;
+            if g.gameplay().unwrap().startup_health().unwrap().0 == 0 {
+                recoveries += 1;
+                assert!(recoveries <= 5, "out of lives at {group} {now}ms");
+                replies = send(&mut g, &[41, 0, 122, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], now).replies;
+                assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
+            } else {
+                let [x, z] = path[leg];
+                let reached;
+                (replies, reached) = walk_step(&mut g, &terrain, [x, 0., z], now);
+                if reached {
+                    if leg == turn { returning = false; }
+                    if returning { leg -= 1; } else { leg += 1; }
+                }
+                let here = g.state().position;
+                if now >= next && let Some((&guid, _)) = live.iter()
+                    .filter(|(_, pos)| distance(here, **pos) <= 5.)
+                    .min_by_key(|(id, pos)| (actors[*id].kind == "tent_guard", (distance(here, **pos) * 100.) as u32))
+                {
+                    replies.extend(send(&mut g, &melee(guid), now).replies);
+                    next = now + 700;
+                }
+                for &(guid, spot) in &cages {
+                    if distance(here, spot) < 2. && freed.insert(guid) {
+                        let rescue = send(&mut g, &interact(guid), now);
+                        assert!(packets(&rescue.replies, [35, 0, 8, 0]).iter()
+                            .any(|p| p[4..12] == guid.to_le_bytes() && i32_at(p, 12) == 1402));
+                        // Unlike the Hive, Peaks shows a single checkmark, not a fraction.
+                        let complete = freed.len() == 10;
+                        assert_eq!(panel_twins(&rescue.replies), if complete { 2 } else { 0 });
+                        if complete {
+                            let count = rows(&rescue.replies, 45, 2)[0];
+                            assert_eq!((i32_at(count, 3), i32_at(count, 7)), (16026, 1));
+                            assert_eq!(i32_at(rows(&rescue.replies, 45, 3)[0], 3), 16026);
+                        }
+                        replies.extend(rescue.replies);
+                    }
+                }
+            }
+            replies.extend(g.tick_at(now).unwrap().replies);
+        }
+        println!("Peaks {group} {now}ms: {} distinct kills, {} cages, {throws} throws, {recoveries} KO, HP {:?}",
+            fallen.len(), freed.len(), g.gameplay().unwrap().startup_health());
+    }
+    assert!(live.is_empty());
+    assert_eq!((fallen.len(), freed.len(), tents.len(), slashes), (83, 10, 2, 1));
+    assert!(sprays >= 2 && throws > 0);
+    assert_eq!(dialogue, [39641, 39642, 39645, 39647]);
+    let saved = g.snapshot().gameplay.unwrap().encounter.unwrap().active.unwrap();
+    let wire = serde_json::to_value(saved.run_save.unwrap()).unwrap();
+    let run = director::Run::restore(&fight, &serde_json::from_value(wire).unwrap(), now).unwrap();
+    assert!(run.exit_is_open());
+    assert_eq!(run.goal("bonus").unwrap().1, 10);
+    loop {
+        now += 100;
+        let reached = walk_step(&mut g, &terrain, fight.exit_spot(), now).1;
+        g.tick_at(now).unwrap();
+        if reached { break; }
+    }
+    let before = g.gameplay().unwrap().inventory_state().coins;
+    let exit = interact(fight.guid(None));
+    now += 503; // Three Brawler prizes, then the one-coin landing.
+    let result = send(&mut g, &exit, now);
+    assert_eq!(won_flag(&result.replies), Some(1));
+    let landing = rows(&result.replies, 39, 45);
+    assert_eq!(landing.len(), 1);
+    assert_eq!(encounter_card::read_landing(landing[0]).coins, 1);
+    assert_eq!(won_flag(&send(&mut g, &exit, now + 500).replies), None);
+    assert!(send(&mut g, &[26, 0, 42, 0], now + 1000).began_zoning);
+    send(&mut g, &13_u16.to_le_bytes(), now + 1100);
+    send(&mut g, &10_u16.to_le_bytes(), now + 1200);
+    assert_eq!((g.state().zone_id, g.state().position, g.state().rotation), (0, door.at, entry_rotation));
+    let after = g.snapshot().gameplay.unwrap();
+    assert_eq!(after.inventory.coins, before + 26);
+    assert_eq!(after.profiles.unwrap().experience[&BRAWLER], 50);
+    assert!(after.encounter.unwrap().active.is_none());
+    drop(g);
+    drop(fixture);
+}
+
+#[test]
 fn rumbledome_starter_brawler_survives_the_traps_and_goldcrusher() {
     let table = table();
     let door = row(&table, "the_rumbledome");

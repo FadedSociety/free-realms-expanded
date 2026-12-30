@@ -81,7 +81,7 @@
       "name_id": 15568,
       "model_id": 396,
       "rank": "normal",
-      "nameplate": "hidden",
+      "nameplate": "prominent",
       "behaviour": {
         "notice": 12,
         "stance": {
@@ -96,7 +96,7 @@
       "name_id": 15568,
       "model_id": 395,
       "rank": "normal",
-      "nameplate": "hidden",
+      "nameplate": "prominent",
       "behaviour": {
         "notice": 12,
         "stance": {
@@ -111,7 +111,7 @@
       "name_id": 15568,
       "model_id": 395,
       "rank": "minion",
-      "nameplate": "hidden",
+      "nameplate": "prominent",
       "behaviour": {
         "notice": 18,
         "stance": {
@@ -126,7 +126,7 @@
       "name_id": 39871,
       "model_id": 393,
       "rank": "elite",
-      "nameplate": "normal",
+      "nameplate": "prominent",
       "behaviour": {
         "notice": 14,
         "stance": {
@@ -141,7 +141,7 @@
       "name_id": 423104,
       "model_id": 1913,
       "rank": "object",
-      "nameplate": "normal",
+      "nameplate": "prominent",
       "target_radius": 2.5,
       "max_health": 6600,
       "death_effect_id": 16296
@@ -152,7 +152,7 @@
       "name_id": 15570,
       "model_id": 537,
       "rank": "dungeon_boss",
-      "nameplate": "normal",
+      "nameplate": "prominent",
       "boss": true,
       "boss_bar_hit_to_results": true,
       "max_health": 10420,
@@ -1461,6 +1461,10 @@
     "wheel_coins": 1
   },
   "source": [
+    {
+      "kind": "reconstructed",
+      "evidence": "(R) Use the Bat Cave combat display for the Shadow Talon, their attackable tents, every replacement guard and Taka. Keep the noncombat delivery actors hidden and cages interactive. Persistent names and health are a gameplay change, not inferred from the film."
+    },
     {
       "kind": "capture",
       "evidence": "client-baseline-20261227T015255Z: fight 14001 loaded sg_cliffs_of_insanity. Active run and world_ready at zone 1235 (server-stdout.log:13,14); client requested sg_cliffs_of_insanity resources. Arrival only, not a roster or clear check."
