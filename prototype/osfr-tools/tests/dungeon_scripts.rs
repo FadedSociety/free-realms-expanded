@@ -561,12 +561,178 @@ fn bandit_hideout_trainer_releases_three_and_last_big_bandit_counts_after_the_bo
     assert!(said(&challenge, boss, 38170));
     assert!(!said(&challenge, boss, 38169));
     let knockout = warrior_kill_packets(&mut engine, boss, &mut now);
-    assert!(said(&knockout, boss, 38179));
+    assert!(!said(&knockout, boss, 38179));
+    now += 12_000;
+    engine.tick(home, WARRIOR, now).unwrap();
+    assert_eq!(engine.fight_run().unwrap().alive("reserves"), 0);
     let run = engine.fight_run().unwrap();
     assert!(run.exit_is_open());
     assert_eq!(run.goal("bonus").unwrap().1, 4);
     warrior_kill(&mut engine, actor(&fight, "big5").0, &mut now);
     assert_eq!(engine.fight_run().unwrap().goal("bonus").unwrap().1, 5);
+    exit_hideout(&mut engine, &fight, now);
+}
+
+fn exit_hideout(engine: &mut EncounterEngine, fight: &Fight, now: u64) {
+    let won = engine.handle(&click(fight.guid(None)), 77, fight.exit_spot(), WARRIOR, now + 500).unwrap();
+    assert_eq!(won.win_completed, Some(12360), "the Hideout door credits the linked battle");
+    assert_eq!(won.rewards.len(), 1);
+}
+
+#[test]
+fn bandit_hideout_all_camps_show_health_and_only_big_bandits_advance_the_bonus() {
+    let (mut engine, fight, mut now) = enter_dungeon(13002);
+    let ready = engine.on_zone_ready(WARRIOR, now + 1).unwrap();
+    let mut kills = 0;
+    let mut bonus = 0;
+    // Drive combat at each camp, not a collision walk. The optional west loop
+    // returns through the campfire before the bridge to the upper trainers.
+    for (guards, others) in [
+        (1..=6, &["sentry"][..]),
+        (7..=15, &["trainer1", "trainer1_hog1"]),
+        (16..=19, &["big1"]),
+        (20..=25, &["trainer2", "trainer2_hog1", "trainer2_hog2", "trainer2_hog3"]),
+        (32..=39, &["big2"]),
+        (40..=41, &["trainer3", "hog1"]),
+        (42..=48, &["big3"]),
+        (26..=31, &[]),
+        (49..=50, &["big4"]),
+        (51..=57, &["trainer4"]),
+        (58..=60, &["trainer5"]),
+        (61..=67, &["big5"]),
+    ] {
+        let mut releases = Vec::new();
+        for key in guards.map(|i| format!("guard{i}")).chain(others.iter().map(|k| k.to_string())) {
+            let (guid, spot) = actor(&fight, &key);
+            let summoned = key.contains("_hog");
+            let npc = enemy_with_health(if summoned { &releases } else { &ready.replies }, guid);
+            let big = key.starts_with("big");
+            if big {
+                assert_eq!(npc.name_string_id, 139345);
+            } else if summoned || key == "hog1" {
+                assert_eq!(npc.name_string_id, 23196);
+            } else if key.starts_with("trainer") {
+                assert_eq!(npc.name_string_id, 419765);
+                for _ in 0..10 {
+                    now += 100;
+                    releases.extend(engine.tick(spot, WARRIOR, now).unwrap().replies);
+                }
+            } else {
+                assert!(matches!(npc.name_string_id, 22247 | 440716));
+            }
+            warrior_kill(&mut engine, guid, &mut now);
+            kills += 1;
+            bonus += u32::from(big);
+            let run = engine.fight_run().unwrap();
+            assert_eq!(run.kills, kills, "{key}");
+            assert_eq!(run.goal("bonus").unwrap().1, bonus, "{key}");
+            assert!(!run.exit_is_open());
+        }
+    }
+    let (boss, _) = actor(&fight, "boss");
+    assert_eq!(enemy_with_health(&ready.replies, boss).name_string_id, 7058);
+    assert_eq!(engine.standing_enemies().len(), 1);
+    warrior_kill(&mut engine, boss, &mut now);
+    assert_eq!(engine.fight_run().unwrap().kills, 84);
+    exit_hideout(&mut engine, &fight, now);
+}
+
+#[test]
+fn bandit_hideout_trainer_orders_repeat_without_replacing_a_dead_hog() {
+    let (initial, fight, start) = enter_dungeon(13002);
+    for key in ["trainer1", "trainer4", "trainer5"] {
+        let mut engine = initial.clone();
+        let (trainer, pos) = actor(&fight, key);
+        let mut now = start + 13_000;
+        let idle = engine.tick(fight.place.arrive, WARRIOR, now).unwrap();
+        assert!(!said(&idle.replies, trainer, 116202));
+        let mut orders = Vec::new();
+        let end = now + 14_000;
+        while now < end {
+            now += 100;
+            let tick = engine.tick(pos, WARRIOR, now).unwrap();
+            for announced in captions(&tick.replies, trainer, 116202) {
+                assert!(!announced);
+                orders.push(now);
+            }
+            if key == "trainer1" && engine.fight_run().unwrap().alive("trainer1_hogs") == 1 {
+                assert_eq!(orders.len(), 1);
+                warrior_kill(&mut engine, actor(&fight, "trainer1_hog1").0, &mut now);
+            }
+        }
+        assert_eq!(orders.len(), 2, "{key}: {orders:?}");
+        assert_eq!(orders[1] - orders[0], 12_000);
+        assert_eq!(engine.fight_run().unwrap().alive("brood"), 0);
+        warrior_kill(&mut engine, trainer, &mut now);
+        let quiet = engine.tick(pos, WARRIOR, now + 13_000).unwrap();
+        assert!(!said(&quiet.replies, trainer, 116202));
+    }
+}
+
+#[test]
+fn bandit_hideout_living_boss_calls_two_pairs_that_chase_then_withdraw() {
+    let (mut engine, fight, mut now) = enter_dungeon(13002);
+    engine.set_player_job(WARRIOR, 3);
+    let (boss, camp) = actor(&fight, "boss");
+    let reserves = ["reserve1", "reserve2", "reserve3", "reserve4"].map(|k| actor(&fight, k));
+    let mut lines = Vec::new();
+    let mut called = None;
+    let mut swing = now + 700;
+    for _ in 0..1200 {
+        now += 100;
+        let tick = engine.tick(camp, WARRIOR, now).unwrap();
+        for packet in &tick.replies {
+            let p = unframe(packet);
+            if !p.starts_with(&[15, 0, 4, 0]) || p[4..12] != boss.to_le_bytes() { continue; }
+            let text = i32::from_le_bytes(p[12..16].try_into().unwrap());
+            if matches!(text, 38179 | 38292 | 38293) { lines.push(text); }
+            if text == 38179 {
+                assert_eq!(&p[18..20], &[1, 1], "red call while Muggenstomp is alive");
+                assert!(remaining_health(&engine, boss) > 0);
+                // A fast party can finish after the call but before either pair arrives.
+                let mut fast = engine.clone();
+                fast.set_player_job(WARRIOR, 20);
+                let mut finish = now;
+                warrior_kill(&mut fast, boss, &mut finish);
+                assert!(finish < now + 8000);
+                fast.tick(camp, WARRIOR, now + 12_000).unwrap();
+                assert_eq!(fast.fight_run().unwrap().alive("reserves"), 0);
+                exit_hideout(&mut fast, &fight, now + 12_000);
+                called = Some(now);
+                swing = now + 12_000;
+            }
+        }
+        if let Some(at) = called {
+            let dt = now - at;
+            let expected = match dt { 0..8000 => 0, 8000..10000 => 2, _ => 4 };
+            assert_eq!(engine.fight_run().unwrap().alive("reserves"), expected, "at +{dt}ms");
+            if dt == 8000 || dt == 10000 {
+                let first = if dt == 8000 { 0 } else { 2 };
+                for &(guid, _) in &reserves[first..first + 2] {
+                    assert_eq!(enemy_with_health(&tick.replies, guid).name_string_id, 22247);
+                }
+            }
+            if dt == 12_000 {
+                let enemies = engine.standing_enemies();
+                for (guid, home) in reserves {
+                    let (_, pos, _) = enemies.iter().find(|e| e.0 == guid).unwrap();
+                    assert!(pos[0] > home[0] + 5., "{guid} did not approach: {home:?} -> {pos:?}");
+                }
+            }
+        }
+        if now < swing { continue; }
+        let hit = engine.attack(boss, camp, WARRIOR, 0, now).unwrap();
+        if hit.kills.iter().any(|k| k.guid == boss) { break; }
+        swing = now + 700;
+    }
+    assert_eq!(lines, [38179, 38292, 38293]);
+    let run = engine.fight_run().unwrap();
+    assert!(run.exit_is_open());
+    assert_eq!(run.alive("reserves"), 0);
+    assert_eq!(run.kills, 1, "withdrawal is not kill credit");
+    assert_eq!(run.goal("bonus").unwrap().1, 0);
+    assert!(engine.standing_enemies().iter().all(|e| !reserves.iter().any(|r| r.0 == e.0)));
+    exit_hideout(&mut engine, &fight, now);
 }
 
 #[test]

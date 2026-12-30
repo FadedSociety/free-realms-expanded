@@ -27,7 +27,7 @@
     "bandit_sentry": {"definition_id": 1300223, "name": "Bandit Guard", "name_id": 22247, "model_id": 199, "rank": "minion", "nameplate": "hidden", "scale": 0.82, "behaviour": {"rules": [{"id": "mercenaries", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 22254, "how": "bubble"}}]}]}},
     "bandit_guard": {"definition_id": 1300223, "name": "Bandit Guard", "name_id": 22247, "model_id": 200, "rank": "minion", "nameplate": "hidden", "scale": 0.82, "behaviour": {"rules": [{"id": "l1189_bark", "when": {"engaged": {}}, "do": [{"say": {"text_ids": [38069, 38072, 38073, 38074, 38075, 38076, 38077, 38078], "how": "bubble"}}], "once": true}, {"id": "l1189_taunt", "when": {"every": {"ms": 9000, "first_ms": 7000}}, "if": [{"chance": 0.35}], "do": [{"say": {"text_ids": [38069, 38072, 38073, 38074, 38075, 38076, 38077, 38078], "how": "bubble"}}], "cooldown_ms": 15000}]}},
     "bandit_patrolman": {"definition_id": 3460, "name": "Bandit Patrolman", "name_id": 440716, "model_id": 199, "rank": "minion", "behaviour": {"rules": [{"id": "l1189_bark", "when": {"engaged": {}}, "do": [{"say": {"text_ids": [38069, 38072, 38073, 38074, 38075, 38076, 38077, 38078], "how": "bubble"}}], "once": true}, {"id": "l1189_taunt", "when": {"every": {"ms": 9000, "first_ms": 7000}}, "if": [{"chance": 0.35}], "do": [{"say": {"text_ids": [38069, 38072, 38073, 38074, 38075, 38076, 38077, 38078], "how": "bubble"}}], "cooldown_ms": 15000}]}, "nameplate": "hidden", "scale": 0.82},
-    "muggenstomp": {"definition_id": 1300219, "name": "Muggenstomp", "name_id": 7058, "model_id": 200, "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "boss_bar_hit_to_results": true, "behaviour": {"notice": 11, "rules": [{"id": "challenge", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 38170, "how": "red"}}]}, {"id": "guards", "when": {"died": {}}, "once": true, "do": [{"say": {"text_id": 38179, "how": "bubble"}}]}]}, "max_health": 5200},
+    "muggenstomp": {"definition_id": 1300219, "name": "Muggenstomp", "name_id": 7058, "model_id": 200, "rank": "dungeon_boss", "boss": true, "nameplate": "normal", "boss_bar_hit_to_results": true, "behaviour": {"notice": 11, "rules": [{"id": "challenge", "when": {"engaged": {}}, "once": true, "do": [{"say": {"text_id": 38170, "how": "red"}}]}]}, "max_health": 5200},
     "big_bandit": {"definition_id": 1300220, "name": "Big Bandit", "name_id": 139345, "model_id": 199, "rank": "tough", "scale": 1.3, "max_health": 3600},
     "hog_trainer": {"definition_id": 1300221, "name": "Bandit Hog Trainer", "name_id": 419765, "model_id": 199, "rank": "tough", "scale": 1.3},
     "warthog": {"definition_id": 1300222, "name": "Warthog", "name_id": 23196, "model_id": 139, "rank": "minion", "scale": 0.72, "nameplate": "hidden"}
@@ -46,7 +46,10 @@
     "guard10": {"definition": "bandit_guard", "at": [158.24, 24.11, 166.94], "heading": -0.888},
     "guard11": {"definition": "bandit_guard", "at": [154.56, 23.08, 160.01], "heading": 0.488},
     "guard12": {"definition": "bandit_guard", "at": [152.23, 22.41, 163.49], "heading": 1.05},
-    "trainer1": {"definition": "hog_trainer", "at": [157.41, 23.8, 163.42], "heading": -0.344, "behaviour": {"rules": [{"id": "release", "when": {"engaged": {}}, "once": true, "do": [{"summon": {"kind": "trainer1_hogs", "count": 1, "at": "self", "radius": 1.45}}]}]}},
+    "trainer1": {"definition": "hog_trainer", "at": [157.41, 23.8, 163.42], "heading": -0.344, "behaviour": {"rules": [
+      {"id": "release", "when": {"engaged": {}}, "once": true, "do": [{"summon": {"kind": "trainer1_hogs", "count": 1, "at": "self", "radius": 1.45}}]},
+      {"id": "order", "when": {"every": {"first_ms": 0, "ms": 12000}}, "if": [{"health_above": 0}], "do": [{"say": {"text_id": 116202, "how": "bubble"}}]}
+    ]}},
     "trainer1_hog1": {"definition": "warthog", "at": [157.41, 23.8, 163.42], "dormant": true, "tags": ["brood", "trainer1_hogs"]},
     "guard13": {"definition": "bandit_patrolman", "at": [142.96, 22.12, 163.53], "heading": 1.579},
     "guard14": {"definition": "bandit_patrolman", "at": [141.74, 22.51, 164.04], "heading": 1.591},
@@ -103,11 +106,15 @@
     "guard55": {"definition": "bandit_patrolman", "at": [212.93, 15.87, 126.34], "heading": 1.983},
     "guard56": {"definition": "bandit_patrolman", "at": [219.18, 16.08, 131.3], "heading": -2.242},
     "guard57": {"definition": "bandit_guard", "at": [223.38, 16.07, 131.64], "heading": -2.04},
-    "trainer4": {"definition": "hog_trainer", "at": [225.64, 16.24, 130.17], "heading": -1.864},
+    "trainer4": {"definition": "hog_trainer", "at": [225.64, 16.24, 130.17], "heading": -1.864, "behaviour": {"rules": [
+      {"id": "order", "when": {"every": {"first_ms": 0, "ms": 12000}}, "if": [{"health_above": 0}], "do": [{"say": {"text_id": 116202, "how": "bubble"}}]}
+    ]}},
     "guard58": {"definition": "bandit_patrolman", "at": [241.22, 18.81, 129.62], "heading": -1.535},
     "guard59": {"definition": "bandit_guard", "at": [242.52, 18.59, 120.06], "heading": -0.135},
     "guard60": {"definition": "bandit_patrolman", "at": [252.29, 18.87, 121.46], "heading": -1.713},
-    "trainer5": {"definition": "hog_trainer", "at": [250.29, 18.74, 126.97], "heading": -2.298},
+    "trainer5": {"definition": "hog_trainer", "at": [250.29, 18.74, 126.97], "heading": -2.298, "behaviour": {"rules": [
+      {"id": "order", "when": {"every": {"first_ms": 0, "ms": 12000}}, "if": [{"health_above": 0}], "do": [{"say": {"text_id": 116202, "how": "bubble"}}]}
+    ]}},
     "guard61": {"definition": "bandit_patrolman", "at": [257.56, 8.84, 81.38], "heading": -0.287},
     "guard62": {"definition": "bandit_guard", "at": [256.55, 8.59, 71.71], "heading": -0.184},
     "guard63": {"definition": "bandit_guard", "at": [262.98, 8.18, 72.31], "heading": -0.358},
@@ -116,7 +123,11 @@
     "guard65": {"definition": "bandit_patrolman", "at": [269.61, 7.35, 84.47], "heading": -0.716},
     "guard66": {"definition": "bandit_patrolman", "at": [258.2, 8.28, 93.95], "heading": -0.561},
     "guard67": {"definition": "bandit_patrolman", "at": [281.57, 7.97, 86.29], "heading": -0.99},
-    "boss": {"definition": "muggenstomp", "at": [276.91, 7.68, 107.33], "heading": 1.087, "boss": true, "scale": 1.5}
+    "boss": {"definition": "muggenstomp", "at": [276.91, 7.68, 107.33], "heading": 1.087, "boss": true, "scale": 1.5},
+    "reserve1": {"definition": "bandit_guard", "at": [252.02, 11.15, 92.33], "dormant": true, "tags": ["reserves", "front_pair"], "behaviour": {"notice": 40, "chase_limit": 55, "move_speed": 7.5}},
+    "reserve2": {"definition": "bandit_guard", "at": [249.94, 12.20, 96.08], "dormant": true, "tags": ["reserves", "front_pair"], "behaviour": {"notice": 40, "chase_limit": 55, "move_speed": 7.5}},
+    "reserve3": {"definition": "bandit_guard", "at": [254.1, 10, 87.2], "dormant": true, "tags": ["reserves", "rear_pair"], "behaviour": {"notice": 40, "chase_limit": 55, "move_speed": 7.5}},
+    "reserve4": {"definition": "bandit_guard", "at": [252, 10.85, 91.2], "dormant": true, "tags": ["reserves", "rear_pair"], "behaviour": {"notice": 40, "chase_limit": 55, "move_speed": 7.5}}
   },
   "points": {
     "targets": [[276.91, 7.68, 107.33]]
@@ -126,7 +137,17 @@
     {"id": "bonus", "kind": "defeat", "text_id": 139346, "target": {"definition": "big_bandit"}, "count": 5, "bonus": true}
   ],
   "script": [
-    {"id": "practice", "when": {"player_within": {"point": "targets", "m": 21}}, "once": true, "do": [{"on": "actor:boss", "animation": {"id": 1001}}, {"on": "actor:boss", "say": {"text_id": 38169, "how": "bubble"}}]}
+    {"id": "practice", "when": {"player_within": {"point": "targets", "m": 21}}, "once": true, "do": [{"on": "actor:boss", "animation": {"id": 1001}}, {"on": "actor:boss", "say": {"text_id": 38169, "how": "bubble"}}]},
+    {"id": "call_guards", "when": {"health_below": {"tag": "actor:boss", "pct": 65}}, "once": true, "do": [
+      {"on": "actor:boss", "say": {"text_id": 38179, "how": "red"}},
+      {"signal": {"name": "front_arrives"}, "wait_ms": 8000},
+      {"signal": {"name": "rear_arrives"}, "wait_ms": 2000}
+    ]},
+    {"id": "angry", "when": {"health_below": {"tag": "actor:boss", "pct": 51}}, "once": true, "do": [{"on": "actor:boss", "say": {"text_id": 38292, "how": "bubble"}}]},
+    {"id": "last_stand", "when": {"health_below": {"tag": "actor:boss", "pct": 15}}, "once": true, "do": [{"on": "actor:boss", "say": {"text_id": 38293, "how": "bubble"}}]},
+    {"id": "front", "when": {"signal": {"name": "front_arrives"}}, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "once": true, "do": [{"wake": {"tag": "front_pair"}}]},
+    {"id": "rear", "when": {"signal": {"name": "rear_arrives"}}, "if": [{"tag_alive": {"tag": "actor:boss", "min": 1}}], "once": true, "do": [{"wake": {"tag": "rear_pair"}}]},
+    {"id": "stand_down", "when": {"died": {"tag": "actor:boss"}}, "once": true, "do": [{"on": "reserves", "withdraw": {}}]}
   ],
   "rewards": {
     "coins": 60,
@@ -169,6 +190,8 @@
     {"kind": "wiki", "evidence": "fr_quest_Contract_What_Duty_Demands_02994e05.html and fr_mob_Bandit_Stomper_451c3287.html associate Stompers with the Hideout. Client 388589 also names Guardians. Neither establishes a position or replacement in the filmed Big Bandit edition; no Guardian or Stomper alias inferred from the five bonus kills or the field battle."},
     {"kind": "client", "evidence": "sg_bandit_hideout_0_0.gcnk: opening barrels beside the torch at X80, practice targets at X280–283. Global.Text 6997, 139345–6, 419765, 23196, 38169–70, 38179. Models 199/200 bandits, 139 warthog; AnimationTypes 1001 hand attack."},
     {"kind": "video", "evidence": "9gfkEIFMV4s 0–4 lone small sentry, 20–44 patrols and trainer, 56–78 Big Bandit and campfire, 224–240 practice, challenge, boss down before last Big Bandit. R-VYFD2bvec 4–6 and 28–30: dummy, challenge, guards line, exit."},
+    {"kind": "video", "evidence": "bCHQ7gzDH2E 136/148, 276/288 and 292s: trainers 1, 4 and 5 say 116202. At 346s Muggenstomp calls 38179 alive, then 38292 and 38293 at 348 and 356s. Radar shows two extra contacts on the ramp at 354s, four at 356–360s, gone by 362s. R-VYFD2bvec 28s shows 38179 in red."},
+    {"kind": "reconstructed", "evidence": "(R) Speech cadence is independent of hog releases. Health triggers estimated from ~80/59/49/11 percent at 344/346/348/356s. Guard type, running speed and two delayed arrivals approximate the radar contacts using lower zone 1201 floors; not proof of original spawn timing or identities."},
     {"kind": "reconstructed", "evidence": "(R) This roster needs one native load and a frame comparison in sg_bandit_hideout. Sentry centred by the barrels. Two very close guard pairs spaced on the same floor. Patrol variants, sizes, headings, first trainer hog timing, punch slot, radii and combat stats are estimates. Big Bandit ~22% per 776 at 230–234; boss ~30% for two 776 hits before the finisher. Preserve level gate, rewards and battle 12360 quest credit; notes on difficulty and members-only coins do not establish a replacement gate or base payout."},
     {"kind": "wiki", "evidence": "L1194 (owner 2026-11-12: the end-of-battle prize wheel depends on the player's class): the wheel is this battle's own fanbyte page 'FR Place:Bandit Hideout!' (Prize Wheel Rewards, one list per class plus its General Purpose part; cached lab/references/fanbyte-battles-20261112/FR_Place_Bandit_Hideout.html). Each class's wheel holds its own items and the shared items; the coins are the page's. It replaces every earlier note in this record about the prize wheel or its prizes."}
   ]
