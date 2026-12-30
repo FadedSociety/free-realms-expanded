@@ -864,9 +864,10 @@ fn cheap_clients_requires_the_referral_and_only_pays_for_hatched_spiders() {
 fn cheap_clients_from_callahan_through_both_fights_to_beths_paid_report() {
     use npc_quest_chain::{
         ZoneQuest, ZoneQuests, accept, assert_no_offer, assert_packet_changes_nothing,
-        enemy_hp, npc_interact, npc_select, offer, pending_turnin, quest_end_reply, seed_active_profile,
+        enemy_hp, npc_interact, npc_select, offer, pending_turnin, profile_xp, quest_end_reply,
+        seed_active_profile,
     };
-    use osfr_tools::{encounter::director, game_rules::{GameRuleSet, MembershipState}};
+    use osfr_tools::{encounter::{director, wire}, game_rules::{GameRuleSet, MembershipState}};
 
     const CALLAHAN: u64 = 9_000_000_072;
     const BETHS_TASKS: u32 = 3_090_014;
@@ -978,37 +979,81 @@ fn cheap_clients_from_callahan_through_both_fights_to_beths_paid_report() {
     let grave = fights.iter().find(|f| f.id == 14026).unwrap();
     let gate = character_at_for(A, OPEN_WORLD, [-2337.7, -32.4, 1253.7]);
     let mut arena = quest_battle::enter(&mut game, &gate, 100_003_000_062, CONTRACT, &mut now);
+    let lord = grave.guid(Some(grave.roster.iter().position(|s| s.key == "lord").unwrap()));
+    let bones: Vec<_> = grave.roster.iter().enumerate()
+        .filter(|(_, s)| s.definition_id == 1402601).map(|(i, _)| grave.guid(Some(i))).collect();
+    assert_eq!(bones.len(), 9);
+    let mut linked = std::collections::HashSet::new();
     for point in ["first", "second", "third"] {
         arena.position = grave.points[point][0];
         for delay in [100, 1800, 400] {
             now += delay;
-            game.tick(&arena, now).unwrap();
+            let tick = game.tick(&arena, now).unwrap();
+            for &guid in &bones {
+                if tick.replies.contains(&wire::attach(guid, 6, 15223, lord)) {
+                    assert_eq!(point, "third");
+                    assert!(linked.insert(guid));
+                }
+            }
         }
     }
+    assert_eq!(linked.len(), 9, "each living pile has a beam from the lord");
     let actor = |game: &Gameplay, guid| {
         game.state().encounter.unwrap().active.unwrap().enemies.into_iter()
             .find(|e| e.guid == guid).unwrap()
     };
-    let mut bones = std::collections::HashSet::new();
-    for (i, _) in grave.roster.iter().enumerate().filter(|(_, s)| s.definition_id == 1402601) {
-        let bone = actor(&game, grave.guid(Some(i)));
-        assert!(!bone.dormant && bone.health > 0 && bones.insert(bone.guid));
+    let attack = npc_select(lord, 103);
+    let hit_lord = |game: &mut Gameplay, arena: &mut CharacterState, now: &mut u64| {
+        let boss = actor(game, lord);
+        assert!(!boss.dormant && boss.health > 0);
+        arena.position = boss.position;
+        *now += 100;
+        send(game, arena, &npc_interact(lord), *now);
+        *now += 700;
+        let hit = send(game, arena, &attack, *now);
+        let remaining = actor(game, lord).health;
+        assert_eq!(enemy_hp(&hit.replies, lord), Some(remaining));
+        assert!(remaining < boss.health && remaining > 0);
+        assert_eq!(counts(game, CONTRACT), [0, 25, 0]);
+        boss.health - remaining
+    };
+    let full = actor(&game, lord).health;
+    let shielded = hit_lord(&mut game, &mut arena, &mut now);
+    // Observe the actual healing pulse. The same interval without bones must not restore HP.
+    let watch_feed = |game: &mut Gameplay, arena: &CharacterState, now: &mut u64, expected| {
+        let mut heals = Vec::new();
+        for _ in 0..20 {
+            *now += 250;
+            let tick = game.tick(arena, *now).unwrap();
+            if let Some(hp) = enemy_hp(&tick.replies, lord) {
+                heals.push(hp);
+            }
+        }
+        assert_eq!(actor(game, lord).health, expected);
+        assert_eq!(counts(game, CONTRACT), [0, 25, 0]);
+        heals
+    };
+    assert_eq!(watch_feed(&mut game, &arena, &mut now, full), [full]);
+    for &guid in &bones {
+        let bone = actor(&game, guid);
+        assert!(!bone.dormant && bone.health > 0 && linked.remove(&guid));
         let lethal = quest_battle::kill_target(&mut game, &mut arena, &mut now, &bone);
-        assert_eq!(enemy_hp(&lethal.replies, bone.guid), Some(0));
+        assert_eq!(enemy_hp(&lethal.replies, guid), Some(0));
+        assert!(lethal.replies.contains(&wire::detach(guid, 6)), "beam remained on {guid}");
         assert_eq!(counts(&game, CONTRACT), [0, 25, 0], "bones are not the lord");
     }
-    assert_eq!(bones.len(), 9);
-    assert!(bones.into_iter().all(|guid| actor(&game, guid).health == 0));
+    assert!(linked.is_empty() && bones.into_iter().all(|guid| actor(&game, guid).health == 0));
+    let exposed = hit_lord(&mut game, &mut arena, &mut now);
+    assert!(exposed > shielded, "the piles did not reduce damage: {shielded} vs {exposed}");
+    assert!(watch_feed(&mut game, &arena, &mut now, full - exposed).is_empty());
 
     // No bone remains to shield or heal the elemental. A full boss can outlast
     // kill_target's 100 attacks; require measurable progress on every hit instead.
-    let lord = grave.guid(Some(grave.roster.iter().position(|s| s.key == "lord").unwrap()));
     let boss = actor(&game, lord);
     assert!(!boss.dormant && boss.health > 0);
     arena.position = boss.position;
     now += 100;
     send(&mut game, &arena, &npc_interact(lord), now);
-    let attack = npc_select(lord, 103);
     let mut hp = boss.health;
     while hp > 0 {
         now += 700;
@@ -1019,10 +1064,35 @@ fn cheap_clients_from_callahan_through_both_fights_to_beths_paid_report() {
         assert_eq!(counts(&game, CONTRACT), [u32::from(remaining == 0), 25, 0]);
         hp = remaining;
     }
+    // Kill credit, the dungeon results and Beth's reward are three different events.
+    assert_eq!(game.state().encounter.unwrap().active.unwrap().phase, EncounterPhase::Fighting);
+    let payout = |game: &Gameplay| {
+        let bag = game.inventory_state();
+        let items = [3082, 75075, 75357, 75328].map(|id| {
+            bag.items.iter().filter(|i| i.definition_id == id).map(|i| i.count).sum::<u32>()
+        });
+        (bag.coins, profile_xp(game, 11), items)
+    };
+    let mut expected = payout(&game);
     arena.position = grave.exit_spot();
     now += 500;
-    send(&mut game, &arena, &npc_interact(grave.guid(None)), now);
+    let win = send(&mut game, &arena, &npc_interact(grave.guid(None)), now);
+    assert_eq!(game.state().encounter.unwrap().active.unwrap().phase, EncounterPhase::Won);
+    let result = |sub| win.replies.iter().find(|p| {
+        p.starts_with(&[39, 0, sub]) && p[3..7] == 14026i32.to_le_bytes()
+            && p[11..15] == 14026i32.to_le_bytes()
+    }).unwrap();
+    assert_eq!(result(18)[15], 1);
+    assert!(result(45).len() > 15);
+    expected.0 += 25;
+    expected.1 += 32;
+    match (now % 5) as usize {
+        4 => expected.0 += 1,
+        slot => expected.2[slot] += if slot == 0 { 3 } else { 1 },
+    }
+    assert_eq!(payout(&game), expected, "base battle reward and one Medic wheel slot");
     quest_battle::leave(&mut game, &arena, &mut now);
+    assert_eq!(payout(&game), expected, "closing results cannot pay twice");
     assert_eq!(counts(&game, CONTRACT), [1, 25, 0], "exit cannot report to Beth");
     now += 10;
     map.turn_in(&mut game, A, &contract, 11, &mut now);
