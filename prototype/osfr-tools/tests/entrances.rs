@@ -23,9 +23,10 @@ use osfr_tools::{
     gateway::{Gateway, GatewayOutcome},
     quest_engine::{CharacterEligibility, QuestEngine},
     startup_world::parse_add_npc,
+    terrain::Terrain,
 };
 use serde_json::{Value, json};
-use std::{collections::BTreeSet, fs, path::PathBuf};
+use std::{collections::BTreeSet, fs, path::PathBuf, sync::Arc};
 
 #[path = "common/content_copy.rs"]
 mod content_copy;
@@ -835,38 +836,39 @@ fn said(replies: &[Vec<u8>], speaker: u64, text: i32) -> bool {
         .any(|p| p.len() >= 16 && p[4..12] == speaker.to_le_bytes() && p[12..16] == text.to_le_bytes())
 }
 
-/// Replay the observed entrance walk, clear both tunnels and earn the Hive results.
-/// Unlike the whole-route script below, this is a fresh player with no admin commands.
-#[test]
-fn hive_starter_brawler_destroys_both_tunnels() {
-    use osfr_tools::terrain::Terrain;
-    use sha2::{Digest, Sha256};
-    use std::sync::Arc;
+struct StarterArena {
+    g: Gateway,
+    ready: GatewayOutcome,
+    terrain: Arc<Terrain>,
+    entry_rotation: [f32; 3],
+    fixture: Fixture,
+}
 
-    let mesh = PathBuf::from(env!("CARGO_MANIFEST_DIR"))
-        .join("../../../lab/release/v0.1.54/assets/83f163a5dc6f_terrain_zone_1203.obs");
-    if !available() || !mesh.is_file() {
-        eprintln!("skipped: requires the private fixture and .54 Hive collision");
-        return;
+/// Ordinary job switch and door entry, with the installed zone's actual collision.
+fn starter_brawler(door: &director::entrances::Entrance, zone: u32, assets: &[(&str, &str)]) -> Option<StarterArena> {
+    use sha2::{Digest, Sha256};
+    let release = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../../lab/release/v0.1.54/assets");
+    if !available() || !release.is_dir() {
+        eprintln!("skipped: requires the private fixture and .54 zone {zone} collision");
+        return None;
     }
     let fixture = Fixture::new();
     let room = fixture.root.join("terrain");
     fs::create_dir(&room).unwrap();
-    let bytes = fs::read(mesh).unwrap();
-    assert_eq!(format!("{:x}", Sha256::digest(&bytes)),
-        "83f163a5dc6fd6fe57bfbdc819ae9cbbe1bcaaf8a91d1c41056358841bb0af68");
-    fs::write(room.join("zone_1203.obs"), bytes).unwrap();
+    for &(ext, digest) in assets {
+        let name = format!("zone_{zone}.{ext}");
+        let bytes = fs::read(release.join(format!("{}_terrain_{name}", &digest[..12]))).unwrap();
+        assert_eq!(format!("{:x}", Sha256::digest(&bytes)), digest);
+        fs::write(room.join(name), bytes).unwrap();
+    }
     let terrain = Arc::new(Terrain::load(&room).unwrap());
-    assert!(terrain.obstacles().has(1203));
+    assert!(terrain.obstacles().has(zone));
 
     let content = fixture.root.join("content");
     content_copy::copy_release(&content);
-    let table = table();
-    let door = row(&table, "bixie_hive");
     let mut player = Gateway::content_state(&content).unwrap();
     player.position = door.at;
     player.zone_id = 0;
-    let me = player.guid;
     let mut g = Gateway::load_gameplay_from_content(player, &content, None).unwrap();
     g.set_dev_tools(false);
     assert_eq!(g.role(), AccountRole::Player);
@@ -886,9 +888,217 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     let screen = send(&mut g, &interact(door.guid), 400);
     assert!(send(&mut g, &client_go(details(&screen).unwrap()), 500).began_zoning);
     let ready = arena_spawned(&mut g, 600);
-    assert_eq!(g.state().zone_id, 1203);
+    assert_eq!(g.state().zone_id, zone);
     assert_eq!(g.gameplay().unwrap().startup_health(), Some((500, 500)));
     assert_eq!(g.gameplay().unwrap().consumable_effects().combat_buff(), None);
+    Some(StarterArena { g, ready, terrain, entry_rotation, fixture })
+}
+
+fn distance(a: [f32; 3], b: [f32; 3]) -> f32 {
+    (a[0] - b[0]).hypot(a[2] - b[2]).hypot(a[1] - b[1])
+}
+
+/// A single 100 ms player step. No jumps, teleports or cutting through walls.
+fn walk_step(g: &mut Gateway, terrain: &Terrain, to: [f32; 3], now: u64) -> (Vec<Vec<u8>>, bool) {
+    let from = g.state().position;
+    let zone = g.state().zone_id;
+    let me = g.state().guid;
+    let remaining = (from[0] - to[0]).hypot(from[2] - to[2]);
+    let t = (0.8 / remaining).min(1.);
+    let mut step = [from[0] + (to[0]-from[0])*t, from[1], from[2] + (to[2]-from[2])*t];
+    step[1] = terrain.floor_at(zone, step).unwrap_or_else(|| panic!("no floor at {step:?}"));
+    assert!(!terrain.obstacles().segment_blocked(zone, from, step, 0.5, 1.8), "{from:?} → {step:?}");
+    let replies = send(g, &move_to(me, step), now).replies;
+    assert!(distance(g.state().position, step) < 0.01, "rejected {step:?} at {now}");
+    (replies, t == 1.)
+}
+
+#[test]
+fn sheep_watch_starter_brawler_herds_the_flock_and_faces_both_alphas() {
+    let table = table();
+    let door = row(&table, "sheep_watch");
+    let Some(StarterArena { mut g, ready, terrain, entry_rotation, fixture }) = starter_brawler(door, 1238, &[
+        ("obs", "7b979d8cf97a8bdabf5d1e6655ce29b02036b884d07a11f6d50e39b94044d0ab"),
+        ("hgt", "d18360ac3721e35c60672864094d809133b66aec35236017170aa389d54870fb"),
+    ]) else { return };
+    let fight = shipped_fight(13041);
+    let member = |key: &str| {
+        let slot = fight.roster.iter().position(|a| a.key == key).unwrap();
+        (fight.guid(Some(slot)), fight.roster[slot].spot)
+    };
+    let flock = [1, 2, 5, 4, 6, 3].map(|n| member(&format!("sheep_{n}")));
+    let [female, male] = ["female", "boss"].map(|key| member(key).0);
+    let coins = |g: &Gateway| g.gameplay().unwrap().inventory_state().coins;
+    let potions = |g: &Gateway| g.gameplay().unwrap().inventory_state().items.iter()
+        .filter(|item| item.definition_id == 3082).map(|item| item.count).sum::<u32>();
+    let before = coins(&g);
+    let starting_potions = potions(&g);
+    let mut now = 700;
+    let mut next = 0;
+    let mut gathered = BTreeSet::new();
+    let mut live = std::collections::BTreeMap::new();
+    let mut spawned = BTreeSet::new();
+    let mut dead = BTreeSet::new();
+    let mut knockouts = 0;
+    let mut notices = Vec::new();
+    let mut howls = [0; 2];
+    let mut opened = false;
+    let mut next_attack = now;
+    let mut replies = ready.replies;
+    let mut loot = None;
+    let center = [383., -57., 552.];
+    loop {
+        for p in replies.iter().map(|r| unframe(r)) {
+            let id = |at: usize| u64::from_le_bytes(p[at..at + 8].try_into().unwrap());
+            if p.starts_with(&[35, 0, 2, 0]) {
+                let guid = id(4);
+                if guid == fight.guid(None) {
+                    assert!(!opened && dead.contains(&male));
+                    opened = true;
+                    continue;
+                }
+                let npc = parse_add_npc(p).unwrap();
+                match npc.name_string_id {
+                    92266 | 92276 | 92277 => {
+                        assert_eq!((npc.hide_nameplate, npc.unknown_flag_41), (0, 1));
+                        assert!(spawned.insert(guid), "duplicate wolf {guid}");
+                        assert_eq!(guid == female, npc.name_string_id == 92276);
+                        assert_eq!(guid == male, npc.name_string_id == 92277);
+                        assert!(guid != male || dead.contains(&female));
+                        let [x,y,z,_] = npc.position;
+                        live.insert(guid, [x,y,z]);
+                    }
+                    2059 => assert_eq!(npc.unknown_flag_41, 0),
+                    _ => {}
+                }
+            } else if p.starts_with(&[125, 0]) {
+                let guid = id(2);
+                let pos = [10,14,18].map(|i| f32::from_le_bytes(p[i..i+4].try_into().unwrap()));
+                if let Some(at) = live.get_mut(&guid) {
+                    *at = pos;
+                } else if flock.iter().any(|a| a.0 == guid) && distance(pos, center) < 5.5 {
+                    gathered.insert(guid);
+                }
+            } else if p.starts_with(&[35, 0, 5, 0]) && i32_at(p, 20) == 0 {
+                let guid = id(4);
+                assert!(!flock.iter().any(|a| a.0 == guid), "lost a sheep at {now}ms");
+                if let Some(at) = live.remove(&guid) {
+                    assert!(dead.insert(guid));
+                    if guid == female || guid == male {
+                        assert_eq!(dead.len(), if guid == female {29} else {51});
+                        loot = Some((at, now));
+                    }
+                    if dead.len() % 7 == 0 || loot.is_some() {
+                        println!("Sheep Watch {now}ms: {} dead, {} gathered, hp {:?}, coins +{}",
+                            dead.len(), gathered.len(), g.gameplay().unwrap().startup_health(), coins(&g)-before);
+                    }
+                }
+            } else if p.starts_with(&[35, 0, 8, 0]) && i32_at(p, 12) == 5021 {
+                let leader = id(4);
+                assert!(leader == female || leader == male);
+                howls[usize::from(leader == male)] += 1;
+            } else if p.starts_with(&[103, 0]) {
+                notices.push(i32_at(p, 2));
+            }
+        }
+        assert_eq!(won_flag(&replies), None);
+        assert!(now < 180_000, "stalled at {:?}, {} dead, live {live:?}", g.state().position, dead.len());
+        if g.gameplay().unwrap().startup_health().unwrap().0 == 0 {
+            knockouts += 1;
+            assert!(knockouts <= 5, "out of lives after {} kills", dead.len());
+            let here = g.state().position;
+            recover_in_place(&mut g, now, here);
+            println!("Sheep Watch free recovery {knockouts} at {now}ms after {} kills", dead.len());
+        }
+        if opened && loot.is_none() { break; }
+        now += 100;
+        replies.clear();
+        let here = g.state().position;
+        if let Some(&(guid, position)) = flock.get(next) {
+            if distance(here, position) < 5.8 {
+                replies = send(&mut g, &interact(guid), now).replies;
+                next += 1;
+            } else {
+                replies = walk_step(&mut g, &terrain, position, now).0;
+            }
+        } else if let Some((pile, killed)) = loot {
+            // Reaching the body before the burst finishes doesn't collect the pile.
+            if distance(here, pile) > 0.8 {
+                replies = walk_step(&mut g, &terrain, pile, now).0;
+            }
+            if now > killed + 500 {
+                assert_eq!(coins(&g) - before, if opened { 14 + 20 + 51 } else { 14 });
+                loot = None;
+            }
+        } else {
+            // Wolves leap in from outside. Never walk through the rail to attack a locked alpha.
+            let nearest = live.iter().filter(|(_, p)| p[2] < 562. && p[1] < -55.)
+                .min_by(|(_, a), (_, b)| distance(here, **a).total_cmp(&distance(here, **b)));
+            if let Some((&id, &at)) = nearest {
+                if distance(here, at) > 3.8 {
+                    replies = walk_step(&mut g, &terrain, at, now).0;
+                } else if now >= next_attack {
+                    replies = send(&mut g, &melee(id), now).replies;
+                    next_attack = now + 700;
+                }
+            } else if distance(here, center) > 1. {
+                replies = walk_step(&mut g, &terrain, center, now).0;
+            }
+        }
+        replies.extend(g.tick_at(now).unwrap().replies);
+    }
+    assert_eq!(gathered.len(), 6);
+    assert_eq!(howls, [4, 3]);
+    assert_eq!(notices, [92655, 93733, 93734, 93735, 93736]);
+    assert_eq!((spawned.len(), dead.len()), (51, 51));
+    assert!(live.is_empty());
+    assert_eq!(g.run_phase(), Some(EncounterPhase::Fighting));
+    let run = g.snapshot().gameplay.unwrap().encounter.unwrap().active.unwrap();
+    let wire = serde_json::to_value(run.run_save.unwrap()).unwrap();
+    let saved = director::Run::restore(&fight, &serde_json::from_value(wire).unwrap(), now).unwrap();
+    assert_eq!((saved.knockouts, saved.kills), (knockouts, 51));
+    assert!(saved.exit_is_open());
+    let exit = fight.exit_spot();
+    while distance(g.state().position, exit) > 1. {
+        now += 100;
+        assert!(now < 190_000);
+        walk_step(&mut g, &terrain, exit, now);
+        g.tick_at(now).unwrap();
+    }
+    assert_eq!(coins(&g), before + 14 + 20 + 51, "two alpha piles and member bonus");
+    now = (now + 500).next_multiple_of(6) + 4;
+    let results = send(&mut g, &interact(fight.guid(None)), now);
+    assert_eq!(won_flag(&results.replies), Some(1));
+    let state = g.snapshot().gameplay.unwrap();
+    assert_eq!(state.profiles.unwrap().experience[&BRAWLER], 122);
+    assert_eq!(state.inventory.coins, before + 14 + 20 + 51 + 14);
+    let landing = rows(&results.replies, 39, 45);
+    assert_eq!(landing.len(), 1);
+    assert_eq!(encounter_card::read_landing(landing[0]).items[0].0, 3082);
+    assert!(send(&mut g, &[26, 0, 42, 0], now + 1000).began_zoning);
+    send(&mut g, &13_u16.to_le_bytes(), now + 1100);
+    send(&mut g, &10_u16.to_le_bytes(), now + 1200);
+    assert_eq!((g.state().zone_id, g.state().position, g.state().rotation), (0, door.at, entry_rotation));
+    assert_eq!(potions(&g), starting_potions + 3);
+    assert_eq!(coins(&g), before + 99);
+    println!("Sheep Watch clear {now}ms: six sheep, 49 wolves, both alphas, +99 coins, +122 XP, three potions");
+    drop(g);
+    drop(fixture);
+}
+
+/// Replay the observed entrance walk, clear both tunnels and earn the Hive results.
+/// Unlike the whole-route script below, this is a fresh player with no admin commands.
+#[test]
+fn hive_starter_brawler_destroys_both_tunnels() {
+    let table = table();
+    let door = row(&table, "bixie_hive");
+    let Some(StarterArena { mut g, ready, terrain, entry_rotation, fixture }) = starter_brawler(door, 1203, &[
+        ("obs", "83f163a5dc6fd6fe57bfbdc819ae9cbbe1bcaaf8a91d1c41056358841bb0af68"),
+    ]) else { return };
+    let room = fixture.root.join("terrain");
+    let content = fixture.root.join("content");
+    let me = g.state().guid;
+    let fresh = g.snapshot().gameplay.unwrap();
     let hive = director::load_dir(&content).unwrap().into_iter().find(|f| f.id == 13003).unwrap();
     let queen = hive.guid(Some(hive.roster.iter().position(|a| a.key == "speaker").unwrap()));
     let crowned = packets(&ready.replies, [35, 0, 2, 0]).into_iter()
@@ -1034,7 +1244,6 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     }
     assert_eq!(hp[..4], [260; 4]);
     let home = positions;
-    let distance = |a: [f32; 3], b: [f32; 3]| (a[0]-b[0]).hypot(a[2]-b[2]).hypot(a[1]-b[1]);
     // Native .54 waypoints end at frame 32. Subsequent pulls are server exercises.
     let observed = [
         [358.94128, 84.74055, 233.95297], [357.50696, 84.32204, 237.05998],
@@ -1057,17 +1266,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     let mut waypoint = 0;
     let mut pack = 0;
     let mut leg = 0;
-    let step_toward = |g: &mut Gateway, to: [f32; 3], now| {
-        let from = g.state().position;
-        let remaining = (from[0] - to[0]).hypot(from[2] - to[2]);
-        let t = (0.8 / remaining).min(1.);
-        let mut step = [from[0] + (to[0]-from[0])*t, from[1], from[2] + (to[2]-from[2])*t];
-        step[1] = terrain.floor_at(1203, step).unwrap_or_else(|| panic!("no floor at {step:?}"));
-        assert!(!terrain.obstacles().segment_blocked(1203, from, step, 0.5, 1.8), "{from:?} → {step:?}");
-        let replies = send(g, &move_to(me, step), now).replies;
-        assert!(distance(g.state().position, step) < 0.01, "rejected {step:?} at {now}");
-        (replies, t == 1.)
-    };
+    let step_toward = |g: &mut Gateway, to: [f32; 3], now| walk_step(g, &terrain, to, now);
     let follow = |g: &mut Gateway, mut now: u64, route: &[[f32; 2]]| {
         for &[x, z] in route {
             loop {
@@ -1513,6 +1712,7 @@ fn hive_starter_brawler_destroys_both_tunnels() {
     let mut opened = false;
     let start = now;
     let mut back_at_queen = false;
+    let mut eastbound = false;
     for _ in 0..700 {
         now += 100;
         let mut replies = Vec::new();
@@ -1523,9 +1723,21 @@ fn hive_starter_brawler_destroys_both_tunnels() {
             let (step, reached) = step_toward(&mut g, [115.1, 80.51, 361.1], now);
             replies = step;
             back_at_queen = reached;
-        } else if warning.is_some_and(|at| (1800..=3500).contains(&(now - at))) {
+        } else if warning.is_some_and(|at| (1800..=3500).contains(&(now - at)))
+            || (warning.is_none() && remaining[1..] == [0, 0] && distance(from, foes[0]) < 3.2)
+        {
+            // Retreat along the cleared lane between swings. Random heart drops
+            // aren't reliable enough to stand still and trade blows with Fauzz.
+            let turn = [116.6, 81.13, 356.62];
+            let east = [139.6, 80., 350.6];
+            if distance(from, turn) < 1. {
+                eastbound = true;
+            } else if distance(from, east) < 1. {
+                eastbound = false;
+            }
             if distance(from, foes[0]) < 7. {
-                replies = step_toward(&mut g, [116.6, 81., 347.], now).0;
+                let away = if eastbound { east } else { turn };
+                replies = step_toward(&mut g, away, now).0;
             }
         } else if let Some(i) = [2, 1, 0].into_iter().find(|&i| remaining[i] > 0
             && (4.0..=12.0).contains(&distance(from, foes[i])))
