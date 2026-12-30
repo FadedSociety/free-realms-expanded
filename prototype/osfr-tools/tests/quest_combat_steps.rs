@@ -788,27 +788,27 @@ fn oakhearts_heart_keeps_four_shaman_kills_across_unfinished_trails_and_pays_onc
     game.initialize_world(&oak, now).unwrap();
     now += 10;
     map.accept(&mut game, A, &quest, &mut now);
-    let trail = director::load_dir(&content_dir()).unwrap().into_iter()
-        .find(|f| f.id == 13050).unwrap();
+    let fights = director::load_dir(&content_dir()).unwrap();
+    let trail = fights.iter().find(|f| f.id == 13050).unwrap();
     let door = character_at_for(A, OPEN_WORLD, [-546.12, -39.05, 2591.94]);
     let shaman = trail.guid(Some(trail.roster.iter().position(|s| s.key == "ramp_1").unwrap()));
+    let defeat = |game: &mut Gameplay, arena: &mut CharacterState, now: &mut u64, guid| {
+        let enemy = game.state().encounter.unwrap().active.unwrap().enemies.into_iter()
+            .find(|e| e.guid == guid && e.health > 0 && !e.dormant).unwrap();
+        let lethal = quest_battle::kill_target(game, arena, now, &enemy);
+        assert_eq!(enemy_hp(&lethal.replies, guid), Some(0));
+    };
     for visit in 1..=4 {
         let mut arena = quest_battle::enter(&mut game, &door, 100_003_000_050, HEART, &mut now);
-        let mut defeat = |game: &mut Gameplay, guid| {
-            let enemy = game.state().encounter.unwrap().active.unwrap().enemies.into_iter()
-                .find(|e| e.guid == guid && e.health > 0 && !e.dormant).unwrap();
-            let lethal = quest_battle::kill_target(game, &mut arena, &mut now, &enemy);
-            assert_eq!(enemy_hp(&lethal.replies, guid), Some(0));
-        };
         if visit == 1 {
             // Summoners have the same model as the Shaman, not the same pouch.
             for key in ["south_1", "west_1", "spur_1", "ridge_1", "rise_1"] {
                 let i = trail.roster.iter().position(|s| s.key == key).unwrap();
-                defeat(&mut game, trail.guid(Some(i)));
+                defeat(&mut game, &mut arena, &mut now, trail.guid(Some(i)));
                 assert_eq!(counts(&game, HEART), [0, 0], "{key} is a Summoner");
             }
         }
-        defeat(&mut game, shaman);
+        defeat(&mut game, &mut arena, &mut now, shaman);
         assert_eq!(counts(&game, HEART), [visit, 0]);
         let run = game.state().encounter.unwrap().active.unwrap();
         assert_eq!(run.phase, EncounterPhase::Fighting);
@@ -844,18 +844,74 @@ fn oakhearts_heart_keeps_four_shaman_kills_across_unfinished_trails_and_pays_onc
         }
         assert_eq!(counts(&game, HEART), [visit, 0]);
     }
-    let potions = |game: &Gameplay| game.inventory_state().items.iter()
-        .filter(|item| item.definition_id == 3084).map(|item| item.count).sum::<u32>();
-    let before = potions(&game);
+    let potions = |game: &Gameplay, id| game.inventory_state().items.iter()
+        .filter(|item| item.definition_id == id).map(|item| item.count).sum::<u32>();
+    let before = potions(&game, 3084);
     now += 10;
     map.turn_in(&mut game, A, &quest, BRAWLER, &mut now);
-    assert_eq!(potions(&game), before + 5);
+    assert_eq!(potions(&game, 3084), before + 5);
     let paid = fixture.paid_save(&game, &oak, HEART, 1, "Oakheart");
     let mut game = fixture.game(Some(paid));
     game.initialize_world(&oak, now).unwrap();
     assert_packet_changes_nothing(&mut game, &oak, &quest_end_reply(HEART), now + 10, "paid heart");
-    assert_eq!(potions(&game), before + 5);
-    offer(&mut game, &oak, OAKHEART, 3_958_563, now + 20);
+    assert_eq!(potions(&game, 3084), before + 5);
+
+    const CORES: u32 = 3_958_563;
+    let cores = ZoneQuest {
+        id: CORES, giver: OAKHEART, card: [16681, 24804, 16682], steps: &[],
+        turnin: OAKHEART, end_text: 9607, coins: 45, xp: 0, profile_xp: 0,
+    };
+    now += 20;
+    map.accept(&mut game, A, &cores, &mut now);
+    let caverns = fights.iter().find(|f| f.id == 14003).unwrap();
+    let guid = |key: &str| caverns.guid(Some(caverns.roster.iter().position(|s| s.key == key).unwrap()));
+    let door = character_at_for(A, OPEN_WORLD, [-39.8, 0., 2904.15]);
+    let mut expected = [0; 5];
+    for stops in [3, 4] {
+        let mut arena = quest_battle::enter(&mut game, &door, 100_003_000_006, CORES, &mut now);
+        for (i, (retreat, elemental)) in [
+            ("basin", "earth"), ("rise", "water"), ("fork", "fire"), ("bridge", "air"),
+        ].into_iter().take(stops).enumerate() {
+            let run = game.state().encounter.unwrap().active.unwrap();
+            assert!(run.enemies.iter().any(|e| e.guid == guid(elemental) && e.dormant), "{elemental}");
+            defeat(&mut game, &mut arena, &mut now, guid(retreat));
+            assert_eq!(counts(&game, CORES), expected, "{retreat} is a retreat, not a core");
+            defeat(&mut game, &mut arena, &mut now, guid(elemental));
+            expected[i] = 1;
+            assert_eq!(counts(&game, CORES), expected, "{elemental}");
+        }
+        // Even the fourth core is not the final Hailstorm or a dungeon victory.
+        let run = game.state().encounter.unwrap().active.unwrap();
+        assert_eq!(run.phase, EncounterPhase::Fighting);
+        let boss = run.enemies.iter().find(|e| e.guid == guid("boss")).unwrap();
+        assert_eq!(boss.dormant, stops == 3);
+        assert!(boss.health > 0);
+        let balance = (game.inventory_state().coins, profile_xp(&game, BRAWLER));
+        quest_battle::leave(&mut game, &arena, &mut now);
+        assert_eq!((game.inventory_state().coins, profile_xp(&game, BRAWLER)), balance);
+        assert!(game.state().encounter.unwrap().active.is_none());
+        if stops == 3 {
+            game = fixture.save_and_reload(&game, &door);
+            now += 100;
+            game.initialize_world(&door, now).unwrap();
+            now += 10;
+            map.talk(&mut game, A, OAKHEART, now);
+            assert_eq!(pending_turnin(&game), None);
+            now += 10;
+            assert_packet_changes_nothing(&mut game, &oak, &quest_end_reply(CORES), now, "three cores");
+        }
+        assert_eq!(counts(&game, CORES), expected);
+    }
+    let before = potions(&game, 3021);
+    now += 10;
+    map.turn_in(&mut game, A, &cores, BRAWLER, &mut now);
+    assert_eq!(potions(&game, 3021), before + 5);
+    let paid = fixture.paid_save(&game, &oak, CORES, 1, "Bigger, Better Heart");
+    let mut game = fixture.game(Some(paid));
+    game.initialize_world(&oak, now).unwrap();
+    assert_packet_changes_nothing(&mut game, &oak, &quest_end_reply(CORES), now + 10, "paid cores");
+    assert_eq!(potions(&game, 3021), before + 5);
+    offer(&mut game, &oak, OAKHEART, 3_958_564, now + 20);
 }
 
 const CONTRACT: u32 = 3_090_028;
